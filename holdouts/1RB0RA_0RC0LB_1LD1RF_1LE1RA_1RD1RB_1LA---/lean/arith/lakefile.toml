@@ -1,0 +1,18 @@
+name = "FibonacciHalt"
+defaultTargets = ["Arith"]
+# Mathlib is designed for the module system; these files are not, so silence the per-import warning
+allowNonModules = true
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.37.0"
+
+# the round map on numbers, shared with the machine's files; it imports nothing
+[[lean_lib]]
+name = "RoundMap"
+srcDir = ".."
+
+[[lean_lib]]
+name = "Arith"
+

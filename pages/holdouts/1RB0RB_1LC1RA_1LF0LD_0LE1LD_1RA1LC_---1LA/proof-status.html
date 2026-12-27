@@ -239,6 +239,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The leftmost zone run by itself, one arriving pass at a time, from the real configuration of trigger 100, reproduces the real arrival of trigger 8520 (same new cells, same blocks afterwards). Continued, this model halts in its tick 4,581,101 after 19 more arrivals. That is not a prediction for the machine: after trigger 8520 the old zone gets a pass only when the new zone lets one through (32 of them by trigger 5,165,364, fewer than 64 by trigger 3·10<sup>8</sup>; the model needs about 4.6 million), and the block between the two zones is being used up, which the model does not describe.</p>
         <p class="where"><code>c/zone.c</code>; <code>README.md</code></p>
       </div>
+      <div class="card">
+        <h3>About 0.06 of the arrivals halt, in the zone-alone model</h3>
+        <p>With two blocks of the starting word swapped (24 seeds), the zone-alone model had 21 halts and 361 arrivals at the left end without a halt. Without the swap it follows one orbit and halts after 21 arrivals. Measured on the model, not proved for the machine.</p>
+        <p class="where"><code>c/zone.c</code> of <code>1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA</code> (MUT)</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

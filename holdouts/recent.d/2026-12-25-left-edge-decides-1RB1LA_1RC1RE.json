@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: no halt away from the left edge",
+ "text": "Two facts are proved for every tape made of the pairs 10 and 11. With blank tape on the right, the machine cannot halt before the head comes to the left edge. And whether a stopped collapse ends in a normal return or in another erasing sweep depends only on an even or odd distance from that edge, which only visits to the edge can change. An exhaustive search shows that no small automaton (up to 8 states for the pairs) proves that the machine never halts. The machine stays open.",
+ "rests": "Lean (lean/Parity.lean, lean/Inside.lean); exhaustive search (regular/pairs.cpp)",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

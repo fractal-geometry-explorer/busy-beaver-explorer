@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "evidence",
+ "title": "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---: one round of its cycle is a simple map of the left side",
+ "text": "The run of this machine goes in rounds, and one whole round, with more than 10<sup>90</sup> visits to the left side in the late ones, turns out to be a short rule: put the two cells 10 in front of the left side and visit it six times. The rule holds in all 475 rounds compared with the run. On its own it was followed to round 2,500: halting would need a word of digits thousands of cells long where there are only a few. With other numbers of visits a clean left side can halt, so a proof has to count them. No proof, no verdict changes.",
+ "rests": "trusted tests; the follower is checked against 10<sup>8</sup> steps run cell by cell",
+ "machines": [
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---"
+ ]
+}

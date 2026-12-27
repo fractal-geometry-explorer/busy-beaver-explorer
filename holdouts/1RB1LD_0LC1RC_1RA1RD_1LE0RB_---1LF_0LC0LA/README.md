@@ -33,22 +33,128 @@ length 5…17 and the tail a few odd blocks.
 
 A phase costs about the square of the tape length, which gives the sqrt growth on the left; the right end hardly moves.
 
+## Exactly five halting lists up to 72 cells (25 December 2026)
+
+A narrower set than class V (see "A class of tapes the machine stays in"): look only at the visits where the head is in state F on a
+fresh blank. There the tape is a *list*
+
+    0^inf F>0 1^k1 0 1^k2 0 ... 1^kn 0^inf      k1 .. k(n-1) odd and at least 5, kn even and at least 2
+
+(the first visits of the run from blank tape are lists too, with one or two blocks). This describes every gadget and
+every tail at once. `c/lists.cpp` runs the machine from every list of at most 72 cells (1,243,523 of them) until the next
+visit to the left end:
+
+- the result is again a list, except for five lists from which the machine halts first:
+  (15,4), (13,7,2), (7,18), (13,12) and (15,13,13,6);
+- none of the five is the result of a visit from another list. A visit adds cells, so only shorter lists had to be tried.
+
+So the lists other than these five look like a closed set without a halt. **If that holds for all lengths, this machine
+never halts, and neither does `1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB`,** which has the same table and another start.
+This is not proved. Automata that see only a bounded number of blocks next to the head are too coarse: with 2 to 12 blocks
+on each side they either report a halt that does not happen or grow past 30 million configurations.
+
+**Where the danger sits.** Within a visit the head can reach fresh cells at the left end several times before it arrives in
+F. The five halts pass through a stage where the head is in C and the list starts with a block of 3. From such 3-lists
+halts are common, and up to 70 cells they are of the form 3 7..7 5 e or 3 7..7 5 5 7..7 followed by a short ending. No
+list tried reaches one of those, except the five.
+
+## A smaller set that also seems closed (25 December 2026)
+
+`c/closed_set.cpp` tests a set of lists described by their beginning only: at least 98 blocks of five, or one of 77 fixed
+fronts (the images of `9 5 11 9 5 9 5 7, 11^41` until 108 fives have formed), followed by any list. The precise condition
+for 98 to 107 fives is in the program. Of 52 million random moves from lists in the set, none left it and none halted, and the
+real run was in the set at every visit to the left end after step 256,743 (up to step 6*10^7). With a limit of 90 fives
+instead of 98 the set is not closed: 8 of 39 million random moves left it, none by a halt, because a front came out with 38
+blocks of eleven where 39 are needed. This is a random test, not a proof.
+
+Behind many fives, a list uses up a few of them before a full pass turns them into elevens. The net loss was at most 9
+in about 1 million lists, most of them found by a search that looks for large losses. A proof of such a bound, and that no halt occurs
+meanwhile, is what is missing.
+
+**Searches that did not close.** Half tapes described by their nearest 20 to 40 cells on the left and 16 to 30 on the right,
+with periodic stretches of 24 cells or more shortened, reach a halt that does not happen, for all 14 window sizes that
+finished (1 to 84 million configurations). A search for a pair of automata guided by counterexamples was still growing at
+about 3,500 left states, 10,700 right states and 48 million configurations.
+
+## From fives to elevens: an exact rule (25 December 2026)
+
+On its way right over a run of fives the head rolls them up, two at a time, into `110111010110`. Write
+
+    F = 0 1^5 0 1^11 0 1^9 0 1^5 0 1^9 0 1^5 0 1^4      (55 cells)
+
+Then for every left tape X and every right tape Y, in 346 steps,
+
+    X 110111010110 [A>1] F Y   -->   X [A>1] F 111011111111 Y
+
+The run stays inside the 68 cells shown, so one run proves it (`py/eleven_rule.py`). Lean proves it too, for one use and
+for any number in a row (`eleven_one` and `eleven_many` in `lean/Eleven.lean`, kernel only). Each use turns two fives into one block
+of eleven, and the tape behind F is never read. This explains why the fronts do not depend on what follows them.
+
+What is missing is that the head always gets to this pattern. From 40 or 41 fives and a random list behind them, all of 1,500
+runs reached it without a halt, within 77 visits to the left end and after using up at most 12 fives. Three
+ways to prove it failed. A search for a pair of automata that stops at the pattern had 24,600 right classes after 39
+refinements, since the number of fives used up depends on the whole list. The head goes back into the list up to its full
+length in the first few steps, so a fixed number of nearby cells cannot describe it. The n-gram closure with cells that
+remember their last 1 to 5 visits, started from endless rolled-up fives with any list on the right, reported a halt
+that does not happen for all 18 sizes tried (2 to 16 cells on the left, 2 to 12 on the right).
+
+## The phase map (25 December 2026)
+
+A phase starts as `9 5 11 9 5 9 5 7, 11^M, tail`. With M = 6q + r the next one starts with M' = 8q + c; c and the new tail
+depend only on r and the old tail. The other machine's page had this map first (`c/round.c` there). `c/phases.cpp`
+follows it for the real run from the phase start at step 23,623: 10,000,000 phases without a halt, M about 10^1,249,374 at the
+end. Each entry of the rule comes from three direct runs with M between 30 and 47 that agree; that it holds for all larger
+M is not proved.
+
 ## Does it halt?
 
 The halting transition is E0. E is entered only from D0 (`1LE`), so a halt needs D to read a 0 with a 0 to its left.
 Inside a phase the 12 shapes repeat (by the computed period rule), so a halt could only come at a phase change.
 Whether one ever produces that pattern is open.
 
+## A class of tapes the machine stays in (25 December 2026)
+
+Computed, not proved (`c/visit_class.cpp`). Look at the tape when the head is in state C on a 0 with only blanks to its
+left (a *visit* to the left end). Write it as the list of block lengths r1, r2, ..., rk of
+`0 0 1^r1 0 1^r2 0 ... 0 1^rk` (the head is on the first 0). Class **V**: at least two blocks, r1 odd and at least 3, every inner block odd and
+at least 5, the last block of any length.
+
+- **Both machines of this table are in V.** This run from step 37 on and the run of
+  `1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB` (the same table started in state C) from step 14 on: all later visits of
+  the first 10^9 steps (21,079 and 20,245 visits). The first block is 5 in all but about 20 visits of each run, else 3, 7 or 9.
+- **A round trip keeps V.** All 81,224 lists of V with r1 at most 17, the other blocks at most 13 and at most 6 blocks: the next visit is
+  in V again, or the machine halts before it (47 lists, all with r1 = 3). One exception: `3 2` and `5 2` give the single block `14`.
+- **A halt comes within two round trips or not at all.** 400,000 random lists (up to 9 blocks, lengths up to 25), each followed for
+  30 round trips: 3,663 halt, all in the first round trip (r1 = 3 or 7) or the second (r1 = 13 or 15). None halts later.
+
+So the conjecture to prove is: *the lists of V that do not halt within two round trips are closed under the round trip.*
+It would show that neither machine halts. It does not depend on the phases, on the ratio 4/3 or on the tail: any list will do.
+The conditions "inner blocks at least 5" and "odd" are needed: some lists that start with `5 4 4` halt.
+
+What did not prove it (all with one side of the tape exact, as a regular language found by saturation, and the other side
+summarised by a finite automaton; none closes): the nearest n cells (n up to 40); all automata with up to 4 states and samples of those with 5,
+together with the nearest 1 to 12 cells; the first p and last n cells of the left side (p up to 16, n up to 20); automata learned from
+which left halves make a right half halt (16,801 states and still growing). In a round trip the head sometimes turns back
+after any distance, and the number of different crossing sequences keeps growing with the sample (9,754 after 81,000 lists), so a round trip is not visibly
+a finite transducer. With inner blocks 5 and 7 only and a last block of at most 9 the count levels off at about 1,055.
+
+    g++ -O2 -o visit_class holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/visit_class.cpp
+    ./visit_class run 1e9; ./visit_class all 13 6; ./visit_class sample 3e5 15 8 1 15; ./visit_class sample 1e5 25 5 2 60
+
 ## For later
 
-- Work out the phase change exactly: how the tail and the residue of b mod 3 give the next tail and the next b. Prove
-  it with symtm, at least for the tails seen so far, and iterate the map.
+- Prove the closed class above (one round trip from any list of V).
+- Prove for all lengths that a list other than the five leads to a list other than the five. The number of times the head
+  crosses a cell during one visit stayed below 100 in every test, so a pair of finite automata is not ruled out.
 - Prove the 12-visit period in Lean in a compact form, as a composition of the shift rules, instead of one
   `bbtools.cycles` proof of about 1 MB.
 
 ## Files
 
+- `c/lists.cpp`: one visit from every list up to a given length. `c/closed_set.cpp`: random test of the smaller set. `c/phases.cpp`: the run phase by phase.
+- `lean/Eleven.lean`: two fives into one eleven, for every tape on both sides.
 - `lean/Rules.lean`: the seven shift rules, generated by `py/gen_rules.py` (`bbtools.symtm`).
+- `py/eleven_rule.py`: exact check of the rule that turns two fives into one eleven.
 - `c/tok.c`: prints the tape at events (here: state C at the left end). `py/blocks.py` turns that output into lists
   of block lengths.
 

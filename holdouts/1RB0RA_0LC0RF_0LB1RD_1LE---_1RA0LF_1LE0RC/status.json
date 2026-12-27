@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 24 November 2026.",
+ "asof": "Status as of 24 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The two long passes of an excursion over the <code>11010</code> block are proved in Lean for every block length (kernel). In between, the head works on a counter whose digits and carry rule are not decoded yet. The C simulator runs 10<sup>11</sup> steps without a halt."
+  "<b>The question is open.</b> The two long passes of an excursion over the <code>11010</code> block are proved in Lean for every block length (kernel). In between, the head works on a counter whose digit rule is found (a carry table of 73 entries, through the mirror machine) but not proved. From that table the future of the counter is computed exactly, with the machine itself run on every sweep that matters: 57,868,270,494,902,622,715 sweeps from now (about 7&middot;10<sup>40</sup> steps) it has turned into a slower counter, and at sweep 58,019,099,112,297,856,033 that one ends and a rebuild starts, with a block of 58,019,099,112,297,856,786 words. No halt up to there. The countdown of that rebuild is a chain of rounds of counting; 50 rounds are followed exactly (the longest adding about 4.4&middot;10<sup>114</sup> to the block side's binary count, 395 block words used), without a halt. How many rounds there are, and how the rebuild ends, is not known. The machine halts exactly four steps after A reads a 0 with four 1s on its right."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -22,7 +22,7 @@
   "outlook": "unknown",
   "route": "decode",
   "target": "unknown",
-  "model": "A halt needs C to read a 1 with a 1 on its right; the block passes are proved, but the counter's digits and carry rule are not decoded.",
+  "model": "A halt needs A to read a 0 with four 1s on its right. Counting has stayed two cells away from that, the three rebuilds so far one cell away. The run is predicted without a halt to sweep 58,019,099,112,297,856,033 (about 7*10^40 steps), where the next rebuild starts; its countdown is followed exactly through 50 rounds of counting without a halt and the number of rounds is not known; the last stage is not decoded, and the counter after it depends on a 8/3-map iterated about 10^19 times.",
   "proof": "No random model yet.",
   "basis": "digest VERDICT and open question; accelerated run to 4.94*10^13 steps",
   "confidence": "medium"
@@ -113,9 +113,63 @@
    "where": "<code>holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/py/carry.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "The halting pattern, four steps earlier",
+   "text": "The machine halts exactly four steps after state A reads a 0 that has four 1s directly on its right (A0 1RB, B1 0RF, F1 0RC, C1 1RD, then D reads a 1). The converse is a case check on the table (README). On 30,000 random tapes every halt later than three steps after the start was preceded by the pattern (8,470 of 8,470).",
+   "where": "the README, section &ldquo;What ends a counter&rdquo;"
+  },
+  {
+   "level": "trusted",
+   "title": "How close the run comes to the halting pattern",
+   "text": "In the first 2&middot;10<sup>10</sup> steps A reads a 0 about 1.8&middot;10<sup>9</sup> times. The number of 1s directly on its right is 0, 1 or 2, except 75 times when it is 3, and never 4. The 75 are at steps 10,743 to 16,957 (14), 57,577 to 63,623 (5) and 4,398,683 to 4,440,133 (56): all inside the three rebuilds of the counter, none during counting.",
+   "where": "<code>gcc -O2 -o near holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/c/near.c && ./near 2e10</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "A rebuild has stages, and the first cells of the counter are part of its state",
+   "text": "Replaying the third rebuild: the block is first rewritten in another word, then counted down slowly while the old counter goes on in another form, then the counter is rewritten as a whole and what is left of the block becomes fresh digits, about five words per digit. On made-up walls with only 0 to 3 digits the carries reach the end part within a few sweeps; its first rewrite also changes the first 44 cells, which the present counter keeps fixed, and in two of the four cases uses up the block. So the 15 trips per sweep belong to the present counter only. No made-up wall halted. These walls are not known to occur in the run.",
+   "where": "<code>python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/smallwalls.py</code>; the README, section &ldquo;What ends a counter&rdquo;"
+  },
+  {
+   "level": "trusted",
+   "title": "The carry streams are periodic: every digit from the fourth on receives the same stream of period 86",
+   "text": "In the carry table, digit 0 receives (X Y X X X) repeated, digit 2 a stream of period 29, and every digit from 3 to 45 and the end part the same stream of period 86; a digit returns to its state after 8 periods and has passed on 3. So the trip at which the k-th carry enters a digit and the state of all digits after n trips are exact integer computations for any n. Checked against the table run trip by trip on 6, 9 and 11 digits. About the table; its link to the machine is simulation.",
+   "where": "<code>python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/overflow.py check</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The next overflow: no halt before about 7&middot;10<sup>40</sup> steps (if the carry table is right), and no rebuild",
+   "text": "Counted from step 20,966,593 of the mirror run: the first carry enters the end part of the counter in sweep 2,451,333,747,878,070,949. The end part counts 14 carries; the 15th (sweep 56,325,058,932,979,237,517) rewrites it and adds two words to the tail; carries 16 to 37 turn the digits into another form from the far end; in sweep 57,868,270,494,902,622,715 that form reaches the first 44 cells. The block (then 57,868,270,494,902,623,468 words) is kept and the wall goes on as a slower counter: 16 values of its first 24 cells, one carry into the rest every 16 sweeps; 8,253 further sweeps run without a halt. Each sweep in which a carry reaches the last digit was run with the machine itself from the exact wall; between those sweeps the digits come from the carry table (checked, not proved).",
+   "where": "<code>python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/overflow.py</code>; the README, section &ldquo;The next overflow, computed exactly&rdquo;"
+  },
+  {
+   "level": "trusted",
+   "title": "The slower counter ends at sweep 58,019,099,112,297,856,033, where a rebuild starts",
+   "text": "The counter that the present one turns into sends one carry every 16 sweeps into the rest of its wall. A carry acts word by word (a word is a piece of the wall ending in 110) and what follows a word does not matter (299 of 299 random tests). Tables for the first 80 positions, learned by running the machine on prefixes (at most 25 carry states at a position), agree with the machine on 3,000 random walls and with a direct run of 515 carries. The carry streams are periodic, so the words after any number of carries are exact; every sweep in which a carry enters the last modelled word is run with the machine. 103 carries enter the far part; at carry 9,426,788,587,202,083 the block (58,019,099,112,297,856,786 words) is rewritten. With a stand-in block of 61 words the rebuild then counts the block down one word per doubling of the time; no halt in 8&middot;10<sup>9</sup> steps of it.",
+   "where": "<code>python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/slowcounter.py</code>; the README, section &ldquo;The slower counter, to its end&rdquo;"
+  },
+  {
+   "level": "trusted",
+   "title": "The countdown of the next rebuild, two rounds followed exactly",
+   "text": "In the countdown the tape splits at a boundary into a block side and a wall side that only exchange the head (it crosses left in state C and returns in a fixed pattern of three states). Round 1: the block side is a plain binary count of the returns; the wall counts in a third form, learned word by word from the machine; it ends at carry 177,046,725,398,184,954,669,862,262, when the head leaves the wall in state D, with 91 block words used. Round 2 (boundary 29 cells further right): the block side is a binary number that grows by 32 every 72 ticks; the wall grows once by 104 cells; it ends at wall tick about 2.1&middot;10<sup>50</sup>, when the head leaves in state F, with 170 block words used. The machine run on from that exact tape: no halt in 10<sup>9</sup> steps, a third round has started. Not proved: tables checked on random walls, every carry that matters run with the machine.",
+   "where": "<code>py/countdown.py</code>, <code>c/ticks.c</code>; README section &ldquo;The countdown of that rebuild, two rounds&rdquo;"
+  },
+  {
+   "level": "trusted",
+   "title": "Fifty rounds of the countdown, each set up by one rule",
+   "text": "A rule finds the boundary of each round (near the right end of the plain binary words on the block side, where the head always crosses left in state C and returns with period 3) and the formula of the block side, so rounds are chained without hand work. Fifty rounds followed from the start of the rebuild, the longest adding about 4.4&middot;10<sup>114</sup> to the binary count; no halt. The wall grows from 1,550 to 4,340 cells, and the block words in use stay near log2 of the longest round. Short rounds can eat words of the binary number; in two earlier rebuilds of the real run the countdown ended when short rounds had eaten all of it. Near misses of the halting pattern were seen only while the wall grows at its far end. Not proved: after every learning step the wall's rule is compared with the machine on whole walls (thousands of carries, sampled far ahead, and about 9,000 test walls), the block-side formula is checked at 26 times in each round, every carry that matters is run with the machine, and a second, differently built learner gives the same rounds 1 to 6.",
+   "where": "<code>py/rounds.py</code>, <code>py/countdown.py</code>, <code>py/streams.py</code>, <code>c/ticks.c</code>, <code>c/streams.cpp</code>; README section &ldquo;The countdown, round after round without hand work&rdquo;"
+  },
+  {
+   "level": "trusted",
+   "title": "The end of the countdown, with stand-in blocks",
+   "text": "Exact walls after seven different rounds, with the binary number cut to 0 to 8 words as if short rounds had eaten it, and a stand-in block: no halt in 3&middot;10<sup>8</sup> steps (35 tapes) and no near miss caused by the cut. Where the countdown really ends (1 or 2 words left), the whole block is turned into fresh 25-cell digits and a new counter starts with a new growing block; no near miss in that stage. With blocks of 60 to 500 words (16 lengths, 10<sup>9</sup> steps each) the same happens, and the run depends on the block length only modulo 5. Not proved for the real block.",
+   "where": "<code>py/laststage.py</code>, <code>c/laststage.c</code>; README section &ldquo;The countdown, round after round without hand work&rdquo;, paragraph &ldquo;If the countdown does end&rdquo;"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. It halts exactly when C reads a 1 with a 1 on its right. The passes never do this; the counter work between them is not a closed rule yet.",
+   "text": "Not known. It halts exactly four steps after A reads a 0 with four 1s on its right. The run is predicted without a halt to sweep 58,019,099,112,297,856,033 (about 7&middot;10<sup>40</sup> steps): the present counter turns into a slower one, and that one ends in a rebuild. The countdown of that rebuild is followed through 50 rounds of counting without a halt. Open: how many more rounds it has (each ends when the wall's counter runs out and both sides take a new shape), and whether its last stage, which turns about 5.8&middot;10<sup>19</sup> block words into fresh digits, can halt (with stand-in blocks of 60 to 500 words it does not, and the run depends on the block length only modulo 5); beyond it, the state of a counter of about 10<sup>19</sup> digits at its overflow, which depends on a map of the kind k &#8614; 8k/3 iterated once per digit.",
    "where": ""
   },
   {

@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 9 December 2026.",
+ "asof": "Status as of 24 December 2026.",
  "verdict": [
-  "<b>Open.</b> Decoded on 9 December 2026: the head is a ray bouncing among walls (two equal neighbouring cells) in alternating tape; each wall lets it through or turns it back according to the ray's phase. The walls form a counter whose low levels are exactly periodic (2, 8, 32 sweeps) and whose high part is chaotic. A halt needs a zero run 000 met in the wrong phase, which can only follow a turn on 1100; the random model expects about 0.05 halts per doubling of the sweep count, so a halt is plausible but far. A hunt on 9 December reached 3.17&middot;10<sup>15</sup> steps with no halt and no new turn on 1100; the wall count grows with the sweeps, so going further costs weeks of compute."
+  "<b>Open.</b> Decoded on 9 December 2026: the head is a ray bouncing among walls (two equal neighbouring cells) in alternating tape; each wall lets it through or turns it back according to the ray's phase. The walls form a counter whose low levels are exactly periodic (2, 8, 32 sweeps) and whose high part is chaotic. Since 24 December Lean proves that the low part goes round for ever, for every tape beyond it, unless the ray is lost out there; so a halt can only come from the high part. A halt needs a zero run 000 met in the wrong phase, which can only follow a turn on 1100; the random model expects about 0.05 halts per doubling of the sweep count, so a halt is plausible but far. A hunt on 9 December reached 3.17&middot;10<sup>15</sup> steps with no halt and no new turn on 1100; the wall count grows with the sweeps, so going further costs weeks of compute."
  ],
  "halting_odds": {
-  "asof": "9 December 2026",
-  "log10_p_ever": 0,
-  "p_ever": "about 1 in the model if turns on 1100 keep coming (at most about 0.04 halts per doubling of the sweep count); less if their rate falls (none in the last 8 doublings)",
-  "p_hunt": "about 0.1 for 100 times the compute of the 3.17*10^15-step run (weeks of one core: the simulator slows as the walls multiply)",
-  "outlook": "probably-halts-unreachable",
-  "route": "neither",
+  "asof": "25 December 2026",
+  "log10_p_ever": -1.5,
+  "p_ever": "a few percent if the halt chain's stages keep getting rarer at the measured pace; near 1 if their rate levels off",
+  "p_hunt": "about 0.01 for 100 times the compute",
+  "outlook": "unlikely",
+  "route": "proof",
   "target": "word",
-  "model": "A halt is a rightward ray reading 0001 with E on the first 0 (or 00001 with C). Such a run ahead of the ray only arises when the ray turns back on 1100; the returning ray reads that cell in E (halt) instead of C when the leftward ray between crossed 1-runs. Turns on 1100 came 3 times, all by sweep 96,715, none in the next 8 doublings of the sweep count to 3.17*10^15 steps (rate at most about 0.12 per doubling); for ordinary turns the return is in E 35% of the time; so at most about 0.04 halts per doubling of the sweeps (a factor 4 in steps). Median halt some 14 doublings past the run so far, near 10^22 steps.",
-  "proof": "A non-halting proof would have to show that turns on 1100 always come back in the safe phase; in the pure retrace case they do (proved by hand in the README's argument, not in Lean), but local configurations with 1-runs in between halt, so it depends on the chaotic high part.",
-  "basis": "Claims 'The ray rules' (Lean), 'Halting needs a 000 met in phase E' (Lean), 'Near misses' and 'The random model' (c/raysim.cpp to 10^15 steps, stats mode to 10^12). Hunt of 9 December (tools/longrun job 1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC-hunt-1e17, c/raysim_lr.cpp): no halt and no new turn on 1100 to 3,173,163,230,999,250 steps (29,830,411 sweeps); stopped there because the rate had fallen to about 5*10^12 steps a minute (10^17 would take weeks).",
+  "model": "A halt needs four visits of rightward sweeps to one place with the arrival state alternating. Pooled over eight of the nine machines with the same core (runs to between 1.5*10^15 and 7*10^18 steps): stage 1 came 385 times, stage 2 88 times, stage 3 12 times, a halt never. Beyond 10^12 steps stage 2 follows stage 1 in 7% of the cases (48% before 10^9), and stage 3 came once in about 43 factors of 10.",
+  "proof": "Stage 2 never came when the head turned back before the place where the last head had turned (440 of 440), but on some tapes with 111 it can, so a proof needs a statement about the runs of 1s at the far end of the tape.",
+  "basis": "holdouts/halving-cascade/README.md, section 7; an extrapolation from few events",
   "confidence": "low"
  },
  "claims": [
@@ -77,6 +77,18 @@
    "where": "<code>lean/Sweeps.lean</code>, written by <code>py/sweeps.py</code>"
   },
   {
+   "level": "kernel",
+   "title": "The low part never stops, unless the ray is lost beyond it",
+   "text": "From the start of the 32-sweep cycle with at least 17 pairs <code>10</code> of the third long stretch and <em>any</em> tape behind them, either the low part goes round for ever, its two long stretches 32 and 8 cells longer each time, or at some arrival the ray never comes back from the pairs: the machine halts further right or runs there for ever. Two generated tables are behind it, both checked by the kernel: 1,066 claims about how the head can come back from a tape of which only the first cells are known (three pairs left of the arrival it is always the same leftward ray), and 1,313 entries showing that the 37 arrivals of a cycle never use up more than 14 pairs, since the cycle adds 12.",
+   "where": "<code>forever</code>, <code>lean/Forever.lean</code>; <code>cycle32</code>, <code>lean/Cycle32Glue.lean</code> (written by <code>py/cycle32.py</code>); <code>sound</code>, <code>lean/Return.lean</code>; <code>lean/ReturnData.lean</code> (written by <code>py/returns.py</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "The run from blank tape is on that cycle; a halt can only come after the ray is lost beyond it",
+   "text": "After 130,171 steps from blank tape (sweep 128) the machine is at the start of the cycle with 27 pairs. So the low part goes round for ever or the ray is lost beyond the third stretch, and if the machine halts, the ray has first been lost there. These steps too are evaluated by the kernel.",
+   "where": "<code>run_from_blank</code>, <code>lost_of_haltsFromBlank</code>, <code>lean/FromBlank.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "The ray simulator, and no halt in 3.17&middot;10<sup>15</sup> steps",
    "text": "<code>c/raysim.cpp</code> runs the ray picture exactly: flights in O(log n) (Fenwick tree of complements, set of wall positions), the steps at walls one by one, every halting transition checked. It agrees with direct simulation on all 16,387 sweep snapshots of the first 10<sup>9</sup> steps (byte-identical). It ran 10<sup>14</sup> steps in 170 s (5,285,579 sweeps) and 10<sup>15</sup> steps without a halt. The checkpointed version <code>c/raysim_lr.cpp</code> (same model; resuming from a checkpoint reproduces a straight 10<sup>12</sup>-step run exactly) ran on 9 December to 3,173,163,230,999,250 steps (29,830,411 sweeps, tape from -59,660,822 to 308,374, 107,872 walls) without a halt.",
@@ -85,7 +97,7 @@
   {
    "level": "trusted",
    "title": "The low levels are periodic",
-   "text": "Grouping the walls into clusters between blocks longer than 40 cells, level 0 repeats with period 2 sweeps (from sweep 19), level 1 with period 8 (from 108), level 2 with period 32 (from 112); 10 sweeps of each 32 go into the irregular high part. The left end moves 2 cells a sweep, the first block grows by 1 cell a sweep, the second by 1/4. Sweep S ends near step 3.6&middot;S<sup>2</sup>.",
+   "text": "Grouping the walls into clusters between blocks longer than 40 cells, level 0 repeats with period 2 sweeps (from sweep 19), level 1 with period 8 (from 108), level 2 with period 32 (from 112); 10 sweeps of each 32 go into the irregular high part. The left end moves 2 cells a sweep, the first block grows by 1 cell a sweep, the second by 1/4. Sweep S ends near step 3.6&middot;S<sup>2</sup>. From sweep 128 on the period 32 is now a theorem, for as long as the ray comes back from the high part.",
    "where": "snapshots of <code>c/leftsnaps.c</code> to 3&middot;10<sup>8</sup> steps; <code>raysim ... depth</code>"
   },
   {
@@ -120,10 +132,28 @@
    "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
   },
   {
+   "level": "heuristic",
+   "title": "Draft rule table (batch decode pass, 2026-12-21): open-ended",
+   "text": "At 10^9 steps the 16973 visits to the tape ends show 4102 different kinds of change (1722 of them first seen in the second half); the 10 most common cover only 66%. Changes stay near the ends (only 8% of visits reach the far half; median 14 words changed). The number of words on the tape keeps growing (1 → 240 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps. Commonest kinds: L-end visits C→C (2045 times): z0 → 2; z1 → y1 + 1; z2 → 4; z3 → 2; z4 → 4, rewriting i^* a^* 0 a^* 010 to 0 j^* 0 a^* e^* 0 a^* e^* 0 at N3 | L-end visits C→C (2043 times): x0 at M → x0 + 2; z0 → 2; z1 → y1 + 1; z2 → 4; z3 → 2; z4 → 4, rewriting i^* a^* 0 a^* h^* to 0 j^* 0 a^* e^* 0 a^* e^* 0100 at N3 | L-end visits C→C (1022 times): x0 at M → x0 − 1; x1 at M → x1 − 2; z0 → 2; z1 → y1; z2 → 2; z3 → 3; z4 → 2; z5 → 2, rewriting 0 j^* 0 a^* e^* 0 a^* e^* 0100 to i^* a^* e^* 0 a^* e^* h^* at N3.",
+   "where": "<code>holdouts/1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The decode reduces it to whether a turn on <code>1100</code> ever comes back in phase E, which depends on the chaotic high part. <b>Next step.</b> A halt hunt with <code>c/raysim.cpp</code> past 10<sup>15</sup> steps (cheap: hours for 10<sup>17</sup>); and the same ray picture should be tried on 1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA and 1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD.",
    "where": ""
+  },
+  {
+   "level": "kernel",
+   "title": "One core in nine machines",
+   "text": "This table contains a core of seven transitions that eight other holdouts share. From any tape the machine follows the core, and it halts exactly when the core runs into <code>0001</code>, as long as it never runs into <code>0000</code>, the only place where the nine tables differ. From blank tape that place is met at the far end of the tape, so this does not decide the machine.",
+   "where": "<code>follow</code>, <code>halts_iff</code>, <code>holdouts/halving-cascade/lean/Core.lean</code>; the table in <code>Nine.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The only way to halt: a chain of four visits",
+   "text": "If this machine halts from blank tape, its run comes through four fixed configurations in this order, each with the same tape R behind, where R contains a 1: <code>c&gt; 0 1 0 0 R</code>, <code>a&gt; 1 1 1 0 0 R</code>, <code>a&gt; 1 0 0 R</code>, <code>c&gt; 0 0 R</code> (a and c are the core's names of two states). This says what a halt needs; it does not decide the machine.",
+   "where": "<code>H5380_chain</code>, <code>holdouts/halving-cascade/lean/NineChain.lean</code>; <code>Core.chain</code> in <code>Chain.lean</code>"
   },
   {
    "level": "trusted",
@@ -149,6 +179,11 @@
     "level": "kernel",
     "value": "19 wall rules",
     "text": "How a wall lets the ray through or turns it back, proved in Lean; plus 22 whole sweeps for all block lengths."
+   },
+   {
+    "level": "kernel",
+    "value": "32 sweeps, for ever",
+    "text": "The low part goes round whatever stands beyond it, unless the ray is lost there; proved for the run from blank tape from step 130,171 on."
    },
    {
     "level": "trusted",
@@ -186,7 +221,8 @@
     "heading": "The counter",
     "html": [
      "<p>The walls gather in clusters between long blocks. The cluster at the left end repeats every 2 sweeps, the next every 8, the next every 32; the first block grows one cell a sweep, the second a quarter. Of every 32 sweeps, 22 stay in these low levels (each proved in Lean for every block length, <code>lean/Sweeps.lean</code>) and 10 are carries into the high part, which is irregular: blocks of a few to 10<sup>5</sup> cells, a slowly growing number of walls (4,730 at sweep 4,194,304).</p>",
-     "<pre>sweep 4,194,304 (step 6.3e13): each wall as  gap : its cell\n1:0 4:1 9:1 4194337:1 9:1 5:1 1:1 1:1 1048612:0 12:1 1:1 1:1 27:1 19:1 1749197:1 ... 4,715 more walls</pre>"
+     "<pre>sweep 4,194,304 (step 6.3e13): each wall as  gap : its cell\n1:0 4:1 9:1 4194337:1 9:1 5:1 1:1 1:1 1048612:0 12:1 1:1 1:1 27:1 19:1 1749197:1 ... 4,715 more walls</pre>",
+     "<p><b>Proved for every tape beyond (24 December 2026).</b> Cut the tape a little way into the third long stretch. Lean's kernel shows that whatever stands beyond the cut, the low part goes round its 32-sweep cycle for ever, or the ray is lost out there at some arrival (it halts, or never comes back). The reason: three pairs <code>10</code> before the far tape, everything that comes back is the same leftward ray, and the pairs it uses up never outrun the 12 pairs the cycle adds. The run from blank tape is on this cycle from step 130,171 on, so a halt can only come from the irregular high part.</p>"
     ]
    },
    {
@@ -211,6 +247,17 @@
     ]
    },
    {
+    "id": "draft-rules",
+    "eyebrow": "Batch decode pass",
+    "heading": "Draft rule table",
+    "html": [
+     "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC/DRAFT_RULES.md</code>.</p>",
+     "<p>At 10<sup>9</sup> steps the 16973 visits to the tape ends show 4102 different kinds of change (1722 of them first seen in the second half); the 10 most common cover only 66%. Changes stay near the ends (only 8% of visits reach the far half; median 14 words changed). The number of words on the tape keeps growing (1 → 240 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10<sup>7</sup> steps.</p>",
+     "<p>Words: <code>a = 10</code>, <code>b = 1010111</code>, <code>c = 101011010110</code>, <code>d = 10101</code>, <code>e = 1</code>, <code>f = 101010101</code>, <code>g = 101101010101</code>, <code>h = 01010</code>, <code>i = 010101010</code>, <code>j = 1010101</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>2045</td><td>L C→C</td><td>none</td><td>at N3: <code>i^* a^* 0 a^* 010</code> &rarr; <code>0 j^* 0 a^* e^* 0 a^* e^* 0</code></td><td>z0 → 2; z1 → y1 + 1; z2 → 4; z3 → 2; z4 → 4</td></tr><tr><td>2043</td><td>L C→C</td><td>M a</td><td>at N3: <code>i^* a^* 0 a^* h^*</code> &rarr; <code>0 j^* 0 a^* e^* 0 a^* e^* 0100</code></td><td>x0 at M → x0 + 2; z0 → 2; z1 → y1 + 1; z2 → 4; z3 → 2; z4 → 4</td></tr><tr><td>1022</td><td>L C→C</td><td>M a, M e</td><td>at N3: <code>0 j^* 0 a^* e^* 0 a^* e^* 0100</code> &rarr; <code>i^* a^* e^* 0 a^* e^* h^*</code></td><td>x0 at M → x0 − 1; x1 at M → x1 − 2; z0 → 2; z1 → y1; z2 → 2; z3 → 3; z4 → 2; z5 → 2</td></tr><tr><td>1021</td><td>L C→C</td><td>none</td><td>at N3: <code>0 j^* 0 a^* e^* 0 a^* e^* 0 e^* 0 a^* e^*</code> &rarr; <code>i^* a^* e^* 0 a^* e^* 010 e^* 0 a^*</code></td><td>z0 → 2; z1 → y1; z2 → 2; z3 → 3; z4 → 2; z5 → 2; z6 → y6 + 1</td></tr><tr><td>1018</td><td>L C→C</td><td>M a</td><td>at N3: <code>i^* a^* e^* 0 a^* e^* 010 e^* 0 a^* 0 a^*</code> &rarr; <code>0 j^* 0 a^* e^* 0 a^* e^* 010 e^* 0 a^* 0 a^* e^*</code></td><td>x0 at M → x0 − 1; z0 → 2; z1 → y1 + 1; z2 → 2; z3 → 3; z4 → 2; z5 → 4; z6 → 1/4·y1 + 57/4; z7 → 5; z8 → 4</td></tr><tr><td>1017</td><td>L C→C</td><td>M a</td><td>at N3: <code>0 j^* 0 a^* e^* 0 a^* e^* 0 e^* 0 a^* i^*</code> &rarr; <code>i^* a^* 0 a^* 010 e^* 0 a^* e^* 0 a^* 0</code></td><td>x0 at M → x0 + 4; z0 → 2; z1 → y1; z2 → 4; z3 → 2; z4 → 1/4·y1 + 31/2; z5 → 4; z6 → 3</td></tr></tbody></table></div>"
+    ]
+   },
+   {
     "id": "related-machines",
     "eyebrow": "Family",
     "heading": "Related machines",
@@ -221,7 +268,7 @@
    }
   ]
  },
- "summary": "Decoded: the head is a ray among walls (pairs of equal cells) in alternating tape; the low levels of the resulting counter repeat every 2, 8 and 32 sweeps, the high part is chaotic. A halt needs a turn on 1100 that comes back in the wrong phase; random model about 0.05 per doubling of the sweeps. No halt in 3.17*10^15 steps; the hunt slows as the walls multiply.",
+ "summary": "Decoded: the head is a ray among walls (pairs of equal cells) in alternating tape; the low levels of the resulting counter repeat every 2, 8 and 32 sweeps, the high part is chaotic. Lean: the low part goes round for ever, for every tape beyond, unless the ray is lost there. A halt needs a turn on 1100 that comes back in the wrong phase; random model about 0.05 per doubling of the sweeps. No halt in 3.17*10^15 steps; the hunt slows as the walls multiply.",
  "family": "a ray among mirror walls: a counter with periodic low levels and a chaotic high part",
  "decision": "open"
 }

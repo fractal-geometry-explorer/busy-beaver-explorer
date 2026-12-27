@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA: the word is an odometer of binary counters; phases followed to tick 90",
+ "text": "The tape of 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA is a word and a binary clock; tick n of the clock is 2^(n-1) trips of the head into the word. One trip adds one to a chain of fixed-width binary counters separated by longer blocks, each separator of 4m+1 cells passing 2^(m-1) increments per overflow to the counter on its left. The rule was read off the table and agrees with the machine on 19,816 of 19,816 random words and on all 2,097,141 ordinary trips of tick 22. With it whole ticks are done by arithmetic. When the leftmost counter overflows the head can come back in state D, word and clock merge and a new phase starts; an accelerated run that uses the real machine for these changes agrees with the plain run at all 27 visits up to 2.6e8 steps and finds the phase ends in ticks 19, 37, 59 and 90, with no halt. After tick 90 a new clock grows through the old one; a second driver that allows this follows the run to a clock of 241 digits (about 10^72 trips) with no halt, and stops where a carry of about 2^242 steps rebuilds the clock at the far right. Tested, not proved.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA"
+ ]
+}

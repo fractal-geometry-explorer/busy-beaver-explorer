@@ -148,6 +148,14 @@ mark rules interactively.
   only (the same explorer); at 36 and 40 digits its cut classes are the Python certificate's (measure 5.9 × 10⁻⁶ and
   1.5 × 10⁻⁶, evaluated by `native_decide`).
 
+- *Two more machines on this table* (`lean/BB6/Starts.lean`, `lean/thm/OtherStarts.lean`, kernel only; 26 December):
+  `1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE` halts from blank tape iff this table does from blank tape in state C, and
+  `1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---` iff it does from state B. The three runs never meet (the count mod 3 of `Count3.lean`),
+  so clean-tape widths are 4, 0 and 2 mod 6 for the starts A, C and B. A halt of either needs a clean tape of width ≥ 65,540
+  in the cut classes at every depth (`m1_halt_clean`, `m2_halt_clean`). The exhaustive check below is about all clean tapes, so
+  it covers all three. `blankrun/cells.c` compares the mark model with each machine cell by cell (10¹⁰ steps), `blankrun/three.c`
+  follows the three runs in the model.
+
 **Proved by certificates with independent checkers** (`cert/`): the exact end of the loop (40,991 classes; 83,699
 for starts in either phase), the short exit from the loop (358 classes), and the route tree to 36 and 40 digits.
 Every endgame, any-phase and exit leaf also checks through the Lean-verified symbolic model (`lean/CheckEndgame.lean`,
@@ -156,6 +164,11 @@ Every endgame, any-phase and exit leaf also checks through the Lean-verified sym
 **Exhaustive computation** (`csearch/nrefdfs2.c`, its 128-bit copy `csearch/nrefdfs2w.c`, `dfs/`): every clean tape
 below 2^65 reaches the next clean tape without a halt: 205 billion settled classes and 662 billion direct runs, about
 6.7 × 10^55 machine steps (`dfs/merged64.txt`; to 60 digits, `dfs/merged60.txt`).
+
+**The depth in steps** (estimated): from blank tape the machine's steps grow like 0.0224 W³ in the tape width W (measured
+directly at every power of two from W = 128 to 8,192, where it takes 12,302,443,249 steps; the ratio stays between 0.0207
+and 0.0226). The run followed in the mark model to width 2⁴³ (`blankrun/`) is therefore about 10³⁷ steps, and the
+exhaustive check to width 2⁶⁵ reaches about 10⁵⁷.
 
 **Measured and heuristic** statements (how runs enter the loop, the odds of a halt beyond the exhaustive range) are
 marked as such in the notes and on the summary page; they are not proofs.

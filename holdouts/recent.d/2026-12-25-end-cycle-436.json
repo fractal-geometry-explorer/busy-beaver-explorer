@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Three machines repeat at the end where they could halt, and why that does not decide them",
+ "text": "1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC, 1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD and 1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA share a table and can halt only at one end of the tape. That end repeats every 436 visits. Lean proves the cycle for every tape beyond it, and also gives a tape on which the next return is different. The cycle has not broken in 10^11 steps of any of the three; with random tapes it breaks about once in a million returns. The machines stay open.",
+ "rests": "Lean kernel (lean/Cycle.lean, CycleTwins.lean; axioms propext, Quot.sound); C and C++ runs (trusted) for the 10^11 steps; the break rate is heuristic",
+ "machines": [
+  "1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC",
+  "1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD",
+  "1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA"
+ ]
+}

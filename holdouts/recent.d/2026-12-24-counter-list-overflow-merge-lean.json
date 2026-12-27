@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "proof",
+ "title": "Binary-counter list: overflow and merge proved in Lean",
+ "text": "For 1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC two of the four trip rules beside the drain step are now proved in Lean for any number of counters: overflow (the head runs off the right end, the old wall becomes the first counter) and merge (an empty counter in front of a separator 1 is closed up). Rebuild and merge-overflow are still only checked against the machine.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC"
+ ]
+}

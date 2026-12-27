@@ -128,6 +128,29 @@ The exact orbit, with repeated cycles jumped, reaches 3.9·10^361 nodes; the Y c
 entered 456 times, never on the line (closest 10,704), but for every m < 67 some entry has Q − 3M + 1 = 0 mod m. So no
 congruence with a small modulus decides it. Programs only, not Lean.
 
+## Shifts only: no halt in 10^25,469 steps (25 December 2026)
+
+Every piece of `classes_mod2.json.gz` has start counts s + 2x and target counts t + 2x. So the node map of this machine
+only **shifts, swaps and resets** its two or three counts and never multiplies one, unlike the map of the relative, where
+counts are multiplied by 4 or 8. All growth comes from cycles of 3, 4 or 8 pieces that repeat until one count runs out.
+
+`c/shift.cpp` uses this: a count is a big number plus a small offset, a node needs no big arithmetic, and a repeated
+cycle is jumped at once, with the exact number of steps. 25 minutes took it through 10^12,734 nodes (40,308,089 jumps)
+to more than **10^25,469 steps**, with counts of about 12,735 digits, and no halt. DeepMind states 10^13,855 for this machine,
+without saying how it was reached.
+
+- **Steps per piece** (`stepcost.py` in the relative's folder): linear in the counts on all 8,015 pieces, from 69,223
+  plain runs that all end on the predicted tape.
+- **Against the run from blank tape** (`blank.c` there): 20,000 nodes in a row, from step 9,980 to step 7,905,900,782, are
+  the same tapes at the same steps.
+- **Against `deep.cpp`**, which does all arithmetic in full: the states after each of the first 100,000 jumps, to
+  10^1,309 steps, are identical. 26 of these jumps lie in the first 4,000,000 nodes and land on the map without jumps.
+- **Against the older accelerated simulator** (`crosscheck.py` there): all 1,427 nodes it shows up to 10^14 steps agree.
+- **Distance to the line.** At the visits of Y with M and Q of different parity, Q - 3M + 1 took 28,020 different values.
+  The closest one relative to the size of the counts was a factor 10^-3.2.
+
+State at the end (after 3,283,632,128 map steps), to compare another run: class 5302, step mod 2^61-1 = 344721967790119111, counts mod 2^61-1 = 36901 1777458198622817546.
+
 ## What is proved, and where
 
 - `lean/Blank.lean` (generated): the halting configurations; no halt in 10⁴ steps (kernel) and 10⁷ (`native_decide`).
@@ -158,6 +181,14 @@ python3 $R/explore.py /tmp/cert.json                    # the replay certificate
 python3 $R/gen.py --check                               # re-checks py/replay/cert.json.gz in Python, writes nothing
 python3 holdouts/1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA/py/rules.py     # rewrites lean/Rules.lean
 python3 holdouts/1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA/py/turns.py 1e7 | grep ' L  A> 000 '   # the counters at each left turn
+D=holdouts/1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD ; E=holdouts/1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA
+python3 $D/py/closure/stepcost.py $E/py/closure/classes_mod2.json.gz /tmp/m2.txt     # steps of every piece, 5 seconds
+g++ -O2 -march=native -o /tmp/shift $E/c/shift.cpp -lgmpxx -lgmp                     # needs libgmp-dev
+/tmp/shift /tmp/m2.txt 0 21 300 1e12 -w 2503:0,-3,1,1 -w 2878:0,-3,1,1               # 5 minutes
+g++ -O2 -march=native -o /tmp/deep $D/c/deep.cpp -lgmpxx -lgmp && gcc -O2 -o /tmp/blank $D/c/blank.c
+/tmp/deep /tmp/m2.txt 0 21 60 4e6 -t /tmp/t2 4000000                                 # the map without jumps
+python3 $D/py/closure/nodetapes.py $E/py/closure/classes_mod2.json.gz /tmp/t2 7.9e9 > /tmp/x2
+/tmp/blank 1LB0RD_0LC0LF_1RD0LB_1RE---_0RA0RB_0RE0LA F 1e10 < /tmp/x2                # the table in a mirror, 40 seconds
 ```
 
 <!-- related machines: written by holdouts/related.py -->

@@ -10,22 +10,23 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 3 December 2026.",
+ "asof": "Status as of 18 December 2026.",
  "verdict": [
+  "<b>The question is open, and reduced to the same map as <a href=\"../1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/explainer.html\"><code>1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC</code></a>.</b> This machine is that machine's table started in state C. Lean proves (kernel only) that its run reaches the step start <code>1 A&gt; 0 (110)^52 1</code> after 10,980 steps, so it halts from blank tape exactly when the orbit of the same step map from (wall 1, N = 52) reaches a halting step (if the map never answers stuck), and it never halts if the orbit of the same integer counter-stack model from (empty wall, 52) keeps its hypothesis for ever. That hypothesis holds for the first 20,000 steps in Lean's kernel and for 3,000,000 steps; N then has 1,754,894 bits, so no halt in the first 10<sup>528,275</sup> steps by exact integer computation.",
   "<b>The question is open.</b> At the visits of the head (state A) to the left end the tape is <code>A&gt;0 P (110)^N 1</code> with a short word P; N grows by about 3/2 per visit (…, 1080, 2457, 3690, 8325, 12492, 28122). Lean proves the eleven shift rules of the sweeps; the map is only observed."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "24 December 2026",
   "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
+  "p_ever": "not quantified (same mechanism as the sister machine 1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC)",
+  "p_hunt": "negligible: each step costs more than N machine steps (N has millions of bits)",
   "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "A 3n/2 map on a run of 110 with a short left-end word; the exact map (N, P) to (N', P') is not extracted, so the halting condition (F reading 1) is not reduced.",
-  "proof": "No random model yet.",
-  "basis": "status claims 'The samples' and 'Does it halt'; the same-table machine 1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC has a halting_odds row with no model either",
-  "confidence": "low"
+  "route": "model",
+  "target": "power",
+  "model": "Same table and same counter stack as 1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC, started elsewhere: a halt needs a count of the stack to fail, after a run of odd values about as long as the ratio of two neighbouring counts, and then two counts failing together. A coin model overcounts small pairs that are computed exactly and never fail, so no number is given.",
+  "proof": "The reduction to integers is proved for this machine too (Siblings.lean, not_halts_of_model); left is a 2-adic statement about the stack.",
+  "basis": "README of 1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC, sections 'Halting odds' and 'The same reduction for two same-table siblings'; py/prefixwalk.py of 1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA--- as an independent check",
+  "confidence": "medium"
  },
  "claims": [
   {
@@ -33,6 +34,24 @@
    "title": "The halting configurations",
    "text": "The machine stops exactly when it reads the symbol of a halting transition (F1); the generated statement covers every configuration.",
    "where": "<code>step_none_iff</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The same table as 1RB1LF_1LC1RD&hellip;, started in state C: the reduction carries over",
+   "text": "Renaming the states (A&rarr;C, B&rarr;A, C&rarr;B, D&rarr;F, E&rarr;D, F&rarr;E) turns this table into that of <a href=\"../1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/explainer.html\"><code>1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC</code></a>, so this machine halts from blank tape iff that table does when started in state C (<code>halts_iff_C</code>, by <code>TM.halts_of_map</code>). That run reaches <code>1 A&gt; 0 (110)^52 1</code> after 10,980 steps (<code>fromC_to_start</code>, <code>decide +kernel</code>). The step map <code>stepMap</code> of the other machine's <code>lean/Reduction.lean</code> is reused unchanged: if its orbit from (wall 1, 52) never answers stuck, this machine halts iff the orbit reaches a halting step (<code>halts_iff</code>).",
+   "where": "<code>H126070.halts_iff</code>, <code>H3292.halts_iff_from</code>, <code>holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/lean/Siblings.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Non-halting from the integer model alone",
+   "text": "The integer counter-stack model of the other machine (<code>mstepN</code>, <code>lean/Model.lean</code>) applies from the empty wall and N = 52: if along that orbit every step answers, N stays at least 5 and no K(0) appears off the pile, this machine never halts (<code>H126070.not_halts_of_model</code>). The kernel checks the first 20,000 steps of that orbit (<code>modelC_first</code>).",
+   "where": "<code>H126070.not_halts_of_model</code>, <code>H3292.not_halts_of_model_from</code>, <code>holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/lean/Siblings.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The integer orbit: 3,000,000 steps",
+   "text": "The same recursion with Python integers, from (empty wall, 52): the hypothesis of <code>not_halts_of_model</code> holds for 3,000,000 steps; N then has 1,754,894 bits, so no halt in the first 10<sup>528,275</sup> steps. Every step of the model is more than N machine steps.",
+   "where": "<code>python3 holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/py/modelorbit.py 3000000 C</code>"
   },
   {
    "level": "kernel",
@@ -107,6 +126,18 @@
    "where": "<code>python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA--- R C 1 bfs 530</code>"
   },
   {
+   "level": "heuristic",
+   "title": "Draft rule table (batch decode pass, 2026-12-21): drafted",
+   "text": "At 10^9 steps the visits to the tape ends follow 12 kinds of change, and the 10 most common cover 100% of them, so the run inside a phase is a short rule table (below). Changes stay near the ends (only 0% of visits reach the far half; median 4 words changed). The accelerated run (rleaccel_rec, setting 6b) reached about 10^934 steps. Commonest kinds: R-end visits B→F (9996 times): x0 at N3 → x0 + 3, rewriting 0 a^* 01 to 00 at N2 | R-end visits F→B (9977 times): x0 at N2 → x0 − 2; x1 at N1 → x1 + 6; z0 → 2, rewriting 00 to 0 a^* 01 at N0 | R-end visits F→B (6 times): x0 at N5 → x0 + y0 + 4, rewriting 0 a^* 00 to 01 at N2.",
+   "where": "<code>holdouts/1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Visit-to-visit rules (3, Lean)",
+   "text": "Each rule takes the tape at one visit of the head to an end cell to the tape at the next visit to that end, for every value of its variables and any tape beyond its window, proved by a symbolic run (single steps and shift rules) written out for Lean's kernel. Together they apply to 9974 of the 19998 consecutive visits observed in the last visits of 10<sup>9</sup> steps. Example: <code>L 0 (110110110)^v2 1 1 0 1 1 0 1 1 0 1 1 0 1 1 0 1 1 0 1 1 0 (111)^v1 1 1 1 1 1 1 1 1 0 F&gt; 0 0^inf</code> to <code>L 0 (110110110)^v2 1 1 0 1 1 0 1 1 0 1 1 0 1 1 0 (111)^v1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 0 B&gt; 1 0^inf</code>.",
+   "where": "<code>VisitRules.lean</code> (generated by <code>tools/ruledraft/autoprove.py</code>)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Open: the exact map (N, P) → (N', P') is not extracted, so the halting condition (F reading 1) is not reduced.",
@@ -126,7 +157,8 @@
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA--- R C 1 check 1e9",
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA--- R C 1 orbit 5000",
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA--- R C 1 bfs 300",
-  "holdouts/1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---/lean/check_big.sh"
+  "holdouts/1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---/lean/check_big.sh",
+  "holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/lean/check.sh      # Siblings.lean: this machine's reduction"
  ],
  "explainer": {
   "lede": "Nobody knows. The tape is a long run of the 3-cell word 110 that grows by half again between visits of the left end, while a short word at the left end keeps changing: the signature of a Collatz-like map.",
@@ -203,6 +235,18 @@
     "heading": "Open",
     "html": [
      "<p>The halting transition is F reading 1. Reducing it needs the exact sample map, which has not been extracted.</p>"
+    ]
+   },
+   {
+    "id": "draft-rules",
+    "eyebrow": "Batch decode pass",
+    "heading": "Draft rule table",
+    "html": [
+     "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---/DRAFT_RULES.md</code>.</p>",
+     "<p>At 10<sup>9</sup> steps the visits to the tape ends follow 12 kinds of change, and the 10 most common cover 100% of them, so the run inside a phase is a short rule table (below). Changes stay near the ends (only 0% of visits reach the far half; median 4 words changed). The accelerated run (rleaccel_rec, setting 6b) reached about 10<sup>934</sup> steps.</p>",
+     "<p>Words: <code>a = 1</code>, <code>b = 110</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>9996</td><td>R B→F</td><td>N3 a</td><td>at N2: <code>0 a^* 01</code> &rarr; <code>00</code></td><td>x0 at N3 → x0 + 3</td></tr><tr><td>9977</td><td>R F→B</td><td>N2 b, N1 a</td><td>at N0: <code>00</code> &rarr; <code>0 a^* 01</code></td><td>x0 at N2 → x0 − 2; x1 at N1 → x1 + 6; z0 → 2</td></tr><tr><td>6</td><td>R F→B</td><td>N5 a</td><td>at N2: <code>0 a^* 00</code> &rarr; <code>01</code></td><td>x0 at N5 → x0 + y0 + 4</td></tr><tr><td>5</td><td>R F→B</td><td>none</td><td>at N2: <code>b^* a^* 00</code> &rarr; <code>a^* 0 a^* 0 a^* 01</code></td><td>z0 → 2; z1 → y1 + 6; z2 → 2</td></tr><tr><td>3</td><td>R A→A</td><td>N1 b</td><td>at N0: <code>01</code> &rarr; <code>a^* 0 a^* 001</code></td><td>x0 at N1 → x0 − 3; z0 → 11; z1 → 3</td></tr><tr><td>3</td><td>R A→B</td><td>N3 a, N1 a</td><td>at N0: <code>001</code> &rarr; <code>0 a^* 01</code></td><td>x0 at N3 → x0 + 3; x1 at N1 → x1 + 2; z0 → 2</td></tr></tbody></table></div>",
+     "<p><b>Proved in Lean</b> (<code>lean/VisitRules.lean</code>, every value of the variables, any tape beyond the window): 3 visit rules, which apply to 9974 of the 19998 observed consecutive visits.</p>"
     ]
    },
    {

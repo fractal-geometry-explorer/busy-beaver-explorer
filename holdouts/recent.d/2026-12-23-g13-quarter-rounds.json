@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "lean",
+ "title": "Hole-wandering pair: gliders a whole run at a time in Lean, and why first blocks fall by 4",
+ "text": "For 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA and 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB, lean/AtmFast.lean proves that j plain gliders on a run are j moves of the arithmetic machine and that the batched machine `fast` reduces non-halting the same way (no_halt_of_fast). Lean's kernel now follows the run for 10^5 batched moves (round 17,820 of the first machine) and compiled Lean for 10^8 (rounds 17,931,685 and 18,069,442, about 1.78·10^22 and 1.96·10^22 machine steps by the tested step counts), past the old accelerated runs. The 3/2-power law of small first blocks has a mechanism: a 'quarter round' (first block odd, the run above the first mark odd, the sub-round on the bottom run ending in a split) takes the first block b to exactly floor((b+1)/4); 13.7% and 8.0% of rounds are quarter rounds, and chains of k of them are about 8^k (first machine) and 10^k (second) times rarer, counted over 10^10 rounds each (longest chains: 11 and 10). Both machines stay open.",
+ "rests": "Lean kernel for the batching and the reduction; native_decide for the 10^8 moves; trusted C++ counts over 10^10 rounds; the step counts are tested, not proved",
+ "machines": [
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA",
+  "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB"
+ ]
+}

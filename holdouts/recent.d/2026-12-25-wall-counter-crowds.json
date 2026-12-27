@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lemma",
+ "title": "Two wall counters: a halt needs four walls close together",
+ "text": "In 1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD and its mirror twin 1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD, a halt can only come from walls that crowd together. Lean proves that two merging walls never halt while a third stays away, for sweeps without a birth. A computer search with births finds no halt for any group of up to three close walls. Four close walls can halt, but few of the possible groups do. Both machines stay open.",
+ "rests": "Lean (kernel) for pairs of walls and sweeps; computation for births and groups of three",
+ "machines": [
+  "1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD",
+  "1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD"
+ ]
+}

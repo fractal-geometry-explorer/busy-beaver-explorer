@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "reduction",
+ "title": "Lean: the macro-engine halts-iff carried to the two holdouts with the same table",
+ "text": "1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC and 1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE are the table of 1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA started in state D and in state B. The engine's theorem holds from every state (halts_iff_node), so each of the two halts from blank tape if and only if the engine, started in that state, stops (lean/Siblings.lean). Both stay open.",
+ "rests": "Lean kernel (axioms propext, Quot.sound)",
+ "machines": [
+  "1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC",
+  "1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE",
+  "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA"
+ ]
+}

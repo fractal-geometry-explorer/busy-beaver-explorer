@@ -1,0 +1,33 @@
+{
+ "1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE": {
+  "machine": "1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE",
+  "theorem": "Map.lean: halts_iff (F_sem for every Good node)",
+  "spec": "map_21883.py",
+  "orbit": {
+   "matched": 326,
+   "last_k": 1336,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 260731448,
+   "last_raw": 766730079,
+   "seeking_k": 1484,
+   "wait": 233269921
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 216,
+   "inside_ok": 207,
+   "inside_halt": 9,
+   "inside_out": 0,
+   "outside": 384,
+   "outside_agree": 366,
+   "outside_differ": 18,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 40
+ }
+}

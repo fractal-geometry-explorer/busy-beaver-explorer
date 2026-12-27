@@ -34,6 +34,7 @@
 //   NT=3 ./bitlist run 100000000 ck.bin [resume.bin] run; checkpoint to ck.bin every 10 minutes; on a failure of
 //                                                    astep the state before it goes to ck.bin.fail
 //   ./bitlist tm 1000000000 ck.bin.fail              rebuild the tape of a saved state, run the machine up to H steps
+#include <sys/mman.h>
 #include <bits/stdc++.h>
 using namespace std;
 // The byte version (as in listmachine.cpp and perturb.cpp), for `verify` and for rebuilding the tape (`tm`).
@@ -108,28 +109,55 @@ static long long runTM(const St&x,long long H){ V L,R; cfgOf(x,L,R); long SZ=(lo
 
 }
 typedef uint64_t u64;
+int g_hint=0;
 
 static inline u64 rbit(u64 x){ x=__builtin_bswap64(x);
   x=((x>>4)&0x0F0F0F0F0F0F0F0FULL)|((x&0x0F0F0F0F0F0F0F0FULL)<<4);
   x=((x>>2)&0x3333333333333333ULL)|((x&0x3333333333333333ULL)<<2);
   x=((x>>1)&0x5555555555555555ULL)|((x&0x5555555555555555ULL)<<1); return x; }
 static inline u64 msk(int m){ return m>=64?~0ULL:((1ULL<<m)-1); }
+#ifdef __PCLMUL__
+#include <immintrin.h>
+static inline u64 pfx(u64 y){ return (u64)_mm_cvtsi128_si64(_mm_clmulepi64_si128(_mm_cvtsi64_si128((long long)y),_mm_set1_epi8((char)0xFF),0)); }   // prefix XOR as a carry-less product by all ones
+#else
 static inline u64 pfx(u64 y){ y^=y<<1; y^=y<<2; y^=y<<4; y^=y<<8; y^=y<<16; y^=y<<32; return y; }
+#endif
+#ifdef __AVX512DQ__
+// eight words at a time (24 Dec 2026): prefix XOR inside each word, and the carries between the words from the top bits
+#ifdef __VPCLMULQDQ__
+static inline __m512i pfxv(__m512i y){ const __m512i on=_mm512_set1_epi8((char)0xFF);   // carry-less product by all ones, each word of a pair
+  return _mm512_unpacklo_epi64(_mm512_clmulepi64_epi128(y,on,0x00),_mm512_clmulepi64_epi128(y,on,0x01)); }
+#else
+static inline __m512i pfxv(__m512i y){ y=_mm512_xor_si512(y,_mm512_slli_epi64(y,1)); y=_mm512_xor_si512(y,_mm512_slli_epi64(y,2)); y=_mm512_xor_si512(y,_mm512_slli_epi64(y,4));
+  y=_mm512_xor_si512(y,_mm512_slli_epi64(y,8)); y=_mm512_xor_si512(y,_mm512_slli_epi64(y,16)); y=_mm512_xor_si512(y,_mm512_slli_epi64(y,32)); return y; }
+#endif
+static inline __m512i ld8(const u64*p,int o){ __m512i v0=_mm512_loadu_si512((const void*)p), v1=_mm512_loadu_si512((const void*)(p+1));
+  return _mm512_or_si512(_mm512_srl_epi64(v0,_mm_cvtsi32_si128(o)),_mm512_sll_epi64(v1,_mm_cvtsi32_si128(64-o))); }
+// lane j gets carry ^ (XOR of the top bits of lanes below j); carry becomes carry ^ (XOR of all eight)
+static inline __m512i carryv(__m512i top,int&carry){ unsigned t=_mm512_movepi64_mask(top); unsigned q=t; q^=q<<1; q^=q<<2; q^=q<<4;
+  unsigned pe=((q<<1)&0xFF)^(carry?0xFFu:0u); carry^=(q>>7)&1; return _mm512_movm_epi64((__mmask8)pe); }
+#endif
 
 struct BV {
   vector<u64> a; size_t base=0, n=0;
   BV(){ a.assign(64,0); base=16*64; }
-  void ensure(size_t bits){ if(base+bits+128>a.size()*64) a.resize(max(a.size()*2,(base+bits+128)/64+1),0); }
+  // Large lists (over BIGW words, 8 MB) reserve RESW words of address space once and grow in place, touching 1/64 more
+  // than they need: no doubling and no copy.  clear() gives the memory back, tighten() the unused top.
+  static const size_t BIGW=(size_t)1<<20, RESW=(size_t)1100000000;
+  static void grow(vector<u64>&a,size_t need){ if(need>a.capacity()) a.reserve(max(need+need/16,RESW)); a.resize(need); }
+  void ensure(size_t bits){ size_t need=(base+bits+128)/64+1; if(base+bits+128>a.size()*64){ if(need>BIGW) grow(a,need+need/64); else a.resize(max(a.size()*2,need),0); } }
+  void tighten(){ size_t need=(base+n+128)/64+1; if(a.size()>BIGW&&need<a.size()/8*7){ size_t old=a.size(); a.resize(need+need/64);
+      size_t p=((size_t)(a.data()+a.size())+4095)&~(size_t)4095, q=(size_t)(a.data()+old)&~(size_t)4095; if(q>p) madvise((void*)p,q-p,MADV_DONTNEED); } }
   int get(size_t i)const{ size_t g=base+i; return (a[g>>6]>>(g&63))&1; }
   void set(size_t i,int b){ size_t g=base+i; if(b) a[g>>6]|=1ULL<<(g&63); else a[g>>6]&=~(1ULL<<(g&63)); }
   u64 get64(size_t i)const{ size_t g=base+i, w=g>>6; int o=g&63; u64 lo=a[w]>>o; if(o) lo|=a[w+1]<<(64-o); return lo; }
-  void clear(){ if(a.size()<64) a.resize(64,0); base=16*64; n=0; }
+  void clear(){ if(a.size()>BIGW) vector<u64>().swap(a); if(a.size()<64) a.resize(64,0); base=16*64; n=0; }
   void append64(u64 x,int m){ if(m<=0) return; ensure(n+64); x&=msk(m); size_t g=base+n, w=g>>6; int o=g&63;
     a[w]=(a[w]&msk(o))|(x<<o); if(o&&o+m>64) a[w+1]=(a[w+1]&~msk(o+m-64))|(x>>(64-o)); n+=m; }
   void push_back(int b){ append64(b,1); }
   int back()const{ return get(n-1); }
   void pop_back(size_t k){ n-=k; }
-  void push_front(int b){ if(base==0){ size_t used=(n+63)/64+2, hw=used/2+16; if(a.size()<used+2*hw) a.resize(used+2*hw,0);
+  void push_front(int b){ if(base==0){ size_t used=(n+63)/64+2, hw=used>BIGW?used/16:used/2+16; if(a.size()<used+2*hw){ if(used>BIGW) grow(a,used+2*hw); else a.resize(used+2*hw,0); }
       memmove(&a[hw],&a[0],used*8); memset(&a[0],0,hw*8); base=hw*64; } base--; n++; set(0,b); }
   int parity()const{ int q=0; size_t i=0; for(;i+64<=n;i+=64) q^=__builtin_parityll(get64(i)); if(i<n) q^=__builtin_parityll(get64(i)&msk(n-i)); return q; }
   void appendRange(const BV&s,size_t from,size_t to){ for(size_t i=from;i<to;i+=64){ int m=min<size_t>(64,to-i); append64(s.get64(i),m);} }
@@ -147,6 +175,7 @@ struct Scan { BV*out; int e; bool stopped=false; size_t pos=0;
     out->append64(y,m); pos+=m; e=(y>>(m-1))&1; return false; } };
 
 static BV AT, NW, NO; // scratch
+static void relax(){ for(BV*b:{&AT,&NW,&NO}) if(b->a.size()>BV::BIGW) b->clear(); }   // before a block: no old list in the scratch
 static int NT=1; static size_t TH=4096;
 // One bounce of the swept part w, fused: A = exclusive running XOR of w from c = cfix ^ parity(w), then the rswL scan of
 // A from e = 0 (and of the tail 1 :: s when hasTail).  out must end on a word boundary.  Returns the class (0 no stop,
@@ -157,18 +186,38 @@ static int scanW(const BV&w,int cfix,BV&out,bool hasTail,const BV&s,size_t&where
   size_t n=w.n, nwd=(n+63)/64; assert((out.base+out.n)%64==0); out.ensure(out.n+n+128); size_t ob=(out.base+out.n)/64;
   int T = nwd>TH ? NT : 1; Bpx.assign(T,0); Bpa.assign(T,0); Bw0.resize(T); Bw1.resize(T); Bcc.resize(T+1); Bee.resize(T+1); Bhit.assign(T,-1); Bhcc.assign(T,0);
   for(int b=0;b<T;b++){ Bw0[b]=nwd*b/T; Bw1[b]=nwd*(b+1)/T; }
-  #pragma omp parallel for num_threads(T) schedule(static,1) if(T>1)
-  for(int b=0;b<T;b++){ size_t L=min(n,Bw1[b]*64)-Bw0[b]*64; u64 am=(L&1)?0xAAAAAAAAAAAAAAAAULL:0x5555555555555555ULL; int px=0,pa=0;
-    for(size_t i=Bw0[b];i<Bw1[b];i++){ int m=min<size_t>(64,n-i*64); u64 x=w.get64(i*64)&msk(m); px^=__builtin_parityll(x); pa^=__builtin_parityll(x&am); }
-    Bpx[b]=px; Bpa[b]=pa; }
+  // small lists run without entering a parallel region: its cost alone would be several times the scan's
+  auto part1=[&](int b){ size_t L=min(n,Bw1[b]*64)-Bw0[b]*64; u64 am=(L&1)?0xAAAAAAAAAAAAAAAAULL:0x5555555555555555ULL; int px=0,pa=0;
+    size_t i=Bw0[b];
+#ifdef __AVX512DQ__
+    if(T==1){ size_t nf=n/64&~(size_t)7; int o=w.base&63; const u64*wp=w.a.data()+(w.base>>6);   // the XOR of the first nf words of w from one pass over the stored words
+      if(nf){ __m512i acc=_mm512_setzero_si512(); for(size_t j=0;j<nf;j+=8) acc=_mm512_xor_si512(acc,_mm512_loadu_si512((const void*)(wp+j)));
+        u64 t[8]; _mm512_storeu_si512((void*)t,acc); u64 R=t[0]^t[1]^t[2]^t[3]^t[4]^t[5]^t[6]^t[7]; u64 X=R>>o; if(o) X|=(R^wp[0]^wp[nf])<<(64-o);
+        px^=__builtin_parityll(X); pa^=__builtin_parityll(X&am); i=nf; } }
+#endif
+    for(;i<Bw1[b];i++){ int m=min<size_t>(64,n-i*64); u64 x=w.get64(i*64)&msk(m); px^=__builtin_parityll(x); pa^=__builtin_parityll(x&am); }
+    Bpx[b]=px; Bpa[b]=pa; };
+  if(T==1) part1(0); else {
+    #pragma omp parallel for num_threads(T) schedule(static,1)
+    for(int b=0;b<T;b++) part1(b); }
   pw=0; for(int b=0;b<T;b++) pw^=Bpx[b];
   int c=cfix^pw; Bcc[0]=c; Bee[0]=0;
   for(int b=0;b<T;b++){ size_t L=min(n,Bw1[b]*64)-Bw0[b]*64; Bcc[b+1]=Bcc[b]^Bpx[b]; Bee[b+1]=Bee[b]^Bpa[b]^(Bcc[b]&(int)(L&1)); }
-  #pragma omp parallel for num_threads(T) schedule(static,1) if(T>1)
-  for(int b=0;b<T;b++){ u64 ccm=Bcc[b]?~0ULL:0, eem=Bee[b]?~0ULL:0;
-    for(size_t i=Bw0[b];i<Bw1[b];i++){ int m=min<size_t>(64,n-i*64); u64 mm=msk(m); u64 x=w.get64(i*64)&mm; u64 Q=pfx(x)^ccm; u64 a=(Q^x)&mm; u64 y=(pfx(a)^eem)&mm;
+  auto part2=[&](int b){ u64 ccm=Bcc[b]?~0ULL:0, eem=Bee[b]?~0ULL:0;
+    size_t i=Bw0[b];
+#ifdef __AVX512DQ__
+    if(T==1){ size_t nf=n/64; int o=w.base&63; int cin=ccm?1:0, ein=eem?1:0; const u64*wp=w.a.data()+(w.base>>6); u64*op=out.a.data()+ob;
+      for(;i+8<=nf;i+=8){ __m512i x=ld8(wp+i,o), px=pfxv(x); int c2=cin, e2=ein; __m512i Q=_mm512_xor_si512(px,carryv(px,c2)), a=_mm512_xor_si512(Q,x), pa=pfxv(a);
+        __m512i y=_mm512_xor_si512(pa,carryv(pa,e2)); if(_mm512_test_epi64_mask(_mm512_andnot_si512(a,y),_mm512_andnot_si512(a,y))) break;   // a stop in these words: the plain loop finds it
+        _mm512_storeu_si512((void*)(op+i),y); cin=c2; ein=e2; }
+      ccm=cin?~0ULL:0; eem=ein?~0ULL:0; }
+#endif
+    for(;i<Bw1[b];i++){ int m=min<size_t>(64,n-i*64); u64 mm=msk(m); u64 x=w.get64(i*64)&mm; u64 Q=pfx(x)^ccm; u64 a=(Q^x)&mm; u64 y=(pfx(a)^eem)&mm;
       out.a[ob+i]=y; u64 hit=y&~a&mm; if(hit){ Bhit[b]=(long)(i*64+__builtin_ctzll(hit)); Bhcc[b]=ccm; break; }
-      ccm=((Q>>(m-1))&1)?~0ULL:0; eem=((y>>(m-1))&1)?~0ULL:0; } }
+      ccm=((Q>>(m-1))&1)?~0ULL:0; eem=((y>>(m-1))&1)?~0ULL:0; } };
+  if(T==1) part2(0); else {
+    #pragma omp parallel for num_threads(T) schedule(static,1)
+    for(int b=0;b<T;b++) part2(b); }
   for(int b=0;b<T;b++) if(Bhit[b]>=0){ size_t iA=Bhit[b]; out.n+=iA; where=iA;
       // A from the stop word on
       AT.clear(); size_t i0=iA/64; u64 ccm=Bhcc[b];
@@ -195,16 +244,16 @@ static bool endf(BS&st,BV&W,int e,int r,int zk,int p){
 }
 static void startOut(BV&o,bool zero){ o.clear(); if(zero){ o.base=16*64-1; o.n=1; o.a[15]&=~(1ULL<<63); } }
 static bool bounce_plain(BS&st,bool hasTail,int r){
-  startOut(NW,true); size_t where=0; int pw,e=0; int cls=scanW(st.w,1,NW,hasTail,st.s,where,pw,e); int p2=st.p^(1^pw);
+  startOut(NW,true); size_t where=0; int pw,e=0; int cls=scanW(st.w,1,NW,hasTail,st.s,where,pw,e); int p2=st.p^(1^pw); g_hint=pw;
   if(cls){ applyRest(st,cls,where,hasTail); swap(st.w,NW); st.k=0; st.O.clear(); st.p=p2; st.r=r; st.zk=0; return true; }
   if(hasTail) st.s.clear();
   return endf(st,NW,e,r,0,p2);
 }
 static bool bounce_o(BS&st,bool hasTail,int r){
-  int q=1^st.w.parity(); int p=st.p; bool flip=false;
+  int q=1^st.w.parity(); int p=st.p; bool flip=false; g_hint=0;
   if(q){ assert(st.O.back()); flip=true; }
   else { startOut(NO,true); size_t wh; int po,e1=0; int c1=scanW(st.O,0,NO,false,st.s,wh,po,e1);
-    if(c1||e1){ dmsg="even bounce blocked by far part"; return false; } p^=po; }
+    if(c1||e1){ dmsg="even bounce blocked by far part"; return false; } p^=po;  g_hint=po; }
   startOut(NW,false); size_t where=0; int pw,e=0; int cls=scanW(st.w,1,NW,hasTail,st.s,where,pw,e);
   if(!cls && !e && !r){ dmsg="A: F reaches blank end inside a crossing"; return false; }
   if(flip) st.O.set(st.O.n-1,0); else swap(st.O,NO);

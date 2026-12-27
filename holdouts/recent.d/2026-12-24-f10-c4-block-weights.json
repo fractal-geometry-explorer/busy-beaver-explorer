@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC: exact block weights, but no simple non-halting invariant",
+ "text": "In the queue model of 1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC each block keeps a fixed weight (position plus size/6) from its birth at the frontier until it reaches the front, and a halt needs a block of weight about 1. New blocks are born with weights between 6 below and 8 above the front weight, in a random-looking way, so the front weight is a walk with a small upward drift and no neighbour inequality is preserved. A random-walk estimate puts the chance of a halt after the 3.4*10^17 steps already run below 10^-200 (heuristic). The machine stays open.",
+ "rests": "trusted computation (pair model checked against the cell model on 400 visits; statistics on 2,500 visits); the odds are a heuristic estimate",
+ "machines": [
+  "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC"
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "negative",
+ "title": "A stack-of-blocks grammar cannot prove one machine: tapes with long blocks halt, the far tail decides",
+ "text": "For this machine every round sweeps the whole tape and rewrites the far tail. Written as gaps between 1s, two explicit tapes with long blocks and ordinary separators halt within 3 and 4 rounds, and closing the tape shapes under rounds with free block lengths reaches halting tapes. True runs from 38,400 two-block tapes of the known shapes (389,578 rounds) do not halt. Non-halting therefore rests on relations between exact block lengths along the orbit; the lemma that a merge always precedes exhaustion is false as a statement about all tapes of the family.",
+ "rests": "exact simulation of finite tapes (trusted computation); no proof",
+ "machines": [
+  "1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---"
+ ]
+}

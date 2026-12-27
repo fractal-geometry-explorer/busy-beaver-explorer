@@ -10,21 +10,22 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 3 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
   "<b>The question is open.</b> At the visits of the head (state B) to the left end the tape is <code>B&gt;0 0 [10] 1^N S</code>. The measured map is N → (3N + c)/2, c depending on N mod 4 and on the prefix, and the right word S grows when N is odd. Lean proves the fourteen shift rules of the sweeps; the map is measured by simulation, not proved."
  ],
  "halting_odds": {
-  "asof": "7 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "small: near misses die out (closest distance 1, 64 times, last at about 2^29 macro steps)",
+  "asof": "24 December 2026",
+  "log10_p_ever": -12000,
+  "p_ever": "about 10^-12,000 or less",
   "p_hunt": "negligible",
   "outlook": "unlikely",
-  "route": "proof",
-  "target": "receding",
-  "model": "Distance of each state to the map's halting arms (literals and guards relaxed); the closest states become rarer as the run grows, none within distance 1 after about 2^29 of the 10^9 macro steps. Closest: stepMacro arm `.mCL, 0 :: 0 :: _, _ => none`; the slots (0, 0) it needs held (1, 0) 35 times.",
-  "proof": "Approaches to the halting arms die out as the numbers grow; a size or monotonicity lemma on the list heads is the natural route.",
-  "basis": "new: DeepMind's computable segmented step map run natively to 1,000,000,000 macro steps with near-miss logging (jobs/dm-stepmaps-nearmiss, tools/deepmind/stepmap-nearmiss/summary.json, entry m056)"
+  "route": "model",
+  "target": "unknown",
+  "model": "The run is a walk on a ladder of prefixes: on a branch rung the main block M goes to about 3M/2, an odd M climbs and an even M drops to an early rung. A halt needs a prefix about as long as M. A branch climb makes the prefix about 4.8 times as long, so with M beyond 10^20,000 that takes about 40,000 odd values in a row, chance about 2^-40,000 if the parities behave like coin flips.",
+  "proof": "The map is proved in Lean for every prefix, with a condition for non-halting (the main block is long enough at every stage). The condition itself would need a bound on runs of odd values of a 3/2 map, for which no method is known.",
+  "basis": "new: py/ladder32.py of 1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA--- (orbit, map, climb, edge)",
+  "confidence": "medium"
  },
  "claims": [
   {
@@ -110,6 +111,48 @@
    "title": "No halting class among 22 contexts",
    "text": "Breadth first from the starting context, with every remainder at every context (whether or not the numbers can really produce that sequence of remainders, and only for m large compared with the contexts): 22 contexts expanded, 22 found, to depth 9. None of them halts; the search is not complete (the set of contexts keeps growing), and it says nothing about a halt that needs a context as long as the block itself. 8 contexts longer than 300 cells were not expanded.",
    "where": "<code>python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA--- R B 1 bfs 22</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Draft rule table (batch decode pass, 2026-12-21): drafted",
+   "text": "At 10^9 steps the visits to the tape ends follow 6 kinds of change, and the 10 most common cover 100% of them, so the run inside a phase is a short rule table (below). A visit often changes the tape far from the end the head came from (100% of visits change a word in the far half; median 3 words changed, 90th percentile 3): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The accelerated run (rleaccel_rec, setting 3b) reached about 10^630 steps; between its phase starts there are 19 kinds of change in 28 phases, and 2 exponent laws of the common kinds are not affine in one or two old exponents (with residues up to 8). Commonest kinds: L-end visits B→C (9997 times): x0 at N1 → x0 + 1; x1 at N2 → x1 − 2, rewriting 1 to nothing at N0 | L-end visits C→B (9997 times): x0 at N0 → x0 + 1; x1 at N1 → x1 − 2, rewriting nothing to 1 at N0 | L-end visits B→C (1 times): z0 → 11957, rewriting 1 b^* a^* to b^* at N0.",
+   "where": "<code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Visit-to-visit rules (2, Lean)",
+   "text": "Each rule takes the tape at one visit of the head to an end cell to the tape at the next visit to that end, for every value of its variables and any tape beyond its window, proved by a symbolic run (single steps and shift rules) written out for Lean's kernel. Together they apply to 19995 of the 19998 consecutive visits observed in the last visits of 10<sup>9</sup> steps. Example: <code>0^inf B&gt; 1 (011)^v1+2 (1)^v2+2 0^inf</code> to <code>0^inf C&gt; (011)^v1+3 (1)^v2 0^inf</code>.",
+   "where": "<code>VisitRules.lean</code> (generated by <code>tools/ruledraft/autoprove.py</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "The map from stage to stage, for every prefix",
+   "text": "At a stage the tape is a left end with two forms, m blocks 001, the head, and a word X. For every tape X and every m &ge; 3 the m blocks become (3m + 3 &minus; j)/2 blocks, with j = 1 for even m and 2 for odd m, and only j reaches X. The visits to the prefix that follow depend on X and j only, never on the length of the main block, and change the number of blocks by a constant; this holds whenever there are as many blocks as the visits use.",
+   "where": "<code>stage_run</code>, <code>knee_run</code>, <code>climb_run</code>, <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/Ladder.lean</code> and <code>Stage.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "It never halts as long as the main block stays long enough",
+   "text": "Take a graph of words in which every stage from one word ends at another one. If at every stage of the resulting map on (word, main block), started at the word 1 with 23 blocks (3,825 steps from blank tape), the main block is as long as the visits need, the machine never halts. That the graph goes on forever and that the condition holds at every stage are open; the condition holds at the 30,000 stages computed.",
+   "where": "<code>not_halts_blank</code>, <code>not_halts_of_safe</code>, <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/Ladder.lean</code> and <code>Stage.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "The first six rungs of the ladder",
+   "text": "Both outcomes (even and odd main block) from the words 1, 1011 and 10 (111)<sup>k</sup> 11011 for k = 2, 8, 119, 410, with their constants: an odd main block leads to the next word, an even one back to one of the first three. Seven of the twelve are checked by the kernel, five by compiled evaluation.",
+   "where": "<code>drop0</code> to <code>drop5</code>, <code>up0</code> to <code>up5</code>, <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/Ladder.lean</code> and <code>Stage.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A stack of 3/2 counters: it never halts unless a level runs out of blocks",
+   "text": "The word right of the head is a list of numbers, and the head builds blocks inside it by the same rules as in the main block, so the tape is a stack of counters. Each of the rules is proved for all lengths. Started at the word 1 with 23 blocks (3,825 steps from blank tape), the machine never halts if the rules always have an answer, that is, if no level needs a block when it has none and the main block keeps at least 3. That this holds at every stage is open; it holds at the 30,000 stages computed.",
+   "where": "<code>rule_ok</code>, <code>not_halts_blank_rules</code>, <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/Nest.lean</code> and <code>Rungs.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The pattern of the ladder",
+   "text": "With A(k) = 10 (111)<sup>k</sup> 11 and B(k) = 10 (111)<sup>k</sup> 11011, for every k: A(k) becomes A(3k/2 + 1) for even k and B((3k + 1)/2) for odd k; B(k) becomes A(3k/2 + 2) for even k and A((9k + 21)/4) for k = 3 mod 4. For k = 1 mod 4 (k at least 5) it becomes a number with a longer tail, whose next step depends on the next binary digits of k.",
+   "where": "<code>A_even</code>, <code>A_odd</code>, <code>B_even</code>, <code>B_three</code>, <code>B_one</code>, <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/Nest.lean</code> and <code>Rungs.lean</code>"
   },
   {
    "level": "open",
@@ -216,6 +259,18 @@
     "heading": "Open",
     "html": [
      "<p>The halting transition is F reading 1. The 3n/2 map itself never stops; whether the machine halts depends on what the right-end counter S does when it is fed by the odd values of N, which has not been worked out. Its sister machine <code>1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---</code>, which shares rows A, B and D, runs a 4n/3 map instead.</p>"
+    ]
+   },
+   {
+    "id": "draft-rules",
+    "eyebrow": "Batch decode pass",
+    "heading": "Draft rule table",
+    "html": [
+     "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/DRAFT_RULES.md</code>.</p>",
+     "<p>At 10<sup>9</sup> steps the visits to the tape ends follow 6 kinds of change, and the 10 most common cover 100% of them, so the run inside a phase is a short rule table (below). A visit often changes the tape far from the end the head came from (100% of visits change a word in the far half; median 3 words changed, 90th percentile 3): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The accelerated run (rleaccel_rec, setting 3b) reached about 10<sup>630</sup> steps; between its phase starts there are 19 kinds of change in 28 phases, and 2 exponent laws of the common kinds are not affine in one or two old exponents (with residues up to 8).</p>",
+     "<p>Words: <code>a = 1</code>, <code>b = 011</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>9997</td><td>L B→C</td><td>N1 b, N2 a</td><td>at N0: <code>1</code> &rarr; <code>∅</code></td><td>x0 at N1 → x0 + 1; x1 at N2 → x1 − 2</td></tr><tr><td>9997</td><td>L C→B</td><td>N0 b, N1 a</td><td>at N0: <code>∅</code> &rarr; <code>1</code></td><td>x0 at N0 → x0 + 1; x1 at N1 → x1 − 2</td></tr><tr><td>1</td><td>L B→C</td><td>none</td><td>at N0: <code>1 b^* a^*</code> &rarr; <code>b^*</code></td><td>z0 → 11957</td></tr><tr><td>1</td><td>L C→A</td><td>none</td><td>at N0: <code>b^*</code> &rarr; <code>10 a^*</code></td><td>z0 → 35873</td></tr><tr><td>1</td><td>L A→A</td><td>N1 a</td><td>at N0: <code>10</code> &rarr; <code>a^* b^*</code></td><td>x0 at N1 → x0 − 6; z0 → 2; z1 → 3</td></tr><tr><td>1</td><td>L A→B</td><td>N1 b, N2 a</td><td>at N0: <code>a^*</code> &rarr; <code>1</code></td><td>x0 at N1 → x0 + 2; x1 at N2 → x1 − 2</td></tr></tbody></table></div>",
+     "<p><b>Proved in Lean</b> (<code>lean/VisitRules.lean</code>, every value of the variables, any tape beyond the window): 2 visit rules, which apply to 19995 of the 19998 observed consecutive visits.</p>"
     ]
    },
    {

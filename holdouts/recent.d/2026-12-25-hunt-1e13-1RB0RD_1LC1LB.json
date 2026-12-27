@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "No halt in 10^13 steps for a machine with an exact halting word",
+ "text": "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD halts only if its head meets 110001 in state A. A run of 10^13 steps from blank tape did not halt, and neither did three comparison runs with one cell changed. The machine stays open.",
+ "rests": "computation (c/blockhunt.c, compared with a cell-by-cell run to 4·10^8 steps)",
+ "machines": [
+  "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD"
+ ]
+}

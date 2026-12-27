@@ -1,5 +1,8 @@
 # 1RB1LE_1LC1RE_1LE1LD_1LC0LA_1RF0LA_---0RA
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 144438. A BB(6) holdout, group G10 (one side of the tape grows like the square root of the step count, the other more slowly). Analysed by hand from the generated folder.
 
 | state | read 0 | read 1 |

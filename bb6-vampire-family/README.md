@@ -125,6 +125,8 @@ level as `1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---`, and their pages now say so
 
 ## What remains
 
+(The context read as a counter with borrows, and why that does not shorten the run: [`COUNTER.md`](COUNTER.md).)
+
 With the reduction proved, a halting proof of any one machine is `halts_of_check K` with `V.check K x0 = true`
 evaluated, where K is the halting pass. Two things are missing:
 
@@ -206,6 +208,7 @@ about 256 GB of memory.
 ## Files
 
 - [`py/family.py`](py/family.py): the core, the renaming of each machine onto it, the simulator, the E-event map.
+- [`py/counter.py`](py/counter.py): the context as a digit stack counted down by 2 or 3 per pass ([`COUNTER.md`](COUNTER.md)).
 - [`py/contexts.py`](py/contexts.py): chooses the table's contexts (writes [`py/contexts.txt`](py/contexts.txt)).
 - [`py/gen.py`](py/gen.py): writes every Lean file (symbolic proofs from `tools/py/bbtools/symtm`).
 - [`c/orbit.c`](c/orbit.c): the fast orbit, for any member of the family.

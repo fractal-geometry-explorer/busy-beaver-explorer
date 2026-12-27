@@ -14,3 +14,6 @@ case. Results: `holdouts/recent-proofs/followup/horn-solvers.md`.
 
 Needs `pip install z3-solver` (tested with 4.x / 5.4.1). A solver's answer is a candidate only: an invariant is to be
 checked in Lean (`omega` on each rule) before it counts.
+
+See also `tools/py/smtinv` (23 December 2026): a template search with linear inequalities per residue and
+small-value class and Farkas-found new inequalities, which reads the entries of `maps.py` directly (`from_chc`).

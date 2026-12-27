@@ -1,5 +1,8 @@
 # 1RB0RF_1LC1RA_0RD0LC_1LB1RE_---0RA_1RC1RA
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 72270. A marker 0 drifts through a long alternating sea one cell per sweep while a binary counter at the right end counts the sweeps; when the marker reaches the far end a reset sweep starts the next round, one cell wider.
 
 | state | read 0 | read 1 |

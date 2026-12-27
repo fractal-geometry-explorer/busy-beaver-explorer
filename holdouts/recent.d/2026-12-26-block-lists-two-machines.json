@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "reduction",
+ "title": "Two machines on one map of lists, followed for 10^521 steps",
+ "text": "1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB and 1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD--- have the same table with other state names. Lean now proves that the first one runs on the rules found for the second: its tape is a list of blocks, and each round changes the list by two simple rules. A faster program follows the first machine for more than 2^2026 steps (DeepMind states 10^45.9) and the second for more than 2^1732 (before: 2^244). Neither halts. The left end of the list is rebuilt the same way each time. That is not enough for a proof: Lean checks a list that begins with 20 of these blocks and halts after 2,461,508 steps. Such a list has more blocks of length 2 than the run can build up, and by a measure of that margin a halt is put below 10^-20. That is a rough estimate, not a proof.",
+ "rests": "Lean's kernel for the rules and the link; a Python program, checked against the machines, for the long runs; the odds are rough",
+ "machines": [
+  "1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB",
+  "1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---"
+ ]
+}

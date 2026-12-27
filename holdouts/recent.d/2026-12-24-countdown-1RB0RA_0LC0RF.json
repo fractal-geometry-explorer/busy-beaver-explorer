@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC: the countdown of its next rebuild followed through two rounds",
+ "text": "The countdown of the rebuild that starts at sweep 58,019,099,112,297,856,033 is not one count but a chain of rounds. In each, the block side and the wall side only exchange the head in a fixed pattern, so each is followed alone: the block side is a binary number, the wall a counter learned from the machine. Round 1 ends after 1.77&middot;10<sup>26</sup> carries, round 2 at about 2.1&middot;10<sup>50</sup> returns to the wall, with 170 of the 5.8&middot;10<sup>19</sup> block words used. No halt; a third round has started. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC"
+ ]
+}

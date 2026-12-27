@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "tool",
+ "title": "autoseq: a checker for first-order claims about automatic sequences",
+ "text": "New shared tool tools/py/autoseq: statements about k-automatic sequences (Thue-Morse, ruler, Pascal mod p and anything built from them by transducers, such as prefix XORs) written with +, <, quantifiers and sequence values are decided by automata, and the longest run of a letter is computed directly. Checked against brute force and classical theorems. First use: the copy-bit stream of 1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD, taken from the real run to 10^9 steps (8,596 bits, longest copy run 13), shows no sign of being 2-automatic by sweep number: its 2-kernel is as large as that of coin flips down to depth 9 (507 of 512 classes). So the 303-copy-bits lemma cannot be had by treating that stream as an automatic sequence as it stands. No decision.",
+ "rests": "trusted computation (self test against brute force; no proof certificate)",
+ "machines": [
+  "1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD"
+ ]
+}

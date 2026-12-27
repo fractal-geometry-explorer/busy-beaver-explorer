@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA: margins of the round model have closed forms at the ruler levels",
+ "text": "On the pure run of 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA (10,000 model cycles, levels up to 8,126 digits) the near-halt margins sit only at the levels 5, 13, 29, 61, 125, 253 and follow closed forms: odd-mark margin exactly 2, short overflow n+14, ordinary overflows 19(n+3)+137 then 16J + 3(n+3) - 39. The smallest overflow margin is 4 at level 5 and grows linearly with the level. The first visit to each new level does not follow these forms and remains the open part, as for the lone-top sibling.",
+ "rests": "round model only (higher/round/margins.py); the model is checked against the simulator, not proved",
+ "machines": [
+  "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA"
+ ]
+}

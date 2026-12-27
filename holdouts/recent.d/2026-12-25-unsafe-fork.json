@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "A mirror pair can halt only after an unsafe fork",
+ "text": "For the mirror pair 1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC--- and 1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC--- Lean proves that a halt needs one local event, an unsafe fork: state C with <code>110</code> before the head and <code>1110</code> from the head on, followed by something other than <code>0</code>, <code>1100</code> or <code>10100</code> (in a mirror for the first machine). If every fork is safe, the machine never halts (<code>never_halts_of_safe</code>). In 10<sup>9</sup> steps all 2,742,046 and 2,637,269 forks are safe. Why is not known, and neither machine is decided.",
+ "rests": "Lean 4 kernel (standard axioms); the counts: direct runs",
+ "machines": [
+  "1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---",
+  "1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---"
+ ]
+}

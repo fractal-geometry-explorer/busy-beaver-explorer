@@ -1,5 +1,8 @@
 # 1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 144461. One of the six-state holdouts whose halting from blank tape is open (group G09, visited tape growing like the square root of the step count on both sides).
 
 **In one sentence.** Sweeps back and forth over a period-10 background (1011011011 and its rightward form 0111101101); a clean zone of it at the left end grows, the rest is a soup of 011, 100, 1 1 0 0 pieces; a halt needs B to read the third of three 0s.

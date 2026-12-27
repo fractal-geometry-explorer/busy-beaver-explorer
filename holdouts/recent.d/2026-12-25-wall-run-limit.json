@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "negative",
+ "title": "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB: first search for a limit on the runs of ones (did not end, superseded)",
+ "text": "A backward search from a run of 22 ones, with forbidden patterns of any length, passed 45,000 patterns without an end. The first version of this entry concluded that no finite list can work. That was wrong: the same day a list of 347 short patterns was found that proves the limit.",
+ "rests": "computer search (C++), not finished",
+ "machines": [
+  "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB"
+ ]
+}

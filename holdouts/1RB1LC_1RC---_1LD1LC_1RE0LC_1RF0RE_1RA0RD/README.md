@@ -72,6 +72,47 @@ Run: sweep S ends near step 3.45·S² (sweep 2^23 at step 241,838,916,190,617); 
 start and, on the right, 64,605 cells at 10^13 steps and 311,346 at 2.4·10^14 (the right-end turn writes more here
 than in the sister table).
 
+## The low part never stops, whatever stands beyond it (Lean, 24 December 2026)
+
+Take the tape at the start of a sweep k = 0 (mod 16) and cut it a little way into the third block: on the left the first
+two blocks, `(1010)^(a+3)` and `(1010)^(b+3)`, with their clusters, on the right n pairs `10` and then **any** tape Y.
+`forever` (`lean/Forever.lean`, checked by Lean's kernel, no assumption on Y): if n is at least 11, then either
+
+- the low part goes round for ever, the same again every 16 sweeps with the first block 16 cells and the second 4 cells
+  longer, or
+- at some arrival at the pairs the ray never comes back: the machine halts further right, or stays there for ever.
+
+The run from blank tape is at the start of this cycle after 196,415 steps (sweep 128, a = 56, b = 3, n = 12;
+`run_from_blank`, `lean/FromBlank.lean`, also in the kernel). So if the machine halts, the ray has first been lost beyond
+the second cluster (`lost_of_haltsFromBlank`).
+
+The proof is the one written out in the folder of [`1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC`](../1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC/README.md),
+for this machine's table and low part:
+
+1. `cycle16` (`lean/Cycle16.lean`, `lean/Cycle16Glue.lean`, written by `py/cycle16.py`): the 16 sweeps for all a and b, in
+   36 pieces. The ray goes over to the pairs 20 times, in the states `EEFEEFFFEFFEEEEEFEEE` (at a fixed cell); if each time
+   it comes back as the leftward ray (C, with `00` in front of it), 6 more pairs stand there at the end.
+2. A table of 999 claims (`lean/ReturnData.lean`, written by `py/returns.py`; `sound` in `lean/Return.lean`): every way the
+   head can come back from a tape of which only the first cells are known. Three pairs left of the arrival point it is
+   always the leftward ray, or nothing; an arrival uses up at most 2 pairs.
+3. A second table (696 entries) shows that these losses never add up to more than 8 pairs, since the cycle adds 6.
+
+**Deeper cuts** (`py/cuts.py`, computation, not a theorem). Cut the tape of sweep 16,385 into later blocks and let the ray
+come back at once from every arrival. The part left of the cut then repeats too, behind each of the first seven blocks
+but the first:
+
+| cut in block | period (sweeps) | arrivals in a period | pairs gained |
+|---|---|---|---|
+| 2 (S/4) | 8 | 13 | 4 |
+| 3 (S/4), the theorem above | 16 | 20 | 6 |
+| 4 (S/8) | 16 | 13 | 4 |
+| 5 (S/16) | 32 | 19 | 6 |
+| 6 (S/32) | 128 | 61 | 20 |
+| 7 (0.023 S) | 512 | 223 | 72 |
+
+So what stands beyond each block is driven by a fixed periodic word in E and F, with an ever longer period; the
+irregular end of the tape is driven by the last of these words. The periods 8, 16, 32 and 128 measured above are these.
+
 ## Halting
 
 Only B on 1 halts. B is entered only from A on 0 and A only from F on 0 (`enter_B`, `enter_A`), so a halt is a
@@ -100,9 +141,21 @@ the growing regular part of the counter may well drive the chance per doubling t
   `right_end_E`, `right_end_D`; `enter_A`, `enter_B`, `halt_000`, `halt_0000`.
 - `lean/Sweeps1.lean` .. `Sweeps4.lean` (kernel, written by `py/sweeps.py`): the 26 sweep classes mod 32 that stay
   within the first four long blocks, each for all block lengths.
+- `lean/Cycle16.lean`, `lean/Cycle16Glue.lean` (written by `py/cycle16.py`), `lean/Return.lean`, `lean/ReturnData.lean`
+  (written by `py/returns.py`), `lean/Forever.lean`, `lean/FromBlank.lean` (written by `py/cycle16.py`), all kernel:
+  `forever` and `lost_of_halts` for every tape beyond the second cluster, `run_from_blank` and `lost_of_haltsFromBlank`
+  for the run from blank tape from step 196,415 on.
 - Trusted computation: `c/raysim.cpp` (exact, checked against `c/leftsnaps.c`): no halt in 2.4·10^14 steps
   (8,388,608 = 2^23 sweeps, step 241,838,916,190,617; tape from -16,777,215 to 311,346; 34,568 walls; about 30 minutes).
 - Heuristic: the counter's regular prefix and periods beyond the proved classes, the random model.
+
+## The same question as another holdout (Lean, 25 December 2026)
+
+`RayPair.halts_iff` ([`../ray-pair/`](../ray-pair/README.md), kernel only): this machine halts from blank tape if and only if
+[`1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE`](../1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE/README.md) does. The tables are the same up to names, and after 1,005 and 3,095 steps the two tapes differ
+only at the left end, in a way that never shows in how the head comes back.
+
+That machine's folder describes the same run from the other side: the first five blocks as an exact driver, and a chain of four visits that a halt needs.
 
 ## What is open
 
@@ -111,10 +164,24 @@ built on them is exact), but the deep part of the counter is not described by a 
 would need an invariant showing that no zero run `000` is ever met in phase E (nor `0000` in phase D). The absence
 of turns on `1100` and the even distances are the leads.
 
+## One core in nine machines (25 December 2026)
+
+Seven transitions of this table, with what the machine does on `0 1` and `0 0 1`, are the same in nine holdouts up to the
+names of the states and left/right. Lean (kernel) proves that each follows that core from any tape and halts exactly when
+a sweep runs into `0 0 0 1`, as long as it never runs into `0 0 0 0`, the only place where the nine differ. The core, the
+list of the nine, and the rules for one doubled cell on alternating ground are in section 7 of
+[`../halving-cascade/README.md`](../halving-cascade/README.md).
+
+**A halt needs a chain of four visits** (Lean, kernel, `H78071_chain` in `../halving-cascade/lean/NineChain.lean`): from blank tape
+the machine can halt only after it has come to `c> 0 1 0 0 R`, then `a> 1 1 1 0 0 R`, then `a> 1 0 0 R`, then `c> 0 0 R`,
+with the same tape `R` behind, which contains a 1. This does not decide the machine.
+
 ## Reproduce
 
 ```sh
 python3 holdouts/1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD/py/rays.py            # rewrites lean/Rays.lean
+python3 holdouts/1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD/py/cycle16.py         # rewrites lean/Cycle16.lean, Cycle16Glue.lean, FromBlank.lean
+python3 holdouts/1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD/py/returns.py         # rewrites lean/ReturnData.lean
 g++ -O2 -o /tmp/raysim holdouts/1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD/c/raysim.cpp
 /tmp/raysim 1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD 1100000000 1 | head -16032 | python3 holdouts/1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD/py/sweeps.py 16001 32   # rewrites lean/Sweeps1..4.lean
 python3 holdouts/1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD/py/check_raysim.py      # raysim = direct, 10^9 steps
@@ -140,7 +207,7 @@ python3 holdouts/1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD/py/check_raysim.py
 
 Other holdouts of the list of 608 that are tied to this one. The comparison of tables is exact; everything about runs was checked on the first 10^7 steps of each machine and is an observation, not a proof (`holdouts/related.py`, `holdouts/related.json`).
 
-**Same table as the machine below, started in another state.** Renaming the states as shown turns this machine's table into the other one, the halting transition included. The other machine starts in its own state A, which is not this machine's A: its run from blank tape is the run of this table started in another state. These are different runs: in the first 10^7 steps of each, no configuration of this machine's run occurs in the other, even up to a shift of the tape. So each of these holdouts is its own halting question, and settling one does not settle another.
+**Same table as the machine below, started in another state.** Renaming the states as shown turns this machine's table into the other one, the halting transition included. The other machine starts in its own state A, which is not this machine's A: its run from blank tape is the run of this table started in another state. These are different runs: in the first 10^7 steps of each, no configuration of this machine's run occurs in the other's, even up to a shift of the tape. But the tapes come to agree except at the left end, and it is proved that the two halt together or not at all (Lean: `RayPair.halts_iff`, `holdouts/ray-pair/lean/Pair.lean`). So these two are one halting question.
 
 - [`1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE`](../1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE/README.md): rename A→C, B→D, C→E, D→F, E→A, F→B; it is this table started in state E
 

@@ -1,5 +1,8 @@
 # 1RB1LB_1RC0RD_0LA1RE_0RF1LC_1LA0RB_---1LC
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 166286, a BB(6) holdout (group G06). Family: **binary counter beside a growing block**. Open; it can
 only halt during one of the rare overflows of a binary counter into a stretch of leftover cells.
 

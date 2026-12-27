@@ -22,6 +22,16 @@ CYCLES = [
     ("parity_F_01", "L F> 0 1 R", "L 1 0 A> R", "One copy of 01 crossed rightward in state F: back to state A."),
     ("halt_A_wall3", "L A> 0 0 0 1 R", "L 1 1 0 D> 1 R",
      "Entering a run of exactly three 0s from the left in state A leads to D reading 1, the halting transition."),
+    ("chain1_make_111_00", "L A> 0 0 1 0 0 R", "L 1 E> 1 1 0 0 R",
+     "Halt chain, visit 1: A meets `0 0 1 0 0` (two 00 defects one pair apart), turns back and leaves `1 1 1 0 0`."),
+    ("chain2_F_turns_at_111", "L A> 0 1 1 1 1 0 0 R", "L F> 1 1 0 1 1 0 0 R",
+     "Halt chain, visit 2: if the sweep now reaches the run of 1s in state F (A two cells earlier), it turns at its second 1 and leaves `0 1 1 0 0` after the next step."),
+    ("chain3_wall_left_of_head", "L A> 0 1 1 0 0 R", "L F> 1 1 0 0 0 R",
+     "Halt chain, visit 3: if the sweep reaches `0 1 1 0 0` in state A, F turns at the second 1 and leaves a run of three 0s with the head on its left."),
+    ("chain4_halt", "L F> 0 1 0 0 0 1 R", "L 1 0 1 1 0 D> 1 R",
+     "Halt chain, visit 4: if the sweep reaches `0 1 0 0 0 1` in state F, the machine reaches D on a 1, the halting transition."),
+    ("chain4_safe", "L A> 0 1 0 0 0 1 R", "L 1 0 1 1 E> 1 1 R",
+     "Halt chain, visit 4, the other parity: reaching `0 1 0 0 0 1` in state A removes the wall and turns back."),
 ]
 
 symtm.MAX_CARRY = 8

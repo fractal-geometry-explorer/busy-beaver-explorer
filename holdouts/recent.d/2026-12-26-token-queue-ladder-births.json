@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two token queue machines: where the longest ladders begin",
+ "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB: two ways to begin a ladder are found. A steady series of K single walls at the right end leaves three tokens for each wall, so the next ladder has about 3K tokens. And a group of walls can get stuck on its way and add 1 to every token it passes until the next walls come, 5 visits later for each token between them. In 62 million tokens of the run of state B only two groups are stuck for 25 visits or more, for 401 and 11,856 visits, and they make the ladders of 385 and 11,832 tokens, the longest one seen. Computed, not proved; both machines stay open.",
+ "rests": "computed (ladder_births.py)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

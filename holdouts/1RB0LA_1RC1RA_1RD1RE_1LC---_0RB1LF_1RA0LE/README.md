@@ -13,7 +13,7 @@ bbchallenge id 124869. One of the six-state holdouts whose halting from blank ta
 
 ## Status
 
-Open. Lean: the halting configurations and bounded runs (`lean/Blank.lean`); the halting context `C> 0 1`, four contexts that lead to it and 7 shift rules (`lean/Rules.lean`, kernel); the converse, every configuration that halts 1, 2 or 3 steps later (`lean/HaltPred.lean`, kernel). On the token machine (`lean/Tokens.lean`, kernel): the parity law can break only through one shape, a defect followed by a lone 1 and a finite gap; the irregular lengths move as conserved charges (section "The charge life cycle"), so the law is one race between charges and rare lone 1s. Scars planted at real defect events reach that shape about 1% of the time and then halt on the real machine, so the race is not won by structure (section "Planted scars"). C: no halt in 20,000,000,000 steps; the gap-parity law (below) holds in 3·10^9 steps.
+Open. Lean: the halting configurations and bounded runs (`lean/Blank.lean`); the halting context `C> 0 1`, four contexts that lead to it and 7 shift rules (`lean/Rules.lean`, kernel); the converse, every configuration that halts 1, 2 or 3 steps later (`lean/HaltPred.lean`, kernel); a halt from blank tape is the same as reaching `B> 0 0 1` (`lean/OnlyWayIn.lean`, kernel). On the token machine (`lean/Tokens.lean`, kernel): the parity law can break only through one shape, a defect followed by a lone 1 and a finite gap; the irregular lengths move as conserved charges (section "The charge life cycle"), so the law is one race between charges and rare lone 1s. Scars planted at real defect events reach that shape about 1% of the time and then halt on the real machine, so the race is not won by structure (section "Planted scars"). No potential in two counters (visits a scar has left, distance of the nearest charge) is kept by the token rules, and at step 1,876,022,816,647 the run had three charges in one place, one chain length away from that shape (section "The race as two counters"). The token machine has run to 10^15 steps with no halt and never in that shape (section "The long run"). From random starts that obey the same parity rules it does halt, at a rate that grows from 0.6% to 1.9% per factor of 10 in steps (section "How often random starts halt"), so the machine probably halts, far beyond any run. C: no halt in 20,000,000,000 steps; the gap-parity law (below) holds in 3·10^9 steps.
 
 ## What it does
 
@@ -27,8 +27,8 @@ of blocks `0 1^a` with a even (mostly 2 mod 4, sometimes 0 mod 4) and the tape r
 Halting: the halting transition is D reading a 1, reached only from `C> 0 1` (both directions in Lean: `halt_ctx`, `halt_iff_1`). Going back further (Lean,
 `lean/Rules.lean`): moving right, B on `0 0 1` or A on `0 0 0 1` halts, and so do `0 B> 1 1 1` and `0 F> 0 1 1`
 (A erases the two 1s and turns onto `0 0 1` in B). The only other configuration two steps before a halt is `0 D> 0`
-(`halt_pred_2`), which cannot occur since D is entered only from C writing a 1 and moving right (from the table, not
-in Lean).
+(`halt_pred_2`), which never occurs in the run, since the cell left of D is always 1 (`D_left`, `lean/OnlyWayIn.lean`). So
+the machine halts from blank tape **if and only if the run reaches `B> 0 0 1`** (`halts_blank_iff_B`, kernel).
 
 **The gap-parity law.** Each time the head moves right from a 1 onto a 0 (`c/gaps.c`, 3·10^9 steps): A finds a
 single 0 (290,346,873 times) or a run of even length (2 mod 4: 96,765,873; 0 mod 4: 1,283), never an odd run; B
@@ -50,6 +50,7 @@ Automata tried (none closes):
 
 - `lean/HaltPred.lean` (every configuration that halts after exactly k more steps, k = 1, 2, 3, both directions) is written by
   the batch's generator: `python3 ../1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/py/halt_pred.py 1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE 1 2 3 > lean/HaltPred.lean`.
+- `lean/OnlyWayIn.lean`: `B> 0 0 1` is the only way into the halt from blank tape (`halts_blank_iff_B`).
 - `lean/rules.py` writes `lean/Rules.lean` (the halting contexts and the shift rules, proved by `bbtools.symtm`):
   `cd lean && python3 rules.py > Rules.lean`.
 - `c/gaps.c`: the gap-parity counts, `./gaps M 3000000000` (about 30 s).
@@ -60,6 +61,10 @@ Automata tried (none closes):
 - `py/charge_closure.py`: the closed set over charge skeletons, `python3 py/charge_closure.py 8 2 10 2000`.
 - `lean/Tokens.lean`: the token machine, `good_step`, `good_no_halt` and the charge table (`ch_*`).
 - `c/plant.c`: the token machine in C with scar planting, `./plant 1.3e11 2e8 dump.txt` (about 25 minutes); `py/plant_tapes.py dump.txt` turns the planted configurations that reached Danger into tapes and `c/tmfrom.c` runs them on the machine, `./tmfrom 20000000000 < tapes.txt` (section "Planted scars").
+- `py/race_counters.py` and `c/race.c`: the two-counter record of scar lives, the search for a linear potential, and the scan of every real stop at a defect (section "The race as two counters"; commands in the file headers).
+- `c/hunt.c` and `py/hunt_verify.py`: the same scan with checkpoints, `LR_CKPT=dir ./hunt 1e15`, and the checkpoint check (section "The long run").
+- `c/ensemble.c` and `py/start_tapes.py`: the halting rate from random starts, and those starts on the machine itself (section "How often random starts halt").
+- `c/repeats.cpp`: how much the token run repeats itself, `./repeats phrases 16777216`, `./repeats words 2e9`, `./repeats digits 6` (about a minute each; section "Why the run cannot jump").
 - `py/parity_ctl.py`: the closed-language explorer of "The parity law", `python3 py/parity_ctl.py WL WR`.
 - `c/far.c`: the finite-automata-reduction search, `./far M 7` and `./far M 7 m` (shared by the batch).
 - The near-miss counts come from `c/ctxcount.c` and `c/forbid.c` in
@@ -131,12 +136,14 @@ counted as 0 (the blank end), the rules and their step counts are:
 | S at (k, 3) | | **halt** | |
 | S at a defect (k, 0), k >= 2, then (k2, z2) | k2 >= 2 | D with c+4, g = 2k-3; next chain (k2-1, z2) | 4k |
 | | k2 = 1, blank after | D with c+4, blank | 4k |
-| | k2 = 1, z2 finite | D with c+4, g = 2k-2+z2 (**even: the law breaks**) | 4k |
+| | k2 = 1, z2 finite | D with c+4, g = 2k-4+z2 (**even: the law breaks**) | 4k |
 | S at a defect (1, 0), then (k2, z2) | | pop b2, b3; D with c = b3+3, g = b2+1; next chain (k2+(c-1)/2, z2) | c+9+b2 |
 
 A push with g = 2 joins the chain to the next one, and g = 1 pushes a defect. `python3 py/charge_life.py check 3e8`
 compares every step with the tape replay of `py/token_machine.py`: 19,342,451 macro steps, no difference (the
-k = 1 defect case never occurs in the run and was checked separately on hand-made tapes).
+k = 1 defect case never occurs in the run and was checked separately on hand-made tapes). The case k2 = 1 with a finite
+gap never occurs in the run either. Its gap was given as 2k-2+z2 until 24 December, which is 2 too long; 2k-4+z2 is
+checked against the tape in 15 runs by `py/start_tapes.py`. Every earlier count stops at this case, so none changes.
 
 **Lean** (`lean/Tokens.lean`, kernel, no library): the token machine as a function `Tok.step`; `good_step`: from a
 configuration with closed blocks even, gaps even, c odd at S and g odd at D, one step gives such a configuration again
@@ -224,16 +231,156 @@ closure over charge skeletons (windows of 2 and 3 items, project notes) indeed k
 The parity law holds in the run because scar births are rare and thinning (3 by 5·10^9 steps, none in the next
 factor of 400) and each one carries a hazard of about 1%.
 
+## The race as two counters (23 December)
+
+Brainstorm item 9 of 23 December asked to model the race between a charge and the head at a lone 1 as two
+counters and to search for a potential with `tools/py/budgetlp`. Outcome: **no proof.** A linear potential fits
+everything recorded, but the token rules do not keep it, and at step 1,876,022,816,647 the real run was a single cell away
+from a tape that halts.
+
+**The two counters.** For a scar (an interior lone 1 with gap z): v = (z − 2)/4, the visits of the head it still
+survives, and d, the number of token slots between the scar and the nearest charge on its left (gap, chain, gap,
+chain, ..., head gap, open block, closed blocks; the missing blocks beyond the left end count as charged, so d is
+finite). Danger is the state d = 0: a charged gap directly left of the scar. A charged open block arriving at the
+scar (d = 1) is fatal when v >= 1 and harmless when v = 0. `py/race_counters.py lives` records (v, d) at the birth
+and at every visit of 1,043 planted scars (the dump of `c/plant.c`) and of the three real ones.
+
+**A potential fits the record.** `py/race_counters.py fit` tries every a·d + b·v + c >= 0 with |a|, |b| <= 30 that
+is true at the real states, false at Danger and kept by each of the 425 distinct recorded steps
+(v, d) -> (v', d') of 984 lives (62 planted lives left out: 55 longer than 3·10^6 stops, 7 scars whose own gap is charged). 300
+pass; the simplest are **d >= 4v + 1** and d >= 5v + 1. The real scars have (v, d) = (2, 11), (2, 12), (1, 12),
+(0, 9); (0, 28), (0, 29); (0, 43), (0, 44). `budgetlp`'s `separate` finds no inequality that splits the states of
+closed lives from the states of lives that reach Danger: (v, d) = (3, 9) occurs in both.
+
+**The rules do not keep it.** `py/race_counters.py induct` takes each planted birth with v >= 1 and charges one
+more left block (b -> b + 2) at d = 4v + 1, ..., 4v + 10, where the bound holds. Of 3,182 such
+configurations (lives cut at 3·10^5 stops), 284 reach Danger and 539 break the bound. The
+distance to a charge is not a counter the rules respect: one trip of the head between two visits can bring a
+charge from 15 slots away, or from the left end, which the real run touches on every trip during the one real
+scar life with v > 0 (the first, born at step 137,524). So the fit above reflects how few charges were near a
+recorded scar, not a law, and a proof would again need the position of every charge, as in "Planted scars".
+
+**What the real run shows** (`c/race.c`, `./race events 1.3e11`, all 1,098 stops at a defect up to step
+2,014,990,151,678):
+- The next chain has a finite gap at 1,046 of them, and at 649 of those it is a chain of 3.
+- The defect's own chain k is even (a second charge) at 18 events. Three of these meet a chain of 3 with a finite
+  gap, and those three are exactly the three scar births: the defect turns the 3 into a 2, comes back, and the
+  second meeting leaves the lone 1. So these three scars were born when a pair of charges crossed a chain of 3 (the
+  two charges need not arrive together: see the fourth scar in "The long run").
+- The open block is charged (c = 3 mod 4, a third charge) at 4 events. The five real visits to a scar all had
+  c = 1 mod 4.
+- **Both at once happened once: step 1,876,022,816,647** (stop 121,034,401,127): c = 15, defect chain 10, and after
+  it the last chain of the tape, 17 ones before the blank end. Three charges in one place. Nothing came of it
+  because the next chain was the end chain.
+- The same configuration with that last chain cut into a chain of 3, a gap and the rest (`3 2, 13`; `3 6, 11`;
+  `3 10, 9`; `3 2, 3 2, 9`; `./race follow 4e10`): in all four a scar is born 317,455,206 stops later with an
+  even defect chain, so with a charged gap beside it, and Danger follows 11,923,368,732 stops
+  (184,812,928,270 steps) after the cut. The first variant is the real tape
+  with a single 1 removed from the last alternation; started there (`py/plant_tapes.py`, `c/tmfrom.c`) **the real
+  machine halts after 184,812,931,886 steps**.
+
+So the halting question for this machine now reads: does a group of three charges ever cross a chain of 3 away
+from the right end (or does a charge reach a longer-lived scar in time)? Each ingredient occurs in the run.
+Stops at a defect come at 130 to 330 per factor of 10 in steps, pairs at 1 to 4, and the one triple so far sat at the right end, where 9 of
+the 18 pairs were. This is a count, not a rate estimate: one event is too few for one.
+
+## The long run (24 December)
+
+`c/hunt.c` is the scan of `c/race.c` with checkpoints; `LR_CKPT=dir ./hunt 1e15` logs every stop at a defect, every
+visit to a scar, Danger and a halt, and `py/hunt_verify.py` checks a checkpoint (shape, block and gap parities).
+**No Danger and no halt up to step 1,000,000,000,000,025** (64,516,133,226,686 stops, 2 to 10·10^9 steps per second; the run
+stopped there on 25 December, at its target). This is a run of the token machine, so it rests on the token rules (checked against the
+tape to 3·10^8 steps). It answers three questions asked on 23 December.
+
+- **Do scars keep being born? Yes, five so far**, at steps 137,524, 72,148,456, 5,052,416,949, 4,136,645,775,715 (gap 6)
+  and 31,292,405,146,860 (gap 2). All closed with no charge beside them.
+- **Is a scar always born from a pair arriving together? No.** The fourth was not. At step 4,133,729,300,167 a single
+  charge met a chain of 3 with a gap of 14 and left a chain of 2. The head's visits took the gap to 10 and then 6, and
+  2,916,475,548 steps later a second charge arrived and left the lone 1. So the rule is: a scar is born when a charge
+  reaches a chain of 2, which is itself a charge at rest, and a long gap after the chain gives the second charge time.
+  In the other four births the two charges came at most 78,000 steps apart.
+- **Do three charges meet away from the right end? Yes, once**, at step 31,291,792,309,902: open block c = 15,
+  defect chain 2, next chain 5 with gap 2, three chains from the right end. The chain was 5 and not 3, and no Danger followed. The fifth
+  scar was born 612,836,958 steps later, again three chains from the right end, with no charge on its left.
+
+| | up to 2.01·10^12 | up to 10^15 |
+|---|---|---|
+| stops at a defect | 1,098 | 2,267 |
+| next chain has a finite gap | 1,046 | 2,198 |
+| ... and is a chain of 3 | 649 | 1,400 |
+| own chain even (pair) | 18 (9 at the right end) | 29 (14 at the right end) |
+| open block charged | 4 | 8 |
+| both (triple) | 1 | 2 |
+| scars born | 3 | 5 |
+
+Stops at a defect come in bursts: none between 1.16·10^14 and 2.88·10^14, then 402 up to 3.43·10^14, a single one (at
+6.21·10^14) up to 9.84·10^14, and 33 after that. No pair of charges was seen after 2.98·10^14.
+
+## How often random starts halt (24 December)
+
+`c/ensemble.c` follows the token machine from random starts that obey the parity law: 20 closed blocks of length 2 mod 4,
+an open block, and D before blank tape. 4,679 starts were followed: 3,447 to 10^10 steps (`./ensemble SEED 1600 1e10 20`,
+seeds from 11000000, 12000000 and 13000000) and 1,232 to 10^11 steps (`./ensemble SEED 1480 1e11 20`, seeds from
+100000000 + 1000000 b + 100000 w, b = 1..4, w = 1..3). All Danger times differ.
+
+| steps | starts | reach Danger | defect stops per start | pairs | scars born |
+|---|---|---|---|---|---|
+| 10^5 to 10^6 | 4,673 | 26 (0.56 ± 0.11%) | 4.6 | 0.13 | 0.10 |
+| 10^6 to 10^7 | 4,648 | 45 (0.97 ± 0.14%) | 38 | 0.87 | 0.20 |
+| 10^7 to 10^8 | 4,604 | 33 (0.72 ± 0.12%) | 86 | 1.8 | 0.32 |
+| 10^8 to 10^9 | 4,572 | 54 (1.18 ± 0.16%) | 130 | 2.1 | 0.43 |
+| 10^9 to 10^10 | 4,519 | 72 (1.59 ± 0.19%) | 178 | 2.3 | 0.54 |
+| 10^10 to 10^11 | 1,153 | 22 (1.91 ± 0.41%) | 228 | 2.3 | 0.61 |
+
+(Six more reach Danger before 10^5 steps.) The run from blank tape has 131, 145 and 174 defect stops in the last three ranges,
+so it looks like one of these starts, a little on the quiet side.
+
+- **Danger halts, unless one more charge is there.** At 247 of the 258 the defect chain k is odd and the scar's gap is 2 mod 4:
+  all 247 halt. The merged gap 2k-4+z2 is then 0 mod 4, the chain is pushed with a gap of 3 mod 4, and each visit takes 4 away
+  until it is 3. At the other 11 (k even, or a gap of 0 mod 4) none halted within the limit.
+- **On the real machine:** `py/start_tapes.py` replays 15 starts that reach Danger (of the same kind with 4 blocks) on the Turing machine and
+  compares the whole tape with the tokens. All 15 halt, 1,188 to 14,284 steps after the start.
+- **Consequence (heuristic).** The rate per factor of 10 does not fall; it grows with the number of scars. If it
+  stayed at 1.9% the median halt would be near 10^50 steps; if it keeps growing in step with the scars, near 10^28 steps. Either way the sum diverges, so the parity law is probably false in the end, and no proof
+  of non-halting should be expected. The chance of a halt between 10^15 and 10^16 steps is about 2 to 3%.
+  This treats the run from blank tape as a typical start. Starts with 4 blocks are too few to be independent (many
+  become the same run), so they are used only for the tape check.
+
+## Why the run cannot jump (25 December)
+
+A halt is expected somewhere between 10^28 and 10^50 steps, so the run would have to jump over long stretches at once. Three
+measurements (`c/repeats.cpp`, started after 2·10^9 stops of the run from blank tape) say that jumps of the kinds we know do
+not get there.
+
+- **Little is repeated.** Write down which rule applies at each stop and cut that list into pieces, each the longest stretch
+  that has occurred before (a loop of any count is one piece). In 16,777,216 stops the token machine needs 65,228 pieces,
+  257 stops long on average; a binary counter needs 46. The number of pieces grows like n^0.83. Continued to 10^50 steps, that
+  is about 10^39 pieces, and each piece costs at least one jump.
+- **A table of jumps grows too fast.** One list of n rules fixes one jump that holds for all lengths. The effective number of
+  different lists is 2.5·10^6 for n = 256, 1.9·10^9 for n = 1,024 and about 6·10^10 for n = 2,048 (126 equal pairs), so it
+  grows about like n^5. A table that fits in memory (10^9 jumps) would skip about 1,000 stops at a time, which by our estimate
+  makes the run at most 10 times faster.
+- **No formula in one length.** Make one token longer in steps of 4 and count the stops until the head leaves the six tokens on
+  each side: the count follows no simple formula. One gap gives 61, 133, 285, 461, 925, 1,421, 1,957, 2,077, 3,453, 4,845 and
+  one block 136, 280, 168, 120, 120. All lengths on the tape at 10^15 steps are at most 22, so loops that count a length down
+  are short as well.
+
+This is evidence against loops, tables of remembered stretches and formulas in a single length. It does not prove that no
+shortcut exists: a hidden arithmetic law of the whole tape would be one, but nothing measured so far points to it.
+
 ## Next steps
 
-The planted scars (above) show that the race between charges and scars is not won by structure, so the two routes
-of 9 December (bound the births, or a closed set with a visits-left counter per scar) would need the exact
-position of every charge. What can still be measured: whether scar births go on at all (a longer token run with
-`c/plant.c`, with the longrun tool), and the hazard of births that look like the real ones (two of the three real
-births came 14 and 22 macro steps after a defect whose chain k was even, a charge cluster). If births stop, the
-machine never halts but no proof is in sight; if they go on at a rate like log t with a hazard near 1%, it halts at
-an astronomically late time. Thread notes and tools: project folders `parity-law/`, `lifecycle/` and
-`planted-scars/`.
+A proof of non-halting is not the likely end any more. The halt hunt
+(`c/hunt.c`) is finished at 10^15 steps; the next factor of 10 would take about two weeks on one core for a 2 to 3% chance.
+A faster run by jumps was tried and does not work (section "Why the run cannot jump"). A second check of the heuristic would be the rate at 10^12 to 10^13 steps from random starts. Thread notes and tools: project folders `parity-law/`,
+`lifecycle/`, `planted-scars/` and `two-counter-race/`.
+
+## One table, two starts (25 December 2026)
+
+Started in state F (not A), the table of [`1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF`](../1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF/README.md) follows this machine's run, except for a few extra steps where the tables differ. This is an observation: no exception in 10^8 steps, no proof.
+
+So rules proved for one run can be reused for the other. The two starts differ, and the runs did not meet in 5·10^8 steps, so this does not
+tie the two halting questions. All pairs of this kind: [`two-starts`](../two-starts/README.md).
 
 ## Pages
 

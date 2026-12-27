@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1RA_1RC0RE: exact rules from one birth to the next, and 300 million trips",
+ "text": "For 1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC, a simulator that jumps over whole stretches of trips reaches 300 million trips from blank tape. Two neighbouring 2s, which a halt needs, never appear. The tape at the births of new fronts is a list of run lengths, and the step from one list to the next is now known exactly when no second front is in the way: a run a becomes 2a + 1 or 2a + 2, depending only on whether the run before it was odd or even. The rule holds in all 73 cases. It compares, subtracts and doubles, with no Collatz-like remainders at this level. What a second front does is still open.",
+ "rests": "computation (decode/oneway/jump.cpp, births.py), checked against the plain model; not a proof",
+ "machines": [
+  "1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC"
+ ]
+}

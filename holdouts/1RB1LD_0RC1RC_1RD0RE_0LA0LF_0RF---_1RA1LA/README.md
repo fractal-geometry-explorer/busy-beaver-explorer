@@ -65,6 +65,26 @@ halting class was found.**
   (zone, n mod 8) with n -> 3n/2 is a Collatz-like problem on a growing structure. The n-gram and run-length
   pushdown closures of `../1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB/c/pds.cpp` report false halts at every size tried.
 
+## A rule modulo 3 at the right end, and why it is not enough (25 December 2026)
+
+Look at the tape each time the head arrives at the blank right end. Write it from its first 1 as runs of ones separated by single 0s
+(`00` is a run of length 0). Call such a word **good** if
+
+- the first run, and every run right after an empty run, has a length divisible by 3 and is not empty;
+- every other run has length 0 or 2 mod 3 (so never 1 mod 3);
+- the last run is not empty, and the word ends with the 0 after it.
+
+**In the real run** every arrival from step 100 to step 10^8 is `w 01 A>` or `w 11 C>` with w good (in 1 out of about 40,000 trips from other
+good tapes the last run is an empty one followed by `111`).
+
+**It looks closed for short tapes.** `c/good_words.cpp` starts from every good w of up to 46 cells, in the forms `w 01 A>`, `w 11 C>` and
+`w 111 C>`: 25,223,775 tapes. None halts before the next arrival at the right end, and all but 598 arrive in one of the three forms.
+
+**But good tapes can halt.** Of 12,000,000 random good words (up to 23 runs with lengths up to 14; seeds 2, 3 and 4), 63 halt within six trips, about
+one in 190,000. The shortest one found has 90 cells, runs 3 2 11 2 2 2 5 14 2 9 11 2 6 5, and halts after 3,317 steps. So no proof can rest on this property
+alone: any closed set that contains all good tapes contains halting ones. A proof needs a further property of the tapes that the real run makes. That
+run has long stretches of runs of length 2 and only a few others near the left end, so it may never meet a bad mixture, but nothing here shows that.
+
 ## For later
 
 Stopped at: the bulk phases are proved; the zone is described only empirically. Next steps:
@@ -95,6 +115,7 @@ configurations (`step_none_iff`), no halt in 10,000 steps by the kernel, in 10,0
 ## Check
 
 ```sh
+g++ -O2 -std=c++17 -o good_words holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/c/good_words.cpp && ./good_words all 40 && ./good_words random 2 4000000 6   # about 90 s
 . /etc/profile.d/lean.sh && holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/lean/check.sh
 PYTHONPATH=tools/py python3 holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/py/gen_rules.py   # regenerates lean/Rules.lean
 ```

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD: the run law proved for runs of any length",
+ "text": "For 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD the base-3 run law behind the excursion rule is now a finite check for runs of any length: 8 transitions inside single 4-cell tokens give the carry step, and the left end (24 inner cells and the first token, with the rest of the run replaced by the carry step) repeats after 81 reflections with 4 hits per period, matching the excursion rule exactly. Marker crossings of the small block inside a zone are the same kind of counter (708,590 re-entries for 13 copies), so crossings for every block length rest on the same lemma. Direct checks give the same crossing outcomes for block lengths 8 to 12; beyond that a sweep needs more than 2,000,000,000 steps. Forms counted as stalled include sweeps longer than the 60,000,000-step limit. Not yet proved: carries out of a run into the zone, the crossing's left part, and stall ends.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD"
+ ]
+}

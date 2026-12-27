@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1RA_1RC0RE: a halt seems to need three fronts at the right end",
+ "text": "For 1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC, the start of any halt is now located. A halt needs two neighbouring even entries. In more than 300,000 random cases they never appeared where neighbouring walls have a copy between them, which leaves only the untouched right end. There, one or two fronts never got to the later stage 6 2, in all 30,148 small cases and 600,000 random ones. Three or more fronts close together can get to 6 2, but never got to 2 2 in 930,000 cases. In the run from blank tape the third front is far away: at trip 249,295,648 it is more than 60,000 copies from the untouched part.",
+ "rests": "computation (decode/oneway/evenpairs.cpp, jump.cpp), mostly random search; not a proof",
+ "machines": [
+  "1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC"
+ ]
+}

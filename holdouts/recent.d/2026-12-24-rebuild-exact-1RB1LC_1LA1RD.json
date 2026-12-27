@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC: a whole epoch of its right side is now computed exactly, and a halt needs a run of 1 in the wrong place",
+ "text": "For 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC the rebuild of the right side is now a direct computation (linear in the word, where running it takes 2^length steps); it reproduces two real rebuilds. A last run of 6 is safe under all five streams, so between rebuilds no word of odd runs of 3 or more can halt. In 26,844 computed rebuilds of random such words none halted; words with runs of 1 in arbitrary places can. Open: which runs of 1 the left counter leaves.",
+ "rests": "computation",
+ "machines": [
+  "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC"
+ ]
+}

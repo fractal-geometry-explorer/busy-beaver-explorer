@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "A narrower gate for four holdouts with one table",
+ "text": "Lean now shows that the game behind four holdouts can stop only after the head crosses two blocks 4 in a row with a gap 1 beside them. If that never happens, none of the four machines halts. It never happened in 10^12 rules from each start, nor in about 210 million starting lists bred to get close to it. All four stay open.",
+ "rests": "Lean kernel (propext, Classical.choice, Quot.sound) for the reduction; trusted C++ for the runs",
+ "machines": [
+  "1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---",
+  "1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---",
+  "1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---",
+  "1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---"
+ ]
+}

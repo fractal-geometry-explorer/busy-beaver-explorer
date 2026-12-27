@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "Block parities count in binary: the drain step proved for any number of blocks",
+ "text": "For 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB--- the list seen at the right end is blocks (01)^b whose parities are the digits of a binary counter. One trip crosses the odd blocks, takes one copy from the block left of the first even one and adds three to the last. Lean proves this for any number of blocks (drain_even, drain_odd); it is 3,380 of the first 3,493 trips from blank tape. The machine stays open: the other trips are blocks running low, and those decide it.",
+ "rests": "lean",
+ "machines": [
+  "1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---"
+ ]
+}

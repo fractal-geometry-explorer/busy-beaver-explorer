@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "A cycle machine with complete lists of its left tape parts",
+ "text": "For 1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA--- halts were only seen when the head comes back to the first word a second time within one cycle. For the part of the tape left of the first gap of B or more zeros, a program lists every word that can occur, for all remainders. The list ends for each B tried, up to 10,000 zeros (5,146,772 words). None halts and the head never crosses a gap on its way back. A halt would need a return over a gap of at least 10,000 zeros, which takes several coincidences in the same cycle. That is unlikely but not excluded, so the machine is still open.",
+ "rests": "C++ runs (trusted), with a known halting tape as a check",
+ "machines": [
+  "1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---"
+ ]
+}

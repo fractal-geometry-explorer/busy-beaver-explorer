@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "correction",
+ "title": "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC: blocks can fall 12 below the level, not 6",
+ "text": "The drift conjecture for 1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC said that trip counts at or above m never lead to a block below m - c, and the first searches found nothing below m - 6. Better searches find genuine cases at m - 9 and m - 12 after one generation, so c is at least 12, and it is open whether any constant works. Searches for a closed rule on 10, 11 and 12 neighbouring blocks all reached 15 million cases without closing. The machine stays open.",
+ "rests": "trusted computation and random search (the m - 9 and m - 12 cases recomputed with a separate cell-level program)",
+ "machines": [
+  "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC"
+ ]
+}

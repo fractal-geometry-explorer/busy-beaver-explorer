@@ -1,0 +1,31 @@
+# haltrow.py
+19865 cells, head at 19863 just left of the right end
+HALT after 1177338 steps, reading 1 in state E
+
+# closedset.py
+head R, words of length 12, at most 0 one-shot units: closed, 55 words, automaton 223 states
+head L, words of length 12, at most 0 one-shot units: closed, 42 words, automaton 181 states
+head R, words of length 16, at most 1 one-shot units: closed, 619 words, automaton 3053 states
+head R, words of length 24, at most 1 one-shot units: closed, 1716 words, automaton 11355 states
+head R, words of length 24, at most 2 one-shot units: closed, 10782 words, automaton 66950 states
+
+# groups4 (R12_0: length 12, head right, no one-shot; "22 units": without 111 and 000)
+M=3 head right, 25 units, free rhythms (control): halts
+M=3 head right, 25 units, R12_0: configurations 193104, product states 939411 (complete), halts 0
+M=3 head left, 22 units, L12_0: configurations 236774, product states 1599165 (complete), halts 0
+M=3 head right, 25 units, R16_1: configurations 231554, product states 3829594 (complete), halts 0
+M=3 head right, 25 units, R24_1: configurations 229258, product states 9514364 (complete), halts 0
+M=3 head right, 25 units, R24_2: configurations 293565, product states 27743186 (complete), halts 0
+M=4 head right, 22 units, R12_0: configurations 5950221, product states 21813406 (complete), halts 0
+M=4 head left, 22 units, L12_0: configurations 7927602, product states 46144832 (complete), halts 0
+
+# rhythmcheck with R12_0, 1000 tapes each, going on when units vanish
+6 units without one-shots: 118049 phase differences read, outside the automaton 0
+12 units without one-shots: 117699 phase differences read, outside the automaton 0
+6 units, one-shots allowed (control): 54284 read, outside 72
+12 units, one-shots allowed (control): 53137 read, outside 87
+
+# oneshot.py (looks at the tape, clusters, 111 or 000 among them, alone = both gaps over 25)
+to step 1e+11: 193414 looks, 7653305 clusters, 736834 of them 111 or 000, 7 alone
+to step 1e+12: 122530 looks, 5470603 clusters, 549355 of them 111 or 000, 1 alone
+1.036e15 to 1.037e15: 1931 looks, 40960387 clusters, 13532 of them 111 or 000, 0 alone

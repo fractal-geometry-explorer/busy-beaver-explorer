@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "The only way to a halt in two token queue machines",
+ "text": "In 1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB, away from the right end, a visit can halt only after a bad meeting right in front of what an earlier one has left. Lean has a row of 24 small tokens on which one wall halts the machine, whatever stands around it. In the first 40,000 tokens of the two runs such an accident left an odd piece 10 and 13 times, and each was gone within 6 visits. So the question is which rows of tokens the machines make. Both stay open.",
+ "rests": "Lean kernel (HaltingRow.lean); measured (odd_pieces.py)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

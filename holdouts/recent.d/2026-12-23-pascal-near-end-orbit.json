@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "structure",
+ "title": "The Pascal list has a short description: its near end runs on its own",
+ "text": "The zone of the Pascal list program is a recording of bounce parities (incompressible), but a crossing reads it from the near end outwards and at an epoch end it is clean except near the head. So the nearest 2,500 letters fix the next epoch's near end. This near-end orbit (c/nearend.cpp of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF) reproduces all 46 and 49 recorded events of the two exact block-jump runs. For 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF and 1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA--- the near end becomes periodic with period 17 epochs and never fails: predicted non-halting. For 1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB it arrives, at a zone of about 2&middot;10<sup>18</sup> letters, at the near end on which 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF halts: a halt that is unconfirmed and out of reach. Heuristic: it rests on one unproved statement about defects from the far part.",
+ "rests": "C++ near-end orbit checked against the exact runs' events (trusted code), heuristic",
+ "machines": [
+  "1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF",
+  "1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB",
+  "1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---"
+ ]
+}

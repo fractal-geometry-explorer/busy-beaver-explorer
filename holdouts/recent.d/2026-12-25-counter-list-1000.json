@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "computation",
+ "title": "Binary-counter list: the own run to 10^1000 trips",
+ "text": "With the proved trip rules and closed-form jumps, the run of 1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC was followed for 10^1000 trips. It does not halt, and no trip meets two empty counters. After trip 10^250 every counter that runs out has a left neighbour of at least 412,803 copies, and after 10^600 more than 10^150. The rough count of halts to expect after 10^9 stays at 0.0012. The machine stays open.",
+ "rests": "computation (Python, exact integers) on the trip rules proved in Lean",
+ "machines": [
+  "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC"
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA": {
+  "machine": "1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA",
+  "theorem": "BitModel.lean: halts_iff_model (next on the word at a turn)",
+  "spec": "bitmodel_98995.py",
+  "orbit": {
+   "matched": 349,
+   "last_k": 4740,
+   "raw_steps": 103884289,
+   "end": "map step cap (1500)",
+   "mismatch": null,
+   "max_gap": 6426836,
+   "last_raw": 103884289
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 600,
+   "inside_ok": 497,
+   "inside_halt": 103,
+   "inside_out": 0,
+   "outside": 0,
+   "outside_agree": 0,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": [],
+   "other_lines": 4
+  },
+  "seconds": 596
+ }
+}

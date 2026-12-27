@@ -1,0 +1,59 @@
+{
+ "dir": "holdouts/1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Leaves",
+  "Map",
+  "Orbit"
+ ],
+ "lean_exit": 0,
+ "lemmas": 20,
+ "instances": 240,
+ "confirmed": 240,
+ "exact": 132,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "binder type not filled": 8
+ },
+ "tables": {
+  "1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA": 240
+ },
+ "other_theorems": 112,
+ "skip_detail": [
+  "H139325.Reach.of: a binder of a type the fuzzer does not fill",
+  "H139325.Reach.reaches: a binder of a type the fuzzer does not fill",
+  "H139325.Reaches.of: a binder of a type the fuzzer does not fill",
+  "H139325.Reaches.refl: a binder of a type the fuzzer does not fill",
+  "H139325.Reaches.trans: a binder of a type the fuzzer does not fill",
+  "H139325.halts_pre: a binder of a type the fuzzer does not fill",
+  "H139325.reach_reaches: a binder of a type the fuzzer does not fill",
+  "H139325.reaches_reach: a binder of a type the fuzzer does not fill"
+ ],
+ "halts": 12,
+ "lemma_instances": {
+  "H139325.a_right": 12,
+  "H139325.b_left": 12,
+  "H139325.blank_start": 12,
+  "H139325.e_even": 12,
+  "H139325.e_halt": 12,
+  "H139325.e_odd": 12,
+  "H139325.l_one": 12,
+  "H139325.l_round": 12,
+  "H139325.l_sw": 12,
+  "H139325.l_sw0": 12,
+  "H139325.l_sw1": 12,
+  "H139325.l_sw2": 12,
+  "H139325.l_three": 12,
+  "H139325.l_two": 12,
+  "H139325.round1": 12,
+  "H139325.rounds": 12,
+  "H139325.s_big": 12,
+  "H139325.s_nil": 12,
+  "H139325.s_one": 12,
+  "H139325.s_zero": 12
+ }
+}

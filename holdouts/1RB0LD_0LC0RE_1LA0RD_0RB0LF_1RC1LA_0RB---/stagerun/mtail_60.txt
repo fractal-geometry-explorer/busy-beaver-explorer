@@ -1,0 +1,28 @@
+51 back to the cell tail 1 items in it 1 carries cells agree
+46 back to the cell tail 1 items in it 3 carries cells agree
+39 back to the cell tail 2 items in it 1 carries cells agree
+30 back to the cell tail 1 items in it 4 carries cells agree
+26 new cell no tail no unit ('carry 1 of 1', 2, 2)
+20 new cell no tail no unit ('carry 1 of 3', 2, 2)
+20 back to the cell tail 4 items in it 1 carries cells agree
+10 back to the cell no tail a unit into the whole right side, cells agree ('carry 1 of 1', 2, 2)
+6 back to the cell tail 5 items in it 1 carries cells agree
+5 back to the cell tail 2 items in it 3 carries cells agree
+5 back to the cell tail 3 items in it 1 carries cells agree
+5 back to the cell no tail a unit into the whole right side, cells agree ('carry 1 of 1', 4, 4)
+4 back to the cell tail 2 items in it 2 carries cells agree
+4 new cell no tail no unit ('carry 2 of 2', 2, 2)
+3 new cell no tail no unit ('carry 1 of 2', 2, 2)
+3 new cell no tail a unit into the whole right side, cells agree ('carry 1 of 1', 4, 4)
+3 new cell no tail no unit ('carry 3 of 3', 2, 2)
+3 back to the cell tail 5 items in it 2 carries cells agree
+3 back to the cell tail 4 items in it 2 carries cells agree
+2 back to the cell no tail a unit into the whole right side, cells agree ('carry 2 of 3', 2, 2)
+2 back to the cell tail 5 items in it 3 carries cells agree
+1 back to the cell tail 4 items in it 3 carries cells agree
+1 back to the cell no tail a unit into the whole right side, cells agree ('carry 1 of 3', 4, 4)
+1 back to the cell no carry out of R left carry
+1 back to the cell tail 3 items in it 2 carries cells agree
+1 back to the cell no tail a unit into the whole right side, cells agree ('carry 2 of 3', 4, 4)
+1 new cell no tail no unit ('carry 1 of 2', 4, 4)
+1 back to the cell tail 1 items in it 2 carries cells agree

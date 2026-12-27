@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: random tapes halt early or hardly ever",
+ "text": "On 14,000 random start tapes the halts die out: 453 before step 10^4, then 79, 16 and 3 in the following stretches up to 3*10^6 steps. Meanwhile more and more tapes enter the mode on which this machine provably runs forever. This makes a halt of the run from blank tape look unlikely, but it is not a proof, and the machine stays open.",
+ "rests": "direct simulation of random tapes (regular/fate.c)",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

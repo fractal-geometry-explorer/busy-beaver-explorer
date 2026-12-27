@@ -1,0 +1,4 @@
+run: 5000000000 steps, 7055859 events tested (all in the first 10^6 steps, 1 in 64 later)
+  left in the pattern 7055854 (first outside: step 166585), right 7055859 (last outside: step -1)
+members: 5000000 drawn, 0 halt, 0 neither halt nor come back within 20000000 steps, longest way back 10717
+  on the way back: left outside its pattern at an event for 94539 members, right for 150 (0 of them before the left)

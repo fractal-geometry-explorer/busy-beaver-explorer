@@ -3,7 +3,7 @@
 [cryptids PR 108](https://github.com/google-deepmind/cryptids/pull/108) (Tom Zahavy, opened 14 December, open, head
 `3dee076`) adds Lean 4 *reductions* for seven open holdouts. A reduction is not a verdict: each file proves that the run
 from blank tape enters a family of configurations, described by a few counters or words, and stays in it until it
-halts. Nothing was compiled here (no Lean toolchain with Mathlib on these machines).
+halts. All seven compiled here on 24 December 2026 at the PR head 5eb4b21 (Lean 4.35.0-rc4; only the axioms `propext`, `Classical.choice`, `Quot.sound`).
 
 | machine | schema | lines | what the reduced system is |
 |---|---|---|---|

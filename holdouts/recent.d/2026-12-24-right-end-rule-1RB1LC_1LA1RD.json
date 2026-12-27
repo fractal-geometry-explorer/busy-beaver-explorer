@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC: what a halt at the right edge needs",
+ "text": "The sweeps that reach the right end of 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC follow a rule modulo 3 on run lengths: the machine halts exactly when a sweep reaches the last run of 1s with effective length 2 modulo 3. All 20 such sweeps in 8&middot;10<sup>10</sup> steps end safely, with a last run of 6 or 8 cells. The safety is not local: the same top on the lower runs of another moment can halt. The machine stays open.",
+ "rests": "trusted",
+ "machines": [
+  "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC"
+ ]
+}

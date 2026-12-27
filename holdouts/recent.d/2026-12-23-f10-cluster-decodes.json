@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "computation",
+ "title": "F10 clusters C3, C4, C6, C7: one decode each (two exact models, two partial)",
+ "text": "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC now has an exact trip rule and halting condition (a front block of a single 1 at a left-end visit); the model matches a direct run on 7,083 visits to 4*10^10 steps and ran to 3.4*10^17 steps without a halt. 1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA is a three-counter machine with a Collatz-like outer map; fitted rule tables reproduce 1,275 of 1,275 edge events. 1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA and 1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE are only partly decoded. No machine changes status.",
+ "rests": "trusted computation (models compared with direct simulation)",
+ "machines": [
+  "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC",
+  "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA",
+  "1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA",
+  "1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE"
+ ]
+}

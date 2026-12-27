@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: a rule for which units can stand next to each other",
+ "text": "In 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB, two neighbouring units that stay far apart settle into 286 of the 722 possible pairs, whatever rhythm the head keeps. Their distance mod 4 then follows from the two units by a small table. The search is complete, and all 979,867 such neighbours in the real run to 10^10 steps obey it. Random rows made only of neighbours that occur did not halt, but the groups formed by collisions keep growing in number, so the machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}

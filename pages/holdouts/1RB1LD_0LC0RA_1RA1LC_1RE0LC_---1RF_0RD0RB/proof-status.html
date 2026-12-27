@@ -81,14 +81,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB</p>
     <h1>What is known about 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB</h1>
     <p class="machine">1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB</p>
-    <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-    <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="stand here"><b>Decided: it never halts</b><span>Proved in this repository, checked by Lean. The ledger below says what each part rests on.</span></p>
+    <p>This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project; Lean proves here that it never halts when started on a blank tape. This page lists what has been established about it, sorted by what each result rests on.</p>
+    <p class="asof">Status as of 26 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> After step 43,506 the left end of the tape never moves again. The tape is an irregular region of ones-runs separated by single 0s, then a tail <code>(10)^n</code>. Each tick the head zigzags left across the tail and runs back, adding a cell. The two sweeps are proved in Lean. Unlike a counter, the irregular region grows in proportion to the number of ticks, and a tick can rewrite it at any depth. No structure that would decide halting has been found.</p>
+      <p><b>It never halts</b>, proved in Lean with <code>native_decide</code> for the long finite check. The tape is an irregular region of runs of ones separated by single 0s, then a tail <code>(10)^n</code>. A halt needs this tail to be used up. Lean follows all possible losses of the tail, whatever stands on the left, until none is left: 93,629,375 claims about the runs next to the tail are closed under every pass of the head, and none has lost more than 62 copies, while the tail has at least 90 at step 300,389. Theorem <code>never_halts</code> in <code>lean/TailNever.lean</code>.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -135,6 +135,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Going left, the head zigzags across <code>(10)^n</code> in states C and A, two cells every four steps (<code>zig</code>). Going right in state B, it runs across in one step a cell, rewriting each 10 as 01 (<code>run_right</code>). Both hold for every n and every tape around.</p>
         <p class="where"><code>zig</code>, <code>run_right</code>, <code>lean/Rules.lean</code></p>
       </div>
+      <div class="card">
+        <h3>It can only halt on untouched tape at the right end</h3>
+        <p>Mark the cells the head has never visited. If the run from blank tape halts, then at the halt the cell under the head and every cell to its right have never been visited. The proof is a certificate of 146 local situations, checked by the kernel against a general theorem.</p>
+        <p class="where"><code>halt_untouched</code>, <code>lean/Untouched.lean</code>, <code>tools/lean/TM/Untouched.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -143,9 +148,39 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Never halts</h3>
+        <p>The machine never halts from blank tape. The last step is a search over 93,629,375 claims about the runs next to the tail, run by compiled code; that the search is right, that its table compares claims exactly, and that every pass of the machine follows the rule it uses is proved.</p>
+        <p class="where"><code>never_halts</code>, <code>lean/TailNever.lean</code>, <code>lean/check_never.sh</code></p>
+      </div>
+      <div class="card">
+        <h3>The rule for a pass, for every tape</h3>
+        <p>One pass of the head over the runs of ones, out to the right end and back, follows a short rule on run lengths, for every row of runs with at least 23 copies of the tail. It loses at most one copy.</p>
+        <p class="where"><code>rd_leads</code>, <code>lean/TailPass.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A halt needs the regular stretch at the right end to run out first</h3>
+        <p>If the machine halts from blank tape, then at some time after step 300,000 the head has at most 12 written cells to its right and the situation is not one of 41 listed turns, each of which has 7 cells of the regular stretch (period 2) next to the head. So the statement that a halt needs the tail of <code>10</code>s to be used up, argued by hand on the run-level model until now, is a theorem. The certificate is a closed set of 1,465 situations given by two small automata, checked by compiled code. In the run no other situation that close to the end occurs from step 9,643 to step 3&middot;10<sup>9</sup> (direct count).</p>
+        <p class="where"><code>halts_needs_short_end</code>, <code>lean/WallProof.lean</code> (written by <code>tools/py/dfapair_exit.py</code>)</p>
+      </div>
+      <div class="card">
+        <h3>No 22 ones in a row, at the level of single steps</h3>
+        <p>For every step from 300,000 on: either the regular stretch at the right end has run out before, or the tape has no 22 ones in a row whenever the machine is in state C, and no 41 ones in a row in any state. While a pass eats one run and writes another, the two can touch at the head, so the second number has to be larger. The certificate is a closed set of 2,387,598 situations given by two automata that follow the 347 patterns, checked by compiled code. It does not bound what the tail can lose.</p>
+        <p class="where"><code>runs_below_22</code>, <code>runs_below_41</code>, <code>lean/RunLimitProof.lean</code>, <code>tools/lean/TM/DfaPairRuns.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
+      <div class="card">
+        <h3>Never halts: the tail loses at most 45 copies</h3>
+        <p>A search that follows every tape made of the 14,521 pieces of four neighbouring runs that can occur after step 1,001,193, whatever stands on the left. It is complete after 1,383,838,809 cases: the tail never falls more than 45 copies below an earlier value. At that step it has 202 copies, so it never runs out, and a halt needs that. A first program, which works on cells instead of runs and shares no code with this one, also ends (1,213,491,128 cases, 47 copies).</p>
+        <p class="where"><code>c/runs_fall.cpp</code>, <code>c/tail_fall_full.cpp</code>, README</p>
+      </div>
+      <div class="card">
+        <h3>The rule for a pass, for every run length that can occur</h3>
+        <p>One pass of the head over the runs of ones follows a short rule with two numbers, the pending ones and a borrowed one. It agrees with the machine on 46,552 tapes that cover all lengths up to 23, and on the whole tape at 6,320 turns of the real run. No pass writes a piece outside the list of 14,521.</p>
+        <p class="where"><code>runs_fall rule</code>, <code>runs_fall model</code>, <code>runs_fall list</code></p>
+      </div>
       <div class="card">
         <h3>No halt in the first 10<sup>9</sup> steps</h3>
         <p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 35,289 cells have been visited and 25,910 of them hold a 1.</p>
@@ -181,6 +216,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 3.9&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (timed out after 40,280 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: tapes resampled from its own blocks never halt, while uniform random tapes halt 100% of the time; its own tape with one or three cells flipped never halts (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 57).</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
       </div>
+      <div class="card">
+        <h3>While all runs of ones stay short, the tail can lose only a few copies</h3>
+        <p>Far passes from the left may shorten the tail. If every run of ones has fewer than 12 ones, no sequence of passes takes more than 4 copies of <code>10</code> from the tail; with fewer than 15 ones, not more than 7. This holds for every irregular region with such runs, by an exhaustive search over 1,013 and 57,303 cases. By itself it does not settle the machine: its own tape has longer runs (up to 20 near the tail in 10<sup>10</sup> steps), and with runs of up to 17 a tail can already lose 22 copies.</p>
+        <p class="where"><code>c/adaptive_memory.cpp</code>, checked against <code>c/drain.cpp</code>; README, section on short runs</p>
+      </div>
+      <div class="card">
+        <h3>While all runs of ones are shorter than 20, the tail loses at most 34 copies</h3>
+        <p>This holds for every tape made of the 14,521 pieces of four neighbouring runs that a pass can ever write, starting from the machine's own tape at step 10<sup>6</sup>. The search over 6.2 million cases is exhaustive; it is not a Lean proof. The machine's own tape has runs of up to 20 and could have 21. With those allowed the first search did not end at 344 million cases; the complete one is the claim above.</p>
+        <p class="where"><code>c/tail_fall.cpp</code>, README</p>
+      </div>
+      <div class="card">
+        <h3>No run of 22 or more ones is ever written while the tail lasts</h3>
+        <p>From tick 3,000 on. A list of 347 patterns of 2 to 4 neighbouring runs is closed: a tape without them, and without a run of 22 or more ones, stays so under every pass. The tape at tick 3,000 has none of them. The check is exhaustive and independent of the search that found the list. A run of 21 can be written, so 22 is the best limit for this method. It does not bound what the tail can lose.</p>
+        <p class="where"><code>run_limit_22.txt</code>, <code>c/run_limit_check.cpp</code>, <code>py/run_rule.py</code>; README, section "The runs stay below 22"</p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -191,23 +241,30 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Why it is hard</h3>
-        <p>The machine halts only when D reads 0 with a 0 to its right (E reading 0 is its only undefined transition). The irregular region looks like the output of a process with long-range signals rather than a counter, and no rule for it has been found. It might hide a simpler structure at a larger scale.</p>
+        <p>The machine halts only when D reads 0 with a 0 to its right (E reading 0 is its only undefined transition). The irregular region looks like the output of a process with long-range signals rather than a counter, and passes can shorten the tail many times in a row. That is why the usual deciders fail and the search that settles it needs tens of millions of cases.</p>
+      </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 19999 visits to the tape ends show 9656 different kinds of change (4961 of them first seen in the second half); the 10 most common cover only 48%. Changes stay near the ends (only 20% of visits reach the far half; median 8 words changed). The accelerated run (rleaccel_rec, setting 6) reached about 10^7 steps. Commonest kinds: R-end visits A→A (4553 times): x0 at N3 → x0 + 2, rewriting 00 to 0 at N2 | R-end visits A→A (890 times): x0 at N3 → x0 − 1; z0 → 4, rewriting nothing to c^* at N2 | R-end visits A→A (786 times): x0 at M → x0 + 14, rewriting 00 c^* 0 c^* 0 c^* to nothing at M.</p>
+        <p class="where"><code>holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
+      <div class="card">
+        <h3>With only the pieces of tape the machine has shown, the tail cannot run out</h3>
+        <p>In 1.1 million passes of the head the machine has shown 1,051 different pieces of four neighbouring runs, of the 14,521 that are allowed. With the 1,011 seen in the first 400,000 passes the search ends after 2,648 cases, and the tail never loses more than 9 copies. It still ends when all other pieces are added whose runs are shorter than 17. The complete search above no longer needs this condition.</p>
+        <p class="where"><code>c/tagged_pieces.cpp</code>, <code>c/tail_fall.cpp</code>, README</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
-    <div class="cards">
-      <div class="card open">
-        <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The open part is the dynamics of the irregular region. <b>Next step (5 December 2026).</b> DeepMind's stack reduction (PR 57, compiled here) is the place to describe the irregular region: write the tick's rewrite of the region as an operation on that stack, and check whether the run lengths 2, 6 and 10 stay the only words. The random-tape screen says single and triple flips and block resamples never halt, so a halt needs something non-local; a closed language over the runs <code>1<sup>2</sup></code>, <code>1<sup>6</sup></code>, <code>1<sup>10</sup></code> and the tail <code>(10)<sup>n</sup></code> is the shape to try.</p>
-      </div>
-    </div>
+    <p class="empty">Nothing yet.</p>
   </section>
   <section aria-labelledby="h-check">
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/lean/check.sh
+holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/lean/check_never.sh   # the long last step of the proof, about 40 minutes on 4 cores, 4 GB
 gcc -O2 -o turns holdouts/1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---/c/turns.c &amp;&amp; ./turns 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB 1000000000 100000 0
-python3 holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/py/route.py        # rewrites lean/Route.lean</code></pre>
+python3 holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/py/route.py        # rewrites lean/Route.lean
+g++ -O3 -march=native -std=c++17 -pthread -o runs_fall holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/c/runs_fall.cpp &amp;&amp; ./runs_fall rule   # the rule for a pass; README, first section, for the full search (2.5 hours, 12 GB)</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/status.json</code>; edit that file and rebuild rather than editing this page.</p>

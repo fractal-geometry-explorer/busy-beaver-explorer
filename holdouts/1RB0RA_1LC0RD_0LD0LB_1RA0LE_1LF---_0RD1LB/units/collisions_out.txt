@@ -1,0 +1,83 @@
+$ python3 onebody.py state.pkl 20000
+(cluster, side of the head) pairs seen in the run 376
+the most common cluster: 25 pairs, 0 open, 0 halting arrivals, 0 too far; longest 15
+    1110000 L {'LA': ('L', ['111010000']), 'LD': ('R', ['00'])}
+    111010000 L {'LA': ('L', ['11101010000']), 'LD': ('R', ['000100'])}
+    00 R {'R': ('L', ['11100'])}
+    11101010000 L {'LA': ('L', ['1110101010000']), 'LD': ('R', ['00'])}
+    000100 R {'R': ('L', ['1110000'])}
+    11100 L {'LA': ('L', ['1110100']), 'LD': ('R', ['1110100'])}
+    1110101010000 L {'LA': ('L', ['111010101010000']), 'LD': ('R', ['0001010100'])}
+    1110100 L {'LA': ('L', ['111010100']), 'LD': ('R', ['0001011'])}
+    1110100 R {'R': ('L', ['1110100'])}
+    111010101010000 L {'LA': ('L', ['111', '0000']), 'LD': ('R', ['00'])}
+    0001010100 R {'R': ('R', ['11101110100'])}
+    111010100 L {'LA': ('L', ['11101010100']), 'LD': ('R', ['11101010100'])}
+    0001011 R {'R': ('R', ['000100'])}
+    111 L {'LA': ('L', ['111']), 'LD': ('R', ['000'])}
+    0000 L {'LA': ('L', ['00']), 'LB': ('R', ['00'])}
+    11101110100 R {'R': ('R', ['0001011'])}
+    11101010100 L {'LA': ('L', ['1110101010100']), 'LD': ('R', ['00010101011'])}
+    11101010100 R {'R': ('L', ['1110100'])}
+    000 R {'R': ('R', ['111'])}
+    00 L {'LA': ('L', ['11']), 'LB': ('R', ['11'])}
+    1110101010100 L {'LA': ('L', ['111', '00']), 'LD': ('R', ['111', '00'])}
+    00010101011 R {'R': ('R', ['0001010100'])}
+    111 R {'R': ('R', [])}
+    11 L {'LA': ('L', ['11100']), 'LD': ('R', ['00'])}
+    11 R {'R': ('R', ['00'])}
+
+$ python3 twobody.py 10 1500000
+gmax 10: 25 units, 541 starts, 3553 states, 0 open, 4 halts, 0 too far; 2109 table entries
+groups 1743 by size [(1, 1107), (2, 563), (3, 72), (4, 1)]; lone clusters 1107, not among the units 1082; longest cluster 37
+   HALT ['0001010101100'] ((), 0, 'R', 2)
+   HALT ['1100'] ((), 0, 'R', 2)
+   HALT ['000', '1100'] ((10,), 1, 'R', 2)
+   HALT ['000101100'] ((), 0, 'R', 2)
+   from ('000100', 10, '11', 'RR') 3
+   from ('00', 10, '11', 'LL') 1
+$ python3 twobody.py 13 1500000
+gmax 13: 25 units, 1950 starts, 6988 states, 0 open, 4 halts, 0 too far; 2226 table entries
+groups 2767 by size [(1, 1120), (2, 1250), (3, 364), (4, 33)]; lone clusters 1120, not among the units 1095; longest cluster 37
+   HALT ['0001010101100'] ((), 0, 'R', 2)
+   HALT ['000101100'] ((), 0, 'R', 2)
+   HALT ['000', '1100'] ((10,), 1, 'R', 2)
+   HALT ['1100'] ((), 0, 'R', 2)
+   from ('000100', 10, '0000', 'RL') 3
+   from ('00', 10, '11', 'LL') 1
+$ python3 twobody.py 17 1500000
+gmax 17: 25 units, 3900 starts, 15991 states, 0 open, 5 halts, 0 too far; 2335 table entries
+groups 5327 by size [(1, 1155), (2, 2547), (3, 1391), (4, 234)]; lone clusters 1155, not among the units 1130; longest cluster 41
+   HALT ['0001010101100'] ((), 0, 'R', 2)
+   HALT ['000', '1100'] ((10,), 1, 'R', 2)
+   HALT ['000101100'] ((), 0, 'R', 2)
+   HALT ['000', '1100'] ((14,), 1, 'R', 2)
+   HALT ['1100'] ((), 0, 'R', 2)
+   from ('000100', 10, '11', 'RR') 4
+   from ('00', 10, '11', 'LL') 1
+$ python3 twobody.py 25 1500000
+gmax 25: 25 units, 7800 starts, 49217 states, 0 open, 7 halts, 0 too far; 2335 table entries
+groups 13491 by size [(1, 1155), (2, 5180), (3, 5460), (4, 1696)]; lone clusters 1155, not among the units 1130; longest cluster 41
+   HALT ['0001010101100'] ((), 0, 'R', 2)
+   HALT ['000101100'] ((), 0, 'R', 2)
+   HALT ['000', '1100'] ((10,), 1, 'R', 2)
+   HALT ['000', '1100'] ((14,), 1, 'R', 2)
+   HALT ['000', '1100'] ((18,), 1, 'R', 2)
+   HALT ['000', '1100'] ((22,), 1, 'R', 2)
+   from ('000100', 10, '0000', 'RL') 6
+   from ('00', 10, '11', 'LL') 1
+
+$ GMAX=25 python3 phasewords.py 0 1e12 words25.pkl 90; GMAX=25 python3 collisions.py words25.pkl N 1500000 1
+n=6 round 1: 90 words, 169 lone units (20 without history); states 79096, open 0, halts 12, too far 0; new lone units 6916 (1103 without history), longest 41, table 2238
+n=8 round 1: 186 words, 307 lone units (20 without history); states 112031, open 0, halts 16, too far 0; new lone units 12652 (1050 without history), longest 41, table 2142
+n=12 round 1: 420 words, 571 lone units (20 without history); states 154093, open 0, halts 0, too far 0; new lone units 17447 (551 without history), longest 41, table 1515
+n=16 round 1: 740 words, 916 lone units (20 without history); states 242458, open 0, halts 0, too far 0; new lone units 26950 (543 without history), longest 41, table 1482
+
+$ GMAX=13 (pieces separated earlier), words to 10^12 steps, N = 6 8 10 12 16
+n=6 round 1: 95 words, 189 lone units (25 without history); states 33759, open 0, halts 9, too far 0; new lone units 7285 (1064 without history), longest 37, table 2151
+n=8 round 1: 206 words, 354 lone units (25 without history); states 63639, open 0, halts 13, too far 0; new lone units 14687 (1056 without history), longest 37, table 2134
+n=10 round 1: 343 words, 511 lone units (25 without history); states 90403, open 0, halts 15, too far 0; new lone units 21651 (1023 without history), longest 37, table 2060
+n=12 round 1: 517 words, 694 lone units (25 without history); states 121399, open 0, halts 18, too far 0; new lone units 28879 (1001 without history), longest 37, table 2047
+n=16 round 1: 916 words, 1201 lone units (25 without history); states 191065, open 0, halts 13, too far 0; new lone units 43746 (994 without history), longest 37, table 2038
+
+phase words (GMAX=13): 808 to 10^11 steps, 916 to 10^12, 286 in 13,629,162 meetings from step 1.036e15 to 1.108e15, all 286 among the 916

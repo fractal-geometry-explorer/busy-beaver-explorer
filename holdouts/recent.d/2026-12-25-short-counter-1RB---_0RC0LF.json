@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "evidence",
+ "title": "Three machines with one table: a short counter cannot halt, and a halt is not expected before about 10^150 steps",
+ "text": "Proved in Lean: when the counter runs out before the last block, one block shrinks by one and everything behind it stays as it is, so no halt can come in such a cycle. The cheapest road to a halt found needs 17 hits on the last two blocks in a row. In 120 million cycles 5 hits came twice and 6 never, and each further hit is rarer than the one before by a growing factor. The earlier rough guess of 10^118 steps was too early.",
+ "rests": "the short-counter rule by Lean's kernel; the estimate is a rough model from observed runs",
+ "machines": [
+  "1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC",
+  "1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---",
+  "1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB"
+ ]
+}

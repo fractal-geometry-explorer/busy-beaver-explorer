@@ -1,0 +1,1105 @@
+{
+ "asof": "23 December 2026",
+ "week_s": 604800.0,
+ "rows": [
+  {
+   "entry": 1,
+   "title": "The round map is total (potential below 2)",
+   "machine": "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---",
+   "cls": "nomodel",
+   "outlook": "unlikely",
+   "why": "The round map is exact; a round is defined (cannot halt) while Lambda < 2, and on the orbit Lambda is 1 + 3*2^-a with the C-count about 2^710 at the far end, so the halting event is excluded by structure observed, not proved, for all rounds."
+  },
+  {
+   "entry": 2,
+   "title": "The counter is never exactly 2^(B-1) at a one-block anomaly",
+   "machine": "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---",
+   "cls": "negligible",
+   "log10_p_ever": -364
+  },
+  {
+   "entry": 2,
+   "title": "The counter is never exactly 2^(B-1) at a one-block anomaly",
+   "machine": "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---",
+   "cls": "negligible",
+   "log10_p_ever": -56
+  },
+  {
+   "entry": 2,
+   "title": "The counter is never exactly 2^(B-1) at a one-block anomaly",
+   "machine": "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---",
+   "cls": "negligible",
+   "log10_p_ever": -968
+  },
+  {
+   "entry": 2,
+   "title": "The counter is never exactly 2^(B-1) at a one-block anomaly",
+   "machine": "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+   "cls": "negligible",
+   "log10_p_ever": -968
+  },
+  {
+   "entry": 2,
+   "title": "The counter is never exactly 2^(B-1) at a one-block anomaly",
+   "machine": "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+   "cls": "negligible",
+   "log10_p_ever": -818
+  },
+  {
+   "entry": 3,
+   "title": "No anomaly with a gap 3q pending, and no word-end collision with too much fuel",
+   "machine": "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---",
+   "cls": "negligible",
+   "log10_p_ever": -37
+  },
+  {
+   "entry": 4,
+   "title": "No lone 1 is born in the rule-102 bulk",
+   "machine": "1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB",
+   "cls": "negligible",
+   "log10_p_ever": -240
+  },
+  {
+   "entry": 5,
+   "title": "No inside 000 in the (1110)^n particle system",
+   "machine": "1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE",
+   "cls": "hunt",
+   "week_hits": 0.0005887392138173703,
+   "p_week": 0.000588565940892284,
+   "median_s": null,
+   "model": "log",
+   "r": 0.0003,
+   "rlo": 0.0001,
+   "rhi": 0.001,
+   "N": 1e+16,
+   "unit": "steps",
+   "v": 1500000000000.0,
+   "missed": 0.005,
+   "needs": "a frozen 2 0 passing two more stages",
+   "basis": "job particle-model-1e17 (pmc): 7.9*10^15 steps in 5,360 s, taken as constant; status row: 1e-4 to 1e-3 per tenfold of steps",
+   "p_week_range": [
+    0.00019622714953972955,
+    0.0019605396725356572
+   ]
+  },
+  {
+   "entry": 5,
+   "title": "No inside 000 in the (1110)^n particle system",
+   "machine": "1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC",
+   "cls": "nomodel",
+   "outlook": "unknown",
+   "why": "A particle system on (1110)^n; a halt needs a resonant frozen row (four runners in a row stopping at one place next to a 1-wall) or a frozen 2 0 with suitable gaps, both shown to halt in Lean, so the halt is an exact coincidence of gaps; the rate at which the run builds such rows has not been measured."
+  },
+  {
+   "entry": 5,
+   "title": "No inside 000 in the (1110)^n particle system",
+   "machine": "1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---",
+   "cls": "nomodel",
+   "outlook": "unknown",
+   "why": "A halt needs the pattern 1 0 0 E>0 (proved in Lean); the only approach, two 0s under E, recurs in one fixed harmless surrounding, so a halt would need a rare event (a defect or reset building a third 0) that the near misses do not measure."
+  },
+  {
+   "entry": 6,
+   "title": "No block of zeros gets a halting size",
+   "machine": "1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD",
+   "cls": "negligible",
+   "log10_p_ever": -1000
+  },
+  {
+   "entry": 6,
+   "title": "No block of zeros gets a halting size",
+   "machine": "1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB",
+   "cls": "negligible",
+   "log10_p_ever": -1000
+  },
+  {
+   "entry": 6,
+   "title": "No block of zeros gets a halting size",
+   "machine": "1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE",
+   "cls": "negligible",
+   "log10_p_ever": -1000
+  },
+  {
+   "entry": 7,
+   "title": "Each round's defect dies within one visit",
+   "machine": "1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF",
+   "cls": "negligible",
+   "log10_p_ever": -60000
+  },
+  {
+   "entry": 7,
+   "title": "Each round's defect dies within one visit",
+   "machine": "1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---",
+   "cls": "negligible",
+   "log10_p_ever": -60000
+  },
+  {
+   "entry": 8,
+   "title": "No charge left by a front merge ever halts the counter",
+   "machine": "1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---",
+   "cls": "coin",
+   "why": "the next A phase is in round 1.6*10^16, beyond the exact run (1.94*10^10 rounds)",
+   "model": "A halt needs a front merge and then a charged block that runs out before its right neighbour (Lean: halts_needs_front_merge); A phases make a charge when n0 + d1 is not 1 mod 3 (about 2/3), and a charge on a random pair is unsafe about half the time (48 to 55% of real neighbouring pairs have n_i < 3 n_(i+1)), so about 1/3 per A phase; A phases come at rounds 23, 49,668, 1.7*10^10, 1.6*10^16, ...."
+  },
+  {
+   "entry": 9,
+   "title": "The 3-adic phase orbit never reaches a halt",
+   "machine": "1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---",
+   "cls": "hunt",
+   "week_hits": 3.59856e-27,
+   "p_week": 3.59856e-27,
+   "median_s": 1.1649532446385636e+32,
+   "model": "const",
+   "h": 1.19e-38,
+   "N": 300000000.0,
+   "unit": "phases",
+   "v": 500000.0,
+   "missed": 4e-30,
+   "shared": "phase map phiG",
+   "needs": "a halting tail, 108 prescribed residues away",
+   "basis": "job phiG-deep: 3*10^8 phases in 606 s; hazard 1.19*10^-38 per phase"
+  },
+  {
+   "entry": 9,
+   "title": "The 3-adic phase orbit never reaches a halt",
+   "machine": "1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA",
+   "cls": "hunt",
+   "week_hits": 3.59856e-27,
+   "p_week": 3.59856e-27,
+   "median_s": 1.1649532446385636e+32,
+   "model": "const",
+   "h": 1.19e-38,
+   "N": 300000000.0,
+   "unit": "phases",
+   "v": 500000.0,
+   "missed": 4e-30,
+   "shared": "phase map phiG",
+   "needs": "a halting tail, 108 prescribed residues away",
+   "basis": "job phiG-deep: 3*10^8 phases in 606 s; hazard 1.19*10^-38 per phase"
+  },
+  {
+   "entry": 9,
+   "title": "The 3-adic phase orbit never reaches a halt",
+   "machine": "1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---",
+   "cls": "hunt",
+   "week_hits": 3.59856e-27,
+   "p_week": 3.59856e-27,
+   "median_s": 1.1649532446385636e+32,
+   "model": "const",
+   "h": 1.19e-38,
+   "N": 300000000.0,
+   "unit": "phases",
+   "v": 500000.0,
+   "missed": 4e-30,
+   "shared": "phase map phiG",
+   "needs": "a halting tail, 108 prescribed residues away",
+   "basis": "job phiG-deep: 3*10^8 phases in 606 s; hazard 1.19*10^-38 per phase"
+  },
+  {
+   "entry": 9,
+   "title": "The 3-adic phase orbit never reaches a halt",
+   "machine": "1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---",
+   "cls": "hunt",
+   "week_hits": 3.59856e-27,
+   "p_week": 3.59856e-27,
+   "median_s": 1.1649532446385636e+32,
+   "model": "const",
+   "h": 1.19e-38,
+   "N": 300000000.0,
+   "unit": "phases",
+   "v": 500000.0,
+   "missed": 4e-30,
+   "shared": "phase map phiG",
+   "needs": "a halting tail, 108 prescribed residues away",
+   "basis": "job phiG-deep: 3*10^8 phases in 606 s; hazard 1.19*10^-38 per phase"
+  },
+  {
+   "entry": 10,
+   "title": "The zone never reaches the right end",
+   "machine": "1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA",
+   "cls": "nomodel",
+   "outlook": "unlikely",
+   "why": "A halt needs the irregular left zone of the word to reach the periodic right block; the zone front stays near 0.42 of a word growing 2 bits a lap, so the gap to the end grows linearly, and perturbed zones keep at least 0.3 of the word as distance (LEMMA_ODDS class V since 9 December: no local invariant, but the front's catch-up is at most 94 bits in 10^6 laps)."
+  },
+  {
+   "entry": 11,
+   "title": "The F05 plan (base-5 marker counter)",
+   "machine": "@F05",
+   "cls": "skip",
+   "why": "no holdout folder and no odds row"
+  },
+  {
+   "entry": 12,
+   "title": "RoundGood: six start-twin pairs",
+   "machine": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---",
+   "cls": "nomodel",
+   "outlook": "unknown",
+   "why": "Nested base-5 block counter (visit rule proved for every depth); a halt needs an F-event that reads a 1, which the proved F-event kind never does, so it needs two exceptional events close together, that is a drift near 0 when a block runs out. The smallest |drift| at left-end events is 478,842 after 10^20 steps and unchanged after 10^100."
+  },
+  {
+   "entry": 12,
+   "title": "RoundGood: six start-twin pairs",
+   "machine": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---",
+   "cls": "nomodel",
+   "outlook": "unknown",
+   "why": "Nested base-5 block counter (visit rule proved for every depth); a halt needs an F-event that reads a 1, which the proved F-event kind never does, so it needs two exceptional events close together, that is a drift near 0 when a block runs out. The smallest |drift| at left-end events is 478,842 after 10^20 steps and unchanged after 10^100."
+  },
+  {
+   "entry": 12,
+   "title": "RoundGood: six start-twin pairs",
+   "machine": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---",
+   "cls": "nomodel",
+   "outlook": "unknown",
+   "why": "Distance of each state to the map's halting arms (literals and guards relaxed). Closest: stepMacro arm `.mD, 1 :: 0 :: _, _ => none`; the slots (1, 0) it needs held (2, 0) 36,603 times. A halt needs a value that never appears there, so it can only come from a rare event the near misses do not measure (or an invariant excludes it)."
+  },
+  {
+   "entry": 12,
+   "title": "RoundGood: six start-twin pairs",
+   "machine": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LE---",
+   "cls": "nomodel",
+   "outlook": "unknown",
+   "why": "Distance of each state to the map's halting arms (literals and guards relaxed). Closest: stepMacro arm `.mD, _, 1 :: 0 :: _ => none`; the slots (1, 0) it needs held (2, 0) 36,613 times. A halt needs a value that never appears there, so it can only come from a rare event the near misses do not measure (or an invariant excludes it)."
+  },
+  {
+   "entry": 12,
+   "title": "RoundGood: six start-twin pairs",
+   "machine": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---",
+   "cls": "nomodel",
+   "outlook": "unknown",
+   "why": "Distance of each state to the map's halting arms (literals and guards relaxed). Closest: stepMacro arm `.mD, 1 :: 0 :: _, _ => none`; the slots (1, 0) it needs held (2, 0) 46,708 times. A halt needs a value that never appears there, so it can only come from a rare event the near misses do not measure (or an invariant excludes it)."
+  },
+  {
+   "entry": 12,
+   "title": "RoundGood: six start-twin pairs",
+   "machine": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---",
+   "cls": "nomodel",
+   "outlook": "unknown",
+   "why": "Distance of each state to the map's halting arms (literals and guards relaxed). Closest: stepMacro arm `.mD, _, 1 :: 0 :: _ => none`; the slots (1, 0) it needs held (2, 0) 46,718 times. A halt needs a value that never appears there, so it can only come from a rare event the near misses do not measure (or an invariant excludes it)."
+  },
+  {
+   "entry": 12,
+   "title": "RoundGood: six start-twin pairs",
+   "machine": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---",
+   "cls": "nomodel",
+   "outlook": "unknown",
+   "why": "Nested base-5 block counter (visit rule proved for every depth); a halt needs an F-event that reads a 1, which the proved F-event kind never does, so it needs two exceptional events close together, that is a drift near 0 when a block runs out. The smallest |drift| at left-end events is 27,478 after 10^20 steps and unchanged after 10^100."
+  },
+  {
+   "entry": 12,
+   "title": "RoundGood: six start-twin pairs",
+   "machine": "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---",
+   "cls": "nomodel",
+   "outlook": "unknown",
+   "why": "Nested base-5 block counter (visit rule proved for every depth); a halt needs an F-event that reads a 1, which the proved F-event kind never does, so it needs two exceptional events close together, that is a drift near 0 when a block runs out. The smallest |drift| at left-end events is 27,478 after 10^20 steps and unchanged after 10^100."
+  },
+  {
+   "entry": 12,
+   "title": "RoundGood: six start-twin pairs",
+   "machine": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---",
+   "cls": "nomodel",
+   "outlook": "unknown",
+   "why": "Distance of each state to the map's halting arms (literals and guards relaxed). Closest: stepMacro arm `.mD, 1 :: 0 :: _, _ => none`; the slots (1, 0) it needs held (2, 0) 42,096 times. A halt needs a value that never appears there, so it can only come from a rare event the near misses do not measure (or an invariant excludes it)."
+  },
+  {
+   "entry": 12,
+   "title": "RoundGood: six start-twin pairs",
+   "machine": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---",
+   "cls": "nomodel",
+   "outlook": "unknown",
+   "why": "Distance of each state to the map's halting arms (literals and guards relaxed). Closest: stepMacro arm `.mD, _, 1 :: 0 :: _ => none`; the slots (1, 0) it needs held (2, 0) 42,106 times. A halt needs a value that never appears there, so it can only come from a rare event the near misses do not measure (or an invariant excludes it)."
+  },
+  {
+   "entry": 12,
+   "title": "RoundGood: six start-twin pairs",
+   "machine": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---",
+   "cls": "nomodel",
+   "outlook": "unknown",
+   "why": "Distance of each state to the map's halting arms (literals and guards relaxed). Closest: stepMacro arm `.mD, 1 :: 0 :: _, _ => none`; the slots (1, 0) it needs held (2, 0) 43,362 times. A halt needs a value that never appears there, so it can only come from a rare event the near misses do not measure (or an invariant excludes it)."
+  },
+  {
+   "entry": 12,
+   "title": "RoundGood: six start-twin pairs",
+   "machine": "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---",
+   "cls": "nomodel",
+   "outlook": "unknown",
+   "why": "Distance of each state to the map's halting arms (literals and guards relaxed). Closest: stepMacro arm `.mD, _, 1 :: 0 :: _ => none`; the slots (1, 0) it needs held (2, 0) 43,372 times. A halt needs a value that never appears there, so it can only come from a rare event the near misses do not measure (or an invariant excludes it)."
+  },
+  {
+   "entry": 13,
+   "title": "Antihydra",
+   "machine": "1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA",
+   "cls": "negligible",
+   "log10_p_ever": -104000
+  },
+  {
+   "entry": 14,
+   "title": "N is a power of two at a super step",
+   "machine": "1RB1RA_1RC1LB_1LD0RA_---0LE_1LC0LF_1RE0LB",
+   "cls": "skip",
+   "why": "no holdout folder and no odds row; it has a top-level folder, and its condition, a growing number being a power of two, is of the negligible kind"
+  },
+  {
+   "entry": 15,
+   "title": "A Euclid coincidence",
+   "machine": "1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA",
+   "cls": "negligible",
+   "log10_p_ever": -96600
+  },
+  {
+   "entry": 16,
+   "title": "A carry of value 2^t - 1 or 2^t - 2 at the end",
+   "machine": "1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF",
+   "cls": "negligible",
+   "log10_p_ever": -24
+  },
+  {
+   "entry": 16,
+   "title": "A carry of value 2^t - 1 or 2^t - 2 at the end",
+   "machine": "1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF",
+   "cls": "negligible",
+   "log10_p_ever": -24
+  },
+  {
+   "entry": 16,
+   "title": "A carry of value 2^t - 1 or 2^t - 2 at the end",
+   "machine": "1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD",
+   "cls": "negligible",
+   "log10_p_ever": -16
+  },
+  {
+   "entry": 17,
+   "title": "The orbit of 4 lands on 5·2^k - k - 6",
+   "machine": "1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE",
+   "cls": "negligible",
+   "log10_p_ever": -20000
+  },
+  {
+   "entry": 18,
+   "title": "A power of two reaches the left end",
+   "machine": "1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF",
+   "cls": "negligible",
+   "log10_p_ever": -8.4
+  },
+  {
+   "entry": 19,
+   "title": "The recursion G meets G(4) before G(6)",
+   "machine": "1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB",
+   "cls": "negligible",
+   "log10_p_ever": -10
+  },
+  {
+   "entry": 20,
+   "title": "DeepMind's map visits m = 3b + 1",
+   "machine": "1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---",
+   "cls": "hunt",
+   "week_hits": 0.1333014125036008,
+   "p_week": 0.1247987442526699,
+   "median_s": 105187877.45727979,
+   "model": "log",
+   "r": 0.27,
+   "N": 10000000000000.0,
+   "unit": "walls",
+   "v": 35000000.0,
+   "missed": 3.6,
+   "needs": "m = 3b + 1 at a sweep start",
+   "basis": "job halt-hunt (fastlr): 9*10^12 walls in 260,258 s; 0.27 hits per tenfold of size, size proportional to walls; README: 3.6 hits expected so far, and no near miss within 2 in the last 2.8 decades (2.3 expected)"
+  },
+  {
+   "entry": 21,
+   "title": "A zigzag starts on a halting row",
+   "machine": "1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD",
+   "cls": "hunt",
+   "week_hits": 0.03530869824527167,
+   "p_week": 0.034692618436296785,
+   "median_s": 1157823158.561795,
+   "model": "log",
+   "r": 0.24,
+   "N": 150000000000000.0,
+   "unit": "passes",
+   "v": 100000000.0,
+   "missed": 3.5,
+   "needs": "a zigzag start on a halting row (x lands on 3/4 to the cell)",
+   "basis": "job halt-hunt-4 (crun): 9.8*10^13 passes in 969,393 s; README: 0.24 hits per tenfold of passes, 3.2 expected by 6*10^12 passes. A thread of its own has this hunt"
+  },
+  {
+   "entry": 22,
+   "title": "n + 2 a power of two",
+   "machine": "1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB",
+   "cls": "negligible",
+   "log10_p_ever": -24000
+  },
+  {
+   "entry": 23,
+   "title": "p + 3 a power of two",
+   "machine": "1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE",
+   "cls": "negligible",
+   "log10_p_ever": -120000000
+  },
+  {
+   "entry": 24,
+   "title": "F10's halving map reaches a critical frame",
+   "machine": "1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC",
+   "cls": "hunt",
+   "week_hits": 0.022047617296450585,
+   "p_week": 0.02180634499504554,
+   "median_s": 1.621923358755718e+17,
+   "model": "log",
+   "r": 0.06,
+   "N": 100000000000000.0,
+   "unit": "map steps",
+   "v": 220000000.0,
+   "missed": 0.64,
+   "needs": "a wall chain that starts at a power of two",
+   "basis": "job halving-map-hunt (hvrun): 10^14 map steps in 447,656 s; status row: 0.026 per e-fold of the tape"
+  },
+  {
+   "entry": 24,
+   "title": "F10's halving map reaches a critical frame",
+   "machine": "1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB",
+   "cls": "nomodel",
+   "outlook": "unknown",
+   "why": "Lean reduces halting to a block map on lists of block lengths reaching one of 4 critical frames; the 3 : 1 cutting rule n -> (3n + c)/4 and its remainders, which would be the random element, are not yet written down."
+  },
+  {
+   "entry": 24,
+   "title": "F10's halving map reaches a critical frame",
+   "machine": "1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE",
+   "cls": "nomodel",
+   "outlook": "unknown",
+   "why": "Lean reduces halting to the block-length map reaching one of 8 critical frames (blocks halved and merged); no frame in 10^10 map steps, but which arithmetic coincidence a critical frame needs (as the power-of-two wall chain of 1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC) has not been worked out."
+  },
+  {
+   "entry": 24,
+   "title": "F10's halving map reaches a critical frame",
+   "machine": "1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA",
+   "cls": "hunt",
+   "week_hits": 0.07646780184535558,
+   "p_week": 0.07361725837659833,
+   "median_s": 7.325964516128456e+17,
+   "model": "loglog",
+   "N": 1507000000000.0,
+   "unit": "records",
+   "v": 24800000.0,
+   "missed": 2.8,
+   "shared": "F10 list map",
+   "needs": "a wall chain that starts at a power of two",
+   "basis": "job F10-listmap-hunt (f10hunt): 1.64*10^11 records per 6,617 s chunk; status row: 1/(n + 3) expected hits per doubling at 2^n records, 2.66 expected to 2^34"
+  },
+  {
+   "entry": 24,
+   "title": "F10's halving map reaches a critical frame",
+   "machine": "1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA",
+   "cls": "hunt",
+   "week_hits": 0.07646780184535558,
+   "p_week": 0.07361725837659833,
+   "median_s": 7.325964516128456e+17,
+   "model": "loglog",
+   "N": 1507000000000.0,
+   "unit": "records",
+   "v": 24800000.0,
+   "missed": 2.8,
+   "shared": "F10 list map",
+   "needs": "a wall chain that starts at a power of two",
+   "basis": "same orbit as 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA: one hunt decides both"
+  },
+  {
+   "entry": 25,
+   "title": "Unary blocks used up together",
+   "machine": "1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB",
+   "cls": "hunt",
+   "week_hits": 0.009482231874715696,
+   "p_week": 0.009437417273390184,
+   "median_s": 7.193375845983119e+28,
+   "model": "log",
+   "r": 0.03,
+   "N": 100000000000000.0,
+   "unit": "applications",
+   "v": 177000000.0,
+   "missed": 0.31,
+   "needs": "a lone left block of 3(2^m - 1) ones",
+   "basis": "job blockhalving-100x (blk): 9.9*10^13 applications in 559,355 s; status row: 3% per tenfold"
+  },
+  {
+   "entry": 25,
+   "title": "Unary blocks used up together",
+   "machine": "1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB",
+   "cls": "hunt",
+   "week_hits": 0.009482231874715696,
+   "p_week": 0.009437417273390184,
+   "median_s": 7.193375845983119e+28,
+   "model": "log",
+   "r": 0.03,
+   "N": 100000000000000.0,
+   "unit": "applications",
+   "v": 177000000.0,
+   "missed": 0.31,
+   "needs": "a lone left block of 3(2^m - 1) ones",
+   "basis": "same engine and model as 1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB"
+  },
+  {
+   "entry": 25,
+   "title": "Unary blocks used up together",
+   "machine": "1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA",
+   "cls": "hunt",
+   "week_hits": 0.017465695472043127,
+   "p_week": 0.017314054335637083,
+   "median_s": 427480196717437.44,
+   "model": "log",
+   "r": 0.08,
+   "N": 200000000000000.0,
+   "unit": "applications",
+   "v": 216000000.0,
+   "missed": 0.92,
+   "needs": "a last block of 2^k - 1 ones at the right end",
+   "basis": "job blockhalving-100x (blk): 1.98*10^14 applications in 916,833 s; status row: 8% per tenfold"
+  },
+  {
+   "entry": 26,
+   "title": "A term D_k is a power of two",
+   "machine": "1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD",
+   "cls": "negligible",
+   "log10_p_ever": -2800000000
+  },
+  {
+   "entry": 27,
+   "title": "A phase ends in the halting residue",
+   "machine": "1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA",
+   "cls": "coin",
+   "why": "phase 3 needs a residue of a number with 10^101 digits",
+   "model": "Each phase end halts for one residue class of x mod 4 out of four."
+  },
+  {
+   "entry": 28,
+   "title": "The two binary counters reach a corner",
+   "machine": "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---",
+   "cls": "negligible",
+   "log10_p_ever": -31631753
+  },
+  {
+   "entry": 28,
+   "title": "The two binary counters reach a corner",
+   "machine": "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---",
+   "cls": "negligible",
+   "log10_p_ever": -31631753
+  },
+  {
+   "entry": 28,
+   "title": "The two binary counters reach a corner",
+   "machine": "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---",
+   "cls": "negligible",
+   "log10_p_ever": -110000000
+  },
+  {
+   "entry": 28,
+   "title": "The two binary counters reach a corner",
+   "machine": "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---",
+   "cls": "negligible",
+   "log10_p_ever": -110000000
+  },
+  {
+   "entry": 29,
+   "title": "The fold map reaches a halt",
+   "machine": "1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB",
+   "cls": "nomodel",
+   "outlook": "unknown",
+   "why": "Lean: it halts iff the event map (split by quarters, glue odd blocks, fold at the left end) reaches an anchor no rule covers, a right block too short or a carrier meeting a lone 1. The rules branch on residues mod 4, but how often an uncovered anchor would arise with random residues is not measured, and a parity pattern (splits start on odd blocks, folded blocks even) may exclude it."
+  },
+  {
+   "entry": 29,
+   "title": "The fold map reaches a halt",
+   "machine": "1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB",
+   "cls": "nomodel",
+   "outlook": "unknown",
+   "why": "Lean: it halts iff the event map (split by quarters, glue odd blocks, fold at the left end) reaches an anchor no rule covers, a right block too short or a carrier meeting a lone 1. The rules branch on residues mod 4, but how often an uncovered anchor would arise with random residues is not measured, and a parity pattern (splits start on odd blocks, folded blocks even) may exclude it."
+  },
+  {
+   "entry": 30,
+   "title": "The remainder m_j is 0",
+   "machine": "1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE",
+   "cls": "negligible",
+   "log10_p_ever": -200000
+  },
+  {
+   "entry": 31,
+   "title": "The base 31/10 walk runs out at the wrong place",
+   "machine": "1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA",
+   "cls": "coin",
+   "why": "level 2 ends after about 10^770 phases",
+   "model": "A level ends in a proved loop 59.7%, a new level 22.8% or 12.1%, a halt 5.4% (measured on the real orbit's digits)."
+  },
+  {
+   "entry": 32,
+   "title": "A halting odd pool without a bracket",
+   "machine": "1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE",
+   "cls": "negligible",
+   "log10_p_ever": -11
+  },
+  {
+   "entry": 33,
+   "title": "A reset with 2u = v",
+   "machine": "1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC",
+   "cls": "negligible",
+   "log10_p_ever": -10
+  },
+  {
+   "entry": 34,
+   "title": "The orbit of 1 hits a threshold",
+   "machine": "1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE",
+   "cls": "negligible",
+   "log10_p_ever": -1600000
+  },
+  {
+   "entry": 35,
+   "title": "A doubling leaves exactly one pair",
+   "machine": "1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB",
+   "cls": "negligible",
+   "log10_p_ever": -14000
+  },
+  {
+   "entry": 36,
+   "title": "Q = 3M - 1, or Q = 3P - 16 / 3P - 24",
+   "machine": "1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA",
+   "cls": "negligible",
+   "log10_p_ever": -360
+  },
+  {
+   "entry": 36,
+   "title": "Q = 3M - 1, or Q = 3P - 16 / 3P - 24",
+   "machine": "1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD",
+   "cls": "negligible",
+   "log10_p_ever": -2950
+  },
+  {
+   "entry": 37,
+   "title": "An overflow lands on (d, M, 2^(d+1) + 1)",
+   "machine": "1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD",
+   "cls": "negligible",
+   "log10_p_ever": -7700000000.0
+  },
+  {
+   "entry": 38,
+   "title": "A near-power-of-2 chain",
+   "machine": "1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD",
+   "cls": "negligible",
+   "log10_p_ever": -1700
+  },
+  {
+   "entry": 39,
+   "title": "Z_k with k odd and n = 12k + 9",
+   "machine": "1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD",
+   "cls": "negligible",
+   "log10_p_ever": -1000
+  },
+  {
+   "entry": 40,
+   "title": "The counter a runs out",
+   "machine": "1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB",
+   "cls": "negligible",
+   "log10_p_ever": -28700
+  },
+  {
+   "entry": 41,
+   "title": "The wall counter y returns to 0 off a multiple of 3",
+   "machine": "1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---",
+   "cls": "negligible",
+   "log10_p_ever": -1420000
+  },
+  {
+   "entry": 42,
+   "title": "Three- and four-counter budgets",
+   "machine": "1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA",
+   "cls": "coin",
+   "why": "the next decision is about 2^1478 rounds away",
+   "model": "Each budget end halts if a residue mod 4 comes up 2: a fair coin per budget."
+  },
+  {
+   "entry": 42,
+   "title": "Three- and four-counter budgets",
+   "machine": "1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE",
+   "cls": "coin",
+   "why": "the next budget end is about 2^399,946 phases away",
+   "model": "Two parities decide each budget end: halts with chance 1/4."
+  },
+  {
+   "entry": 43,
+   "title": "Small reductions to a two- or three-number orbit",
+   "machine": "1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE",
+   "cls": "coin",
+   "why": "epoch 4 ends after more than 10^(10^39,989) steps",
+   "model": "The parity of K at the end of each epoch decides: a fair coin per epoch."
+  },
+  {
+   "entry": 43,
+   "title": "Small reductions to a two- or three-number orbit",
+   "machine": "1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---",
+   "cls": "refuted",
+   "why": "The naive model (a past-end carry is a power of two with chance 1/(c ln 2), about one hit per tenfold of map steps) expected about 12 hits in the 2.45*10^12 map steps of job cascade-map-1e13 (7.7*10^7 per second) and none came: chance e^-12. The odd parts of the carries cluster, so the model is wrong, not unlucky. A week would add 1.3 decades; what it is worth is unknown until the clustering is understood."
+  },
+  {
+   "entry": 43,
+   "title": "Small reductions to a two- or three-number orbit",
+   "machine": "1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB",
+   "cls": "negligible",
+   "log10_p_ever": -94000000
+  },
+  {
+   "entry": 43,
+   "title": "Small reductions to a two- or three-number orbit",
+   "machine": "1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC",
+   "cls": "negligible",
+   "log10_p_ever": -120000000
+  },
+  {
+   "entry": 43,
+   "title": "Small reductions to a two- or three-number orbit",
+   "machine": "1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA",
+   "cls": "coin",
+   "why": "the third cycle needs about 5*10^2901 phases",
+   "model": "Residues mod 3 decide where the stack lands: 1/5 halt per cycle (0.19 to 0.20 on random starts)."
+  },
+  {
+   "entry": 43,
+   "title": "Small reductions to a two- or three-number orbit",
+   "machine": "1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB",
+   "cls": "coin",
+   "why": "round 4 needs the parity of a 3/2 map iterated about 10^22 times",
+   "model": "A round with fuel z halts when z equals the fuel spent before some odd u: 33.6% of values."
+  },
+  {
+   "entry": 43,
+   "title": "Small reductions to a two- or three-number orbit",
+   "machine": "1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD",
+   "cls": "negligible",
+   "log10_p_ever": -7000
+  },
+  {
+   "entry": 43,
+   "title": "Small reductions to a two- or three-number orbit",
+   "machine": "1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC",
+   "cls": "negligible",
+   "log10_p_ever": -99900
+  },
+  {
+   "entry": 43,
+   "title": "Small reductions to a two- or three-number orbit",
+   "machine": "1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE",
+   "cls": "negligible",
+   "log10_p_ever": -1800000
+  },
+  {
+   "entry": 43,
+   "title": "Small reductions to a two- or three-number orbit",
+   "machine": "1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD",
+   "cls": "negligible",
+   "log10_p_ever": -1800000
+  },
+  {
+   "entry": 43,
+   "title": "Small reductions to a two- or three-number orbit",
+   "machine": "1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA",
+   "cls": "negligible",
+   "log10_p_ever": -10400
+  },
+  {
+   "entry": 43,
+   "title": "Small reductions to a two- or three-number orbit",
+   "machine": "1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE",
+   "cls": "negligible",
+   "log10_p_ever": -1960000
+  },
+  {
+   "entry": 43,
+   "title": "Small reductions to a two- or three-number orbit",
+   "machine": "1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA",
+   "cls": "negligible",
+   "log10_p_ever": -1170
+  },
+  {
+   "entry": 43,
+   "title": "Small reductions to a two- or three-number orbit",
+   "machine": "1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA",
+   "cls": "negligible",
+   "log10_p_ever": -1800000
+  },
+  {
+   "entry": 44,
+   "title": "E(x, 0) or E(x, 1)",
+   "machine": "1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE",
+   "cls": "negligible",
+   "log10_p_ever": -10
+  },
+  {
+   "entry": 44,
+   "title": "E(x, 0) or E(x, 1)",
+   "machine": "1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE",
+   "cls": "negligible",
+   "log10_p_ever": -10
+  },
+  {
+   "entry": 44,
+   "title": "E(x, 0) or E(x, 1)",
+   "machine": "1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE",
+   "cls": "negligible",
+   "log10_p_ever": -10
+  },
+  {
+   "entry": 44,
+   "title": "E(x, 0) or E(x, 1)",
+   "machine": "1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE",
+   "cls": "negligible",
+   "log10_p_ever": -10
+  },
+  {
+   "entry": 45,
+   "title": "Every run even",
+   "machine": "1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA",
+   "cls": "negligible",
+   "log10_p_ever": -1906000
+  },
+  {
+   "entry": 46,
+   "title": "Event maps with a counter run-out",
+   "machine": "1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC",
+   "cls": "coin",
+   "why": "the next run-out is about 10^(10^11) steps away",
+   "model": "Each run-out of the first counter halts or builds larger counters depending on about two bits of n and p: a fresh draw that halts with chance about 1/9, and each surviving run-out pushes the next one exponentially further away."
+  },
+  {
+   "entry": 46,
+   "title": "Event maps with a counter run-out",
+   "machine": "1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF",
+   "cls": "hunt",
+   "week_hits": 0.012803074259562586,
+   "p_week": 0.012721463564856478,
+   "median_s": 4.233732303766595e+26,
+   "model": "log",
+   "r": 0.033,
+   "N": 17600000000000.0,
+   "unit": "events",
+   "v": 42000000.0,
+   "missed": 0.44,
+   "needs": "two small blocks meeting at the left end",
+   "basis": "job eventmap-2p44 (em44): 6.7*10^12 events in 158,500 s; status row: 0.01 per doubling (low confidence)"
+  },
+  {
+   "entry": 46,
+   "title": "Event maps with a counter run-out",
+   "machine": "1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC",
+   "cls": "coin",
+   "why": "the next end event is about 2^(2.5*10^9) sweeps away",
+   "model": "Lean proves the machine is an event system: at each end event the carry state and the last cell decide between setting the cell, adding a digit, converting the wall, or halting; if the exit state behaves like a random draw, each epoch halts with a fixed chance and a halt comes eventually."
+  },
+  {
+   "entry": 46,
+   "title": "Event maps with a counter run-out",
+   "machine": "1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC",
+   "cls": "coin",
+   "why": "the next overflow is about 2^(1.3*10^5) sweeps away",
+   "model": "Proved in Lean: the machine halts iff some overflow of the carry counter reaches the left end in state c; each overflow is a three-way throw (extend, convert, halt), treated as independent."
+  },
+  {
+   "entry": 46,
+   "title": "Event maps with a counter run-out",
+   "machine": "1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE",
+   "cls": "hunt",
+   "week_hits": 0.11684031374948038,
+   "p_week": 0.11027274096989373,
+   "median_s": 154131435.83405393,
+   "model": "log",
+   "r": 0.26,
+   "N": 200000000000000.0,
+   "unit": "rules",
+   "v": 600000000.0,
+   "missed": 4.0,
+   "needs": "B(x, 2x + 1), the exact middle of a tent map",
+   "basis": "job halt-hunt: 1.8*10^14 rules in 288,913 s; README: 0.26 hits per tenfold of x, x proportional to the rule count; 3.9 expected by 6*10^13 rules"
+  },
+  {
+   "entry": 46,
+   "title": "Event maps with a counter run-out",
+   "machine": "1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD",
+   "cls": "negligible",
+   "log10_p_ever": -10
+  },
+  {
+   "entry": 46,
+   "title": "Event maps with a counter run-out",
+   "machine": "1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC",
+   "cls": "negligible",
+   "log10_p_ever": -205000
+  },
+  {
+   "entry": 47,
+   "title": "Epoch maps that halt when m runs out",
+   "machine": "1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE",
+   "cls": "coin",
+   "why": "the fourth epoch takes about 10^1138 macro steps",
+   "model": "Parities of y -> ceil(3y/2) drive a countdown: per epoch halt 1/5, run away 3/10, new epoch 1/2."
+  },
+  {
+   "entry": 47,
+   "title": "Epoch maps that halt when m runs out",
+   "machine": "1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC",
+   "cls": "coin",
+   "why": "the fourth epoch lasts about 10^24,684,623 macro steps",
+   "model": "Parities of y -> ceil(3y/2) drive a countdown; an epoch halts with chance 1/3."
+  },
+  {
+   "entry": 47,
+   "title": "Epoch maps that halt when m runs out",
+   "machine": "1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD",
+   "cls": "negligible",
+   "log10_p_ever": -4.9
+  },
+  {
+   "entry": 48,
+   "title": "A push run starts at a + 3 = 2^m",
+   "machine": "1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA",
+   "cls": "negligible",
+   "log10_p_ever": -281000
+  },
+  {
+   "entry": 49,
+   "title": "A first block reaches 1",
+   "machine": "1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA",
+   "cls": "negligible",
+   "log10_p_ever": -657000
+  },
+  {
+   "entry": 50,
+   "title": "DeepMind's map reaches A(a, a)",
+   "machine": "1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC",
+   "cls": "negligible",
+   "log10_p_ever": -300
+  },
+  {
+   "entry": 51,
+   "title": "Base-5 wall counters: two mergers close together",
+   "machine": "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA",
+   "cls": "nomodel",
+   "outlook": "unlikely",
+   "why": "A base-4 wall counter: every event seen is one of a small catalogue of Lean rules, none of which produces the halting shape 0 1 F> 1, and the invariant Q mod 16 restricts the merges out of a cycle to the two catalogued kinds."
+  },
+  {
+   "entry": 51,
+   "title": "Base-5 wall counters: two mergers close together",
+   "machine": "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---",
+   "cls": "nomodel",
+   "outlook": "unlikely",
+   "why": "A base-4 wall counter: every event seen (sweeps, overflows, four kinds of merge, left-end cases) is a Lean rule for any carry chain and none reaches F on a 1, so a halt would need a new kind of event; the neighbour invariant K mod 4 fixes each merge in advance, but at depth all four values occur and only known walls have resulted. Every new neighbour pair gets its K and drift by a fixed rule (birt"
+  },
+  {
+   "entry": 52,
+   "title": "The stack map reaches a small uncovered case",
+   "machine": "1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD",
+   "cls": "nomodel",
+   "outlook": "unlikely",
+   "why": "A counter multiplied by about 10/3 per phase edits a word of blocks by its residue mod 3; no halting word is known, and a symbolic search over every residue sequence (3,619 classes, 101,407 pieces) finds no halting piece, so unlike its 8/3 sibling there is no coin to flip."
+  },
+  {
+   "entry": 52,
+   "title": "The stack map reaches a small uncovered case",
+   "machine": "1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---",
+   "cls": "nomodel",
+   "outlook": "unknown",
+   "why": "A stack of levels 1^n (01)^m whose epoch ends are chosen by sizes mod 3 (a Collatz-like random element), but no proved or simulated case halts: all 8,064 epoch ends with small extra levels were simulated without a halt, so the halting configuration (F reading a 1) has not been tied to any case and there is nothing to attach a chance to."
+  },
+  {
+   "entry": 52,
+   "title": "The stack map reaches a small uncovered case",
+   "machine": "1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---",
+   "cls": "nomodel",
+   "outlook": "unlikely",
+   "why": "The machine is twelve two-stack rules that halt only through A> 111; in every rule A moving right meets only units and a run of 2, no excursion within 60 cells halts on any tape, and no symbolic class piece halts, so the halt looks structurally excluded, though the excursions go arbitrarily deep and nothing is proved."
+  },
+  {
+   "entry": 52,
+   "title": "The stack map reaches a small uncovered case",
+   "machine": "1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---",
+   "cls": "nomodel",
+   "outlook": "unlikely",
+   "why": "A counter multiplied by about 10/3 per phase over a stack of levels (the stack map phi of 1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD, proved in Lean for this machine). In a random-residue model a stack phi does not cover comes up about 9e-14 per event (first after at least 33 random events); none of the uncovered small cases halts in a plain scan of 757,010 stacks."
+  },
+  {
+   "entry": 53,
+   "title": "A 4/3 round map reaches a halting tail",
+   "machine": "1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD",
+   "cls": "hunt",
+   "week_hits": 0.0006048000000000001,
+   "p_week": 0.0006046171453453563,
+   "median_s": "slowing",
+   "model": "const",
+   "h": 1e-15,
+   "N": 4300000000.0,
+   "unit": "rounds",
+   "v": 1000000.0,
+   "missed": 4e-06,
+   "slowing": true,
+   "needs": "a halting tail of the 4/3 round map",
+   "basis": "README: 2^32 rounds in 65 minutes (and slower as the numbers grow, so v is an upper bound); 10^-15 per round"
+  },
+  {
+   "entry": 54,
+   "title": "The clock-and-word phase map reaches a halt",
+   "machine": "1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE",
+   "cls": "nomodel",
+   "outlook": "unknown",
+   "why": "Phase map proved in Lean (halts_iff). At a failed tick only the low stack digits and about 8 cells of the word front are read. Re-drawn stacks never halt (0 of 600); random fronts would halt 24% of the time, but the real fronts repeat exactly (one class from K = 68 to 509), 1 or 2 cells from a halting front."
+  },
+  {
+   "entry": 54,
+   "title": "The clock-and-word phase map reaches a halt",
+   "machine": "1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---",
+   "cls": "nomodel",
+   "outlook": "unknown",
+   "why": "Phase map proved in Lean (halts_iff). Re-drawn stacks never halt (0 of 1,800); random word fronts halt 3 to 6% of the time, but the real fronts at failed ticks alternate between two classes, one 3 cells from a halting front and one with none."
+  },
+  {
+   "entry": 54,
+   "title": "The clock-and-word phase map reaches a halt",
+   "machine": "1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF",
+   "cls": "nomodel",
+   "outlook": "unknown",
+   "why": "Phase map proved in Lean (halts_iff, through the mirror). At failed ticks, re-drawn stacks (0 of 400) and random word fronts of 30 cells (0 of 200) never halt; no 8-cell front halts at any of the first 8 failed ticks."
+  },
+  {
+   "entry": 54,
+   "title": "The clock-and-word phase map reaches a halt",
+   "machine": "1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD",
+   "cls": "nomodel",
+   "outlook": "unknown",
+   "why": "Phase map proved in Lean (halts_iff, through the mirror). At failed ticks, re-drawn stacks (0 of 400) and random word fronts of 30 cells (0 of 200) never halt; no 8-cell front halts at any of the first 8 failed ticks."
+  },
+  {
+   "entry": 55,
+   "title": "The token map stops at a parity defect",
+   "machine": "1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF",
+   "cls": "hunt",
+   "week_hits": 0.039227631190443014,
+   "p_week": 0.03846819039733861,
+   "median_s": 2.3839828378721056e+49,
+   "model": "log",
+   "r": 0.015,
+   "rlo": 0.0075,
+   "rhi": 0.025,
+   "N": 5000000000000.0,
+   "unit": "steps",
+   "v": 3400000000.0,
+   "missed": 0.19,
+   "needs": "a broken parity next to a gap (F on a run of 3, or E on a run of 2)",
+   "basis": "c/macro.c timed on 23 December: 3.4*10^9 machine steps per second, tape 110 cells longer per tenfold; status row: 0.05 coincidences per tenfold, each halting with chance 0.15 to 0.5; run here to 5*10^12 steps",
+   "p_week_range": [
+    0.019422716149990863,
+    0.06328797883057916
+   ]
+  },
+  {
+   "entry": 56,
+   "title": "The 33-rule chunk model never gets stuck",
+   "machine": "1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---",
+   "cls": "nomodel",
+   "outlook": "unlikely",
+   "why": "A base-4 counter whose blocks are countdown timers; a halt needs timers to run out in a bad combination (Lean shows short-timer tapes of the same shape halt). Random timer tapes halt less and less often as timers grow, so the real run, far past that stage, probably survives, but the per-run-out chance of a bad window has not been measured. Proved in Lean to be one question with 1RB---_1RC1RF_1LD1R"
+  }
+ ]
+}

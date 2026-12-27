@@ -1,0 +1,77 @@
+"""Generate ../lean/Frontier.lean: the frontier waiting behind a gate, as rules on blocks (decode/NOTES.md, "The frontier").
+
+usage: python3 frontier.py > ../lean/Frontier.lean
+
+Behind a gate with its flag at 0 the frontier can stand in three waiting phases, `00 X`, `011010 X`, `001110 X`.
+A visit moves it from one to the next; only the third hands a tick to X, and leaves the marker `001010` there and
+the flag at 1.  As in tick.py every rule is proved along a symbolic run, so Lean checks it for all n, L and R.
+"""
+import sys
+
+from tick import M, TAILS, prove, rules_file
+
+def loop(a, k):
+    """The marker at the counter: (0111)^a done, (0111)^k still to do."""
+    return f"L 1 (0111)^{a} 00 (0111)^{k} E> 001 0^inf"
+
+
+NEED = [6, 5, 5, 4, 3, 2, 1]         # words the counter must have for loop_in_i
+# what comes back after `L C> 1 1` when r words were left (decode/NOTES.md: counters 4, 1, a gate, 3, an end form)
+OUT = ["010 (0010)^a+1 0 1 0 0 1 1 0^inf", "0100 (0100)^a+1 0100 0100 0 1 0^inf", "0100 (0100)^a+1 0100 0100 1 0 1 0 0 1 1 0^inf",
+       "0100 (0100)^a+1 0100 0100 0100 0100 0 0 1 1 0^inf", "0100 (0100)^a+1 0100 0100 0100 0100 1 0 0 1 1 1 1 0^inf"]
+LOOP = [
+    ("loop_lap", loop("a+1", "k+6"), loop("a+8", "k+1"),
+     "The marker at the counter: one lap of the 7/5 loop, five words off the block and seven on the bar."),
+    ("loop_last", loop("a+1", "5"), loop("a+8", "0"), "The last lap, when exactly five words are left."),
+] + [
+    (f"loop_in_{i}", f"L 1 B> 001010 (0010)^k+{NEED[i]} {t0} 0^inf", loop([8, 7, 6, 5, 4, 3, 2][i], "k+1"),
+     f"The marker arrives at the counter with tail {t0}: the way into the loop.") for i, (t0, _, _) in enumerate(TAILS)
+] + [
+    (f"loop_out_{r}", loop("a+1", str(r)).replace("(0111)^0", ""), "L C> 1 1 " + out,
+     f"Out of the loop with {r} words left.") for r, out in enumerate(OUT)
+]
+
+RULES = [
+    ("wait_0", "L 1 B> (0010)^n+1 000 0010 R", "L C> 1 1 010 (0010)^n 00 11010 R",
+     "First waiting phase: `00 X` becomes `011010 X'`, where X' is X without its first word."),
+    ("wait_1", "L 1 B> (0010)^n+1 00 11010 R", "L C> 1 1 010 (0010)^n 00 01110 R",
+     "Second waiting phase: `011010 X` becomes `001110 X`."),
+    ("wait_2_in", "L 1 B> (0010)^n+1 00 01110 00 R", "L (1011)^n+1 0101 B> 0010 00 R",
+     "Third waiting phase: the head crosses the gate and enters `0010 X`, X = 00 R, as a tick would."),
+    ("wait_2_out", "L (1011)^n+1 010 C> 1 1 R", "L C> 1 1 010 (0010)^n 01 01 R",
+     "The way back from that tick: the flag is 1.  If the ticked part 0 R starts with a word, 0 R = 0010 Y, what stands "
+     "behind the gate now is the marker `001010` and Y."),
+    ("mark_in_0", "L 1 B> 001010 (0010)^m+2 000 10 00 R", "L 1 0 1110 0 (0111)^m+1 01101 0111 B> 00 R",
+     "The marker in front of a gate with its flag at 0: the gate's block becomes a bar and the head enters the part "
+     "behind it, one word further on, as a tick would."),
+    ("mark_in_1", "L 1 B> 001010 (0010)^m+2 010 10 00 R", "L 1 0 (1110)^2 0 (0111)^m 01101 0111 B> 00 R",
+     "The same with the flag at 1."),
+    ("mark_out_even", "L 1 0 (1110)^a+1 0 0110 1011 C> 1 1 R", "L C> 1 1 010 (0010)^a+2 000 0 R",
+     "The bar is used up with no word left: the gate comes back with its flag at 0 and the frontier waits behind it."),
+    ("mark_turn_odd", "L 1 0 (1110)^a+1 0 0111 0110 1011 C> 1 1 R", "L 1 0 (1110)^a+1 1110 1101 0101 11 B> 0 R",
+     "One word left of the bar: the part behind gets one more tick."),
+    ("mark_out_odd", "L 1 0 (1110)^a+1 1110 1101 0101 1 C> 1 1 R", "L C> 1 1 010 (0010)^a+2 01 01010 0 R",
+     "The way back from that tick: the gate comes back with its flag at 1 and the marker behind it."),
+] + LOOP + [
+    # the pieces of the run's cycle that are not visits (lean/Cycle.lean)
+    ("top_in", "0^inf (1110)^189 1101 B> 001110 00 R", "0^inf (1110)^189 11010 1 B> 0010 00 R",
+     "Start form of the cycle: the head enters `0010 X` as a tick would."),
+    ("top_turn", "0^inf (1110)^189 11010 C> 1 1 R", "0^inf (1110)^2 0 (0111)^187 0110 1 B> 0 0 1 R",
+     "Back from that visit, the bar at the left end turns; the head enters the right part with the marker in front."),
+    ("top_lend", "0^inf (1110)^2 0 (0111)^187 0110 C> 1 1 010 00 R", "0^inf (1110)^4 0 (0111)^185 01101 0111 B> 00 R",
+     "Back from the second visit: the right part lends its first word to the bar, and the ordinary rounds begin."),
+    ("top_reset", "0^inf (1110)^186 0 (0111)^3 0110 1011 C> 1 1 010 (0010)^632 01 R",
+     "0^inf (1110)^189 1101 B> 001110 (0010)^633 00 R",
+     "After 94 visits: the last pass of the bar and the fixed stretch lead back to the start form, whatever R is."),
+]
+
+
+def main():
+    ths = ["set_option maxRecDepth 8000 in\n" + prove(M, name, a, b, doc=doc, rotate=True, count_first=True)[0]
+           for name, a, b, doc in RULES]
+    sys.stdout.write(rules_file("Machine", "H104920", ths,
+                                f"The waiting frontier of {M} behind a gate, as rules on blocks.  Generated by `py/frontier.py`; do not edit by hand."))
+
+
+if __name__ == "__main__":
+    main()

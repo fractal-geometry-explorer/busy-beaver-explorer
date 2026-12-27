@@ -585,6 +585,43 @@
    "rests": "Coq, merged in busycoq BB6 (Eqv_Long45.TM108.eqv in verify/Eqv_Long45.v, commit 1db1e73; maintainer's own)",
    "date": "2026-12-13",
    "src": "holdouts/EQUIVALENCES.md#the-long45--long63-pair-13-december-2026"
+  },
+  {
+   "kind": "proved",
+   "machines": [
+    "1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE",
+    "1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD"
+   ],
+   "label": "ray pair",
+   "how": "One table, two starts. The tapes become equal except at the left end, where nine pairs of words cover every way the two ends can differ.",
+   "rests": "Lean kernel (RayPair.halts_iff)",
+   "date": "2026-12-25",
+   "src": "holdouts/ray-pair/README.md"
+  },
+  {
+   "kind": "conditional",
+   "machines": [
+    "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---",
+    "1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA"
+   ],
+   "label": "Stage pair",
+   "how": "A joint machine with 31 rules runs both on one tape with four symbols; a closed tape language (windows of 4 + 1 + 5 cells) shows that it stops only where both halt or at the one shape of the condition.",
+   "condition": "Not Exit: in the run of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE--- the head never reads a 1 in state D with three 0s on its left. Not seen in the first 3*10^9 steps; open.",
+   "rests": "Lean kernel (StagePair.halts_iff_of_not_exit)",
+   "date": "2026-12-24",
+   "src": "holdouts/stage-pair/README.md"
+  },
+  {
+   "kind": "parted",
+   "machines": [
+    "1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA",
+    "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---"
+   ],
+   "label": "one table, two starts",
+   "how": "After renaming states the tables differ in one move, which costs the second machine two extra steps. So the first is the second's table started in E (it is itself started in A). The runs share no sample tape in their first 450,000 sweeps, so no tie between the two halting questions is known.",
+   "rests": "Lean kernel (Twin.lean) for the shared rules; the runs by computation",
+   "date": "2026-12-25",
+   "src": "holdouts/EQUIVALENCES.md#one-wall-counter-two-starts-25-december-2026"
   }
  ]
 }

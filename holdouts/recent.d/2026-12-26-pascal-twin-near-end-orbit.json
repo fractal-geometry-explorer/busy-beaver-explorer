@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA: the model of its sibling, run through the partner's halt, repeats with period 86 and never halts",
+ "text": "Following only the letters nearest the head from epoch to epoch, from the machine's own start and with its own table after each failure of the list program, reproduces the partner's halt and 13 of 13 events of the exact run after it. It puts the next failures at zones of about 10^20 and 10^24 letters, where this machine goes on both times, and then repeats with period 86 epochs, with no halt in 3,000. So the machine probably never halts; that the far part stops mattering near the head is observed, not proved.",
+ "rests": "heuristic: a deterministic model checked against the exact run",
+ "machines": [
+  "1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA"
+ ]
+}

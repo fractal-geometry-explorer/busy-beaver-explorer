@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "evidence",
+ "title": "The probable halt, checked on the machine itself",
+ "text": "144,000 random tapes shaped like those of 1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE, run to 10^60 steps without using the phase map, give four distinct halts after more than 10^18 steps: about one per 3.6 million phases, in line with the estimate from the phase map (one per 2.5 million). Every halt found came after the word <code>00100</code> was left behind the head. The machine stays open.",
+ "rests": "own programs (c/random_starts.cpp, c/direct.c, py/halt_sign.py), not in Lean",
+ "machines": [
+  "1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE"
+ ]
+}

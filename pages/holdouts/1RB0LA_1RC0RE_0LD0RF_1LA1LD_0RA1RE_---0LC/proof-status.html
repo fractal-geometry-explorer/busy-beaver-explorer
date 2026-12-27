@@ -94,6 +94,10 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
+      <div class="card proof">
+        <h3>A segmented reduction in DeepMind's Lean, compiled here (halting stays open)</h3>
+        <p><a href="https://github.com/google-deepmind/cryptids/blob/30d3f61/BusyBeaver/BB6/Accelerations/M_1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_HHH0LC.lean">M_1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_HHH0LC.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/38">google-deepmind/cryptids pull request 38</a> (Tom Zahavy, commit <code>30d3f61</code>, 26 November 2026; merged into their main branch on 26 November 2026, merge commit <code>30d3f61</code>) proves <code>HasSegmentedReduction target</code>: from blank tape the run enters a closed family of configurations in which each half of the tape is split into at most three regions of fixed kinds (a list of words, a unary counter, a short fixed word); at least one half follows a strict pattern, the other may hold an arbitrary binary word, and every configuration in the family reaches another one or halts. This turns the question into one about that system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 24 December 2026 at their commit <code>b4d84c3</code>: the theorem <code>BusyBeaver.M_1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_HHH0LC.has_segmented_reduction</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. DeepMind has edited the file since it was merged; the version built here is the one on their main branch at commit <code>b4d84c3</code>. </p>
+      </div>
       <div class="card label">
         <h3>Community label</h3>
         <p>In the community's BB(6) tracker the machine's class is <b>Bell-like</b>. These are labels read off the run by others, not results.</p>
@@ -204,6 +208,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Taking the counter apart is not a finite-state process</h3>
         <p>On tapes of the shape seen just before the blocks <code>110011</code> run out, with a random number in place of the counter (200 samples each): the part of the tape right of the remaining digits takes 114 different values for numbers of up to 6 digits, 524 for up to 12 and 1,221 for up to 24, and its longest value grows from 60 to 90 cells. A finite set of classes (the method that proved 1RB0RD_1RC0LF_1LA0LB_---1RE_1LB1RA_0LC0RA) therefore does not cover the S1 epochs; a proof would need an invariant over all digit strings. None of the 600 samples halts.</p>
         <p class="where"><code>py/closure/epochmap.py unwind 1 200 6</code>, <code>unwind 2 200 12</code>, <code>unwind 3 200 24</code></p>
+      </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
+        <p>At 10^9 steps the 12749 visits to the tape ends show 240 different kinds of change (3 of them first seen in the second half); the 10 most common cover only 66%. A visit often changes the tape far from the end the head came from (74% of visits change a word in the far half; median 3 words changed, 90th percentile 6): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 8153 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 5b) reached about 10^7 steps. Commonest kinds: L-end visits A→A (2651 times): x0 at N2 → x0 + 1; x1 at M → x1 − 1; z0 → 2, rewriting nothing to 1 f^* at M | L-end visits A→A (2642 times): x0 at N2 → x0 + 1; x1 at F7 → x1 − 1; z0 → 2, rewriting nothing to 1 f^* at M | L-end visits A→A (637 times): x0 at N2 → x0 + 1; x1 at F5 → x1 − 3; z0 → 2, rewriting 10 to 1 f^* at F6.</p>
+        <p class="where"><code>holdouts/1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

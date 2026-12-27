@@ -13,7 +13,7 @@ bbchallenge id 2336. One of the six-state holdouts whose halting from blank tape
 
 ## Status
 
-Open. Lean: the halting configurations and bounded runs (`lean/Blank.lean`); the halting contexts `A> 0 1` and `1 F> 1` and 9 shift rules (`lean/Rules.lean`, kernel); the converse, that every configuration halting one step later is one of the two (`lean/HaltPred.lean`, kernel). C: no halt in 20,000,000,000 steps.
+Open. Lean: a halt can only follow an overflow of the stack counter (`lean/Overflow.lean`, `halts_iff`, kernel); the halting configurations and bounded runs (`lean/Blank.lean`); the halting contexts `A> 0 1` and `1 F> 1` and 9 shift rules (`lean/Rules.lean`, kernel); the converse, that every configuration halting one step later is one of the two (`lean/HaltPred.lean`, kernel). C: no halt in 20,000,000,000 steps.
 
 ## What it does
 
@@ -35,6 +35,10 @@ halts through `1 1 1`, which occurs on the real tape only rarely (first at step 
   `python3 py/d1variants.py --lean`.
 - `lean/rules.py` writes `lean/Rules.lean` (the halting context and the shift rules, proved by `bbtools.symtm`):
   `cd lean && python3 rules.py > Rules.lean`.
+- `lean/Overflow.lean` (by hand): the stack as a counter (`cap`, `call`) and `halts_iff`, a halt only after an
+  overflow, on the token rules of `lean/D1Variants.lean`.
+- `py/overflow.py` jumps from one overflow of the stack counter to the next with exact step counts
+  (`check`, `run N`); `py/overflow_240.txt` is its table of the first 240 overflows.
 - `py/halt_pred.py` writes `lean/HaltPred.lean` (every configuration that halts after exactly k more steps, k = 1, 2;
   shared by the batch): `python3 py/halt_pred.py 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB 1 2 > lean/HaltPred.lean`.
 - The near-miss counts come from `c/ctxcount.c` and `c/forbid.c` in
@@ -55,6 +59,27 @@ changes with every pass. Same section, same rate, different middle words, which 
 tapes do not. Measured with `py/visits.py` of `1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---` (machine as third argument)
 and `tools/py/eqvscreen/sections.py`; output `py/visits_5.28e8.txt`.
 
+**Digits and the turn law (25 December 2026).** `lean/Digits.lean` (kernel) proves for this machine the digit rule and the exchange
+rule of `1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---`: base-2 digits `1010`, `1000`, base-3 digits `101`, head in state C going
+right and F coming back. Only one move differs (`z_T2'`). In a jump simulation both machines agree at 6,376 turns, and one
+number decides each turn; see "The turn law" in the [other README](../1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/README.md)
+(`py/twin_turns.py` there). Measured, not proved, so the two questions stay separate.
+
+## How far the known halt is (25 December 2026)
+
+`lean/Digits.lean` proves need(W) >= 2^u / 3^T for every word W with u digits `1000` and T digits `101` (`need_lower`). So when `0111`
+is made and 2^u > 3^T to its right, the visit comes back without a new defect and this halt does not happen (`safe`).
+In the run of `1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---` this held all 67 times `0111` was made up to 10^120 steps, and u - 1.585 T grew from 4 to 386.
+
+The two sides are in balance only near the left end, so this halt needs a defect that has passed almost all T. Defects are absorbed
+long before: after about 30 T on average and at most 51, on tapes of up to about 2,200 T (`py/defect_depth.py` in the folder of
+`1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---`, both machines). Beyond 30, each further T is passed with probability about 0.8, so with
+over 4,000 T on the tape after 6,376 turns the chance is below 10^-300. Heuristic.
+
+**Why this is not a proof.** Whether a defect passes a T depends on how often that T was visited modulo 3, that is, on digits of
+numbers like 36^k / 3^n. A proof must exclude that these digits ever line up along the whole tape, which looks like the open questions
+on the digits of powers of 2 in base 3. The halts outside this one (outer modes of the stack reduction) are not covered by this argument, but `halts_iff` in `lean/Overflow.lean` puts every halt after a counter overflow, so they too need a halting word to line up there.
+
 ## The odometer law and the six D1 variants (5 December 2026)
 
 DeepMind's odometer reduction (cryptids, `Accelerations/OdometerReduction/`) reads the tape as a stack of tokens
@@ -72,9 +97,66 @@ D1 = 0LE, 0RF and 1RB push `110` as L2 at once, so the base-3 digit loses a valu
 argument over the family covers this machine. Details:
 [bulk-variant-families.md](../recent-proofs/followup/bulk-variant-families.md).
 
+## The halt can only follow a counter overflow (24 December 2026)
+
+Brainstorm item 13 of 24 December asked for a closed set of small windows that keeps A away from `A> 0 1`. There is
+none of the sizes tried, and the reason is now clear: the two "local laws" are not local.
+
+**No closed window set.** An n-gram closure on the proved token rules (stack windows of 1 to 6 tokens, stream
+windows of 5 to 16 bits, the rest of each side unknown) reaches the halt at every size. The stream really does
+contain `10111` (for example the stream prefixes `0010111` and `1010111` occur in the run); what keeps the machine
+alive is how the stream is cut into items, and that cut is set by arithmetic on the whole stack.
+
+**The stack is a counter.** A 0 on the stream is a call that adds one to the stack: token L0 becomes L1; L1 becomes
+L0 and passes one call down; L2 stays and passes three calls down. A call that does not reach the bottom of the stack
+puts back exactly what it took (L1 comes back through `0010`, L2 through `010`), so it changes neither the shape of
+the stack nor the way the rest of the stream will be read. Only a call that reaches the bottom (an *overflow*, the
+rule `l_nil`) puts `10` in front of what is left, and that shifts the reading: what would have been read from
+`1` is read from `101`. So a halt (`1011` then `1`) can only come out of the shift after an overflow. This is now
+proved in Lean (next paragraph).
+
+**In Lean (`lean/Overflow.lean`, kernel; axioms propext, Classical.choice, Quot.sound).** `cap s` is the stack's
+room: L0 gives `2c+1`, L1 gives `2c`, L2 gives `c/3`, the empty stack 0. `call` proves, by induction on the stack,
+that a call on a stack with room `c+1` reaches state A on the unchanged stream with a stack of room `c`, and that a
+call on a stack with no room ends at the empty stack (an overflow). So between two overflows the machine is just a
+number and a stream. `Dies c W` says that this number system, reading `W` with room `c`, meets `10111` before a call
+finds no room (six rules, one per token rule). `halts_iff` states:
+
+    HaltsFromBlank ↔ ∃ n X, steps n init = some (Cl [] X) ∧ Dies 0 (cons true (cons false X))
+
+The machine halts from blank tape exactly when, at some overflow (state C on the empty stack, stream `X`), the number
+system started with no room on `10X` dies. The question is now about the streams at overflows only. The rule `11`
+hides a call as well. None of its 21,818 call sites in the first 240 streams is dangerous, so the 102 dangerous
+sites below are all calls on a plain `0`.
+
+**Overflows are rare and the run can jump between them.** `py/overflow.py` does every call that stays above the
+bottom by arithmetic on the digits, with its exact cost in steps, and runs only the overflowing calls rule by rule.
+`python3 py/overflow.py check` compares it with the rule-by-rule token run on the first 20 overflows (steps and
+streams) and checks on the machine itself that those steps are overflows; the C simulator confirms overflows 22 to
+27 (steps 10,021,352, 170,930,494, 512,759,398, 1,427,788,552, 2,832,377,640 and 29,258,603,276: state C on a 1
+with blank tape to its right). `py/overflow_240.txt` (`python3 py/overflow.py run 240`, 3 minutes) lists the first
+240 overflows: **no halt up to overflow 240, about 10^135 steps**. A longer run of the same code reached overflow
+352 without a halt. This is a computation by an unverified accelerator (trusted, not proved).
+
+**What a halt would take.** At an overflow the stack is empty, so the stream is the whole state. Reading it
+gives a list of pushes and calls. A call site is *dangerous* if an overflow at that call would shift the rest into
+`10111`. In the first 240 overflow streams there are 11,457 call sites and 102 of them are dangerous, at most one per
+stream. They are passed with a great deal of room: the stack could take at least 2^(1.7 k) more calls when the
+dangerous site of overflow k is passed (for k from 100 on; 442 bits at overflow 239). From overflow 7 on the whole
+stream is always used up and the next overflow falls in the blank tape beyond it, where it is harmless (the stream
+there is `000...`, read as push L0). The stream grows by 11 bits (169 times) or 14 bits (60 times) per overflow.
+
+**Why this is not a proof.** Each stream has a head of long runs of L0 (capacity doubles with each) and a tail of
+calls and L2 (capacity divided by 3 with each L2). The tail is about as long as it takes to use the capacity up: at
+overflow 66 the capacity rises to 2^113 and is back to 2^12 at the end of the stream. A proof has to show that the
+tail never uses the capacity up before a dangerous site, a statement about how powers of 2 and of 3 interleave, like
+the other Collatz-like machines. The dangerous sites sit near the start of the tail, where the room is largest,
+which is why the margin grows; a proof would need that as a lemma (non-L2 pushes occur only near the start of the
+tail) together with a lower bound on the capacity there.
+
 ## Next steps
 
-Look for the invariant behind the missing contexts: a closed tape language over the words `10`, `110`, `1000`, `011` rather than fixed windows.
+Show that `Dies 0 (10X)` fails for every overflow stream `X` (the open half of `halts_iff` in `lean/Overflow.lean`). That needs the two lemmas named above: that pushes other than L2 occur only near the start of the tail of an overflow stream, and that the capacity there stays positive. A closed tape language of small windows does not exist at the sizes tried, because the stream contains `10111` off the item boundaries.
 
 ## Pages
 

@@ -29,6 +29,7 @@ jobs:
       - name: Build the shared holdout pages
         run: |
           python3 holdouts/build_pages.py --index-only
+          python3 holdouts/progress.py --page
           cp holdouts/RANKING.md holdouts/ranking.json pages/holdouts/
       - name: Share the inline scripts and styles many pages repeat (about halves the upload)
         run: python3 tools/pages/dedupe_assets.py pages

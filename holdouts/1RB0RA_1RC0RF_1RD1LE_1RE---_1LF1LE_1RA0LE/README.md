@@ -57,6 +57,52 @@ that never happens, while walls are hit from the right about 169,000 times. From
 exact (period 1,024) with the same growth as in 1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF, and the deep sweeps of
 the two machines agree more often than with 1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC.
 
+## The first two blocks never stop, whatever stands beyond them (Lean, 24 December 2026)
+
+Cut the tape a little way into the third block. On the left stand the first two blocks, `(1010)^(a+3)` and
+`(1010)^(b+3)`, with the defects around them; on the right n pairs `10` and then **any** tape Y. `forever`
+(`lean/Forever.lean`, checked by Lean's kernel, no assumption on Y): if n is at least 11, then either
+
+- the left part is the same again every 16 sweeps for ever, the first block 16 cells and the second 4 cells longer each
+  time, or
+- at some arrival at the pairs the head never comes back over the last three of them: the machine halts further right, or
+  stays there for ever.
+
+The run from blank tape is at the start of this cycle after 175,739 steps (sweep 128, a = 48, b = 4, n = 13;
+`run_from_blank`, `lean/FromBlank.lean`, also in the kernel). So if the machine halts, the head has first been lost beyond
+the second block (`lost_of_haltsFromBlank`), and the driver of the decode above is a theorem as far as its first two blocks
+go. How the proof works, and the numbers for all three machines, is in section 6 of
+[`../halving-cascade/README.md`](../halving-cascade/README.md).
+
+## Halt chain (24 December 2026)
+
+A halt needs a run of three 0s made with the head on its left, and the only way found to make one is a chain of four
+visits of the rightward sweep to one place, arriving in A, F, A, F: `0 0 1 0 0` becomes `1 1 1 0 0`, then
+`0 1 1 0 0`, then `0 1 0 0 0`, then the machine halts. Each step is proved in Lean for every tape around it
+(`chain1_make_111_00`, `chain2_F_turns_at_111`, `chain3_wall_left_of_head`, `chain4_halt`, `chain4_safe` in
+`lean/Rules.lean`). In 4·10^10 steps the run got 4 times at visit 1, once at visit 2, never at visit 3. Not a proof either way; see section 5 of
+[`../halving-cascade/README.md`](../halving-cascade/README.md).
+
+## The same question as another holdout (Lean, 25 December 2026)
+
+`RayPair.halts_iff` ([`../ray-pair/`](../ray-pair/README.md), kernel only): this machine halts from blank tape if and only if
+[`1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD`](../1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD/README.md) does. The tables are the same up to names, and after 1,005 and 3,095 steps the two tapes differ
+only at the left end, in a way that never shows in how the head comes back.
+
+In that machine's folder the run is decoded (a ray among walls) and run to 2.4·10^14 steps without a halt; both now apply here.
+
+## One core in nine machines (25 December 2026)
+
+Seven transitions of this table, with what the machine does on `0 1` and `0 0 1`, are the same in nine holdouts up to the
+names of the states and left/right. Lean (kernel) proves that each follows that core from any tape and halts exactly when
+a sweep runs into `0 0 0 1`, as long as it never runs into `0 0 0 0`, the only place where the nine differ. The core, the
+list of the nine, and the rules for one doubled cell on alternating ground are in section 7 of
+[`../halving-cascade/README.md`](../halving-cascade/README.md).
+
+**A halt needs a chain of four visits** (Lean, kernel, `H111043_chain` in `../halving-cascade/lean/NineChain.lean`): from blank tape
+the machine can halt only after it has come to `c> 0 1 0 0 R`, then `a> 1 1 1 0 0 R`, then `a> 1 0 0 R`, then `c> 0 0 R`,
+with the same tape `R` behind, which contains a 1. This does not decide the machine.
+
 ## Open
 
 Halting. No rule for the blocks is known; the halving sizes suggest a binary counter but this is not established.
@@ -68,6 +114,8 @@ Halting. No rule for the blocks is known; the halving sizes suggest a binary cou
 ## Reproduce
 
 ```sh
+python3 holdouts/1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE/py/cycle16.py    # rewrites lean/Cycle16.lean, Cycle16Glue.lean, FromBlank.lean
+python3 holdouts/1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE/py/returns.py    # rewrites lean/ReturnData.lean
 tools/c/tokrun 1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE 10000000000 a=10,b=110 LR 100000
 python3 holdouts/1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE/py/rules.py > holdouts/1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE/lean/Rules.lean
 . /etc/profile.d/lean.sh && holdouts/1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE/lean/check.sh
@@ -84,7 +132,7 @@ python3 holdouts/1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE/py/rules.py > holdout
 
 Other holdouts of the list of 608 that are tied to this one. The comparison of tables is exact; everything about runs was checked on the first 10^7 steps of each machine and is an observation, not a proof (`holdouts/related.py`, `holdouts/related.json`).
 
-**Same table as the machine below, started in another state.** Renaming the states as shown turns this machine's table into the other one, the halting transition included. The other machine starts in its own state A, which is not this machine's A: its run from blank tape is the run of this table started in another state. These are different runs: in the first 10^7 steps of each, no configuration of this machine's run occurs in the other, even up to a shift of the tape. So each of these holdouts is its own halting question, and settling one does not settle another.
+**Same table as the machine below, started in another state.** Renaming the states as shown turns this machine's table into the other one, the halting transition included. The other machine starts in its own state A, which is not this machine's A: its run from blank tape is the run of this table started in another state. These are different runs: in the first 10^7 steps of each, no configuration of this machine's run occurs in the other's, even up to a shift of the tape. But the tapes come to agree except at the left end, and it is proved that the two halt together or not at all (Lean: `RayPair.halts_iff`, `holdouts/ray-pair/lean/Pair.lean`). So these two are one halting question.
 
 - [`1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD`](../1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD/README.md): rename A→E, B→F, C→A, D→B, E→C, F→D; it is this table started in state C
 

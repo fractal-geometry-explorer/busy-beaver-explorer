@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC: whole epochs computed directly, 39 rebuilds without a halt",
+ "text": "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC can now be followed from one rebuild of its tape to the next by a direct computation: the left end is a counter of strings with no two 0s in a row, the right side a chain of small machines with periodic behaviour. The calculator reproduces the deep run's tape at 3.6&middot;10<sup>4095</sup> steps in 6 seconds and goes 7 rebuilds further in nine minutes: 39 epochs, 1.2 million cells, no halt. Still open; a proof needs the set of words this produces.",
+ "rests": "computation",
+ "machines": [
+  "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC"
+ ]
+}

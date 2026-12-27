@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---: the run as two sweep transducers, and halts-iff in Lean",
+ "text": "The transducer reduction of the mirror machine 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD--- carries over: py/sweeps.py with this table gives 11 states and 22 entries, and lean/Sweeps.lean proves halts_iff in the kernel: the machine halts from blank tape if and only if the frame map reaches a left sweep in state F onto a 1. On the list this means: a left sweep reads two-cell words 10, 01, 00 and halts exactly when it meets 11 where a word starts. The run-length form agrees with direct simulation on every move to 2 * 10^7 steps and with the fast replay at all 18 round starts to 2 * 10^12 steps. No invariant that excludes the halt is found; the machine stays open.",
+ "rests": "Lean 4 kernel for halts_iff; the agreement of the run-length simulators is trusted computation",
+ "machines": [
+  "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---"
+ ]
+}

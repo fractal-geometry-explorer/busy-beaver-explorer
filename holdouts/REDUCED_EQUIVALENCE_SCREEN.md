@@ -328,6 +328,22 @@ machines make at least 32 turns in 10^9 steps:
 14. The others (mostly exponential counters, whose tape grows slowly) give sequences too short to compare. For them
 the same idea needs a deeper accelerated run, or an event other than a new record.
 
+## Rerun against the machines decided since 4 December (21 December 2026)
+
+Item 11 of `notes/brainstorm-30-dec21.md`; the companion embedding rerun is in
+[EMBEDDING_SCREEN.md](EMBEDDING_SCREEN.md). With today's statuses, the components of `report.py 0.9 20` contain
+none of the 34 holdouts decided since this screen ran (`tools/embed/decided_since_dec04.txt`); the only scored
+pairs with a newly decided machine and a high score are pairs of two decided machines (for example the two
+vampire-family halters `1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF` and `1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA`).
+
+Deeper signatures: the turning-point sequences of the 152 open or newly decided machines whose tape stays under
+30,000 cells at 10^9 steps were taken to 10^10 steps (`recseq 10000000000 20000`) and merged with the 10^9 ones of the
+other machines. `match.py` then gives 4,508 candidate pairs (4,137 before), 486 of them between an open and a decided
+holdout and 91 with a newly decided one. Scored by `verify.py`, 12 pairs reach score ≥ 0.9 over ≥ 20 turns, all of
+them the PR 82/93 chaotic-bell cluster of the table above (halts known not to transfer); none involves a newly
+decided machine, whose best score with an open machine is below 0.1. No new relation. Files: project folder
+`embed-rerun-20261221/` (`rec_mix_1e10.txt.gz`, `pairs_od.json`, `reduced_open_decided_1e10.json`).
+
 ## Reproduce
 
 ```

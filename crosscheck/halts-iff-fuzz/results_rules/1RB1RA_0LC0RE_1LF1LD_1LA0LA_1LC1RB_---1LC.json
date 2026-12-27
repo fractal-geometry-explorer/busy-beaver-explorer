@@ -1,0 +1,60 @@
+{
+ "dir": "holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Map",
+  "Doubling"
+ ],
+ "lean_exit": 0,
+ "lemmas": 26,
+ "instances": 312,
+ "confirmed": 312,
+ "exact": 168,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "binder type not filled": 4
+ },
+ "tables": {
+  "1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC": 312
+ },
+ "other_theorems": 181,
+ "skip_detail": [
+  "H50923.Reach.reaches: a binder of a type the fuzzer does not fill",
+  "H50923.halts_pre: a binder of a type the fuzzer does not fill",
+  "H50923.reach_of: a binder of a type the fuzzer does not fill",
+  "H50923.reach_trans: a binder of a type the fuzzer does not fill"
+ ],
+ "halts": 24,
+ "lemma_instances": {
+  "H50923.blank_to_S": 12,
+  "H50923.carry": 12,
+  "H50923.carry_z0": 12,
+  "H50923.carry_z1": 12,
+  "H50923.carry_z2": 12,
+  "H50923.final": 12,
+  "H50923.final_g": 12,
+  "H50923.halt_R": 12,
+  "H50923.halt_run": 12,
+  "H50923.r_carry": 12,
+  "H50923.r_carry0": 12,
+  "H50923.r_carry1": 12,
+  "H50923.r_carry2": 12,
+  "H50923.r_final": 12,
+  "H50923.r_halt": 12,
+  "H50923.r_reset": 12,
+  "H50923.r_reset1": 12,
+  "H50923.r_round": 12,
+  "H50923.r_start": 12,
+  "H50923.r_start0": 12,
+  "H50923.reset": 12,
+  "H50923.reset_z1": 12,
+  "H50923.round": 12,
+  "H50923.start": 12,
+  "H50923.start0": 12,
+  "H50923.start_g": 12
+ }
+}

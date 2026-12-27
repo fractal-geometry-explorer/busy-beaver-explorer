@@ -8,24 +8,24 @@
  "home": "../index.html",
  "source": "holdouts/1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA/status.json",
  "intro": [
-  "Nobody knows whether this six-state machine halts from blank tape. Like <code>1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD</code> it runs two binary counters: a long block of 1s at the right end that counts to 2<sup>j</sup>, and the single 0s between the blocks on its left, which receive 2<sup>j</sup> at each full count. Its overflows are different from that machine's and are not modelled. This page lists what has been established, sorted by what each result rests on."
+  "Nobody knows whether this six-state machine halts from blank tape. Like <code>1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD</code> it runs two binary counters: a long block of 1s at the right end that counts to 2<sup>j</sup>, and the single 0s between the blocks on its left, which receive 2<sup>j</sup> at each full count. Its overflows are different from that machine's; the rule for them is now proved. This page lists what has been established, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The event rule is proved in Lean for every size (the proof of <code>1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD</code>, states renamed); with <code>blank_to_P</code> it follows that the machine can only halt at an overflow. The overflow rule is not known; the exact accelerated run (jumps between overflows whose endpoints are proved, with step counts checked against the direct run; overflows simulated) reaches the third overflow at step 1.649·10<sup>12</sup> without a halt, and the next one is about 10<sup>15</sup> steps away."
+  "<b>The question is open, and it is now exactly a question about an integer map.</b> Lean proves (kernel) that the machine halts from blank tape <em>if and only if</em> the orbit of an explicit map on three numbers, started at (7, 103, 1), meets <code>Y = 2C + 1</code> (<code>halts_iff</code>). Y is the value of the bit string left of the head and C the counter right of it. In 30,000,000 overflows (about 10<sup>3.2·10<sup>9</sup></sup> steps) the orbit never meets it, but no proof that it never does is known."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": -15,
-  "p_ever": "about 10^-15",
+  "asof": "25 December 2026",
+  "log10_p_ever": -3200000000.0,
+  "p_ever": "about 10^-(3.2*10^9)",
   "p_hunt": "negligible",
   "outlook": "negligible",
   "route": "proof",
   "target": "power",
-  "model": "As in the sibling 1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD, a halt needs an overflow to leave one specific string of its length (the all-ones pattern); if the unknown overflow rule leaves random strings, an M-bit string hits with chance about 2^-M, and the strings gain 4 to 17 bits per overflow.",
+  "model": "Proved: a halt needs C + 2^(M-1) - floor(Y/2) = 2^(M-1) at an overflow of an M-bit string, that is M - 1 low digits 0. If the digits behave like random ones the chance is about 2^-M per overflow.",
   "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
-  "basis": "README 'Overflows' (5 of 240 overflowing phases of at most 6 bits halt, about 2^-5.6, consistent with 2^-M) and 'Exact accelerated run' (after the third overflow the string has 47 bits, the next overflow near 10^15 steps); my calculation: about 2^-51 at the next overflow and less after, so the sum is about 10^-15",
-  "confidence": "low"
+  "basis": "lean/Phase.lean halts_iff; c/phasefast.cpp, 30,000,000 overflows, M = 10,723,435,547 bits, lowest 1 never above 3.1% of the string from the 21st overflow on; my calculation: 2^-(1.07*10^10) is about 10^-(3.2*10^9), later overflows smaller",
+  "confidence": "medium"
  },
  "claims": [
   {
@@ -113,36 +113,62 @@
    "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
   },
   {
+   "level": "kernel",
+   "title": "The overflow rule, for every size",
+   "text": "Write the configuration between string and counter as (M, Y, C). An overflow depends only on M, the parity of Y and H = C + 2<sup>M−1</sup> − ⌊Y/2⌋. The head comes back one or two cells out of step and reads H from the lowest digit in pieces <code>0^z 1</code>; each piece becomes new low bits of the string, until the head is in step again. What is left of H is the new C.",
+   "where": "<code>phase_ok</code>, <code>tok_reach</code>, <code>overflow_reach</code>, <code>lean/Phase.lean</code>; the tape rules in <code>lean/Overflow.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "It halts if and only if the orbit meets Y = 2C + 1",
+   "text": "There is always room for the counts of an overflow unless ⌊Y/2⌋ = C. Then the string overflows a second time: for Y = 2C + 1 the head meets <code>0 1 1</code> and halts, for Y = 2C it goes on. Axioms: propext, Classical.choice, Quot.sound.",
+   "where": "<code>halts_iff</code>, <code>halts_of_eq</code>, <code>even_reach</code>, <code>lean/Phase.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The map agrees with the machine on small cases",
+   "text": "All 2,720 configurations with 3 to 6 bits and C &lt; 2<sup>M−1</sup> were run on the machine: 2,660 reach what the map says, and the 60 that halt are those with Y = 2C + 1.",
+   "where": "<code>py/phasemap.py machine 6</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "30,000,000 overflows without a halt",
+   "text": "The map iterated on a packed bit array. The string then has 10,723,435,547 bits, which takes about 10<sup>3.2·10<sup>9</sup></sup> steps. A halt needs the lowest 1 of H at place M − 1; from the 21st overflow on it never came higher than 3.1% of the string.",
+   "where": "<code>c/phasefast.cpp</code>"
+  },
+  {
    "level": "open",
-   "title": "The overflow rule",
-   "text": "What an overflow writes is not known as a formula. By direct simulation of all 240 overflowing phases P(d, bs) with at most 6 bits, the next P configuration has d = 0 in 219 cases (1 to 3 in the others) and a string 4 to 17 bits longer (mostly 5 to 12), in a way that depends on more than the low bits of R; the only 5 that halt are P(M−2, <code>10…01</code>), the phases that end in the all-ones halting pattern. The exact accelerated run gives the real overflows but no rule. <b>Next step (5 December 2026).</b> Find the overflow rule. DeepMind's word-run reduction (PR 61, compiled here) gives a reduced system proved in Lean; run its abstract machine through the first three overflows and compare with the exact run here (step 1.649&middot;10<sup>12</sup>), then fit the overflow as a map on the counter strings. In the small cases, 219 of 240 overflows reset d to 0, so the rule may be simple once the string is read the right way.",
+   "title": "Does the orbit ever meet Y = 2C + 1?",
+   "text": "The only question left. The digits read from the counter go into the string in reverse order, and the next overflow depends on the difference of the two; no invariant that excludes the equation is known.",
    "where": ""
   }
  ],
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA/lean/check.sh",
+  "python3 holdouts/1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA/py/phasemap.py machine 6",
+  "g++ -O2 -o phasefast holdouts/1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA/c/phasefast.cpp && ./phasefast 30000000",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA 1000000000",
   "python3 holdouts/1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/py/bitmodel.py exhaust 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA E 6",
   "./tmrun 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA 400000000000 at E R 400 > log && python3 holdouts/1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/py/bitmodel.py events 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA E log"
  ],
  "explainer": {
-  "lede": "Nobody knows whether it halts. It counts in binary twice at once: a counter at the right end, three cells a digit, and a bit string in the single 0s between the blocks on its left. That part is proved in Lean for every size, so it can only halt when the bit string overflows; how an overflow rebuilds the tape is the missing piece.",
+  "lede": "Nobody knows whether it halts. It counts in binary twice at once: a counter at the right end, three cells a digit, and a bit string in the single 0s between the blocks on its left. When the bit string overflows, the tape is rebuilt. That rule is now proved for every size, and with it: the machine halts exactly when, at some overflow, the string's value is twice the counter's value plus 1.",
   "facts": [
    {
+    "level": "kernel",
+    "value": "halts ⇔ Y = 2C + 1",
+    "text": "Proved in Lean for every size: string value Y, counter value C, at some overflow."
+   },
+   {
     "level": "trusted",
-    "value": "1.06&middot;10<sup>10</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol)."
+    "value": "30,000,000 overflows",
+    "text": "No halt, about 10<sup>3.2·10<sup>9</sup></sup> steps by the proved map."
    },
    {
     "level": "kernel",
     "value": "event rule",
     "text": "Proved in Lean for every size: the event rule, from which it follows that it cannot halt between overflows."
-   },
-   {
-    "level": "trusted",
-    "value": "1.649·10<sup>12</sup> steps",
-    "text": "Exact accelerated run through the third overflow, no halt."
    },
    {
     "level": "kernel",
@@ -177,7 +203,9 @@
     "html": [
      "<p>When adding 2<sup>j</sup> carries out of the top bit, the tape is rebuilt. The run to 4·10<sup>11</sup> steps has three overflows:</p>",
      "<table><tr><th>step</th><th>before</th><th>after</th></tr><tr><td>176</td><td>1 bit <code>0</code>, j = 1 (N = 1)</td><td>tape <code>1^4 0 1 0 1^4</code>, N = 1</td></tr><tr><td>1,173</td><td>7 bits <code>1110011</code>, j = 4 (N = 10)</td><td>tape <code>1^2 0 1 0 1 0 1 0 1^5 0 1^5 0 1 0 1 0 1^4</code>, N = 1; next event 13 bits</td></tr><tr><td>1,491,439</td><td>16 bits <code>1000110110100011</code>, j = 15 (N = 43)</td><td>36 bits <code>000000000000011011011000011010110111</code>, j = 3 (N = 7)</td></tr></table>",
-     "<p>Unlike in <code>1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD</code>, N goes back to 1 or 7 and a block of four 1s can appear for one event; no formula for the rebuilt string is known.</p>"
+     "<p>Unlike in <code>1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD</code>, N goes back to 1 or 7 and a block of four 1s can appear for one event; the rule is below.</p>",
+     "<p><b>The rule.</b> Let the string have M bits and value Y, and the counter value C. Each count adds 2 to Y and 1 to C, so H = C + 2<sup>M−1</sup> − ⌊Y/2⌋ does not change; it is the counter's value at the overflow. The head then comes back one or two cells out of step with the counter. It reads H from the lowest digit in pieces <code>0…0 1</code> and turns each piece into new low bits of the string, about three bits for every two digits. When it is in step again, the counting goes on with what is left of H.</p>",
+     "<table><tr><th>overflow</th><th>bits M</th><th>string Y</th><th>counter C</th></tr><tr><td>start</td><td>7</td><td>103</td><td>1</td></tr><tr><td>1</td><td>16</td><td>3,493</td><td>0</td></tr><tr><td>2</td><td>36</td><td>7,177,911</td><td>3</td></tr><tr><td>3</td><td>47</td><td>62,632</td><td>268,407,417</td></tr><tr><td>4</td><td>58</td><td>6,520</td><td>549,757,910,576</td></tr></table>"
     ]
    },
    {
@@ -185,23 +213,15 @@
     "eyebrow": "Halting",
     "heading": "The one way to halt",
     "html": [
-     "<p>Run directly on every bit string of 4, 5 or 6 bits with every j ≤ M, the machine halts only when all bits are set and j = M: the tape <code>1^(2M+2) 0 1^(3M−2) E&gt;0</code>. Lean checks that these halt for M = 4, 5, 6 (after 746, 1,514 and 3,050 steps). Within a phase the bits below the current position j never change again, so the string can be all ones at the top only if those bits already are. The current phase started at step 1,491,439 with 36 bits and j = 3; at step 206,159,921,357 it has reached j = 33, and the 33 bits below, <code>000000000011011011000011010101111</code>, hold 0s: this phase cannot halt. It overflows after j = 35, near step 1.6·10<sup>12</sup>.</p>"
+     "<p>An overflow always finds room to finish, with one exception: ⌊Y/2⌋ = C. Then the string overflows a second time before the head has found a 1 in the counter. If Y = 2C + 1, the head next meets <code>0 1 1</code> and halts. If Y = 2C, it goes on. Both are proved in Lean for every size, so this one equation decides the machine. All 2,720 cases with 3 to 6 bits, run directly, agree.</p>"
     ]
    },
    {
     "id": "open",
     "eyebrow": "Open",
-    "heading": "Next steps",
+    "heading": "The question that is left",
     "html": [
-     "<p>The overflow rule. <code>py/accel.py</code> (in the folder of <code>1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD</code>) follows the run exactly: jumps between overflows whose endpoints are proved (step counts checked against the direct run), and only the overflows simulated cell by cell. It reaches the third overflow at step 1,649,096,662,853, which leaves a 47-bit string with d = 28; the fourth is about 10<sup>15</sup> steps away. Collecting overflows from small cases (all 240 overflowing phases with at most 6 bits) shows the next phase starting with d = 0 in 219 cases and a string 4 to 17 bits longer, in a way that depends on more than the low bits; a formula like the other machine's has not been found. The only small cases that halt are the phases that end in the all-ones pattern.</p>"
-    ]
-   },
-   {
-    "id": "next",
-    "eyebrow": "Next",
-    "heading": "What to try next",
-    "html": [
-     "<p><b>Next step (5 December 2026).</b> Find the overflow rule. DeepMind's word-run reduction (PR 61, compiled here) gives a reduced system proved in Lean; run its abstract machine through the first three overflows and compare with the exact run here (step 1.649&middot;10<sup>12</sup>), then fit the overflow as a map on the counter strings. In the small cases, 219 of 240 overflows reset d to 0, so the rule may be simple once the string is read the right way.</p>"
+     "<p>Whether the equation ever comes up. In 30,000,000 overflows it did not, and the string now has more than 10<sup>10</sup> bits. If the digits behave like random ones, the chance that it ever will is about 1 in 10<sup>3.2·10<sup>9</sup></sup>. That is not a proof.</p>"
     ]
    },
    {
@@ -218,7 +238,7 @@
    }
   ]
  },
- "summary": "A separator counter like its relative 1RB---_1RC0RD_... (one transition differs): two binary counters, event rule proved in Lean for every size, so it can only halt at an overflow; overflow rule unknown, exact accelerated run through the third overflow (step 1.649·10^12) without a halt. Accelerated run: no halt in 1.06e10 steps.",
+ "summary": "Two binary counters. Everything is proved in Lean for every size, overflows included: the machine halts iff an explicit map on (M, Y, C) from (7, 103, 1) ever meets Y = 2C + 1 (halts_iff). No halt in 30,000,000 overflows of the map (about 10^(3.2*10^9) steps); open.",
  "family": "separator counter",
  "decision": "open"
 }

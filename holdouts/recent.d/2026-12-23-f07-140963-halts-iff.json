@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "reduction",
+ "title": "Lean: a halts-iff with no hypothesis for an F07 machine with a proved reset map",
+ "text": "1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB halts from blank tape if and only if a hybrid run reaches a halt: the proved map between left-end visits (round trips and the reset map), with cell steps wherever the reset map has no answer and re-entry at the next left-end visit. This is the F07 engine approach on a second table, built on the shared TM/Hybrid.lean. The machine stays open.",
+ "rests": "Lean kernel (axioms propext, Classical.choice, Quot.sound)",
+ "machines": [
+  "1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB"
+ ]
+}

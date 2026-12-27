@@ -37,7 +37,7 @@ static int step(Cfg*x){
   T+=4*k; if(k2>=2){ x->nR--; x->Rk[t-1]=k2-1; x->isD=1; x->c+=4; x->g=2*k-3; return 0; }
   if(z2<0){ x->nR=0; x->isD=1; x->c+=4; x->g=-1; return 0; }
   if(z2==0) return 2;
-  x->nR-=2; x->isD=1; x->c+=4; x->g=2*k-2+z2; return 0;
+  x->nR-=2; x->isD=1; x->c+=4; x->g=2*k-4+z2; return 0;
 }
 static int isdanger(Cfg*x){ if(x->isD||x->nR<2) return 0; int t=x->nR-1; return x->Rz[t]==0 && x->Rk[t]>=2 && x->Rk[t-1]==1 && x->Rz[t-1]>=0; }
 static int hasscar(Cfg*x){ for(int i=0;i<x->nR;i++) if(x->Rk[i]==1&&x->Rz[i]>=0) return 1; return x->isD&&x->c==2&&x->g>=0; }

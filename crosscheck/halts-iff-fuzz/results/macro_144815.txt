@@ -1,0 +1,3 @@
+1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB
+   orbit: 24 states matched to map step 23, 1000000000 raw steps; end: budget
+   fuzz: 304 states inside the lemma (298 steps and 6 halts confirmed, 0 mismatches, 0 unconfirmed); outside: 0 agree, 1 differ, 0 undefined; 0 too big

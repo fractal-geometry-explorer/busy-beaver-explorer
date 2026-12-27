@@ -1,0 +1,19 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Nine open machines can halt in only one way",
+ "text": "The nine machines that share a core of seven transitions can halt only after a chain of four visits to one place, each in a fixed configuration and with the same tape behind it. The longest runs so far (10^15 to 7*10^18 steps) came to the third visit twelve times and never to the fourth in the halting state. All nine stay open.",
+ "rests": "Lean kernel (Chain.lean, NineChain.lean); the counts are from c/hunt2.cpp",
+ "machines": [
+  "1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC",
+  "1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF",
+  "1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD",
+  "1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE",
+  "1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---",
+  "1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF",
+  "1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA",
+  "1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF",
+  "1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC"
+ ]
+}

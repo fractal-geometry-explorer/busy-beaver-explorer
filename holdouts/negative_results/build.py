@@ -49,7 +49,7 @@ def lg(x):
 
 
 def machines():
-    ms = [l.split()[-1] for l in open(os.path.join(HOLD, "..", "holdouts", "BB6_holdouts_515.txt")) if l.strip()]
+    ms = [l.split()[-1] for l in open(os.path.join(HOLD, "..", "holdouts", "BB6_holdouts_465.txt")) if l.strip()]
     p608 = "/mnt/project-files/BB6_holdouts_608.txt"
     src = os.path.join(HERE, "BB6_holdouts_608.txt")
     if os.path.exists(p608):
@@ -61,8 +61,8 @@ def machines():
         d = json.load(open(p))
         m = d.get("machine") or os.path.basename(os.path.dirname(p))
         status[m] = d.get("decision") or "open"
-    in515 = set(ms)
-    return {m: {"status": status.get(m, "open"), "in515": m in in515} for m in ms608}
+    on_list = set(ms)
+    return {m: {"status": status.get(m, "open"), "on_list": m in on_list} for m in ms608}
 
 
 def extract(name):
@@ -184,6 +184,13 @@ def _(M):
       "8 classes over raw cells, exact window of 12 cells at the other end")
 def _(M):
     return extract("contractsat")
+
+
+@tech("nerodefar", "FAR with an automaton learned from halting behaviour", "closed languages", "2026-12-24",
+      "all 608, both directions", "tools/c/nerodefar.cpp",
+      "test words of 2 to 8 cells (to 13 on 16 machines), 600 steps, 1,500 classes; + = class limit reached")
+def _(M):
+    return extract("nerodefar")
 
 
 @tech("token-grammar", "Token grammar closure", "closed languages", "2026-11",
@@ -433,6 +440,13 @@ def _(M):
       "63 machines", "holdouts/recent-proofs/followup/order-splits.md", "")
 def _(M):
     return _depth_tsv("order-splits.tsv", "log10_steps_with_order_splits")
+
+
+@tech("direct-1e12", "Direct run to 10^12 steps (byte blocks)", "acceleration (depth only)", "2026-12-24",
+      "the least-touched machines with no deeper run", "holdouts/least-touched-audit/README.md",
+      "tools/c/bytesim.c, exact step count")
+def _(M):
+    return _depth_tsv(os.path.join(HOLD, "least-touched-audit", "depth-1e12.tsv"), "log10_steps", "result")
 
 
 @tech("rsim-checked", "Checked recursive simulation (deepest)", "acceleration (depth only)", "2026-12",

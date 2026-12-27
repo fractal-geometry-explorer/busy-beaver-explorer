@@ -5,10 +5,10 @@
     python3 holdouts/upstream_sync.py --fix      # also rewrite the stale wording that can be fixed mechanically
     python3 holdouts/upstream_sync.py --json     # the report as JSON
 
-external.json is the record of what bbchallenge (the 515 list), busycoq (merged and open pull requests) and
+external.json is the record of what bbchallenge (the 465 list), busycoq (merged and open pull requests) and
 DeepMind's cryptids decided; the daily upstream watch keeps it current. This script checks the pages against it:
 
-  behind      an outside verdict (merged in busycoq, off the 515 list, a cryptids Halt/NonHalt file, the wiki,
+  behind      an outside verdict (merged in busycoq, off the 465 list, a cryptids Halt/NonHalt file, the wiki,
               another outside proof) but the page has no "decision"
   conflict    the page's decision differs from an outside verdict
   merged      the verdict still calls a proof open / unreviewed / not merged, but external.json says it was merged
@@ -56,8 +56,9 @@ def outside_claims(x):
     out = []
     if (x.get("merged") or {}).get("claim") in VERB:
         out.append(("busycoq BB6 #%s" % x["merged"].get("pr", "maintainer"), x["merged"]["claim"]))
-    if (x.get("off_515") or {}).get("claim") in VERB:
-        out.append(("off the 515 list", x["off_515"]["claim"]))
+    off = x.get("off_465") or x.get("off_515") or {}
+    if off.get("claim") in VERB:
+        out.append(("off the 465 list", off["claim"]))
     dm = x.get("deepmind")
     if isinstance(dm, dict) and dm.get("kind") in VERB:
         out.append(("cryptids" + (" main" if dm.get("main") or not dm.get("pr") else " PR %s" % dm["pr"]), dm["kind"]))

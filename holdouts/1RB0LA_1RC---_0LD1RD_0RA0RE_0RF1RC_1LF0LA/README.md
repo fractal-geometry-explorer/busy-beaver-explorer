@@ -217,7 +217,9 @@ Tools in `higher/` (`sim2.cpp` = `busycoq/epochsim.cpp` plus starting from any c
   at least 40 and any later gaps (odd ones included) never halt in 3·10^6 macro steps (`higher/fuzz2.py`; a first
   gap of 16 does halt in the startup), and 40 random lists with staircase ends stay inside the grammar for 10^6
   macro steps (`higher/closefuzz.py`).
-- **Proof plan:** a closed-set argument over this grammar. The walker steps are busycoq's generic lemmas; new pieces
+- **Correction (23 December 2026):** the grammar is not closed under the machine: some mark positions inside it
+  make the machine halt, so the plan below cannot work as stated. See "Mark positions matter" further down.
+- **Proof plan (superseded):** a closed-set argument over this grammar. The walker steps are busycoq's generic lemmas; new pieces
   are absorbing at both gap parities and through E, the restart at P for any r (replacing `seed`), the startup when
   the first mark is at least 40 away, and the merge of a lone counter of any state with the remains. The merge is the
   one hard piece.
@@ -251,6 +253,422 @@ proved for this machine in `HoldRules.v`.
   with a D3 digit or a `Zl D3` tail (the 22 -> 52 epoch), and the general case of walkers whose re-paired digits end
   in D0, D1 or D2, which no real merge needs.
 
+## Mark positions matter (23 December 2026)
+
+Lead 11 of the 23 December list asked to carry the lone-top proof of
+`1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA` over to this machine. There is no finished proof to carry: that machine
+is still open at one exact non-coincidence (see its README, "Open (the remaining gap)"). What does carry over is its
+negative finding, that gap sizes matter, and it refutes the grammar plan above.
+
+- **Counterexamples inside the grammar.** From the restart tape `L0 C> r` (the left part every restart has since
+  macro step 13,213), the right side `r = 0^g 1^6` followed by blank tape makes the machine halt for `g = 3994`
+  (after 271,808 steps) and `g = 4001` (594,435 steps). Among `g = 1..6000` the only other halts within 300,000
+  macro steps of the jump simulator are the known start-up cases 16 and 23. Plain simulation: `higher/anygaps_cex.py` (2 s). The earlier random screens
+  (`fuzz2.py`, `closefuzz.py`) missed these because the windows are two values wide.
+- **What goes wrong.** The walker that starts at `L0` on blank tape builds a 6-digit counter, counts it down and
+  dies 3,978 cells to the right, where its last counter `1 2` is at its maximum. 3994 = 3978 + 16 and
+  4001 = 3978 + 23: the machine halts when a walker dies with a mark exactly 16 or 23 cells ahead, the same two
+  distances as at `L0` itself. One cell more or less and the mark is absorbed harmlessly.
+- **More marks, more windows.** With two marks, `r = 0^a 1^6 0^b 1^6`, the halting pairs lie on lines `4a + b =`
+  const (absorbing a mark multiplies what the counter still needs by 4): (3970, 90), (3972, 82), ..., (3990, 10),
+  each with a twin 7 cells on, and a few isolated pairs. `higher/gapscan_two_marks.txt` lists the 223 halting pairs
+  with `a` in 3890..4010 and `b` up to 90 (`higher/gapscan.py`, jump simulator).
+- **A real restart, one gap changed.** The right side of the restart at macro step 13,213 with its first gap
+  changed from 1257 to 3487 halts after 373,027 steps (plain simulation, same script). Changing that gap to any
+  other value in 1..4000 except 16, 23 and 3994 does not halt within 400,000 macro steps.
+- **Where the real run stands.** A dying walker leaves the staircase end `0^6 1^12 0^2 1^4` where it died; the halt
+  is a mark 2 cells behind it. In the restart dumps of the real run the gap behind every staircase end is at least
+  36,098 cells: 17 distinct gaps in 3·10^8 macro steps (`higher/deathgaps.py`), 35 in the 6·10^9 macro steps of
+  the project notes, the others between 4^13.3 and 4^238.9. Several are (22/15)·4^k plus a much smaller term for k = 29, 61,
+  123 and 219 (five of them at k = 61, the smaller term growing 16-fold from one to the next), so the gaps follow
+  a law, which is not yet written down.
+- **Consequence.** No invariant that forgets the gap lengths can prove this machine: non-halting needs the exact
+  position of every walker's death relative to the marks, for all levels of the hierarchy, which is the same kind
+  of statement the lone-top machine is stuck on. The pieces already in Coq (the counting lemma, the 35 local
+  rules, the four real merges) stay valid; what is missing is exact level arithmetic including the debris, not a
+  closed set.
+
+## The exact round model (23 December 2026)
+
+`higher/round/` is a model of one whole cycle, from one restart `L0 C> r` to the next, that works on numbers
+instead of tape cells. It is checked against the jump simulator, not proved.
+
+- **State.** While a lone walker counts, the tape left of it is fixed by four values: the list of trail blocks
+  `ks`, the trail length `T`, the counter value `v` and the digit count `n` (the digits are the unique expansion
+  of `v` with digits -1, 0, 1, 2; checked on 2,796 jump states). `model.py` has the same five steps as the
+  lone-top sibling's `py/round_check.py` (plain increment, even mark, odd mark, overflow, overflow at a staircase
+  end), with this machine's constants: an even mark adds 6 to `T` and multiplies the value by 4; the staircase end
+  `0^6 1^12 0^2 1^4` gives `T + 25`, `v -> 64v + 191`, `n + 3`; a walker that dies at its maximum leaves
+  `0^(kl-24) 1^6`, its trail as marks, and a new staircase end.
+- **Merges.** When the walker reaches the remains of the old main counter the model hands over to the jump
+  simulator for two short stretches (arrival to the merged counter, and the overflow back to `L0`); the merged
+  counter's long run through the staircase is done by the same value rules (`hyb.py`). Merged digit count =
+  walker digits + remaining digits + 2.
+- **Agreement.** All 88 cycles between the first 90 restarts of the simulator (6·10^9 macro steps) are reproduced
+  exactly, including the four merges. `higher/round/check.py` repeats this for the first 30 restarts in a minute.
+- **Beyond the simulator.** `far2.py` iterates the model from restart 89. Restarts 90..937: no step's side
+  condition fails, so no halt. Two more main epochs: cycle 90 merges a walker at level 467 with the 238-digit
+  remains into a counter of 708 digits, cycle 266 gives 2,102 digits. The epochs so far are 7, 22, 52, 115,
+  238, 708, 2,102; the rule n -> 2n + 8 stops at 238. `far_log_90_937.tsv` has one line per cycle.
+- **Structure between merges.** The level at which the walker of a cycle dies follows the ruler sequence
+  5, 13, 5, 29, 5, 13, 5, 61, ... (2^(j+3) - 3), with the gap behind the new staircase end near 4^13.4, 4^30,
+  4^61.5, 4^123.5 for levels 5, 13, 29, 61, and the distance to the main counter's remains for the higher ones.
+- **Margins.** The halting cases are a step whose side condition fails by a fixed small amount. Over cycles
+  1..937 the smallest margins are: odd mark 2 (always at level 5), overflow 4 (level 5; 410 at level 13, 682 at
+  level 29), overflow at a staircase end 27 (level 13) and 43 (level 29), death gap and staircase gap at least
+  4^13.39. They repeat identically from cycle to cycle at the low levels and grow with the level, the same
+  picture as for `1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA`.
+- **What is still missing.** A proof needs these margins for every level and every cycle, including the merges,
+  which the model computes but does not explain. That is the open statement of the lone-top sibling plus the
+  merge arithmetic; neither is done.
+
+### Margins at every level of the pure run (23 December 2026, later)
+
+`higher/round/margins.py` runs the model on the pure run (walkers from blank tape right of `L0`, no main-counter
+remains) and tabulates every side condition by level; 10,000 cycles were run, levels up to 8,126 digits.
+
+- **The safety statement.** A walker with `n` digits that reaches its maximum with `J` half-cells of gap left
+  is safe if `J >= 2n + 5`. An odd mark needs `K >= 2n + 5`. (These are the model's conditions; the machine halts only at the
+  one distance of `Halt.v`, see below.)
+- **Ruler levels.** At `n = 2^(j+3) - 3` (5, 13, 29, 61, 125, 253) three things repeat in every cycle that reaches
+  the level: the odd-mark margin is exactly 2 (`K = 2n + 7`); the short overflow has `J = n + 14` (27, 43, 75,
+  139, 267; the model's `overe` step, `n >= 13`); and the ordinary overflows have small values in closed form,
+  `J_0 = 19(n+3) + 137`, `J_(i+1) = 16 J_i + 3(n+3) - 39` (checked for n = 29, 61, 125; n = 5 has 19 and 289,
+  n = 13 has 441, 7065, ... with step `16 J + 9`). So the smallest margins are 4 at level 5 and grow linearly:
+  410, 682, 1226, 2314 at levels 13, 29, 61, 125.
+- **All other levels.** Every other arrival has `J` above `4^(n/2)`, mostly within a factor 64 of `4^n`, and
+  every other odd mark has a margin above `10^6`: no near miss in 10,000 cycles.
+- **Births.** The first visit to a level is different each time: level 253 starts with a one-off chain 1062,
+  19998, 322974, ... (margin 551) interleaved with the regular 5001, 80745, ... A proof has to cover these
+  first visits for every level; this is where the lone-top sibling `1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA`
+  is stuck too. The regular part (the closed forms above) looks provable by induction on the level.
+- **One more main epoch in the real run.** The long run of `far2.py` went on: cycle 938 merges a walker at level
+  5,338 with the 2,102-digit remains into a main counter of 7,443 digits (again walker level + remaining digits
+  + 3), and restarts 939..1961 pass with no failed side condition. The next merge is at cycle 1962. Merges so
+  far: cycles 2, 6, 14, 30, 90, 266, 938, 1962; epochs 7, 22, 52, 115, 238, 708, 2,102, 7,443.
+- This is the pure run. The real run adds the merges with the main counter's remains; its margins over restarts
+  1..937 are the same small values (2, 4, 27, 43) at the same levels.
+
+### The merge shortcut: the old counter's overflow chain (23 December 2026, later)
+
+At a merge the simulator spent almost all its time on one thing: after the walker arrives, the old main counter
+sits at its maximum `1 2^(n-1)` on blank tape and overflows one digit at a time, each stage walking over the
+whole (very long) left side. The stages follow one rule:
+
+    X 1^W(n) 0^2 [1 2^(n-1)] 01 C> 0^inf   ->   X 1^(2*4^n) 0 1^2 0 1^W(n-1) 0^2 [1 2^(n-2)] 01 C> 0^inf
+    W(2) = 20,  W(n) = 4 W(n-1) + 9n + 6        (20, 113, 494, 2027, 8168, 32741, ...)
+
+`X` is arbitrary; the wall must be exactly `W(n)` (with another wall the machine does something else).
+`hyb.chain` applies the rule down to `n = 2` and hands back to the simulator.
+
+- **Checked, not proved.** Plain simulation for n = 3..11 with three different `X`
+  (`higher/round/chain_plain.py`, 15 s). Against the jump simulator without the shortcut: the merges at cycles 2,
+  6, 14, 30, 90, 266 and 938 give exactly the same next restart (3,230 stages in all, n up to 2,102).
+- **Effect.** The merge at cycle 938 takes 2 minutes instead of 30; without the rule the merge at cycle 1962
+  would take days (one stage per 1.3·10^9 macro steps, 7,441 stages).
+- **Result with the rule.** The merge at cycle 1962 (walker at level 8,126, old counter 7,443 digits, 7,410
+  stages skipped) takes 11 minutes and gives a main counter of 15,572 digits, the predicted walker level +
+  remaining digits + 3. Restarts 1963..5475 then pass with no failed side condition; the smallest margins are
+  still 2 (odd mark) and 4 (overflow) at level 5. Epochs so far: 7, 22, 52, 115, 238, 708, 2,102, 7,443, 15,572.
+- A proof would be an induction on n on top of the counting lemma; the rule has the same shape as the lone
+  walker's overflow step with other constants.
+
+### The merge shortcut, second part: the merged counter's return (23 December 2026, later)
+
+After the merged counter (top digit `tp`, `n` digits 2, lowest digit 1) reaches its maximum on blank tape, the
+machine makes `n` passes over it and returns to `L0`. With the left side `X = P0` + trail blocks `1^k 0 1^2 0`
+and the wall `1^W`, the next restart is, in closed form (`hyb.back`):
+
+    0^(k1-26) 1^6,   0^(k-2) 1^6 for each later block,   0^G REM(n)
+    G = W + 3n + 6 (tp = 2),   G = W + 2*4^(n+1) + 3n + 7 (tp = 1)
+
+- **`REM(n)`** is `1^7 (0 1^6)^k` followed by a short tail, the same for both top digits and independent of `W`
+  and `X`. On every pass the wall grows by 3 and the digits right of a marker are incremented like a counter;
+  the tail is that small counter after the last pass (`n - k` grows like log n: `/9/7`, `/9//7`, `/3/3/3/7`, ...
+  for n = 3, 4, 5). It is computed by plain simulation on a small tape (`higher/round/p3rem.c`, about 32 n^2
+  steps: 1 s for n = 2,101, 50 s for n = 15,571) instead of the jump simulator on the real tape (10 minutes).
+- **Checked, not proved.** `higher/round/back_check.py`: 114 synthetic tapes (both top digits, n = 3..40, several
+  walls, one or three blocks) against the jump simulator. Real run: with both shortcuts the model reproduces the
+  earlier results exactly from restart 89 to 5475, including the merges at 90, 266, 938 and 1962.
+- **The arrival too.** The stretch from the walker's arrival to the old counter's first counting state is short in
+  machine steps (about 100 per walker digit) but slow in the jump simulator, whose steps slow down on very long
+  tapes. It touches nothing left of the walker's wall and moves the wall by a few cells only, so `hyb.arrive`
+  runs it by plain simulation (`higher/round/arrive.c`) with the trail blocks dropped and a short wall, and
+  splices the result back. Checked against the jump simulator on every recorded merge.
+- **Result.** With the three shortcuts the merge at cycle 1962 takes 99 seconds, and the merge at cycle 5482
+  (walker at level 28,089, old counter 15,572 digits) takes 16 minutes and gives a main counter of 43,664 digits,
+  again walker level + remaining digits + 3. Merges so far: cycles 2, 6, 14, 30, 90, 266, 938, 1962, 5482;
+  epochs 7, 22, 52, 115, 238, 708, 2,102, 7,443, 15,572, 43,664. No side condition of the model has failed.
+- **The merge at cycle 18,826.** Here the walker (level 106,584) meets the remains of the 43,664-digit counter,
+  whose tail contains a double blank. Walker and remains then form one lone counter that is not at its maximum, so
+  there is no overflow chain; it counts on to a merged counter with top digit 2 and 150,250 digits (again walker
+  level + remaining digits + 3). The jump simulator first stalled here for 80 minutes: `sim2.cpp` refused counters
+  of more than 100,000 digits (a fixed bound in `parse_rect`) and stepped plainly. With the bound raised the stretch
+  takes 2.5 seconds; the whole merge takes 86 minutes, 80 of them the plain simulation of the remains (`p3rem.c`,
+  quadratic in the number of digits). Epochs so far: ..., 43,664, 150,250.
+  `p3rem.c` now saves its state (bit-packed tape, about 1 MB for 500,000 digits) every 5 minutes and at the chunk
+  deadline, and resumes from it, so the remains of a later merge can be computed across 2-hour chunks. An
+  interrupted run (18 interruptions, 12,000 digits) gives the same output as an uninterrupted one.
+- **The remains in closed form.** `REM(n)` no longer needs the plain simulation. `REM(1) = 1^7 0 1^6 0 1^3 0^2 1^7`,
+  and each further digit adds one cell `0 1^6` after the leading `1^7` and sends one signal through the double
+  blanks from left to right. At `1^a 0^2 1^b` with `a = 3` the piece `0 1^3 0^2 1^3` becomes `1^6` and the signal
+  dies; with `a >= 6` the piece `1^6 0^2 1^3` becomes `0 1^3 0 1^6` and the signal goes on; a signal that reaches
+  the end puts one blank before the final `1^7`. So the tail of the remains is a counter that is stepped once per
+  digit (`hyb.rem_rule`, 3 seconds for a million digits; the tail never exceeds 20 runs up to there).
+  `higher/round/rem_check.py`: the rule equals the plain simulation for every n up to 300 and for n = 1,000, 3,001,
+  12,000 and 20,011, and it equals the remains of the 150,250-digit merge as computed by `p3rem.c` in the run.
+  The rule was found from the data and is not derived from the machine's transitions.
+  The model also no longer walks over the whole tape at every cycle (`model.cycle` re-normalised all 358,000 runs
+  twice per cycle; restart tapes are already normalised and the far part is untouched): 24 times faster at that
+  size, identical tapes on 150 cycles from cycle 22,373, and `check.py` and `margins.py` unchanged.
+  Three more changes for the cycle in which a walker climbs through the whole remains (cycle 61,834, about
+  490,000 marks with numbers of up to a million bits): `Z2` in closed form instead of a sum, the bound test `cap`
+  answered from bit lengths where they decide it, and one error message no longer formatted at every mark. Half of
+  that climb then takes 160 seconds; before, the cycle had not finished in an hour.
+- **The merge at cycle 61,834.** The model reaches cycle 61,833 with no failed side condition. At cycle 61,834 a
+  walker at level 343,792 arrives at the remains of the 150,250-digit counter. The arrival and the overflow chain
+  (150,248 stages) are computed by their rules; in the stretch after the chain the walker turns every chain block
+  `1^(2*4^j)` into a mark of the next staircase, and this is still done by the jump simulator. Three changes make
+  it feasible: (1) the simulator reads and writes numbers beyond 64 bits in compact form (`P<e>+<k>` for
+  `2^e + k`, `P<e>-<k>`, otherwise hexadecimal), so a chain block is a dozen characters instead of up to 90,000
+  decimal digits; `hyb.chain` keeps the blocks symbolic (`h.Pow`) and the gaps of the result line are converted
+  one at a time (`h.LazyRuns`). (2) The simulator's jump rule computed the counter value digit by digit with
+  big-number multiplications at every jump, quadratic in the digit count; the digits are now packed straight into
+  the limbs. The stretch at cycle 5,482 went from 426 s to 3 s with the same result. (3) The trail blocks left of
+  the walker's wall, which the stretch does not touch, go to the simulator as small stand-ins. With these the
+  merge takes about 20 minutes and 5 GB (5 minutes climb, 8 minutes simulator, 6 minutes for the merged counter's
+  run through 150,250 marks): the merged counter has 494,045 digits (343,792 + 150,250 + 3). Checked: the merges
+  at cycles 938, 1,962 and 5,482 give the same tapes as the previous code, and `check.py` matches on its 30
+  restarts.
+- **The sweep after the chain as a rule.** Traced step by step at the cycle-90 merge, the stretch after the chain
+  has two parts. First the head sweeps left over the chain blocks, 16 steps a block: in state F on the last 1 of
+  `... 1^B(k+1) 0 1^2 0 1^B(k) | 1^6 0^(B(k-1)-2) 1^6 ...` it goes to `... 1^B(k+1) | 1^6 0^(B(k)-2) 1^6 0^(B(k-1)-2) ...`
+  (`B(k) = 2*4^k`), starting from the bottom `... 0^30 1^6 0^6 1^12 0^2 1^4`. Then it passes once through the
+  walker, which takes zeros from the first gap only. `hyb.cycle` now starts the simulator in the middle of the
+  sweep (new start-state option `SIM_ST`) with the top two blocks left, the first gap exact and stand-ins for all
+  marks behind it, and puts the true marks back afterwards; no block of the chain is held as a number any more.
+  The simulator now reports the deepest run it read on each side (`TOUCH` on stderr), so the stand-ins are not
+  merely unchanged but provably unread, both these marks and the trail blocks left of the wall. Checked: equal
+  tapes with and without the rule at the merges of cycles 90, 266, 938, 1,962, 5,482 and 61,834, and
+  `check.py` and `back_check.py` match. The merged counter's run through the marks (`tdig_run`) no longer computes
+  a power per mark (six times faster at cycle 5,482), and the simulator's jump rule finds its jump length from
+  one pass over the digits instead of one pass per candidate length (walker pass at cycle 5,482: 2.5 s to 0.2 s,
+  same output). What is still simulated in a merge: the arrival remainder and the walker pass after the sweep.
+- **Run state.** `far2.py` writes and reads its checkpoint as a stream (pickling the multi-GB state in memory
+  doubled the footprint; one run was killed for memory at cycle 76,211 while a comparison ran beside it, and
+  resumed from its checkpoint).
+- **Compact numbers and in-place cycles.** After the merge the run stopped twice for memory. Cause: every 2^k
+  cycles the walker climbs its whole staircase (peak level 130,942 at cycle 78,218, 261,886 at cycle 94,602), and
+  the model wrote each of the n gaps `2*4^j - 2` it leaves as a plain integer, n^2/4 bytes (17 GB at 94,602); the
+  stored tape held the same staircase (3 GB at cycle 88,650). `higher/round/sp.py` stores `s*2^e + d` with a small
+  `d` and behaves like an integer (small additions, halving, doubling, parity and size comparisons work on the
+  compact form, anything else goes through the plain integer and is packed again; 2 million operations checked
+  against plain integers). `model.KS` builds the staircase gaps in this form, tapes and checkpoints hold them.
+  `model.cycle_rev` does a cycle in place on the tape stored far end first, so a cycle costs what it changes, not
+  the tape's length (300 cycles on the 990,000-run tape: 0.4 s instead of 31 s, same tapes and margins).
+  Check: `far2.py` started from the seed replays the whole history in minutes, and its log agrees with the
+  original run's on every one of the 88,561 cycles 90 to 88,650 (run count, peak, death gap, all margins, merge
+  levels), with the same tape at cycle 61,833 as the plain-integer code.
+- **Climbs in batches; merges at cycles 127,370 and 357,514.** With the compact numbers the run went on: at cycle
+  127,370 a walker at level 523,774 absorbed the 494,045-digit counter (chain of 494,043 stages, by the sweep
+  rule), giving 1,017,822 digits; at cycle 357,514 a walker at level 1,840,582 absorbed that one, giving
+  2,858,407 digits. The second took 63 minutes, with cost growing as the square of the level, because a climb
+  updated the walker's value (millions of bits) at every mark. `model.batch` does a run of plain steps at once.
+  On a stretch `0^g 1^6` with `g` even and large a step is `u = v + g/2`, required `-4^(n+1) < u <= M(n)`, then
+  `v = 4u`, `T += g + 6`, `n += 1`. Since `u' = 4u + g'/2`, the upper bound at the last step implies it at all
+  earlier ones (`M(n+1) = 4M(n) + 5`) and the lower bound at the first step implies it at all later ones
+  (`u/4^n` never decreases), so only the first and last `u` are computed, the last as one sum of shifted terms.
+  The same batch serves the merged counter's run through its marks. Check: replay from the seed with batches,
+  log equal to the step-by-step run on all 162,433 cycles 90 to 162,522 (both merges included); the climb to
+  level 261,886 takes 5 s instead of 48 s, the merge at 127,370 three minutes instead of nine.
+- **Merge at cycle 1,045,130.** A walker at level 5,499,940 absorbed the 2,858,407-digit counter (2,858,405
+  blocks by the chain rule, 2,858,403 by the sweep rule), giving 8,358,350 digits, in 420 s. The first attempt ran
+  out of memory at 13.8 GB: the merge driver built the full digit tape of the merged counter although only the
+  fallback path reads it, and kept every intermediate tape (16 million runs each) alive to the end. Both are fixed
+  (peak now about 8 GB). The run log keeps only notable cycles and a summary of the rest, and the simulator's
+  position field sums small run lengths apart (it was quadratic on tapes with millions of runs). This merge was
+  computed once and is not cross-checked.
+- **Shared runs in merges.** The tapes of a merge are lists of runs `[symbol, length]`, tens of millions of them,
+  nearly all with small lengths. `h.run` gives one read-only object for each small run (changing it raises), used
+  by the merge code's parser, `runs_of` and `norm`. On the merge at cycle 127,370 the result is the same tape and
+  the merge's memory above the resting tape falls from about 2,100 MB to 430 MB. The resting tape of the run
+  (`model.cycle_rev`, `far2.py`) uses the same shared runs; they are saved as plain lists. Replay of cycles
+  119,179 to 127,370 including the merge gives the same tape, with 248 MB at rest instead of 358 MB.
+- **Cycle 2,093,706.** The next walker reached the remains and ended as a counter of 16,744,910 digits (level
+  16,744,909), with no chain stage and no digit run after the arrival, as at cycle 18,826 (level 150,249). This is
+  an absorption all the same, done inside the arrival stretch (plain simulation): see the count at cycle 5,935,242
+  below. By that count the walker's own level was 16,744,909 - 8,358,349 - 2 = 8,386,558 (not logged at the time;
+  an inference). 363 s, memory peak 8.3 GB. Computed once, not cross-checked.
+- **Memory for tapes of hundreds of millions of runs.** Staircase gaps `2^e - 2` are shared through a table by `e`
+  and a cycle's new near end is built as shared runs; the run spaces its saves by the time a save takes (a save of
+  90 million runs takes over a minute). The event at cycle 5,935,242 (below) first failed three ways, each fixed:
+  `h.fmt` and the merge parser built one string object per run (10 GB for 200 million runs; now block by block and
+  token by token), the simulator kept 48 bytes a run plus a token list while loading (now 16 bytes, loaded straight
+  from the text, array reserved), and the old tape stayed in memory during the merge (now the state is saved first
+  and `hyb.cycle(own=True)` empties it). The sweep rule builds only the top chain blocks. Simulator checkpoints are
+  skipped for tapes above 20 MB of text, so such a stretch is redone after a stop. Each change gives the same tape
+  on the replay of cycles 119,179 to 127,370 with its merge, and passes check.py and back_check.py.
+- **Cycle 5,935,242.** The walker arrived at level 30,729,896 and ended as a counter of 47,474,808 digits (level
+  47,474,807 = 30,729,896 + 16,744,909 + 2): it absorbed the whole 16,744,910-digit counter of cycle 2,093,706.
+  The absorption happens inside the arrival stretch, so the record shows no chain stage and no digit run, as at
+  cycles 18,826 and 2,093,706. 513 s in the run. The remains of the new counter are built as shared runs (as plain
+  lists they took 6 GB and the run's first pass died there). Computed twice by the same code (a trial and the run,
+  same run count 94,963,882); not cross-checked by other means.
+- **Every event so far is an absorption of the previous counter.** Counter levels after the events at cycles 90,
+  266, 938, 1,962, 5,482, 18,826, 61,834, 127,370, 357,514, 1,045,130, 2,093,706, 5,935,242: 707, 2,101, 7,442,
+  15,571, 43,663, 150,249, 494,044, 1,017,821, 2,858,406, 8,358,349, 16,744,909, 47,474,807. Where both are
+  logged, the new level is the walker's level plus the previous level plus 2 or 3 (the two counts of the walker's
+  level differ by one). For 18,826 and 2,093,706 the walker's level was not logged.
+- **Long climbs in pieces.** The run ran out of memory again after cycle 11,851,914: `model.batch` collected the
+  terms of all gaps of a climb at once, gigabytes for tens of millions of steps. It now takes at most 2^20 steps at a
+  time, and the new staircase is written gap by gap instead of from a list. Same states and tapes as before on 6,000
+  cycles from each of two saved states, with three piece sizes.
+
+- **Towards a proof.** The first shortcut is proved in Coq: it is the general lemma `s2_run` of the merge
+  development (`busycoq/merge`), and `busycoq/merge/HoldChain.v` states it for this machine as `HChain.chain`
+  (closed under the global context, Coq 8.20.1). The lemma holds for any wall `1^(x+2)`; with the wall
+  `W(n) = 2*4^n - 3n - 6` of a real merge every block it leaves is `1^(2*4^j)`, as in the rule above. `HoldChain.v`
+  needs only `TCGenH.v` up to `s2_run` and `HoldRules.v`; it was compiled against that prefix of `TCGenH.v`
+  (20 seconds), because the full `TCGenH.v` did not finish within 90 minutes on the 4-core machine used here
+  (it stalls in the late lemma before `Section Glue`). The walker's arrival is covered by `merge_half` only for
+  remains without a `D3` digit. The return stretch has no Coq counterpart yet; its natural statement is one pass
+  (wall + 3, marker one digit left, one increment of the tail counter) iterated n times.
+
+- **Where the run stops: cycle 11,864,202.** All cycles up to 11,864,201 pass with no failed side condition. In cycle
+  11,864,202 the walker climbs to level 47,430,321 and dies there, again with no failed condition, but writing the
+  47 million gaps of its staircase needs more than 16 GB together with the 190 million runs of the tape. The run is
+  stopped here, with its last saved state at cycle 11,851,915. To go on, the tape would have to hold a whole staircase as
+  one object, and a merge would have to work on such objects.
+
+### The near end of the tape is a binary counter, in closed form (24 December 2026)
+
+Between two absorptions the tape near `L0` follows an exact law. Level `j = 0, 1, 2, ...` has `N = 2^(j+4) - 3`
+digits and `e = 2N + 3`; its group of marks has the gaps `2^e + D(m)` with
+
+    D(m) = (6e - 38 + 9 (e+17) (-4)^m) / 10,      so D(m+2) = 16 D(m) - 9e + 57.
+
+- **State.** A level has one number, its count `c`. For odd `c` its marks are `m = 1, 3, ..., c`, followed by the
+  staircase of a walker with `N` digits; for even `c` they are `m = 2, 4, ..., c` with no staircase. In front of the
+  group stands one lead gap, which depends only on the parities of `c` and
+  of the count one level below once that level is full.
+- **Motion.** A walker that finds an odd level turns it even and goes on; at the first even level it dies and turns it
+  odd. Each visit raises `c` by one until the group is full (`c = C_j`); after that visits switch between `C_j - 1` and
+  `C_j`. This is a binary counter, the reason for the ruler pattern of levels seen before. (Every second restart is a
+  short one below level 0.)
+- **Checked cycle by cycle.** `levels_check.py`: no departure over cycles 166,688 to 172,688 of the real run (levels
+  0 to 6; lead gaps over the first 2,600 of them) and 4,000 cycles of the pure run (levels 0 to 4). `levels_grow.py`
+  builds the lower levels from the formula and grows each next one visit by visit in front of an endless gap: levels
+  0 to 6 follow the law up to their full sizes 11, 27, 57, 121, 249, 505, 1015. A walker that passes a full level `j`
+  has `2^(j+5) - 3` digits, the size for level `j + 1`; one that passes a level that is not full has one digit less.
+- **Why it cannot halt there.** Let `w` be what the walker's counter lacks to its maximum. A mark with gap `g` takes
+  `w` to `4w + 5 - 2g` without an overflow and to `4^(n+1) + 5 - 4J` with one, `J = g/2 - w`. With the marks above,
+  `w` before mark `m` is `(2A-5)/3 - B(-4)^m/6` in an odd group and `4^(N+1) - (5-2A)/3 - B 4^m/6` in an even one
+  (`A + B(-4)^m = D(m)`), and every mark causes exactly one overflow. So `C_j` is the largest odd `m` with
+  `0.6 (e+17) 4^m < 4^(N+1)`. As `e + 17 = 2^(j+5) + 14`, the two sides differ at the last mark by a factor near 0.6
+  times a power of 2, at every level: the last `J` stays a fixed fraction of `4^(N+1)`, and the smallest `J` in a group
+  grows linearly with `N`. No near miss is possible inside a full level. `levels_formula.py` checks the recurrences and
+  side conditions exactly for levels 0 to 9 and the factor for levels 0 to 40.
+- **Proved for the model (`higher/round/NearEnd.v`, Coq 8.20.1, no axioms).** For every number of full levels, and any
+  gap and tape behind them, one restart adds 1 to the binary number whose bits are the parities (the short part in
+  front of level 0 is the lowest bit). So with `m` levels, `2^(m+1) - 1` restarts lead from all even to all odd
+  without touching anything behind, and the next walker leaves all even and goes on with `2^(m+4) - 3` digits. A full
+  size exists at every level: the two sides are `6 (2^k + 7) 4^m` and `5 * 4^(N+1)`, a comparison of two powers of 2.
+  `near_end_check.py` writes the tapes out from the Coq definitions; the round model gives the next one in all 486
+  cases with up to 5 levels, and every tape of the pure run from cycle 28 to 3,000 begins with one of them.
+- **Proved for the machine (`busycoq/round/HoldRound.v`, on busycoq's translated-counter theory, no axioms).** Every
+  step and every whole cycle of the Coq round model is a run of the machine, for all counter sizes, gaps and tapes
+  behind (`step_sound`, `cycle_sound`). So the near-end law is a statement about the machine (`machine_adds_one`,
+  `machine_near_end_law`): from a restart tape with any number of full levels it reaches the restart tape with the next
+  binary number, and never halts in between. New for this machine are the staircase end (`TailH.v`: three passes over
+  the whole counter, value `v` to `64(v+3)+4`, three more digits) and the restart; the rest is the general part of the
+  proof for `1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA`, unchanged, on this machine's tape rules.
+- **Levels that are still filling up (`higher/round/Fill.v`; for the machine: `machine_level_fills`).** Behind any
+  number `k` of full levels, the next level changes once every `2^(k+1)` restarts. Even with `m` marks: the walker dies
+  behind it, and it turns odd with `m + 1` marks. Odd with `m` marks: the walker passes, and it turns even with the same
+  marks. This goes on from no marks at all up to the full level, which is then one more bit of the near-end law. The
+  proof assumes one thing: that the walker which passes the odd level dies somewhere behind it. The gap it leaves there
+  is always long enough for the next visit. `fill_check.py` finds no difference to the round model in 880 visits, and
+  the pure run has level 0 in one of these forms on all of the cycles 8 to 1,000 and level 1 on all from 40 on.
+- **The levels come out of any tape (`higher/round/Emerge.v`; for the machine: `machine_level_emerges`).** Put any gaps,
+  marks and staircases behind `k` full levels. As long as no walker meets a failed condition further out, the next level
+  fills up by itself: after `s + 2m` walkers that pass the full levels (one every `2^(k+1)` restarts, `s` = 1 or 2) it
+  has `m` exact odd marks, up to all marks of a full level. The reason: a walker's first block is exact when the gap is
+  long enough, and every gap it leaves behind that block is long enough for the next one. First gaps close
+  to the level's own lead gap are left out here (see the next point). `emerge_check.py` on 1,200 random tapes behind 0 to 3 full
+  levels: 1,177 follow the law, on the other 23 a walker fails.
+- **The number of full levels grows without end (`Clean.v`, `Grow.v`; for the machine: `machine_levels_grow`).** Put any
+  tape behind any full levels (none is allowed too). For every `K` there is a number `q` of restarts, whatever stands
+  there, within which `K` more full levels appear, unless a walker meets a failed condition before that. One more level with `h + 1` marks costs at most `2h + 9` walkers past the full levels: at most 3
+  until it begins, 2 for each mark, and 4 until it has its own staircase. `grow_check.py`: random tapes behind 0 to 4 full levels
+  follow this, or a walker fails. That happens often when the first gap is close to the level's lead gap: the odd step then
+  has too little room.
+- **The absorptions do not stop the growth.** `Emerge.v`, `Clean.v` and `Grow.v` include them: a walker that reaches the
+  remains of the old main counter behind the listed gaps is absorbed, and the restart leaves its blocks, one gap `g` and
+  new remains. The proof asks only for `g >= T + 8w + 2*4^(n+2)` (trail `T`, lack `w`, `n` digits on arrival; class
+  `Absorb`). `absorb_check.py`: this holds, with much room, at the absorptions of cycles 2, 6, 14, 90, 266, 938, 1,962 and
+  5,482 (at 5,482 the gap is about 4^43,664, the bound 4^28,092), and the blocks are kept each time.
+- **The absorptions go through on the machine's tape, given room (`busycoq/round/Return.v` to `Absorbed.v`).** The remains of
+  a counter have a proved form (`Join.remains`): `1^7`, then tokens `t` written `0^(t-2) 1^3`, then `0^s 1^7`. Read with
+  digits `t - 2`, the tokens are a number in base -2 whose value is known exactly; a digit 2 is a carry on its way left.
+  - Blanks left on arrival: 0 (`joins`). Walker and remains become one counter. On blank tape every such counter counts up to
+    its maximum (`fill`), returns to the restart and leaves remains of the same form (`back`). No condition on the walker.
+  - Blanks left: 1 (`freed`). The old counter goes on by itself, reaches its maximum after an exactly known number of
+    passes and overflows down to the walker. That leaves a staircase `2*4^j - 2` for `j = m + 1, ..., 2` and a staircase end, and the
+    walker is free again. It climbs the staircase to blank tape, fills up there and returns. This is proved when the walker has
+    room: `220 + 64*4^m <= 40*4^n + 30v` for `n` digits, value `v` and remains of `m` digits.
+  - Together (`absorbed`): the blocks stay, the new gap is long enough for `Absorb`, and the new remains have the same form.
+    For this last bound on the gap `Absorbed.room` asks a little more in both cases.
+  - `real_levels_grow`: on the machine's own tape, with remains behind any listed gaps, `K` more full levels appear within `N`
+    restarts, absorptions included, as long as every walker either dies as in the round model or arrives with room.
+  - Who has room (`room_easy`, `no_room`, `room_distance`): every walker with more digits than the remains and `v >= -4^n/2`; no
+    walker with fewer digits. By the paper count, a walker lacks room exactly when its last overflow (or its start) was within about
+    `4.3*4^m` cells of the remains.
+  - Without room it did not halt in any case tried (`noroom_check.py`, plain simulation): 756 walkers with 2 to 7 digits against remains of 1 to 6 digits
+    all return to the restart. The counter reaches its maximum on the staircase, and the unused rest of the staircase stays behind the new
+    remains. A second walker against such tapes: 4,400 tries of 12 million steps, no halt (many not yet back at the
+    restart). The proof does not cover remains with tape behind them.
+  - `room_check.py`: at the merges of cycles 2, 6, 14, 30, 90, 266, 938 and 1,962 the remains have exactly this form and the walker
+    has room. All eight arrive with 1 blank left.
+- **There is one distance that halts (`busycoq/round/Halt.v`, `higher/round/halt_law_check.py`).** A walker with `n` digits that lacks `w` to its maximum
+  dies safely when the gap has at least `2w + Z2(n) + 9` blanks left. With exactly 5 blanks less, `2w + Z2(n) + 4`, the machine halts,
+  whatever stands behind the mark (Coq: `mark_halts`, and `cycle_halts` from a restart tape).
+  - No other distance halted in plain simulation. 24,393 random walks against 2 to 5 marks, half of them aimed close to this distance: the 1,447 that
+    meet it halt before the next restart, 22,468 others return, 478 are undecided after 30 million steps. The other failed
+    conditions of the model (a short odd mark, a small overflow) are gaps in the rules, not halts. One exception to the rule, a halt less: the two least
+    values (`J` = 2, 3 right after an overflow) at an odd mark. Not covered: walks down to 0 digits, and odd marks with under 4 blanks behind.
+    Behind unusual tapes left by a failed condition a later walker can still halt (gap 2 behind a staircase end).
+  - How close the run comes (`outer.py 7`, 695,688 restarts of the pure run): the least distance in units of `4^n` is
+    0.00049 at level 4,095, then 0.0062 (1,023) and 0.0095 (2,047). It gets smaller as more levels are visited, as random fractions would, so no fixed
+    share of `4^n` is a safe margin that a proof could use. A halt needs the fraction to be exactly 0, a chance of about `4^-n` per visit.
+    In the real run, cycles 90 to 940, the least is 0.145 (level 254).
+- **No remainder rule for the distances.** The halting cases are exact distances between a walker's end and a mark, so a rule
+  modulo a small number could exclude them. There is none for the moduli tried: over levels 0 to 5 of the pure run the
+  214,000 distances take every remainder modulo 3, 4, 5, 7, 8, 9, 11, 13, 16 and 17, for even and for odd gaps.
+- **The outer region alone (`outer.py`).** It follows only the walkers that pass all full levels and keeps a staircase as
+  one object, so the pure run gets to restart 2.8 million (levels 0 to 8 full) in 3 minutes, with no failed condition.
+  How a full level breaks up depends on `j mod 4`: levels 4 and 8 both show the form with the two kinds of group swapped.
+- **What this is not.** Not proved: that the walkers never meet a failed condition in the outer region (this is where the
+  machine could still halt), and that every walker that arrives at the remains with 1 blank left has room. Room can only
+  be missing when the walker overflowed shortly before the remains or is no longer than they are; sizes alone do not exclude that.
+  A missing room is a gap in the proof, not a halt seen; the smallest lead so far is 6 digits
+  (cycles 2, 6 and 30, the last with 120 against 114), and 684 at cycle 1,962. The machine stays open.
+- **Behind the level that is filling up (observed, levels 0 to 3, in front of an endless gap; `levels_far.py`).** While
+  level `j` fills, the walkers that pass it have `2N + 2` digits instead of `2N + 3`. They build groups of their own
+  behind it, at every doubling of `N`, and these follow the ruler pattern too: for level 1 the walkers have 29, 60,
+  29, 122, 29, 61, 29, 246, ... digits. The offsets of these outer marks are not small numbers but fractions of powers of 4
+  that grow with `c`. When level `j` is full, the groups behind it break up within a few visits, and one long walker
+  absorbs everything there and leaves a single staircase far out (278, 1,070, 4,191 and 16,318 digits for levels 0 to 3).
+  Level `j + 1` then starts to fill in the same way in front of it.
+- **What that leaves open.** The break-up at the end of a level, and the meeting with whatever stands further out: an
+  older staircase or, in the real run, the remains of the main counter (the absorptions). The break-up compares
+  fractions like `1.4584 * 2^115` with powers of 2, and compared at levels 0 to 4 it does not settle into one pattern.
+  One reason: `C_j = 2^(j+4) - 5, -5, -7, -7, -7, -7, -9, -9, -9, -9` for levels 0 to 9 (the
+  term `log4(0.6 (e+17))` grows by 2 every four levels), so every four levels the group is full two visits earlier in
+  the ruler pattern of the outer walkers, and the break-up starts from another tape. So a proof has infinitely many
+  forms of break-up to cover. One more warning: after the break-up of level 3 the endless-gap
+  run entered level 4 with the two kinds of group swapped (odd marks without a staircase, even marks with one of 254
+  digits). Neither long run has shown this form in the cycles checked, but a proof has to cover it.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/explainer.html`](../../pages/holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/explainer.html)
@@ -264,4 +682,12 @@ proved for this machine in `HoldRules.v`.
 python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/py/passmap.py 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA 1000000000   # the pass map, ~1 min
 gcc -O2 -o /tmp/crit holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/c/crit.c && /tmp/crit 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA 1000000000 D   # how often D reads a 0 (add `show` for the tapes)
 python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/py/passrel.py 1000000000   # how many passes are proved passes, ~1 min
+g++ -O2 -o holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/sim2 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/sim2.cpp && (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && python3 check.py)   # round model against the jump simulator, 30 restarts, 1 min
+(cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && python3 levels_check.py pure 2000 && python3 levels_grow.py 4 && python3 levels_formula.py)   # the near end as a binary counter, 1 min
+(cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && coqc NearEnd.v && python3 near_end_check.py 4 1000)   # the near-end law in Coq (8.20.1), and its tapes against the round model, 20 s
+(cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && coqc -Q . BusyCoq NearEnd.v && coqc -Q . BusyCoq Fill.v && coqc -Q . BusyCoq Emerge.v && coqc -Q . BusyCoq Clean.v && coqc -Q . BusyCoq Grow.v && python3 fill_check.py && python3 emerge_check.py 4 && python3 grow_check.py && python3 outer.py 6)   # how a level fills up and comes out of any tape, in Coq and against the round model, 2 min
+sh holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/busycoq/round/check_round.sh /path/to/busycoq   # every cycle of the round model is a run of the machine; the near-end law and the absorptions for the machine (Coq 8.20.1, 5 min)
+(cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && python3 margins.py 3000)   # margins by level on the pure run and their closed forms, 30 s
+gcc -O2 -o holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain.c && python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain.py   # the merge shortcut rule by plain simulation, n = 3..11, 15 s
+(cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && g++ -O2 -o sim2 ../sim2.cpp && gcc -O2 -o p3rem p3rem.c && gcc -O2 -o arrive arrive.c && python3 back_check.py && python3 check.py && python3 absorb_check.py && gcc -O2 -o noroom noroom.c && python3 noroom_check.py second && python3 halt_law_check.py 940 && ./sim2 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA 300000000 rx > first.txt && python3 room_check.py first.txt)   # the merged counter's return, closed form against the jump simulator, 114 cases
 ```

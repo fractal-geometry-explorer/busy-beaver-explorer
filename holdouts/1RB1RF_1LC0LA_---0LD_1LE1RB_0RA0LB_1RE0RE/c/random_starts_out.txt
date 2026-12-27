@@ -1,0 +1,314 @@
+# random_starts 36000 SEED for SEED = 1, 2, 3, 4; KEY lines left out (93,896 keys, 67,259 distinct)
+== seed 1
+SIGN first 10^5.12 last 10^5.33 HALT at 10^5.33 trial 9280 start A 21 36 9 2 2 5 21
+HALT 10^5.331 macro 1121 trial 9280 sign yes start A 21 36 9 2 2 5 21
+SIGN first 10^5.78 last 10^6.00 no halt at 10^60.10 trial 10477 start A 24 8 2 4 4 10 33
+SIGN first 10^4.27 last 10^4.54 merged at 10^6.23 trial 16358 start D 13 9 4 2 23 5
+SIGN first 10^30.15 last 10^30.38 HALT at 10^30.38 trial 23026 start D 7 27 18 7 16
+HALT 10^30.379 macro 121886 trial 23026 sign yes start D 7 27 18 7 16
+SIGN first 10^4.60 last 10^4.66 HALT at 10^4.67 trial 24026 start E 41 32 11 4 3 14 7 7
+HALT 10^4.667 macro 592 trial 24026 sign yes start E 41 32 11 4 3 14 7 7
+SIGN first 10^56.69 last 10^56.91 HALT at 10^56.91 trial 28560 start A 25 2 24 1 32 1 25
+HALT 10^56.907 macro 159958 trial 28560 sign yes start A 25 2 24 1 32 1 25
+SIGN first 10^41.57 last 10^41.82 HALT at 10^41.82 trial 33488 start E 1 3 4 14
+HALT 10^41.822 macro 134101 trial 33488 sign yes start E 1 3 4 14
+SIGN first 10^4.31 last 10^4.61 HALT at 10^4.61 trial 34143 start E 13 4 4 10 6 3 2 31
+HALT 10^4.608 macro 391 trial 34143 sign yes start E 13 4 4 10 6 3 2 31
+SIGN first 10^4.86 last 10^4.90 no halt at 10^60.05 trial 34697 start D 2 53 47 7 9 6 5 15
+SIGN first 10^4.74 last 10^5.07 HALT at 10^5.07 trial 34875 start D 7 5 29 13 3 3 5 55
+HALT 10^5.068 macro 674 trial 34875 sign yes start D 7 5 29 13 3 3 5 55
+trials 36000 halts 7 other 0
+decade 0 entered 36000 merged 0 signs 0
+decade 1 entered 36000 merged 0 signs 0
+decade 2 entered 36000 merged 0 signs 0
+decade 3 entered 36000 merged 0 signs 0
+decade 4 entered 36000 merged 0 signs 5
+decade 5 entered 35998 merged 0 signs 3
+decade 6 entered 35996 merged 12013 signs 0
+decade 7 entered 23983 merged 576 signs 0
+decade 8 entered 23407 merged 12 signs 0
+decade 9 entered 23395 merged 2 signs 0
+decade 10 entered 23393 merged 0 signs 0
+decade 11 entered 23393 merged 0 signs 0
+decade 12 entered 23393 merged 0 signs 0
+decade 13 entered 23393 merged 0 signs 0
+decade 14 entered 23393 merged 0 signs 0
+decade 15 entered 23393 merged 0 signs 0
+decade 16 entered 23393 merged 0 signs 0
+decade 17 entered 23393 merged 0 signs 0
+decade 18 entered 23393 merged 0 signs 0
+decade 19 entered 23393 merged 0 signs 0
+decade 20 entered 23393 merged 0 signs 0
+decade 21 entered 23393 merged 0 signs 0
+decade 22 entered 23393 merged 0 signs 0
+decade 23 entered 23393 merged 0 signs 0
+decade 24 entered 23393 merged 0 signs 0
+decade 25 entered 23393 merged 0 signs 0
+decade 26 entered 23393 merged 0 signs 0
+decade 27 entered 23393 merged 0 signs 0
+decade 28 entered 23393 merged 0 signs 0
+decade 29 entered 23393 merged 0 signs 0
+decade 30 entered 23393 merged 0 signs 2
+decade 31 entered 23392 merged 0 signs 0
+decade 32 entered 23392 merged 0 signs 0
+decade 33 entered 23392 merged 0 signs 0
+decade 34 entered 23392 merged 0 signs 0
+decade 35 entered 23392 merged 0 signs 0
+decade 36 entered 23392 merged 0 signs 0
+decade 37 entered 23392 merged 0 signs 0
+decade 38 entered 23392 merged 0 signs 0
+decade 39 entered 23392 merged 0 signs 0
+decade 40 entered 23392 merged 0 signs 0
+decade 41 entered 23392 merged 0 signs 2
+decade 42 entered 23391 merged 0 signs 0
+decade 43 entered 23391 merged 0 signs 0
+decade 44 entered 23391 merged 0 signs 0
+decade 45 entered 23391 merged 0 signs 0
+decade 46 entered 23391 merged 0 signs 0
+decade 47 entered 23391 merged 0 signs 0
+decade 48 entered 23391 merged 0 signs 0
+decade 49 entered 23391 merged 0 signs 0
+decade 50 entered 23391 merged 0 signs 0
+decade 51 entered 23391 merged 0 signs 0
+decade 52 entered 23391 merged 0 signs 0
+decade 53 entered 23391 merged 0 signs 0
+decade 54 entered 23391 merged 0 signs 0
+decade 55 entered 23391 merged 0 signs 0
+decade 56 entered 23391 merged 0 signs 2
+decade 57 entered 23390 merged 0 signs 0
+decade 58 entered 23390 merged 0 signs 0
+decade 59 entered 23390 merged 0 signs 0
+decade 60 entered 23390 merged 0 signs 0
+== seed 2
+SIGN first 10^18.53 last 10^18.76 HALT at 10^18.76 trial 463 start A 12 8 2 13 1 3
+HALT 10^18.757 macro 20379 trial 463 sign yes start A 12 8 2 13 1 3
+SIGN first 10^56.69 last 10^56.91 HALT at 10^56.91 trial 2132 start E 12 9 15 8 20 1 34
+HALT 10^56.907 macro 92238 trial 2132 sign yes start E 12 9 15 8 20 1 34
+SIGN first 10^4.56 last 10^4.73 HALT at 10^4.74 trial 12410 start E 17 10 5 7 3 21
+HALT 10^4.738 macro 531 trial 12410 sign yes start E 17 10 5 7 3 21
+SIGN first 10^3.88 last 10^4.06 HALT at 10^4.06 trial 22934 start D 9 7 3 2 2 11
+HALT 10^4.062 macro 287 trial 22934 sign yes start D 9 7 3 2 2 11
+SIGN first 10^4.62 last 10^4.76 no halt at 10^60.11 trial 28555 start D 23 7 2 3 12
+trials 36000 halts 4 other 0
+decade 0 entered 36000 merged 0 signs 0
+decade 1 entered 36000 merged 0 signs 0
+decade 2 entered 36000 merged 0 signs 0
+decade 3 entered 36000 merged 0 signs 1
+decade 4 entered 36000 merged 0 signs 4
+decade 5 entered 35998 merged 0 signs 0
+decade 6 entered 35998 merged 11894 signs 0
+decade 7 entered 24104 merged 575 signs 0
+decade 8 entered 23529 merged 9 signs 0
+decade 9 entered 23520 merged 0 signs 0
+decade 10 entered 23520 merged 0 signs 0
+decade 11 entered 23520 merged 0 signs 0
+decade 12 entered 23520 merged 0 signs 0
+decade 13 entered 23520 merged 0 signs 0
+decade 14 entered 23520 merged 0 signs 0
+decade 15 entered 23520 merged 0 signs 0
+decade 16 entered 23520 merged 0 signs 0
+decade 17 entered 23520 merged 0 signs 0
+decade 18 entered 23520 merged 0 signs 2
+decade 19 entered 23519 merged 0 signs 0
+decade 20 entered 23519 merged 0 signs 0
+decade 21 entered 23519 merged 0 signs 0
+decade 22 entered 23519 merged 0 signs 0
+decade 23 entered 23519 merged 0 signs 0
+decade 24 entered 23519 merged 0 signs 0
+decade 25 entered 23519 merged 0 signs 0
+decade 26 entered 23519 merged 0 signs 0
+decade 27 entered 23519 merged 0 signs 0
+decade 28 entered 23519 merged 0 signs 0
+decade 29 entered 23519 merged 0 signs 0
+decade 30 entered 23519 merged 0 signs 0
+decade 31 entered 23519 merged 0 signs 0
+decade 32 entered 23519 merged 0 signs 0
+decade 33 entered 23519 merged 0 signs 0
+decade 34 entered 23519 merged 0 signs 0
+decade 35 entered 23519 merged 0 signs 0
+decade 36 entered 23519 merged 0 signs 0
+decade 37 entered 23519 merged 0 signs 0
+decade 38 entered 23519 merged 0 signs 0
+decade 39 entered 23519 merged 0 signs 0
+decade 40 entered 23519 merged 0 signs 0
+decade 41 entered 23519 merged 0 signs 0
+decade 42 entered 23519 merged 0 signs 0
+decade 43 entered 23519 merged 0 signs 0
+decade 44 entered 23519 merged 0 signs 0
+decade 45 entered 23519 merged 0 signs 0
+decade 46 entered 23519 merged 0 signs 0
+decade 47 entered 23519 merged 0 signs 0
+decade 48 entered 23519 merged 0 signs 0
+decade 49 entered 23519 merged 0 signs 0
+decade 50 entered 23519 merged 0 signs 0
+decade 51 entered 23519 merged 0 signs 0
+decade 52 entered 23519 merged 0 signs 0
+decade 53 entered 23519 merged 0 signs 0
+decade 54 entered 23519 merged 0 signs 0
+decade 55 entered 23519 merged 0 signs 0
+decade 56 entered 23519 merged 0 signs 2
+decade 57 entered 23518 merged 0 signs 0
+decade 58 entered 23518 merged 0 signs 0
+decade 59 entered 23518 merged 0 signs 0
+decade 60 entered 23518 merged 0 signs 0
+== seed 3
+SIGN first 10^4.74 last 10^5.00 no halt at 10^60.23 trial 5244 start D 57 11 6 3 2 29 26
+SIGN first 10^4.50 last 10^4.81 HALT at 10^4.81 trial 16768 start E 29 12 5 2 4 35 8 2
+HALT 10^4.812 macro 532 trial 16768 sign yes start E 29 12 5 2 4 35 8 2
+SIGN first 10^4.28 last 10^4.54 no halt at 10^60.05 trial 19033 start A 6 2 2 1 1 20
+SIGN first 10^6.34 last 10^6.59 HALT at 10^6.59 trial 24190 start A 27 6 2 41 52 16 9 50
+HALT 10^6.592 macro 4583 trial 24190 sign yes start A 27 6 2 41 52 16 9 50
+SIGN first 10^4.33 last 10^4.40 merged at 10^6.25 trial 28248 start A 55 9 6 3 2 9 8
+SIGN first 10^33.12 last 10^33.36 no halt at 10^60.04 trial 35569 start A 4 29 1 20 7
+trials 36000 halts 2 other 0
+decade 0 entered 36000 merged 0 signs 0
+decade 1 entered 36000 merged 0 signs 0
+decade 2 entered 36000 merged 0 signs 0
+decade 3 entered 36000 merged 0 signs 0
+decade 4 entered 36000 merged 0 signs 5
+decade 5 entered 35999 merged 0 signs 0
+decade 6 entered 35999 merged 11986 signs 1
+decade 7 entered 24012 merged 539 signs 0
+decade 8 entered 23473 merged 11 signs 0
+decade 9 entered 23462 merged 0 signs 0
+decade 10 entered 23462 merged 0 signs 0
+decade 11 entered 23462 merged 0 signs 0
+decade 12 entered 23462 merged 0 signs 0
+decade 13 entered 23462 merged 0 signs 0
+decade 14 entered 23462 merged 0 signs 0
+decade 15 entered 23462 merged 0 signs 0
+decade 16 entered 23462 merged 0 signs 0
+decade 17 entered 23462 merged 0 signs 0
+decade 18 entered 23462 merged 0 signs 0
+decade 19 entered 23462 merged 0 signs 0
+decade 20 entered 23462 merged 0 signs 0
+decade 21 entered 23462 merged 0 signs 0
+decade 22 entered 23462 merged 0 signs 0
+decade 23 entered 23462 merged 0 signs 0
+decade 24 entered 23462 merged 0 signs 0
+decade 25 entered 23462 merged 0 signs 0
+decade 26 entered 23462 merged 0 signs 0
+decade 27 entered 23462 merged 0 signs 0
+decade 28 entered 23462 merged 0 signs 0
+decade 29 entered 23462 merged 0 signs 0
+decade 30 entered 23462 merged 0 signs 0
+decade 31 entered 23462 merged 0 signs 0
+decade 32 entered 23462 merged 0 signs 0
+decade 33 entered 23462 merged 0 signs 2
+decade 34 entered 23462 merged 0 signs 0
+decade 35 entered 23462 merged 0 signs 0
+decade 36 entered 23462 merged 0 signs 0
+decade 37 entered 23462 merged 0 signs 0
+decade 38 entered 23462 merged 0 signs 0
+decade 39 entered 23462 merged 0 signs 0
+decade 40 entered 23462 merged 0 signs 0
+decade 41 entered 23462 merged 0 signs 0
+decade 42 entered 23462 merged 0 signs 0
+decade 43 entered 23462 merged 0 signs 0
+decade 44 entered 23462 merged 0 signs 0
+decade 45 entered 23462 merged 0 signs 0
+decade 46 entered 23462 merged 0 signs 0
+decade 47 entered 23462 merged 0 signs 0
+decade 48 entered 23462 merged 0 signs 0
+decade 49 entered 23462 merged 0 signs 0
+decade 50 entered 23462 merged 0 signs 0
+decade 51 entered 23462 merged 0 signs 0
+decade 52 entered 23462 merged 0 signs 0
+decade 53 entered 23462 merged 0 signs 0
+decade 54 entered 23462 merged 0 signs 0
+decade 55 entered 23462 merged 0 signs 0
+decade 56 entered 23462 merged 0 signs 0
+decade 57 entered 23462 merged 0 signs 0
+decade 58 entered 23462 merged 0 signs 0
+decade 59 entered 23462 merged 0 signs 0
+decade 60 entered 23462 merged 0 signs 0
+== seed 4
+SIGN first 10^24.85 last 10^24.85 no halt at 10^60.06 trial 999 start A 13 2 13 14 33 1 4 13
+SIGN first 10^18.53 last 10^18.76 HALT at 10^18.76 trial 2505 start A 21 4 50 29 2 2 1 4
+HALT 10^18.757 macro 58488 trial 2505 sign yes start A 21 4 50 29 2 2 1 4
+SIGN first 10^4.50 last 10^4.51 HALT at 10^4.51 trial 11948 start A 46 19 6 2 3
+HALT 10^4.507 macro 355 trial 11948 sign yes start A 46 19 6 2 3
+SIGN first 10^4.45 last 10^4.70 HALT at 10^4.70 trial 12069 start A 12 7 4 2 17 32
+HALT 10^4.696 macro 453 trial 12069 sign yes start A 12 7 4 2 17 32
+SIGN first 10^3.85 last 10^3.99 no halt at 10^60.06 trial 19715 start E 9 6 3 2 11
+SIGN first 10^4.91 last 10^5.12 HALT at 10^5.12 trial 20157 start D 38 4 4 3 6 15
+HALT 10^5.122 macro 998 trial 20157 sign yes start D 38 4 4 3 6 15
+SIGN first 10^18.53 last 10^18.76 HALT at 10^18.76 trial 26295 start D 15 4 45 12 20 3 2 1
+HALT 10^18.757 macro 127157 trial 26295 sign yes start D 15 4 45 12 20 3 2 1
+SIGN first 10^5.46 last 10^5.67 HALT at 10^5.67 trial 28149 start A 2 1 43 6 2 3 2 27
+HALT 10^5.668 macro 1249 trial 28149 sign yes start A 2 1 43 6 2 3 2 27
+trials 36000 halts 6 other 0
+decade 0 entered 36000 merged 0 signs 0
+decade 1 entered 36000 merged 0 signs 0
+decade 2 entered 36000 merged 0 signs 0
+decade 3 entered 36000 merged 0 signs 1
+decade 4 entered 36000 merged 0 signs 4
+decade 5 entered 35998 merged 0 signs 2
+decade 6 entered 35996 merged 11890 signs 0
+decade 7 entered 24106 merged 572 signs 0
+decade 8 entered 23534 merged 13 signs 0
+decade 9 entered 23521 merged 0 signs 0
+decade 10 entered 23521 merged 0 signs 0
+decade 11 entered 23521 merged 0 signs 0
+decade 12 entered 23521 merged 0 signs 0
+decade 13 entered 23521 merged 0 signs 0
+decade 14 entered 23521 merged 0 signs 0
+decade 15 entered 23521 merged 0 signs 0
+decade 16 entered 23521 merged 0 signs 0
+decade 17 entered 23521 merged 0 signs 0
+decade 18 entered 23521 merged 0 signs 4
+decade 19 entered 23519 merged 0 signs 0
+decade 20 entered 23519 merged 0 signs 0
+decade 21 entered 23519 merged 0 signs 0
+decade 22 entered 23519 merged 0 signs 0
+decade 23 entered 23519 merged 0 signs 0
+decade 24 entered 23519 merged 0 signs 1
+decade 25 entered 23519 merged 0 signs 0
+decade 26 entered 23519 merged 0 signs 0
+decade 27 entered 23519 merged 0 signs 0
+decade 28 entered 23519 merged 0 signs 0
+decade 29 entered 23519 merged 0 signs 0
+decade 30 entered 23519 merged 0 signs 0
+decade 31 entered 23519 merged 0 signs 0
+decade 32 entered 23519 merged 0 signs 0
+decade 33 entered 23519 merged 0 signs 0
+decade 34 entered 23519 merged 0 signs 0
+decade 35 entered 23519 merged 0 signs 0
+decade 36 entered 23519 merged 0 signs 0
+decade 37 entered 23519 merged 0 signs 0
+decade 38 entered 23519 merged 0 signs 0
+decade 39 entered 23519 merged 0 signs 0
+decade 40 entered 23519 merged 0 signs 0
+decade 41 entered 23519 merged 0 signs 0
+decade 42 entered 23519 merged 0 signs 0
+decade 43 entered 23519 merged 0 signs 0
+decade 44 entered 23519 merged 0 signs 0
+decade 45 entered 23519 merged 0 signs 0
+decade 46 entered 23519 merged 0 signs 0
+decade 47 entered 23519 merged 0 signs 0
+decade 48 entered 23519 merged 0 signs 0
+decade 49 entered 23519 merged 0 signs 0
+decade 50 entered 23519 merged 0 signs 0
+decade 51 entered 23519 merged 0 signs 0
+decade 52 entered 23519 merged 0 signs 0
+decade 53 entered 23519 merged 0 signs 0
+decade 54 entered 23519 merged 0 signs 0
+decade 55 entered 23519 merged 0 signs 0
+decade 56 entered 23519 merged 0 signs 0
+decade 57 entered 23519 merged 0 signs 0
+decade 58 entered 23519 merged 0 signs 0
+decade 59 entered 23519 merged 0 signs 0
+decade 60 entered 23519 merged 0 signs 0
+== the 12 halts below 10^9 steps, run step by step (c/direct.c)
+D 9 7 3 2 2 11 : HALT step 11545, sign first at step 7661
+E 13 4 4 10 6 3 2 31 : HALT step 40594, sign first at step 20456
+A 12 7 4 2 17 32 : HALT step 49605, sign first at step 28021
+A 46 19 6 2 3 : HALT step 32152, sign first at step 31936
+E 29 12 5 2 4 35 8 2 : HALT step 64844, sign first at step 31904
+E 17 10 5 7 3 21 : HALT step 54649, sign first at step 36043
+E 41 32 11 4 3 14 7 7 : HALT step 46483, sign first at step 39963
+D 7 5 29 13 3 3 5 55 : HALT step 116840, sign first at step 54596
+D 38 4 4 3 6 15 : HALT step 132390, sign first at step 81068
+A 21 36 9 2 2 5 21 : HALT step 214381, sign first at step 133335
+A 2 1 43 6 2 3 2 27 : HALT step 465474, sign first at step 285870
+A 27 6 2 41 52 16 9 50 : HALT step 3912054, sign first at step 2178768

@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "negative",
+ "title": "The Pascal machine's period-17 prediction cannot be turned into a proof by a finite check",
+ "text": "For 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF the growing phase has an exact rule (Z'[j+2] = Z'[j] + Zv[j], cut at the first pair of 1s) and its defects are walls that survive a bounce exactly when the letters nearer than them have odd parity. Walls die like coin flips, and the far part's influence on the next near end reaches a few hundred letters (median 272, largest 1,678 in 216 cases, a factor e every 200 letters). So the claim that the near end stays on its 17-cycle is, epoch by epoch, a chance-like event of data with no short description: its chance of ever failing is below 10<sup>&minus;100</sup>, and no finite check proves it. On the real run the whole zone of 1,625,003,842 letters at list step 2,163,447,882 has no wall, and its nearest 50,000 letters are exactly those computed from 50,000 letters at list step 87,365.",
+ "rests": "C++ checks on the exact list program and one exact block-jump run (trusted code); the conclusion is heuristic",
+ "machines": [
+  "1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF",
+  "1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF",
+  "1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---",
+  "1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB"
+ ]
+}

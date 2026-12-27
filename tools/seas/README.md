@@ -7,6 +7,9 @@ queue (`holdouts/F11_SEAS.md`).
 |---|---|
 | `turns.c` | the tape each time the head extends it on one side (`R`, `L`, or `B` for both, alternating) |
 | `seasig.py` | the sea signature: the dominant periodic words (least rotation, period up to 24) at the last right and left turn, and the irregular share |
+| `turnsat.c` | the tape at given step counts and at the first right and left turn after each |
+| `defects.py` | the defect count of each snapshot: how many pieces the sea is cut into, sea share, widest defect, growth exponent |
+| `defect_table.py` | sorts machines into the four classes of `holdouts/F11_SEAS.md` part 3 and writes `holdouts/f11_defects.json` |
 | `rounds.c` | one line per return of the head to the left end: step, steps in the round, left end, furthest cell reached, right end (finds phases of equal rounds) |
 | `snapat.c` | the whole tape at given steps |
 | `comp.py` | writes a tape as runs of periodic words, `(11010011)^864 1111…` |

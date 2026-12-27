@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "Hole-wandering pair: a halt cannot come suddenly",
+ "text": "For 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA and 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB: one sweep shrinks the sizes of a state by a factor of about 16 at most, through rounds as well, so from a state with large blocks a halt needs many sweeps. In 2*10^9 simulated rounds the width grows in proportion to the rounds and small first blocks become rarer like a power above 1, so by estimate the machines most likely never halt. Neither machine is decided; what is missing is a Collatz-like statement about the digits of the block lengths.",
+ "rests": "Lean kernel (Drop.lean); the estimate rests on a trusted C++ run",
+ "machines": [
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA",
+  "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB"
+ ]
+}

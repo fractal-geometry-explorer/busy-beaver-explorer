@@ -1,5 +1,8 @@
 # 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 44531, one of the six-state holdouts. **Open; partly understood.** The tape holds a base-4 counter
 whose digits sit between long blocks of pairs; the head runs from the left end to the lowest digit and back once
 per increment. Every block is a countdown timer: it shrinks by two pairs per cycle of the digit after it. The digit

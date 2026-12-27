@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "reduction",
+ "title": "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---: the question comes down to one map on words, proved in Lean",
+ "text": "One whole round of this machine is a short map of the left side of the tape: put the two cells 10 in front of it and visit it six times. This is now proved in Lean for every left side. So the machine never halts if the map can be repeated for ever from one word of 14 cells, and it halts if the map comes to a halt. The map was followed to round 2,500, more than 10<sup>1100</sup> steps, with no halt. Whether it goes on for ever depends on digits that look random. No verdict changes.",
+ "rests": "Lean kernel for the reduction; the rounds up to 2,500 are a trusted computation",
+ "machines": [
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---"
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1RA_1RC0RE: separated walls never halt up to 360 entries",
+ "text": "For 1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC, a new view settles whole words for ever instead of for some trips: stand at one place in the word and list only the trips that get past it. An exhaustive search over these lists shows that no word with separated walls and at most 360 entries ever halts. Where walls may touch, the same search finds a halting word, and the shortest has 156 entries. A proof for words of every length is still missing.",
+ "rests": "exact exhaustive computation (decode/oneway/places.cpp), checked against a separate brute-force program on short words; the machine stays open",
+ "machines": [
+  "1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC"
+ ]
+}

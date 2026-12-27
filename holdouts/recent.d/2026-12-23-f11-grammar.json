@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "progress",
+ "title": "F11 decode queue read through grammar compression: 6 of 29 are counter programs",
+ "text": "A grammar inducer (Re-Pair with run-length rules that carry their exponents as parameters) was run on the head-turn sequences of the 29 undecoded F11 machines, 10^8 turns each. Six machines come out as register machines: most of the run is a few long loops whose parameters move by fixed steps, among them the three machines of the T27 table and 1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB, where 93% of the run is 26 loops with slopes that are powers of two. Eight have a small fixed stock of words but no foldable loop, and fifteen have a grammar that grows as fast as the run.",
+ "rests": "simulation to 10^9 steps or 10^8 turns; the grammar is checked to regenerate the turn sequence; observations, nothing proved",
+ "machines": [
+  "1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB",
+  "1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---",
+  "1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---",
+  "1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF",
+  "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD",
+  "1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---"
+ ]
+}

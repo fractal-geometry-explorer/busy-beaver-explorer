@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "screen",
+ "title": "Tape ends that repeat, in all 458 open holdouts",
+ "text": "Every open holdout was run for 10^11 steps and each visit of the head to an end of the tape was compared with earlier ones. For 39 machines that can halt at one end only, that end has settled into a cycle: the same state and the same cells come back every 1 to 16,384 visits. This is not a proof, because in each cycle the head also goes further in than the cells compared. A second comparison, of machines that share a table, left 7 pairs whose runs agree at one end beyond what unrelated tapes do; one of them is now proved to be one question (the ray pair).",
+ "rests": "computation",
+ "machines": []
+}

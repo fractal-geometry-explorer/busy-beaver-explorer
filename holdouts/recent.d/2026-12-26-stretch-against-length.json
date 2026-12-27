@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "analysis",
+ "title": "How much of its protecting stretch can a bad tape destroy?",
+ "text": "Three open machines can halt only after a regular stretch of tape has run out. For 1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD the worst tapes found destroy about one cell for each of their own cells, and the machine has 24 times as much; for 1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA it is 1.25 against about 6. For 1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF it is about 0.3 against 0.27, so length alone cannot protect it. All three stay open.",
+ "rests": "trusted",
+ "machines": [
+  "1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD",
+  "1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA",
+  "1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF"
+ ]
+}

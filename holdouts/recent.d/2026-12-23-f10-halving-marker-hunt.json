@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "progress",
+ "title": "The halving-marker map: no single tape below 4·10^8 halts",
+ "text": "For 1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA--- the one-number map f on single tapes is now computed 66,000 times a second with the repo's exact accelerator. Every n up to 400,000,000 returns to a single tape, so the run from blank tape does not halt before about 10^25 steps. A halt needs an empty block between two markers. The increment (f(n) − n)/3 depends only on the low binary digits of n for all but a share of classes that shrinks by about 0.77 per digit, and random walks into the undecided classes up to 90 digits found no halt. Long runs continue the orbit to n = 10^11 and the full scan to 6.4·10^9.",
+ "rests": "trusted computation (C++ accelerator with proved jumps, checked against direct simulation for n ≤ 900); nothing proved",
+ "machines": [
+  "1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---"
+ ]
+}

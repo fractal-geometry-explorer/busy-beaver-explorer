@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "correction",
+ "title": "Filling a long block can halt the three machines that share a table",
+ "text": "The earlier entry on filling the long block left out a halt that a side test had found. It concerns 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE, 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD and 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC. On tapes like the real ones the next filling still does not halt (1,174 cases). With other leading digits it can: 1 of 657 made-up fillings of the second machine halts, 0 of 201 and 0 of 150 of the others, and small tapes of the same kind halt on all three when run step by step. Every later filling has new leading digits, so each may be another chance to halt. The three machines stay open.",
+ "rests": "computation on made-up tapes; the halting mechanism was checked with the machine itself on small tapes",
+ "machines": [
+  "1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE",
+  "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD",
+  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"
+ ]
+}

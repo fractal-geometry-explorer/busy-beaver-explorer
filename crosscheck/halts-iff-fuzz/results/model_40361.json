@@ -1,0 +1,33 @@
+{
+ "1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---": {
+  "machine": "1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---",
+  "theorem": "Model.lean: halts_iff_model, halts_iff_runM (bounceM on every counter state)",
+  "spec": "model_40361.py",
+  "orbit": {
+   "matched": 380,
+   "last_k": 35524,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 176180884,
+   "last_raw": 988765264,
+   "seeking_k": 37892,
+   "wait": 11234736
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 600,
+   "inside_ok": 599,
+   "inside_halt": 1,
+   "inside_out": 0,
+   "outside": 0,
+   "outside_agree": 0,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 64
+ }
+}

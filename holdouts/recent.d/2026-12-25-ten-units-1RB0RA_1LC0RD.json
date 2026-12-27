@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: a row of ten ordinary units that halts",
+ "text": "In 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB a row of ten short units on a blank tape halts, although every gap obeys the rule that all neighbours in the real run obey. A complete computation shows that three close units need at least four colliding groups in front of them for this. So units and gaps alone cannot prove that the machine runs for ever. The machine stays open.",
+ "rests": "plain simulation for the row; trusted computation for the smaller rows",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}

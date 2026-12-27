@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "decode",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: at the left end the tape is a list of units that turn like gears",
+ "text": "Seen at the head's visits to the left end, the defect gas of 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB is a list of 12 to 28 units (<code>111</code>, an even number of alternating cells, <code>00</code> or <code>0000</code>) with even gaps, at all 19,087 visits between steps 10<sup>6</sup> and 10<sup>9</sup>. The first unit steps through a cycle of 7 kinds at every visit and the next five repeat cycles of 8, 10, 14, 9 and 7. Long gaps can be changed freely if they stay even; a <code>0000</code> touching <code>11100</code> halts. No language of allowed neighbouring units is closed without containing halting tapes, so the machine stays open.",
+ "rests": "trusted",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}

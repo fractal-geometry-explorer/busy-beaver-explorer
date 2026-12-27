@@ -1,0 +1,42 @@
+{
+ "dir": "holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Macro"
+ ],
+ "lean_exit": 0,
+ "lemmas": 11,
+ "instances": 132,
+ "confirmed": 132,
+ "exact": 84,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "binder type not filled": 3
+ },
+ "tables": {
+  "1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA": 132
+ },
+ "other_theorems": 86,
+ "skip_detail": [
+  "H9785.R.of: a binder of a type the fuzzer does not fill",
+  "H9785.R.of': a binder of a type the fuzzer does not fill",
+  "H9785.R.trans: a binder of a type the fuzzer does not fill"
+ ],
+ "lemma_instances": {
+  "H9785.blank_to_Q": 12,
+  "H9785.even": 12,
+  "H9785.even_end": 12,
+  "H9785.halt0": 12,
+  "H9785.inner": 12,
+  "H9785.odd0": 12,
+  "H9785.odd_a": 12,
+  "H9785.odd_b": 12,
+  "H9785.odd_end": 12,
+  "H9785.sweep'": 12,
+  "H9785.sweep_one": 12
+ }
+}

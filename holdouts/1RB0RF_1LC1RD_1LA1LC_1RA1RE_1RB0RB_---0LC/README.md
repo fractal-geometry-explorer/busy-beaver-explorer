@@ -77,13 +77,79 @@ equal a plain simulation for all three machines.
 
 **Where the question now sits.** The map can never halt, so a halt can only come from a round trip that reaches the
 left end of the tape. There the leftmost block has length 3e, and the base cases change the alignment of the cells
-by one or two (a round trip can use four or five cells instead of three). Those cases are not decoded yet. They are
+by one or two (a round trip can use four or five cells instead of three). Those cases are decoded along the cycle below, not in general. They are
 rare: in the first 10^8 steps of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC, 98.7% of the steps are covered by the map
 (36,664 round trips jumped, 1.34·10^6 plain steps).
 
+## The cycle at the left end (25 December 2026)
+
+A halt needs a round trip that reaches the left end. In the runs of this machine, of 1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD (left end) and of
+1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA (right end, mirror image) that end does the same thing over and over: 436 visits, 1,065 new
+cells, then the same 499 cells next to the end again.
+
+**Two rules.** In the bulk the machine is a stack machine (`push_ok`, `pop_ok` in `lean/Cycle.lean`; a restatement of the
+sweep map). Its data are a list S of blocks (nearest the head first), a tail t, a gap r, and a stack of frames (j, r), each
+written `1^(3j+4) 0^(3r+2)` on the tape:
+
+    push:  m, x, S | t | r+1          ->  S | x+1 | m          with the frame (t, r) put on the stack
+    pop:   S | t | 0, frame (j, r)    ->  0^j, t+1, S | 0 | r
+
+**The cycle is proved** (`cycle`, kernel). From the end word (first block `1^9`, empty list, tail 1, gap 6, then the 36 frames
+`endWord`, then a frame (0, r)) the machine runs 381,453 steps without a halt and without looking further right, for every
+tape further right. It leaves a fixed list of 265 numbers (`settled`) at the left end. The first 235 of the 499 cells already
+fix the 435 further visits. `never_halts_of_returns`: if every departure from `settled` comes back to the end word, the machine never halts.
+
+**But the return is not automatic** (`escape`, kernel). A tape is given that starts with the end word and whose next arrival at
+the left end has another word (it differs from the fifth frame on). So no proof can use the cycle alone; it must also use what the
+run writes further right. Random frames right of `settled` (`c/escape.cpp`) left the cycle in 6 of 5.9 million samples; samples whose
+list grew past 420 elements or that used over 400 frames were dropped (74% of all), so the rate is a rough one. All 6 went on for
+3·10^6 steps without a halt. The four that were followed further came back to the cycle within 960 visits.
+
+**The real runs** (`c/endcycle.c`, 10^11 steps each, no halt). The end word first appears at step 1,135,278 here,
+at 4,442,730 for 1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD and at 2,152,784 for 1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA. Since then the cycle has never broken (260, 312 and
+365 returns with all 499 cells). Three further returns had only 421 or 446 of the 499 cells; that is above 235, so the visits stayed the same. Random
+frames give such short returns at a similar rate (0.4%), so on this point the runs look like the random model.
+
+**Random starts fall into the cycle** (`c/lockin.c`). Of 47,179 random bulk tapes (10 to 100 list elements) 46,668 reached the cycle
+within 1 to 3·10^7 steps, none halted, the rest were stopped by the step or tape limit. Halts are possible from such tapes, though:
+with 5 list elements 1,600 of 368,204 samples halted, for example block `1^12` with the list 0, 0, 0, 0, 1 after 11,015 steps.
+
+**What this means.** The machine stays open. If the tape further right behaves like random frames, the cycle breaks about once in 10^6 returns,
+and the machine then very likely falls back into it; the chance of a halt in between was too small to measure. This is a heuristic, not a proof.
+
+## Falling back into the cycle does not rule out a halt (25 December 2026)
+
+Does a run that leaves the cycle always come back without a halt? No general form of that is true, and in the cases that matter the
+answer is open.
+
+**A tape of the cycle's form halts** (`form_can_halt` in `lean/CycleHalt.lean`, kernel). Take what the cycle starts from (first block
+`1^9`, empty list, tail 1, regular frames), but with gap 1 instead of 6 and the frames (0,1), (1,0), (0,1), (0,0), (1,0), (0,1). The
+machine halts after 231,116 steps, whatever stands further right. The same holds for the other two machines (`form_can_halt_B`,
+`form_can_halt_C`). So the first block and the regular shape of the frames are not enough for a proof.
+
+**It halts after falling back** (`py/endcycle.py halt`). At its last 567 steps to a new leftmost cell the run shows at least 200 of the
+cells the cycle shows there (766 at the last one). Then comes the long trip to the right, and it halts there, 1,093 cells from the left
+end, at a `1` between blanks that the earlier part of the run had left on the right. So the cycle protects only its own visits. A run is safe
+again only after one whole long trip over what the excursion left behind.
+
+**Ways out of the cycle itself: no halt found** (`c/fallback.cpp`, a sample). A run comes down to the left end with 80 or 90 numbers of
+`settled` left and random data. Of 434 million such samples 93,863 showed another word than the end word (5.5 million grew too long and were
+dropped). 82,888 of them came back to the cycle and made one whole long trip, 10,975 were stopped at 3·10^6 steps or the tape limit, and
+none halted. In a further 16,746 ways out, checked for this, none had a lone `1` between blanks on the right at any visit to the
+left end, and again none halted. Whether the machine can really reach the start of each sample, with 175 or 185 numbers of `settled`
+already used up, was not checked. The gap at these arrivals was 6 except in
+55 samples, where it was 2, so the halting tape above is not known to be reachable from the cycle.
+
+**In the real run the right side is regular** (`c/rightside.c`). In the first 2·10^10 steps the end word comes back 134 times. From the
+third time on (step 5,280,358) everything right of it, up to the end of the tape, consists of regular frames only.
+
+**What this means.** So the machine never halts if no tape made of the end word and regular frames halts. No such tape is known: some of
+them leave the cycle (`escape`), but none of the samples halted. If one exists and the frames in the real run behave like random ones, one
+expects the machine to halt after a very long time.
+
 ## For later
 
-Decode the left end: the base cases of the recursion, where the leftmost block `1^(3e)` is consumed and rebuilt and
+Find a tape that starts with the end word, goes on with regular frames and halts, or show that no excursion from the cycle leaves a lone `1` on the right. Older plan: decode the left end in general, the base cases of the recursion, where the leftmost block `1^(3e)` is consumed and rebuilt and
 the cell alignment of the round trip shifts by one or two. A halt can only come from there. Useful starting points:
 `py/sweepmap.py run` (in 1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC) steps the machine only in those places, and the
 base calls seen in the first 10^7 steps have e ∈ {1, 3, 5, …, 11} and at most one block between the leftmost block
@@ -98,12 +164,20 @@ and the call. Then prove the base cases in Lean the way `lean/Sweep.lean` proves
 | `py/observe.py` | the observations above: turn tapes, block lists, shifted comparisons, head path, pre-halt counts |
 | `c/bursts.c` | bursts of growth of one end of the tape |
 | `c/prehalt.c` | entries into the halting state over 10^9 steps |
+| `lean/Cycle.lean` | the two stack rules, the cycle at the left end, a tape that leaves it (kernel) |
+| `lean/CycleTwins.lean` | the same for the two machines with this table (kernel) |
+| `lean/CycleHalt.lean` | a tape of the cycle's form that halts, for the three machines (kernel) |
+| `py/endcycle.py` | checks the numbers of `lean/Cycle.lean` and `lean/CycleHalt.lean` by direct simulation |
+| `c/endcycle.c` | counts the returns of the cycle in a long run |
+| `c/escape.cpp`, `c/lockin.c` | random tapes: how often the cycle breaks, how often a run falls into it |
+| `c/rightside.c` | the real run: is the tape right of the end word regular |
+| `c/fallback.cpp` | where runs go that leave the cycle, with halts |
 
 ## Status
 
 Open. Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10,000 steps by
 the kernel, in 10,000,000 by `native_decide`; `lean/Rules.lean`: the sweep rules, kernel only; `lean/Sweep.lean`: the exact sweep map in the bulk (`round_trip`), kernel only.
-C (`tools/c/triage.c`): no halt in 1,000,000,000 steps. The bulk of every sweep never halts; the left end is open.
+C (`tools/c/triage.c`): no halt in 1,000,000,000 steps. The bulk of every sweep never halts. `lean/Cycle.lean`: the cycle at the left end never halts, but it can be left; whether the run leaves it is open.
 
 ## First look
 
@@ -140,6 +214,7 @@ of: D with 0 under the head, 1 right, 0 two right.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/lean/check.sh
+python3 holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/py/endcycle.py check && python3 holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/py/endcycle.py halt
 python3 holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/py/sweepmap.py test 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC
 python3 holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/py/sweepmap.py validate 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC 2e6
 ```

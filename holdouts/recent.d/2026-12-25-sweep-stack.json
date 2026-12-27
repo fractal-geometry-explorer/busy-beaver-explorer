@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "A holdout's sweep is a stack: no halt unless it runs empty",
+ "text": "One full sweep of 1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC is now an exact map on its blocks of 1s, proved in Lean for every tape. The way back works like a stack that starts with the row of single 1s at the right end, and the machine never halts if that stack never runs empty. In the first 256,000 sweeps the row grows to 125,709 and is never drawn down by more than 11 within a sweep. But for every length of that row Lean also gives a tape that halts, so its size alone cannot settle the question. The machine stays open.",
+ "rests": "Lean kernel (Blocks.lean); the long run and the odds are computation",
+ "machines": [
+  "1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC"
+ ]
+}

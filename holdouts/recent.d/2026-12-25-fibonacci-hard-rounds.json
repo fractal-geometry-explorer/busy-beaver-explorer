@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Hard rounds of the Fibonacci counter proved, and the halt at a very large block",
+ "text": "For the table shared by 1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---, 1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD--- and 1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---, the hard rounds are proved in Lean too: a used-up counter meets a large block, and the next round start is known for every level and every list of blocks, except when the block has one of five exact sizes. If the block is at least 2v(m+3), the machine halts. So a halting proof is now only a matter of following the block sizes. For 1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA--- and 1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD--- a computation says that they reach such a block, at block 2.87*10^250 and 1.42*10^3890. That is not proved, and all three stay open.",
+ "rests": "Lean kernel; native_decide for the runs to the first round start; the far blocks are a Python computation",
+ "machines": [
+  "1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---",
+  "1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---",
+  "1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---"
+ ]
+}

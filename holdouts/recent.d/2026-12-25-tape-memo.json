@@ -1,0 +1,33 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "tool",
+ "title": "A simulator that remembers what whole stretches of tape do",
+ "text": "On 159 machines the new jump finder gained little. A second tool now follows 29 of them to between 10^75 and 10^316 steps in a minute each. It keeps the tape as a tree, remembers what the head does to every piece of tape, and rebuilds the tree so that borders the head seldom crosses are near the top. On the 23 machines listed here this is at least 10 billion times deeper than any earlier run of ours. No machine halts. On the other 130 the tape grows without repeating much, and nothing is gained.",
+ "rests": "computation. 53,023 tapes agree with plain simulation up to 10^9 steps, and 118 tapes at steps between 10^12 and 10^100 agree between two versions with different block sizes. The step counts are exact; the program is tested, not proved.",
+ "machines": [
+  "1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD",
+  "1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA",
+  "1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC",
+  "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB",
+  "1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---",
+  "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
+  "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---",
+  "1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE",
+  "1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB",
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---",
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+  "1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD",
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---",
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---",
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---",
+  "1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA",
+  "1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF",
+  "1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---",
+  "1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD",
+  "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA",
+  "1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB",
+  "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE"
+ ]
+}

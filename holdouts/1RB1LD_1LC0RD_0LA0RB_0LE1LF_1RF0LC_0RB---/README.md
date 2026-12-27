@@ -1,6 +1,6 @@
 # 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---
 
-bbchallenge id 11545. One of the six-state holdouts whose halting from blank tape is open. Family: **mixed-radix word counter: ternary words 110, binary words 10 / 1000, slowly growing left prefix (rule not found)**.
+bbchallenge id 11545. One of the six-state holdouts whose halting from blank tape is open. Family: **mixed-radix counter: base-3 digits `101`, base-2 digits `1010` / `1000`; digit rule and exchange rule proved in Lean**.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -32,8 +32,128 @@ A base-b digit is passed b times as rarely as its neighbour on the busy side, so
 counter whose digits are the words: base 3 for `110`, base 2 for the pairs of `10` / `1000`, counting outwards from a
 busiest point in the middle of the tape. The turn counts confirm the left block: from step 3,083,613 to 3,258,424 the
 head turns at cells 5, 8, …, 20 from the left end 25, 75, 225, 675, 2025, 6075 times. The left end grows when the
-base-3 block next to it overflows. The junction factors 5/2, 3/10 and 3/5 (exact to three decimals) are where words of
-one base become the other; their rule is what is missing, and it is why the extensions come at irregular times.
+base-3 block next to it overflows. The junction factors 5/2, 3/10 and 3/5 come from cutting the tape inside a digit; see
+the next section.
+
+## The digit rule and the exchange rule (25 December 2026)
+
+**Digits.** Right of the head read `1010` = `0` and `1000` = `1` (base 2, 4 cells) and `101` = `T` (base 3, 3 cells). The
+head arrives in state B and comes back in state D. `lean/Digits.lean` proves, for every word W followed by a 1:
+
+    need(empty) = 1    need(0 W) = 2 need(W) - 1    need(1 W) = 2 need(W)    need(T W) = ceil(need(W) / 3)
+
+- while need(W) >= 2 a visit comes back and lowers need by exactly 1 (`arrive`, `need_dec`);
+- at need(W) = 1 the head gets through (`through`). It leaves each T in state 1, 2 or 3 (cells `010`, `011`, `001`): the
+  number of times the T has sent the head on in its current round.
+
+Over whole digits the crossing counts change by 3 or 1/2. The words `1^a 0^b` of `py/visits.py` cut inside digits, which gives
+5/2 · 3/10 = 3/4 and 5/2 · 3/5 = 3/2.
+
+**Exchange.** When the head gets through to the blank tape at the right end, the tape gains 2 cells and the head comes back
+with a defect h = `01` on its left (`h_born`). h passes b (`h_b`) and T in state 1 (`h_T1`). Otherwise, with z = one cell `0`:
+
+| meeting | becomes | cells | Lean |
+|---|---|---|---|
+| `T h`, T in state 2 or 3 | `z b` | 5 | `h_T2`, `h_T3` |
+| `b z` | `h T` | 5 | `z_b` |
+| `T z`, T in state 1 or 2 | `b` | 4 | `z_T1`, `z_T2`, `z_T2'` |
+| `T z`, T in state 3 | `z T` | 4 | `z_T3` |
+
+So `T T h` can become `b b` (`TTh`). Each move of the left end adds three cells, one new T (observed in the run).
+
+**A halt.** `T z` in state 2 leaves the cells `0111` next to the head for one visit. If that visit brings back a new h, the
+machine halts (`h_halt`). For that the word to the right must have need 1. In 10^1,271 steps `0111` was made 659 times, and
+after step 10^9 the need was never below t^0.6 (t = step count). The other halting doors of the stack reduction (outer
+modes) were not approached: mode DL was never entered up to 10^1,271 steps. No invariant is known; for arbitrary digit words this halt is not excluded.
+
+**The machine with the same turns.** `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB` has the same digit rule, exchange moves and
+halt, proved from its own table in its `lean/Digits.lean`. One move differs: from `0111` this machine goes back left and leaves
+`1010`; the other sends its head right once more and leaves a passed base-2 digit. `py/twin_rules.py` tests the same on small
+tapes. The moves at the left end are not compared in Lean.
+
+**The turn law (measured, 25 December 2026).** With b base-2 and T base-3 digits on the tape, let W = (1201/2240) · 2^b / 3^T. The
+tape next grows on the right if W < W*, on the left if W > W*, with 0.6177732 < W* < 0.6178002. A left move adds one T (W / 3); a
+right move turns two T into two base-2 digits (W · 36). `twin_turns.py` checks this at 3,168 right turns (all after turn 40),
+and both machines agree at 6,376 turns. The constant was read off the digits. Give the tape the value x at the blank right end = 1,
+b0: 2x-1, b1: 2x, T: x/3, a passed b: 2x-1, a passed T in state k: (x+k-1)/3; then add 1/2. This value times 3^T/2^b does
+not change at left moves, and in both machines it approaches 1201/2240, to 60 decimals at 680 base-2 digits.
+
+**What is missing for a link.** The one different move changes the value by an amount that shrinks exponentially along the run, so the turns
+can part only where 36^k/3^n comes extremely close to a fixed number. A proof needs a lower bound for that distance (of the kind
+known for linear forms in logarithms) and a proof that the digits stay close to W. Agreeing turns alone would not show that the
+machines halt together: a halt depends on the digits in the middle as well.
+
+**How far the known halt is.** `lean/Digits.lean` proves need(W) >= 2^u / 3^T for every word W with u digits `1000` and T digits `101` (`need_lower`). So when `0111`
+is made and 2^u > 3^T to its right, the visit comes back without a new defect and this halt does not happen (`safe`).
+In the run of `1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---` this held all 67 times `0111` was made up to 10^120 steps, and u - 1.585 T grew from 4 to 386.
+
+The two sides are in balance only near the left end, so this halt needs a defect that has passed almost all T. Defects are absorbed
+long before: after about 30 T on average and at most 51, on tapes of up to about 2,200 T (`py/defect_depth.py` in the folder of
+`1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---`, both machines). Beyond 30, each further T is passed with probability about 0.8, so with
+over 4,000 T on the tape after 6,376 turns the chance is below 10^-300. Heuristic.
+
+**Why this is not a proof.** Whether a defect passes a T depends on how often that T was visited modulo 3, that is, on digits of
+numbers like 36^k / 3^n. A proof must exclude that these digits ever line up along the whole tape, which looks like the open questions
+on the digits of powers of 2 in base 3. The halts outside this one (outer modes of the stack reduction) are not covered by this argument, but `halts_iff` (next section) puts every halt after a counter overflow.
+
+**Jump simulator.** `py/digit_jump.py` does each clean stretch in one jump, step count included. Checked against the
+plain machine at 1,656 configurations up to step 2,878,177 (`check`); an earlier version, equal to it over 20,000 outer moves, was
+compared with the 42 rules at 3,079 configurations up to 3.3·10^9 steps, and gives the known left-end moves and the 27 near
+misses up to 10^11 steps. No halt in 10^283 steps.
+
+`c/digit_jump.cpp` is the same program in C++. After each of the first 400,000 outer moves, up to 10^101.9 steps, it agrees with
+`py/digit_jump.py` in step count, mode and both stacks (`py/digit_compare.py`). In 28 minutes it made 64,128,000 outer moves:
+no halt in 10^1,271 steps, 25,134 cells on the tape at the end.
+
+## A stack counter, and a halt only after an overflow (25 December 2026)
+
+With its states renamed (E, F, B, C, A, D to A, B, C, D, E, F) this machine is `1RB0LD_0RC---_1LD0RF_0LE0RC_1RC1LF_0LA1LB`.
+The odometer tokens of [`1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB`](../1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/README.md) (L0 = `0010`, L1 = `1010`, L2 = `110` right of the head, a stream
+of bits left of it) work here too. The rules on the stack (state B here) are the same as there; only the rules on the
+stream (state E here) differ:
+
+| stream | rule | steps |
+|---|---|---|
+| `0` | a call on the stack, the 0 becomes 1 | 6 |
+| `100` | push L2 | 13 |
+| `110` | becomes `000` | 12 |
+| `1010` | push L0 | 4 |
+| `1110` | push L1 | 6 |
+| `10110` | push L1, a 0 stays | 16 |
+| `11110` | becomes `00100` | 16 |
+| `10111`, `11111` | halt | 4, 6 |
+
+`python3 py/tokens.py --lean` finds these rules with the other machine's rule finder and writes `lean/Tokens.lean` (each
+rule proved by evaluation for every stack and stream, kernel; also the 11 steps from blank tape to the first reading
+position). So the stack is the same counter: a call turns L0 into L1; it turns L1 into L0 and passes one call down; L2
+passes three calls down; on the empty stack the call overflows.
+
+**In Lean.** `lean/Overflow.lean` is the other machine's `lean/Overflow.lean` carried over to these stream rules. The
+stack's room `cap` (L0 `2c+1`, L1 `2c`, L2 `c/3`) is all that matters between overflows (`call`), and
+
+    halts_iff : HaltsFromBlank ↔ ∃ n X, steps n init = some (Cl [] X) ∧ Dies 0 (cons true (cons false X))
+
+(kernel; axioms propext, Classical.choice, Quot.sound). The machine halts from blank tape exactly when, at some overflow
+(state B on the empty stack, stream `X`), the number-and-stream system `Dies` started with no room on `10X` meets a
+halting word before a call finds no room. Both files are in `lean/check.sh`.
+
+**Run from overflow to overflow.** `py/overflow.py` does the calls that stay above the bottom by arithmetic, with exact
+step counts. `python3 py/overflow.py check` compares it with the rule-by-rule run on the first 20 overflows and checks
+on the machine that they are overflows (state B on a 1, blank tape to the right). A direct run confirms overflows 23 to
+26 too (steps 92,834,315, 226,897,531, 435,247,331 and 1,645,555,861). `py/overflow_240.txt` (3 minutes): no halt in the
+first 240 overflows, about 10^133.7 steps. This is a check independent of `py/digit_jump.py` (10^283 steps), built on
+different rules.
+
+**The link with the other machine.** At each of the first 240 overflows the stream has exactly the same length in both
+machines (1, 8, 15, 22, 29, 31, ..., 2,757 bits; compare the two `py/overflow_240.txt`). The streams are equal up to
+overflow 11 and differ in the middle after that. An overflow here is a move of the left end, so this is the
+same-turns relation at the level of the counter. Each machine's open question is now a statement about its own
+overflow streams: that `Dies 0 (10X)` fails for each of them.
+
+**What this covers.** `halts_iff` is about every halt, the outer modes of the stack reduction included: any halting
+run from blank tape passes an overflow after which `Dies` holds. So the halts that the section above leaves out (outer
+modes) are not a separate case. They too need a halting word to line up after an overflow before the stack runs out of
+room.
 
 ## Same turns as `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB`
 
@@ -54,29 +174,31 @@ and `tools/py/eqvscreen/sections.py`; output `py/visits_2.3e8.txt`.
 **Proved in Lean, kernel only** (`lean/Blank.lean`): the halting configurations (`step_none_iff`); no halt in 10,000
 steps (`blank_runs_kernel`).
 
+The digit rule, the exchange rule and one way to halt (`lean/Digits.lean`), for every tape.
+
 **Proved in Lean with `native_decide`**: no halt in 10^7 steps (`blank_runs_native`).
 
 **Computed** (trusted C): no halt in 10^11 steps (`tools/c/tmrun.c`; 262 cells, 203 left and 59 right of the start,
 115 ones). All 61 left extensions have the shape above.
 
-**Heuristic**: the width grows like the logarithm of the step count, at irregular times; the visit profile of a
-mixed-radix counter (above).
+No halt in 10^1,271 steps with the jump simulator (`c/digit_jump.cpp`).
 
-**Open**: the rule at the junctions (how a block of one base turns into the other), when the left end moves, and the
-question.
+**Heuristic**: the width grows like the logarithm of the step count, at irregular times.
+
+**Open**: an invariant that keeps a second defect from arriving too early, and the question.
 
 The closed-tape-language search (`bbtools.ctl`, K up to 6, and K = 8 on the mirrored machine) finds no closed set, so
 the halt is not confined to an edge.
 
 ## Status
 
-Open, no macro rule proved. Kernel: halting configurations, no halt in 10,000 steps; native: no halt in 10^7 steps;
-trusted: no halt in 10^11 steps. The counter reading is heuristic (measured on two stretches of the run).
+Open. Kernel: halting configurations, no halt in 10,000 steps, digit and exchange rules; native: no halt in 10^7 steps;
+trusted: no halt in 10^11 steps (plain) and 10^1,271 steps (jump simulator).
 
 ## How far it was run
 
-Direct simulation to 10^11 steps (`tools/c/tmrun.c`, earlier pass); there is no accelerated simulator, since the rule
-at the junctions is not known. `bbtools.listframe` was tried as a first decider of structure: its case table of
+Direct simulation to 10^11 steps (`tools/c/tmrun.c`, earlier pass), and to 10^1,271 steps with
+`c/digit_jump.cpp`. `bbtools.listframe` was tried as a first decider of structure: its case table of
 head-turn frames keeps growing (115, 124, 137 cases after 10^5, 10^6, 4·10^6 steps), so the run is not a finite
 frame map at that resolution.
 
@@ -102,16 +224,23 @@ the words `10`, `110`, `1000`, `11000` above; the token loop is the base-2/base-
 
 ## Open questions
 
-* Read the words as digits with the bases above and find the value they encode at each extension; check whether
-  one tick of the busiest point adds 1 to it, and what the junctions do (5/2, 3/10 and 3/5 suggest a Collatz-like
-  rule with factors 3/2 and 5/2).
-* Find the event at which the busiest point moves, and a macro rule between such events.
+* Bound from below the need of the word right of a defect, along the run. It is smallest near the left end, where the base-3
+  digits are dense; the invariant has to say how they are spread.
+* Prove the turn law, and that the two machines with the same turns halt together or not at all.
 
 ## Layout
 
 | path | what it is |
 |---|---|
+| `lean/Tokens.lean`, `py/tokens.py` | the token rules on the stack and the stream (generated) |
+| `lean/Overflow.lean` | the stack counter and `halts_iff`: a halt only after an overflow (by hand) |
+| `py/overflow.py`, `py/overflow_240.txt` | overflow-to-overflow run with exact step counts, and its first 240 overflows |
 | `lean/Machine.lean`, `lean/Blank.lean` | the machine, the halting configurations and bounded runs (generated) |
+| `lean/Digits.lean` | the digit rule, the exchange rule and one way to halt |
+| `py/digit_jump.py` | the jump simulator and its check |
+| `c/digit_jump.cpp`, `py/digit_compare.py` | the same in C++ for long runs, and the comparison of the two |
+| `py/twin_turns.py` | jump simulator on plain tapes for both machines; compares their turns and checks the turn law |
+| `py/twin_rules.py` | the same rules tested on the machine with the same turns |
 | `py/visits.py`, `py/visits_2.3e8.txt` | crossings of every word between two steps, and their ratios |
 | `py/check_stack_reduction.js`, `py/stack_reduction_1e11.json` | checks of the transcribed stack reduction, and its counts to 10^11 steps |
 
@@ -122,6 +251,13 @@ the words `10`, `110`, `1000`, `11000` above; the token loop is the base-2/base-
 gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB--- 100000000000 records 100000
 python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/visits.py 230340600 249136500
 node holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/check_stack_reduction.js check 500000
+python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/digit_jump.py check
+python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/digit_jump.py run 60
+g++ -O2 -o digit_jump holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/c/digit_jump.cpp -lgmpxx -lgmp
+./digit_jump 60 0 -t trace.txt 400000 && python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/digit_compare.py trace.txt      # C++ against Python
+./digit_jump 1700 0                                                             # the run to 10^1,271 steps
+python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py check
+python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py compare 50
 ```
 
 ## Pages

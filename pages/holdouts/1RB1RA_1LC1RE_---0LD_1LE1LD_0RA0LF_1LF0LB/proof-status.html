@@ -195,6 +195,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A halt at visit v needs one excursion to eat about 0.96&middot;v cells; the number eaten has an exponential tail (record 18 cells in 3&middot;10<sup>9</sup> visits), so the chance is of the order 10<sup>-v/2</sup>.</p>
         <p class="where">README, the sibling's README</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 19999 visits to the tape ends show 8111 different kinds of change (3691 of them first seen in the second half); the 10 most common cover only 28%. Changes stay near the ends (only 0% of visits reach the far half; median 6 words changed). The number of words on the tape keeps growing (224 → 594 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6) reached about 10^7 steps. Commonest kinds: L-end visits D→D (1855 times): x0 at N1 → x0 + 2; x1 at N4 → x1 + 1, rewriting 00 to nothing at N3 | L-end visits D→D (546 times): x0 at N1 → x0 + 2; x1 at N5 → x1 + 1; z0 → 3; z1 → 3, rewriting 00 d^* to a^* 0 a^* 0 at N3 | L-end visits D→D (506 times): x0 at N1 → x0 + 2; z0 → 2, rewriting a^* 0 a^* 0100 to 00 d^* at N3.</p>
+        <p class="where"><code>holdouts/1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

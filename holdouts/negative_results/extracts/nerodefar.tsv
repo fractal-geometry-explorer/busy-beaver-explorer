@@ -1,0 +1,608 @@
+1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA	limit	classes per test length, read from the left end: v2:1 v3:3 v4:1500+; from the right end: v2:1500+
+1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE	limit	classes per test length, read from the left end: v2:452 v3:1500+; from the right end: v2:34 v3:1154 v4:1501+
+1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA	limit	classes per test length, read from the left end: v2:180 v3:1501+; from the right end: v2:26 v3:342 v4:747 v5:1500+
+1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:4 v3:9 v4:22 v5:1500+
+1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:3 v3:4 v4:21 v5:1501+
+1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD	limit	classes per test length, read from the left end: v2:585 v3:1500+; from the right end: v2:4 v3:6 v4:16 v5:41 v6:1501+
+1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE	limit	classes per test length, read from the left end: v2:1489 v3:1500+; from the right end: v2:4 v3:7 v4:19 v5:1500+
+1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA	limit	classes per test length, read from the left end: v2:1 v3:1500+; from the right end: v2:677 v3:1500+
+1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC	limit	classes per test length, read from the left end: v2:2 v3:8 v4:13 v5:20 v6:25 v7:1500+; from the right end: v2:1430 v3:1500+
+1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1500+; from the right end: v2:425 v3:1501+
+1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA	limit	classes per test length, read from the left end: v2:274 v3:1500+; from the right end: v2:1500+
+1RB---_0RC0RD_1LD1RB_0LE0LC_1RA0LF_1LD1LE	limit	classes per test length, read from the left end: v2:13 v3:17 v4:21 v5:24 v6:39 v7:888 v8:1500+; from the right end: v2:24 v3:147 v4:541 v5:1410 v6:1501+
+1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA	limit	classes per test length, read from the left end: v2:1 v3:370 v4:634 v5:1261 v6:1501+; from the right end: v2:1272 v3:1500+
+1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE	limit	classes per test length, read from the left end: v2:2 v3:1500+; from the right end: v2:1501+
+1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC	limit	classes per test length, read from the left end: v2:3 v3:1500+; from the right end: v2:1501+
+1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF	limit	classes per test length, read from the left end: v2:1 v3:1 v4:2 v5:7 v6:27 v7:43 v8:81 v9:2501+; from the right end: v2:1500+
+1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD	limit	classes per test length, read from the left end: v2:1315 v3:1500+; from the right end: v2:1 v3:1 v4:1 v5:1500+
+1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC	limit	classes per test length, read from the left end: v2:1028 v3:1500+; from the right end: v2:3 v3:4 v4:15 v5:1500+
+1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:2 v3:3 v4:3 v5:1500+
+1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD	limit	classes per test length, read from the left end: v2:1 v3:2 v4:19 v5:26 v6:1500+; from the right end: v2:609 v3:1500+
+1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC	limit	classes per test length, read from the left end: v2:1 v3:2 v4:1500+; from the right end: v2:1500+
+1RB---_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE	limit	classes per test length, read from the left end: v2:8 v3:1500+; from the right end: v2:1 v3:1 v4:3 v5:1500+
+1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA	limit	classes per test length, read from the left end: v2:461 v3:1500+; from the right end: v2:6 v3:8 v4:14 v5:34 v6:46 v7:1500+
+1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE	limit	classes per test length, read from the left end: v2:282 v3:1500+; from the right end: v2:1 v3:1 v4:2 v5:16 v6:121 v7:169 v8:408
+1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA	limit	classes per test length, read from the left end: v2:2 v3:1500+; from the right end: v2:7 v3:39 v4:1500+
+1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA	limit	classes per test length, read from the left end: v2:125 v3:257 v4:570 v5:935 v6:1402 v7:1500+; from the right end: v2:1500+
+1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA	limit	classes per test length, read from the left end: v2:1 v3:12 v4:51 v5:1501+; from the right end: v2:1299 v3:1500+
+1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA	limit	classes per test length, read from the left end: v2:2 v3:7 v4:20 v5:1500+; from the right end: v2:1276 v3:1500+
+1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA	limit	classes per test length, read from the left end: v2:1 v3:4 v4:8 v5:24 v6:48 v7:104 v8:249; from the right end: v2:1501+
+1RB---_1RC0LE_1RD1RF_1LB0LB_0RD0LD_0RC0RA	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1500+
+1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB	limit	classes per test length, read from the left end: v2:1022 v3:1501+; from the right end: v2:1500+
+1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB	limit	classes per test length, read from the left end: v2:263 v3:1233 v4:1500+; from the right end: v2:800 v3:1500+
+1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD	limit	classes per test length, read from the left end: v2:91 v3:168 v4:270 v5:379 v6:470 v7:610 v8:771; from the right end: v2:1500+
+1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD	limit	classes per test length, read from the left end: v2:529 v3:1500+; from the right end: v2:1500+
+1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:2 v3:2 v4:1500+
+1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD	limit	classes per test length, read from the left end: v2:1 v3:1 v4:6 v5:16 v6:22 v7:32 v8:49 v9:104 v10:136 v11:186 v12:239 v13:354; from the right end: v2:1500+
+1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD	limit	classes per test length, read from the left end: v2:4 v3:5 v4:13 v5:1500+; from the right end: v2:15 v3:128 v4:619 v5:1501+
+1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF	limit	classes per test length, read from the left end: v2:1 v3:1 v4:2 v5:9 v6:23 v7:56 v8:1500+; from the right end: v2:1500+
+1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:2 v3:1501+
+1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---	limit	classes per test length, read from the left end: v2:229 v3:1500+; from the right end: v2:249 v3:1501+
+1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA	limit	classes per test length, read from the left end: v2:1 v3:2 v4:3 v5:1501+; from the right end: v2:1500+
+1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE	limit	classes per test length, read from the left end: v2:1 v3:2 v4:3 v5:1501+; from the right end: v2:1500+
+1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD	limit	classes per test length, read from the left end: v2:2 v3:2 v4:16 v5:43 v6:63 v7:143 v8:892; from the right end: v2:206 v3:1500+
+1RB0LA_0RC0LE_0RD1RC_1LD1RE_1LA1RF_---0RB	limit	classes per test length, read from the left end: v2:8 v3:1255 v4:1500+; from the right end: v2:1500+
+1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---	limit	classes per test length, read from the left end: v2:1 v3:1 v4:3 v5:1500+; from the right end: v2:8 v3:1500+
+1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1500+; from the right end: v2:8 v3:1500+
+1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB	limit	classes per test length, read from the left end: v2:3 v3:5 v4:1501+; from the right end: v2:1500+
+1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA	limit	classes per test length, read from the left end: v2:233 v3:1500+; from the right end: v2:26 v3:43 v4:848 v5:1500+
+1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---	limit	classes per test length, read from the left end: v2:155 v3:1018 v4:1500+; from the right end: v2:1083 v3:1500+
+1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD	limit	classes per test length, read from the left end: v2:2 v3:23 v4:1500+; from the right end: v2:1500+
+1RB0LA_1LC0RD_0LD1LA_1LF0RE_1LB1RE_1RD---	limit	classes per test length, read from the left end: v2:132 v3:1500+; from the right end: v2:27 v3:38 v4:42 v5:67 v6:1501+
+1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF	limit	classes per test length, read from the left end: v2:4 v3:5 v4:7 v5:7 v6:17 v7:1501+; from the right end: v2:1500+
+1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA	limit	classes per test length, read from the left end: v2:817 v3:1501+; from the right end: v2:481 v3:1500+
+1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA	limit	classes per test length, read from the left end: v2:1 v3:1500+; from the right end: v2:365 v3:1500+
+1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC	limit	classes per test length, read from the left end: v2:1 v3:1501+; from the right end: v2:1500+
+1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD	limit	classes per test length, read from the left end: v2:1 v3:1 v4:2 v5:9 v6:23 v7:56 v8:1500+; from the right end: v2:1500+
+1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1501+
+1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE	limit	classes per test length, read from the left end: v2:27 v3:119 v4:1500+; from the right end: v2:464 v3:1500+
+1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE	limit	classes per test length, read from the left end: v2:569 v3:1500+; from the right end: v2:1389 v3:1500+
+1RB0LB_0RC0LD_1LD1RE_0LA0RB_0RD1RF_1LA---	limit	classes per test length, read from the left end: v2:513 v3:1500+; from the right end: v2:313 v3:1500+
+1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD0LC_0RC---	limit	classes per test length, read from the left end: v2:100 v3:185 v4:787 v5:1501+; from the right end: v2:418 v3:1500+
+1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RB_0RC---	limit	classes per test length, read from the left end: v2:81 v3:154 v4:926 v5:1500+; from the right end: v2:405 v3:1501+
+1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RC---	limit	classes per test length, read from the left end: v2:86 v3:140 v4:370 v5:1500+; from the right end: v2:350 v3:1501+
+1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---	limit	classes per test length, read from the left end: v2:2 v3:2 v4:7 v5:36 v6:84 v7:192 v8:949; from the right end: v2:577 v3:1500+
+1RB0LB_0RC0LE_1RD0RF_1LB1RB_0LA0RE_1RE---	limit	classes per test length, read from the left end: v2:2 v3:226 v4:1426 v5:1500+; from the right end: v2:244 v3:1500+
+1RB0LB_0RC0LE_1RD0RF_1LB1RB_0LA1RB_1RE---	limit	classes per test length, read from the left end: v2:2 v3:269 v4:643 v5:981 v6:1500+; from the right end: v2:102 v3:1041 v4:1501+
+1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---	limit	classes per test length, read from the left end: v2:35 v3:56 v4:87 v5:1003 v6:1501+; from the right end: v2:200 v3:1222 v4:1500+
+1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB	limit	classes per test length, read from the left end: v2:463 v3:1209 v4:1500+; from the right end: v2:1500+
+1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC	limit	classes per test length, read from the left end: v2:229 v3:1500+; from the right end: v2:304 v3:1500+
+1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---	limit	classes per test length, read from the left end: v2:1116 v3:1500+; from the right end: v2:1500+
+1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB	limit	classes per test length, read from the left end: v2:2 v3:8 v4:323 v5:1501+; from the right end: v2:344 v3:1500+
+1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:1501+
+1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:240 v3:1265 v4:1500+
+1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF	limit	classes per test length, read from the left end: v2:344 v3:1500+; from the right end: v2:218 v3:1286 v4:1500+
+1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF	limit	classes per test length, read from the left end: v2:344 v3:1500+; from the right end: v2:2 v3:8 v4:323 v5:1501+
+1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA	limit	classes per test length, read from the left end: v2:1189 v3:1500+; from the right end: v2:861 v3:1500+
+1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LF---_1LB1RF	limit	classes per test length, read from the left end: v2:691 v3:1500+; from the right end: v2:146 v3:320 v4:773 v5:1500+
+1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA	limit	classes per test length, read from the left end: v2:391 v3:1500+; from the right end: v2:145 v3:831 v4:1500+
+1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA	limit	classes per test length, read from the left end: v2:744 v3:1501+; from the right end: v2:1500+
+1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---	limit	classes per test length, read from the left end: v2:2 v3:1501+; from the right end: v2:745 v3:1500+
+1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:1 v3:3 v4:5 v5:1500+
+1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:3 v4:5 v5:1500+
+1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:4 v4:5 v5:1501+
+1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---	limit	classes per test length, read from the left end: v2:1019 v3:1500+; from the right end: v2:1 v3:3 v4:5 v5:1500+
+1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:3 v4:5 v5:1500+
+1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---	limit	classes per test length, read from the left end: v2:1091 v3:1500+; from the right end: v2:1 v3:3 v4:5 v5:1500+
+1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:3 v4:5 v5:1500+
+1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:1501+
+1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:1 v3:4 v4:34 v5:1500+
+1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:3 v4:1500+
+1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:3 v4:1500+
+1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---	limit	classes per test length, read from the left end: v2:1349 v3:1500+; from the right end: v2:1 v3:3 v4:1501+
+1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:3 v4:1500+
+1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:1 v3:3 v4:1500+
+1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB---	limit	classes per test length, read from the left end: v2:745 v3:1500+; from the right end: v2:2 v3:1501+
+1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---	limit	classes per test length, read from the left end: v2:11 v3:1500+; from the right end: v2:1500+
+1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---	limit	classes per test length, read from the left end: v2:1 v3:4 v4:5 v5:1501+; from the right end: v2:1500+
+1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LE---	limit	classes per test length, read from the left end: v2:1 v3:3 v4:5 v5:1500+; from the right end: v2:1019 v3:1500+
+1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RA---	limit	classes per test length, read from the left end: v2:1 v3:3 v4:5 v5:1500+; from the right end: v2:1501+
+1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC---	limit	classes per test length, read from the left end: v2:1 v3:3 v4:5 v5:1500+; from the right end: v2:1500+
+1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---	limit	classes per test length, read from the left end: v2:1 v3:4 v4:34 v5:1500+; from the right end: v2:1501+
+1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA---	limit	classes per test length, read from the left end: v2:1 v3:1501+; from the right end: v2:1500+
+1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---	limit	classes per test length, read from the left end: v2:1 v3:3 v4:5 v5:1500+; from the right end: v2:1500+
+1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---	limit	classes per test length, read from the left end: v2:1 v3:3 v4:5 v5:1501+; from the right end: v2:1098 v3:1501+
+1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---	limit	classes per test length, read from the left end: v2:1 v3:3 v4:1500+; from the right end: v2:1500+
+1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---	limit	classes per test length, read from the left end: v2:1 v3:3 v4:1500+; from the right end: v2:1500+
+1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---	limit	classes per test length, read from the left end: v2:1 v3:4 v4:1500+; from the right end: v2:1500+
+1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---	limit	classes per test length, read from the left end: v2:1 v3:3 v4:1500+; from the right end: v2:1501+
+1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---	limit	classes per test length, read from the left end: v2:1 v3:3 v4:1500+; from the right end: v2:1500+
+1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:1500+
+1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB	limit	classes per test length, read from the left end: v2:2 v3:8 v4:13 v5:20 v6:25 v7:1500+; from the right end: v2:1430 v3:1500+
+1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---	limit	classes per test length, read from the left end: v2:1430 v3:1500+; from the right end: v2:2 v3:8 v4:13 v5:20 v6:25 v7:1500+
+1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC---	limit	classes per test length, read from the left end: v2:1116 v3:1500+; from the right end: v2:1500+
+1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1501+
+1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA	limit	classes per test length, read from the left end: v2:2 v3:2 v4:1500+; from the right end: v2:1500+
+1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---	limit	classes per test length, read from the left end: v2:1 v3:1 v4:12 v5:1500+; from the right end: v2:1500+
+1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---	limit	classes per test length, read from the left end: v2:1353 v3:1500+; from the right end: v2:1500+
+1RB0LC_1LC0RB_0LE0LD_1LC---_0RA1LF_1LA1LF	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:228 v3:1500+
+1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:2 v3:23 v4:1500+
+1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE	limit	classes per test length, read from the left end: v2:324 v3:1500+; from the right end: v2:17 v3:260 v4:628 v5:1080 v6:1500+
+1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE	limit	classes per test length, read from the left end: v2:654 v3:1500+; from the right end: v2:834 v3:1500+
+1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD	limit	classes per test length, read from the left end: v2:92 v3:805 v4:1501+; from the right end: v2:345 v3:914 v4:1500+
+1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB	limit	classes per test length, read from the left end: v2:266 v3:1501+; from the right end: v2:1501+
+1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA	limit	classes per test length, read from the left end: v2:21 v3:333 v4:1500+; from the right end: v2:1500+
+1RB0LC_1LC0RE_1RF1LD_1LA0LB_1RD1RA_1LB---	limit	classes per test length, read from the left end: v2:681 v3:1500+; from the right end: v2:270 v3:1480 v4:1500+
+1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD	limit	classes per test length, read from the left end: v2:398 v3:1500+; from the right end: v2:1500+
+1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1398 v3:1501+
+1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---	limit	classes per test length, read from the left end: v2:431 v3:1500+; from the right end: v2:564 v3:1501+
+1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1353 v3:1500+
+1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA	limit	classes per test length, read from the left end: v2:34 v3:1500+; from the right end: v2:111 v3:1500+
+1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---	limit	classes per test length, read from the left end: v2:329 v3:1461 v4:1500+; from the right end: v2:2 v3:1501+
+1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:147 v3:401 v4:1500+
+1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:20 v3:23 v4:1500+
+1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD	limit	classes per test length, read from the left end: v2:32 v3:918 v4:1500+; from the right end: v2:1501+
+1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA0RF_0LD---	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1 v5:1500+; from the right end: v2:1500+
+1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1 v5:1500+; from the right end: v2:1500+
+1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF	limit	classes per test length, read from the left end: v2:1 v3:1 v4:9 v5:1500+; from the right end: v2:973 v3:1500+
+1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD	limit	classes per test length, read from the left end: v2:2 v3:5 v4:9 v5:1500+; from the right end: v2:1500+
+1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF	limit	classes per test length, read from the left end: v2:1 v3:1 v4:9 v5:1501+; from the right end: v2:1500+
+1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---	limit	classes per test length, read from the left end: v2:1 v3:370 v4:634 v5:1261 v6:1501+; from the right end: v2:1272 v3:1500+
+1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---	limit	classes per test length, read from the left end: v2:4 v3:6 v4:16 v5:41 v6:1501+; from the right end: v2:585 v3:1500+
+1RB0LC_1RC1RF_1LD0RA_1LE0LD_1RC0LA_0LA---	limit	classes per test length, read from the left end: v2:1 v3:1501+; from the right end: v2:658 v3:1500+
+1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF	limit	classes per test length, read from the left end: v2:1 v3:3 v4:1500+; from the right end: v2:1124 v3:1500+
+1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---	limit	classes per test length, read from the left end: v2:1 v3:4 v4:8 v5:24 v6:48 v7:104 v8:249; from the right end: v2:1501+
+1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---	limit	classes per test length, read from the left end: v2:9 v3:9 v4:11 v5:16 v6:34 v7:60 v8:1500+; from the right end: v2:359 v3:1500+
+1RB0LD_0RC---_0LD0RF_1LE1LD_0LA0RD_0RB1RA	limit	classes per test length, read from the left end: v2:54 v3:96 v4:416 v5:649 v6:1500+; from the right end: v2:20 v3:174 v4:692 v5:1500+
+1RB0LD_0RC---_0RD0RF_1LE0LA_1LF1LE_1RA0RD	limit	classes per test length, read from the left end: v2:1 v3:1 v4:6 v5:1501+; from the right end: v2:1501+
+1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB	limit	classes per test length, read from the left end: v2:223 v3:1500+; from the right end: v2:3 v3:18 v4:30 v5:1500+
+1RB0LD_0RC0LE_1RD1RA_0RE1RF_1LF0RC_0LA---	limit	classes per test length, read from the left end: v2:17 v3:52 v4:1501+; from the right end: v2:55 v3:142 v4:1500+
+1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA	limit	classes per test length, read from the left end: v2:815 v3:1500+; from the right end: v2:2 v3:7 v4:1500+
+1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:63 v3:128 v4:403 v5:1099 v6:1500+
+1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:32 v3:41 v4:106 v5:185 v6:1313 v7:1501+
+1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---	limit	classes per test length, read from the left end: v2:1 v3:1 v4:6 v5:16 v6:22 v7:32 v8:49 v9:104 v10:136 v11:186 v12:239 v13:354; from the right end: v2:1500+
+1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---	limit	classes per test length, read from the left end: v2:1 v3:4 v4:1501+; from the right end: v2:1500+
+1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:1 v3:1500+
+1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:435 v3:1500+
+1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:345 v3:1500+
+1RB0LD_1LC0RD_1LA0LC_1RE0LB_1RB1RF_0LD---	limit	classes per test length, read from the left end: v2:1 v3:1501+; from the right end: v2:658 v3:1500+
+1RB0LD_1LC0RE_---1LD_1LE1LA_1RA0LF_1LC1RE	limit	classes per test length, read from the left end: v2:303 v3:1500+; from the right end: v2:54 v3:163 v4:243 v5:1076 v6:1500+
+1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF	limit	classes per test length, read from the left end: v2:403 v3:1041 v4:1500+; from the right end: v2:74 v3:333 v4:1307 v5:1501+
+1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB	limit	classes per test length, read from the left end: v2:2 v3:1501+; from the right end: v2:855 v3:1501+
+1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC	limit	classes per test length, read from the left end: v2:20 v3:24 v4:35 v5:59 v6:213 v7:761 v8:1501+; from the right end: v2:1501+
+1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB	limit	classes per test length, read from the left end: v2:274 v3:1500+; from the right end: v2:1500+
+1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF	limit	classes per test length, read from the left end: v2:36 v3:1500+; from the right end: v2:1500+
+1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE	limit	classes per test length, read from the left end: v2:3 v3:4 v4:4 v5:11 v6:32 v7:58 v8:1500+; from the right end: v2:1500+
+1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:108 v3:313 v4:1500+
+1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---	limit	classes per test length, read from the left end: v2:1109 v3:1501+; from the right end: v2:542 v3:1500+
+1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD	limit	classes per test length, read from the left end: v2:3 v3:4 v4:21 v5:1501+; from the right end: v2:1501+
+1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE	limit	classes per test length, read from the left end: v2:167 v3:264 v4:343 v5:466 v6:621 v7:744 v8:1095; from the right end: v2:1330 v3:1501+
+1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:243 v3:1500+
+1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---	limit	classes per test length, read from the left end: v2:2 v3:1500+; from the right end: v2:947 v3:1501+
+1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA	limit	classes per test length, read from the left end: v2:86 v3:293 v4:1063 v5:1500+; from the right end: v2:1501+
+1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:463 v3:1209 v4:1500+
+1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF	limit	classes per test length, read from the left end: v2:1118 v3:1500+; from the right end: v2:2 v3:1500+
+1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:3 v3:4 v4:8 v5:9 v6:13 v7:27 v8:42 v9:62 v10:149 v11:2410 v12:2501+
+1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---	limit	classes per test length, read from the left end: v2:1 v3:3 v4:9 v5:10 v6:15 v7:29 v8:1501+; from the right end: v2:9 v3:16 v4:18 v5:1500+
+1RB0LE_0RC---_1RD0LA_1RE0RA_0LF1LD_1LC1RF	limit	classes per test length, read from the left end: v2:2 v3:1501+; from the right end: v2:976 v3:1500+
+1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC	limit	classes per test length, read from the left end: v2:3 v3:4 v4:9 v5:18 v6:30 v7:119 v8:330; from the right end: v2:377 v3:1500+
+1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---	limit	classes per test length, read from the left end: v2:800 v3:1500+; from the right end: v2:263 v3:1233 v4:1500+
+1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:6 v3:15 v4:42 v5:123 v6:436 v7:1209 v8:1501+
+1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF	limit	classes per test length, read from the left end: v2:251 v3:1500+; from the right end: v2:2 v3:1501+
+1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:486 v3:1501+
+1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---	limit	classes per test length, read from the left end: v2:592 v3:1501+; from the right end: v2:840 v3:1501+
+1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1501+; from the right end: v2:296 v3:1500+
+1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA	limit	classes per test length, read from the left end: v2:1025 v3:1500+; from the right end: v2:64 v3:454 v4:1500+
+1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB	limit	classes per test length, read from the left end: v2:73 v3:138 v4:204 v5:249 v6:349 v7:545 v8:1106; from the right end: v2:214 v3:986 v4:1501+
+1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:1 v4:6 v5:1501+
+1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:2 v4:10 v5:1500+
+1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA	limit	classes per test length, read from the left end: v2:212 v3:1500+; from the right end: v2:79 v3:359 v4:648 v5:1500+
+1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---	limit	classes per test length, read from the left end: v2:258 v3:1501+; from the right end: v2:1 v3:4 v4:8 v5:25 v6:46 v7:77 v8:124 v9:433 v10:1133 v11:2501+
+1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:4 v4:9 v5:24 v6:43 v7:116 v8:249 v9:817 v10:2253 v11:2500+
+1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---	limit	classes per test length, read from the left end: v2:1096 v3:1501+; from the right end: v2:1 v3:4 v4:9 v5:24 v6:43 v7:124 v8:263
+1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:4 v4:8 v5:19 v6:30 v7:55 v8:150
+1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---	limit	classes per test length, read from the left end: v2:745 v3:1501+; from the right end: v2:1 v3:4 v4:8 v5:21 v6:36 v7:1501+
+1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---	limit	classes per test length, read from the left end: v2:1127 v3:1500+; from the right end: v2:55 v3:486 v4:1500+
+1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:4 v4:8 v5:25 v6:50 v7:104 v8:259
+1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:406 v3:1500+
+1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_---0RC	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:21 v3:333 v4:1500+
+1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD	limit	classes per test length, read from the left end: v2:2 v3:7 v4:1500+; from the right end: v2:815 v3:1500+
+1RB0LE_1RC---_1RD1RE_1LA0RF_0RC0LA_0LC0RB	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:666 v3:1500+
+1RB0LE_1RC0LB_1RD0RC_1LA1RC_---1LF_1LB1LD	limit	classes per test length, read from the left end: v2:46 v3:553 v4:1500+; from the right end: v2:55 v3:72 v4:1500+
+1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---	limit	classes per test length, read from the left end: v2:1 v3:1 v4:6 v5:1501+; from the right end: v2:1500+
+1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---	limit	classes per test length, read from the left end: v2:4 v3:6 v4:16 v5:41 v6:1501+; from the right end: v2:585 v3:1500+
+1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---	limit	classes per test length, read from the left end: v2:4 v3:9 v4:22 v5:1500+; from the right end: v2:1500+
+1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---	limit	classes per test length, read from the left end: v2:2 v3:4 v4:13 v5:16 v6:68 v7:1501+; from the right end: v2:1500+
+1RB0LE_1RC1RA_1LD0RE_1LA1LD_1LD0RF_0RA---	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1 v5:1500+; from the right end: v2:1500+
+1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---	limit	classes per test length, read from the left end: v2:1 v3:3 v4:1500+; from the right end: v2:1500+
+1RB0LE_1RC1RB_1LD0RA_1LA1LC_0LC0LF_0RB---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:1 v4:1 v5:1500+
+1RB0LE_1RC1RB_1LD0RA_1LA1LC_0LC1LF_0RA---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:1 v4:1 v5:1500+
+1RB0LE_1RC1RB_1LD0RE_1LA1LC_1RB0LF_0LC---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:1 v4:1 v5:1500+
+1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1501+; from the right end: v2:709 v3:1500+
+1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:5 v3:205 v4:1500+
+1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---	limit	classes per test length, read from the left end: v2:1398 v3:1501+; from the right end: v2:1500+
+1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:7 v4:11 v5:1500+
+1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF	limit	classes per test length, read from the left end: v2:181 v3:1501+; from the right end: v2:1500+
+1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD	limit	classes per test length, read from the left end: v2:927 v3:1501+; from the right end: v2:679 v3:1500+
+1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF	limit	classes per test length, read from the left end: v2:214 v3:1501+; from the right end: v2:4 v3:1501+
+1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB	limit	classes per test length, read from the left end: v2:1 v3:2 v4:1500+; from the right end: v2:1500+
+1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE	limit	classes per test length, read from the left end: v2:1182 v3:1501+; from the right end: v2:47 v3:624 v4:1500+
+1RB0LF_1LC0LA_1RA0RD_---1RE_1LA1RC_0LB0RC	limit	classes per test length, read from the left end: v2:1256 v3:1501+; from the right end: v2:1501+
+1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE	limit	classes per test length, read from the left end: v2:300 v3:1500+; from the right end: v2:174 v3:745 v4:1500+
+1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---	limit	classes per test length, read from the left end: v2:1083 v3:1500+; from the right end: v2:155 v3:1018 v4:1500+
+1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA	limit	classes per test length, read from the left end: v2:589 v3:1500+; from the right end: v2:297 v3:1500+
+1RB0LF_1LC0RD_1LA1LC_---0RE_0RB1RA_1LC1LF	limit	classes per test length, read from the left end: v2:54 v3:310 v4:1500+; from the right end: v2:113 v3:763 v4:1500+
+1RB0LF_1LC0RE_0LD1LC_1LA---_0RB1RA_0LE1LF	limit	classes per test length, read from the left end: v2:95 v3:475 v4:1500+; from the right end: v2:354 v3:1500+
+1RB0LF_1LC0RE_0LD1LC_1LA---_0RB1RA_1LC1LF	limit	classes per test length, read from the left end: v2:94 v3:410 v4:1500+; from the right end: v2:265 v3:1500+
+1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD	limit	classes per test length, read from the left end: v2:61 v3:830 v4:1500+; from the right end: v2:444 v3:1500+
+1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA	limit	classes per test length, read from the left end: v2:213 v3:1298 v4:1500+; from the right end: v2:461 v3:1500+
+1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---	limit	classes per test length, read from the left end: v2:108 v3:882 v4:1500+; from the right end: v2:379 v3:1501+
+1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB	limit	classes per test length, read from the left end: v2:400 v3:1500+; from the right end: v2:85 v3:375 v4:1500+
+1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA	limit	classes per test length, read from the left end: v2:23 v3:518 v4:1500+; from the right end: v2:463 v3:1500+
+1RB0LF_1RC0RA_1LD0RB_0LE0LC_0LA0LC_0LB---	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:1 v3:1500+
+1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1500+; from the right end: v2:1500+
+1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF	limit	classes per test length, read from the left end: v2:112 v3:1501+; from the right end: v2:1500+
+1RB0LF_1RC0RB_0RD1LE_0LE0RA_1LC1LA_0LD---	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:1 v3:7 v4:21 v5:40 v6:1500+
+1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---	limit	classes per test length, read from the left end: v2:486 v3:1501+; from the right end: v2:1500+
+1RB0LF_1RC1RA_0RD0RB_1LE---_0LA1LE_1RD1LA	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:847 v3:1500+
+1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA	limit	classes per test length, read from the left end: v2:352 v3:1055 v4:1500+; from the right end: v2:247 v3:1187 v4:1500+
+1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:1 v4:2 v5:7 v6:27 v7:43 v8:81 v9:2501+
+1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1 v5:1500+; from the right end: v2:1315 v3:1500+
+1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE	limit	classes per test length, read from the left end: v2:358 v3:1500+; from the right end: v2:1168 v3:1500+
+1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC	limit	classes per test length, read from the left end: v2:1 v3:1 v4:2 v5:16 v6:121 v7:169 v8:408; from the right end: v2:282 v3:1500+
+1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1500+; from the right end: v2:49 v3:92 v4:1500+
+1RB0RA_0RC0LD_1LA1RF_1LE1LD_1LB1RE_---1RA	limit	classes per test length, read from the left end: v2:13 v3:36 v4:64 v5:1500+; from the right end: v2:160 v3:295 v4:499 v5:993 v6:1433 v7:1501+
+1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---	limit	classes per test length, read from the left end: v2:1 v3:7 v4:11 v5:1500+; from the right end: v2:1500+
+1RB0RA_0RC0LE_1LC0LD_1RA1LF_---1LD_1LD1LB	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:591 v3:1500+
+1RB0RA_0RC0LE_1LD1RF_1LB1RD_1LD1LE_---1RA	limit	classes per test length, read from the left end: v2:21 v3:30 v4:46 v5:92 v6:1501+; from the right end: v2:196 v3:318 v4:514 v5:802 v6:1128 v7:1363 v8:1501+
+1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:1500+
+1RB0RA_0RC1LD_0LD0RE_1LB1LE_1RA0LF_0LC---	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:1 v3:7 v4:21 v5:40 v6:1500+
+1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:2 v3:8 v4:15 v5:1501+
+1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB	limit	classes per test length, read from the left end: v2:4 v3:1501+; from the right end: v2:214 v3:1501+
+1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:2 v3:1500+
+1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA	limit	classes per test length, read from the left end: v2:768 v3:1501+; from the right end: v2:1500+
+1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD	limit	classes per test length, read from the left end: v2:203 v3:1501+; from the right end: v2:62 v3:277 v4:1500+
+1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB	limit	classes per test length, read from the left end: v2:49 v3:83 v4:1501+; from the right end: v2:1173 v3:1501+
+1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:125 v3:1500+
+1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---	limit	classes per test length, read from the left end: v2:486 v3:1501+; from the right end: v2:1500+
+1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:1500+
+1RB0RA_1RC0LC_0LD1RF_1RA1LE_1LD0LB_0RE---	limit	classes per test length, read from the left end: v2:1 v3:2 v4:1500+; from the right end: v2:1284 v3:1500+
+1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:345 v3:1500+
+1RB0RA_1RC0RD_1RD0LC_1LE1RA_---1LF_1RB0LC	limit	classes per test length, read from the left end: v2:4 v3:5 v4:7 v5:7 v6:17 v7:1501+; from the right end: v2:1500+
+1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1 v5:1501+; from the right end: v2:1500+
+1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1 v5:1500+; from the right end: v2:1501+
+1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA	limit	classes per test length, read from the left end: v2:22 v3:46 v4:57 v5:63 v6:133 v7:1100 v8:1500+; from the right end: v2:92 v3:551 v4:1500+
+1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD	limit	classes per test length, read from the left end: v2:3 v3:4 v4:4 v5:11 v6:32 v7:58 v8:1500+; from the right end: v2:1500+
+1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:3 v3:17 v4:26 v5:42 v6:60 v7:170 v8:394
+1RB0RB_0LC1RA_1RD1LC_1LA1LE_1LF0LD_---0LA	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:142 v3:1500+
+1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB	limit	classes per test length, read from the left end: v2:30 v3:98 v4:388 v5:1432 v6:1500+; from the right end: v2:1501+
+1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1 v5:1500+; from the right end: v2:1315 v3:1500+
+1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:345 v3:1500+
+1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE	limit	classes per test length, read from the left end: v2:1 v3:1501+; from the right end: v2:1501+
+1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:132 v3:1500+
+1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA	limit	classes per test length, read from the left end: v2:965 v3:1500+; from the right end: v2:83 v3:430 v4:1500+
+1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:142 v3:573 v4:1500+
+1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:164 v3:618 v4:1501+
+1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC	limit	classes per test length, read from the left end: v2:363 v3:1187 v4:1500+; from the right end: v2:202 v3:844 v4:1500+
+1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA	limit	classes per test length, read from the left end: v2:395 v3:863 v4:1464 v5:1501+; from the right end: v2:1113 v3:1500+
+1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_---1LA	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:338 v3:1500+
+1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD	limit	classes per test length, read from the left end: v2:746 v3:1501+; from the right end: v2:2 v3:5 v4:29 v5:74 v6:1500+
+1RB0RC_0LC0LE_1RA0RD_1LB1RF_1LC1LB_0RA---	limit	classes per test length, read from the left end: v2:2 v3:2 v4:1501+; from the right end: v2:1501+
+1RB0RC_0RC1RC_0LD0RA_1LE0LF_0LA1LC_---1LA	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:28 v3:783 v4:1501+
+1RB0RC_1LA0LD_1RB0RD_1LE0RF_0LB0RB_1RC---	limit	classes per test length, read from the left end: v2:1 v3:1500+; from the right end: v2:1289 v3:1500+
+1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1398 v3:1501+
+1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LC---	limit	classes per test length, read from the left end: v2:431 v3:1500+; from the right end: v2:564 v3:1501+
+1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1353 v3:1500+
+1RB0RC_1LC0RB_1LD0LD_1RA1LE_---0LF_1LB1LF	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1500+
+1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD	limit	classes per test length, read from the left end: v2:661 v3:1500+; from the right end: v2:1500+
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---	limit	classes per test length, read from the left end: v2:1 v3:3 v4:1500+; from the right end: v2:1124 v3:1500+
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---	limit	classes per test length, read from the left end: v2:1 v3:3 v4:5 v5:1500+; from the right end: v2:1500+
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---	limit	classes per test length, read from the left end: v2:1 v3:4 v4:5 v5:1501+; from the right end: v2:1500+
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LC---	limit	classes per test length, read from the left end: v2:1 v3:3 v4:5 v5:1500+; from the right end: v2:1019 v3:1500+
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---	limit	classes per test length, read from the left end: v2:1 v3:3 v4:5 v5:1500+; from the right end: v2:1500+
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---	limit	classes per test length, read from the left end: v2:1 v3:3 v4:5 v5:1500+; from the right end: v2:1501+
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---	limit	classes per test length, read from the left end: v2:1 v3:4 v4:34 v5:1500+; from the right end: v2:1501+
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---	limit	classes per test length, read from the left end: v2:1 v3:3 v4:5 v5:1500+; from the right end: v2:1500+
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RD---	limit	classes per test length, read from the left end: v2:1 v3:1501+; from the right end: v2:1500+
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---	limit	classes per test length, read from the left end: v2:1 v3:3 v4:5 v5:1501+; from the right end: v2:1098 v3:1501+
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---	limit	classes per test length, read from the left end: v2:1 v3:3 v4:1500+; from the right end: v2:1500+
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---	limit	classes per test length, read from the left end: v2:1 v3:3 v4:1500+; from the right end: v2:1500+
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---	limit	classes per test length, read from the left end: v2:1 v3:3 v4:1500+; from the right end: v2:1501+
+1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD	limit	classes per test length, read from the left end: v2:423 v3:1378 v4:1500+; from the right end: v2:1132 v3:1500+
+1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---	limit	classes per test length, read from the left end: v2:1 v3:3 v4:1500+; from the right end: v2:1500+
+1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---	limit	classes per test length, read from the left end: v2:1 v3:2 v4:18 v5:32 v6:1500+; from the right end: v2:1489 v3:1500+
+1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD	limit	classes per test length, read from the left end: v2:289 v3:1500+; from the right end: v2:1450 v3:1501+
+1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA	limit	classes per test length, read from the left end: v2:2 v3:1501+; from the right end: v2:1501+
+1RB0RC_1RC---_1LD1RE_1LE0LD_1RA0LF_0RC0RB	limit	classes per test length, read from the left end: v2:39 v3:59 v4:117 v5:149 v6:234 v7:468 v8:1433; from the right end: v2:1500+
+1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:21 v3:174 v4:1501+
+1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF	limit	classes per test length, read from the left end: v2:3 v3:7 v4:7 v5:10 v6:11 v7:19 v8:29 v9:2500+; from the right end: v2:1052 v3:1500+
+1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF	limit	classes per test length, read from the left end: v2:1109 v3:1501+; from the right end: v2:542 v3:1500+
+1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF	limit	classes per test length, read from the left end: v2:517 v3:1500+; from the right end: v2:1005 v3:1501+
+1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA	limit	classes per test length, read from the left end: v2:110 v3:263 v4:433 v5:613 v6:1098 v7:1500+; from the right end: v2:1083 v3:1500+
+1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RC---	limit	classes per test length, read from the left end: v2:2 v3:5 v4:1500+; from the right end: v2:1501+
+1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---	limit	classes per test length, read from the left end: v2:564 v3:1501+; from the right end: v2:431 v3:1500+
+1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---	limit	classes per test length, read from the left end: v2:1353 v3:1500+; from the right end: v2:1500+
+1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB---	limit	classes per test length, read from the left end: v2:1398 v3:1501+; from the right end: v2:1500+
+1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC	limit	classes per test length, read from the left end: v2:199 v3:1342 v4:1500+; from the right end: v2:1434 v3:1501+
+1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD	limit	classes per test length, read from the left end: v2:6 v3:8 v4:10 v5:12 v6:27 v7:34 v8:169; from the right end: v2:476 v3:1501+
+1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA	limit	classes per test length, read from the left end: v2:10 v3:22 v4:408 v5:980 v6:1500+; from the right end: v2:146 v3:463 v4:1501+
+1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---	limit	classes per test length, read from the left end: v2:2 v3:5 v4:54 v5:1501+; from the right end: v2:1500+
+1RB0RD_1RC0LF_0LA0RB_1RE---_1LB1RA_0LE0LF	limit	classes per test length, read from the left end: v2:1 v3:2 v4:10 v5:21 v6:43 v7:191 v8:447; from the right end: v2:1501+
+1RB0RD_1RC0LF_1LA0LB_---1RE_1LB1RA_0LC0RA	limit	classes per test length, read from the left end: v2:1256 v3:1501+; from the right end: v2:1501+
+1RB0RD_1RC0RA_0LA0LE_1LC1RF_1LA1LC_0RB---	limit	classes per test length, read from the left end: v2:2 v3:2 v4:1501+; from the right end: v2:1501+
+1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---	limit	classes per test length, read from the left end: v2:4 v3:9 v4:22 v5:1500+; from the right end: v2:1500+
+1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1 v5:7 v6:1501+; from the right end: v2:1500+
+1RB0RD_1RC1RB_1LD0LA_1LE0RA_0LF---_0LA0LC	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:1 v3:1 v4:6 v5:1501+
+1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1501+
+1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---	limit	classes per test length, read from the left end: v2:647 v3:1500+; from the right end: v2:2 v3:5 v4:29 v5:103 v6:225 v7:1195 v8:1500+
+1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1501+; from the right end: v2:709 v3:1500+
+1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---	limit	classes per test length, read from the left end: v2:1 v3:1500+; from the right end: v2:803 v3:1500+
+1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC	limit	classes per test length, read from the left end: v2:1 v3:1 v4:3 v5:1501+; from the right end: v2:317 v3:1172 v4:1501+
+1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1 v5:6 v6:191 v7:1500+; from the right end: v2:1121 v3:1500+
+1RB0RE_1LC0LB_1RD0LB_1RF0LA_1RC---_0RA0LD	limit	classes per test length, read from the left end: v2:1 v3:5 v4:5 v5:36 v6:1501+; from the right end: v2:126 v3:1501+
+1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:80 v3:141 v4:702 v5:1325 v6:1500+
+1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC	limit	classes per test length, read from the left end: v2:274 v3:1500+; from the right end: v2:1500+
+1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:1 v4:6 v5:16 v6:22 v7:32 v8:49 v9:104 v10:136 v11:186 v12:239 v13:354
+1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:4 v4:1501+
+1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE	limit	classes per test length, read from the left end: v2:126 v3:609 v4:1500+; from the right end: v2:2 v3:1500+
+1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---	limit	classes per test length, read from the left end: v2:1272 v3:1500+; from the right end: v2:1 v3:370 v4:634 v5:1261 v6:1501+
+1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---	limit	classes per test length, read from the left end: v2:1 v3:1500+; from the right end: v2:1500+
+1RB0RE_1LC0RA_1RE1LD_0LB0LF_1RA1RA_0LD---	limit	classes per test length, read from the left end: v2:157 v3:708 v4:1500+; from the right end: v2:95 v3:1501+
+1RB0RE_1LC0RA_1RF0RD_---1LE_0LB1LE_1LE1RC	limit	classes per test length, read from the left end: v2:179 v3:735 v4:1501+; from the right end: v2:300 v3:1500+
+1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---	limit	classes per test length, read from the left end: v2:2 v3:1501+; from the right end: v2:329 v3:1461 v4:1500+
+1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---	limit	classes per test length, read from the left end: v2:947 v3:1501+; from the right end: v2:2 v3:1500+
+1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB	limit	classes per test length, read from the left end: v2:251 v3:992 v4:1500+; from the right end: v2:123 v3:296 v4:1269 v5:1501+
+1RB0RE_1LC1LF_1RA0LD_1LB1LA_1RB1RC_---0LA	limit	classes per test length, read from the left end: v2:603 v3:1500+; from the right end: v2:38 v3:119 v4:295 v5:501 v6:1304 v7:1500+
+1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA	limit	classes per test length, read from the left end: v2:144 v3:717 v4:1500+; from the right end: v2:6 v3:15 v4:22 v5:1500+
+1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---	limit	classes per test length, read from the left end: v2:1168 v3:1500+; from the right end: v2:358 v3:1500+
+1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---	limit	classes per test length, read from the left end: v2:345 v3:1500+; from the right end: v2:1501+
+1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---	limit	classes per test length, read from the left end: v2:2 v3:8 v4:15 v5:1501+; from the right end: v2:1500+
+1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---	limit	classes per test length, read from the left end: v2:3 v3:17 v4:26 v5:42 v6:60 v7:170 v8:394; from the right end: v2:1500+
+1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1500+; from the right end: v2:425 v3:1501+
+1RB0RE_1RC0LE_0RD---_0RE0RA_1LF0LB_1LA1LF	limit	classes per test length, read from the left end: v2:1 v3:1 v4:6 v5:1501+; from the right end: v2:1501+
+1RB0RE_1RC0RA_0LD0LB_0LA1LE_1LC1LF_0LA---	limit	classes per test length, read from the left end: v2:368 v3:1500+; from the right end: v2:2 v3:1501+
+1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1 v5:1500+; from the right end: v2:1315 v3:1500+
+1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC	limit	classes per test length, read from the left end: v2:32 v3:52 v4:289 v5:1343 v6:1501+; from the right end: v2:1447 v3:1501+
+1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD	limit	classes per test length, read from the left end: v2:6 v3:13 v4:25 v5:54 v6:1500+; from the right end: v2:1500+
+1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA	limit	classes per test length, read from the left end: v2:61 v3:178 v4:298 v5:628 v6:1501+; from the right end: v2:1500+
+1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF	limit	classes per test length, read from the left end: v2:1 v3:1 v4:9 v5:1500+; from the right end: v2:973 v3:1500+
+1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF	limit	classes per test length, read from the left end: v2:1 v3:1 v4:9 v5:1501+; from the right end: v2:1500+
+1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1501+; from the right end: v2:296 v3:1500+
+1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA	limit	classes per test length, read from the left end: v2:315 v3:1501+; from the right end: v2:124 v3:1500+
+1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1500+; from the right end: v2:8 v3:1500+
+1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA	limit	classes per test length, read from the left end: v2:1 v3:1 v4:3 v5:1500+; from the right end: v2:8 v3:1500+
+1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---	limit	classes per test length, read from the left end: v2:263 v3:1233 v4:1500+; from the right end: v2:800 v3:1500+
+1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:1 v3:1501+
+1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA	limit	classes per test length, read from the left end: v2:492 v3:1500+; from the right end: v2:1245 v3:1501+
+1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB	limit	classes per test length, read from the left end: v2:377 v3:1500+; from the right end: v2:3 v3:4 v4:9 v5:18 v6:30 v7:119 v8:330
+1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB	limit	classes per test length, read from the left end: v2:34 v3:1500+; from the right end: v2:111 v3:1500+
+1RB0RF_1LC1RA_0RD0LC_1LB1RE_---0RA_1RC1RA	limit	classes per test length, read from the left end: v2:388 v3:1185 v4:1500+; from the right end: v2:1501+
+1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC	limit	classes per test length, read from the left end: v2:1194 v3:1501+; from the right end: v2:1500+
+1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC	limit	classes per test length, read from the left end: v2:380 v3:1500+; from the right end: v2:1500+
+1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---	limit	classes per test length, read from the left end: v2:78 v3:147 v4:220 v5:336 v6:405 v7:464 v8:556; from the right end: v2:1277 v3:1500+
+1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---	limit	classes per test length, read from the left end: v2:81 v3:138 v4:210 v5:312 v6:375 v7:447 v8:550; from the right end: v2:1500+
+1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---	limit	classes per test length, read from the left end: v2:81 v3:139 v4:217 v5:320 v6:383 v7:462 v8:544; from the right end: v2:1500+
+1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD	limit	classes per test length, read from the left end: v2:3 v3:4 v4:21 v5:1501+; from the right end: v2:1501+
+1RB0RF_1RC0LD_1RD0RA_1LB1LE_0LB0RE_0RD---	limit	classes per test length, read from the left end: v2:1 v3:3 v4:4 v5:1501+; from the right end: v2:1500+
+1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---	limit	classes per test length, read from the left end: v2:1 v3:2 v4:10 v5:1500+; from the right end: v2:1500+
+1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---	limit	classes per test length, read from the left end: v2:345 v3:1500+; from the right end: v2:1501+
+1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---	limit	classes per test length, read from the left end: v2:1 v3:3 v4:1500+; from the right end: v2:1500+
+1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---	limit	classes per test length, read from the left end: v2:90 v3:150 v4:294 v5:430 v6:750 v7:915 v8:1171; from the right end: v2:340 v3:1500+
+1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB	limit	classes per test length, read from the left end: v2:1 v3:1 v4:9 v5:9 v6:15 v7:1500+; from the right end: v2:46 v3:949 v4:1500+
+1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB	limit	classes per test length, read from the left end: v2:316 v3:1020 v4:1500+; from the right end: v2:300 v3:1076 v4:1500+
+1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE	limit	classes per test length, read from the left end: v2:729 v3:1500+; from the right end: v2:99 v3:330 v4:585 v5:922 v6:1218 v7:1500+
+1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---	limit	classes per test length, read from the left end: v2:159 v3:702 v4:1500+; from the right end: v2:7 v3:21 v4:37 v5:1500+
+1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA	limit	classes per test length, read from the left end: v2:90 v3:855 v4:1500+; from the right end: v2:86 v3:744 v4:1500+
+1RB1LA_1LA1RC_1RD0RB_1LE1LD_---1LF_1RA0LF	limit	classes per test length, read from the left end: v2:18 v3:280 v4:383 v5:512 v6:649 v7:823 v8:1178; from the right end: v2:41 v3:61 v4:90 v5:138 v6:191 v7:227 v8:1256
+1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC	limit	classes per test length, read from the left end: v2:618 v3:1501+; from the right end: v2:156 v3:730 v4:1501+
+1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB	limit	classes per test length, read from the left end: v2:97 v3:601 v4:1500+; from the right end: v2:88 v3:231 v4:562 v5:1218 v6:1500+
+1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB	limit	classes per test length, read from the left end: v2:113 v3:479 v4:1501+; from the right end: v2:75 v3:197 v4:577 v5:1240 v6:1500+
+1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD	limit	classes per test length, read from the left end: v2:86 v3:279 v4:461 v5:844 v6:1208 v7:1501+; from the right end: v2:38 v3:111 v4:149 v5:192 v6:257 v7:285 v8:329
+1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:174 v3:587 v4:995 v5:1421 v6:1501+
+1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---	limit	classes per test length, read from the left end: v2:227 v3:503 v4:964 v5:1500+; from the right end: v2:226 v3:1500+
+1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---	limit	classes per test length, read from the left end: v2:198 v3:327 v4:605 v5:919 v6:1340 v7:1500+; from the right end: v2:432 v3:1500+
+1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---	limit	classes per test length, read from the left end: v2:366 v3:1500+; from the right end: v2:965 v3:1501+
+1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---	limit	classes per test length, read from the left end: v2:119 v3:227 v4:607 v5:1116 v6:1500+; from the right end: v2:437 v3:1500+
+1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1501+
+1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF	limit	classes per test length, read from the left end: v2:241 v3:1475 v4:1501+; from the right end: v2:215 v3:1500+
+1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA	limit	classes per test length, read from the left end: v2:41 v3:216 v4:612 v5:1500+; from the right end: v2:25 v3:25 v4:1500+
+1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---	limit	classes per test length, read from the left end: v2:1 v3:2 v4:4 v5:1500+; from the right end: v2:1500+
+1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:1501+
+1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:32 v3:41 v4:106 v5:185 v6:1313 v7:1501+
+1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB	limit	classes per test length, read from the left end: v2:52 v3:1500+; from the right end: v2:68 v3:162 v4:418 v5:1170 v6:1500+
+1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:11 v3:1500+
+1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD	limit	classes per test length, read from the left end: v2:140 v3:794 v4:1500+; from the right end: v2:72 v3:440 v4:1500+
+1RB1LB_1RC0RD_0LA1RE_0RF1LC_1LA0RB_---1LC	limit	classes per test length, read from the left end: v2:88 v3:309 v4:1500+; from the right end: v2:589 v3:1500+
+1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---	limit	classes per test length, read from the left end: v2:7 v3:16 v4:24 v5:38 v6:1500+; from the right end: v2:1500+
+1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:3 v3:4 v4:8 v5:9 v6:13 v7:27 v8:42 v9:62 v10:149 v11:2410 v12:2501+
+1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC	limit	classes per test length, read from the left end: v2:1 v3:1 v4:3 v5:1501+; from the right end: v2:317 v3:1172 v4:1501+
+1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB	limit	classes per test length, read from the left end: v2:438 v3:1500+; from the right end: v2:1 v3:550 v4:1223 v5:1500+
+1RB1LC_0RC0RB_1LD0LA_1LE---_1LF1RA_1LA1LC	limit	classes per test length, read from the left end: v2:149 v3:1495 v4:1501+; from the right end: v2:214 v3:591 v4:1000 v5:1384 v6:1500+
+1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD	limit	classes per test length, read from the left end: v2:1245 v3:1501+; from the right end: v2:492 v3:1500+
+1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:1 v4:12 v5:1500+
+1RB1LC_1LA0RD_1LA0LA_---1RE_1RB0RF_1RC0RA	limit	classes per test length, read from the left end: v2:40 v3:1268 v4:1500+; from the right end: v2:718 v3:1501+
+1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:1501+
+1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:2 v3:2 v4:1500+
+1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1353 v3:1500+
+1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---	limit	classes per test length, read from the left end: v2:49 v3:92 v4:1500+; from the right end: v2:1 v3:1 v4:1500+
+1RB1LC_1LA1RB_1LD0LA_1RE1RD_---1RF_1LB0RF	limit	classes per test length, read from the left end: v2:41 v3:61 v4:90 v5:138 v6:191 v7:227 v8:1256; from the right end: v2:18 v3:280 v4:383 v5:512 v6:649 v7:823 v8:1178
+1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC	limit	classes per test length, read from the left end: v2:303 v3:1500+; from the right end: v2:1161 v3:1500+
+1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB	limit	classes per test length, read from the left end: v2:181 v3:898 v4:1500+; from the right end: v2:317 v3:1500+
+1RB1LC_1LA1RF_0RD1RD_0RA0LE_1LA0LE_0RC---	limit	classes per test length, read from the left end: v2:2 v3:2 v4:5 v5:15 v6:1501+; from the right end: v2:1500+
+1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB	limit	classes per test length, read from the left end: v2:178 v3:1185 v4:1500+; from the right end: v2:237 v3:880 v4:1500+
+1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB	limit	classes per test length, read from the left end: v2:280 v3:1500+; from the right end: v2:367 v3:1496 v4:1501+
+1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:1 v4:12 v5:1500+
+1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC	limit	classes per test length, read from the left end: v2:37 v3:269 v4:1316 v5:1500+; from the right end: v2:1500+
+1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1 v5:1500+; from the right end: v2:1501+
+1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:345 v3:1500+
+1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:2 v3:5 v4:8 v5:8 v6:25 v7:41 v8:59 v9:143 v10:2216 v11:2501+
+1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:714 v3:1500+
+1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB	limit	classes per test length, read from the left end: v2:44 v3:85 v4:179 v5:906 v6:1500+; from the right end: v2:1501+
+1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:79 v3:225 v4:1500+
+1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---	limit	classes per test length, read from the left end: v2:2 v3:72 v4:800 v5:1501+; from the right end: v2:586 v3:1500+
+1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF	limit	classes per test length, read from the left end: v2:1168 v3:1500+; from the right end: v2:333 v3:1023 v4:1500+
+1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB	limit	classes per test length, read from the left end: v2:812 v3:1500+; from the right end: v2:160 v3:384 v4:1500+
+1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:380 v3:1500+
+1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1 v5:7 v6:1501+; from the right end: v2:1500+
+1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB	limit	classes per test length, read from the left end: v2:336 v3:1500+; from the right end: v2:250 v3:1198 v4:1500+
+1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---	limit	classes per test length, read from the left end: v2:205 v3:1500+; from the right end: v2:5 v3:19 v4:28 v5:1501+
+1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:3 v3:4 v4:21 v5:1501+
+1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB	limit	classes per test length, read from the left end: v2:237 v3:1501+; from the right end: v2:1500+
+1RB1LD_1LC0RF_0RD0LB_1LB0LE_1LA---_0RA0RF	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:1 v3:2 v4:10 v5:21 v6:43 v7:191 v8:447
+1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1501+; from the right end: v2:296 v3:1500+
+1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_---0LB	limit	classes per test length, read from the left end: v2:21 v3:333 v4:1500+; from the right end: v2:1500+
+1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB	limit	classes per test length, read from the left end: v2:446 v3:1500+; from the right end: v2:13 v3:485 v4:1500+
+1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1500+
+1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---	limit	classes per test length, read from the left end: v2:876 v3:1501+; from the right end: v2:1 v3:2 v4:3 v5:186 v6:391 v7:963 v8:1500+
+1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---	limit	classes per test length, read from the left end: v2:68 v3:592 v4:1500+; from the right end: v2:117 v3:211 v4:292 v5:499 v6:727 v7:944 v8:1212
+1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC	limit	classes per test length, read from the left end: v2:43 v3:908 v4:1500+; from the right end: v2:1393 v3:1500+
+1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:164 v3:618 v4:1501+
+1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC	limit	classes per test length, read from the left end: v2:487 v3:1501+; from the right end: v2:272 v3:1168 v4:1501+
+1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB	limit	classes per test length, read from the left end: v2:304 v3:1500+; from the right end: v2:229 v3:1500+
+1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD	limit	classes per test length, read from the left end: v2:19 v3:160 v4:581 v5:1500+; from the right end: v2:495 v3:1500+
+1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC	limit	classes per test length, read from the left end: v2:10 v3:119 v4:425 v5:1500+; from the right end: v2:956 v3:1500+
+1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE	limit	classes per test length, read from the left end: v2:184 v3:1500+; from the right end: v2:465 v3:1132 v4:1500+
+1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---	limit	classes per test length, read from the left end: v2:4 v3:7 v4:19 v5:1500+; from the right end: v2:1489 v3:1500+
+1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB	limit	classes per test length, read from the left end: v2:467 v3:1412 v4:1500+; from the right end: v2:815 v3:1501+
+1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF	limit	classes per test length, read from the left end: v2:1109 v3:1501+; from the right end: v2:542 v3:1500+
+1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:89 v3:1501+
+1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD	limit	classes per test length, read from the left end: v2:5 v3:1500+; from the right end: v2:1501+
+1RB1LE_0RC1RA_0LD0RB_1LA1LF_0LC1RF_---0LA	limit	classes per test length, read from the left end: v2:998 v3:1500+; from the right end: v2:1500+
+1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1501+
+1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:142 v3:441 v4:1137 v5:1501+
+1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA	limit	classes per test length, read from the left end: v2:798 v3:1501+; from the right end: v2:53 v3:507 v4:1500+
+1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC	limit	classes per test length, read from the left end: v2:687 v3:1500+; from the right end: v2:538 v3:1500+
+1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:7 v3:16 v4:24 v5:38 v6:1500+
+1RB1LE_1LC1RE_1LE1LD_1LC0LA_1RF0LA_---0RA	limit	classes per test length, read from the left end: v2:40 v3:126 v4:778 v5:1500+; from the right end: v2:871 v3:1500+
+1RB1LE_1RC0RB_1LD1RC_1LA1LE_1LF0LA_1LC---	limit	classes per test length, read from the left end: v2:160 v3:1051 v4:1501+; from the right end: v2:136 v3:321 v4:507 v5:869 v6:1341 v7:1500+
+1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE	limit	classes per test length, read from the left end: v2:1298 v3:1500+; from the right end: v2:373 v3:940 v4:1476 v5:1500+
+1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA	limit	classes per test length, read from the left end: v2:423 v3:1378 v4:1500+; from the right end: v2:1132 v3:1500+
+1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:2 v3:5 v4:8 v5:8 v6:25 v7:41 v8:59 v9:143 v10:2216 v11:2501+
+1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE	limit	classes per test length, read from the left end: v2:65 v3:286 v4:1501+; from the right end: v2:396 v3:1500+
+1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE	limit	classes per test length, read from the left end: v2:84 v3:435 v4:1500+; from the right end: v2:462 v3:1500+
+1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RC---	limit	classes per test length, read from the left end: v2:1413 v3:1501+; from the right end: v2:616 v3:1500+
+1RB1LF_0LC0RE_1LA1RD_0LB1LB_1RC1RD_0LD---	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:2 v3:2 v4:7 v5:16 v6:1500+
+1RB1LF_0RC0RB_0LD1RB_1LE0LB_0LA1LC_0LB---	limit	classes per test length, read from the left end: v2:781 v3:1500+; from the right end: v2:2 v3:7 v4:1501+
+1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD	limit	classes per test length, read from the left end: v2:65 v3:286 v4:1501+; from the right end: v2:364 v3:1500+
+1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:176 v3:1073 v4:1500+
+1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD	limit	classes per test length, read from the left end: v2:610 v3:1500+; from the right end: v2:11 v3:230 v4:873 v5:1500+
+1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:2 v3:1501+
+1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---	limit	classes per test length, read from the left end: v2:745 v3:1500+; from the right end: v2:2 v3:1501+
+1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:2 v3:3 v4:3 v5:1500+
+1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:2 v4:4 v5:1500+
+1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC	limit	classes per test length, read from the left end: v2:7 v3:16 v4:24 v5:38 v6:1500+; from the right end: v2:1500+
+1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD	limit	classes per test length, read from the left end: v2:1 v3:1 v4:3 v5:1501+; from the right end: v2:317 v3:1172 v4:1501+
+1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---	limit	classes per test length, read from the left end: v2:49 v3:92 v4:1500+; from the right end: v2:1 v3:1 v4:1500+
+1RB1LF_1RC1RB_1RD0RB_0LE0LF_---1LD_0LE1LA	limit	classes per test length, read from the left end: v2:294 v3:1500+; from the right end: v2:13 v3:29 v4:79 v5:392 v6:1500+
+1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE	limit	classes per test length, read from the left end: v2:72 v3:265 v4:836 v5:1500+; from the right end: v2:86 v3:296 v4:1501+
+1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---	limit	classes per test length, read from the left end: v2:1121 v3:1500+; from the right end: v2:1 v3:1 v4:1 v5:6 v6:191 v7:1500+
+1RB1RA_0LC0RA_1RC1LD_0LB1LE_1LF0RC_---0LD	limit	classes per test length, read from the left end: v2:219 v3:1501+; from the right end: v2:6 v3:11 v4:80 v5:307 v6:1500+
+1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC	limit	classes per test length, read from the left end: v2:201 v3:508 v4:1455 v5:1500+; from the right end: v2:47 v3:202 v4:667 v5:1500+
+1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD	limit	classes per test length, read from the left end: v2:162 v3:1500+; from the right end: v2:1500+
+1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:1091 v3:1500+
+1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE	limit	classes per test length, read from the left end: v2:71 v3:229 v4:1459 v5:1500+; from the right end: v2:56 v3:927 v4:1501+
+1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC	limit	classes per test length, read from the left end: v2:74 v3:264 v4:1500+; from the right end: v2:189 v3:862 v4:1501+
+1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1194 v3:1501+
+1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:380 v3:1500+
+1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:112 v3:1501+
+1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:5 v3:9 v4:1501+
+1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:1500+
+1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB	limit	classes per test length, read from the left end: v2:974 v3:1500+; from the right end: v2:223 v3:632 v4:1501+
+1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF	limit	classes per test length, read from the left end: v2:251 v3:673 v4:1468 v5:1500+; from the right end: v2:340 v3:1501+
+1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE	limit	classes per test length, read from the left end: v2:941 v3:1500+; from the right end: v2:1 v3:1 v4:1500+
+1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF	limit	classes per test length, read from the left end: v2:973 v3:1500+; from the right end: v2:1 v3:1 v4:9 v5:1500+
+1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:1 v4:9 v5:1501+
+1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:2 v3:5 v4:9 v5:1500+
+1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:1 v4:2 v5:7 v6:27 v7:43 v8:81 v9:2501+
+1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB	limit	classes per test length, read from the left end: v2:709 v3:1500+; from the right end: v2:1 v3:1 v4:1501+
+1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA	limit	classes per test length, read from the left end: v2:450 v3:1500+; from the right end: v2:1500+
+1RB1RA_1LC1LD_1LD0LB_1RE0RF_---1RD_1RA1RB	limit	classes per test length, read from the left end: v2:63 v3:325 v4:847 v5:1500+; from the right end: v2:1171 v3:1500+
+1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:1 v4:2 v5:9 v6:23 v7:56 v8:1500+
+1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:162 v3:1500+
+1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC	limit	classes per test length, read from the left end: v2:639 v3:1501+; from the right end: v2:763 v3:1500+
+1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC	limit	classes per test length, read from the left end: v2:4 v3:5 v4:14 v5:24 v6:48 v7:156 v8:587; from the right end: v2:342 v3:1500+
+1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---	limit	classes per test length, read from the left end: v2:4 v3:7 v4:19 v5:1500+; from the right end: v2:1489 v3:1500+
+1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1 v5:1500+; from the right end: v2:1315 v3:1500+
+1RB1RA_1RC1LB_0LD0RA_1RF1LE_---1LF_1LC0LF	limit	classes per test length, read from the left end: v2:160 v3:295 v4:499 v5:993 v6:1433 v7:1501+; from the right end: v2:13 v3:36 v4:64 v5:1500+
+1RB1RA_1RC1LB_1LD0RA_---0LE_1LC0LF_1RE0LB	limit	classes per test length, read from the left end: v2:435 v3:1333 v4:1500+; from the right end: v2:107 v3:1098 v4:1501+
+1RB1RA_1RC1LB_1LD0RA_1LB0LE_1LF1LD_---0LD	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:319 v3:1501+
+1RB1RB_0LC0LD_0LE1LD_1LB0RE_1RA0RF_1RD---	limit	classes per test length, read from the left end: v2:1 v3:3 v4:1501+; from the right end: v2:581 v3:1501+
+1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE	limit	classes per test length, read from the left end: v2:764 v3:1500+; from the right end: v2:101 v3:742 v4:1501+
+1RB1RC_0LC1RE_1RA0LD_1LB0RD_0RF---_0RA0RF	limit	classes per test length, read from the left end: v2:58 v3:403 v4:1247 v5:1500+; from the right end: v2:289 v3:1500+
+1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF	limit	classes per test length, read from the left end: v2:285 v3:1152 v4:1501+; from the right end: v2:116 v3:1007 v4:1500+
+1RB1RC_1LC0LF_1RF0LD_0RE1LB_1RC---_1LD0RA	limit	classes per test length, read from the left end: v2:381 v3:1500+; from the right end: v2:75 v3:1195 v4:1501+
+1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE	limit	classes per test length, read from the left end: v2:1389 v3:1500+; from the right end: v2:569 v3:1500+
+1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC	limit	classes per test length, read from the left end: v2:504 v3:1501+; from the right end: v2:1500+
+1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE	limit	classes per test length, read from the left end: v2:980 v3:1500+; from the right end: v2:1500+
+1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA1RF_---1RD	limit	classes per test length, read from the left end: v2:573 v3:1501+; from the right end: v2:1500+
+1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD	limit	classes per test length, read from the left end: v2:86 v3:405 v4:1500+; from the right end: v2:1500+
+1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA	limit	classes per test length, read from the left end: v2:111 v3:1191 v4:1500+; from the right end: v2:811 v3:1500+
+1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---	limit	classes per test length, read from the left end: v2:947 v3:1501+; from the right end: v2:2 v3:1500+
+1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---	limit	classes per test length, read from the left end: v2:709 v3:1500+; from the right end: v2:1 v3:1 v4:1501+
+1RB1RD_0LC0LB_0RE0LD_1LB0RB_1RF---_0RA0RC	limit	classes per test length, read from the left end: v2:2 v3:3 v4:5 v5:49 v6:1500+; from the right end: v2:697 v3:1501+
+1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE	limit	classes per test length, read from the left end: v2:73 v3:160 v4:286 v5:623 v6:1445 v7:1500+; from the right end: v2:240 v3:1501+
+1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE	limit	classes per test length, read from the left end: v2:100 v3:360 v4:1501+; from the right end: v2:785 v3:1500+
+1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE	limit	classes per test length, read from the left end: v2:41 v3:128 v4:577 v5:1500+; from the right end: v2:689 v3:1500+
+1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE	limit	classes per test length, read from the left end: v2:132 v3:359 v4:846 v5:1370 v6:1501+; from the right end: v2:89 v3:1131 v4:1500+
+1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF	limit	classes per test length, read from the left end: v2:23 v3:518 v4:1500+; from the right end: v2:463 v3:1500+
+1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC	limit	classes per test length, read from the left end: v2:2 v3:6 v4:34 v5:85 v6:1500+; from the right end: v2:655 v3:1500+
+1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB	limit	classes per test length, read from the left end: v2:142 v3:573 v4:1500+; from the right end: v2:1501+
+1RB1RD_1LC0LE_1LD0LB_0RB0RA_1RD1LF_0LC---	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:2 v3:2 v4:1501+
+1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---	limit	classes per test length, read from the left end: v2:1 v3:370 v4:634 v5:1261 v6:1501+; from the right end: v2:1272 v3:1500+
+1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE	limit	classes per test length, read from the left end: v2:2 v3:1500+; from the right end: v2:128 v3:643 v4:1500+
+1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF	limit	classes per test length, read from the left end: v2:3 v3:7 v4:7 v5:10 v6:11 v7:19 v8:29 v9:2500+; from the right end: v2:1052 v3:1500+
+1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---	limit	classes per test length, read from the left end: v2:9 v3:12 v4:1070 v5:1500+; from the right end: v2:986 v3:1500+
+1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC	limit	classes per test length, read from the left end: v2:63 v3:139 v4:230 v5:511 v6:945 v7:1500+; from the right end: v2:1500+
+1RB1RD_1LC0RE_1LD1LC_1RA0LB_0RD0RF_0LC---	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1 v5:1500+; from the right end: v2:1500+
+1RB1RD_1LC0RE_1LD1LC_1RA0LB_0RD0RF_0RD---	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1 v5:1501+; from the right end: v2:1500+
+1RB1RD_1LC0RE_1LD1LC_1RA0LE_1LC0RF_0RD---	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1 v5:1500+; from the right end: v2:1500+
+1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD	limit	classes per test length, read from the left end: v2:679 v3:1500+; from the right end: v2:927 v3:1501+
+1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC	limit	classes per test length, read from the left end: v2:80 v3:141 v4:702 v5:1325 v6:1500+; from the right end: v2:1501+
+1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:175 v3:691 v4:1501+
+1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:79 v3:225 v4:1500+
+1RB1RD_1RC1RB_1LD0RA_1RA0LE_1LF0LC_---1LE	limit	classes per test length, read from the left end: v2:834 v3:1500+; from the right end: v2:654 v3:1500+
+1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:20 v3:23 v4:1500+
+1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA	limit	classes per test length, read from the left end: v2:92 v3:551 v4:1500+; from the right end: v2:22 v3:46 v4:57 v5:63 v6:133 v7:1100 v8:1500+
+1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB	limit	classes per test length, read from the left end: v2:1 v3:1501+; from the right end: v2:1501+
+1RB1RE_0RC0RF_1LC1RD_1RA0LE_0RA0LD_0RA---	limit	classes per test length, read from the left end: v2:753 v3:1500+; from the right end: v2:576 v3:1500+
+1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---	limit	classes per test length, read from the left end: v2:2 v3:1500+; from the right end: v2:947 v3:1501+
+1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---	limit	classes per test length, read from the left end: v2:1 v3:1 v4:6 v5:16 v6:22 v7:32 v8:49 v9:104 v10:136 v11:186 v12:239 v13:354; from the right end: v2:1500+
+1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:358 v3:1500+
+1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE	limit	classes per test length, read from the left end: v2:250 v3:776 v4:1500+; from the right end: v2:74 v3:495 v4:1501+
+1RB1RE_1LC0RA_1LA0LD_1LB0LF_0RB0LE_0LA---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:3 v4:4 v5:1501+
+1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:1 v3:3 v4:1500+
+1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE	limit	classes per test length, read from the left end: v2:345 v3:1500+; from the right end: v2:1500+
+1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD	limit	classes per test length, read from the left end: v2:19 v3:160 v4:581 v5:1500+; from the right end: v2:495 v3:1500+
+1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---	limit	classes per test length, read from the left end: v2:204 v3:1500+; from the right end: v2:95 v3:259 v4:1064 v5:1500+
+1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC	limit	classes per test length, read from the left end: v2:1434 v3:1501+; from the right end: v2:199 v3:1342 v4:1500+
+1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA	limit	classes per test length, read from the left end: v2:194 v3:1500+; from the right end: v2:389 v3:1500+
+1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF	limit	classes per test length, read from the left end: v2:288 v3:482 v4:1345 v5:1500+; from the right end: v2:239 v3:1500+
+1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_---1RA	limit	classes per test length, read from the left end: v2:949 v3:1500+; from the right end: v2:1500+
+1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---	limit	classes per test length, read from the left end: v2:1 v3:1 v4:2 v5:9 v6:23 v7:56 v8:1500+; from the right end: v2:1500+
+1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA	limit	classes per test length, read from the left end: v2:172 v3:1352 v4:1501+; from the right end: v2:93 v3:1501+
+1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC	limit	classes per test length, read from the left end: v2:1447 v3:1501+; from the right end: v2:953 v3:1500+
+1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF	limit	classes per test length, read from the left end: v2:1 v3:1 v4:9 v5:1500+; from the right end: v2:973 v3:1500+
+1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC	limit	classes per test length, read from the left end: v2:2 v3:5 v4:9 v5:1500+; from the right end: v2:1500+
+1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF	limit	classes per test length, read from the left end: v2:1 v3:1 v4:9 v5:1501+; from the right end: v2:1500+
+1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD	limit	classes per test length, read from the left end: v2:380 v3:1500+; from the right end: v2:1500+
+1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE	limit	classes per test length, read from the left end: v2:178 v3:1171 v4:1500+; from the right end: v2:1021 v3:1500+
+1RB1RF_0RC0LB_1LD1RE_1LB1RF_---0RF_1RD0RA	limit	classes per test length, read from the left end: v2:388 v3:1185 v4:1500+; from the right end: v2:1501+
+1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC	limit	classes per test length, read from the left end: v2:1 v3:1 v4:1 v5:6 v6:191 v7:1500+; from the right end: v2:1121 v3:1500+
+1RB1RF_0RC0RE_0RD1RA_1LE0LA_1LB0LD_0RD---	limit	classes per test length, read from the left end: v2:2 v3:1501+; from the right end: v2:368 v3:1500+
+1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC	limit	classes per test length, read from the left end: v2:1 v3:3 v4:17 v5:37 v6:107 v7:303 v8:1079; from the right end: v2:1500+
+1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:529 v3:1500+
+1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE	limit	classes per test length, read from the left end: v2:268 v3:1501+; from the right end: v2:479 v3:1500+
+1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:486 v3:1501+
+1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC	limit	classes per test length, read from the left end: v2:3 v3:4 v4:4 v5:11 v6:32 v7:58 v8:1500+; from the right end: v2:1500+
+1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA	limit	classes per test length, read from the left end: v2:3 v3:1500+; from the right end: v2:1501+
+1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE	limit	classes per test length, read from the left end: v2:13 v3:27 v4:35 v5:61 v6:98 v7:129 v8:223 v9:363 v10:573 v11:1288 v12:2501+; from the right end: v2:909 v3:1501+
+1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---	limit	classes per test length, read from the left end: v2:9 v3:39 v4:254 v5:1500+; from the right end: v2:712 v3:1501+
+1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---	limit	classes per test length, read from the left end: v2:1022 v3:1501+; from the right end: v2:1500+
+1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---	limit	classes per test length, read from the left end: v2:1129 v3:1500+; from the right end: v2:537 v3:1501+
+1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA	limit	classes per test length, read from the left end: v2:1182 v3:1501+; from the right end: v2:47 v3:624 v4:1500+
+1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC	limit	classes per test length, read from the left end: v2:146 v3:1500+; from the right end: v2:682 v3:1500+
+1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:107 v3:308 v4:1109 v5:1500+
+1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD	limit	classes per test length, read from the left end: v2:74 v3:190 v4:918 v5:1500+; from the right end: v2:75 v3:264 v4:1264 v5:1500+
+1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE	limit	classes per test length, read from the left end: v2:4 v3:8 v4:23 v5:49 v6:235 v7:1500+; from the right end: v2:1094 v3:1501+
+1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB	limit	classes per test length, read from the left end: v2:10 v3:119 v4:425 v5:1500+; from the right end: v2:956 v3:1500+
+1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---	limit	classes per test length, read from the left end: v2:96 v3:177 v4:254 v5:497 v6:610 v7:787 v8:1063; from the right end: v2:1501+
+1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---	limit	classes per test length, read from the left end: v2:83 v3:143 v4:210 v5:366 v6:473 v7:584 v8:738; from the right end: v2:1500+
+1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---	limit	classes per test length, read from the left end: v2:91 v3:168 v4:270 v5:379 v6:470 v7:610 v8:771; from the right end: v2:1500+
+1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---	limit	classes per test length, read from the left end: v2:1501+; from the right end: v2:1501+
+1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---	limit	classes per test length, read from the left end: v2:1168 v3:1500+; from the right end: v2:358 v3:1500+
+1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---	limit	classes per test length, read from the left end: v2:3 v3:17 v4:26 v5:42 v6:60 v7:170 v8:394; from the right end: v2:1500+
+1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC	limit	classes per test length, read from the left end: v2:2 v3:2 v4:3 v5:1500+; from the right end: v2:1500+
+1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC---	limit	classes per test length, read from the left end: v2:1 v3:1 v4:6 v5:1501+; from the right end: v2:1500+
+1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE	limit	classes per test length, read from the left end: v2:26 v3:342 v4:747 v5:1500+; from the right end: v2:180 v3:1501+
+1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE	limit	classes per test length, read from the left end: v2:9 v3:21 v4:1307 v5:1501+; from the right end: v2:441 v3:1500+
+1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE	limit	classes per test length, read from the left end: v2:1500+; from the right end: v2:32 v3:41 v4:106 v5:185 v6:1313 v7:1501+

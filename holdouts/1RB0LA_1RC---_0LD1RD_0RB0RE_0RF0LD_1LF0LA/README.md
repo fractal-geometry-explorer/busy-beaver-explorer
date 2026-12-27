@@ -286,6 +286,30 @@ the climb's exact counter arithmetic.
   needs that statement (plus the rare A-pass first entries that are not 5 mod 9 staying out of `J` in 1..4), the
   births of new levels and the choice between the two filling variants.
 
+### The one distance that halts, and why only odd gaps look dangerous (25 December 2026)
+
+- **Proved (`busycoq/parametric/Halt.v`, no axioms):** a walker with `n` digits that lacks `c` to its maximum ends its round safely with
+  `2c + Z2(n) + 8` blanks left or more (`Round.round`). With exactly `2c + Z2(n) + 3` blanks before a marker the machine halts, whatever stands behind
+  (`mark_halts`; `round_halts` from a restart). The sibling `1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA` has the same law, also 5 cells short.
+  `Z2(n)` is even, so here the halt needs an **odd** gap (in the sibling an even one).
+- **Observed (`py/halt_law_check.py`):** in plain simulation of 2,752 small walkers this is the only distance that halts within the round. From a
+  restart, first gaps aimed at every near miss followed by random even gaps: no even first gap halts (1,260 tapes, 20 million macro steps
+  each), including the overflows with 1 to 4 half-cells left that corrupt the packet. Odd ones halt at `d = 3`, and in a later round at
+  `d = -5` and `d = 13` (`d` = blanks minus `2c + Z2(n)`), with 2 half-cells left after the maximum (`J = 2`), and for a first gap of 5.
+- **Real run:** in rounds 1 to 4,000 a walker reaches its maximum in an odd gap 2,988 times. `d` is always a multiple of 3, which would exclude
+  `d = -5` and `13` (observed, not proved); `d = 3` is not excluded by any remainder tried. In rounds 1 to 1,500 `d` stays at least `0.49 * 4^n` away from 3, in rounds
+  1 to 4,000 at least `0.19 * 4^n`. The small margins at small overflows `J = 2n + 17` listed above are all in even gaps.
+- **Even gaps are not harmless over several rounds.** From the restart, the stack `0^6782 1^6` (one marker, one even gap) halts in the
+  second round, 8,082,669 steps after the restart (plain simulation, `halt_law_check.py`). The first round meets no near miss, but it writes a
+  first gap of 21,351 blanks, and that is exactly the halting distance `d = 3` for the walker of the next round. So "all gaps
+  even" is no invariant: the machine writes odd gaps itself. By the block formula of `Round.v` (`T + 2c - 4n + 1`) a block is odd exactly
+  when `T` is even. `T` starts at 70, becomes odd at an odd marker or an overflow, and changes parity at an old tail. So the first block of a round is
+  odd unless an odd marker came before it, or a tail did.
+- **Near misses in even gaps can also add up.** They leave damaged tails: `0^6 1^15 0 1^7`, `0^6 1^9 0 1^3 0 1^3 0 1^7`, `0^6 1^9 0 1^13` (`d` = 2 and 4, 6, 8), or a
+  clean tail with a gap of 2 or 4 behind it. In 45,000 sampled runs of a second small walker into such a tail, only `0^6 1^9 0 1^13` halts it: at `d = 0` for a marker
+  right in front, at `d = -6` with one gap of 30 between (example in `halt_law_check.py`). With two or more stairs in front no run halted.
+- **What this leaves:** non-halting still needs the exact value of `d` in every odd gap where a walker reaches its maximum.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/explainer.html`](../../pages/holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/explainer.html)
@@ -307,4 +331,5 @@ python3 holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py/anygaps_cex.py    
 (cd holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py && python3 roundend_check.py 8)   # RoundEnd.v vs the run, ~1 min
 sh holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/busycoq/parametric/check_parametric.sh /path/to/busycoq   # Round.v, ~2 min after check_roundend.sh
 (cd holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py && python3 round_check.py 8 400)   # Round.v side conditions and packets, ~10 s
+python3 holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py/halt_law_check.py   # the distances that halt, ~20 s
 ```

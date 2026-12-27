@@ -1,5 +1,8 @@
 # 1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RC---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 82729. Most of the tape is one 24-cell word repeated (100100100100100000100000 and its shifts) together with related periodic words; a few defects separate regions of different phase, and the sweeps move them and lengthen the regions.
 
 | state | read 0 | read 1 |

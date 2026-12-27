@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC: the frontier is not finite-state",
+ "text": "For 1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC the part of the tape between the clean queue and the reservoir takes ever more shapes: 104,097 distinct words in 1,000,000 visits with sizes reduced to odd or even (80,993 after collapsing runs of blocks), about one new word per ten visits, lengths with a geometric tail up to 48 pairs. So the generation-to-generation map is not a finite-state transducer, and the generation-minimum conjecture cannot be proved by a finite case check; it needs a drift argument on words of any length. Negative result; the machine stays open.",
+ "rests": "trusted computation (run-length model qsim2, mode 9, 1,000,000 visits)",
+ "machines": [
+  "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC"
+ ]
+}

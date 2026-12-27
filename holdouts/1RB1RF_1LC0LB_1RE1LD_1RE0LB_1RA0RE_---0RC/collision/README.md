@@ -151,3 +151,47 @@ With m in the billions of words (of the order of an epoch's trips) and L0, b of 
 word) is not sprung while the far block has at most 4 digits, and the up-counter arrivals never lengthen the block.
 The assumption still to justify in Lean is the link "v = 0 right after an arrival and arrivals happen only with the
 front at the top" for the real tape (true in every exact run so far), and that the row length m stays large.
+
+## The filling (25 December 2026)
+
+`filling/` (Python, exploratory except where Lean is named). The block keeps Z0 = 40,722,649,898 digits; the number
+that E-mode writes at width w is aE ≈ (32/81)·2^w.
+
+* `lead.py` (output `leading.txt`): the top 60 base-3 digits of aE at each flip from width 64,543,872,998 to
+  64,543,873,024, from interval arithmetic on 2^w (both ends agree). Up to width 64,543,873,000 at least 12 zero
+  digits are left above the number, and `../lean/Filling.lean` proves no halt up to that flip (`no_halt_filling`).
+  The first carries (A-sends that cross the whole block) come at the flip of width 64,543,873,021 (1), then 2, 5,
+  10, 20. But already from width 64,543,873,016 the clean-up of the number runs out of zero digits and pushes its
+  last digits into the end counter, with no carry at all: the filling begins five widths before the first carry.
+* `ex.py`, `ex2.py`, `pr2.py`: the end through these widths. The number's top 12 digits after the clean-up of the
+  lower 48 (the same for every carry the lower digits can bring) are put in front of the end, the machine itself
+  runs every send there (`s.py`: plain steps, the row `1001` words added as needed), and since the number of visits
+  each epoch gives the end is not known, every phase of the end's cycle is taken. From the 9 phases of the 3-word
+  counter at width 64,543,873,016: in one of them (phase 0) the end becomes `1101 1001 1101`, the next clean-up
+  turns it into `1101 1110 1101` followed by a growing base-3 number, the next into `t 0110 1101` (t cycling through
+  `0011 / 0001 / 0111` with each visit, two row words per cycle), and when the number's clean-up meets t = `0001`
+  during the clean-up of width 64,543,873,020, the end becomes `1101 0110 1101` and the
+  next visit **halts** (`front_halt` in `../lean/Filling.lean`: a visit that meets `1101` and then a 0 cell halts).
+  With equal weight on every phase this is 1 branch in 27. The other branches are not followed to the end
+  (`pr2.py` marks them OPEN once the end stops repeating).
+* `n4.py`: the same with random visit counts and the machine run send by send through widths 016 to 023: 2 of 51
+  runs halt, both by this route.
+* **Checked with `trio`** (`../../../tools/trio`, an independent simulator of the whole tape; build it there as
+  its README says). `trio146.txt` is `trio from 146E 16` on the scaled tape of `fill.py` with a block of 99 words
+  (Lean: 98 digits), whose leading digits are close to the real ones (the same top digits 20931, 41862, ..., 334900
+  where the real tape has 20934, 41866, ..., 334928). `tc2.py trio146.txt` restarts it at width 152 with each of the
+  9 counter states: three of them reach `1101 1110 1101` followed by a growing number, and one then `0011 0110 1101`,
+  as the model says; none halts. `tc4.py trio146.txt` puts the end `t 0110 1101` there at width 156 for each t: with
+  t = `0111` (so t = `0001` when the next clean-up arrives) **trio halts** in the A-mode of width 157 (`tc4.txt`),
+  the step that corresponds to width 64,543,873,020 of the real tape. The other two t go on without a halt.
+* What decides the branch is the phase of the end counter at width 64,543,873,016 and the visits of the next widths
+  modulo 3. Each epoch the end gets the epoch's E-sends minus those the clean-up uses, and the clean-up's count
+  depends on every digit of a 4·10^10-digit number (it is not a function of the number modulo small powers of 2
+  and 3: tested). An arriving `2 1` sets the phase to 3 or 7 (`arrD`), so the phase forgets the far past (in
+  `trio146.txt` all 9 starting states agree after six widths), and the leading digits show arrivals at widths
+  64,543,873,002, 004, 012 and 018. So deciding the branch needs the clean-up counts (modulo 9) of the numbers of a
+  few dozen epochs before the filling, each the full base-3 expansion of about (32/81)·2^w for w ≈ 6.45·10^10: some
+  8 GB numbers to convert to base 3, beyond this machine but not out of reach.
+* Caveat: the real run's visit counts are not known, so the halt is a branch, not a prediction. The 162 scaled-down
+  fillings in `tools/trio/fills.txt` did not halt; in those with the first window form all 9 starting states fall into the
+  same phase before the filling, so they test few branches.

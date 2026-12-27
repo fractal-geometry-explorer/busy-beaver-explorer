@@ -169,3 +169,47 @@ as nothing below it is rewritten by the zone. The zone feeds the bulk through a 
 already has the explicit 115,252-state closed set for R ≤ 302); a proof still needs an argument about which bit
 sequences the bulk plus that boundary can produce.
 
+
+## The copy-bit stream is not automatic (23 December 2026)
+
+Question (brainstorm of 23 December, item 5): one sweep of the bulk is a prefix XOR, and prefix XORs of a fixed row
+make 2-automatic patterns (Pascal's triangle mod 2). If the copy-bit stream were a 2-automatic sequence, "never 303
+copy bits in a row" could be decided by an automaton check. Answer: **the stream is not automatic, as far as any test
+can tell, so this route is closed.** Nothing here is a proof, and the halting question is unchanged.
+
+**The stream, from the real machine (`c/copybits.c` in the folder of 1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD).** At each D-turn it applies the zone
+split of `py/zone.py` and prints the parity of the on-lattice slot defects below the zone, which by the bulk lemma is
+the mode (1 = copy) in which the next sweep reaches the zone. On the first 375 sweeps where the explorer applies, this
+bit is the only one of the two that gives the real next zone state. Streams (sweep 201 on) are in
+`data/copybits_main.txt` and `data/copybits_sibling.txt` of that folder.
+
+| | 1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD | 1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC (mirrored) |
+|---|---|---|
+| steps, sweeps | 2·10^11, 121,746 | 3·10^10, 47,153 |
+| copy bits / cycle bits | 60,971 / 60,575 | 23,592 / 23,361 |
+| 2-kernel classes at depth 0, 1, 2, … | 1, 3, 7, …, 2047 (the maximum at all 11 depths) | 1, 3, …, 1023 (maximum at all 10) |
+| 3-kernel classes | 1, 4, 13, 40, 121, 364, 1093 (maximum) | the same |
+| distinct blocks of 12 bits | 4,096 of 4,096 | 4,096 of 4,096 |
+| distinct blocks of 16 bits | 55,181 (a fair coin gives about 55,280) | 33,247 (about 33,520) |
+| entropy per bit, blocks of 8 / 12 | 0.9998 / 0.9979 | 0.9995 / 0.9943 |
+| longest run of copy bits | 17 | 13 |
+| linear complexity over GF(2), first 40,000 bits | 19,999 | 20,000 |
+| largest autocorrelation, lags 1 to 8, 2^k, 3^k | 0.0053 (noise 0.0057) | 0.0086 (noise 0.0092) |
+
+Run lengths halve step by step for both bit values (copy runs of length 1, 2, 3, …: 15,223, 7,676, 3,804, 1,915, 890,
+486, 240, 127, 55, 32, …). A k-automatic sequence has a finite k-kernel and at most a constant times n distinct blocks
+of length n, so its entropy is 0; a linear recurrence has bounded linear complexity. This stream has the largest kernel
+the data can show, every block of 12 bits, 1 bit of entropy per sweep and linear complexity N/2: on every count it is
+a fair coin.
+
+**Why the prefix-XOR argument does not apply.** Dividing by 1+z makes an automatic picture only when the boundary of
+the triangle is automatic. Here the boundary is the row of top digits the zone injects, and the zone chooses them from
+the stream itself, through the length mod 3 and the phase domains (the nonlinear feedback of the section above). What
+the bulk lemma does give is local: while nothing is injected into a bulk of n slots, the stream is periodic with period
+the power of 2 at or above n, and bit t of the next 303 is the sum of the slots at depths j below the top with
+(t−1) AND j = 0 (Lucas). So "303 copy bits in a row" is 303 independent parity conditions (rank 303, checked) on the
+row folded mod 512: one row in 2^303, with nothing in the bulk lemma that keeps the real rows away from it.
+
+**What this leaves.** The condition is a statement about an orbit of a nonlinear map with coin-like statistics, not a
+lemma awaiting a decision procedure. On the coin model the machine halts, near 10^200 steps. A proof either way needs
+a new idea; a longer run of this stream will not help (2^303 sweeps are needed).

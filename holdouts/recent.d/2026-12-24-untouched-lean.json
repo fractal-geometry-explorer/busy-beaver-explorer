@@ -1,0 +1,30 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "Lean proof that 20 more holdouts can only halt on untouched tape",
+ "text": "A general Lean theorem (tools/lean/TM/Untouched.lean) turns the untouched-tape check into a proof for any machine: a finite certificate, checked by the kernel, shows that a halt needs the head to be on a cell it has never visited, with untouched tape beyond. 20 open holdouts that had no such theorem now have one. No machine is decided.",
+ "rests": "kernel",
+ "machines": [
+  "1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD",
+  "1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC",
+  "1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA",
+  "1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA",
+  "1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA",
+  "1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF",
+  "1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF",
+  "1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF",
+  "1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD",
+  "1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA",
+  "1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA",
+  "1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE",
+  "1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC",
+  "1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD",
+  "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB",
+  "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB",
+  "1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA",
+  "1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA",
+  "1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD",
+  "1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF"
+ ]
+}

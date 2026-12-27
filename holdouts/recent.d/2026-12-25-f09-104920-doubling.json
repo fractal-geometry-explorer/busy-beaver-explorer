@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB0LC_0RC0RF: why the gate periods double",
+ "text": "For 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---: as long as no gate is short, each gate's numbers follow from those of the gate in front by a three-line recurrence, and for that recurrence it is proved in Lean that the period at most doubles from gate to gate (triples once). This explains why whole stretches of the run can be skipped. It does not say which gates shrink, and the machine is still open.",
+ "rests": "Lean kernel for the recurrence; that the machine follows it is compared with the simulator's rules on 22 gates over 6,000 cycles",
+ "machines": [
+  "1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---"
+ ]
+}

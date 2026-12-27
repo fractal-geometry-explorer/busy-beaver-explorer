@@ -1,0 +1,28 @@
+{
+ "date": "2026-12-21",
+ "prs": [],
+ "kind": "reduction",
+ "title": "DeepMind's 19 new one-sided word-stack reductions (cryptids PR 109) built here, each with a halts-iff map",
+ "text": "All 19 HasOneSidedWordStackReduction files of google-deepmind/cryptids pull request 109 (head 3392f63, still open; the 19th, 1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA, is the table of 1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF started in state C and lives in bb6-1RB0LF_1RC0LB/) build here with Lean v4.35.0-rc4 and standard axioms only. To each file we appended, after DeepMind's own text, a theorem that the machine halts from blank tape if and only if the orbit of the reduction's start state under its macro step stepStack reaches a state with no next step. Lean reads the step and halt soundness proofs off DeepMind's goal proof (or its witness structure), and the macro steps take at least one machine step each, so the iff follows from one generic lemma. These are reductions, not verdicts: halting stays open for all 19. Tools: tools/deepmind/onesided-pr109.",
+ "rests": "Lean build (reductions and halts-iff maps), on DeepMind's definitions",
+ "machines": [
+  "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE",
+  "1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD",
+  "1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---",
+  "1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---",
+  "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA",
+  "1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC",
+  "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD",
+  "1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB",
+  "1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC",
+  "1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---",
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---",
+  "1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA",
+  "1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA",
+  "1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---",
+  "1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF",
+  "1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---",
+  "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE",
+  "1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF"
+ ]
+}

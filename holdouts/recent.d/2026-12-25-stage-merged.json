@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "Stage-layout sweepers: changes of stage on every clean chain",
+ "text": "When a word is empty, an item can merge with the word before it during a change of stage. Lean now computes these cases too and proves that the next event comes (<code>stage_merged</code>), in three machines. All of the first 400 changes of era from blank tape are now covered for 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE--- (224 before) and for 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB--- (233), and 94 of 100 changes of stage for 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE--- (87). No machine is decided: some small layouts of the same form do halt (<code>layout_halts.py</code>), so a proof must also show which layouts the run meets.",
+ "rests": "Lean 4 kernel (standard axioms); the counts and the halting layouts: direct runs",
+ "machines": [
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---"
+ ]
+}

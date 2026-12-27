@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "negative",
+ "title": "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA: the run builds a third block at a tape length of 10^63",
+ "text": "After it turned out that tapes of the standard form can halt when they have five or more blocks, the hope was that the run from blank tape never has more than two ordinary blocks in front of the tail, as in its first 10^9 steps. An exact accelerated run shows that it does: at a tape length of about 10^63 cells there are three, and this happens ten times up to 10^649 cells. The step behind it was identified and tested with counts of up to 25 digits: 0a 0a b^(4j+1) a^z REST becomes 0a^10 0ab a^((9j+1)/2) 0ab^(j+1) a^(z-4) REST in 9 passes for odd j and z >= 4, whatever REST is. So nothing seen bounds the number of blocks. No halt up to 10^649 cells, and no birth of three 1s away from the left end up to 10^319. The machine stays open.",
+ "rests": "computation (c/pass/fast_run.py; its rule for skipping loops is tested against plain simulators, not proved)",
+ "machines": [
+  "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA"
+ ]
+}

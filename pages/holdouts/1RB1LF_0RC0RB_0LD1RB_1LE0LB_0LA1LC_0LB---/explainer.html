@@ -189,7 +189,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 26 November 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1LF_0RC0RB_0LD1RB_1LE0LB_0LA1LC_0LB---</p>
-  <p class="stand merged"><b>Decided by an outside Lean proof: it never halts</b><span>An open pull request (37) to DeepMind's cryptids repository proves it in Lean, and the proof was compiled here with only the standard axioms. It is their proof, on their definitions, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
+  <p class="stand merged"><b>Decided by an outside Lean proof: it never halts</b><span>DeepMind's cryptids repository proves it in Lean, and the proof was compiled here with only the standard axioms. It is their proof, on their definitions, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
   <div class="col"><p class="lede">It never halts. The tape holds a binary counter at the left end and, to its right, a growing row of blocks; each pass of the head sends a burst of carries into the counter, and the burst doubles with every block. Busycoq pull request 103 proves that the burst is always big enough to clean up the counter, so the one bad pattern that would halt the machine never forms.</p></div>
   <div class="facts">
     <div class="fact"><span class="ev c">Computed</span><b>10<sup>10</sup> steps</b><span class="small">No halt in the C simulator.</span></div>

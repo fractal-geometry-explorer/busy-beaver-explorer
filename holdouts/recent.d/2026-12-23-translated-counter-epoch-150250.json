@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA: merge at cycle 18,826, main counter of 150,250 digits",
+ "text": "For 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA the model run passed its tenth merge, at cycle 18,826: a walker at level 106,584 absorbs the remains of the 43,664-digit counter and the merged counter has 150,250 digits, as the rule walker level + remaining digits + 3 predicts. This merge has no overflow chain, because the absorbed counter is not at its maximum. The jump simulator had a fixed bound of 100,000 digits that stalled the run here; the bound is raised. No halt condition has occurred.",
+ "rests": "exact round model with shortcuts checked against the jump simulator on earlier merges; this merge itself is not cross-checked by a second method; not a proof",
+ "machines": [
+  "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA"
+ ]
+}

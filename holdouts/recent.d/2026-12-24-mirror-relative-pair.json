@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---: a candidate invariant, one pattern for each side of the tape",
+ "text": "This machine never halts if a certain set of tapes is never left for good. A candidate for such a set is now written down: at the events of the run, a small grammar for the right side of the tape and 9 forbidden words for the left. The right side of the run follows the grammar at every event tested in 5·10<sup>9</sup> steps but the one at step 44. Of 1,000,000 random members, with the two sides drawn independently, none halts and all but 2 come back to the set within 2·10<sup>7</sup> steps. No proof: five ways of checking all members at once report halts that no real tape was seen to have.",
+ "rests": "trusted tests only; that every member comes back is open",
+ "machines": [
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---"
+ ]
+}

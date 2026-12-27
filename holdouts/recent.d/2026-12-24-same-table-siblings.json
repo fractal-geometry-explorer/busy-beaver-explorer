@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "progress",
+ "title": "Same-table siblings: four Lean reductions now cover five more holdouts",
+ "text": "Five open holdouts are the table of an analysed machine started in another state, and their runs reach that machine's macro form within 11,136 steps. Lean now proves for each that halting is exactly halting of the analysed machine's map from a new seed: the step map and integer counter model of 1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC for 1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB--- and 1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA--- (model condition holds 3,000,000 steps); the token map of 1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF for 1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA; the stack model of 1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA for 1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC; the XOR pass orbit of 1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA for 1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB. None is decided.",
+ "rests": "Lean, kernel only (Siblings.lean / Sibling.lean in the four analysed folders); model runs trusted",
+ "machines": [
+  "1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB---",
+  "1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---",
+  "1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC",
+  "1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB"
+ ]
+}

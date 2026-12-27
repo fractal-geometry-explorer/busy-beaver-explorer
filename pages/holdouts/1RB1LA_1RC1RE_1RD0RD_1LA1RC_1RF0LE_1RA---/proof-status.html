@@ -83,17 +83,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 24 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Right of the start the tape is a row of blocks <code>u^n</code> (u = <code>101011</code>) separated by short markers. Each block is about four times as long as the one before it, and all of them grow linearly in the number of trips of the head, the largest by about 3 words every 25 trips and each smaller one four times slower; from time to time the smallest blocks are rebuilt and a new block appears (four blocks at 3&middot;10<sup>7</sup> steps, five at 6&middot;10<sup>7</sup>). Lean proves the crossing of a block in state D, in both of its forms. No halt in 3&middot;10<sup>8</sup> steps; the markers, which act like digits, are not worked out yet.</p>
+      <p><b>The question is open.</b> Right of the start the tape is a row of blocks <code>u^n</code> (u = <code>101011</code>) separated by short markers. The markers are the digits of a base-4 counter that grows by one each trip of the head, and a block gains a word when the marker on its left goes from 1 to 2 or from 3 to 0, so each block is four times the one before it plus a digit (blocks of 4<sup>j</sup> &minus; 1 words whenever all markers show 3). But the counter is not a bouncer: its lowest carry feeds on a finite stock of cells on the left, and at step 4.39&middot;10<sup>15</sup> the whole row collapses into zeros and the machine builds a new counter. No halt in 3.07&middot;10<sup>19</sup> steps (exact simulation). The new counter obeys the same rule and lives on a stock of 6,291,404 words, which lasts for about 1,144,000 digits (about 4<sup>1144000</sup> trips). Tests on shortened stocks show that the dead counters left of it are then eaten block by block as further stock, so the next collapse comes only after about 2 million digits. The rules for those steps are seen but not proved, and the collapse itself is not decoded.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
+      <div class="card proof">
+        <h3>A one-sided word-stack reduction in DeepMind's Lean, compiled here, with a halts-iff map (halting stays open)</h3>
+        <p><a href="https://github.com/google-deepmind/cryptids/blob/3392f63/BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RAHHH.lean">M_1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RAHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/109">google-deepmind/cryptids pull request 109</a> (Tom Zahavy, commit <code>3392f63</code>, 14 December 2026; open, not merged into their main branch) proves <code>HasOneSidedWordStackReduction target</code>: from blank tape the run enters a closed family of configurations in which each half of the tape is a stack of runs of short words, the valid states are fixed by finite local checks and at most one small automaton (48 states or fewer) on one side, that side's stack keeps growing, and a state with no next macro step halts within 64 steps. This turns the question into one about that system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 21 December 2026 at their commit <code>3392f63</code>: the theorem <code>BusyBeaver.M_1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RAHHH.has_one_sided_word_stack_reduction</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. We appended to their file, after DeepMind's own text, a halts-iff map: the theorem <code>BusyBeaver.M_1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RAHHH.isHalt_iff_stack_orbit</code> states <code>IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none</code>, so the machine halts from blank tape if and only if the orbit of the system's start state under its macro step reaches a state with no next step. Its proof reuses the step and halt soundness proofs inside DeepMind's goal proof (<code>tools/deepmind/onesided-pr109</code>); built with Lean v4.35.0-rc4 on 21 December 2026, it rests only on the axioms propext, Classical.choice, Quot.sound. </p>
+      </div>
       <div class="card label">
         <h3>Community label</h3>
         <p>In the community's BB(6) tracker the machine's class is <b>Shift-overflow structural counter</b>. These are labels read off the run by others, not results.</p>
@@ -125,6 +129,71 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Crossing a block</h3>
         <p>From <code>L D&gt; (101011)^n R</code> the machine reaches <code>L (111110)^n D&gt; R</code> in 6n steps, and from <code>L D&gt; (111110)^n R</code> it reaches <code>L (101011)^n D&gt; R</code>, for all n and all tapes L, R.</p>
         <p class="where"><code>cross_u</code>, <code>cross_u'</code>, <code>lean/Rules.lean</code> (generated by <code>lean/rules.py</code>)</p>
+      </div>
+      <div class="card">
+        <h3>The base-4 rule of the first counter, for any number of markers</h3>
+        <p>Lean theorems <code>row_step</code>, <code>trip_carry</code> and <code>trip_carry_J</code>: a trip from one checkpoint to the next with the top marker at digit 3 over any row of lower markers follows the counter rule (the first marker below 3 goes up by one, every marker passed goes from 3 to 0, blocks gain a word at 1 to 2 and 3 to 0), for all block lengths, by induction on the length of the row. The stock is a row of markers at digit 0 with empty blocks, so the lowest carry is covered, and <code>trip_carry_J</code> is stated for the tape of the run (with its fixed string J). <code>py/check_rule.py</code>: 1,656 of 1,657 trips of the run between steps 45,000 and 2&middot;10<sup>7</sup> have this form and agree. <code>rowI_step</code> (<code>lean/Second.lean</code>) is the same rule for rows of the second counter, where every other block is followed by an inert string that the packet passes in two fixed moves. Built on 50 generated theorems about the packet. Not covered: that the run keeps this form until the collapse; the top marker, the oldest levels and the feeding of the second counter.</p>
+        <p class="where"><code>lean/Induct.lean</code>, <code>lean/Second.lean</code>, <code>lean/Counter.lean</code> (written by <code>lean/counter_rules.py</code>), <code>py/check_rule.py</code></p>
+      </div>
+      <div class="card">
+        <h3>The 18 bottom moves of the second counter</h3>
+        <p>Between its stock (a run of <code>w = 10101011</code>) and its lowest marker the second counter has a short string, the bottom. A carry that reaches the bottom is answered in one of 18 ways, in a fixed round that uses 11 words of the stock and makes two new markers and one inert string. Each move is a Lean theorem for every stock length and every block length (<code>bottom_1</code> to <code>bottom_18</code>, generated from a symbolic run). In the first move the packet crosses the whole stock and steps the marker of the block on its left (proved for all four digits of that marker; at digit 3 it goes on to the left and comes back). Also proved: the packet passes the five irregular inert strings of the oldest levels like any other. 32 theorems. Not covered: levels 10 and 12 (the top) of the second counter, that the run stays in this round, and the end of the stock.</p>
+        <p class="where"><code>lean/Zone.lean</code>, <code>lean/zone_rules.py</code>; README section 'The bottom of the second counter'</p>
+      </div>
+      <div class="card">
+        <h3>One nested counter, and how a used-up stock is replaced</h3>
+        <p>The tape left of the head is a list of levels, inert strings and stocks. <code>nested_step</code> is the rule for one packet on every such list: a carry goes through levels, inert strings and whole stocks into the counter on the left and comes back. <code>conv_run</code> is the step at the end of a stock, any number of times: three words u of the block on the left become one swept word w, and the counter there gets one ordinary packet. Not covered: 13 of the 51 levels and stocks of the start tape of the second counter, the first and the last move of the conversion, and visits to the blank left end.</p>
+        <p class="where"><code>lean/Nested.lean</code>, <code>lean/nested_rules.py</code>; checked against the machine by <code>py/nested.py</code>; README section 'One nested counter'</p>
+      </div>
+      <div class="card">
+        <h3>Tapes on which the machine provably runs forever</h3>
+        <p>There is a left end that answers every carry and never runs out: one of five tips on blank tape and any number of copies of a fixed string of 48 cells. Theorem <code>regular_never_halts</code>: every tape of the first counter's form with this left end runs forever, for all digits, block lengths and numbers of markers. About 3 of 100 small random tapes end like this. Whether the run from blank tape ever does is not known.</p>
+        <p class="where"><code>lean/Regular.lean</code>, <code>lean/regular_rules.py</code>; README section 'Left ends'</p>
+      </div>
+      <div class="card">
+        <h3>What a collapse does to the counters on its right</h3>
+        <p>When a left end is used up and all digits are 3, the head sweeps the whole row to the right, turns on the blank tape and erases the row on its way back. A block of k words leaves only a gap of 6k&minus;7 zeros, and each marker a fixed mark of 27 cells. Theorem <code>counter_collapse</code>: this holds for any number of markers and all block lengths, for every left end that lets the head out in state E. Theorem <code>counter_collapse_K</code>: two of the inert strings of the second counter (K and I5) turn the sweep round; then only the part left of the string is erased. The levels are those of the first counter's form.</p>
+        <p class="where"><code>lean/Collapse.lean</code>, <code>lean/collapse_rules.py</code>; README section 'What a collapse does'</p>
+      </div>
+      <div class="card">
+        <h3>The way back over the string: even or odd distance decides</h3>
+        <p>The new counter in the gap moves its right end by four cells with every packet that is answered. Theorems <code>normal_return</code> and <code>second_sweep</code>: when it meets the string K or I5, an even distance gives an ordinary return and an odd one a second sweep, for every distance and every tape on the left that answers the packets needed. Over a regular left end no condition is left (<code>normal_return_regular</code>). Whether the left part of the real tape answers that many packets is open. A later collapse could change even to odd, so an ordinary return for every long block is not proved and may be false.</p>
+        <p class="where"><code>lean/Gap.lean</code>, <code>lean/gap_rules.py</code>; README section 'The way back over the string'</p>
+      </div>
+      <div class="card">
+        <h3>Even or odd distance is set at the left edge</h3>
+        <p>In the whole run from blank tape, zeros left of the head stand only at even distances from the leftmost visited cell (<code>run_row</code>). From the left edge on, the head can come back over a string in D (ordinary return) only at an odd distance and in E (a new sweep) only at an even one, whatever stands on the right (<code>answer_or_sweep</code>). Only a visit to the left edge can change this parity. How many such visits the real row gets is open.</p>
+        <p class="where"><code>lean/Parity.lean</code>; README section 'The left edge decides'</p>
+      </div>
+      <div class="card">
+        <h3>No halt away from the left edge</h3>
+        <p>With blank tape on the right and any row of the pairs 10 and 11 on the left, the machine does not halt from any state before the head goes left of that row (<code>no_halt_inside</code>). So a halt is possible only after a visit to the left edge.</p>
+        <p class="where"><code>lean/Inside.lean</code>; README section 'The left edge decides'</p>
+      </div>
+      <div class="card">
+        <h3>What a halt needs</h3>
+        <p>If the machine halts before it comes back to the left edge, then at the last visit there the tape had a 0 at an even distance from the edge with a 1 right of it (<code>halt_needs_01</code>). In state C at an even distance the head runs over any row of the pairs 01 and 11 without turning (<code>cross_grid</code>).</p>
+        <p class="where"><code>lean/Front.lean</code>; README section 'What a halt needs'</p>
+      </div>
+      <div class="card">
+        <h3>No halt before the next visit to the left edge</h3>
+        <p>After step 35,837 the run from blank tape does not halt before the head goes left of its left edge again (<code>blank_edge</code>). That next visit comes with the collapse at step 4.39&middot;10<sup>15</sup> (seen in the exact simulation). So the first counter cannot halt, however long it lasts.</p>
+        <p class="where"><code>lean/Edge.lean</code>; README section 'What a halt needs'</p>
+      </div>
+      <div class="card">
+        <h3>Only a collapse can halt</h3>
+        <p>From every step of the run at which the tape from the head to the right is blank, there is no halt before the head goes left of all cells visited so far (<code>safe_return</code>). So no counter, first, second or later, can halt while its left end lasts. A halt can only come after a visit to the left edge and before the next return to the blank right end.</p>
+        <p class="where"><code>lean/Return.lean</code>; README section 'What a halt needs'</p>
+      </div>
+      <div class="card">
+        <h3>The long first sweep of a collapse does not halt</h3>
+        <p>After a return to the blank right end, no halt comes before the second visit to the left edge, for every row (<code>first_visit_safe</code>). If the head stands in E at the edge in front of ten zeros and a tape without 01 at even heights, the long sweep that follows does not halt (<code>long_sweep_safe</code>). All 75 collapses seen in 160 rows with the real left end reach this position at their third visit. Open is what happens after a stopped sweep has come back to the edge.</p>
+        <p class="where"><code>lean/Collapses.lean</code>; README section 'What a halt needs'</p>
+      </div>
+      <div class="card">
+        <h3>Any row on the grid is crossed after a collapse</h3>
+        <p>The counter that is rebuilt in a gap meets any untouched row whose zeros lie at even distances from the left edge in state C, and the head runs over all of it (<code>cross_any</code>). This holds for every length of the gap and every such row, as long as the left part answers the packets needed. With zeros at odd distances there is no halt before the next visit to the left edge (<code>halt_needs_01</code>). Open is what happens when the left part stops answering.</p>
+        <p class="where"><code>lean/AnyRow.lean</code>, <code>lean/Front.lean</code>; README section 'What a halt needs'</p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -158,6 +227,26 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
       </div>
       <div class="card">
+        <h3>The blocks are a base-4 counter</h3>
+        <p>From about step 45,600 to step 4.39&middot;10<sup>15</sup> the tape at each trip is P M<sub>1</sub> u^n<sub>1</sub> ... M<sub>k</sub> u^n<sub>k</sub> J T u^N followed by a 1^9, with each M one of four words and T one of four words. A trip moves T to its next state; a marker going from 3 to 0 moves the marker on its left; a marker going from 1 to 2 or 3 to 0 adds one word u to the block on its right. A jump simulator that applies this rule for up to 4<sup>9</sup> trips at a time and simulates the carries into P exactly agrees with the plain exact run (39 jumps and 75 checkpoints compared up to 2&middot;10<sup>10</sup> steps), and its tape after 143 jumps is the tape of the plain run at step 4,391,015,777,587,890.</p>
+        <p class="where">README section 'Exact growth', <code>py/jump.py</code>, <code>py/levels.py</code>, <code>py/validate.py</code></p>
+      </div>
+      <div class="card">
+        <h3>The row collapses at step 4.39&middot;10^15</h3>
+        <p>The lowest carry of the counter eats a stock <code>a^64</code> (5 and 2 words alternately, at trips whose gaps double), then older cells. Between steps 4,391,015,777,587,890 and 4,391,069,107,055,663, with blocks 191, 767, 3071, ..., 3145725 and 12,582,912 = 3&middot;4<sup>11</sup>, every block is turned into ones and then zeros, and a new counter is built through the zeros. So the run is not a bouncer and non-halting does not follow from the counter rule alone.</p>
+        <p class="where">README section 'Exact growth'; <code>c/msimh.c</code>, <code>py/dec.py</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in 3.07&middot;10^19 steps</h3>
+        <p>The run-length simulator with 24-cell blocks ran from blank tape to step 30,656,394,436,624,869,166 without halting. It is exact; with 6-cell blocks it agrees with <code>msim.c</code> at 10<sup>13</sup> steps.</p>
+        <p class="where"><code>c/msimh.c</code>, README section 'Deep exact run (24 December 2026)'</p>
+      </div>
+      <div class="card">
+        <h3>No proof by a small automaton that reads pairs</h3>
+        <p>No finite automaton with up to 8 states that reads the tape left of the head as a single 1 and then pairs 10 and 11 proves that the machine never halts (exhaustive search). This says nothing about larger automata or other kinds of proof.</p>
+        <p class="where"><code>regular/pairs.cpp</code>; README section 'The left edge decides'</p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -169,12 +258,62 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>A counter in the markers</h3>
         <p>The markers between the blocks (such as <code>a^4 u 1^4</code>, <code>a^7</code>, <code>a 1^6 a^4</code>, with a = 10) cycle through a few shapes; the 1 : 4 rates suggest that each marker is a base-4 digit that moves the next block on by one word per cycle.</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 5523 visits to the tape ends show 693 different kinds of change (345 of them first seen in the second half); the 10 most common cover only 88%. A visit often changes the tape far from the end the head came from (50% of visits change a word in the far half; median 1 words changed, 90th percentile 2856): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (2692 → 6375 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^8 steps. Commonest kinds: R-end visits D→D (2762 times): z0 → 7, rewriting b^* to 0 c^* at N0 | R-end visits D→D (1381 times): x0 at M → x0 − 3; x1 at M → x1 + 4; z0 → 2; z1 → 2; z2 → 3, rewriting 0 c^* to b^* c^* b^* at N1 | R-end visits D→D (690 times): x0 at M → x0 − 2; x1 at M → x1 + 4; x2 at M → x2 + 4; x3 at M → x3 − 4; z0 → 3, rewriting 0 c^* to b^* at N1.</p>
+        <p class="where"><code>holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
+      <div class="card">
+        <h3>The second counter lasts at least 4^1144000 trips</h3>
+        <p>After the collapse the zeros are used up by about 8&middot;10<sup>15</sup> steps. What remains is a run of 6,291,404 copies of <code>10101011</code> and, right of it, a new base-4 counter with the same rule (2,694 consecutive exact trips agree with it). Every two new digits cost exactly 11 words of the run (digits 14 to 74, no exception), so the run lasts about 1,144,000 digits. A jump simulator that applies the counter rule between exactly simulated carries shows 74 digits and 4.85&middot;10<sup>45</sup> trips without a halt. When the stock is gone there is no collapse: on a shortened stock (20 words, same remainder mod 11, carries simulated exactly) the dead counter on the left wakes up, turns its top block of 3,145,724 words into a new stock of 2,097,149 copies of <code>10101011</code>, and the live counter goes on. The rules are read off the runs, not proved.</p>
+        <p class="where">README section 'The second counter'; <code>py/g2/</code></p>
+      </div>
+      <div class="card">
+        <h3>The end of a stock is one event: the block on its left becomes the next stock</h3>
+        <p>On 38 synthetic tapes (stocks of 9 to 30 words; blocks of 101 to 4,000,001 words left of a stock of 12 words) no run halts, and each time the block <code>u^n</code> left of the used-up stock is turned into a new stock, three words u for two words w: floor(2(n+1)/3) - 11 words in all 16 runs with a stock of 12 words. The counters left of a stock are not dead: one carry in every 18 crosses the stock and steps them. The step that does it is proved, see the next claim; the final count is read off exact runs of synthetic tapes.</p>
+        <p class="where">README section 'The bottom of the second counter'; <code>py/g2/endings.py</code>, <code>py/g2/zonelog.py</code></p>
+      </div>
+      <div class="card">
+        <h3>Halts need a visit to the blank left end, and are rare after the first visits</h3>
+        <p>No halt on 60,000 random tapes made of the pairs 10 and 11 while the head stays inside them (proved below). On 20,000 such tapes with a blank left end, 597 halted before the second visit to it from more than 60 cells away, 2 in the 52,914 cases after two to four visits, and none in the 31,728 cases after five to eleven. Regular invariants from windows of up to 28 cells do not prove that late tapes are safe.</p>
+        <p class="where">README section 'One nested counter'; <code>regular/</code></p>
+      </div>
+      <div class="card">
+        <h3>Random tapes halt early or hardly ever</h3>
+        <p>Of 14,000 random start tapes, 453 halt before step 10<sup>4</sup>, 79 in the next power of ten, 16 in the next, and 3 between 10<sup>6</sup> and 3&middot;10<sup>6</sup> steps. In that last stretch 52 tapes are found in the mode that provably never halts. In 1,400 tapes followed to 3&middot;10<sup>7</sup> steps, none halts after 10<sup>6</sup>. This suggests that the machine does not halt from blank tape; it proves nothing about that one run.</p>
+        <p class="where"><code>regular/fate.c</code>; README section 'Left ends'</p>
+      </div>
+      <div class="card">
+        <h3>The left end of the real tape: no halt, then a second collapse</h3>
+        <p>The left end meets the rest of the tape only through identical carries, so its future can be computed alone. The left end left by the first collapse (stock <code>a^762</code>) survives until that stock is used up, and then the row collapses again without a halt. The next claims say what the collapse does to the row.</p>
+        <p class="where"><code>py/left_end.py</code> (compared with exact cell runs from 204 starting points); README section 'Left ends'</p>
+      </div>
+      <div class="card">
+        <h3>A collapse that is stopped by a string K repairs a long row</h3>
+        <p>After the sweep has turned at a string K or I5, the machine builds a new counter in the gaps left of it. In 3,240 random rows the head then came over the string in one of two ways, and never halted. With a last block of at least 400 words it was always an ordinary return (240 rows): the counters on the right go on, with a new left end. With shorter blocks it was mostly a second sweep, which erases them too. For single blocks this was checked for every length from 2 to 20,000 words: a second sweep up to 399, an ordinary return from 400 on. A run by jumps extends it to about 3.85&middot;10<sup>17</sup> words. There the new counter itself collapses. In 140 small rows with the same strings that collapse always changed even to odd, so longer blocks, up to the next collapse, probably get a second sweep. The real blocks have about 4<sup>100</sup> words or more, and the real row was not followed.</p>
+        <p class="where"><code>py/collapse.py over</code>, <code>py/gap.py</code>, <code>py/follow.py</code>, <code>py/parity.py</code>, <code>regular/gap.c</code>; README sections 'What a collapse does' and 'The way back over the string'</p>
+      </div>
+      <div class="card">
+        <h3>After a collapse, rows off the grid can halt when the new counter collapses</h3>
+        <p>In all halting runs traced, the counter in the gap eats part of a row off the grid and collapses; the rest of the row is then on the grid, and the new sweep meets its first pair 01 in state E. For random rows and gaps of 20 to 90 cells about one in ten to one in five of the runs that end halts. For gaps of 120 cells or more none of 4,260 runs ended in 10<sup>6</sup> steps, so nothing is known about long gaps. With rows made of the real blocks and strings nearly all runs finish: 100 of 16,457 halt for gaps of 20 to 60 cells, none of 3,263 for 90 and 120. With the real left end, one block and then random strings, none of 15,292 rows halted (274 unfinished).</p>
+        <p class="where"><code>regular/gap_halts.cpp</code>, <code>regular/gap_real.cpp</code>, <code>regular/behind.cpp</code>; README section 'What a halt needs'</p>
+      </div>
+      <div class="card">
+        <h3>After a collapse: no halt from the real left end, but some other left ends halt</h3>
+        <p>The tape after a collapse was written down with the rule and followed on. With the left end that the real tape has when its stock is used up: no halt on 3,000 random rows in 10<sup>7</sup> steps, and none on 48 in 10<sup>9</sup>. With 3,000 other random used-up left ends, 71 halt within 10<sup>7</sup> steps. So collapses are not always survived. The rows are random ones of the first counter's form, not the real row.</p>
+        <p class="where"><code>py/collapse.py</code>, <code>regular/life.c</code>; README section 'What a collapse does'</p>
+      </div>
+      <div class="card">
+        <h3>140 synthetic runs: no halt, and the collapse has period 7 in the stock length</h3>
+        <p>With the first stock <code>(10)^66</code> replaced by <code>(10)^N</code>, N = 2 to 76, exact runs of about 10<sup>17</sup> steps never halt; each has one collapse, and the chain of runs it leaves depends on N mod 7, with one more run (four times the last) for 7 more words. The second counter with its stock cut to 0 to 40 words does not halt or collapse in 10<sup>16</sup> steps. Continued with the jump simulator, the runs N = 2 to 25 do not halt either; five of them (N = 2, 4, 5, 9, 10) reach a second collapse. These are other start tapes, so they say nothing certain about the real run; the rules are read off, not proved.</p>
+        <p class="where">README section 'Synthetic stocks'; <code>py/synth/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The only halting transition is F reading 1. <b>Next step (5 December 2026).</b> Work out the markers as digits: sample the tape at each trip, write it as the list of block lengths of u = 101011 with the marker between each pair, and fit how a trip changes a marker and when the smallest blocks are rebuilt. The blocks grow at rates 1 : 4 : 16, so a base-4 counter in the manner of family R04 (<code>FAMILIES.md</code>) is the first model to try. 1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA has the same table (<code>holdouts/related.json</code>), so it may share the marker rule.</p>
+        <p>Not known. The only halting transition is F reading 1; the machine halts exactly when A reads a 0 followed by 1 0 1. <b>Next step (24 December 2026).</b> Find a closed list of marker shapes that the collapse and the rebuild never leave (three digit sets, inert strings and tails are known so far); only then can the collapse (period 7 in the stock length), the waking of a dead counter and the end of the chain be stated and proved as rules for all generations. The counter rule is proved in Lean for any number of markers, for rows with the inert string K, and so are the 18 bottom moves by which the second counter feeds on its stock; they are joined in one Lean model of a nested counter, with the step that replaces a used-up stock. What is missing for a proof is the blank left end: either that every collapse, which starts there, is survived, or that the run reaches the left end of <code>regular_never_halts</code>, on which it provably runs forever. 1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA has the same table (<code>holdouts/related.json</code>), so it probably runs the same counter.</p>
       </div>
     </div>
   </section>

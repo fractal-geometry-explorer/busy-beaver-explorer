@@ -1,5 +1,8 @@
 # 1RB1RD_1LC0RE_1LD1LC_1RA0LE_1LC0RF_0RD---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 139727. A bouncer on the left; on the right a list of runs of 1s separated by 00 whose lengths are 13, 19, 25, 31, ... (13 + 6i), sorted, with multiplicities that fall off from one length to the next (616, 188, 121, 37, 22, 7, 4, 1 at 10^9 steps).
 
 **Decided outside: it halts.** busycoq PR 93 (Alex Havrilla of DeepMind) proves it in Rocq; compiled here with Coq 8.20.1, no axioms. The proof reflects the tape and renames the states (A, B, C, D become C, D, A, B) to get the table `1RB1RA_1LC0RE_1LD1LB_1RA0LE_1RA0LF_0LB---` started in C, and runs a fast engine over rows of digit words `D n = 1 (11)^n 00`, every step of it proved sound, from blank tape to the halt (2,452,242 engine steps); see the explainer page.

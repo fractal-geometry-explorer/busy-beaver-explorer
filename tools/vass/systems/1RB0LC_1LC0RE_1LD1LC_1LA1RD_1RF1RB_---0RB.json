@@ -1,0 +1,364 @@
+{
+"machine": "1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB",
+"threshold": 5,
+"modes": [
+{
+"rule": "visit_L_1",
+"shape": "0^inf D> (1)^v0+2 0 (1)^v2+2 0^inf",
+"after": "0^inf C> (1)^v0+1 0 (1)^v2+3 0^inf",
+"counters": [
+"v0",
+"v2"
+],
+"steps": "2 * v0 + 4",
+"full_tape": true,
+"observed": 451
+},
+{
+"rule": "visit_L_2",
+"shape": "0^inf D> (1)^v0+2 0 (1)^v2+2 0 (1)^v4+2 0^inf",
+"after": "0^inf C> (1)^v0+1 0 (1)^v2+3 0 (1)^v4+2 0^inf",
+"counters": [
+"v0",
+"v2",
+"v4"
+],
+"steps": "2 * v0 + 4",
+"full_tape": true,
+"observed": 490
+},
+{
+"rule": "visit_L_3",
+"shape": "0^inf D> (1)^v0+2 0 (1)^v2+2 0 (1)^v4+2 0 (1)^v6+2 0^inf",
+"after": "0^inf C> (1)^v0+1 0 (1)^v2+3 0 (1)^v4+2 0 (1)^v6+2 0^inf",
+"counters": [
+"v0",
+"v2",
+"v4",
+"v6"
+],
+"steps": "2 * v0 + 4",
+"full_tape": true,
+"observed": 55
+}
+],
+"edges": [
+{
+"from": 0,
+"lo": [
+0,
+0
+],
+"hi": [
+0,
+null
+],
+"res": [],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 8,
+"seen": [
+"0",
+"1",
+"HALT"
+]
+}
+},
+{
+"from": 0,
+"lo": [
+1,
+0
+],
+"hi": [
+1,
+null
+],
+"res": [],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 8,
+"seen": [
+"0",
+"HALT"
+]
+}
+},
+{
+"from": 0,
+"lo": [
+2,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [
+[
+0,
+2,
+0
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 24,
+"seen": [
+"0",
+"1",
+"HALT"
+]
+}
+},
+{
+"from": 0,
+"lo": [
+2,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [
+[
+0,
+2,
+1
+]
+],
+"to": 0,
+"A": [
+[
+"1/2",
+"1"
+],
+[
+"1/2",
+"0"
+]
+],
+"b": [
+"11/2",
+"-3/2"
+],
+"level": "observed",
+"info": {
+"samples": 24,
+"max_steps_seen": 149
+}
+},
+{
+"from": 1,
+"lo": [
+0,
+0,
+0
+],
+"hi": [
+null,
+null,
+null
+],
+"res": [],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 64,
+"seen": [
+"0",
+"1",
+"2",
+"HALT"
+]
+}
+},
+{
+"from": 2,
+"lo": [
+0,
+0,
+0,
+0
+],
+"hi": [
+null,
+null,
+null,
+null
+],
+"res": [],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 256,
+"seen": [
+"0",
+"1",
+"2",
+"HALT"
+]
+}
+}
+],
+"init": null,
+"notes": [],
+"screen": {
+"machine": "1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB",
+"rules": 3,
+"counters": 4,
+"context_rules": 0,
+"rule_instances_checked": 24,
+"rule_check_failures": [],
+"run": {
+"steps": 1000000000,
+"visits": 2700,
+"halted": null
+},
+"t_events": 13.1,
+"t_build": 13.1,
+"proved": {
+"edges": {
+"chain:GAP": 3
+},
+"pure_vass": true
+},
+"late_visits_matching": "74 of 200",
+"inits": {
+"first": {
+"step": 76,
+"mode": 0,
+"v": [
+6,
+0
+]
+},
+"late": {
+"step": 800047718,
+"mode": 0,
+"v": [
+2472,
+1230
+]
+}
+},
+"forward_proved": {
+"first": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 0,
+"v": [
+6,
+0
+],
+"door": {
+"to": "GAP",
+"guard": "always",
+"why": ""
+}
+},
+"late": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 0,
+"v": [
+2472,
+1230
+],
+"door": {
+"to": "GAP",
+"guard": "always",
+"why": ""
+}
+}
+},
+"closed": {
+"edges": {
+"observed:GAP": 5,
+"observed:rule": 1
+},
+"seconds": 16.0,
+"all_exact": false,
+"doors": 5,
+"halt_doors": []
+},
+"forward_closed": {
+"first": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 0,
+"v": [
+6,
+0
+],
+"door": {
+"to": "GAP",
+"guard": "v0 >= 2, v0 mod 2 = 0",
+"why": "unfit"
+}
+},
+"late": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 0,
+"v": [
+2472,
+1230
+],
+"door": {
+"to": "GAP",
+"guard": "v0 >= 2, v0 mod 2 = 0",
+"why": "unfit"
+}
+}
+},
+"t_forward": 16.0,
+"replay_late": "0 of 73",
+"backward": {
+"halt": {
+"targets": 0,
+"status": "no such door"
+},
+"any_door": {
+"targets": 5,
+"first": {
+"status": "in-set",
+"exact": false,
+"search": "exact",
+"boxes": 3
+},
+"late": {
+"status": "in-set",
+"exact": false,
+"search": "exact",
+"boxes": 3
+}
+}
+},
+"notes": [],
+"seconds": 16.0
+}
+}

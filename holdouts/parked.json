@@ -1,10 +1,10 @@
 {
  "_about": "Work that is parked: deliberately not being pursued for now. rank.py reads this file and keeps parked machines and attacks out of its top recommendations (they stay in the full ranking, marked parked). A parked item with no machines parks one line of attack only; its machines stay open to other routes. Edit this file when work is parked or picked up again.",
- "asof": "14 December 2026",
+ "asof": "25 December 2026",
  "source": "The 'left out because it's parked' list of the 14 December brainstorm of 50 new things to work on, and the one-lemma board's excluded list.",
  "items": [
   {"key": "vampire", "title": "Vampire family halts (orbits O1 to O4)", "since": "5 December 2026",
-   "why": "Certifying the reported halts needs orbit runs with numbers of about 7*10^11 bits and a chunked 2-adic check in Lean; parked until a large-memory machine is available.",
+   "why": "Certifying the reported halts needs orbit runs with numbers of about 7*10^11 bits and a chunked 2-adic check in Lean; parked until a large-memory machine is available. On 21 December the user decided against larger servers, so it stays parked.",
    "machines": ["1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD", "1RB---_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE",
                 "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---", "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---",
                 "1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF", "1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA",
@@ -35,6 +35,9 @@
   {"key": "steptwins", "title": "Step-for-step twins as equivalences", "since": "14 December 2026"},
   {"key": "g10base3", "title": "Base-3 tricks of PR 144 for G10", "since": "14 December 2026"},
   {"key": "lean256", "title": "The 256 GB Lean checker", "since": "14 December 2026"},
-  {"key": "busycoq108", "title": "busycoq PRs 108 and 109", "since": "14 December 2026"}
+  {"key": "busycoq108", "title": "busycoq PRs 108 and 109", "since": "14 December 2026"},
+  {"key": "r07wall", "title": "The wall step of the R07 up/down counters", "since": "23 December 2026", "why": "Whether every walk stops below the top of the counter is a coin-flip lottery decided in the dense low digits (WALL.md of the first machine), a Collatz-type question with no proof route; the Lean reduction to the closed map stays.", "machines": ["1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB", "1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---", "1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE"]},
+  {"key": "f09walls", "title": "Fronts and walls of 1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC", "since": "25 December 2026", "why": "Words of the right form halt when the distances between fronts are tuned to ratio 4 (decode/STACK.md, 'A train of fronts that halts'), so no argument from the form of the word can work. A proof needs a law for the distances between fronts in the blank-tape run, and none is known.", "machines": ["1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC"]},
+  {"key": "t27pair", "title": "An invariant against halting for 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---", "since": "25 December 2026", "why": "The two short groups that come before nearly all known halts cannot be excluded by a rule that ignores the sizes of long blocks, and rules about windows of up to 50 cells reach a halt. Walls that meet leave lists of plain numbers; the real ones avoid all known halting lists, but every rule that remembers only a few neighbours reaches a halt after some rounds. A proof needs two things: that 2 2 6 ... 6 3 2 x with x = 4 mod 8 never arises inside the tape, and that none of the short bad endings (50 known) arises at the right end (README, 'When two walls meet').", "machines": ["1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---"]}
  ]
 }

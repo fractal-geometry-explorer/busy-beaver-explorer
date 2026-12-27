@@ -1,6 +1,6 @@
 # Machines whose halting questions are the same
 
-Can the 552 open holdouts be grouped so that one proof settles several of them? This page reports a search for
+Can the 552 holdouts open when this search was made be grouped so that one proof settles several of them? This page reports a search for
 pairs that provably halt together, beyond the relations already found by `related.py` (`related.json`: the same table
 with another start, the same run, slowed copies, the same tapes up to a shift or mirror). **The result is negative.
 No new pair could be proved cheaply, so 552 distinct open questions remain.** The tools stay in `tools/` for later
@@ -36,6 +36,16 @@ tape if and only if `1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE` does (`halts_iff
 [`1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean`](1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/README.md)). The part of the tape that holds the extra word, cut off at a fixed cell, is
 a finite *shield*: whatever the rest of the tape does, both runs answer every visit the same way (section "The F11 pair
 without GoodPair" below).
+
+**Update (25 December 2026).** The ray pair: `1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE` halts from blank tape if and only if
+`1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD` does (`RayPair.halts_iff`, kernel only, in [`ray-pair/`](ray-pair/README.md)). One table, two
+starts. The tapes become equal except at the left end, and nine pairs of words cover every way the two ends can differ, once the cells they come
+to share are handed to the common part (`tools/lean/TM/MovingShield.lean`). The pair was found by the shadowing screen of
+`tools/endscreen`.
+
+**Update (25 December 2026).** Nine holdouts contain one core of seven transitions, halt on the same pattern, and differ only
+when a sweep runs into four 0s ([`halving-cascade/README.md`](halving-cascade/README.md), section 7; Lean `Core.halt_together`).
+This is not an equivalence from blank tape: the runs part at the far end of the tape.
 
 ## Method
 
@@ -672,11 +682,15 @@ machine's README.
 
 `1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---` halts from blank tape exactly when `1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF` does. busycoq's maintainer proved it in [`verify/Eqv_Long45.v`](https://github.com/ccz181078/busycoq/blob/1db1e73/verify/Eqv_Long45.v) (BB6 1db1e73): both machines (the second mirrored) run one common stack machine whose frames are complementary, 0 followed by n+1 ones in one and 1 followed by n+1 zeros in the other, with the right side shared. Compiled here with Coq 8.20.1 (7 s, closed under the global context, coqchk OK). Neither machine is decided.
 
+## The stage pair (24 December 2026)
+
+`1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---` halts from blank tape exactly when `1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA` does, provided that the first never reads a 1 in state D with three 0s on its left. Lean kernel, [`stage-pair`](stage-pair/README.md) (`StagePair.halts_iff_of_not_exit`). The tables differ in most entries, but the runs keep meeting: a joint machine with 31 rules runs both on a tape with four symbols, and a closed tape language with 1,160 windows leaves it only two places to stop, the common halt and the shape in the condition. The shape did not occur in 3·10^9 steps. Excluding it is open, so this is a conditional tie, and neither machine is decided.
+
 ## Count
 
-Of the 552 open holdouts, none are newly proved equivalent here. The one-way implication
+Of the 552 holdouts then open, none are newly proved equivalent here. The one-way implication
 `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RB_0RC---` ⇒ `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RC---` was already known, and
-both machines are claimed halting upstream. **552 distinct open questions remain.** Ten F05 twin pairs and six F05
+both machines are claimed halting upstream. **The 552 remained 552 distinct open questions.** Ten F05 twin pairs and six F05
 start-twin pairs (above; a seventh parts), and the G05 1010-sea mirror pair (above), now share questions under proved conditions: 31 machines in 14 classes, so
 for planning purposes they count as 14 questions, not 31. The relations in `related.json`
 still say which questions are likely to have the same answer and should be attacked together, but none of them is a
@@ -696,3 +710,27 @@ python3 tools/py/shield.py 1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA--- L 260 2e7 3
 gcc -O2 -o items_pair holdouts/1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---/c/items_pair.c && ./items_pair 1e11
 python3 holdouts/1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE/py/partner.py check 14
 ```
+
+## Two token counters, linked up to one condition (25 December 2026)
+
+`1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD` and `1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA` share a table (up to renaming) and, after fewer
+than 200 steps, a tape up to two extra 1s at the right end. They halt together unless some arrival at the right end is bad
+(`halts_iff_of_never_bad`, kernel only, in the first machine's `lean/Link.lean`). The first 26 arrivals are good (`native_decide`; 14 by
+the kernel). For other left words bad arrivals exist and the runs part, so this is not yet an equivalence; see the first
+machine's README, "The link". Later the same day: both follow one explicit map
+from epoch to epoch, and neither halts if it can always be applied (`epoch_sound`, `never_halts`, `lean/Reset.lean`; 40 epochs checked).
+
+## One wall counter, two starts (25 December 2026)
+
+`1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA` is, up to renaming states, the table of
+`1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---` started in state E instead of A. The tables differ in one move, which
+costs the second machine two extra steps before both have the same tape and state (Lean, kernel: `halts_iff_blank`,
+`1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/lean/Twin.lean`). The two runs have no sample tape in common in their first
+450,000 sweeps, so this is a shared set of rules and not a tie: the count of open questions stays the same.
+
+## Tables that differ but follow the same rules (25 December 2026)
+
+A screen of all pairs of the 608 holdouts, under every renaming and mirror, found 25 pairs whose tables differ in one or two moves while the machines
+still follow the same rules, from different starts. None had an exception in 10^8 steps, and six pairs are proved in Lean, four of them new. The runs of a
+pair did not meet in 5·10^8 steps, so no two open questions become one. No open machine is paired with a decided one. The
+list and the proofs are in [`two-starts`](two-starts/README.md).

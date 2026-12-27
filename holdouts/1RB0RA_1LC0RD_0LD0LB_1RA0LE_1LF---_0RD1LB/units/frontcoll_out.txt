@@ -1,0 +1,19 @@
+edge, 16 units in front, gaps 0 to 4: 300000 rows, 11811464 trips, halts 7828, phase does not fit 0, row used up 0
+  groups of close units: 2 units 14514, 3 units 34842, 4 units 47033, 5 units 50705, 6 units 53590, 7 units 57490, 8 units 62465, 9 units 69301, 10 units 78096, 11 units 88209, 12 units 100462, 13 units 115117, 14 units 132156, 15 units 168196, 16 units 305085, 17 units 935,
+  moments with lone pieces: 1 4684047, 2 2065544, 3 555543, 4 106754, 5 16109, 6 2073, 7 235, 8 30,
+  first halting row: 0v0 0u0 4v4 2v2 2u6 4u0 4u8 4u4 0v4 2u6 0u6 0v2 2v8 2v4 0v4 2v2 (26u0)12 
+edge, 16 units in front, gaps 8 to 10: 4000000 rows, 240000000 trips, halts 0, phase does not fit 0, row used up 0
+  groups of close units: 2 units 8260520, 3 units 4725396, 4 units 1075905, 5 units 174007, 6 units 26488, 7 units 3519, 8 units 422, 9 units 57, 10 units 8,
+  moments with lone pieces: 1 28487487, 2 1281415, 3 17776, 4 58,
+edge, 8 units in front, gaps 8 to 14: 3000000 rows, 300000000 trips, halts 0, phase does not fit 0, row used up 0
+  groups of close units: 2 units 9535526, 3 units 2029739, 4 units 196239, 5 units 15193, 6 units 1111, 7 units 68, 8 units 2,
+  moments with lone pieces: 1 23301162, 2 573406, 3 3278,
+edge, 12 units in front, gaps 18 to 56: 1000000 rows, 400000000 trips, halts 0, phase does not fit 0, row used up 0
+  groups of close units: 2 units 1659336, 3 units 2677,
+  moments with lone pieces: 1 2832950, 2 4699,
+set, 12 units in front, gaps 18 to 56: 1000000 rows, 400000000 trips, halts 0, phase does not fit 0, row used up 0
+  groups of close units: 2 units 2009964, 3 units 2806,
+  moments with lone pieces: 1 1774127, 2 2761,
+set, 8 units in front, gaps 8 to 14: 2000000 rows, 200000000 trips, halts 0, phase does not fit 0, row used up 0
+  groups of close units: 2 units 6577444, 3 units 1466602, 4 units 143709, 5 units 11198, 6 units 829, 7 units 58, 8 units 1,
+  moments with lone pieces: 1 13815451, 2 299238, 3 1842, 4 1,

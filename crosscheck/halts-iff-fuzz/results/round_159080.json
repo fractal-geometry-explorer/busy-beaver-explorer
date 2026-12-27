@@ -1,0 +1,33 @@
+{
+ "1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE": {
+  "machine": "1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE",
+  "theorem": "Round.lean: halts_iff (round_ok for every Valid i j J)",
+  "spec": "round_159080.py",
+  "orbit": {
+   "matched": 38,
+   "last_k": 37,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 203826815,
+   "last_raw": 655125312,
+   "seeking_k": 38,
+   "wait": 344874688
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 209,
+   "inside_ok": 190,
+   "inside_halt": 19,
+   "inside_out": 0,
+   "outside": 391,
+   "outside_agree": 355,
+   "outside_differ": 36,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 28
+ }
+}

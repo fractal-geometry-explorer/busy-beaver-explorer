@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "evidence",
+ "title": "Three machines with one table: the rule for a whole cycle proved in Lean, no halt in 10^25 steps",
+ "text": "In every cycle the two front blocks A and B leave, the next counter is A + 4B + 13 and the blocks in the middle grow by 2. This was observed; it is now a theorem for a list of any length. A run in Lean that uses it finds no halt in the first 10^25 steps for any of the three machines (before: 10^9). The rule does not decide whether they halt: that depends on the last blocks of the list.",
+ "rests": "cycle rule by Lean's kernel; the 10^25 steps by compiled evaluation in Lean (native_decide)",
+ "machines": [
+  "1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC",
+  "1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---",
+  "1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB"
+ ]
+}

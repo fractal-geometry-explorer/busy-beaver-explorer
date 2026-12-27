@@ -1,7 +1,7 @@
 {
  "_source": "holdouts/regroup.py, 9 December 2026. Families of the undecided holdouts (standing open, cryptid or pr on the index) that one proof technique could settle together; ranked R01 first. 'set' is the table set (single-linkage at table distance <= 1 up to renaming and mirror; T1 is the largest, and table_sets names each by its smallest member); 'old' is the 13 November family; 'pending' are the machines whose only proof is an uncompiled outside pull request.",
  "asof": "9 December 2026",
- "undecided": 466,
+ "undecided": 454,
  "families": [
   {
    "id": "R01",
@@ -846,7 +846,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -862,7 +862,7 @@
      "map": false,
      "dm": "cryptid",
      "route": "decode",
-     "tier": "",
+     "tier": "orbit",
      "threads": [
       "Decode deep tapes of G11 and G12 machines"
      ]
@@ -880,7 +880,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -896,7 +896,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -929,29 +929,9 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
-     "tier": "",
-     "threads": [
-      "Decode deep tapes of G11 and G12 machines"
-     ]
-    },
-    {
-     "m": "1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---",
-     "id": 27795,
-     "st": "open",
-     "tc": "Shift-overflow counter",
-     "old": "F02",
-     "set": "T62",
-     "set_size": 2,
-     "folder": "holdouts/1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "decode",
-     "tier": "",
-     "threads": [
-      "Decode deep tapes of G11 and G12 machines"
-     ]
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
@@ -966,7 +946,7 @@
      "map": false,
      "dm": "cryptid",
      "route": "decode",
-     "tier": "",
+     "tier": "orbit",
      "threads": [
       "Decode deep tapes of G11 and G12 machines"
      ]
@@ -996,7 +976,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "nearly",
      "threads": []
     },
     {
@@ -1011,7 +991,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": [
       "Decode the R03 cursor-core machines"
@@ -1047,7 +1027,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": [
       "Decode the R03 cursor-core machines"
@@ -1097,7 +1077,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -1113,7 +1093,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": [
       "Decode the R03 cursor-core machines"
@@ -1131,7 +1111,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": [
       "Decode the R03 cursor-core machines"
@@ -1149,7 +1129,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": [
       "Decode the R03 cursor-core machines"
@@ -1199,7 +1179,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -1215,7 +1195,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -1323,8 +1303,8 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
-     "tier": "",
+     "route": "proof",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -1341,6 +1321,22 @@
      "dm": "",
      "route": "proof",
      "tier": "orbit",
+     "threads": []
+    },
+    {
+     "m": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---",
+     "id": 60438,
+     "st": "open",
+     "tc": "Shift-overflow structural counter",
+     "old": "F06",
+     "set": "T120",
+     "set_size": 2,
+     "folder": "holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---",
+     "pr": [],
+     "map": false,
+     "dm": "",
+     "route": "decode",
+     "tier": "nearly",
      "threads": []
     },
     {
@@ -1424,7 +1420,7 @@
      "map": false,
      "dm": "",
      "route": "model",
-     "tier": "",
+     "tier": "nearly",
      "threads": []
     },
     {
@@ -1474,24 +1470,6 @@
      "threads": []
     },
     {
-     "m": "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF",
-     "id": 58953,
-     "st": "open",
-     "tc": "Chaotic 1dCA-like in bell",
-     "old": "F11",
-     "set": "T19",
-     "set_size": 4,
-     "folder": "holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "model",
-     "tier": "lemma",
-     "threads": [
-      "Fit and prove the Sierpinski sweep pair"
-     ]
-    },
-    {
      "m": "1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA",
      "id": 139893,
      "st": "open",
@@ -1503,8 +1481,8 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "model",
-     "tier": "lemma",
+     "route": "proof",
+     "tier": "",
      "threads": [
       "Fit and prove the Sierpinski sweep pair"
      ]
@@ -1537,7 +1515,7 @@
      "pr": [],
      "map": false,
      "dm": "reduction",
-     "route": "neither",
+     "route": "proof",
      "tier": "lemma",
      "threads": []
     },
@@ -1553,7 +1531,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "neither",
+     "route": "proof",
      "tier": "lemma",
      "threads": []
     },
@@ -1617,7 +1595,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "model",
+     "route": "proof",
      "tier": "",
      "threads": []
     }
@@ -1871,11 +1849,9 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
-     "threads": [
-      "Decode deep tapes of G11 and G12 machines"
-     ]
+     "threads": []
     },
     {
      "m": "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---",
@@ -1954,7 +1930,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -1970,7 +1946,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -1986,7 +1962,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     }
    ]
@@ -2143,7 +2119,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "neither",
      "tier": "",
      "threads": []
     },
@@ -2528,7 +2504,7 @@
      "map": false,
      "dm": "cryptid",
      "route": "decode",
-     "tier": "",
+     "tier": "lemma",
      "threads": [
       "Decode deep tapes of G11 and G12 machines"
      ]
@@ -3071,8 +3047,8 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "proof",
-     "tier": "",
+     "route": "model",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -3237,7 +3213,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -3287,22 +3263,6 @@
      "dm": "map",
      "route": "proof",
      "tier": "orbit",
-     "threads": []
-    },
-    {
-     "m": "1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---",
-     "id": 97509,
-     "st": "open",
-     "tc": "Bell-like",
-     "old": "F04",
-     "set": "T46",
-     "set_size": 3,
-     "folder": "holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "decode",
-     "tier": "",
      "threads": []
     },
     {
@@ -3383,7 +3343,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "model",
      "tier": "",
      "threads": []
     },
@@ -3593,8 +3553,8 @@
      "pr": [],
      "map": false,
      "dm": "reduction",
-     "route": "decode",
-     "tier": "",
+     "route": "hunt",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -3609,8 +3569,8 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
-     "tier": "",
+     "route": "model",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -3641,7 +3601,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "model",
      "tier": "",
      "threads": []
     },
@@ -3657,8 +3617,8 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "proof",
-     "tier": "",
+     "route": "model",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -3673,24 +3633,8 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
-     "tier": "",
-     "threads": []
-    },
-    {
-     "m": "1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---",
-     "id": 42011,
-     "st": "open",
-     "tc": "Bell-like",
-     "old": "F04",
-     "set": "T46",
-     "set_size": 3,
-     "folder": "holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "decode",
-     "tier": "",
+     "route": "model",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -3705,8 +3649,8 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "proof",
-     "tier": "",
+     "route": "model",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -3849,7 +3793,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "model",
      "tier": "",
      "threads": []
     },
@@ -3913,7 +3857,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "model",
      "tier": "",
      "threads": []
     },
@@ -3930,22 +3874,6 @@
      "map": true,
      "dm": "",
      "route": "model",
-     "tier": "",
-     "threads": []
-    },
-    {
-     "m": "1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---",
-     "id": 39511,
-     "st": "open",
-     "tc": "Bell-like",
-     "old": "F04",
-     "set": "T46",
-     "set_size": 3,
-     "folder": "holdouts/1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "decode",
      "tier": "",
      "threads": []
     },
@@ -4010,7 +3938,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -4300,7 +4228,7 @@
      "folder": "holdouts/1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC",
      "pr": [],
      "map": false,
-     "dm": "",
+     "dm": "reduction",
      "route": "neither",
      "tier": "orbit",
      "threads": []
@@ -4350,7 +4278,7 @@
      "map": false,
      "dm": "",
      "route": "model",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     }
    ]
@@ -4433,7 +4361,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "lemma",
      "threads": []
     },
     {
@@ -4529,7 +4457,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "lemma",
      "threads": []
     },
     {
@@ -4560,7 +4488,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -4577,7 +4505,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "lemma",
      "threads": []
     },
     {
@@ -4663,22 +4591,6 @@
      "threads": []
     },
     {
-     "m": "1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA",
-     "id": 49956,
-     "st": "open",
-     "tc": "Chaotic Ack-like Bell",
-     "old": "F01",
-     "set": "T113",
-     "set_size": 2,
-     "folder": "holdouts/1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "decode",
-     "tier": "",
-     "threads": []
-    },
-    {
      "m": "1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---",
      "id": 92022,
      "st": "open",
@@ -4691,7 +4603,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "lemma",
      "threads": []
     },
     {
@@ -4711,22 +4623,6 @@
      "threads": []
     },
     {
-     "m": "1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD",
-     "id": 147121,
-     "st": "open",
-     "tc": "Chaotic Ack-like Bell",
-     "old": "F01",
-     "set": "T113",
-     "set_size": 2,
-     "folder": "holdouts/1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "proof",
-     "tier": "",
-     "threads": []
-    },
-    {
      "m": "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB",
      "id": 107251,
      "st": "open",
@@ -4739,7 +4635,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
+     "tier": "lemma",
      "threads": []
     },
     {
@@ -4754,7 +4650,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "model",
+     "route": "proof",
      "tier": "orbit",
      "threads": []
     },
@@ -4802,7 +4698,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "model",
+     "route": "proof",
      "tier": "orbit",
      "threads": []
     },
@@ -4899,7 +4795,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "lemma",
      "threads": []
     },
     {
@@ -4931,7 +4827,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "nearly",
      "threads": []
     },
     {
@@ -4984,11 +4880,9 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
-     "threads": [
-      "Decode deep tapes of G11 and G12 machines"
-     ]
+     "threads": []
     },
     {
      "m": "1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD",
@@ -5018,11 +4912,9 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
-     "tier": "",
-     "threads": [
-      "Decode deep tapes of G11 and G12 machines"
-     ]
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA",
@@ -5037,7 +4929,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "lemma",
      "threads": []
     },
     {
@@ -5053,7 +4945,7 @@
      "map": false,
      "dm": "reduction",
      "route": "model",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -5068,11 +4960,10 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": [
-      "Write the far-end map for 1RB0LD_1LC1RE",
-      "Decode deep tapes of G11 and G12 machines"
+      "Write the far-end map for 1RB0LD_1LC1RE"
      ]
     },
     {
@@ -5087,11 +4978,9 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
-     "tier": "",
-     "threads": [
-      "Decode deep tapes of G11 and G12 machines"
-     ]
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF",
@@ -5138,7 +5027,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
+     "tier": "lemma",
      "threads": [
       "Decode deep tapes of G11 and G12 machines"
      ]
@@ -5152,6 +5041,22 @@
      "set": "T14",
      "set_size": 4,
      "folder": "holdouts/1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---",
+     "pr": [],
+     "map": false,
+     "dm": "",
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
+    },
+    {
+     "m": "1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---",
+     "id": 27795,
+     "st": "open",
+     "tc": "Shift-overflow counter",
+     "old": "F02",
+     "set": "T62",
+     "set_size": 2,
+     "folder": "holdouts/1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---",
      "pr": [],
      "map": false,
      "dm": "",
@@ -5177,8 +5082,8 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
-     "tier": "",
+     "route": "proof",
+     "tier": "pair",
      "threads": []
     },
     {
@@ -5211,11 +5116,9 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
-     "tier": "",
-     "threads": [
-      "Decode deep tapes of G11 and G12 machines"
-     ]
+     "route": "proof",
+     "tier": "orbit",
+     "threads": []
     },
     {
      "m": "1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---",
@@ -5229,8 +5132,8 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
-     "tier": "",
+     "route": "proof",
+     "tier": "nearly",
      "threads": []
     },
     {
@@ -5245,8 +5148,8 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
-     "tier": "",
+     "route": "proof",
+     "tier": "nearly",
      "threads": []
     },
     {
@@ -5261,8 +5164,8 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
-     "tier": "",
+     "route": "proof",
+     "tier": "pair",
      "threads": []
     },
     {
@@ -5278,7 +5181,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "lemma",
      "threads": []
     },
     {
@@ -5294,7 +5197,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "lemma",
      "threads": []
     }
    ]
@@ -5370,24 +5273,6 @@
      ]
     },
     {
-     "m": "1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB",
-     "id": 168919,
-     "st": "open",
-     "tc": "Skelet 1-like Class 1",
-     "old": "F06",
-     "set": "T175",
-     "set_size": 1,
-     "folder": "holdouts/1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "decode",
-     "tier": "lemma",
-     "threads": [
-      "Write the far-end map for 1RB0LD_1LC1RE"
-     ]
-    },
-    {
      "m": "1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---",
      "id": 18251,
      "st": "open",
@@ -5416,7 +5301,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -5496,7 +5381,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -5512,22 +5397,6 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
-     "threads": []
-    },
-    {
-     "m": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---",
-     "id": 60438,
-     "st": "open",
-     "tc": "Shift-overflow structural counter",
-     "old": "F06",
-     "set": "T120",
-     "set_size": 2,
-     "folder": "holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "decode",
      "tier": "",
      "threads": []
     },
@@ -5559,7 +5428,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "model",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -5576,7 +5445,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -5591,7 +5460,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -5607,8 +5476,8 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
-     "tier": "",
+     "route": "proof",
+     "tier": "orbit",
      "threads": []
     }
    ]
@@ -5661,8 +5530,8 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
-     "tier": "",
+     "route": "proof",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -5805,8 +5674,8 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
-     "tier": "",
+     "route": "proof",
+     "tier": "orbit",
      "threads": [
       "Tie the 1010-sea mirror pair"
      ]
@@ -5952,7 +5821,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "nearly",
      "threads": []
     },
     {
@@ -5989,7 +5858,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "lemma",
      "threads": [
       "Decode the defect-gas bouncers"
@@ -6039,7 +5908,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "proof",
+     "route": "neither",
      "tier": "lemma",
      "threads": [
       "Write the irregular tokens' life-cycle table"
@@ -6092,7 +5961,7 @@
      "map": false,
      "dm": "",
      "route": "",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -6107,7 +5976,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "lemma",
      "threads": [
       "Decode the defect-gas bouncers"
@@ -6125,7 +5994,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -6157,7 +6026,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "neither",
      "tier": "",
      "threads": []
     },
@@ -6191,7 +6060,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -6207,7 +6076,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -6239,7 +6108,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "model",
+     "route": "neither",
      "tier": "",
      "threads": []
     },
@@ -6271,7 +6140,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "neither",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -6287,7 +6156,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "neither",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -6303,7 +6172,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "neither",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -6351,7 +6220,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "lemma",
      "threads": [
       "Decode the defect-gas bouncers"
@@ -6404,22 +6273,6 @@
      "route": "model",
      "tier": "",
      "threads": []
-    },
-    {
-     "m": "1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC",
-     "id": 175438,
-     "st": "open",
-     "tc": "Translated Counter",
-     "old": "F08",
-     "set": "T326",
-     "set_size": 1,
-     "folder": "holdouts/1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "proof",
-     "tier": "nearly",
-     "threads": []
     }
    ]
   },
@@ -6455,7 +6308,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -6471,7 +6324,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -6536,7 +6389,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
+     "tier": "lemma",
      "threads": []
     },
     {
@@ -6639,8 +6492,8 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
-     "tier": "nearly",
+     "route": "proof",
+     "tier": "orbit",
      "threads": [
       "Decode the hole-wandering block triple"
      ]
@@ -6657,8 +6510,8 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
-     "tier": "nearly",
+     "route": "proof",
+     "tier": "orbit",
      "threads": [
       "Decode the hole-wandering block triple"
      ]
@@ -6675,8 +6528,8 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
-     "tier": "nearly",
+     "route": "proof",
+     "tier": "orbit",
      "threads": [
       "Decode the hole-wandering block triple"
      ]
@@ -6725,7 +6578,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -6741,8 +6594,8 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
-     "tier": "",
+     "route": "proof",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -6773,8 +6626,8 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "model",
-     "tier": "",
+     "route": "proof",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -6823,7 +6676,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -6962,7 +6815,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -7011,7 +6864,7 @@
      "pr": [],
      "map": false,
      "dm": "reduction",
-     "route": "decode",
+     "route": "hunt",
      "tier": "orbit",
      "threads": []
     },
@@ -7077,7 +6930,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -7157,7 +7010,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "model",
+     "route": "proof",
      "tier": "orbit",
      "threads": []
     },
@@ -7173,8 +7026,8 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
-     "tier": "",
+     "route": "proof",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -7186,22 +7039,6 @@
      "set": "T104",
      "set_size": 2,
      "folder": "holdouts/1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "decode",
-     "tier": "",
-     "threads": []
-    },
-    {
-     "m": "1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE",
-     "id": 12189,
-     "st": "open",
-     "tc": "Quadratic Mess",
-     "old": "F10",
-     "set": "T327",
-     "set_size": 1,
-     "folder": "holdouts/1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE",
      "pr": [],
      "map": false,
      "dm": "",
@@ -7291,8 +7128,8 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
-     "tier": "",
+     "route": "proof",
+     "tier": "lemma",
      "threads": []
     },
     {
@@ -7307,23 +7144,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
-     "tier": "",
-     "threads": []
-    },
-    {
-     "m": "1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---",
-     "id": 69753,
-     "st": "open",
-     "tc": "Unknown",
-     "old": "F11",
-     "set": "T142",
-     "set_size": 1,
-     "folder": "holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "decode",
+     "route": "neither",
      "tier": "",
      "threads": []
     },
@@ -7339,7 +7160,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -7403,7 +7224,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "proof",
+     "route": "model",
      "tier": "",
      "threads": []
     },
@@ -7435,8 +7256,8 @@
      "pr": [],
      "map": false,
      "dm": "acceleration",
-     "route": "decode",
-     "tier": "",
+     "route": "proof",
+     "tier": "lemma",
      "threads": []
     },
     {
@@ -7452,7 +7273,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
+     "tier": "lemma",
      "threads": []
     },
     {
@@ -7582,7 +7403,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
+     "tier": "lemma",
      "threads": []
     },
     {
@@ -7613,8 +7434,8 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
-     "tier": "",
+     "route": "proof",
+     "tier": "nearly",
      "threads": []
     },
     {
@@ -7680,23 +7501,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
-     "threads": []
-    },
-    {
-     "m": "1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB",
-     "id": 143478,
-     "st": "open",
-     "tc": "Spaghetti",
-     "old": "F11",
-     "set": "T241",
-     "set_size": 1,
-     "folder": "holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "decode",
-     "tier": "",
+     "tier": "lemma",
      "threads": []
     },
     {
@@ -7711,24 +7516,8 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
-     "tier": "",
-     "threads": []
-    },
-    {
-     "m": "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB",
-     "id": 726,
-     "st": "open",
-     "tc": "Unknown",
-     "old": "F11",
-     "set": "T260",
-     "set_size": 1,
-     "folder": "holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "decode",
-     "tier": "",
+     "route": "proof",
+     "tier": "lemma",
      "threads": []
     },
     {
@@ -7743,7 +7532,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "hunt",
      "tier": "",
      "threads": []
     },
@@ -7839,7 +7628,7 @@
      "pr": [],
      "map": false,
      "dm": "acceleration",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -7914,6 +7703,12 @@
    "family": "F08",
    "st": "outside",
    "folder": "holdouts/1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD"
+  },
+  {
+   "m": "1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---",
+   "family": "F11",
+   "st": "here",
+   "folder": "holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---"
   },
   {
    "m": "1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---",
@@ -7994,6 +7789,12 @@
    "folder": "holdouts/1RB0LD_1LC0RE_---1LD_1LE1LA_1RA0LF_1LC1RE"
   },
   {
+   "m": "1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB",
+   "family": "F06",
+   "st": "outside",
+   "folder": "holdouts/1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB"
+  },
+  {
    "m": "1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB",
    "family": "R02",
    "st": "outside",
@@ -8012,6 +7813,12 @@
    "folder": "holdouts/1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---"
   },
   {
+   "m": "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF",
+   "family": "R05",
+   "st": "here",
+   "folder": "holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF"
+  },
+  {
    "m": "1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF",
    "family": "F11",
    "st": "outside",
@@ -8022,6 +7829,12 @@
    "family": "F01",
    "st": "outside",
    "folder": "holdouts/1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE"
+  },
+  {
+   "m": "1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---",
+   "family": "R15",
+   "st": "here",
+   "folder": "holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---"
   },
   {
    "m": "1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---",
@@ -8114,10 +7927,34 @@
    "folder": "holdouts/1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA"
   },
   {
+   "m": "1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA",
+   "family": "F01",
+   "st": "here",
+   "folder": "holdouts/1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA"
+  },
+  {
+   "m": "1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB",
+   "family": "F11",
+   "st": "here",
+   "folder": "holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB"
+  },
+  {
    "m": "1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF",
    "family": "F02",
    "st": "outside",
    "folder": "holdouts/1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF"
+  },
+  {
+   "m": "1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD",
+   "family": "F01",
+   "st": "here",
+   "folder": "holdouts/1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD"
+  },
+  {
+   "m": "1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---",
+   "family": "R15",
+   "st": "here",
+   "folder": "holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---"
   },
   {
    "m": "1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC",
@@ -8130,6 +7967,12 @@
    "family": "F02",
    "st": "outside",
    "folder": "holdouts/1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF"
+  },
+  {
+   "m": "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB",
+   "family": "F11",
+   "st": "here",
+   "folder": "holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB"
   },
   {
    "m": "1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB",
@@ -8180,6 +8023,12 @@
    "folder": "holdouts/1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RC---"
   },
   {
+   "m": "1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---",
+   "family": "R15",
+   "st": "here",
+   "folder": "holdouts/1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---"
+  },
+  {
    "m": "1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD",
    "family": "R04",
    "st": "outside",
@@ -8196,6 +8045,18 @@
    "family": "F11",
    "st": "outside",
    "folder": "holdouts/1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_---1RA"
+  },
+  {
+   "m": "1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC",
+   "family": "F08",
+   "st": "outside",
+   "folder": "holdouts/1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC"
+  },
+  {
+   "m": "1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE",
+   "family": "F10",
+   "st": "computed",
+   "folder": "holdouts/1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE"
   },
   {
    "m": "1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA",
@@ -8255,7 +8116,6 @@
   "1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD": "F01",
   "1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD": "R04",
   "1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF": "R02",
-  "1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---": "F11",
   "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA": "F10",
   "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE": "F10",
   "1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD": "F02",
@@ -8347,7 +8207,6 @@
   "1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA": "R15",
   "1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE": "R15",
   "1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF": "F10",
-  "1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB": "F06",
   "1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC": "F02",
   "1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB": "F07",
   "1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF": "F02",
@@ -8387,7 +8246,6 @@
   "1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---": "R14",
   "1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---": "R15",
   "1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---": "F01",
-  "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF": "R05",
   "1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---": "R03",
   "1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---": "R15",
   "1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF": "F11",
@@ -8408,7 +8266,6 @@
   "1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA": "R05",
   "1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE": "R02",
   "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC": "F09",
-  "1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---": "R15",
   "1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---": "R15",
   "1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB": "F11",
   "1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE": "F11",
@@ -8496,7 +8353,6 @@
   "1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA": "R15",
   "1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---": "F06",
   "1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD": "F01",
-  "1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA": "F01",
   "1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB": "F07",
   "1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB": "F02",
   "1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC": "F11",
@@ -8509,7 +8365,6 @@
   "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---": "R02",
   "1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---": "F01",
   "1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---": "R07",
-  "1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB": "F11",
   "1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB": "R15",
   "1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE": "R15",
   "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---": "R04",
@@ -8526,7 +8381,7 @@
   "1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---": "F07",
   "1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF": "R15",
   "1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA": "F11",
-  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---": "F06",
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---": "R04",
   "1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---": "R15",
   "1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE": "F01",
   "1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB": "R05",
@@ -8535,12 +8390,10 @@
   "1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---": "R15",
   "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC": "F06",
   "1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB": "R07",
-  "1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD": "F01",
   "1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---": "R15",
   "1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---": "R15",
   "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB": "F01",
   "1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB": "R03",
-  "1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---": "R15",
   "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC": "F03",
   "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB": "R02",
   "1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB": "F10",
@@ -8549,7 +8402,6 @@
   "1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD": "F08",
   "1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE": "R15",
   "1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA": "R15",
-  "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB": "F11",
   "1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA": "F01",
   "1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---": "R10",
   "1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF": "F10",
@@ -8589,7 +8441,6 @@
   "1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA": "R04",
   "1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC": "R15",
   "1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD": "F06",
-  "1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---": "R15",
   "1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE": "R15",
   "1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---": "F11",
   "1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC": "R15",
@@ -8666,15 +8517,13 @@
   "1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD": "F11",
   "1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE": "R15",
   "1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC": "F11",
-  "1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC": "F08",
   "1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB": "R15",
-  "1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE": "F10",
   "1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---": "R13",
   "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC": "F11",
   "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA": "F01",
   "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE": "F09",
   "1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---": "F03",
-  "1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---": "R02",
+  "1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---": "F02",
   "1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---": "R11",
   "1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC": "R15",
   "1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD": "F10",

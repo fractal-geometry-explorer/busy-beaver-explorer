@@ -38,6 +38,7 @@ from wordchain import ptab
 A = 0
 TEST_START = None
 MAX_RETURNS = 500
+ON_CHANGE = None     # called with the event at every change of stage (stage_count.py)
 
 # ---- the Lean functions (Layers.lean: incB, pInc, pUnit, qInc, qUnit, dU, evNext; Stage.lean: linc) ----
 
@@ -563,6 +564,8 @@ def run(stages, nspot):
                 rj = read_j(s, e)
                 want = lawJ(rj) if rj is not None else None
                 if want is None:
+                    if ON_CHANGE:
+                        ON_CHANGE(r)
                     stop = True     # a carry leaves R at this event: the stage ends, and the run goes on cell by cell
                     break
                 ev, r = next_event(s, e)

@@ -20,6 +20,13 @@ busycoq's maintainer proved in [`verify/Eqv_Long45.v`](https://github.com/ccz181
 
 Open. Lean (kernel, 22 November 2026, `lean/Link.lean`): every token rule of the twin is a run of this machine's table and its rounds are the twin's rounds, so it never halts if from round 9 on every round's defect needs at most one visit (`nonhalt_of_need`, the twin's hypothesis in its `Fuel.lean`, word for word); with the twin's `Total.lean`, a tape with at most one defect cannot halt. (The first version of this, `nonhalt_of_clean`, assumed every defect dies from round 0, which is false: round 2's defect survives. Corrected the same evening.) Lean: the halting configurations and bounded runs (`lean/Blank.lean`); the halting context `1 C> 1 1` and 8 shift rules (`lean/Rules.lean`, kernel); the converse, that every halt passes through `1 C> 1 1` (`lean/HaltPred.lean`, kernel). C: no halt in 20,000,000,000 steps.
 
+## In the shared counter program (25 December 2026)
+
+`tools/outside/counters/odometer.py` now runs DeepMind's odometer for this machine. Their rules have none for the word
+`11`; it opens a second mode in which the head pushes single frames, and with it the rules cover every tape. They agree with direct runs on 3,000
+random tapes. The program is slower than `c/toksim.cpp` of `1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF`, which has gone past 10^284,283 steps.
+`1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF` has the same counter with other rules for the defect; `toksim.cpp` runs it with `-DTHIRD`.
+
 ## What it does
 
 Both ends of the tape grow logarithmically. The left end is a long run of 10 after a few 0s (24 copies at step 556,283,168, 25 at step 1,678,517,170). The right end is a run of 110 (15 copies at step 1.8·109). In between lies a word of short digits (10, 110, 1110) in no fixed order that changes at each pass, like the digits of a counter, and decides when the head next reaches the left end. It is the same kind of machine as 1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA. No exact rule for the middle has been found.

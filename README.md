@@ -2,6 +2,9 @@
 
 Explorations of six-state Busy Beaver machines.
 
+**Where things stand:** of bbchallenge's <!-- n:total -->608<!-- /n --> BB(6) holdouts, <!-- n:decided -->154<!-- /n --> are decided (<!-- n:halts -->54<!-- /n --> halt, <!-- n:nonhalting -->100<!-- /n --> never halt) and <!-- n:undecided -->454<!-- /n --> are undecided, <!-- n:undecided_on_list -->445<!-- /n --> of them still on bbchallenge's newer list of <!-- n:list -->465<!-- /n -->. Who decided which machine, when and how is on the
+[progress page](https://fractal-geometry-explorer.github.io/busy-beaver-explorer/holdouts/progress.html). Every count in this form is written by `holdouts/progress.py` from the machines' `status.json` files, and the tests fail when one is stale.
+
 ## Contents
 
 - [`bb6-holdout/`](bb6-holdout/): research on the holdout `1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE`, one of the
@@ -35,13 +38,17 @@ Explorations of six-state Busy Beaver machines.
   studied in Thomas Reus's vampire-family repository): proved in Lean that each machine halts iff an explicit map on
   (context, n) reaches a halting entry, and 2^18 passes of that map without a halt
   ([`README.md`](bb6-vampire-family/README.md)).
+- [`collatz-lhard/`](collatz-lhard/README.md): exploring a Lean formalization of the draft "Collatz prediction is
+  L-hard": the affine shift law, every finite computation of the draft for all parameter values, the Appendix B
+  twelve-slot machine running every word, the ORD walk up to five vertices; in Mathlib, Lemma 1's Fourier claim from
+  the coalescence estimate, path tracking and the deterministic steps of Appendix A; and a plan for the rest.
 - [`holdouts/ONE_LEMMA_AWAY.md`](holdouts/ONE_LEMMA_AWAY.md): the "one lemma away" board (6 December 2026): every open
   holdout whose halting question is reduced to one stated condition, the condition in one sentence, where the
   reduction is proved, and a shortlist of the cheapest wins (`holdouts/one_lemma_board.py` from
   `holdouts/one_lemma_away.json`).
 - [`holdouts/TECHNIQUES.md`](holdouts/TECHNIQUES.md): techniques that carry over between holdouts (9 December 2026):
   engines and speedups, ways of stating rules, Lean proof patterns, invariant searches, dead ends, and follow-ups.
-- [`holdouts/FAMILIES.md`](holdouts/FAMILIES.md): the 554 undecided holdouts regrouped (20 November 2026) into
+- [`holdouts/FAMILIES.md`](holdouts/FAMILIES.md): the undecided holdouts (<!-- n:undecided -->454<!-- /n --> today) regrouped into
   families that one proof technique could settle together, ranked, with the technique recommended for each.
 - [Ranking](https://fractal-geometry-explorer.github.io/busy-beaver-explorer/holdouts/ranking.html): every undecided
   holdout ranked by how close it is to a decision, with the next concrete step for each and the top ten recommended
@@ -54,6 +61,10 @@ Explorations of six-state Busy Beaver machines.
 - [`tools/collatz/TRIAGE.md`](tools/collatz/TRIAGE.md): the 98 Collatz-like holdouts (family R15) sorted by their next
   step (halt hunt, outside proof, prove the map, decode, number theory), with long halt-hunt runs; interactive version
   with an in-browser map runner: [`pages/holdouts/collatz-family.html`](pages/holdouts/collatz-family.html).
+- [`collatz-fewslot/`](collatz-fewslot/README.md): preparation for a search for shorter fixed-width constants in the
+  Collatz L-hardness draft (5-slot Barrington machines, the 12-slot Appendix B blocks): exact checker, fast scanner,
+  a compiler from branching programs to Collatz seeds with F(x) checked directly, pilot results and a search plan
+  ([`PLAN.md`](collatz-fewslot/PLAN.md)).
 - [`collatz-numerics/`](collatz-numerics/README.md): numerical checks of the Collatz L-hardness draft: Monte Carlo
   of the coalescence rate (Appendix A), exact FFT checks of Lemma 1's Fourier step, and a test of the explainer page's
   12-slot machine.
@@ -69,8 +80,8 @@ Explorations of six-state Busy Beaver machines.
 - [`holdouts/`](holdouts/): every other machine of bbchallenge's list of 608 BB(6) holdouts (30 October 2026), one
   folder each: a first bounded run (10^9 steps) sorted by the growth shape of each side of the tape, the machine in
   Lean with its halting configurations and bounded runs from blank tape, and an explainer page; the map of all 608 is
-  [`pages/holdouts/index.html`](pages/holdouts/index.html) ([`holdouts/README.md`](holdouts/README.md)). bbchallenge's newer list of 515
-  (30 November 2026) drops 93 of them; the map marks those, with the verdict upstream.
+  [`pages/holdouts/index.html`](pages/holdouts/index.html) ([`holdouts/README.md`](holdouts/README.md)). bbchallenge's newest list of 465
+  (26 December 2026) drops 143 of them; the map marks those, with the verdict upstream.
 - [`tools/`](tools/): machine-agnostic tooling taken from the holdout's code: a Lean library for any machine (with
   proved bounded-run evaluation), a symbolic prover that writes Lean proofs of shift rules, C and Python simulators,
   a parallel parts runner with a checked merge, an invariant finder, a word view of the tape, and builders for a

@@ -1,0 +1,30 @@
+{
+ "1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA": {
+  "machine": "1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA",
+  "theorem": "Map.lean: halts_iff (G on every node e fs b rest, s fs m rest)",
+  "spec": "map_139325.py",
+  "orbit": {
+   "matched": 356,
+   "last_k": 8884,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "seeking_k": 9476
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 284,
+   "inside_ok": 281,
+   "inside_halt": 3,
+   "inside_out": 0,
+   "outside": 316,
+   "outside_agree": 316,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 45
+ }
+}

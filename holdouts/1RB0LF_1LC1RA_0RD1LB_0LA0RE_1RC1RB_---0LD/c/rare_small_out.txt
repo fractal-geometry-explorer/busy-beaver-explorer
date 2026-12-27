@@ -1,0 +1,6 @@
+$ rare_small 0 .. 3
+END cases 58593 halts 0
+END cases 58593 halts 0
+END cases 58593 halts 0
+26981 z1 J9 l 3 3 3 3 3
+END cases 58593 halts 1

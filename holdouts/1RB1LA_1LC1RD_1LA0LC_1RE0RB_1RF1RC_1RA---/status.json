@@ -84,6 +84,12 @@
    "where": "<code>tmrun 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA--- 20000000000</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>1,682,018</sup> steps (accelerated run, DeepMind's reduction)",
+   "text": "The map in DeepMind's proof for this machine (google-deepmind/cryptids, Lean), written out by hand from the rules inside the proof (<code>tools/outside/counters/needle5.py</code>) and run by <code>tools/outside/counters/run.py</code>, makes 1,621,600 macro steps without a halt, in 400 seconds. That is more than 10<sup>1,682,018</sup> machine steps, counted only from the largest number that one round adds to a binary counter on the tape, one at a time. The program is tested, not proved: every one of its rules, from hundreds or thousands of random states, equals a direct run cell for cell. It says nothing about later steps.",
+   "where": "<code>python3 tools/outside/counters/run.py run 400 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: exp/fixed",
    "text": "Left of the start, the visited part of the tape stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half). Right of the start it grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a <em>counter</em> or of a Collatz-like map whose values are written on the tape (fitted exponent 0.081).",
@@ -155,6 +161,11 @@
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine counts one binary number down and another one up, again and again, in phases that get longer and longer. This page shows the real machine in your browser, explains the two counters, and says exactly where a halt could come from.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "10<sup>1,682,018</sup> steps",
+    "text": "No halt in an accelerated run (DeepMind's reduction, run as a program)."
+   },
    {
     "level": "kernel",
     "value": "6 pass rules",
@@ -333,6 +344,6 @@
   ]
  },
  "family": "Two binary counters (1RB1LA_1LC1RD_1LA0LC_1RE0RB_ family)",
- "summary": "Family 1d: two binary counters, E written in odd blocks left of the head counting down and N written in gaps right of it counting up (proved in Lean for every size); when E runs out the floor block becomes a new E and defects appear on the right; it halts only if two defects meet. No halt to 6.03·10^14900 steps (accelerated run, never more than one defect). Coq: a halt needs an unmarked round of the round map F (PR 40); 10^9 rounds of F keep at least 10 marker bits (X is a queue: a round reads 2k+1 bits and pushes a top bit 7k+4 up). Open.",
+ "summary": "Family 1d: two binary counters, E written in odd blocks left of the head counting down and N written in gaps right of it counting up (proved in Lean for every size); when E runs out the floor block becomes a new E and defects appear on the right; it halts only if two defects meet. No halt to 6.03·10^14900 steps (accelerated run, never more than one defect). Coq: a halt needs an unmarked round of the round map F (PR 40); 10^9 rounds of F keep at least 10 marker bits (X is a queue: a round reads 2k+1 bits and pushes a top bit 7k+4 up). Open. Accelerated run: no halt in 1.00e1682018 steps.",
  "decision": "open"
 }

@@ -120,6 +120,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 10<sup>7,491,100</sup> steps (accelerated run, DeepMind's reduction)",
+   "text": "The map in DeepMind's proof for this machine (google-deepmind/cryptids, Lean), written out by hand from the rules inside the proof (<code>tools/outside/counters/needle3.py</code>) and run by <code>tools/outside/counters/run.py</code>, makes 559,600 macro steps without a halt, in 400 seconds. That is more than 10<sup>7,491,100</sup> machine steps, counted only from the largest number that one round adds to a binary counter on the tape, one at a time. The program is tested, not proved: every one of its rules, from hundreds or thousands of random states, equals a direct run cell for cell. It says nothing about later steps.",
+   "where": "<code>python3 tools/outside/counters/run.py run 400 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---</code>"
+  },
+  {
+   "level": "trusted",
    "title": "The counter rule on 4.7 million cycles",
    "text": "On the regular shape (head A on 0, <code>1^5</code> or <code>1^3</code> to its right, then gaps <code>0^(3q+2) 1</code>) every one of 4,687,473 consecutive cycles of 1a between steps 1,500 and 3&middot;10<sup>8</sup> takes (E, F) to (E &minus; 1, F + 1) as the two-counter model says, and takes 48 + 4v + 6j steps (v, j read off the top block and the leading gaps). 1a and 1b have the same run here: in their first 10<sup>9</sup> steps F is entered 6 times, always on a 0 followed by a 0.",
    "where": "<code>holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---/c/evdump.c</code>, <code>holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---/py/fit_ab.py</code>"
@@ -224,6 +230,11 @@
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine counts one binary number down and another one up, again and again, in phases that get longer and longer. This page shows the real machine in your browser, explains the two counters, and says exactly where a halt could come from.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "10<sup>7,491,100</sup> steps",
+    "text": "No halt in an accelerated run (DeepMind's reduction, run as a program)."
+   },
    {
     "level": "kernel",
     "value": "6 pass rules",
@@ -501,6 +512,6 @@
   ]
  },
  "family": "Two binary counters (1RB1LA_1LC1RD_1LA0LC_1RE0RB_ family)",
- "summary": "Family 1a: two binary counters, E written in odd blocks left of the head counting down and N written in gaps right of it counting up (proved in Lean for every size); when E runs out the floor block becomes a new E and defects appear on the right; it halts only if two defects meet. No halt to 8.47·10^1907 steps (accelerated run). Coq: a closed model shared with its twin, so the two halt together; it halts if and only if the model orbit hits a corner X = 2^L, avoided for 400,000 rounds. Open.",
+ "summary": "Family 1a: two binary counters, E written in odd blocks left of the head counting down and N written in gaps right of it counting up (proved in Lean for every size); when E runs out the floor block becomes a new E and defects appear on the right; it halts only if two defects meet. No halt to 8.47·10^1907 steps (accelerated run). Coq: a closed model shared with its twin, so the two halt together; it halts if and only if the model orbit hits a corner X = 2^L, avoided for 400,000 rounds. Open. Accelerated run: no halt in 1.00e7491100 steps.",
  "decision": "open"
 }

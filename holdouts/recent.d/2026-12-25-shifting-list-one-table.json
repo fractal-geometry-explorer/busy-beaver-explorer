@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "analysis",
+ "title": "One table, two holdouts: the tape is a list of numbers that shifts and doubles",
+ "text": "Two open machines with the same table keep a list of numbers next to one big block. Away from the block the numbers have fixed remainders mod 6 (no exception among 21,004 numbers, followed past step 10<sup>10,500</sup>), and a pass shifts the list by one place and doubles the numbers. Started on made-up lists with those remainders the machine never halted in 1,160,000 tries; with free numbers it sometimes does. This points to non-halting but proves nothing: the rule at the big block is still missing. No verdict changes.",
+ "rests": "trusted computation and random tests; nothing proved",
+ "machines": [
+  "1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE",
+  "1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA"
+ ]
+}

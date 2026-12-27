@@ -1,0 +1,118 @@
+{
+ "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA": {
+  "end": "ran",
+  "log10": 1482,
+  "macro": 18546688,
+  "map": "odometer.py",
+  "seconds": 280
+ },
+ "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---": {
+  "end": "ran",
+  "log10": 737,
+  "macro": 42471424,
+  "map": "odometer.py",
+  "seconds": 280
+ },
+ "1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---": {
+  "end": "ran",
+  "log10": 717,
+  "macro": 40144896,
+  "map": "odometer.py",
+  "seconds": 280
+ },
+ "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---": {
+  "end": "ran",
+  "log10": 1579,
+  "macro": 20733952,
+  "map": "odometer.py",
+  "seconds": 280
+ },
+ "1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB": {
+  "end": "ran",
+  "log10": 1509,
+  "macro": 18546688,
+  "map": "odometer.py",
+  "seconds": 280
+ },
+ "1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF": {
+  "end": "ran",
+  "log10": 1142,
+  "macro": 28049408,
+  "map": "odometer.py",
+  "seconds": 280
+ },
+ "1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF": {
+  "end": "ran",
+  "log10": 897,
+  "macro": 105381888,
+  "map": "odometer.py",
+  "seconds": 280
+ },
+ "1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---": {
+  "end": "ran",
+  "log10": 893,
+  "macro": 103424000,
+  "map": "odometer.py",
+  "seconds": 280
+ },
+ "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---": {
+  "end": "ran",
+  "log10": 7491100,
+  "macro": 559600,
+  "map": "needle3.py",
+  "seconds": 400
+ },
+ "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---": {
+  "end": "ran",
+  "log10": 7924112,
+  "macro": 582800,
+  "map": "needle3.py",
+  "seconds": 400
+ },
+ "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---": {
+  "end": "ran",
+  "log10": 1680064,
+  "macro": 1611800,
+  "map": "needle5.py",
+  "seconds": 400
+ },
+ "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---": {
+  "end": "ran",
+  "log10": 1682018,
+  "macro": 1621600,
+  "map": "needle5.py",
+  "seconds": 400
+ },
+ "1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---": {
+  "end": "ran",
+  "log10": 710,
+  "macro": 39370752,
+  "map": "odometer.py",
+  "seconds": 280
+ },
+ "1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---": {
+  "end": "ran",
+  "log10": 1725922,
+  "macro": 1654400,
+  "map": "needle5.py",
+  "seconds": 400
+ },
+ "1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---": {
+  "end": "ran",
+  "log10": 100,
+  "macro": 76384,
+  "map": "multiplier.py",
+  "near": 846,
+  "near_last_log10": 99,
+  "seconds": 400
+ },
+ "1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---": {
+  "end": "ran",
+  "log10": 99,
+  "macro": 75383,
+  "map": "multiplier.py",
+  "near": 878,
+  "near_last_log10": 99,
+  "seconds": 400
+ }
+}

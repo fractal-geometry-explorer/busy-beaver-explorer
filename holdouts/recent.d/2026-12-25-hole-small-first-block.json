@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "A halt of the hole machine needs a round with a tiny first block",
+ "text": "The machine sends a hole through a row of blocks of 1s. It is now an exact map with ten cases on lists of block lengths, and it halts if and only if the map ends. A halt also needs a round, after the 18th, that starts with a first block of 1, 3 or 5. In the run followed so far, to a tape of about 10^26371 cells, the last such round is round 5. The machine stays open.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB"
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD": {
+  "machine": "1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD",
+  "theorem": "Macro.lean: halts_iff (g_step for b \u2260 1, c \u2265 1; halt at b = 1)",
+  "spec": "macro_101957.py",
+  "orbit": {
+   "matched": 17,
+   "last_k": 16,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 494301479,
+   "last_raw": 519524312,
+   "seeking_k": 17,
+   "wait": 480475688
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 567,
+   "inside_ok": 535,
+   "inside_halt": 16,
+   "inside_out": 0,
+   "outside": 33,
+   "outside_agree": 30,
+   "outside_differ": 3,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": [
+    "state 2738 1: map says ok 6848 1; raw run not there after 2000000000 steps",
+    "state 2736 1: map says ok 6843 1; raw run not there after 2000000000 steps",
+    "state 2992 2: map says ok 7484 1; raw run not there after 2000000000 steps",
+    "state 2992 6: map says ok 7488 1; raw run not there after 2000000000 steps",
+    "state 2992 3: map says ok 7485 1; raw run not there after 2000000000 steps",
+    "state 2996 1: map says ok 7493 1; raw run not there after 2000000000 steps",
+    "state 2730 1: map says ok 6828 1; raw run not there after 2000000000 steps",
+    "state 2732 3: map says ok 6835 1; raw run not there after 2000000000 steps",
+    "state 2990 1: map says ok 7478 1; raw run not there after 2000000000 steps",
+    "state 2994 1: map says ok 7488 1; raw run not there after 2000000000 steps",
+    "state 2736 4: map says ok 6846 1; raw run not there after 2000000000 steps",
+    "state 2732 1: map says ok 6833 1; raw run not there after 2000000000 steps",
+    "state 2992 4: map says ok 7486 1; raw run not there after 2000000000 steps",
+    "state 2992 5: map says ok 7487 1; raw run not there after 2000000000 steps",
+    "state 2992 1: map says ok 7483 1; raw run not there after 2000000000 steps",
+    "state 2734 1: map says ok 6838 1; raw run not there after 2000000000 steps"
+   ]
+  },
+  "seconds": 340
+ }
+}

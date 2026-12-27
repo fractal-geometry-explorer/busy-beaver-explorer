@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "progress",
+ "title": "Three same-table machines cannot halt before their number passes 2^(10^8)",
+ "text": "1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE, 1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE and 1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE run one map, n -> 3n - 10·2^k + 3k + 14 between thresholds h_k = 5·2^k - k - 6, from the starts 7, 10 and 4, and halt only by landing on a threshold. Forwards the map needs the whole number. Backwards from a threshold each step has at most one predecessor, and its existence needs only 2^t mod 3^(d+1), so a threshold is ruled out with numbers of a hundred bits. For every t from 400 to 10^8 the backward path dies within 43 steps, where a halt needs more than 131. The forward runs had reached numbers of 66,000 to 5.3 million bits. The paths die one time in three per step, like random base-3 digits, so this is a bound and not a decision.",
+ "rests": "the closed forms of the maps (checked against the Lean maps, not proved, for two of the three); the residue walk equals exact integers for t from 400 to 2,000",
+ "machines": [
+  "1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE",
+  "1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE",
+  "1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE"
+ ]
+}

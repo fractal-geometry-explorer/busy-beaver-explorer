@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "The odometer of trains: only the last row can lead to a halt",
+ "text": "For the two holdouts of the odometer of trains, Lean now proves that every row except the last one is always long enough. The machine can halt only after the last row is 0, 2 or 4 long when it is read, or after it uses up the last marker that makes the head turn. The other rows follow a fixed pattern of odd and even lengths, so using up the markers would take an exponentially long series of odd last rows. A faster program followed each machine for 10 million reloads, more than 10^750,000 steps; the longest such series was 25. Both machines stay open.",
+ "rests": "Lean kernel for the two conditions; the pattern is argued in the README and checked by program; the long runs are trusted computation",
+ "machines": [
+  "1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC",
+  "1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB"
+ ]
+}

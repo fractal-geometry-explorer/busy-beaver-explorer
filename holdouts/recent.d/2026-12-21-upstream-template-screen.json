@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-21",
+ "prs": [],
+ "kind": "progress",
+ "title": "The ten newest upstream busycoq proofs, screened against the 460 open machines",
+ "text": "Busycoq pull requests 157, 158, 159, 156, 137, 53, 66, 92, 102 and 106 (merged 17 to 20 December) are sorted by decider shape: potential inequalities, checked return or rewriting evaluators, and one generated FAR automaton. Three cheap screens of the 460 open machines decide none. Only the GoodPair twin is a renaming of a newly decided table, and the PR 93 family sits two transitions from PR 102's machine. PR 156's automaton closes in our own FAR closure, but none of our learners finds it. A 12-gram tape fingerprint puts a cluster of pair-word machines next to PR 66's halting machine, including 1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC, whose Lean event system has an unknown next event that PR 66's block-word evaluation could compute.",
+ "rests": "simulation to 2·10^7 steps and a C copy of busycoq's FAR closure; observations, nothing proved",
+ "machines": [
+  "1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB",
+  "1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC",
+  "1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC",
+  "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF",
+  "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF"
+ ]
+}

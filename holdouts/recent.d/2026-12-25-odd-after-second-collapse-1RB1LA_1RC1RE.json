@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: very long blocks probably get a second sweep",
+ "text": "After a stopped collapse the way back over the string depends on an even or odd distance. It is even for single blocks up to about 3.85*10^17 words, where the rebuilt counter collapses itself. In 140 small rows with the same strings this second collapse always made the distance odd, whatever the block lengths. Four such rows, followed by jumps past the size of a block of 4^100 words, showed no third collapse. So blocks as long as the real ones probably get a second erasing sweep, not a normal return. This is a guess from small rows; the machine stays open.",
+ "rests": "plain runs of 140 small rows and jump runs (py/parity.py, py/follow.py); not proved",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

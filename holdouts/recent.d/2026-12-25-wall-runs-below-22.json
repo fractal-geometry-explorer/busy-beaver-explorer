@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB: no run of 22 or more ones is ever written while the tail lasts",
+ "text": "The irregular part of the tape is a row of runs of ones. From tick 3,000 on none of them reaches 22, as long as the regular tail has not run out. A list of 347 forbidden patterns of 2 to 4 neighbouring runs is closed under every pass of the head. This corrects the entry of the same day which said that a finite list cannot work. The machine stays open: the tail can still lose many copies while the runs are shorter than 22.",
+ "rests": "exhaustive search (C++) with a separate checker",
+ "machines": [
+  "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB"
+ ]
+}

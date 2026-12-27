@@ -1,0 +1,1362 @@
+{
+ "repo": "https://github.com/google-deepmind/cryptids",
+ "commit": "b4d84c3",
+ "lean": "v4.35.0-rc4",
+ "date": "2026-12-24",
+ "machines": {
+  "1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1REHHH",
+   "theorems": [
+    "has_stack_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 51,
+   "table_checked": true
+  },
+  "1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LEHHH",
+   "theorems": [
+    "has_stack_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 50,
+   "table_checked": true
+  },
+  "1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RDHHH",
+   "theorems": [
+    "has_stack_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 50,
+   "table_checked": true
+  },
+  "1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1LA_1RC0RF_1RDHHH_0LE1RB_HHH0LA_1LD1RF",
+   "theorems": [
+    "has_stack_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 19,
+   "table_checked": true
+  },
+  "1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LD_1LC1RD_0LE1LA_0RB1RD_HHH0LF_1RA1LF",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 21,
+   "table_checked": true
+  },
+  "1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_HHH1RE",
+   "theorems": [
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "is_valid_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 22,
+   "table_checked": true
+  },
+  "1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RAHHH_1RB1LF",
+   "theorems": [
+    "has_stack_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 14,
+   "table_checked": true
+  },
+  "1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LC_1LC0RE_1LD1LC_1LA1RD_HHH0RF_0LB0RD",
+   "theorems": [
+    "has_stack_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 14,
+   "table_checked": true
+  },
+  "1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RBHHH_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA",
+   "theorems": [
+    "isHalt_iff_acceleration",
+    "is_valid_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 18,
+   "table_checked": true
+  },
+  "1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA": {
+   "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_HHH1RA",
+   "theorems": [
+    "isHalt_iff_acceleration",
+    "is_valid_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 12,
+   "table_checked": true
+  },
+  "1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_HHH0LB",
+   "theorems": [
+    "has_stack_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 13,
+   "table_checked": true
+  },
+  "1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA": {
+   "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_HHH1RA",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 16,
+   "table_checked": true
+  },
+  "1RB1RA_1RC1LB_1LD0RA_---0LE_1LC0LF_1RE0LB": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1RA_1RC1LB_1LD0RA_HHH0LE_1LC0LF_1RE0LB",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 30,
+   "table_checked": true
+  },
+  "1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1LA_1LA0RC_1RD1RC_1LE0RC_HHH0LF_1LE0LA",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 26,
+   "table_checked": true
+  },
+  "1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---": {
+   "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RBHHH",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 39,
+   "table_checked": true
+  },
+  "1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_HHH1LE",
+   "theorems": [
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "is_valid_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 25,
+   "table_checked": true
+  },
+  "1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_HHH0LD",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 23,
+   "table_checked": true
+  },
+  "1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_HHH1LB",
+   "theorems": [
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "is_valid_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 28,
+   "table_checked": true
+  },
+  "1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_HHH1LC",
+   "theorems": [
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "is_valid_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 22,
+   "table_checked": true
+  },
+  "1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_HHH0RA",
+   "theorems": [
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "is_valid_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 20,
+   "table_checked": true
+  },
+  "1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB": {
+   "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB0LD_0RCHHH_1LD0RF_0LE0RA_0RA1LF_0LA1LB",
+   "theorems": [
+    "has_odometer_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 30,
+   "table_checked": true
+  },
+  "1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD": {
+   "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_HHH1RD",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 13,
+   "table_checked": true
+  },
+  "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---": {
+   "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LCHHH",
+   "theorems": [
+    "has_segmented_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 27,
+   "table_checked": true
+  },
+  "1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA": {
+   "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0RF_1LCHHH_1LF1LD_1RE0LD_0RC0RE_1LC1RA",
+   "theorems": [
+    "has_segmented_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 29,
+   "table_checked": true
+  },
+  "1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_HHH0RB",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 15,
+   "table_checked": true
+  },
+  "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---": {
+   "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LAHHH",
+   "theorems": [
+    "has_segmented_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 14,
+   "table_checked": true
+  },
+  "1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD": {
+   "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RBHHH_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD",
+   "theorems": [
+    "has_segmented_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 18,
+   "table_checked": true
+  },
+  "1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA": {
+   "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0RF_1LCHHH_1RD0LC_0RE0RD_1LF1LC_1LE1RA",
+   "theorems": [
+    "has_segmented_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 16,
+   "table_checked": true
+  },
+  "1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF": {
+   "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0RE_1RCHHH_0RD0RC_1LE1LF_1LD1RA_1RC0LF",
+   "theorems": [
+    "has_segmented_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 38,
+   "table_checked": true
+  },
+  "1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_HHH1LB",
+   "theorems": [
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "is_valid_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 12,
+   "table_checked": true
+  },
+  "1RB---_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE": {
+   "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RBHHH_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE",
+   "theorems": [
+    "has_segmented_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 18,
+   "table_checked": true
+  },
+  "1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD": {
+   "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB1RF_1LC1LF_HHH1LD_1LE0RA_1RE1LB_1RD0LD",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 26,
+   "table_checked": true
+  },
+  "1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_HHH1RA",
+   "theorems": [
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "is_valid_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 28,
+   "table_checked": true
+  },
+  "1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RE_1LC0RA_0RD1LB_HHH1RC_1LF1RE_0LB0LE",
+   "theorems": [
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "is_valid_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 16,
+   "table_checked": true
+  },
+  "1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0RF_1RC1RF_1LD0LE_HHH1LC_1RA1LE_1LC1RB",
+   "theorems": [
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "is_valid_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 18,
+   "table_checked": true
+  },
+  "1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0LF_1LC1RA_0RE0RD_HHH1LE_1LF1RC_1LC1LA",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 17,
+   "table_checked": true
+  },
+  "1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1LA_1LC0RE_HHH0LD_1RE0LF_1RA1RE_1LA0LB",
+   "theorems": [
+    "isHalt_iff_acceleration",
+    "is_valid_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 15,
+   "table_checked": true
+  },
+  "1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0RB_1RC0LE_1LD1LA_HHH0LC_1RF1LE_1RA0RA",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 17,
+   "table_checked": true
+  },
+  "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---": {
+   "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RBHHH",
+   "theorems": [
+    "has_segmented_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 14,
+   "table_checked": true
+  },
+  "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---": {
+   "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RAHHH",
+   "theorems": [
+    "has_segmented_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 13,
+   "table_checked": true
+  },
+  "1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE": {
+   "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0RA_0LC0RE_1LE1LD_0LEHHH_1LF0LC_1RA1LE",
+   "theorems": [
+    "has_segmented_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 15,
+   "table_checked": true
+  },
+  "1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_HHH1LC",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 33,
+   "table_checked": true
+  },
+  "1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_HHH0RC",
+   "theorems": [
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "is_valid_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 39,
+   "table_checked": true
+  },
+  "1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_HHH0RE",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 19,
+   "table_checked": true
+  },
+  "1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0LC_0LC0RF_1RD1LC_0RA1LE_HHH0LD_1LF1LA",
+   "theorems": [
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "is_valid_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 16,
+   "table_checked": true
+  },
+  "1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RE_1LC1LD_HHH1LA_1LB1LE_0RF0RA_1LD1RF",
+   "theorems": [
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "is_valid_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 19,
+   "table_checked": true
+  },
+  "1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RF_0LC0RF_1RD1LC_HHH0LE_0RC1LF_1RA0LE",
+   "theorems": [
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "is_valid_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 20,
+   "table_checked": true
+  },
+  "1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1RC_1LC0LE_1RD1RC_1LB0RA_HHH0LF_1RD1LF",
+   "theorems": [
+    "has_stack_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 19,
+   "table_checked": true
+  },
+  "1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_HHH0RA",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 18,
+   "table_checked": true
+  },
+  "1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---": {
+   "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LDHHH",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "has_odometer_reduction",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 28,
+   "table_checked": true
+  },
+  "1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RB_1LC0RE_HHH1LD_0RA1LB_1RA1LF_0LE1LE",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 29,
+   "table_checked": true
+  },
+  "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC": {
+   "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0RA_0LC0RF_0LB1RD_1LEHHH_1RA0LF_1LE0RC",
+   "theorems": [
+    "has_segmented_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 15,
+   "table_checked": true
+  },
+  "1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE": {
+   "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RBHHH_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE",
+   "theorems": [
+    "has_segmented_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 25,
+   "table_checked": true
+  },
+  "1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD": {
+   "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_HHH1RD",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 29,
+   "table_checked": true
+  },
+  "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE": {
+   "module": "BusyBeaver.BB6.NonHalt.M_1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LCHHH_0LD0RE",
+   "theorems": [
+    "is_not_halt"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 123,
+   "table_checked": true
+  },
+  "1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_HHH0LE",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 31,
+   "table_checked": true
+  },
+  "1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RC_1LC1LC_1RE0LD_1LB1RF_HHH1RA_0RD1RD",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 48,
+   "table_checked": true
+  },
+  "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE": {
+   "module": "BusyBeaver.BB6.NonHalt.M_1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LCHHH_1RB0RE",
+   "theorems": [
+    "is_not_halt"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 162,
+   "table_checked": true
+  },
+  "1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_HHH0RE",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 43,
+   "table_checked": true
+  },
+  "1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RF_1LCHHH_1LE1RD_1RA0RC_0LF0LA_0LD0RB",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 35,
+   "table_checked": true
+  },
+  "1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_HHH0LE",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 34,
+   "table_checked": true
+  },
+  "1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_HHH0RE",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 40,
+   "table_checked": true
+  },
+  "1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA": {
+   "module": "BusyBeaver.BB6.NonHalt.M_1RBHHH_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA",
+   "theorems": [
+    "is_not_halt"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 70,
+   "table_checked": true
+  },
+  "1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RBHHH_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA",
+   "theorems": [
+    "has_stack_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 4,
+   "table_checked": true
+  },
+  "1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC": {
+   "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_HHH0LC",
+   "theorems": [
+    "has_segmented_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 23,
+   "table_checked": true
+  },
+  "1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1RA_1LC0RC_HHH0LD_0LE0RF_1RE0RA_0LF1LB",
+   "theorems": [
+    "has_stack_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 54,
+   "table_checked": true
+  },
+  "1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE": {
+   "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_HHH0RE",
+   "theorems": [
+    "has_segmented_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 13,
+   "table_checked": true
+  },
+  "1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB": {
+   "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_HHH0LB",
+   "theorems": [
+    "has_segmented_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 14,
+   "table_checked": true
+  },
+  "1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_HHH1RD",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 22,
+   "table_checked": true
+  },
+  "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE": {
+   "module": "BusyBeaver.BB6.NonHalt.M_1RBHHH_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE",
+   "theorems": [
+    "is_not_halt"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 93,
+   "table_checked": true
+  },
+  "1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1LF_1RC1RF_0LD1RE_HHH1LC_0RB1RE_1LA0LE",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 20,
+   "table_checked": true
+  },
+  "1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_HHH0LA",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 40,
+   "table_checked": true
+  },
+  "1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_HHH0RD",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 32,
+   "table_checked": true
+  },
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RBHHH",
+   "theorems": [
+    "has_stack_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 19,
+   "table_checked": true
+  },
+  "1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0REHHH",
+   "theorems": [
+    "has_stack_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 21,
+   "table_checked": true
+  },
+  "1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0RE_0RCHHH_1LD1LE_1LE1LD_1RF0LC_1RA1RF",
+   "theorems": [
+    "has_stack_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 18,
+   "table_checked": true
+  },
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LCHHH",
+   "theorems": [
+    "has_stack_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 20,
+   "table_checked": true
+  },
+  "1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RBHHH_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD",
+   "theorems": [
+    "has_stack_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 19,
+   "table_checked": true
+  },
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LAHHH",
+   "theorems": [
+    "has_stack_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 27,
+   "table_checked": true
+  },
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LEHHH",
+   "theorems": [
+    "has_stack_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 25,
+   "table_checked": true
+  },
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LEHHH",
+   "theorems": [
+    "has_stack_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 27,
+   "table_checked": true
+  },
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LBHHH",
+   "theorems": [
+    "has_stack_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 28,
+   "table_checked": true
+  },
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---": {
+   "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LAHHH",
+   "theorems": [
+    "has_stack_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 29,
+   "table_checked": true
+  },
+  "1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RF_1LC1LF_0RE1LD_0LB1LD_HHH1RC_1RA0RD",
+   "theorems": [
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "is_valid_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 42,
+   "table_checked": true
+  },
+  "1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_HHH0RE",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 50,
+   "table_checked": true
+  },
+  "1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RBHHH_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD",
+   "theorems": [
+    "acceleration_iff_highLevel_acceleration",
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "isHalt_iff_highLevel_acceleration",
+    "is_valid_acceleration",
+    "is_valid_highLevel_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 30,
+   "table_checked": true
+  },
+  "1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD": {
+   "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD",
+   "theorems": [
+    "drain_mersenne_into_blank",
+    "halting_dbl_cone",
+    "isHalt_iff_acceleration",
+    "is_valid_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 22,
+   "table_checked": true
+  },
+  "1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_HHH0RE",
+   "theorems": [
+    "has_fixed_arity_reduction",
+    "isHalt_iff_acceleration",
+    "is_valid_acceleration"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 29,
+   "table_checked": true
+  },
+  "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA": {
+   "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RBHHH_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA",
+   "theorems": [
+    "has_odometer_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 60,
+   "table_checked": true
+  },
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---": {
+   "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RAHHH",
+   "theorems": [
+    "has_odometer_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 59,
+   "table_checked": true
+  },
+  "1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC": {
+   "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RF_1LC1LB_1RD1LD_1RE0RA_HHH0LB_0LF0RC",
+   "theorems": [
+    "has_fixed_arity_reduction"
+   ],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 389,
+   "table_checked": true
+  }
+ }
+}

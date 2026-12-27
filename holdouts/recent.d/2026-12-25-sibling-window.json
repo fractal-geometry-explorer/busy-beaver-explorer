@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "bound",
+ "title": "The windows of one machine carry over to its mirror: no halt in 2·10^37 steps",
+ "text": "1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB has the same table as 1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA in a mirror, started in another state. The method that skips over whole periods had never been run from this start. Lean now proves that the machine does not halt in its first 2·10^37 steps; before it was 10^7. The next big event is about 2^2600 sweeps away. In a shortened model 65 of 240 such events end in a halt, so the machine may well halt, but far out of reach.",
+ "rests": "native_decide for the bound; the forecast is heuristic",
+ "machines": [
+  "1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB"
+ ]
+}

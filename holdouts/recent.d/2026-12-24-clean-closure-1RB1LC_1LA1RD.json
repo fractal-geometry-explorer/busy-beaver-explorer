@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC: the clean part of its word is a closed language without a halt",
+ "text": "For 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC a set of 69 windows of three runs describes the old part of the tape up to its right end, the only place where it can halt: every word built from them, of any length, is rebuilt into another such word without a halt (exact Python computation). A C++ calculator followed the machine for 52 rebuilds without a halt. Still open: that the raw material its left counter leaves always becomes clean.",
+ "rests": "computation",
+ "machines": [
+  "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC"
+ ]
+}

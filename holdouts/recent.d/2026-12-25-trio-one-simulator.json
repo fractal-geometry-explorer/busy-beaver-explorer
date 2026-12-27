@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "One simulator now runs three machines that share a table, past 10^2,000 steps each",
+ "text": "1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE, 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD and 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC have the same rules and differ only in their starting state. One program now follows all three with the whole tape and exact step counts, to 10^2,383, 10^3,612 and 10^3,611 steps. None halts. It confirms the three separate models that existed before: every change of form comes at the same place. In 98 experiments with the long middle block cut short, no run halted either, though many of them did not get far past the filling of the block. The three machines stay open.",
+ "rests": "computation: whole tape and step count equal to the machine at 35 points of the real runs and at 45,191 points of 6,200 random tapes, 2,485 halts included; the leaps are not proved",
+ "machines": [
+  "1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE",
+  "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD",
+  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"
+ ]
+}

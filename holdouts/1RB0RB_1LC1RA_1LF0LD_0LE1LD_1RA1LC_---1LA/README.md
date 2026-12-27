@@ -255,6 +255,20 @@ old zone has had about 3,500 background events. Alone it first lets a sweep thro
 so the disturbance arrives first, and what happens then is beyond this computation. These are extrapolations over
 about 40 doublings to about 2,900.
 
+## The zone alone with other starting words (25 December 2026)
+
+Measured, not proved. The zone-alone model (`c/zone.c` of `1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA`) is deterministic. Started from
+any trigger between 60 and 3,000 it follows the same orbit and halts after 21 arrivals. To get more than one sample, `MUT=<seed>`
+swaps two blocks of the starting word. Over 24 seeds from trigger 1,000 there were 21 halts and 361 arrivals without a halt
+(3 runs still going after 40 seconds), so about 0.06 of the arrivals at the left end halt.
+
+If the real arrivals behave like this, the machine halts with probability 1, but each real arrival needs a pass through the new zone,
+and those come ever more rarely. So this is a hazard per arrival, not a time.
+
+```sh
+for s in $(seq 1 24); do MUT=$s ./zone 1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA D B 1111 1000 1e8 quiet | tail -1; done
+```
+
 ## Status
 
 Open. Proved in Lean (kernel): the halting pattern, the pass over a block and its stop, the two crossings of the

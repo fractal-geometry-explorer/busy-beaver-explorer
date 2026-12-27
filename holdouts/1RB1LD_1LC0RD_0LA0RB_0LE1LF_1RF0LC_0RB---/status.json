@@ -9,26 +9,26 @@
  "source": "holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/status.json",
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
-  "Its tape is a word of four kinds of words, <code>10</code>, <code>110</code>, <code>1000</code> and <code>11000</code>. Counting how often the head crosses each word shows a counter: each <code>110</code> is a digit of base 3 (three times as many crossings as the word on its left), each <code>10</code> or <code>1000</code> one of base 2 (half as many), and at the places where blocks of one kind meet the other the counts change by 5/2, 3/10 or 3/5. The left end grows by three cells each time the base-3 block at the left end overflows, which is why it grows at irregular times."
+  "Right of the head the tape is a word of digits: <code>1010</code> and <code>1000</code> are the base-2 digits 0 and 1, <code>101</code> is a base-3 digit. Lean proves how a visit of the head changes such a word: a base-2 digit lets every second visit through, a base-3 digit sends the head on three times per visit. Crossing counts therefore change by products of 3 and 1/2; the factors 5/2, 3/10 and 3/5 seen between the words <code>10</code>, <code>110</code>, <code>1000</code> come from cutting the tape inside a digit. Base-3 digits become base-2 digits only when a two-cell defect, born at the right end, runs into them."
  ],
- "asof": "Status as of 12 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>); the C simulator finds no halt in the first 10<sup>11</sup> steps.",
-  "<b>What it does.</b> A mixed-radix counter written in words: base-3 digits <code>110</code> and base-2 digits <code>10</code>, <code>1000</code>, with a busiest point in the middle of the tape from which the crossings fall by a factor 3 per digit to the left and 2 per digit to the right (measured in one stretch of 1.9&middot;10<sup>7</sup> steps).",
-  "<b>Why it is hard.</b> The digits are not fixed in place: the junction factors 5/2, 3/10 and 3/5 show blocks of one base turning into the other, and no rule for that, nor for the moment of the next left extension, is known."
+  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>); a simulator that jumps with the digit rule finds no halt in the first 10<sup>1,271</sup> steps (trusted code).",
+  "<b>What it does.</b> Counts in a mixed base. Each time the count runs out at the left end the tape gains a base-3 digit (3 cells); each time the head reaches the right end it gains 2 cells, which travel left as a defect and turn base-3 digits into base-2 digits.",
+  "<b>Why it is hard.</b> A halt needs a second defect to arrive during one particular visit. In the run that is always a huge number of visits away, and the distance grows, but no invariant is known that keeps it away for ever."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "25 December 2026",
   "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "A mixed-radix word counter (base 3 and base 2 words) whose junction rule, and hence the next left extension, is unknown; a halt needs F on a 1, and no random element is identified.",
-  "proof": "No random model yet.",
-  "basis": "digest claims 'Same turns as 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB, different middle' and 'The rule, and the question itself' (open); no halt in 10^11 steps",
-  "confidence": "medium"
+  "p_ever": "below 10^-300 for the halt after 0111 (heuristic); the other ways to halt are not estimated",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "receding",
+  "model": "The halt studied (0111 meeting a second defect) needs 2^u <= 3^T to its right (Lean: safe), so a defect that has passed almost every base-3 digit. Defects are absorbed after about 30 of them, at most 51 seen; beyond 30 each further one is passed with probability about 0.8. With over 4,000 on the tape after 6,376 turns, 0.8^4000 is below 10^-300.",
+  "proof": "Show that a defect from the right end never passes almost all base-3 digits of the tape. Which digits it meets is set by the base-2 and base-3 digits of numbers like 36^k / 3^n, so this looks like open questions on the digits of powers.",
+  "basis": "lean/Digits.lean (digit rule, exchange rule, halt) and py/digit_jump.py (exact accelerated run)",
+  "confidence": "low"
  },
  "claims": [
   {
@@ -75,8 +75,8 @@
   },
   {
    "level": "heuristic",
-   "title": "A mixed-radix counter of words",
-   "text": "Between the left extensions at steps 230,340,555 and 249,136,554, the head crosses the left edge of each word (as the tape stands at the start) rightwards: 3,645, 10,935, 32,805, 98,415 times for four consecutive <code>110</code> words (ratio 3.000), then 29,524 and 14,762 and 7,381 over the next binary words (ratio 1/2 per pair), then &times;5/2 into the next <code>110</code> block, 18,455, 55,365, 166,095, 498,285 (ratio 3), then 149,485, 74,743, &hellip; and down by halves to 1 at the right end. The junction factors are 0.300, 2.500, 0.600 (to 3 decimals). So the tape counts in base 3 to the left and base 2 to the right of its busiest word; the left end grows when the base-3 block next to it overflows.",
+   "title": "Crossing counts of the words, now explained",
+   "text": "Between the left extensions at steps 230,340,555 and 249,136,554, the head crosses the left edge of each word (as the tape stands at the start) rightwards: 3,645, 10,935, 32,805, 98,415 times for four consecutive <code>110</code> words (ratio 3.000), then 29,524 and 14,762 and 7,381 over the next binary words (ratio 1/2 per pair), then &times;5/2 into the next <code>110</code> block, 18,455, 55,365, 166,095, 498,285 (ratio 3), then 149,485, 74,743, &hellip; and down by halves to 1 at the right end. The junction factors are 0.300, 2.500, 0.600 (to 3 decimals). The digit rule explains them: the words <code>1^a 0^b</code> cut the tape inside the digits, and over whole digits the factors multiply to 3<sup>i</sup>/2<sup>j</sup> (5/2 &middot; 3/10 = 3/4, 5/2 &middot; 3/5 = 3/2).",
    "where": "<code>python3 py/visits.py 230340600 249136500</code>, output in <code>py/visits_2.3e8.txt</code>"
   },
   {
@@ -88,40 +88,133 @@
   {
    "level": "heuristic",
    "title": "Same turns as 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB, different middle",
-   "text": "Every record turn of this machine from the third on has the same side and the same width as the corresponding turn of <a href=\"../1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/explainer.html\"><code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code></a>, shifted one cell to the right (58 of 58 shared turns; turns 53 to 60 of <code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code> were predicted from the other machine and then found, the last at 2.87&middot;10<sup>12</sup> steps, width 300). Renaming this machine's states E, F, B, C, A, D to A, B, C, D, E, F makes the tables equal except in two transitions (this machine's C1 and A0); both halt only from <code>A&gt; 0 1</code> or <code>1 F&gt; 1</code> in the first machine's names. The tapes at the turns agree on the right 65&ndash;88 cells and on the left 8&ndash;54 cells, but differ in the middle by up to 80 cells, and the step counts are in ratio 0.82 to 3.5 with no trend, so this is not a cell-level simulation. On 400 perturbed turn tapes the two halt differently in 5 (all off the reachable set), so nothing local ties their halting. Both are counters of the same Collatz-like kind: base-3 digits (<code>110</code> words) linked by sections of binary words that pass carries on at the rate 3/2<sup>k</sup> (k = 2, 3, 4, 6 measured), with the same rate per section in both machines but different words inside. If the turn relation were proved, one question would decide both; a proof would have to show that each section type gives the same carries in both machines. Observed, not proved.",
+   "text": "Every record turn of this machine from the third on has the same side and the same width as the corresponding turn of <a href=\"../1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/explainer.html\"><code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code></a>, shifted one cell to the right (6,376 turns with <code>py/twin_turns.py</code>; in the plain runs 58 of 58 shared turns; turns 53 to 60 of <code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code> were predicted from the other machine and then found, the last at 2.87&middot;10<sup>12</sup> steps, width 300). Renaming this machine's states E, F, B, C, A, D to A, B, C, D, E, F makes the tables equal except in two transitions (this machine's C1 and A0); both halt only from <code>A&gt; 0 1</code> or <code>1 F&gt; 1</code> in the first machine's names. The tapes at the turns agree on the right 65&ndash;88 cells and on the left 8&ndash;54 cells, but differ in the middle by up to 80 cells, and the step counts are in ratio 0.82 to 3.5 with no trend, so this is not a cell-level simulation. On 400 perturbed turn tapes the two halt differently in 5 (all off the reachable set), so nothing local ties their halting. Both are counters of the same Collatz-like kind: base-3 digits (<code>110</code> words) linked by sections of binary words that pass carries on at the rate 3/2<sup>k</sup> (k = 2, 3, 4, 6 measured), with the same rate per section in both machines but different words inside. If the turn relation were proved, one question would decide both; a proof would have to show that each section type gives the same carries in both machines. Observed, not proved.",
    "where": "<code>holdouts/REDUCED_EQUIVALENCE_SCREEN.md</code>, section on the F02/F03 pair"
   },
   {
+   "level": "heuristic",
+   "title": "Draft rule table (batch decode pass, 2026-12-21): open-ended",
+   "text": "At 10^9 steps the 92 visits to the tape ends show 91 different kinds of change (46 of them first seen in the second half); the 10 most common cover only 12%. A visit often changes the tape far from the end the head came from (90% of visits change a word in the far half; median 17 words changed, 90th percentile 33): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 48 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (setting 5b, about 10^6 steps) gave too few end visits to compare. Commonest kinds: L-end visits A→E (2 times): z0 → 4, rewriting d^* 1011 to a^* 1 at N1 | R-end visits B→B (1 times): z0 → 2, rewriting 10 to 1 a^* at N0 | L-end visits C→A (1 times): z0 → 3, rewriting 11 to 1 d^* 101 at N0.",
+   "where": "<code>holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The digit rule",
+   "text": "Read the tape right of the head as digits <code>1010</code> (0) and <code>1000</code> (1) in base 2 and <code>T</code> = <code>101</code> in base 3, and let need(empty) = 1, need(0 W) = 2 need(W) &minus; 1, need(1 W) = 2 need(W), need(T W) = need(W)/3 rounded up. While need(W) is at least 2, a visit of the head comes back on the side it came from, and the word becomes one whose need is exactly 1 less. At need 1 the head gets through the word. Proved for every word and every tape around it (the cell after the word must be a 1).",
+   "where": "<code>arrive</code>, <code>need_dec</code>, <code>through</code>, <code>lean/Digits.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The exchange rule between base 3 and base 2",
+   "text": "The head comes back from the right end with a defect h (cells <code>01</code>). It passes base-2 digits b, and base-3 digits T that have sent the head on once in their round. At any other T, <code>T h</code> becomes <code>z b</code>, with z a single cell <code>0</code>. Then <code>b z</code> becomes <code>h T</code> (the T has jumped over a base-2 digit), <code>T z</code> becomes <code>b</code>, or, if the T has sent the head on three times, <code>z T</code>. So two neighbouring T and the defect can become two base-2 digits (3 + 3 + 2 = 4 + 4 cells).",
+   "where": "<code>h_b</code>, <code>h_T1</code>, <code>h_T2</code>, <code>h_T3</code>, <code>z_b</code>, <code>z_T1</code>, <code>z_T2</code>, <code>z_T3</code>, <code>TTh</code>, <code>h_born</code>, <code>lean/Digits.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "One way to halt",
+   "text": "When z meets a T that has sent the head on twice, the cells <code>0111</code> stand next to the head for one visit. If the head comes back from that visit with a new defect h, the machine halts within 5 steps.",
+   "where": "<code>z_T2</code>, <code>h_halt</code>, <code>lean/Digits.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>283</sup> steps",
+   "text": "A simulator that does each stretch of clean digits in one jump. It agrees with the plain machine in tape, state and step count at all 1,656 outer configurations up to step 2,878,177; an earlier version, equal to it over the first 20,000 outer moves, agrees with the 42 rules at 3,079 outer configurations up to step 3.3&middot;10<sup>9</sup>. It also gives back the known left-end moves at 1.5, 3.2, 8.1, 23, 36, 43 and 65 billion steps and the 27 near misses up to 10<sup>11</sup>.",
+   "where": "<code>py/digit_jump.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>1,271</sup> steps",
+   "text": "The jump simulator written again in C++. After each of the first 400,000 outer moves, up to 10<sup>101.9</sup> steps, it agrees with the Python program of the claim above in step count, mode and both stacks; that program was checked against the plain machine. It then made 64,128,000 outer moves without a halt; the tape has 25,134 cells at the end. This is a bounded run and says nothing about later steps.",
+   "where": "<code>c/digit_jump.cpp</code> (<code>digit_jump 1700 0</code>, 28 minutes), <code>py/digit_compare.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The dangerous moment stays far from a halt",
+   "text": "The cells <code>0111</code> were made 659 times in 10<sup>1,271</sup> steps. A halt there takes need = 1 to the right. After step 10<sup>9</sup> the need was never below t<sup>0.6</sup>, with t the step count.",
+   "where": "<code>c/digit_jump.cpp</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The machine with the same turns differs in one digit move",
+   "text": "<code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code> has the same digit rule, with the same need, and every exchange move above (proved for each machine from its own table). One move differs: from the cells <code>0111</code> this machine goes back left and leaves <code>1010</code>, while the other sends its head right once more and leaves a passed base-2 digit. The moves at the left end are not compared in Lean.",
+   "where": "<code>lean/Digits.lean</code> here and in <code>holdouts/1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "One number decides every turn, in this machine and in the one with the same turns",
+   "text": "With b base-2 and T base-3 digits on the tape, let W = (1201/2240) &middot; 2<sup>b</sup> / 3<sup>T</sup>. The tape next grows on the right when W is below a constant W*, on the left when it is above; W* lies between 0.6177732 and 0.6178002. A move of the left end divides W by 3, a move of the right end multiplies it by 36. This holds at all 3,168 right turns after the first 40 turns, and the turns of <a href=\"../1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/explainer.html\"><code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code></a> agree at all 6,376 turns run (after the first two). The constant 1201/2240 was read off the digits: their value approaches it in both machines, to 60 decimals at 680 base-2 digits. Computed, not proved.",
+   "where": "<code>holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "This way to halt needs few base-2 digits to its right",
+   "text": "For every word W of digits, need(W) is at least 2<sup>u</sup>/3<sup>T</sup>, where u is the number of digits <code>1000</code> and T the number of digits <code>101</code> in W. So when the cells <code>0111</code> are made and 2<sup>u</sup> &gt; 3<sup>T</sup> to their right, the head comes back without a new defect and this halt does not happen.",
+   "where": "<code>need_lower</code>, <code>safe</code>, <code>lean/Digits.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Defects die out near the right end",
+   "text": "Each defect is absorbed after passing few base-3 digits: about 30 on average and never more than 51, once the tape has more than 60 of them, in runs where the tape grew to about 2,200. The halt described above needs a defect that has passed almost all of them, because only near the left end are the powers of 2 and 3 to the right in balance.",
+   "where": "<code>holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/defect_depth.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The token rules, and a halt only after an overflow",
+   "text": "The odometer tokens of <code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code> (L0 = <code>0010</code>, L1 = <code>1010</code>, L2 = <code>110</code> right of the head, a stream left of it) work here. The rules on the stack are the same; the rules on the stream differ (<code>110</code> becomes <code>000</code>, <code>1110</code> pushes L1, <code>11110</code> becomes <code>00100</code>, <code>11111</code> also halts). So the stack is the same counter, and <code>halts_iff</code> proves that the machine halts from blank tape exactly when, at some overflow with stream X, a number-and-stream system started with no room on <code>10X</code> meets a halting word before a call finds no room. This covers every halt, the outer modes of the stack reduction included.",
+   "where": "<code>lean/Tokens.lean</code> (generated by <code>py/tokens.py</code>), <code>call</code>, <code>halts_iff</code> in <code>lean/Overflow.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 240 counter overflows, checked a second way",
+   "text": "<code>py/overflow.py</code> does every call that stays above the bottom of the stack by arithmetic, with its exact cost in steps. It agrees with the rule-by-rule run on the first 20 overflows, and the machine itself is at an overflow at the predicted steps (checked to overflow 26, step 1,645,555,861). It reaches overflow 240, about 10<sup>133.7</sup> steps, with no halt, on rules independent of <code>py/digit_jump.py</code>.",
+   "where": "<code>py/overflow.py check</code>, <code>py/overflow.py run 240</code>, <code>py/overflow_240.txt</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Same stream lengths as the other machine at every overflow",
+   "text": "At each of the first 240 overflows the stream has the same length here as in <a href=\"../1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/explainer.html\"><code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code></a>. The streams are equal up to overflow 11 and differ in the middle after that. An overflow is a move of the left end, so this is the same-turns relation at the level of the counter.",
+   "where": "both machines' <code>py/overflow_240.txt</code>"
+  },
+  {
    "level": "open",
-   "title": "The rule, and the question itself",
-   "text": "Not known: how the junctions move (which turns digits of one base into the other), hence when the left end next grows, and whether the machine halts (it halts only in state F reading a 1).",
+   "title": "Whether it halts",
+   "text": "Not known. The digit rule and the exchange rule are proved one move at a time; what is missing is a bound, along the whole run, on how soon the head can reach the right end again after a defect has been made. The rules at the left end, and that a halt outside the token loop does not occur, are observed only. The link between the two machines is not proved either. The one move that differs changes the digits' value by an amount that shrinks exponentially in the run, so the turns could part only where W comes extremely close to W*. Ruling that out needs a bound on how close 36<sup>k</sup>/3<sup>n</sup> can come to a fixed number, and a proof that the digits stay close to W. For the halt after <code>0111</code> it would be enough to show that no defect ever passes almost all base-3 digits of the tape; no argument for that is known.",
    "where": ""
   }
  ],
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
+  "python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/overflow.py check",
   "holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/lean/check.sh",
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB--- 100000000000 records 100000",
   "python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/visits.py 230340600 249136500",
-  "node holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/check_stack_reduction.js check 500000"
+  "node holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/check_stack_reduction.js check 500000",
+  "python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/digit_jump.py check && python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/digit_jump.py run 60",
+  "python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py check && python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py compare 50",
+  "g++ -O2 -o digit_jump holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/c/digit_jump.cpp -lgmpxx -lgmp && ./digit_jump 60 0      # the same in C++; 1700 seconds give 10^1,271 steps"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>11</sup> steps without stopping. Counting how often its head crosses each part of the tape shows a counter that counts in base 3 on one side and base 2 on the other; how the two bases trade places is not known. DeepMind proved in Lean that the run is a game of 42 rules on two stacks of blocks, which pins down where a halt would have to come from; whether it ever comes is open. This page runs the real machine in your browser and lists what is known.",
+  "lede": "Nobody knows. Started on a blank tape, this Turing machine has been followed for 10<sup>1,271</sup> steps without stopping. Its tape is a number whose digits are partly in base 3 and partly in base 2. How a digit of one base becomes digits of the other is now known and proved in Lean; whether the machine ever stops is not. This page runs the real machine in your browser and lists what is known.",
   "facts": [
    {
     "level": "trusted",
-    "value": "10<sup>11</sup> steps",
-    "text": "No halt in the C simulator; 262 cells visited."
+    "value": "10<sup>1,271</sup> steps",
+    "text": "No halt, with a simulator that jumps by the digit rule."
    },
    {
-    "level": "heuristic",
-    "value": "&times;3 / &times;&frac12;",
-    "text": "Crossings per base-3 and per base-2 word."
+    "level": "kernel",
+    "value": "T T h &rarr; b b",
+    "text": "Two base-3 digits and a defect become two base-2 digits."
    },
    {
     "level": "trusted",
     "value": "+3 cells",
     "text": "The left end grows three cells at a time, 61 times so far."
+   },
+   {
+    "level": "kernel",
+    "value": "only after an overflow",
+    "text": "A halt can only follow an overflow of the stack counter (Lean: <code>halts_iff</code>)."
    }
   ],
   "presets": [
@@ -149,7 +242,20 @@
      "<p>Cut the tape into words of the form 1s followed by 0s. Four kinds occur: <code>10</code>, <code>110</code>, <code>1000</code> and <code>11000</code>. Now run the machine from one extension of the left end to the next (19 million steps around step 2.3&middot;10<sup>8</sup>) and count how often the head crosses the left edge of each word, going right.</p>",
      "<p>From the left end the counts are 0, 2, 12, 44, 142, 430, 1,294, 3,645, 10,935, 32,805, 98,415: each <code>110</code> word is crossed three times as often as the one before it. Then they halve over a few <code>10</code> and <code>1000</code> words (29,524, 14,762, 7,381), jump by 5/2, triple again over the next block of <code>110</code> words up to 498,285, and from there halve, with a few more jumps, down to 1 at the right end.</p>",
      "<p>That is the visit pattern of a counter: a digit of base b is passed b times as rarely as the digit before it. Here the digits <code>110</code> have base 3 and the pairs of <code>10</code> / <code>1000</code> base 2, the busiest place is in the middle, and counting goes outwards in both directions. The left end grows by three cells when the base-3 block at the left end overflows.</p>",
-     "<p>What is missing is the rule at the junctions, where the counts change by 5/2, 3/10 or 3/5 rather than by a whole base: there the words of one kind become the other, which is why the extensions come at irregular times (ratios 1.2 to 2.8).</p>"
+     "<p>The factors 5/2, 3/10 and 3/5 looked like a third kind of digit. They are not: cutting the tape into words <code>1^a 0^b</code> cuts through the digits. The real digits are <code>101</code> in base 3 and <code>1010</code>, <code>1000</code> in base 2, and over whole digits the factors multiply to a power of 3 over a power of 2.</p>"
+    ]
+   },
+   {
+    "id": "exchange",
+    "eyebrow": "The rule at the junctions",
+    "heading": "How base 3 turns into base 2",
+    "html": [
+     "<p>Give every word of digits a number, its <b>need</b>: the empty word needs 1; putting <code>1010</code> in front makes n into 2n &minus; 1; <code>1000</code> makes it 2n; the base-3 digit <code>101</code> makes it n/3, rounded up. Lean proves that every visit of the head lowers the need by exactly 1 and comes back, until the need is 1. On that visit the head gets through.</p>",
+     "<p>So nothing changes base while the machine is counting. It happens after the head has gone all the way to the right end. There the tape gains two cells, and the head comes back with a two-cell defect h on its left. The defect slides over base-2 digits (b) and over base-3 digits (T) that have sent the head on once in their round. At any other T this happens, cell for cell:</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>meeting</th><th>becomes</th><th>cells</th></tr></thead><tbody><tr><td><code>T h</code></td><td><code>z b</code></td><td>3 + 2 = 1 + 4</td></tr><tr><td><code>b z</code></td><td><code>h T</code></td><td>4 + 1 = 2 + 3</td></tr><tr><td><code>T z</code></td><td><code>b</code>, or <code>z T</code> if T has sent the head on three times</td><td>3 + 1 = 4</td></tr></tbody></table></div>",
+     "<p>Two T next to each other can therefore swallow the defect and become two base-2 digits. The left end makes the supply: each time the count runs out there, the tape gains three cells, one new T.</p>",
+     "<p>The same moves show a way to halt. When z meets a T that has sent the head on twice, the cells <code>0111</code> stand on the tape for one visit. If a new defect came back on that very visit, the machine would halt. That takes a need of 1 to the right. It happened 155 times that <code>0111</code> was made in 10<sup>283</sup> steps, and after step 10<sup>9</sup> the need was never smaller than t<sup>0.6</sup>, where t is the number of steps so far.</p>",
+     "<p>The turns follow one number. Take W = (1201/2240) &middot; 2<sup>b</sup> / 3<sup>T</sup>, with b base-2 and T base-3 digits on the tape. If W is below about 0.6178 the tape next grows on the right, and W is multiplied by 36; if not, it grows on the left, and W is divided by 3. This fits all 6,376 turns that were run. A second machine, <a href=\"../1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/explainer.html\"><code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code></a>, has the same digits and the same number, and turns at the same places every time. Its digits differ in the middle of the tape, because one of its moves is different, but that changes the number by almost nothing. This is measured; it is not a proof that the two machines halt together.</p>"
     ]
    },
    {
@@ -166,7 +272,7 @@
     "eyebrow": "Why it is open",
     "heading": "What is missing",
     "html": [
-     "<p>DeepMind's stack reduction (above) gives exact macro rules, so the place of a possible halt is now pinned down: four of its 42 rules, reached when a block or token on the left is larger than usual at the moment state D or B meets it. What is missing is an invariant of the stacks the run actually reaches that keeps those blocks small. Closed tape languages from windows of up to 6 raw cells (and 8 read from the other side) do not close; the natural next try is the same search over DeepMind's blocks and tokens, the approach that decided the machine's pair-stack relatives.</p>"
+     "<p>A proof that the machine runs for ever would have to show that a second defect can never follow the first one so quickly. In the run it is far from happening, and farther each time. But for digits put on the tape by hand it is not excluded, so a proof must use how the run spreads its base-3 digits along the tape. No such invariant is known. Closed tape languages from windows of up to 6 raw cells (and 8 read from the other side) do not close.</p>"
     ]
    },
    {
@@ -180,10 +286,21 @@
      "<p>The tape (run-length coded, <code>1^5</code> is five 1s, <code>C&gt;0</code> the head in state C on a 0) at some of the last moments the head reached a new cell, cut to 400 characters:</p><div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>side</th><th>step</th><th>tape</th></tr></thead><tbody><tr><td>left</td><td>523,487,739</td><td><code>C&gt;0 0^2 1 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0^3 1 0 1 0 1 0^3 1 0^3 1 0^3 1 0 1^2 0 1^2 0 1 0 1 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0^3 1 0 1 0 1 0^3 1 0 1^2 0^3 1 0 1 0 1 0 1^2 0^3 1 0 1 0 1 0 1^2 0^3 1 0 1 0 1 0 1 0 1 0^3 1 0^3 1 0 1^2 0 1 0 1 0^3 1 0^3 1 0^3 1 0^3 1 0^3 1 0^3 1 0^3 1 0 1 0 1 0 1 0 1 0 1 0 1 0^3 1 0 1^2 0^3 1 0^3 1 0^3 1 0 1^2 0^3 1 0 1^2 0</code></td></tr><tr><td>left</td><td>769,125,378</td><td><code>C&gt;0 0^2 1 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1 0 1 0 1 0 1 0^3 1 0 1 0 1 0 1 0 1 0 1^2 0 1^2 0^3 1 0 1 0 1 0^3 1 0 1^2 0^3 1 0 1 0 1 0^3 1 0 1 0 1 0 1^2 0^3 1 0 1 0 1 0 1^2 0^3 1 0^3 1 0 1^2 0 1 0 1 0 1 0 1 0^3 1 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0^3 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0^3 1 0^3 1 0 1 0 1 0^3 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0^3</code></td></tr></tbody></table></div>",
      "<p>These are measurements of one bounded run, sorted by <code>tools/py/bbtools/triage.py</code>; the macro structure behind them is the next thing to find.</p>"
     ]
+   },
+   {
+    "id": "draft-rules",
+    "eyebrow": "Batch decode pass",
+    "heading": "Draft rule table",
+    "html": [
+     "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/DRAFT_RULES.md</code>.</p>",
+     "<p>At 10<sup>9</sup> steps the 92 visits to the tape ends show 91 different kinds of change (46 of them first seen in the second half); the 10 most common cover only 12%. A visit often changes the tape far from the end the head came from (90% of visits change a word in the far half; median 17 words changed, 90th percentile 33): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 48 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (setting 5b, about 10<sup>6</sup> steps) gave too few end visits to compare.</p>",
+     "<p>Words: <code>a = 01</code>, <code>b = 1000</code>, <code>c = 101</code>, <code>d = 0</code>, <code>e = 0101010</code>, <code>f = 1010101</code>, <code>g = 01000101</code>, <code>h = 01010101010</code>, <code>i = 01011000101</code>, <code>j = 010</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>2</td><td>L A→E</td><td>none</td><td>at N1: <code>d^* 1011</code> &rarr; <code>a^* 1</code></td><td>z0 → 4</td></tr><tr><td>1</td><td>R B→B</td><td>none</td><td>at N0: <code>10</code> &rarr; <code>1 a^*</code></td><td>z0 → 2</td></tr><tr><td>1</td><td>L C→A</td><td>none</td><td>at N0: <code>11</code> &rarr; <code>1 d^* 101</code></td><td>z0 → 3</td></tr><tr><td>1</td><td>L A→E</td><td>none</td><td>at N1: <code>d^* 101</code> &rarr; <code>a^*</code></td><td>z0 → 4</td></tr><tr><td>1</td><td>R B→B</td><td>none</td><td>at N0: <code>∅</code> &rarr; <code>j^* 1</code></td><td>z0 → 2</td></tr><tr><td>1</td><td>L E→A</td><td>none</td><td>at N1: <code>a^*</code> &rarr; <code>d^* 1011 d^* 101</code></td><td>z0 → 3; z1 → 3</td></tr></tbody></table></div>"
+    ]
    }
   ]
  },
- "family": "mixed-radix word counter: ternary words 110, binary words 10 / 1000, slowly growing left prefix (rule not found)",
- "summary": "Open. No halt in 10^11 steps. The tape is a mixed-radix counter of words: between two left-end extensions the head crosses each 110 word three times as often as the word on its left and each binary word (10, 1000) half as often, with factors 5/2, 3/10, 3/5 at block junctions; the left end grows when its ternary block overflows. The rule for the junctions is not found.",
+ "family": "mixed-radix counter: base-3 digits 101, base-2 digits 1010 / 1000; digit rule and exchange rule proved in Lean",
+ "summary": "Open. No halt in 10^1,271 steps (accelerated). The tape is a mixed base-3 / base-2 counter. Lean proves the digit rule (each visit lowers the word's need by 1) and the exchange rule (a defect from the right end turns base-3 digits into base-2 digits). A halt needs a second defect within one visit; the need there grows with the run. No invariant yet.",
  "decision": "open"
 }

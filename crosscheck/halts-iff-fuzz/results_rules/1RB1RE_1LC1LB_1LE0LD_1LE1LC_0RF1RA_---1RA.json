@@ -1,0 +1,50 @@
+{
+ "dir": "holdouts/1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "EdgeCert",
+  "Edge",
+  "VisitRules",
+  "Visit",
+  "NoParityInvariant",
+  "Adic"
+ ],
+ "lean_exit": 0,
+ "lemmas": 12,
+ "instances": 144,
+ "confirmed": 144,
+ "exact": 132,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "binder type not filled": 2,
+  "hypothesis not decidable": 2
+ },
+ "tables": {
+  "1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA": 144
+ },
+ "other_theorems": 235,
+ "skip_detail": [
+  "H175628.Reach.of: a binder of a type the fuzzer does not fill",
+  "H175628.Reach.trans: a binder of a type the fuzzer does not fill",
+  "H175628.cascB_sound: a hypothesis is not decidable by evaluation",
+  "H175628.cascC_sound: a hypothesis is not decidable by evaluation"
+ ],
+ "lemma_instances": {
+  "H175628.blank_to_V": 12,
+  "H175628.convert": 12,
+  "H175628.enter": 12,
+  "H175628.fillzig": 12,
+  "H175628.left_end": 12,
+  "H175628.scan_even": 12,
+  "H175628.scan_halt": 12,
+  "H175628.scan_last": 12,
+  "H175628.scan_odd": 12,
+  "H175628.stage": 12,
+  "H175628.sweep": 12,
+  "H175628.visit_sound_small": 12
+ }
+}

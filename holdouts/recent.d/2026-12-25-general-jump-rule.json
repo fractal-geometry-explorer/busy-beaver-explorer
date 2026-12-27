@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "The jump rule of a block machine holds for every jump",
+ "text": "In 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD--- Lean now proves that a jump of the block list never depends on the sizes of the long blocks, and depends on a long run of 1s only through its length mod 8. The proof covers any number of trips and blocks, as long as no block is used up. The search for an invariant against halting did not succeed: the pair of short groups that comes before nearly all known halts appears once the sizes of the long blocks are varied, though always with a harmless group behind it. The machine stays open and is parked with notes on what to prove next.",
+ "rests": "Lean (kernel) for the rule; computation for the short groups",
+ "machines": [
+  "1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---",
+  "1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---",
+  "1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF"
+ ]
+}

@@ -1,0 +1,3102 @@
+{
+"90": [
+"2026-11-05",
+"Merge pull request #90 from fractal-geometry-explorer/claude/project-thread-qecy1c"
+],
+"190": [
+"2026-11-05",
+"Merge pull request #190 from fractal-geometry-explorer/claude/project-thread-rj5mpu"
+],
+"193": [
+"2026-11-05",
+"Merge pull request #193 from fractal-geometry-explorer/claude/project-thread-rj5mpu"
+],
+"194": [
+"2026-11-05",
+"Merge pull request #194 from fractal-geometry-explorer/claude/project-thread-c1mrgf"
+],
+"195": [
+"2026-11-05",
+"Merge pull request #195 from fractal-geometry-explorer/claude/project-thread-gjsdmm"
+],
+"196": [
+"2026-11-05",
+"Merge pull request #196 from fractal-geometry-explorer/claude/project-thread-rst3co"
+],
+"197": [
+"2026-11-05",
+"Merge pull request #197 from fractal-geometry-explorer/claude/project-thread-b6g947"
+],
+"198": [
+"2026-11-05",
+"Merge pull request #198 from fractal-geometry-explorer/claude/project-thread-xrvrd5"
+],
+"199": [
+"2026-11-05",
+"Merge pull request #199 from fractal-geometry-explorer/claude/project-thread-gjsdmm"
+],
+"200": [
+"2026-11-05",
+"1RB1RF_1LC0LB: prove the wall-building top trips in Lean (all 560 to 10^11)"
+],
+"201": [
+"2026-11-05",
+"1RB1RF_1LC0LB: every top trip to 10^12 is a proved shape (11 new shapes, 82 in all)"
+],
+"202": [
+"2026-11-05",
+"Merge pull request #202 from fractal-geometry-explorer/claude/project-thread-64a1u0"
+],
+"204": [
+"2026-11-05",
+"1RB1RF_1LC0LB: families of top shapes by induction on a list of blocks (7 families replace 24 shapes)"
+],
+"205": [
+"2026-11-05",
+"Merge pull request #205 from fractal-geometry-explorer/claude/project-thread-64a1u0"
+],
+"206": [
+"2026-11-05",
+"Merge pull request #206 from fractal-geometry-explorer/claude/project-thread-b6g947"
+],
+"208": [
+"2026-11-05",
+"1RB1RF_1LC0LB: wall trips for any list of blocks, by induction on the rounds (32 wall shapes folded)"
+],
+"209": [
+"2026-11-05",
+"Merge pull request #209 from fractal-geometry-explorer/claude/project-thread-xrvrd5"
+],
+"212": [
+"2026-11-12",
+"holdouts: folders, Lean and explainers for the 602 remaining BB(6) holdouts, with the group analyses G01 to G13"
+],
+"213": [
+"2026-11-13",
+"holdouts: second batch of reviewed hand-backs (G03, G06, G09, G10), two Lean non-halting proofs"
+],
+"214": [
+"2026-11-13",
+"holdouts: 156554, 92022 and 67840 share a table but are three separate halting questions"
+],
+"215": [
+"2026-11-13",
+"holdouts: block law and twin maps for 156554, 92022 and 67840 in Lean (G09-20)"
+],
+"216": [
+"2026-11-13",
+"holdouts: Lean proofs that seven twin pairs run together up to the first break (TWIN-1)"
+],
+"217": [
+"2026-11-13",
+"holdouts: a \"Related machines\" section on every page that has one, and Coq proofs that 65826 and 11019 never halt"
+],
+"218": [
+"2026-11-13",
+"holdouts: first family hand-backs (F01, F02, F05, F06, F08, F09); no machine decided"
+],
+"219": [
+"2026-11-13",
+"holdouts: second batch of family hand-backs (F01, F03, F08, F09, F11); no machine decided"
+],
+"220": [
+"2026-11-13",
+"holdouts: third batch of family hand-backs (F01, F03, F04, F06, F09); no machine decided"
+],
+"221": [
+"2026-11-13",
+"holdouts: fourth batch of family hand-backs; outside proofs and a live state diagram on every page"
+],
+"222": [
+"2026-11-13",
+"holdouts: fifth batch of family hand-backs; playable law panels, side-by-side runs and a standing line on the pages"
+],
+"223": [
+"2026-11-13",
+"holdouts: F07 hand-back, an accelerated simulator and a screen of the 53 chaotic-bell machines; no machine decided"
+],
+"224": [
+"2026-11-13",
+"holdouts: 60498 and 32161 halt (Lean: visit law, verified checker, segmented native_decide run)"
+],
+"225": [
+"2026-11-13",
+"holdouts: explainers for 60498 and 32161: the visit law as a stepper, the counting shortcut, the three Lean layers (F02-4)"
+],
+"226": [
+"2026-11-13",
+"holdouts: Coq proofs that 60498 and 32161 halt, shown on their pages"
+],
+"227": [
+"2026-11-13",
+"holdouts: step bounds for 60498 and 32161 (computed)"
+],
+"228": [
+"2026-11-14",
+"holdouts: the Z pair as a counter with doublers and one travelling defect; visit engine zvis; no halt in 100,000 rounds"
+],
+"229": [
+"2026-11-14",
+"holdouts: one visit function shared by four machines (the 1RB1RF_1RC0RF pair and the 1RB---_0LC0RB pair)"
+],
+"230": [
+"2026-11-14",
+"holdouts: a conserved value for 1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF and the one missing lemma; four machines as the same counter"
+],
+"231": [
+"2026-11-14",
+"holdouts: where the defect lemma for 1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF stops"
+],
+"232": [
+"2026-11-14",
+"holdouts: whole zigzags for 1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA"
+],
+"233": [
+"2026-11-14",
+"holdouts: G07 reservoir-counter family, exact events and a decoded counter"
+],
+"234": [
+"2026-11-14",
+"holdouts: G07 overflow and epoch machines, three of four"
+],
+"235": [
+"2026-11-14",
+"holdouts: the left end's three outcomes for 1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC"
+],
+"236": [
+"2026-11-14",
+"holdouts: G07 nested counters and two chaotic machines, five machines"
+],
+"237": [
+"2026-11-14",
+"holdouts: 1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB halts at about 1.27e758 steps (computed, not proved)"
+],
+"238": [
+"2026-11-14",
+"holdouts: Lean proofs that two machines halt; updates for four open machines"
+],
+"239": [
+"2026-11-14",
+"holdouts: longer runs for three open machines"
+],
+"240": [
+"2026-11-14",
+"holdouts: four open machines; \"almost certainly never halts\" withdrawn for one, a words conjecture refuted for another"
+],
+"241": [
+"2026-11-14",
+"holdouts: two open machines: macro rules in Lean, longer runs, a halting tape of the block form"
+],
+"242": [
+"2026-11-15",
+"holdouts: compiled accelerated runs for 28 machines; two maps in Lean (1RB1LF_1RC1RF, 1RB1RA_0LC0RE)"
+],
+"243": [
+"2026-11-15",
+"holdouts: 1RB1LB_1LC0RD_..._---0RB sweep pair decoded as the XOR rule (rule 102); CTL searches recorded"
+],
+"244": [
+"2026-11-15",
+"holdouts: interactive levels of abstraction for 1RB1LB_1LC0RD_..._---0RB (cells, runs, words, XOR rule, walls)"
+],
+"245": [
+"2026-11-15",
+"holdouts: Coq proof that 1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB halts"
+],
+"246": [
+"2026-11-15",
+"holdouts: 1RB1LB_1LC0RD_..._---0RB Sierpinski view starts from all x, 2^k sizes, explains the right-angled triangle"
+],
+"247": [
+"2026-11-15",
+"holdouts: 1RB1LB_1LC0RD_..._---0RB words slider back, held y drawn as the right edge, real run in bits (rule 102 texture)"
+],
+"248": [
+"2026-11-15",
+"holdouts: 1RB1RD_1RC1RB_1LD0RA_1RA0LE_1LF0LC_---1LE halts, second proof in Coq (busycoq)"
+],
+"249": [
+"2026-11-15",
+"holdouts: 1RB1LB_1LC0RD_..._---0RB defect grammar, danger pattern and mutation tests"
+],
+"250": [
+"2026-11-15",
+"holdouts: 1RB1RD_1RC1RB_1LD0RA_1RA0LE_1LF0LC_---1LE, exact step count proved in Coq"
+],
+"251": [
+"2026-11-15",
+"holdouts: 1RB1LB_1LC0RD_..._---0RB walls as particles, no new 10 defect after 8.5e6 steps"
+],
+"252": [
+"2026-11-15",
+"holdouts: 1RB1LB_1LC0RD_..._---0RB merge trigger y 0 x^k 0, census to 1e11"
+],
+"253": [
+"2026-11-15",
+"holdouts: Lean reduction for three 1RB0RB machines, G03 leftovers and left-end map reduction, G07 sixth look"
+],
+"254": [
+"2026-11-15",
+"holdouts: G07 round 10, three open machines (Lean halts_iff for 175628, runs to 2^17783 and 10^5000 steps)"
+],
+"255": [
+"2026-11-15",
+"holdouts: SAT search for two-automaton invariants on all 558 open machines (none found); why PR48/57/58/59 do not carry over"
+],
+"256": [
+"2026-11-16",
+"Re-sync bisimulation in Lean and an equivalence search over the holdouts"
+],
+"257": [
+"2026-11-16",
+"holdouts: F08 zone reduction in Lean for the four 111110-block machines (XOR sweep, halts_iff_zone, no halt to 1.7e15)"
+],
+"258": [
+"2026-11-16",
+"F09: shifted-run transfers in Lean (four machines; a mirrored pair), each given one condition"
+],
+"259": [
+"2026-11-16",
+"F01: Lean replays of the two class certificates (halts_iff for 1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD and 1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA)"
+],
+"260": [
+"2026-11-16",
+"holdouts: layered, interactive explainers for the four 111110-block machines"
+],
+"261": [
+"2026-11-16",
+"F09: prove Good30773 in Lean; 1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE and 1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC halt together"
+],
+"262": [
+"2026-11-16",
+"Merge pull request #262 from fractal-geometry-explorer/claude/project-thread-ehkb9z"
+],
+"263": [
+"2026-11-16",
+"1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD: B is visited with Q odd; exact node map"
+],
+"264": [
+"2026-11-16",
+"holdouts: F08 111110-block machines: the zone orbit is a cascade of one-bit cells (Lean); 25821 shielded, no halt in 5.5e27 steps"
+],
+"265": [
+"2026-11-16",
+"holdouts: F03 first pass on 14 machines (counter laws in Lean, longer runs, explainer sections)"
+],
+"266": [
+"2026-11-16",
+"Mirror pair 1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE / 1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD: not decidable from the tables (Lean)"
+],
+"267": [
+"2026-11-16",
+"F09: Good40600 checked through 10^30 steps of the accelerated run"
+],
+"268": [
+"2026-11-16",
+"holdouts: halt hunt along proved macro laws (F06, F04, F12), no halts found"
+],
+"269": [
+"2026-11-16",
+"F01: class search with cycle rules inside a round; sweep of the 56 F01 machines closes none"
+],
+"270": [
+"2026-11-16",
+"holdouts: long accelerated runs of four more F06 machines, no halts found"
+],
+"271": [
+"2026-11-16",
+"Merge pull request #271 from fractal-geometry-explorer/claude/project-thread-ehkb9z"
+],
+"272": [
+"2026-11-16",
+"holdouts: layered, interactive explainers for the nine decided machines"
+],
+"273": [
+"2026-11-16",
+"holdouts: F03 first pass on the last machines (twins' middle counter in Lean, long runs of 1c/1d)"
+],
+"274": [
+"2026-11-16",
+"Merge pull request #274 from fractal-geometry-explorer/claude/project-thread-uxs31x"
+],
+"275": [
+"2026-11-16",
+"Merge pull request #275 from fractal-geometry-explorer/claude/project-thread-fscyn0"
+],
+"276": [
+"2026-11-16",
+"Merge pull request #276 from fractal-geometry-explorer/claude/project-thread-5k2hoa"
+],
+"277": [
+"2026-11-16",
+"1RB1RF_1LC0LB: trip theorems from 10^12 to 10^30 steps of the accelerated run"
+],
+"278": [
+"2026-11-16",
+"Merge pull request #278 from fractal-geometry-explorer/claude/project-thread-08jrpk"
+],
+"279": [
+"2026-11-17",
+"Merge pull request #279 from fractal-geometry-explorer/claude/project-thread-8neomf"
+],
+"280": [
+"2026-11-17",
+"Merge pull request #280 from fractal-geometry-explorer/claude/project-thread-1buonb"
+],
+"281": [
+"2026-11-17",
+"Merge pull request #281 from fractal-geometry-explorer/claude/project-thread-5rrj2y"
+],
+"282": [
+"2026-11-17",
+"Holdouts: four same-table pairs that halt together given one condition"
+],
+"283": [
+"2026-11-17",
+"tools/sweep: one engine for the 36 Lean-proved finite-variable maps, residue-walk runner, family comparison"
+],
+"284": [
+"2026-11-17",
+"Merge pull request #284 from fractal-geometry-explorer/claude/project-thread-ahafmb"
+],
+"285": [
+"2026-11-17",
+"Holdouts: DeepMind cryptids entries (26 compiled here), wiki-refreshed community labels, external column"
+],
+"286": [
+"2026-11-17",
+"Lean accelerator: collapse pair past 2.58e54 and 3.0e54 collapses, no halt to 3.09e54"
+],
+"287": [
+"2026-11-17",
+"Holdouts: mark the 11 machines solved by DeepMind's compiled Lean proofs as decided"
+],
+"288": [
+"2026-11-17",
+"Merge pull request #288 from fractal-geometry-explorer/claude/project-thread-ahafmb"
+],
+"289": [
+"2026-11-17",
+"Merge pull request #289 from fractal-geometry-explorer/claude/project-thread-ahafmb"
+],
+"290": [
+"2026-11-17",
+"1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA: unconditional halts-iff map"
+],
+"291": [
+"2026-11-17",
+"Merge pull request #291 from fractal-geometry-explorer/claude/project-thread-q6lge5"
+],
+"292": [
+"2026-11-17",
+"tools/sweep: results of the map sweep (no halts)"
+],
+"293": [
+"2026-11-17",
+"Merge pull request #293 from fractal-geometry-explorer/claude/project-thread-57uh9j"
+],
+"294": [
+"2026-11-17",
+"Merge pull request #294 from fractal-geometry-explorer/claude/project-thread-5rvcy3"
+],
+"295": [
+"2026-11-17",
+"Holdouts: correct how DeepMind's Lean proofs relate to the busycoq PRs"
+],
+"296": [
+"2026-11-17",
+"Halts-iff maps, a ported DeepMind map, and DeepMind's results as cited axioms"
+],
+"297": [
+"2026-11-17",
+"Merge pull request #297 from fractal-geometry-explorer/claude/project-thread-7lhybk"
+],
+"298": [
+"2026-11-17",
+"Merge pull request #298 from fractal-geometry-explorer/claude/project-thread-lnmigq"
+],
+"299": [
+"2026-11-17",
+"Merge pull request #299 from fractal-geometry-explorer/claude/project-thread-0x8xys"
+],
+"300": [
+"2026-11-17",
+"Merge pull request #300 from fractal-geometry-explorer/claude/project-thread-jipjbh"
+],
+"301": [
+"2026-11-17",
+"Merge pull request #301 from fractal-geometry-explorer/claude/project-thread-0x8xys"
+],
+"302": [
+"2026-11-17",
+"Merge pull request #302 from fractal-geometry-explorer/claude/project-thread-jipjbh"
+],
+"303": [
+"2026-11-18",
+"Merge pull request #303 from fractal-geometry-explorer/claude/project-thread-seulip"
+],
+"304": [
+"2026-11-18",
+"Merge pull request #304 from fractal-geometry-explorer/claude/project-thread-rzbjgq"
+],
+"305": [
+"2026-11-18",
+"Merge pull request #305 from fractal-geometry-explorer/claude/project-thread-7swqug"
+],
+"306": [
+"2026-11-18",
+"1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF: token rules and conserved value in Lean; what the missing lemma asks"
+],
+"307": [
+"2026-11-18",
+"Merge pull request #307 from fractal-geometry-explorer/claude/project-thread-kplrx5"
+],
+"308": [
+"2026-11-18",
+"Collapse pair: cycle reuse in the lean accelerator, no halt to 1.65e64"
+],
+"309": [
+"2026-11-18",
+"Merge pull request #309 from fractal-geometry-explorer/claude/project-thread-jipjbh"
+],
+"310": [
+"2026-11-18",
+"Merge pull request #310 from fractal-geometry-explorer/claude/project-thread-dq60po"
+],
+"311": [
+"2026-11-18",
+"Add the vampire family: seven holdouts reduced in Lean to one explicit map"
+],
+"312": [
+"2026-11-18",
+"Merge pull request #312 from fractal-geometry-explorer/claude/project-thread-jipjbh"
+],
+"313": [
+"2026-11-18",
+"Merge pull request #313 from fractal-geometry-explorer/claude/project-thread-ldkd12"
+],
+"314": [
+"2026-11-18",
+"Explain 32 recently decided holdouts on their explainer pages"
+],
+"315": [
+"2026-11-18",
+"Region-memo bounds for nine more F06 holdouts; faster regaccel test"
+],
+"316": [
+"2026-11-19",
+"Add holdouts/recent-proofs: methods of the 17-19 Nov proofs and four attempts to reuse them"
+],
+"317": [
+"2026-11-19",
+"Merge pull request #317 from fractal-geometry-explorer/claude/project-thread-ldkd12"
+],
+"318": [
+"2026-11-19",
+"Region-memo no-halt bounds for 85 holdouts across seven families"
+],
+"319": [
+"2026-11-19",
+"Weekly full Lean check of the holdouts; fix one stale checker build"
+],
+"320": [
+"2026-11-19",
+"Collapse pair: no halt to 2.2e103, the regular collapse pattern holds"
+],
+"321": [
+"2026-11-19",
+"Merge pull request #321 from fractal-geometry-explorer/claude/project-thread-jipjbh"
+],
+"322": [
+"2026-11-19",
+"Merge pull request #322 from fractal-geometry-explorer/claude/project-thread-ldkd12"
+],
+"323": [
+"2026-11-19",
+"Merge pull request #323 from fractal-geometry-explorer/claude/project-thread-3pagtx"
+],
+"324": [
+"2026-11-19",
+"Merge pull request #324 from fractal-geometry-explorer/claude/project-thread-iqmjuv"
+],
+"325": [
+"2026-11-20",
+"Merge pull request #325 from fractal-geometry-explorer/claude/project-thread-5wqb8n"
+],
+"326": [
+"2026-11-20",
+"Collapse pair: exact cycle law, next collapses tried ahead, no halt to 6.1e135"
+],
+"327": [
+"2026-11-20",
+"Merge pull request #327 from fractal-geometry-explorer/claude/project-thread-e0z37e"
+],
+"328": [
+"2026-11-20",
+"Hour-long region-memo runs of the 88 deeper machines: no halt, 81 bounds raised"
+],
+"329": [
+"2026-11-21",
+"Pages: latest results and families overview; refresh the landing page; fix wide cards"
+],
+"330": [
+"2026-11-21",
+"R01 (F05): same-run step done (23 questions), odds lowered to low"
+],
+"331": [
+"2026-11-21",
+"R05: one bounce is one row of Pascal's triangle mod 2, closed form by Lucas (Lean)"
+],
+"332": [
+"2026-11-21",
+"R02 clock and word: Lean clock and accelerated runs for six more machines, word-forgetting invariant search"
+],
+"333": [
+"2026-11-21",
+"Rule 102 machine: XOR round trip and Lucas closed form in Lean; dangerous gaps are Pascal rows"
+],
+"334": [
+"2026-11-21",
+"holdouts: compile busycoq PRs #43 to #68 here; 32 more machines decided by outside Rocq proofs"
+],
+"335": [
+"2026-11-21",
+"Rule 102 machine: a 10 defect is a pinned y in a rule-102 line"
+],
+"336": [
+"2026-11-21",
+"Collatz-like holdouts (R15): triage of all 98, family page with map runner, four halt hunts"
+],
+"337": [
+"2026-11-21",
+"Prove three DeepMind halts-iff maps in core Lean; their cited axioms go"
+],
+"338": [
+"2026-11-21",
+"Number-theory bucket: rank the 40 map-reduced holdouts; closed form for three same-map machines and fatal lists for every n in Lean"
+],
+"339": [
+"2026-11-21",
+"Countdown-counter halt hunt (R04, R11): no halt, four bounds raised"
+],
+"340": [
+"2026-11-21",
+"Rerun standard deciders on the 257 unfamilied holdouts: none decided"
+],
+"341": [
+"2026-11-21",
+"1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC: DeepMind's halts-iff map proved in core Lean"
+],
+"342": [
+"2026-11-21",
+"Collapse pair: rule table and the generic counter sweep in Lean for every carry length"
+],
+"343": [
+"2026-11-21",
+"Two more Collatz-family halts-iff proofs in core Lean"
+],
+"344": [
+"2026-11-21",
+"Stack rules in Lean for the wall-stack holdout"
+],
+"346": [
+"2026-11-21",
+"Wall-stack holdout: what the 2-adic condition says"
+],
+"347": [
+"2026-11-21",
+"1RB0RE family: phase map for every tail but one shape in Lean; vampire family moves to the halt hunt"
+],
+"348": [
+"2026-11-21",
+"Pascal machines: even head blocks and walls in Lean; the rule-102 danger pattern halts"
+],
+"349": [
+"2026-11-21",
+"1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF: two mod-4 block abstractions tried"
+],
+"350": [
+"2026-11-21",
+"Open problems behind the 39 Collatz-hard holdouts; two Lean gaps closed"
+],
+"351": [
+"2026-11-21",
+"Rank the 522 undecided holdouts by closeness to a decision; top 10 attacks"
+],
+"352": [
+"2026-11-21",
+"1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF: walls are 2-cell letters; one bounce for every zone in Lean"
+],
+"353": [
+"2026-11-21",
+"Rule-102 machine: the 10 defect's jump and its clock in Lean"
+],
+"354": [
+"2026-11-21",
+"1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF: three right-turn shapes; halting needs a crossing"
+],
+"355": [
+"2026-11-21",
+"1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF: the left sweep of a crossing in Lean"
+],
+"356": [
+"2026-11-21",
+"Three engine-resistant holdouts: one counter with two starts, the exact 3/2 reset map, and 10^186095 for the third"
+],
+"357": [
+"2026-11-21",
+"Collapse pair: through the twin's oldest-segment collapse, no halt to 6.5e197"
+],
+"358": [
+"2026-11-21",
+"Ranking: the four leftmost-zone machines' reduction is already proved; next step is the cascade's front speed"
+],
+"359": [
+"2026-11-21",
+"1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF: crossings as one map"
+],
+"360": [
+"2026-11-21",
+"Rule-102 machine: which gaps a jump can make dangerous, in Lean"
+],
+"361": [
+"2026-11-21",
+"Doubling family: a halt needs an all-ones tape of fatal length, in Lean (four machines)"
+],
+"362": [
+"2026-11-21",
+"1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA: no invariant on run parities (Lean), and a halting list with the real stack"
+],
+"363": [
+"2026-11-22",
+"1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC: the A(a,b) rules in Lean; no congruence excludes b = 3"
+],
+"364": [
+"2026-11-21",
+"Block-list machines (R14): the round trip is a running XOR, in Lean"
+],
+"365": [
+"2026-11-21",
+"Wall-stack machine: one pile of closed empty counters (Lean); pairs made over it never reach 0 below 2^4000"
+],
+"366": [
+"2026-11-21",
+"Cross-check of the 85 decided holdouts: no discrepancy"
+],
+"367": [
+"2026-11-21",
+"1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA: invariant excludes two critical frames; halting decided at sweep starts (Lean)"
+],
+"368": [
+"2026-11-21",
+"1RB0LB pair: the tape-end junk decoded (only 11, from a count running out), word pass proved to be the machine in Lean, no halt to round 500,000"
+],
+"369": [
+"2026-11-21",
+"1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD: the region Z_k, n < 12k+12, mapped in Lean"
+],
+"370": [
+"2026-11-21",
+"1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---: sub-rounds, collapse and rebuild sub-round in Lean for all sizes"
+],
+"371": [
+"2026-11-21",
+"1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---: a two-cursor collision can halt (Lean), no 1111 in the run"
+],
+"372": [
+"2026-11-21",
+"Word-and-counter family: all six machines reduced to one macro map each, in Lean"
+],
+"373": [
+"2026-11-21",
+"1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD: overflow phase proved; non-halting reduces to a map on numbers (Lean)"
+],
+"374": [
+"2026-11-21",
+"1RB1LA family: a halt needs an unmarked round (1c/1d) or a corner (1a/1b), in Coq"
+],
+"375": [
+"2026-11-21",
+"1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF: PR 93's engine runs it past PR 93's halt; 44 engine rules and the detour in Lean"
+],
+"376": [
+"2026-11-21",
+"1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD: whole sweeps as one jump, five halting rows, no halt in 8.1e29 steps"
+],
+"377": [
+"2026-11-22",
+"1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA: run from blank tape proved to level 2; every near-empty-tail reset in Lean"
+],
+"378": [
+"2026-11-21",
+"Pascal-crossing pair: the 3/2 reset map in Lean, for the head of the tape"
+],
+"379": [
+"2026-11-22",
+"1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF and twin: one defect never halts (Lean), fast engine to 500,000 rounds, layers of the counter"
+],
+"380": [
+"2026-11-21",
+"1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE: Lean frame map run in C to 1.5e32 steps; the rounds are a tent map"
+],
+"381": [
+"2026-11-21",
+"1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---: DeepMind's map proved in core Lean; halts iff m = 3b+1; no halt to 7e32 steps"
+],
+"382": [
+"2026-11-21",
+"Two-word sweepers: the cascade after R's overflows in Lean, eras of the run"
+],
+"383": [
+"2026-11-21",
+"1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---: pipelined visit-law simulator, no halt to round 1,000,000"
+],
+"384": [
+"2026-11-22",
+"1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA: halts iff the map's orbit reaches b = 1 with a = 0 mod 4, in Lean"
+],
+"385": [
+"2026-11-22",
+"Build the shared holdout pages on main instead of committing them"
+],
+"386": [
+"2026-11-21",
+"1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF: crossing bounces in Lean; a clean far part stays clean"
+],
+"387": [
+"2026-11-22",
+"1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---: the X layer in Lean, the changes of era tabled"
+],
+"388": [
+"2026-11-22",
+"1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---: an era change mixes N's base-3 digits into the binary words"
+],
+"389": [
+"2026-11-22",
+"Two E/F siblings of the T4 table: PR 93's engine does not carry over (changed rules in Lean), no halt to 9.8e17 and 1e12"
+],
+"390": [
+"2026-11-22",
+"1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF: the holdout as a question about lists"
+],
+"391": [
+"2026-11-22",
+"Pascal-crossing twins: level-stripping accelerator jumps to the right-end events"
+],
+"392": [
+"2026-11-22",
+"R02: final invariant-search sizes and run bounds"
+],
+"393": [
+"2026-11-22",
+"Pascal-crossing pair: the tail is not safe by itself (steered runs)"
+],
+"394": [
+"2026-11-22",
+"holdouts: F08 status claims for the cascade and the corrected two-zone shield"
+],
+"395": [
+"2026-11-22",
+"1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA: the third level in Lean; the short tails close up"
+],
+"396": [
+"2026-11-22",
+"Defect pair: the visit functions are the machine (Lean), the twin's rounds on random tapes"
+],
+"397": [
+"2026-11-22",
+"1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC: a + b is a clock, so the rules are a doubling map"
+],
+"398": [
+"2026-11-22",
+"1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD: halts iff the phase map gets stuck (Lean)"
+],
+"399": [
+"2026-11-22",
+"U table from starts B and D: Coq halting proofs with one assumption, engines past 10^1350 steps"
+],
+"400": [
+"2026-11-22",
+"Pascal-crossing pair: where the carries die, and the tail as a binary counter"
+],
+"401": [
+"2026-11-22",
+"1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF: 40,000 list steps; odd runs stop the sweep"
+],
+"402": [
+"2026-11-22",
+"1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA: the whole A-event map in Lean, odd a included"
+],
+"403": [
+"2026-11-22",
+"1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA: the whole table as one map; halts iff the walk reaches a halting class"
+],
+"404": [
+"2026-11-22",
+"1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB: a trip into the word can become a nested clock (Lean), word-free invariant searches"
+],
+"405": [
+"2026-11-22",
+"Pascal-crossing pair: record-skipping halt hunt, no halt through phase 106"
+],
+"406": [
+"2026-11-22",
+"1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA: 42,000 eater phases, no event before visit 10^(8.7\u00b710^146)"
+],
+"407": [
+"2026-11-22",
+"holdouts: compile busycoq PR #60 in full; the Lopsided Camper and 1RB0LF_1RC1RA_... halt (outside)"
+],
+"408": [
+"2026-11-22",
+"1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA: the descents form a hierarchy of the same shape"
+],
+"409": [
+"2026-11-22",
+"1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC: no halt in the first 3\u00b710^12 visits (1.84e37 steps)"
+],
+"410": [
+"2026-11-22",
+"T3-table siblings: a faster rsim port, no halt to 1e18 (0LB1LF), 1.2e20 (start B), 1.8e17 (start D)"
+],
+"411": [
+"2026-11-22",
+"Cross-check: busycoq PR 100's audit passes (84 of 85 decided machines now restated and rebuilt)"
+],
+"412": [
+"2026-11-22",
+"1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF: the twin's list hypothesis rules out every break (Lean)"
+],
+"413": [
+"2026-11-22",
+"1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD: halts iff an overflow lands on 1^j (Lean); no congruence invariant blocks it"
+],
+"414": [
+"2026-11-22",
+"Round map F of PR 40: 10^9 exact rounds and the queue law (1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---, 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---)"
+],
+"415": [
+"2026-11-22",
+"1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA: every level runs one orbit of one digit map"
+],
+"416": [
+"2026-11-22",
+"1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---: the twin's token rules and rounds as runs of this machine, in Lean"
+],
+"417": [
+"2026-11-22",
+"1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA: no stream-independent front-speed law"
+],
+"418": [
+"2026-11-22",
+"1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA: the 3/2 counter 2-adically, 10^7 epochs, digs like a random 2-adic counter"
+],
+"419": [
+"2026-11-22",
+"1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA: halts iff b - a = 4 or -2 at an even/even event; no congruence proof mod M <= 10,000"
+],
+"420": [
+"2026-11-27",
+"1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB: the run from blank tape reduces to a lemma about one trip"
+],
+"421": [
+"2026-11-22",
+"Pascal machine in a mirror: two more holdouts reduced in Lean to its list program"
+],
+"422": [
+"2026-11-22",
+"3n map trio: no congruence can prove non-halting (Lean, kernel)"
+],
+"423": [
+"2026-11-22",
+"1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---: halting needs a lost race (Lean)"
+],
+"424": [
+"2026-11-22",
+"1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA: one law for every layered layout (Lean)"
+],
+"425": [
+"2026-11-22",
+"1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE: right-end bouncer decoded in part, eat visit proved in Lean"
+],
+"426": [
+"2026-11-22",
+"1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB: one round trip is the cell automaton c'[p] = 1 xor c[p] xor c[p+3]"
+],
+"427": [
+"2026-11-22",
+"1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF: the list-machine reduction carries over (Lean)"
+],
+"428": [
+"2026-11-22",
+"1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---: decode the left-end rebuilds (front rules in Lean for every chain length, copy ticks checked)"
+],
+"429": [
+"2026-11-22",
+"Merge pull request #429 from fractal-geometry-explorer/claude/project-thread-qberyb"
+],
+"430": [
+"2026-11-22",
+"1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC: non-halting from the integer stack model alone (Lean); the 5x bound is not an invariant"
+],
+"431": [
+"2026-11-22",
+"1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA: inside a right-end event (last digit 13 halts, 11/12/14+ are ordinary hits, 0-10 shift the pairs)"
+],
+"432": [
+"2026-11-22",
+"1RB0LB pair: no invariant of the word end alone; the run comes within one visit of 111 every ~3,500 rounds"
+],
+"433": [
+"2026-11-22",
+"Merge pull request #433 from fractal-geometry-explorer/claude/project-thread-2cif40"
+],
+"434": [
+"2026-11-22",
+"XOR bouncers: decode the right-end layer as a one-bit-fed local map"
+],
+"435": [
+"2026-11-22",
+"1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD and its mirror: the closed (P, Q) map; no congruence misses the lines"
+],
+"436": [
+"2026-11-22",
+"1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF: the fuel a defect needs, and a corrected reduction from round 9"
+],
+"437": [
+"2026-11-22",
+"1RB0LE two-word sweepers: one chain law for every era (Lean), 510 eras followed"
+],
+"438": [
+"2026-11-22",
+"1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA: halts iff a zigzag cuts a block to 3 next to a block of 8 (Lean, kernel only)"
+],
+"439": [
+"2026-11-22",
+"1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---: replace the vacuous reduction by nonhalt_of_need from round 9"
+],
+"440": [
+"2026-11-22",
+"1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF: port Window.lean; its witness-less turns are W3 windows"
+],
+"441": [
+"2026-11-22",
+"1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC: up to 48 visits at a time, proved sound in Lean; no halt in 6.6\u00b710^12 visits"
+],
+"442": [
+"2026-11-22",
+"1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA: 1,500 overflows of R, no halt"
+],
+"443": [
+"2026-11-22",
+"1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE: the round rule of the digit list, proved for every chamber"
+],
+"444": [
+"2026-11-22",
+"1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA: shifted events end in a cascade; m = 3 blank cells halts"
+],
+"445": [
+"2026-11-22",
+"1RB0LE two-word sweepers: what a change of era hands on to N (three rules, 1,000 changes checked)"
+],
+"446": [
+"2026-11-22",
+"1RB1LA counter pair: every corner halts, so halting is equivalent to reaching a corner (Coq)"
+],
+"447": [
+"2026-11-22",
+"1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---: every sub-round is one pass machine, proved in Lean; run proved to the third single block"
+],
+"448": [
+"2026-11-22",
+"1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF: port the twin's Window.lean to the watched twin"
+],
+"449": [
+"2026-11-22",
+"1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---: even gaps are not a parity fact; relaxed budgets never halt"
+],
+"450": [
+"2026-11-22",
+"F05: merge3 and the whole left-end round in Lean; rule-level accelerator; no halt in 1e1000 steps"
+],
+"451": [
+"2026-11-22",
+"1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---: 1011 and 111 only at the right end (Lean)"
+],
+"452": [
+"2026-11-22",
+"Three word-and-counter sisters: irregular steps as general rules, halting needs a lost race (Lean)"
+],
+"453": [
+"2026-11-22",
+"Mirrored Pascal pair: Window.lean ported, 10^6 list steps from both starts"
+],
+"454": [
+"2026-11-22",
+"1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD: the exits of the region closed for k < 20 in Lean, and a halts-iff for the extended orbit"
+],
+"455": [
+"2026-11-22",
+"1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD: PR 93 engine rechecked (no), no halt to 1e12 direct / 1.9e13 rsim_fast, a fuse times the epochs"
+],
+"456": [
+"2026-11-22",
+"Pascal-crossing pair: every carry of the first 36 phases checked in Lean, so the 3/2 reset map holds there with no assumption"
+],
+"457": [
+"2026-11-22",
+"1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD: the pass map in Lean, no halt in 6.5e32 steps, revised heuristic"
+],
+"458": [
+"2026-11-22",
+"1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE: visits at a leftover 100 merge blocks or build new walls"
+],
+"459": [
+"2026-11-22",
+"1RB0LE sweepers: chain law with any tape after the last word (Lean); E1 = 0RE runs past chain defects"
+],
+"460": [
+"2026-11-22",
+"Merge pull request #460 from fractal-geometry-explorer/claude/project-thread-2cif40"
+],
+"461": [
+"2026-11-22",
+"Merge pull request #461 from fractal-geometry-explorer/claude/project-thread-eg99cb"
+],
+"462": [
+"2026-11-22",
+"1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD: pulses and defects; halts iff a pulse meets an inner 000 (observed)"
+],
+"463": [
+"2026-11-22",
+"PR 93's engine with Zarith numbers: starts A, B and D of its table, no halt to 10^5363 steps"
+],
+"464": [
+"2026-11-22",
+"1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---: crossing rule for runs of 2s; halting needs a lost race (Lean)"
+],
+"465": [
+"2026-11-22",
+"1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---: the run from blank tape proved to rebuild 40"
+],
+"466": [
+"2026-11-22",
+"1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---: the copy loop in Lean for any front, 51 of the 54 copy ticks proved"
+],
+"467": [
+"2026-11-22",
+"1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA: the eighth event's 5-cell frame does not halt"
+],
+"468": [
+"2026-11-22",
+"1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD: one pulse over any list of words, in Lean"
+],
+"469": [
+"2026-11-22",
+"1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF: perturbed orbits halt; crossings depend on a short deep window"
+],
+"470": [
+"2026-11-22",
+"1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF: the engine's raw steps classified; Lean route into the halt"
+],
+"471": [
+"2026-11-22",
+"1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---: halting needs a lost race (Lean)"
+],
+"472": [
+"2026-11-22",
+"1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD: the return after a 00 pulse, in three modes (Lean)"
+],
+"473": [
+"2026-11-22",
+"1RB0LE sweepers with E1 = 0RE: an erased separator cell takes one unit of carry"
+],
+"474": [
+"2026-11-22",
+"1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD: the excursion of the 00 return is a new pulse (Lean)"
+],
+"475": [
+"2026-11-22",
+"1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---: copy rounds are left-end ticks, as Lean rules for every front"
+],
+"476": [
+"2026-11-22",
+"rsim with every move proved in Lean: no halt in 2e14 and 8e15 steps for two T3-table starts"
+],
+"477": [
+"2026-11-22",
+"Merge pull request #477 from fractal-geometry-explorer/claude/project-thread-194t01"
+],
+"478": [
+"2026-11-22",
+"Merge pull request #478 from fractal-geometry-explorer/claude/project-thread-2cif40"
+],
+"479": [
+"2026-11-22",
+"1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE--- after 10^128 events: two chain laws around a new turning cell"
+],
+"480": [
+"2026-11-22",
+"XOR bouncers: the round trip of the end layer as a recursion on the tail"
+],
+"481": [
+"2026-11-22",
+"1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---: level-1 phases in Lean, first 1001 phases kernel-checked, 1,000,000 exact phases"
+],
+"482": [
+"2026-11-22",
+"1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA: the laws between eater phases, and a bottom word that grows"
+],
+"483": [
+"2026-11-22",
+"1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF: halving-chain engine with proved rules"
+],
+"484": [
+"2026-11-22",
+"1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---: phase rules for any prefix; the first 10^6 phases as a Lean map"
+],
+"485": [
+"2026-11-22",
+"U table, starts A, B and D: fast-engine runs to 6.0-6.6e8 fast steps, no halt to 10^7751 steps"
+],
+"486": [
+"2026-11-22",
+"1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA: the factory rule behind the eater, and law A from it"
+],
+"487": [
+"2026-11-22",
+"1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---: all 54 copy ticks in Lean, and the first rounds as rules"
+],
+"488": [
+"2026-11-22",
+"1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA: law B was bookkeeping; the ladder and how the factory refuels"
+],
+"489": [
+"2026-11-22",
+"1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---: deciding A phase passes without a halt, no halt to round 16,952,683,091"
+],
+"490": [
+"2026-11-22",
+"1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---: a round as a crossing-sequence transducer"
+],
+"491": [
+"2026-11-22",
+"1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---: every copy round follows from a rule"
+],
+"492": [
+"2026-11-22",
+"1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF: bit-parallel list machine, 4.1e7 list steps without a failure"
+],
+"493": [
+"2026-11-22",
+"1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---: every left-end tick of the first 10^10 steps in Lean"
+],
+"494": [
+"2026-11-22",
+"1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---: exhaustive relaxed search, the relaxed target is false"
+],
+"495": [
+"2026-11-22",
+"Merge pull request #495 from fractal-geometry-explorer/claude/project-thread-2cif40"
+],
+"496": [
+"2026-11-22",
+"1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---: no finite law for the cycle ends, halting under free residues"
+],
+"497": [
+"2026-11-22",
+"1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---: every tick of the first 10^10 steps is an instance of a Lean theorem"
+],
+"498": [
+"2026-11-22",
+"1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---: halting lists break one local condition, which the run keeps"
+],
+"499": [
+"2026-11-22",
+"1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---: batched DeepMind map to 1.81e24 steps (9.16e36 machine steps), shortcuts proved in Lean, no halt"
+],
+"500": [
+"2026-11-22",
+"Merge pull request #500 from fractal-geometry-explorer/claude/project-thread-eg99cb"
+],
+"501": [
+"2026-11-22",
+"1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---: blocks of movers as items, Lean lemmas for a sweep ending on one-pair gaps, the rebuild gap by gap"
+],
+"502": [
+"2026-11-22",
+"1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---: front in closed form; no halt to round 19,437,497,185"
+],
+"503": [
+"2026-11-22",
+"1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---: the rebuild's gap map as a transducer, with drain ends"
+],
+"504": [
+"2026-11-22",
+"1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---: un-nesting in the rebuild map"
+],
+"505": [
+"2026-11-22",
+"1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA: two accelerator fixes; the merged run to phase 13,008"
+],
+"506": [
+"2026-11-22",
+"1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---: faster block_sim, one-block moments to 1.26e14 steps"
+],
+"507": [
+"2026-11-22",
+"1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD: no halt in 7.6e13 steps with only Lean-proved shortcuts"
+],
+"508": [
+"2026-11-22",
+"1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---: visit law to round 4,000,000, no halt"
+],
+"509": [
+"2026-11-23",
+"1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---: run-length coded gap lists in block_sim"
+],
+"510": [
+"2026-11-23",
+"Cross-check: PR 102's audited rebuild was cut off twice; record what it rests on"
+],
+"511": [
+"2026-11-23",
+"1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---: block_sim to 9e19 steps; the long rebuild ends at 4.84e18"
+],
+"512": [
+"2026-11-23",
+"Merge pull request #512 from fractal-geometry-explorer/claude/project-thread-eg99cb"
+],
+"513": [
+"2026-11-23",
+"1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---: repeating stretches across skipped transfers; one-block moments to 2.9e73"
+],
+"514": [
+"2026-11-23",
+"1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD: no halt in 4.0e17 steps, words kept as blocks"
+],
+"515": [
+"2026-11-23",
+"1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA: the run from 10^3200 gets past phase 13,008"
+],
+"516": [
+"2026-11-23",
+"1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---: rule_sim gives the same 37 one-block lists from the copy rule"
+],
+"517": [
+"2026-11-23",
+"1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---: README, why a non-halting proof is not in reach yet"
+],
+"518": [
+"2026-11-23",
+"Collapse pair: through b1's second-segment collapse, no halt to 3.07e228"
+],
+"519": [
+"2026-11-23",
+"1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF: 1e8 list steps without a failure"
+],
+"520": [
+"2026-11-23",
+"Merge pull request #520 from fractal-geometry-explorer/claude/project-thread-eg99cb"
+],
+"521": [
+"2026-11-23",
+"Merge pull request #521 from fractal-geometry-explorer/claude/project-thread-e2h1n5"
+],
+"522": [
+"2026-11-23",
+"Merge pull request #522 from fractal-geometry-explorer/claude/project-thread-yvb759"
+],
+"523": [
+"2026-11-23",
+"Driven-end tools: find PR #110's counter/end split, run the end alone, survey the holdouts"
+],
+"524": [
+"2026-11-23",
+"busycoq proof templates vs the holdouts: counter census, 139 transplants, rule probes"
+],
+"525": [
+"2026-11-23",
+"Merge pull request #525 from fractal-geometry-explorer/claude/project-thread-5c56x8"
+],
+"526": [
+"2026-11-23",
+"1RB1LC_0RC0RB_1LD0LA_1LE---_1LF1RA_1LA1LC: faster rebuild, four rebuild kinds, the halting walk"
+],
+"527": [
+"2026-11-23",
+"Visit law: no automaton certificate of up to 7 states (SAT search)"
+],
+"528": [
+"2026-11-23",
+"1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB: Lean bound \u03b4 < 2^((7j\u22121)/2) for the rebuild map"
+],
+"529": [
+"2026-11-24",
+"1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB: one step of the walk proved in Lean for every length"
+],
+"530": [
+"2026-11-24",
+"1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB: every walk step from the reading states 1001, 11, 1 and 001 in Lean"
+],
+"531": [
+"2026-11-24",
+"1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF: the two left-end rules proved in Coq; invariant searches"
+],
+"532": [
+"2026-11-24",
+"1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA: the run to phase 16,282, a 113-phase repeat, and the next stall"
+],
+"533": [
+"2026-11-24",
+"1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA: the rule for d at overflows of R"
+],
+"534": [
+"2026-11-24",
+"busycoq Inductive and RWLAcc with block-word hints: 1,572 runs on 509 holdouts, none settled"
+],
+"535": [
+"2026-11-24",
+"1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD: first 200 rounds of the orbit checked exactly in Lean"
+],
+"536": [
+"2026-11-24",
+"1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA: the digit map in closed form (rational base 31/10), and 10^8 exact steps of the orbit"
+],
+"537": [
+"2026-11-24",
+"Merge pull request #537 from fractal-geometry-explorer/claude/project-thread-fge9q0"
+],
+"538": [
+"2026-11-24",
+"Doubling-map trio: no congruence of any modulus traps the map (Lean)"
+],
+"539": [
+"2026-11-25",
+"1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB--- and _1RC---: the second-overflow cascade makes a corner only through one R5 equation (Coq and Lean)"
+],
+"540": [
+"2026-11-24",
+"F10 cubic-mess pair: pass map and restarts of 1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE, dealing cascade of 1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF"
+],
+"541": [
+"2026-11-24",
+"Fatal-list quartet: the all-ones recurrence is a doubling map s -> 2s mod L, L -> L + 2"
+],
+"542": [
+"2026-11-24",
+"F02 variant pair: the far end is a conveyor; value law to second order; a floor no defect crosses"
+],
+"543": [
+"2026-11-24",
+"1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE: the digit carry rule of the wall counter"
+],
+"544": [
+"2026-11-24",
+"Three F08 machines decoded: zone beside a mirror, odometer, active window"
+],
+"545": [
+"2026-11-24",
+"Vampire family: a 2-adic checker in Lean, proved sound"
+],
+"546": [
+"2026-11-24",
+"1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---: block-list map run to 10^2708 sweeps, six rarer window rules"
+],
+"547": [
+"2026-11-24",
+"1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---: 400 more stages of two chain laws, to about 10^409 steps"
+],
+"548": [
+"2026-11-24",
+"1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA--- and its twin: every carry of 130 phases checked in Lean by a proved Hashlife"
+],
+"549": [
+"2026-11-24",
+"1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD: phase map iterated 10^10 phases, never stuck, never landing"
+],
+"550": [
+"2026-11-24",
+"Merge pull request #550 from fractal-geometry-explorer/claude/project-thread-k9ryd2"
+],
+"551": [
+"2026-11-24",
+"Compile DeepMind's cryptids PR 37 (21 BB(6) Lean proofs); 1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA--- never halts"
+],
+"552": [
+"2026-11-24",
+"Draining ternary odometer pair: the bouncing end as one ternary counter, Lean sweep for any carry, exact runs through the forecast collapses"
+],
+"553": [
+"2026-11-24",
+"1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---: the shift law and the dirty stop (Lean), count condition checked to round 10^6"
+],
+"554": [
+"2026-11-24",
+"Merge pull request #554 from fractal-geometry-explorer/claude/project-thread-yqajan"
+],
+"555": [
+"2026-11-24",
+"1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC---: which queues halt, run to 10^7500"
+],
+"556": [
+"2026-11-24",
+"Shift-overflow quartet: two counters at a hub, counter rules in Lean, accelerated halt hunts"
+],
+"557": [
+"2026-11-24",
+"Merge pull request #557 from fractal-geometry-explorer/claude/project-thread-og3q3k"
+],
+"558": [
+"2026-11-24",
+"1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---: two rounds in a row near the stop"
+],
+"559": [
+"2026-11-24",
+"Merge pull request #559 from fractal-geometry-explorer/claude/project-thread-eg99cb"
+],
+"560": [
+"2026-11-24",
+"1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---: the stage law proved in Lean"
+],
+"561": [
+"2026-11-24",
+"Merge pull request #561 from fractal-geometry-explorer/claude/project-thread-o8e8lk"
+],
+"562": [
+"2026-11-24",
+"Merge pull request #562 from fractal-geometry-explorer/claude/project-thread-yqajan"
+],
+"563": [
+"2026-11-24",
+"Merge pull request #563 from fractal-geometry-explorer/claude/project-thread-m32qed"
+],
+"564": [
+"2026-11-24",
+"Shift-overflow quartet: accelerator phase fix, best hub after overflows, corrected hunts and overflow tables"
+],
+"565": [
+"2026-11-24",
+"Merge pull request #565 from fractal-geometry-explorer/claude/project-thread-pvw85a"
+],
+"566": [
+"2026-11-24",
+"Merge pull request #566 from fractal-geometry-explorer/claude/project-thread-yqajan"
+],
+"567": [
+"2026-11-24",
+"Merge pull request #567 from fractal-geometry-explorer/claude/project-thread-zqn8yh"
+],
+"568": [
+"2026-11-24",
+"Merge pull request #568 from fractal-geometry-explorer/claude/project-thread-ac7ofw"
+],
+"569": [
+"2026-11-24",
+"Merge pull request #569 from fractal-geometry-explorer/claude/project-thread-qq64rn"
+],
+"570": [
+"2026-11-24",
+"Merge pull request #570 from fractal-geometry-explorer/claude/project-thread-loj8bm"
+],
+"571": [
+"2026-11-24",
+"Merge pull request #571 from fractal-geometry-explorer/claude/project-thread-m32qed"
+],
+"572": [
+"2026-11-24",
+"1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC halts after about 3.47\u00b710^41 steps"
+],
+"573": [
+"2026-11-25",
+"Merge pull request #573 from fractal-geometry-explorer/claude/project-thread-o8e8lk"
+],
+"574": [
+"2026-11-25",
+"1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---: the half-digit item in Lean, and the run to about 10^480 events"
+],
+"575": [
+"2026-11-25",
+"1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF: safe and dangerous epochs"
+],
+"576": [
+"2026-11-25",
+"Merge pull request #576 from fractal-geometry-explorer/claude/project-thread-eg99cb"
+],
+"577": [
+"2026-11-25",
+"1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE: the rules run to 5.07*10^12 rules, 2.0*10^37 steps, no halt"
+],
+"578": [
+"2026-11-25",
+"holdouts: record busycoq PRs #113-#119, compiled here; seven more machines decided outside"
+],
+"579": [
+"2026-11-25",
+"Merge pull request #579 from fractal-geometry-explorer/claude/project-thread-yqajan"
+],
+"580": [
+"2026-11-25",
+"recent-proofs: what busycoq PRs 110-119 do differently (recursive sweeps with a carry), plus a segment-machine transfer screen"
+],
+"581": [
+"2026-11-25",
+"1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB: trips classified by the residue of the first block (Lean)"
+],
+"582": [
+"2026-11-25",
+"F08 trio: the zone's seven-trip low digit (Lean), the carry schedule above level 3"
+],
+"583": [
+"2026-11-25",
+"1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB--- and _1RC---: power-law read lengths, 200,000 rounds without an equal-length R5"
+],
+"584": [
+"2026-11-25",
+"1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB: the right end is a closed 12-entry cycle"
+],
+"585": [
+"2026-11-25",
+"1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF: clean near parts make witnesses (Lean)"
+],
+"586": [
+"2026-11-25",
+"Collapse pair: the other stop rules in Lean, for every carry length"
+],
+"587": [
+"2026-11-25",
+"1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB: walk steps from the reading state 0001, and the ticks (Lean)"
+],
+"588": [
+"2026-11-25",
+"1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA: hits cross frozen rung stacks in one step, run passes the 16,282 stall"
+],
+"589": [
+"2026-11-25",
+"Merge pull request #589 from fractal-geometry-explorer/claude/project-thread-zqn8yh"
+],
+"590": [
+"2026-11-25",
+"1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---: how the half-digit item heals, in Lean"
+],
+"591": [
+"2026-11-25",
+"recent-proofs: wall-carry screen for the busycoq #115-#119 method"
+],
+"592": [
+"2026-11-25",
+"0LB1LF: chain-phase macro engine, no halt in 3.5\u00b710^18 steps"
+],
+"593": [
+"2026-11-25",
+"1RB0LD_1RC0RD: wall-carry signature is an artefact; both sweeps as transducers in Lean"
+],
+"594": [
+"2026-11-25",
+"holdouts: busycoq merged 25 PRs into BB6 (9c078ca); 37 outside proofs now merged upstream"
+],
+"595": [
+"2026-11-25",
+"recent-proofs: survey of the techniques that decided holdouts, and eight to try next"
+],
+"596": [
+"2026-11-25",
+"1RB0LA_1RC---: the middle zone is a binary counter; left-to-right sweep as a word transducer in Lean"
+],
+"597": [
+"2026-11-25",
+"1RB1RF_1RC1LC: no 00 left of the head, so a halt only at the left end (Lean)"
+],
+"598": [
+"2026-11-25",
+"1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA: general frozen-run match, ladder cache cap, run to phase 18,400"
+],
+"599": [
+"2026-11-25",
+"Merge pull request #599 from fractal-geometry-explorer/claude/project-thread-m32qed"
+],
+"600": [
+"2026-11-25",
+"1RB0LA_1RC---: random words never halt; one-side-exact pushdown decider"
+],
+"601": [
+"2026-11-25",
+"tools/py/lemcert: generic lemma-certificate search after cryptids PR 37 (experimental; settles nothing yet)"
+],
+"602": [
+"2026-11-26",
+"Residue closed-set search on the closed-form maps (survey section G): no closed set on any target"
+],
+"603": [
+"2026-11-26",
+"horn-solvers: invariant solvers on proved counter programs (nothing found; note and tools)"
+],
+"604": [
+"2026-12-02",
+"Nested ternary counters: level grammar, halting route and condition, Route.lean and Jump.lean (survey section H)"
+],
+"605": [
+"2026-11-26",
+"tools/segreplay: segmented Coq replay as a generator; halt hunts ranked by expected hits (survey section E)"
+],
+"606": [
+"2026-11-26",
+"tools/c/rlepds: summaries with an exact pushdown side and a run-length abstract tail (decides nothing; write-up)"
+],
+"607": [
+"2026-11-26",
+"recent-proofs: invariant transfer screens (survey technique D), nothing decided"
+],
+"608": [
+"2026-11-26",
+"recent-proofs: sweep carries as crossing sequences; screen of all 608 and a closure checker (decides nothing)"
+],
+"609": [
+"2026-11-26",
+"1RB1RF_1RC1LC: left-end notes; the left end cannot be decoupled from the rest of the tape"
+],
+"610": [
+"2026-11-26",
+"1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA: one round trip is a 4-state automaton on a bit word"
+],
+"611": [
+"2026-11-26",
+"1RB1LB_1LC0LD and 1RB0LD_0RC1RA: a halt only at the left end (Lean, ported)"
+],
+"612": [
+"2026-11-26",
+"Merge pull request #612 from fractal-geometry-explorer/claude/project-thread-eg99cb"
+],
+"613": [
+"2026-11-26",
+"1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA: the bit model proved in Lean"
+],
+"614": [
+"2026-11-26",
+"lemcert: rlepds tail summaries as the tail lemmas of the engine (run_tail.py)"
+],
+"615": [
+"2026-11-26",
+"1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC: two-phase pushdown search"
+],
+"616": [
+"2026-11-26",
+"1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA: even runs are inert; model run to 1,000,000 laps"
+],
+"617": [
+"2026-11-26",
+"1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF: the event map on block lists, and where it halts"
+],
+"618": [
+"2026-11-26",
+"rlepds: digit-level tail domain; run_tail.py reads repeated-digit exits"
+],
+"619": [
+"2026-11-26",
+"lemcert, rlepds notes: why keeping the written tail does not close the search"
+],
+"620": [
+"2026-11-26",
+"1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF: the event map proved in Lean, and the halt at a later value 5"
+],
+"621": [
+"2026-11-26",
+"1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC: walls on which the step halts (Lean); which failed counts halt"
+],
+"623": [
+"2026-11-26",
+"Merge pull request #623 from fractal-geometry-explorer/claude/project-thread-m32qed"
+],
+"624": [
+"2026-11-26",
+"1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF: 2e8 list steps without a failure"
+],
+"625": [
+"2026-11-26",
+"1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF: the event map run to 2^40 events without a halt"
+],
+"626": [
+"2026-11-26",
+"Merge pull request #626 from fractal-geometry-explorer/claude/project-thread-m32qed"
+],
+"627": [
+"2026-11-26",
+"Merge pull request #627 from fractal-geometry-explorer/claude/project-thread-eg99cb"
+],
+"628": [
+"2026-11-26",
+"1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE: a runner that takes twelve rules per step"
+],
+"629": [
+"2026-11-26",
+"Two 3/2 gap machines: a halting word exists when the residues are free; tail-feedback scan"
+],
+"630": [
+"2026-11-26",
+"Machine 2: law phases for eaters whose block is not regular"
+],
+"631": [
+"2026-11-26",
+"1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE: the rules run to 1.2*10^39 steps, no halt"
+],
+"632": [
+"2026-11-26",
+"holdouts: DeepMind cryptids PR #42 compiled here; two more machines decided outside"
+],
+"633": [
+"2026-11-26",
+"Merge pull request #633 from fractal-geometry-explorer/claude/project-thread-m32qed"
+],
+"634": [
+"2026-11-26",
+"recent-proofs: what cryptids PR 42 teaches; end-signature screen of the 501 open holdouts"
+],
+"635": [
+"2026-11-26",
+"recent-proofs: direct write-only test on the 12 end-controller candidates and on all 501"
+],
+"636": [
+"2026-11-26",
+"recent-proofs: return-shape analysis tool and results on open holdouts"
+],
+"637": [
+"2026-11-27",
+"recent-proofs: second round of technique ideas, ranked, with targets and first tests"
+],
+"638": [
+"2026-11-27",
+"recent-proofs: the base-5 family read as digit strings (technique D); no invariant"
+],
+"639": [
+"2026-11-27",
+"1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE, 1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD: halting copies against merging copies"
+],
+"640": [
+"2026-11-27",
+"recent-proofs: contract tables by SAT (nothing decided)"
+],
+"641": [
+"2026-11-27",
+"recent-proofs: counter programs from pattern counts (technique C), negative; rearrangement test"
+],
+"642": [
+"2026-11-27",
+"recent-proofs: run tokens with call-named tails re-prove one PR 42 machine; learned classes over tokens do not close"
+],
+"643": [
+"2026-11-27",
+"recent-proofs: frontier-window decider re-proves 1RB0LD_1LC0RE_---1LD_1LE1LA_1RA0LF_1LC1RE; screen of the 501 open holdouts"
+],
+"644": [
+"2026-11-27",
+"recent-proofs: tokgram sweep of all 501 open holdouts; nothing closed"
+],
+"645": [
+"2026-11-27",
+"recent-proofs: frontier window with call-named classes closes both cryptids PR 42 machines; no open holdout closes"
+],
+"646": [
+"2026-11-27",
+"Phase engine: gzip the checkpoint"
+],
+"647": [
+"2026-11-27",
+"Merge pull request #647 from fractal-geometry-explorer/claude/project-thread-m32qed"
+],
+"648": [
+"2026-11-27",
+"Merge pull request #648 from fractal-geometry-explorer/claude/project-thread-m32qed"
+],
+"649": [
+"2026-11-27",
+"Machine 2: emitter jumps for an eater that leaves a frozen word every cycle"
+],
+"650": [
+"2026-11-27",
+"1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD: closed pass map run to 6\u00b710^12 passes, no halt"
+],
+"651": [
+"2026-11-27",
+"recent-proofs: second stage of the call-named frontier-window screen (nothing closes)"
+],
+"652": [
+"2026-11-27",
+"1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC: no halt to 3.66e13 (plain, 135 checked pieces) and 3.669e13 (fixed accelerator); fifth hand-over starts"
+],
+"653": [
+"2026-11-27",
+"Record the 40 busycoq pull requests merged into BB6 on 27 November 2026; notes on the maintainer's rewrites"
+],
+"654": [
+"2026-11-27",
+"1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB: two more trip-lemma searches, and why they stop short"
+],
+"655": [
+"2026-11-27",
+"holdouts: rebuild busycoq BB6 at 70a1ffc; the rewritten merged proofs compile; record PR #121"
+],
+"656": [
+"2026-11-27",
+"Merge pull request #656 from fractal-geometry-explorer/claude/project-thread-m32qed"
+],
+"657": [
+"2026-11-27",
+"R02: trip-summary search for 1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB (unfinished)"
+],
+"658": [
+"2026-11-27",
+"1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB: the left end is closed for any first-segment content"
+],
+"659": [
+"2026-11-27",
+"Collapse pair: the far-end rules in Lean, so every stop rule of the table is proved"
+],
+"660": [
+"2026-11-27",
+"Collapse pair: the sweeps on digit lists, and no halt reduced to a closed set of digit lists"
+],
+"662": [
+"2026-11-28",
+"1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB: the right end followed exactly to depth 12,000"
+],
+"663": [
+"2026-11-28",
+"1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB: deep segments stay far from all 110 words"
+],
+"664": [
+"2026-11-28",
+"Defect pair: what is left is a digit question; re-rank it and the wall stack"
+],
+"665": [
+"2026-11-28",
+"1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---: what a change of stage hands on"
+],
+"666": [
+"2026-11-28",
+"1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---: the C-wave law in Lean"
+],
+"667": [
+"2026-11-28",
+"recent-proofs: Alk's warm-start history n-gram proof (busycoq PR 121) re-implemented; no transfer to the 501 open holdouts"
+],
+"668": [
+"2026-11-28",
+"1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---: what is left of a change of stage after the C-wave"
+],
+"669": [
+"2026-11-28",
+"0LB1LF: macro steps over increment cycles, checkpoints; no halt in 8\u00b710^19"
+],
+"670": [
+"2026-11-28",
+"1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---: the new first item after a change of stage"
+],
+"671": [
+"2026-11-28",
+"1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---: the first item takes in the nearest left digits"
+],
+"672": [
+"2026-11-28",
+"Collapse pair: right-end sweeps in Lean, first sample, no halt from a closed set holding D0"
+],
+"673": [
+"2026-11-28",
+"1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---: the left words after a change of stage"
+],
+"674": [
+"2026-11-28",
+"0LB1LF: general chain reader and counter skips; no halt in 1.2\u00b710^20"
+],
+"675": [
+"2026-11-28",
+"1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---: the junction law on the real run"
+],
+"676": [
+"2026-11-28",
+"Merge pull request #676 from fractal-geometry-explorer/claude/project-thread-m32qed"
+],
+"677": [
+"2026-11-28",
+"0LB1LF: confirm separator costs before use; no halt in 3.2e20 steps"
+],
+"678": [
+"2026-11-28",
+"0LB1LF: no halt in 1.0e21 steps"
+],
+"679": [
+"2026-11-28",
+"Collapse pair: learns saved part way and resumed; no halt to 3.3e245 (b1) and 5.7e240 (twin)"
+],
+"680": [
+"2026-11-28",
+"1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF: halt hunt to 2.35e8 list steps"
+],
+"681": [
+"2026-11-28",
+"0LB1LF: no halt in 2.2e22 steps"
+],
+"682": [
+"2026-11-29",
+"holdouts: record busycoq merges of #108, #109, #121 and cryptids main merging PRs 37 and 42"
+],
+"683": [
+"2026-11-29",
+"1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC: no halt to 4.02e13 (plain) and 4.024e13 (accelerator)"
+],
+"684": [
+"2026-11-29",
+"1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---: the halt at pass 731,899,010,930, computed"
+],
+"685": [
+"2026-11-29",
+"Merge pull request #685 from fractal-geometry-explorer/claude/project-thread-m32qed"
+],
+"686": [
+"2026-11-29",
+"0LB1LF: two engine speed-ups; no halt in 5.5e22 steps"
+],
+"687": [
+"2026-11-29",
+"0LB1LF: linear skips; no halt in 1.0e23 steps"
+],
+"688": [
+"2026-11-29",
+"0LB1LF: no halt in 4.5e23 steps"
+],
+"689": [
+"2026-11-29",
+"Holdouts: mark machines off bbchallenge's 515 list and those solved by pending busycoq PRs"
+],
+"690": [
+"2026-11-29",
+"1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF: halts, by an outside certified computation"
+],
+"691": [
+"2026-11-29",
+"1RB1RF_1RC1LC: tokens-and-zones view of the tape at real checkpoints"
+],
+"692": [
+"2026-11-30",
+"1RB1RE_1RC0LD: no halt inside a round whatever the region holds; the region round by round"
+],
+"693": [
+"2026-11-30",
+"1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC: loss streaks across rounds (no proof yet)"
+],
+"694": [
+"2026-11-30",
+"1RB1RF_1RC1LC: toward a closed description (notes, SAT bounds)"
+],
+"695": [
+"2026-11-30",
+"0LB1LF: no halt in 1.08e24 steps"
+],
+"696": [
+"2026-11-30",
+"Holdouts: busycoq PRs 122-125 (two more holdouts never halt)"
+],
+"697": [
+"2026-11-30",
+"1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC: no halt to 4.74e13 (plain) and 4.754e13 (accelerator)"
+],
+"698": [
+"2026-11-30",
+"0LB1LF: guards against bad tapes; no halt in 6.9e26 steps"
+],
+"699": [
+"2026-11-30",
+"holdouts: busycoq merged #123; the rewritten file compiles here"
+],
+"700": [
+"2026-12-01",
+"1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD: 3-adic orbit runner, no halt in 2^32 rounds"
+],
+"701": [
+"2026-12-01",
+"1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC: no halt to 5.04e13 (plain) and 5.058e13 (accelerator)"
+],
+"702": [
+"2026-12-01",
+"Late translated-cycler sweep: 497 open holdouts to 1e12 steps, no finds"
+],
+"703": [
+"2026-12-01",
+"1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---: halts, by an outside GPU run with a Rocq-checked checker"
+],
+"704": [
+"2026-12-01",
+"Iterated-Quick-Sim on the holdouts: no decisions, two false halts from motif RLE"
+],
+"705": [
+"2026-12-01",
+"cjump: separators after the lowest digit; 1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA--- to 5.34e27 steps"
+],
+"706": [
+"2026-12-01",
+"1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC: no halt in 5.54e13 steps (plain), 5.562e13 (accelerator)"
+],
+"707": [
+"2026-12-01",
+"0LB1LF: no halt in 1.37e28 steps"
+],
+"708": [
+"2026-12-01",
+"rleaccel_rec: back-symbol macro machine and block-size probe; 608-holdout sweep, six accelerated-run records deeper"
+],
+"709": [
+"2026-12-01",
+"Clock machines: cycles done by doubling (cycles.py)"
+],
+"710": [
+"2026-12-01",
+"1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---: halts, re-using its partner's counter run"
+],
+"711": [
+"2026-12-01",
+"Collapse pair: no halt to 1.2e260 (b1) and 5.7e259 (twin); register walls named by cached periods"
+],
+"712": [
+"2026-12-01",
+"rleaccel_lean: Lean proofs of the rules rleaccel_rec proves"
+],
+"713": [
+"2026-12-01",
+"rleaccel_rec: residue splits (rules conditioned on a length mod m) so halving inner rules can be used in proofs"
+],
+"714": [
+"2026-12-01",
+"rleaccel_motif: sound motif compression (mixed-width repeated words) for rleaccel_rec"
+],
+"715": [
+"2026-12-01",
+"rleaccel_reprobe: convert the tape to another block size when a run stalls; 16 accelerated-run claims deeper"
+],
+"716": [
+"2026-12-01",
+"Deep native bounds for 69 holdouts by the checked accelerated simulator (up to 10^100000)"
+],
+"717": [
+"2026-12-01",
+"holdouts: busycoq #127's halting reduction and the #112 FAR rewrite"
+],
+"718": [
+"2026-12-01",
+"rleaccel.cpp: back symbol and block-size probe; 47 accelerated-run claims deeper"
+],
+"719": [
+"2026-12-02",
+"1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC: no halt in 6.50e13 steps (plain), 6.514e13 (accelerator); sixth hand-over"
+],
+"720": [
+"2026-12-02",
+"1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA: park the phase run at phase 93,861"
+],
+"721": [
+"2026-12-02",
+"rleaccel_rec: affine (multiplying) cycle rules with exact step counts"
+],
+"722": [
+"2026-12-02",
+"1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA: rebuild pages from status.json (fixes main)"
+],
+"723": [
+"2026-12-02",
+"rleaccel_rec: carry W blocks behind the head (back window); four accelerated-run records deeper"
+],
+"724": [
+"2026-12-02",
+"1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB: RouteHalt.lean, a far-end configuration on the halting route halts for every number of lower digits"
+],
+"725": [
+"2026-12-02",
+"Late translated-cycler sweep to 1e13: only the known PR 125 cycler"
+],
+"726": [
+"2026-12-02",
+"holdouts: busycoq proves 1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD never halts; #124, #125 merged"
+],
+"727": [
+"2026-12-02",
+"1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB: Gadget.lean, the gadget cycle, the drain and the halt for every gadget run"
+],
+"728": [
+"2026-12-03",
+"CI: weekly full Lean build of tools/lean and every bb6-*/lean (Sunday + manual)"
+],
+"729": [
+"2026-12-03",
+"1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD: how busycoq's generated FAR proof works; the zone divides by 3"
+],
+"730": [
+"2026-12-03",
+"holdouts: DeepMind's 124 BB(6) stack reductions (cryptids PRs 55-58), built here"
+],
+"731": [
+"2026-12-03",
+"1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB: the bulk walls reset like coin flips"
+],
+"732": [
+"2026-12-03",
+"rleaccel.cpp: 128-bit run lengths and 256-bit step counts; ceiling from 10^37 to about 10^61; five accelerated-run claims deeper"
+],
+"733": [
+"2026-12-03",
+"Spaghetti holdouts: crossing counts stay unbounded on a block-compressed tape and on a coarse head path"
+],
+"735": [
+"2026-12-03",
+"Collapse pair: a collapse can halt only next to a digit of 5 blocks or fewer; no halt to 1.18e261 (b1) and 8.5e260 (twin)"
+],
+"736": [
+"2026-12-03",
+"1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB: the first step of a rebuild in Lean"
+],
+"737": [
+"2026-12-03",
+"1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE: is the middle avoided? Hit rates near it from random tapes"
+],
+"738": [
+"2026-12-03",
+"1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC: no halt in 7.00e13 steps (plain), 7.014e13 (accelerator)"
+],
+"739": [
+"2026-12-03",
+"rleaccel.cpp: back window of W blocks behind the head (K bW, auto2), as rleaccel.BackMacro(m, K, W)"
+],
+"740": [
+"2026-12-03",
+"1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---: the change of stage at the first item, in Lean"
+],
+"741": [
+"2026-12-03",
+"rleaccel_rec: one-cycle Collatz rules (split cycles ending affine in w); 14 accelerated-run records deeper"
+],
+"742": [
+"2026-12-03",
+"0LB1LF: period skip through a slow phase; no halt in 1.17e31 steps"
+],
+"743": [
+"2026-12-03",
+"Deeper native bounds for 68 holdouts (up to 10^201000); rleaccel_lean for wider back windows and affine rules"
+],
+"744": [
+"2026-12-03",
+"rleaccel_auto: best-mode accelerator (rleaccel_rec.py MACHINE auto); 608-holdout sweep"
+],
+"745": [
+"2026-12-03",
+"rleaccel_auto records: 79 accelerated-run claims deeper"
+],
+"746": [
+"2026-12-03",
+"tools/far: busycoq FAR closure in C++, Coq writer for DFA tables, port of the Spaghetti crossing-history generator, generic learners"
+],
+"747": [
+"2026-12-03",
+"holdouts: how 39 stack-reduced machines were decided, and a recipe"
+],
+"748": [
+"2026-12-03",
+"Headline cards follow the ledger: build_pages replaces a no-halt card that a deeper ledger claim has overtaken (226 explainers)"
+],
+"749": [
+"2026-12-03",
+"Summaries, ledes and cross-references brought up to date with each ledger"
+],
+"750": [
+"2026-12-03",
+"Outside reductions in detail; standing line and outside proofs on the six hand-written pages"
+],
+"751": [
+"2026-12-03",
+"holdouts: busycoq's FIBv7.v proves 1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD never halts (compiled here); equivalence scan finds nothing new"
+],
+"752": [
+"2026-12-03",
+"towerres: tower counts carried by residues; the counter-and-event pair's next event is not a remainder question"
+],
+"753": [
+"2026-12-03",
+"nestsim: nested run-length simulator; DeepMind pair-stack reductions are closure-only"
+],
+"754": [
+"2026-12-03",
+"tools/far: tokfar, FAR search with token DFAs (tokenizer x small DFA, windows)"
+],
+"755": [
+"2026-12-03",
+"holdouts: 13 more DeepMind stack reductions (cryptids PR 58), built here"
+],
+"756": [
+"2026-12-03",
+"rleaccel_rec: order splits for geometric drains (option g); 7 accelerated-run claims deeper"
+],
+"757": [
+"2026-12-03",
+"Merge pull request #757 from fractal-geometry-explorer/claude/project-thread-m32qed"
+],
+"758": [
+"2026-12-03",
+"Stack-reduced families (58 machines): accelerated runs, era maps, new Lean"
+],
+"759": [
+"2026-12-03",
+"holdouts: DeepMind merged its 137 stack reductions; their PRs 60 and 61 built here"
+],
+"760": [
+"2026-12-03",
+"globcycle: whole-tape translated cycles on the run-length block model; sweep of 494 undecided holdouts (no new cycle)"
+],
+"761": [
+"2026-12-04",
+"holdouts: negative-results matrix (608 machines x 23 sweeps x outcome), page and builder"
+],
+"762": [
+"2026-12-04",
+"Halts-iff for 1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE; cryptid standing for machines reduced in Lean"
+],
+"763": [
+"2026-12-04",
+"Open-problem cards: 16 Collatz-like holdouts as self-contained problems, checked against the machines"
+],
+"764": [
+"2026-12-04",
+"holdouts/benchmark: positive-control benchmark of 127 decided holdouts by method class, with a decider harness"
+],
+"765": [
+"2026-12-04",
+"rsys: shared JSON format for reduced systems, one runner and screens"
+],
+"766": [
+"2026-12-04",
+"1RB0RA_1LC0LE: decode the y = 1 mod 3 regime (front map N/E, 8/3 phases), hybrid run past 10^27000, H2 verdict, Lean start of the regime"
+],
+"767": [
+"2026-12-04",
+"Stride-k pair: a halt needs a timer born with exactly 4 words; no remainder rules it out"
+],
+"768": [
+"2026-12-04",
+"rleaccel_rec: drain jumps (option j); 7 accelerated-run claims deeper"
+],
+"769": [
+"2026-12-04",
+"No tame invariant: congruences plus polynomial conditions cannot prove four Collatz-like holdouts never halt"
+],
+"770": [
+"2026-12-04",
+"levgram: nested counter levels by grammar compression of carry histories; screen of the 493 open holdouts"
+],
+"771": [
+"2026-12-04",
+"T20 clock-and-word machines: exact round map, token rules in Lean"
+],
+"772": [
+"2026-12-04",
+"1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE: residue contexts, one-cycle scans of block lists, bouncer in Lean"
+],
+"773": [
+"2026-12-04",
+"Two carry-screen leads: 1RB0LC_1LC0RE carry waves (halts iff a wave leaves with 2^t-2), 1RB0LD_1RC1RE runs the counter rule of 1RB1RC_1LC1LE (no halt in 10^703 sweeps)"
+],
+"774": [
+"2026-12-04",
+"Equivalence screen at the level of reduced systems: four new relations among open holdouts"
+],
+"775": [
+"2026-12-04",
+"T20: whole round in Lean, potential that keeps the calls alive"
+],
+"776": [
+"2026-12-04",
+"tools/hpre: halting preimages of 31 Lean-proved maps with symbolic counts (isl); none closes"
+],
+"777": [
+"2026-12-04",
+"tools/wfar: weighted closed-tape-language decider with independent checker; benchmark and sweep of 499 open holdouts (no closure)"
+],
+"778": [
+"2026-12-04",
+"rleaccel_halt: Lean certificates for halts found by rleaccel_rec; 63 known halters certified"
+],
+"779": [
+"2026-12-04",
+"1RB0RA_1LC0LE: level resets as rules (one and two levels), first-level reset phases in Lean, run to 800,000 phases"
+],
+"780": [
+"2026-12-04",
+"Lean for the two carry-screen leads: halts_iff for 1RB0LC_1LC0RE (two carry waves), the twin's counter rule for 1RB0LD_1RC1RE via the mirror"
+],
+"781": [
+"2026-12-04",
+"T20: token and height laws of the round map"
+],
+"782": [
+"2026-12-04",
+"Mutation sensitivity map: all 125,189 single-transition variants of the 495 open holdouts (item 21)"
+],
+"783": [
+"2026-12-04",
+"fuzzscreen: random structured tapes as a screen for candidate invariants; sweep of the 498 open holdouts (16 residue-lattice candidates, defect-sea pair found blind)"
+],
+"784": [
+"2026-12-04",
+"T20: survival margin of the round map"
+],
+"785": [
+"2026-12-04",
+"tools/sweep: small-parameter halting basins of the 36 reduced maps (item 27); no residue shield"
+],
+"786": [
+"2026-12-04",
+"occtl: one-counter closed tape languages (window plus automaton and counter per side); no machine closed on the 127 controls or the 498 open holdouts"
+],
+"787": [
+"2026-12-04",
+"tools/far: blkfar, FAR over the stack reductions' own block tokens (no closure on the benchmark)"
+],
+"788": [
+"2026-12-04",
+"fuzzscreen follow-up: lattices are one-sided pair alignments; odd-run invariant of 1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB (16 million runs, no exception) and a closed-set search that does not close yet"
+],
+"789": [
+"2026-12-04",
+"1RB1RF_1LC1LB: halts iff an event map stops (Lean)"
+],
+"790": [
+"2026-12-04",
+"Record test for late translated cyclers; open-holdout sweep (no cycle, 129 deeper runs)"
+],
+"791": [
+"2026-12-04",
+"1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA: phase map to phase 3,334 (10^2008 steps); predicted event found at 3,324"
+],
+"792": [
+"2026-12-04",
+"fuzzscreen: right end of 1RB0RF_1RC1RE (single 0s right of the head; closed-set searches do not close)"
+],
+"793": [
+"2026-12-04",
+"Equivalence screen follow-up: PR 82/93 partners at their halts, F10 doubling"
+],
+"794": [
+"2026-12-04",
+"fuzzscreen: 1RB0RF_1RC1RE back-and-forth moves derived by hand (halt is exactly F>0001); oddruns_ctl exempt-run fix: no abstract halt remains, only the right-end even-run zone"
+],
+"795": [
+"2026-12-04",
+"F05 core: deeper drift hunt to about 10^3127 steps; same halting window at every depth"
+],
+"796": [
+"2026-12-04",
+"End-zone closed-set search with explicit side automata (does not close yet)"
+],
+"797": [
+"2026-12-04",
+"Record the parked closed-set attempt on 1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB"
+],
+"798": [
+"2026-12-05",
+"Cross-check of the deep no-halt bounds at exact step counts (tools; results in progress)"
+],
+"799": [
+"2026-12-04",
+"1RB0LC_1LC0RE: Lean wave_conj, its carry wave is the wave of 1RB1RA_1LC0RC shifted by one"
+],
+"800": [
+"2026-12-04",
+"T20: the parities of the round map come from the tree of the word"
+],
+"802": [
+"2026-12-04",
+"1RB1RF_1LC1LB: run-outs in the proved event map"
+],
+"803": [
+"2026-12-04",
+"T20: the open point is that gains before the descent grow"
+],
+"804": [
+"2026-12-04",
+"F10 doubled pair: prove in Lean that the two halt together"
+],
+"805": [
+"2026-12-04",
+"Collapse pair: the twin's next collapse tried ahead of time, no halt; long runs stopped at 2.6e261 and 2.0e261"
+],
+"806": [
+"2026-12-04",
+"1RB1RF_1LC1LB: halt fraction per run-out, sampled precisely (about 1/9)"
+],
+"807": [
+"2026-12-04",
+"1RB0RA_1LC0LE: the levels behind the front as a carry counter, the four shapes of the tape end, run to 800,000 phases on the rules alone"
+],
+"808": [
+"2026-12-04",
+"F02/F03 pair: same turns at every turn, different middles"
+],
+"809": [
+"2026-12-04",
+"tqs: Quick_Sim (pinned 6aa0e12) with every move and rule proof re-checked by an independent kernel"
+],
+"810": [
+"2026-12-04",
+"Defect-sea pair: Lean bulk lemma (V -> V/(1+z)), zone explorer, halt needs 303 copy bits in a row"
+],
+"811": [
+"2026-12-04",
+"1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE: four failed abstraction families; negative-results matrix gains hand-abstractions"
+],
+"812": [
+"2026-12-04",
+"Collapse pair: the carry past b5_3 in Lean, every collapse step with large runs is now a rule"
+],
+"813": [
+"2026-12-05",
+"tqs/wordproof: symbolic proofs of word-run tape rules; all 27 PR 82 rules proved for 1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA"
+],
+"814": [
+"2026-12-04",
+"Equivalence screen: both open machines run past their partners' halts (PR 82 and PR 93 pairs)"
+],
+"815": [
+"2026-12-04",
+"F02/F03: both machines are Collatz-like counters with carry rates 3/2^k"
+],
+"816": [
+"2026-12-04",
+"Equivalence screen, second pass: exact record signatures from accelerated runs; one new pair"
+],
+"817": [
+"2026-12-04",
+"Vampire family: the variants' E-event maps agree after a shift of n (Lean); O2 machines halt together"
+],
+"818": [
+"2026-12-04",
+"Vampire O2: adapter from the 2-adic checker and a ready-to-run halt proof"
+],
+"819": [
+"2026-12-04",
+"1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC: accelerator to 7.497e13; plain check final at 7.22e13"
+],
+"820": [
+"2026-12-04",
+"1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA: phase map to 4,885 (10^2942 steps); second predicted event at 4,869"
+],
+"821": [
+"2026-12-04",
+"holdouts: DeepMind merged PRs 60 and 61 (rebuilt at main); PR 68 one-sided word-stack reductions"
+],
+"822": [
+"2026-12-04",
+"1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA: phase map to 5,182 (10^3121 steps); third predicted event at 5,175"
+],
+"823": [
+"2026-12-05",
+"Collapse pair: the margin of a collapse is a conserved pair quantity; the global bound left open"
+],
+"824": [
+"2026-12-05",
+"F10 doubled pair: explainers in four layers, from raw tape to the common map"
+],
+"825": [
+"2026-12-05",
+"F02/F03: the counter parts (ternary digits, binary registers x \u2212 c mod 2^k)"
+],
+"826": [
+"2026-12-05",
+"Stack families: long-run results (8 halving towers to 10^13, event map to 10^1000003)"
+],
+"827": [
+"2026-12-05",
+"Defect sea: the end zone is not affine over GF(2) (lead 22)"
+],
+"828": [
+"2026-12-05",
+"Refresh the 140 holdout pages dated 8 November: December screens and a next step each"
+],
+"829": [
+"2026-12-05",
+"Merge train 1: R04 pair in Lean, z mod 4 reduction, B1/D1 variants, fib recipe check"
+],
+"830": [
+"2026-12-05",
+"Merge train 2: collapse margins, gateway repair, BEC rerun, monotone list, T20 closed set, R04 Coq"
+],
+"831": [
+"2026-12-05",
+"Merge train 3: twins in Lean, 145825 recursion, 147121 sweeps, E-phase rules, Family X, translated-counter neighbours"
+],
+"832": [
+"2026-12-05",
+"Merge train 4: carry counter, F10 block and halving maps, list-code sweep map, refill rules, zone law"
+],
+"833": [
+"2026-12-05",
+"Merge train 5: G12 counters, CA fits, halving cascade, converting regions, 1RB0RB pair, 154944 meet table"
+],
+"834": [
+"2026-12-05",
+"Merge train 6: mirror pair particles, morphic detector, PR 61 word runs, Skelet-1 pair, 10681 sweeps"
+],
+"835": [
+"2026-12-05",
+"Merge train 7: 1RB0RA tape end and clean phase in Lean, log-growth counter, sibling epochs, end-zone fuzz, Lean port difftests"
+],
+"836": [
+"2026-12-05",
+"Merge train 8: PR 68 one-sided screen, translated-counter D1 tops, 122751 overflow accelerator, particle pair"
+],
+"837": [
+"2026-12-05",
+"Merge train 9: 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB--- never halts (Lean), ARMC FAR generator"
+],
+"838": [
+"2026-12-05",
+"F02/F03: turns 55 to 60 also as predicted (58 of 58, to 2.87e12 steps)"
+],
+"839": [
+"2026-12-05",
+"Merge train 10: F03 pair halts together (Lean), 1RB0RF_1LC0RA halts-iff blocks, difftest batch 2, small follow-ups"
+],
+"840": [
+"2026-12-05",
+"holdouts: DeepMind's 180 segmented reductions (cryptids PRs 70-74), built here"
+],
+"841": [
+"2026-12-05",
+"Merge train 11: sync status pages with upstream decisions; decision/verdict consistency check"
+],
+"842": [
+"2026-12-06",
+"Merge train 12: halting odds, CA-fit bulk in Lean, deployed-page dedupe, one-lemma board, F05 note"
+],
+"843": [
+"2026-12-06",
+"Merge train 13: near misses, proof stepper, 1RB0RF trio left end, frozen 2 0 halt, G residue and recursion"
+],
+"844": [
+"2026-12-06",
+"Merge train 14: counter transducer, equivalence map, translated counter levels, two-counter view, zone counter digits, particle diagrams"
+],
+"845": [
+"2026-12-06",
+"Merge train 15: DeepMind reductions study, mirror stage law, lean2coq, order bit, carry wave, rule 102 fuses"
+],
+"846": [
+"2026-12-06",
+"Merge train 16: closedjump, translated counter higher level, 1RB0RF drift and cycle in Lean, GMP map engine, twins 2a/2b tail"
+],
+"847": [
+"2026-12-06",
+"Merge train 17: wall merger table, hub-signature screen, long P2 windows, widened morphic search"
+],
+"848": [
+"2026-12-06",
+"Merge train 18: 1RB1LA pair in Lean, modular screen, kernel-only proof, Lean build cache, F05 start twins part, difftest batch 3"
+],
+"849": [
+"2026-12-06",
+"Merge train 19: F03 Rocq link, closedjump sweep, lone-top exhaust in Coq, G11x epoch map, generic blockjump"
+],
+"850": [
+"2026-12-06",
+"Merge train 20: F05 start-A runs to 10^1000, carry junk word pass to 15M rounds"
+],
+"851": [
+"2026-12-06",
+"1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC: no halt in 8e13 steps (accelerator stopped at its cap)"
+],
+"852": [
+"2026-12-06",
+"Merge train 21: ARMC big sweep, 1RB0RF wall turns and wall cycle in Lean, 2090 epoch map, F05 first block law, pass rules, refill in Lean"
+],
+"853": [
+"2026-12-06",
+"Merge train 22: wall birth, glider collisions, family X epoch lemma, rule 102 laws, upstream audit, board refresh and 8 more"
+],
+"854": [
+"2026-12-06",
+"holdouts: DeepMind merged all 180 segmented reductions; rebuilt at their main"
+],
+"855": [
+"2026-12-06",
+"Merge train 23: 32 patches (wall birth and death, long P2 carry, stage law, trio run T, board updates and more)"
+],
+"856": [
+"2026-12-06",
+"Merge train 24: 1RB0RF wall death and births, long P2 chain, closed sets at rule level, GoodPair far runs and 9 more"
+],
+"857": [
+"2026-12-06",
+"Merge train 25: G12 family 3 boundaries, ARMC CEGAR, closedjump context, edge birth, phase map 4905, family X counter"
+],
+"858": [
+"2026-12-06",
+"Merge train 26: odometer phase map to 7,681, DeepMind step maps run deep"
+],
+"859": [
+"2026-12-07",
+"Merge train 27: busycoq PRs 132-137, G12 family 3 near misses, chain2 deep runs, mirror stage checks and 30 more"
+],
+"860": [
+"2026-12-07",
+"Merge train 28: B-overflow proof chain (split), 1RB0RF wall induction, T25 cycle branches, new sibling decision and 5 more"
+],
+"861": [
+"2026-12-07",
+"Merge train 29: G12 1RA macro map split under 1 MB, 1RB1RF tent-map run to 6e13 rules"
+],
+"862": [
+"2026-12-08",
+"1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---: the race reduced to two exceptional patterns"
+],
+"863": [
+"2026-12-08",
+"Kernel-only proof that 1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA--- never halts; screens"
+],
+"864": [
+"2026-12-08",
+"Merge train 32: phase map for every tail, 10/3 stack map, old charge harmless, G11-X conversion automaton and 16 more"
+],
+"865": [
+"2026-12-08",
+"Merge train 33: status-file cleanup, benchmark labels, halting odds for 374 open machines"
+],
+"866": [
+"2026-12-08",
+"Merge train 34: even-gap lemma refuted, six-overflow law, rule-102 bulk rule, nested counter levels and 4 more"
+],
+"867": [
+"2026-12-08",
+"Merge train 35: G05/G07 same-orbit proof in Lean and Coq, reset decodes and 2 notes"
+],
+"868": [
+"2026-12-08",
+"Merge train 36: Skelet-1-like sweep rules in Lean, counter-of-counters front move, state-C halt prediction"
+],
+"869": [
+"2026-12-08",
+"1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---: Lean events, runs, and blank tape to checkpoint 5000"
+],
+"870": [
+"2026-12-08",
+"1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---: Lean halt theorem under the hidden-part hypotheses"
+],
+"871": [
+"2026-12-08",
+"Runner-and-wall holdouts: particle model keeps frozen rows whole; three runs to 1e16 with near-miss counts"
+],
+"872": [
+"2026-12-08",
+"Carry-wave trio in Coq: split into Eqv_CarryWave.v (tm1, tm2) and Eqv_CarryWave3.v (tm3)"
+],
+"873": [
+"2026-12-08",
+"1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA: the old tape during excursions is a stack of layers (screen)"
+],
+"874": [
+"2026-12-08",
+"Merge train 42: SOC23 pair equivalence in Coq, Pascal twin joint theorem"
+],
+"875": [
+"2026-12-08",
+"Merge train 43: F11 shield proof, twin detectors, defect rounds, cascade transient"
+],
+"876": [
+"2026-12-08",
+"Merge train 44: retype table, far gadgets, round patterns, native build fix for Shield"
+],
+"877": [
+"2026-12-08",
+"Merge train 45: defect gases, decode-first notes, counter chunks, families refresh"
+],
+"878": [
+"2026-12-08",
+"1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF: halt hunt to 4e8 list steps"
+],
+"879": [
+"2026-12-08",
+"Merge train 46: clock-word phase map, G13 stack decode, R03 cursor core, decode-first notes"
+],
+"880": [
+"2026-12-08",
+"Merge train 47: three decode-first patches"
+],
+"881": [
+"2026-12-08",
+"Merge train 48: local runs end, counter slots, rule-102 graph, event map, decode-first notes"
+],
+"882": [
+"2026-12-09",
+"Merge train 49: nested ternary counters to 10^640, S7, R03 hunts"
+],
+"883": [
+"2026-12-09",
+"Merge train 50: techniques catalogue, 2-adic orbit, 1RB1LD_1LC hunt, counter-of-counters body"
+],
+"884": [
+"2026-12-09",
+"1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA: Lean near_inv (the near end keeps the deep body in D)"
+],
+"885": [
+"2026-12-09",
+"Merge train 52: block-halving hunt to 1e13, nested ternary C4 to 1900"
+],
+"886": [
+"2026-12-09",
+"Merge train 53: far end in Lean, S8, upstream busycoq merges recorded"
+],
+"887": [
+"2026-12-09",
+"Merge train 54: busycoq PRs 143-146 decide four holdouts, up-counter in Lean, F10 hunt stopped"
+],
+"888": [
+"2026-12-09",
+"Merge train 55: busycoq PRs 147-149 recorded, benchmark labels, deep runs"
+],
+"889": [
+"2026-12-09",
+"Merge train 56: pushdown exit tool, hybrid re-entry, shifted cycles, halt-claim test, PR 146 cross-check"
+],
+"890": [
+"2026-12-10",
+"Merge train 57: unconditional 176107 reduction, PR 144 sweeplist, G12 and blockjump runs"
+],
+"891": [
+"2026-12-10",
+"chain2x screen of F08 and shift-overflow counters: F08 does not fit, eight new exact records up to 4.48e258"
+],
+"892": [
+"2026-12-10",
+"Merge train 59: busycoq merges PRs 132-135 as shared SOC199"
+],
+"893": [
+"2026-12-10",
+"Long runs of the proved halts-iff maps (TECHNIQUES follow-up 5)"
+],
+"894": [
+"2026-12-10",
+"Merge train 61: busycoq PRs 150-151 decide 2 more holdouts"
+],
+"895": [
+"2026-12-10",
+"Merge train 62: six-cell counter S9, TECHNIQUES follow-up 7 done"
+],
+"896": [
+"2026-12-10",
+"1RB1LC_1LA1RE: through epoch 36, no halt in 4.14e347 steps"
+],
+"897": [
+"2026-12-10",
+"Merge train 64: six-cell counter S10, DeepMind map for 1RB1LE_0RC0RB"
+],
+"898": [
+"2026-12-11",
+"Merge train 65: busycoq merges PRs 136, 143 and 145"
+],
+"899": [
+"2026-12-11",
+"Merge train 66: busycoq merges halting proofs 64 and 144"
+],
+"900": [
+"2026-12-12",
+"1RB1LD_1LC0RD: interactive explorer of DeepMind's stack reduction"
+],
+"901": [
+"2026-12-11",
+"Merge train 67: busycoq PRs 152-155, visit-carry tools, chain2x run to 2.18e525"
+],
+"902": [
+"2026-12-11",
+"Merge train 68: visit-carry follow-up, fix stale board and benchmark after #901"
+],
+"903": [
+"2026-12-11",
+"Block-halving hunts, second stage: the four Lean halts-iff maps past 5e13, no halt"
+],
+"904": [
+"2026-12-12",
+"1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC: the 2.18e525 stall was a chain2x hash collision; safe-prime fix, no halt to 3.28e525"
+],
+"905": [
+"2026-12-12",
+"Merge train 71: busycoq PR 156 decides 1RB0RD_1LC1RE"
+],
+"906": [
+"2026-12-12",
+"Merge train 72: busycoq adopts PRs 146-155"
+],
+"907": [
+"2026-12-12",
+"Merge train 73: busycoq Long49.v decides 1RB0RC_1LC1RE"
+],
+"908": [
+"2026-12-12",
+"Study the 12 Dec outside proofs: Long49, PR 156, Long56, Sk1Class1, cryptids 105"
+],
+"909": [
+"2026-12-12",
+"holdouts: cryptids PR 105 (merged) proves the four Long56 machines never halt in Lean"
+],
+"910": [
+"2026-12-13",
+"1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC: faster chain2x rope hashing; past the 3.28e525 restructure, no halt to 4.66e602"
+],
+"911": [
+"2026-12-13",
+"Merge train 77: busycoq SOC_Long49b and Eqv_Long45"
+],
+"912": [
+"2026-12-13",
+"Gear screen and complement screen after busycoq SOC_Long49b / Eqv_Long45"
+],
+"913": [
+"2026-12-13",
+"Merge train 79: 23 patches from the 14 Dec brainstorm threads"
+],
+"914": [
+"2026-12-13",
+"Merge train 80: 15 more patches from the 14 Dec brainstorm threads"
+],
+"915": [
+"2026-12-13",
+"Merge train 81: 8 more patches from the 14 Dec brainstorm threads"
+],
+"916": [
+"2026-12-13",
+"Merge train 82: 15 more patches from the 14 Dec brainstorm threads"
+],
+"917": [
+"2026-12-14",
+"Merge train 83: 8 more patches from the 14 Dec brainstorm threads"
+],
+"918": [
+"2026-12-14",
+"Merge train 84: rebuild-map-14216 (split) and two more brainstorm patches"
+],
+"919": [
+"2026-12-14",
+"Merge train 85: DeepMind PR 108 study, G13 rule lemmas and two more"
+],
+"920": [
+"2026-12-14",
+"Merge train 86: F09 trips, DeepMind mapping blog, 89727 excursion moves"
+],
+"921": [
+"2026-12-14",
+"Study DeepMind cryptids PR 109: 19 one-sided word-stack reductions"
+],
+"922": [
+"2026-12-14",
+"Merge train 88: chain2x fast search, Lean clean recheck"
+],
+"923": [
+"2026-12-14",
+"Merge train 89: G10 rebuild theorems, F09 recut and stack, T42, 41677 jump-iff and more"
+],
+"924": [
+"2026-12-15",
+"Lean long recheck: fix stale TM module lists in check_halt.sh x2 and check_orbit.sh; all six long checks pass"
+],
+"925": [
+"2026-12-15",
+"Block-halving hunts, final stage: three Lean halts-iff maps reach 100x (1e14), no halt"
+],
+"926": [
+"2026-12-15",
+"Merge train 92: lone-top OverSmall, hit_a2, binary-doubler price, F09 front counter"
+],
+"927": [
+"2026-12-16",
+"1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC: three more right-end visits, no halt to 1.76e3033; chain2x cut archiving and --capskip"
+],
+"928": [
+"2026-12-17",
+"Merge train 94: busycoq PR 157 decides three holdouts"
+],
+"929": [
+"2026-12-17",
+"Merge train 95: busycoq PR 158 decides 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB"
+],
+"930": [
+"2026-12-17",
+"Merge train 96: busycoq PR 158 second machine, study refresh, lean.py Decimal fix"
+],
+"931": [
+"2026-12-17",
+"0LB visit-law pair: word pass to round 20,000,000, no halt"
+],
+"933": [
+"2026-12-17",
+"Merge train 98: busycoq PR 157 merged upstream, PR 158 inequality transfer"
+],
+"934": [
+"2026-12-17",
+"Merge train 99: busycoq PR 158 merged upstream, hole-wandering opening lemma"
+],
+"935": [
+"2026-12-18",
+"Merge train 100: busycoq PR 159 proves 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF halts"
+],
+"936": [
+"2026-12-19",
+"Merge train 101: GoodPair is false; the twin runs the Return436 evaluator"
+],
+"937": [
+"2026-12-19",
+"The 1LD visit-law machine: no halt to round 15,000,000 of the word pass"
+],
+"938": [
+"2026-12-19",
+"Merge train 103: busycoq PR 137 merged upstream"
+],
+"939": [
+"2026-12-20",
+"Merge train 104: block-halving hunt to 2e14, six-cell counter S11"
+],
+"940": [
+"2026-12-20",
+"Add the Collatz L-hardness explainer to the Pages site"
+],
+"941": [
+"2026-12-21",
+"Collatz L-hardness draft: Lean proofs of the finite lemmas, Lemma 1's Fourier claim and path tracking"
+],
+"942": [
+"2026-12-21",
+"Few-slot Collatz constants: target, tooling, pilot and search plan"
+],
+"943": [
+"2026-12-20",
+"Merge pull request #943 from fractal-geometry-explorer/claude/project-thread-yc2vw5"
+],
+"944": [
+"2026-12-20",
+"Add random-machines: code, data and a Pages explainer on ZFC-independent random machines"
+],
+"945": [
+"2026-12-21",
+"Collatz many-slot compiler: find the draft's advice by search (8 to 256 slots)"
+],
+"947": [
+"2026-12-20",
+"Focus the random-machines page on the one-halting-transition model"
+],
+"948": [
+"2026-12-20",
+"Collapse pair: the twin passes its far-end collapse at 2.1e350 as forecast; runs stopped"
+],
+"949": [
+"2026-12-20",
+"1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---: where D reads 1 at an item's 01 (phase b = 2), in Lean"
+],
+"950": [
+"2026-12-20",
+"Back up uncommitted code from the shared work folder to archive/project-files"
+],
+"951": [
+"2026-12-20",
+"Merge train 108: busycoq merges 53/66/92/102/106, item 30 tenth visit"
+],
+"952": [
+"2026-12-21",
+"Back up the research notes from the shared work folder to archive/project-files"
+],
+"953": [
+"2026-12-21",
+"One count of the holdouts everywhere, and a progress page (brainstorm items 29 and 30)"
+],
+"954": [
+"2026-12-21",
+"Vampire family: the context as a counter with borrows, and why it does not shorten the halting run"
+],
+"956": [
+"2026-12-21",
+"budgetlp: automatic budget/potential finder by LP with exact checks (brainstorm-30 item 8)"
+],
+"958": [
+"2026-12-21",
+"F01: learn and check a sweep transducer for each of the 15 undecoded machines (brainstorm item 21)"
+],
+"959": [
+"2026-12-21",
+"F10: cluster the 14 undecoded block-splitting machines; first decode notes for the T81 pair"
+],
+"960": [
+"2026-12-21",
+"Explain the proofs of busycoq 137, 157, 158 and 159 on the seven machines' pages"
+],
+"961": [
+"2026-12-21",
+"F10: halving-marker machine reduced to a one-number map; T81 mod-6 closure notes"
+],
+"964": [
+"2026-12-21",
+"F01 transducers: turn rules (walls) and counter models"
+],
+"965": [
+"2026-12-21",
+"1RB0LD_1LC1RE: far end replay from state C halts (conditional on near-end liveness)"
+],
+"966": [
+"2026-12-21",
+"1RB0LD_1LC1RE: the crossing rule for long digit blocks, in Lean (166 theorems)"
+],
+"967": [
+"2026-12-21",
+"Collatz explainer: 20-bit start, decimal and binary on each step of the first demo"
+],
+"968": [
+"2026-12-21",
+"Collatz explainer: move the program section after packing, 3-slot machine in place of 12"
+],
+"969": [
+"2026-12-21",
+"Collatz explainer: wiring diagrams for moves A, B and the total shuffle"
+],
+"970": [
+"2026-12-21",
+"Collatz explainer: break the 3-slot seed into its pieces"
+],
+"971": [
+"2026-12-21",
+"Collatz explainer: one meaning per symbol throughout"
+],
+"972": [
+"2026-12-21",
+"Collatz explainer: slot machine with 2 to 5 slots (3 by default)"
+],
+"973": [
+"2026-12-21",
+"Collatz explainer: section on multiplying and dividing by 3 modulo 2^k"
+],
+"974": [
+"2026-12-21",
+"Collatz explainer: expand the steering section with background, three facts and a one-block demo"
+],
+"975": [
+"2026-12-21",
+"Collatz explainer: rewrite the seed breakdown as four worked steps"
+],
+"976": [
+"2026-12-21",
+"Collatz explainer: section on log space and the complexity of the conversion"
+],
+"977": [
+"2026-12-21",
+"Collatz explainer: don't overstate class separations below L"
+],
+"978": [
+"2026-12-21",
+"Collatz explainer: section on slots as memory, variables and input switches"
+],
+"979": [
+"2026-12-22",
+"Merge train 110: Pascal start-E halt, G10 cases, R07 orbit, bindbl, F09 fronts and 7 more"
+],
+"980": [
+"2026-12-22",
+"Merge train 111: Collatz test fix and widget, L-hardness wrapper, long P2 budget, autoseq, Cut library and more"
+]
+}

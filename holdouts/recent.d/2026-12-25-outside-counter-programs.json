@@ -1,0 +1,21 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "tool",
+ "title": "Eleven more DeepMind reductions run as programs",
+ "text": "Eleven DeepMind reductions had step rules only inside their proofs. They are now programs in tools/outside/counters, and none of the machines halts. On three machines this goes further than anything we had: about 10^1,579, 10^1,482 and 10^1,509 steps for the three listed first. On the other eight our own models, counted in rounds, had already gone further, so there it is an independent check. The list of unused reductions now shows those runs in rounds too.",
+ "rests": "computation. The programs are copied by hand from DeepMind's proofs. Every one was compared with the machine from hundreds or thousands of random states, with no mismatch, but they are not proved here.",
+ "machines": [
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---",
+  "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA",
+  "1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB",
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---",
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---",
+  "1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---",
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---",
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---",
+  "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---",
+  "1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---",
+  "1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---"
+ ]
+}

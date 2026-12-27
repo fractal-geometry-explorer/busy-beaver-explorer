@@ -83,20 +83,20 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 9 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> One round trip of the machine is one pass of a 4-state automaton over a bit word (every second tape cell is 1, the others are the word), and the machine halts exactly when a pass ends in two of the four states; this model is proved in Lean, so the machine halts if and only if the orbit of the word 001 under the automaton stops. The right part of the word is a periodic block that always brings the pass back to a safe state within 10 bits, so a halt needs the irregular left zone to reach the right end. In 1,000,000 round trips of the model the zone stays near 0.42 of the word. No halt in 10<sup>10</sup> steps of the machine.</p>
+      <p><b>The question is open.</b> One round trip of the machine is one pass of a 4-state automaton over a bit word (every second tape cell is 1, the others are the word), and the machine halts exactly when a pass ends in two of the four states; this model is proved in Lean, so the machine halts if and only if the orbit of the word 001 under the automaton stops. The right part of the word is a periodic block that always brings the pass back to a safe state within 10 bits, so a halt needs the irregular left zone to reach the right end. In 1,000,000 round trips of the model the zone stays near 0.42 of the word. No halt in 10<sup>10</sup> steps of the machine. Lean proves that it can halt only after the regular stretch at the right end of the tape has run out: the zone has to reach the right end.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
-      <div class="card report">
-        <h3>Also formalized in DeepMind cryptids</h3>
-        <p><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_HHH1RA.lean">M_1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_HHH1RA.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a proved acceleration of the run (a Odometer model), with halting left as an open problem. It was not compiled here.</p>
+      <div class="card proof">
+        <h3>A halts-iff map in DeepMind's Lean, compiled here (halting stays open)</h3>
+        <p><a href="https://github.com/google-deepmind/cryptids/blob/b4d84c3/BusyBeaver/BB6/Accelerations/OdometerReduction/M_1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_HHH1RA.lean">M_1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_HHH1RA.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>b4d84c3</code>, 13 December 2026) proves <code>IsHalt target &harr; CollatzHalts next start</code>: the machine halts from blank tape if and only if the orbit of an explicit map on stacks of numbers reaches a state with no next step. We built it with Lean v4.35.0-rc4 on 2026-12-24 at their commit <code>b4d84c3</code>: the theorem <code>BusyBeaver.M_1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_HHH1RA.isHalt_iff_acceleration</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. </p>
       </div>
       <div class="card label">
         <h3>Community label</h3>
@@ -148,6 +148,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>A halt needs the regular stretch at the right end to run out first</h3>
+        <p>If the machine halts from blank tape, then at some time after step 300,000 the head has at most 20 written cells to its right and the situation is not one of 44 listed turns, each of which has 16 cells of the regular stretch (period 8) next to the head. So the statement that a halt needs the irregular zone to come to the right end, computed on the bit model until now, is a theorem about the tape. The certificate is a closed set of 36,884 situations given by two small automata, checked by compiled code. In the run no other situation that close to the end occurs from step 1,710 to step 3&middot;10<sup>9</sup> (direct count).</p>
+        <p class="where"><code>halts_needs_short_end</code>, <code>lean/WallProof.lean</code> (written by <code>tools/py/dfapair_exit.py</code>)</p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -190,6 +195,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No potential on the zone boundary (9 December 2026)</h3>
         <p>Keep only the K word bits that end at the zone front and let an adversary choose the state that enters them each lap: for every K from 1 to 16 the adversary drives the front 6 bits a lap for ever (exact value iteration over all 4&middot;2<sup>K</sup> window states), against 2 bits a lap of word growth, so no potential on a bounded window at the boundary can bound the front. With a heated window of 256 bits the speed is 0.83 for every input tried (constant, random, greedy adversary): the front is a self-sustaining wave. But one flipped bit 1,000 places behind the front reaches it within 128 laps, so the wave depends on the whole zone.</p>
         <p class="where"><code>c/window.c</code>, <code>c/damage.c</code>, README section "The zone front"</p>
+      </div>
+      <div class="card">
+        <h3>Do the runs of ones have a limit? No limit from short pieces</h3>
+        <p>The longest inner run of ones in the real tape is 19, 29, 39, 53 and 53 in the decades ending at step 10<sup>6</sup> to 10<sup>10</sup>. A left part <code>(1110)^m (10)^m</code> beside the wall turns into one long run: 62, 120 and 240 ones for halves of 60, 120 and 240 cells. So no list of forbidden short pieces can limit the runs unless it forbids such rows.</p>
+        <p class="where"><code>tools/c/run_growth.cpp</code>, <code>holdouts/WALL_SCREEN.md</code></p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>

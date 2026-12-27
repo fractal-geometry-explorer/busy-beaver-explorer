@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "bound",
+ "title": "Two wall counters: no halt in the first 10^100 steps, in Lean",
+ "text": "1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD and its mirror twin 1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD make at least 10^100 steps from blank tape without halting. A Lean theorem gives the effect of any number of sweeps as a sum, and a proved simulator uses it to jump between the merges and births of walls. Both machines stay open: nothing yet excludes a crowd of walls later.",
+ "rests": "Lean; jump theorem and simulator moves by the kernel, the two runs by native_decide",
+ "machines": [
+  "1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD",
+  "1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD"
+ ]
+}

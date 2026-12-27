@@ -1,5 +1,8 @@
 # 1RB0RE_1LC0LB_1RD0LB_1RF0LA_1RC---_0RA0LD
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 > **13 November 2026: proved by others, not yet independently rebuilt.** Hubert Chilczuk published a complete
 > Rocq proof that this machine never halts (`Theorem nonhalt`, busycoq, repo
 > `hubertchilczuk/BB6-1RB0RE_1LC0LB_1RD0LB_1RF0LA_1RC---_0RA0LD`, head 830debc). It closes a finite set of 385

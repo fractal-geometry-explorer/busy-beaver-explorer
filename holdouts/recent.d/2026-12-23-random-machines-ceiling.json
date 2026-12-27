@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "proof",
+ "title": "Random machines: the 79.7% ceiling on the ZFC-independent share is written out in full",
+ "text": "random-machines/proofs/CEILING.md proves that the share of random N-state machines whose halting is independent of ZFC is at most 0.7968 + O(sqrt(log N / N)) in the Busy Beaver count and with one halting transition, and at most 0.3286 + O(sqrt(log N / N)) with independent halts. The proof is self-contained: a machine with no halting transition on a reachable state never halts; that event is decided by the reachable set of the halt-free table; and the size of that set is the stopping time of an occupancy process, within eps*N of 0.7968*N except with probability 100/N^2 + (N+2)exp(-eps^2 N/400). src/ceiling_check.py confirms the exact finite-N values and every constant, by dynamic programming and by direct simulation. The companion note proofs/SPLICED.md shows the path lemma for spliced itineraries is not routine: the counting part is proved, the lemma is stated as a conjecture, and a new measurement (12,222 checkpoints, N up to 10^6) finds the trap weight falling by a factor of 5x to 10x per splice.",
+ "rests": "written proof (not formalised), with an exact numerical check; the spliced-itinerary lemma remains a conjecture",
+ "machines": []
+}

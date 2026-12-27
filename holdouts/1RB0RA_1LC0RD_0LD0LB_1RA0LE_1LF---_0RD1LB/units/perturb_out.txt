@@ -1,0 +1,9 @@
+A  gaps + 4n                                     halts   0 of 100 in 3e8 steps
+A  gaps reset to 16..136, same residue mod 4     halts   0 of 100 in 3e8 steps
+A  gaps + 2n                                     halts   0 of 100 in 3e8 steps
+A  gaps + n (parity broken)                      halts  15 of 100 in 3e8 steps
+B  random units, even gaps 0..400: halts 0 of 1500 in 1e7 steps
+B  random units, even gaps 0..40: halts 4 of 1500 in 1e7 steps
+     e.g. 3 I3 2 O2 12 I3 14 O4 I3 O2 15
+B  random units, even gaps 0..8: halts 15 of 1500 in 1e7 steps
+     e.g. 93 I3 4 O4 6 I3 2 O2 4 I3 O4 I3 O2 4 I3 6 O2 15

@@ -69,6 +69,16 @@ There are words of X and Y on which the wall visit halts: the shortest is `X Y^7
 them is a tape of the run from blank. So the pair structure alone cannot prove that the machine runs forever: the
 answer depends on which words the right-end events leave behind, and those look irregular.
 
+**No halt without a right-end event (25 December 2026, Lean).** The table of `1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---` is this one in the mirror, and this machine is that table
+started in state D (`sister_halts_iff` in [its `lean/Edge.lean`](../1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/lean/Edge.lean)). Its left edge is the right end here. `halt_after_visit` there says
+that a halt between two visits to that end needs a certain pair on the tape at the last visit: a 1 followed by a 0, with the 0 an even number of cells from the end. At the last visit so far, step 48,737,243, there is no such pair.
+So this machine **does not halt before its next right-end event** (`sister_edge`; the 48,737,243 steps are evaluated by compiled code, `native_decide`), whatever the counter does until then. The accelerated runs below
+find no such event before wall visit 10^(8.73*10^146); that part is trusted, not proved. If the event never comes, the machine never halts. At a later event the same test
+decides at once whether a halt is possible before the one after it.
+
+`safe_return` in `lean/Return.lean` there makes this general, by the kernel alone: from **every** moment at which the head stands on blank tape at the growing end (every wall visit), there is no halt before
+the next right-end event. So a halt can only come between a right-end event and the next wall visit. The question for this machine is only whether every right-end event is survived.
+
 Near-twin: [`1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA`](../1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA/README.md): the same table with C, D, E wired differently. The recursion G, the four
 phases and their step counts are the same for both; the right-end events differ.
 

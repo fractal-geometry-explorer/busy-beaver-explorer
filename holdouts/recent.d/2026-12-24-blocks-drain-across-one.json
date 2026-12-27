@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "Blocks machine: the two drains across a separator 1 proved for any number of blocks",
+ "text": "For 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB--- two more trip rules are proved in Lean for any number of crossed blocks: a trip that stops at an even block behind a separator 1 (drain2) and one that stops at an odd block behind a separator 1 (drain_odd1). With the plain drain step they are all but 134 of the first 10^11 trips of the list-level run. The five rules left (overflow, two rebuilds, two merges) are checked against the raw machine only.",
+ "rests": "lean",
+ "machines": [
+  "1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---"
+ ]
+}

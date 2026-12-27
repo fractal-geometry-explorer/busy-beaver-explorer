@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "nonhalting",
+ "title": "Two holdouts with the same table never halt (Lean)",
+ "text": "Lean proves that 1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA never halts, and neither does 1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD, which has the same table with another start, in a mirror. Both could halt only if a wall of equal blocks at one end of the tape were used up. An automaton with 156,979 states describes a set of tapes that the machine's two rewriting rules never leave, and the wall is still there in every one of them. The automaton was found by following all possible losses of the wall, crossing by crossing, until none was left; Lean checks it without trusting the search.",
+ "rests": "native",
+ "machines": [
+  "1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA",
+  "1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD"
+ ]
+}

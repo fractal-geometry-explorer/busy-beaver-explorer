@@ -1,5 +1,8 @@
 # 1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 107543. Group G01. **4/3 counter with a rewritten tail word**: the complete round map is known (exact, depends on m only mod 3), the P-map is proved in Lean for every n, and 100,000 rounds (past 10^24990 steps) do not halt. Open; probviously non-halting, and no halting round is known at all.
 
 | state | read 0 | read 1 |

@@ -1,0 +1,36 @@
+{
+ "dir": "holdouts/1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "HaltPred"
+ ],
+ "lean_exit": 0,
+ "lemmas": 12,
+ "instances": 144,
+ "confirmed": 144,
+ "exact": 144,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {},
+ "tables": {
+  "1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---": 144
+ },
+ "other_theorems": 81,
+ "lemma_instances": {
+  "H83189.back_C_110_1": 12,
+  "H83189.back_D_011_0": 12,
+  "H83189.back_D_01_0": 12,
+  "H83189.back_E_10_10": 12,
+  "H83189.halt_ctx": 12,
+  "H83189.halt_ctx_A": 12,
+  "H83189.halt_ctx_E": 12,
+  "H83189.run_A_1_0": 12,
+  "H83189.run_B_100": 12,
+  "H83189.run_C_001": 12,
+  "H83189.run_C_10_1": 12,
+  "H83189.run_F_01": 12
+ }
+}

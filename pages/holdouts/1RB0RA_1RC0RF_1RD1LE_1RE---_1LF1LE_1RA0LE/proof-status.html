@@ -83,12 +83,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The tape is a cascade of blocks: <code>(10)^B</code> at the left end, then blocks of about B/4, B/4, B/8, B/16, …, then an irregular end. The first five blocks are an exact <em>driver</em>: their shape repeats every 64 sweeps and they grow by exactly 64, 16, 16, 8 and 4 cells per 64 sweeps, at every sweep through 10<sup>10</sup> steps; 3 of every 16 sweeps go on into the irregular end. The same driver runs in 1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF and 1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC; the irregular ends differ. A halt needs a rightward sweep to enter a run of three or more 0s from its left end (proved rules plus the table); in 10<sup>10</sup> steps that never happens. See <code>holdouts/halving-cascade/README.md</code>.</p>
+      <p><b>The question is open.</b> The tape is a cascade of blocks: <code>(10)^B</code> at the left end, then blocks of about B/4, B/4, B/8, B/16, …, then an irregular end. The first five blocks are an exact <em>driver</em>: their shape repeats every 64 sweeps and they grow by exactly 64, 16, 16, 8 and 4 cells per 64 sweeps, at every sweep through 10<sup>10</sup> steps; 3 of every 16 sweeps go on into the irregular end. For the first two blocks this is now a Lean theorem: they go round for ever, for every tape beyond them, unless the head is lost out there. The same driver runs in 1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF and 1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC; the irregular ends differ. A halt needs a rightward sweep to enter a run of three or more 0s from its left end (proved rules plus the table); in 10<sup>10</sup> steps that never happens. See <code>holdouts/halving-cascade/README.md</code>.</p>
+      <p><b>It is the same question as <a href="../1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD/explainer.html"><code>1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD</code></a></b> (Lean, 25 December 2026): from blank tape, one halts exactly when the other does. Neither is decided.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -139,6 +140,31 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>How a halt would start</h3>
         <p>D reads a 1 only after <code>C&gt; 0 1</code> with C entered from B on a 0 and B from A on a 0, so a halt needs the rightward sweep to enter a run of at least three 0s from its left end in state A. Lean: <code>A&gt; 0 0 0 1</code> reaches D on a 1.</p>
         <p class="where"><code>halt_A_wall3</code>, <code>lean/Rules.lean</code>; the rest is read off the table</p>
+      </div>
+      <div class="card">
+        <h3>The first two blocks never stop, unless the head is lost beyond them</h3>
+        <p>Cut the tape a little way into the third block. With at least 11 pairs <code>10</code> there and <em>any</em> tape behind them, either the left part is the same again every 16 sweeps for ever, its two blocks 16 and 4 cells longer each time, or at some arrival the head never comes back from the pairs: the machine halts further right or runs there for ever. Two generated tables are behind it, both checked by the kernel: 1,000 claims about how the head can come back from a tape of which only the first cells are known (three pairs left of the arrival it is always the same leftward sweep), and 696 entries showing that the 20 arrivals of a cycle never use up more than 8 pairs, since the cycle adds 6.</p>
+        <p class="where"><code>forever</code>, <code>lean/Forever.lean</code>; <code>cycle16</code>, <code>lean/Cycle16Glue.lean</code> (written by <code>py/cycle16.py</code>); <code>sound</code>, <code>lean/Return.lean</code>; <code>lean/ReturnData.lean</code> (written by <code>py/returns.py</code>)</p>
+      </div>
+      <div class="card">
+        <h3>The run from blank tape is on that cycle; a halt can only come after the head is lost beyond it</h3>
+        <p>After 175,739 steps from blank tape (sweep 128) the machine is at the start of the cycle with 13 pairs. So the first two blocks go round for ever or the head is lost beyond them, and if the machine halts, the head has first been lost there. These steps too are evaluated by the kernel.</p>
+        <p class="where"><code>run_from_blank</code>, <code>lost_of_haltsFromBlank</code>, <code>lean/FromBlank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Halts if and only if 1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD halts</h3>
+        <p>The two machines have one table with the states renamed, and start in different states. After 1,005 steps of <a href="../1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE/explainer.html"><code>1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE</code></a> and 3,095 steps of <a href="../1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD/explainer.html"><code>1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD</code></a> the two tapes are the same except at the left end, where the second has longer stretches of alternating cells (36 and 16 cells more). Lean follows the nine ways the two left ends can differ: whatever the head brings from the right, both runs send it back in the same state, and the cells the ends come to share are handed to the common part. So the two holdouts are one question. Kernel only, no <code>native_decide</code>.</p>
+        <p class="where"><code>RayPair.halts_iff</code>, <code>holdouts/ray-pair/lean/Pair.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>One core in nine machines</h3>
+        <p>This table contains a core of seven transitions that eight other holdouts share. From any tape the machine follows the core, and it halts exactly when the core runs into <code>0001</code>, as long as it never runs into <code>0000</code>, the only place where the nine tables differ. From blank tape that place is met at the far end of the tape, so this does not decide the machine.</p>
+        <p class="where"><code>follow</code>, <code>halts_iff</code>, <code>holdouts/halving-cascade/lean/Core.lean</code>; the table in <code>Nine.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The only way to halt: a chain of four visits</h3>
+        <p>If this machine halts from blank tape, its run comes through four fixed configurations in this order, each with the same tape R behind, where R contains a 1: <code>c&gt; 0 1 0 0 R</code>, <code>a&gt; 1 1 1 0 0 R</code>, <code>a&gt; 1 0 0 R</code>, <code>c&gt; 0 0 R</code> (a and c are the core's names of two states). This says what a halt needs; it does not decide the machine.</p>
+        <p class="where"><code>H111043_chain</code>, <code>holdouts/halving-cascade/lean/NineChain.lean</code>; <code>Core.chain</code> in <code>Chain.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -204,6 +230,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Past the driver the tape is a growing heap of short blocks and walls that receives 3 of every 16 sweeps; how deep a sweep goes into it has a long tail (past 100 defects about once in 90 sweeps). This is where the three machines part, and where a halt would have to happen. No rule for it is known.</p>
         <p class="where"><code>holdouts/halving-cascade/README.md</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 17358 visits to the tape ends show 1687 different kinds of change (640 of them first seen in the second half); the 10 most common cover only 72%. Changes stay near the ends (only 3% of visits reach the far half; median 13 words changed). The number of words on the tape keeps growing (1 → 431 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6) reached about 10^7 steps. Commonest kinds: L-end visits E→E (2103 times): x0 at N0 → x0 − 1; x1 at N4 → x1 + 3; z0 → 2; z1 → y0; z2 → 4; z3 → 2; z4 → 4, rewriting 0 a^* f^* to d^* 0 a^* d^* 0 a^* d^* 0 at N1 | L-end visits E→E (2098 times): x0 at N0 → x0 − 1; x1 at N6 → x1 + 3; z0 → 2; z1 → y0; z2 → 4; z3 → 2; z4 → 4; z5 → 6; z6 → 2, rewriting 0 a^* f^* e^* to d^* 0 a^* d^* 0 a^* d^* 0 a^* d^* at N1 | L-end visits E→E (1051 times): x0 at N0 → x0 + 1; x1 at M → x1 − 1; z0 → y1 + 1; z1 → 2; z2 → 2; z3 → 1/4·y1 − 55/4; z4 → 4, rewriting d^* 0 a^* d^* 0 e^* 0 e^* 0 a^* to 0 a^* f^* e^* 0 a^* d^* at N1.</p>
+        <p class="where"><code>holdouts/1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
@@ -217,6 +248,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE/lean/check.sh
+holdouts/ray-pair/lean/check.sh    # RayPair.halts_iff, the pair halts together
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE 1000000000</code></pre>
   </section>
   <footer>

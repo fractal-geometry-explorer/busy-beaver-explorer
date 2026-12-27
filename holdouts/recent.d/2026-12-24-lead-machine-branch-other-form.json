@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---: a branch of the first-return map through the other round form, proved",
+ "text": "Every count N = 0 mod 4 leaves the round form with a closed counting rule. py/excursions.py proves such branches with the iterated-rule prover (tools/ruledraft/itersym.py): one theorem per round for every i, chained. lean/Exc_43_mod_64.lean proves in the kernel that from RS (64i+43) Ts the machine reaches the round start with the short tail and n = 639i+530, three rounds, the fitted branch N = 44 mod 64. The file is 2.9 MB and checks in 6 minutes. Each uniform branch can be proved this way; there are infinitely many, so the machine stays open.",
+ "rests": "Lean 4 kernel",
+ "machines": [
+  "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---"
+ ]
+}

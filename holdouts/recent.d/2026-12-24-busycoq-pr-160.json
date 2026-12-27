@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-24",
+ "prs": [
+  160
+ ],
+ "kind": "halts",
+ "title": "busycoq pull request 160: 1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB halts",
+ "text": "Alex Gu's busycoq <a href=\"https://github.com/ccz181078/busycoq/pull/160\">pull request 160</a> proves that 1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB halts. It compiles here with Coq 8.20.1 on BB6 2e09779 (1,025 s, only the primitive-integer axioms). The proof reads the tape as words that settle into three periodic orbits and jumps a checked event machine from merge to merge, leaping whole rounds once the events recur at twice the clock.",
+ "rests": "coq",
+ "machines": [
+  "1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB"
+ ]
+}

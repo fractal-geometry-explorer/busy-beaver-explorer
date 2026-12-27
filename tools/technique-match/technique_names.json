@@ -1,0 +1,23 @@
+{
+ "SpaghettiS16FAR.v": "SpaghettiS16FAR: generated FAR automaton",
+ "SOC199.v": "SOC199: shift-overflow counter engine Word199 (PRs 132-135)",
+ "PR136Radix.v": "PR136Radix: halt by a memoised low-digit walk",
+ "PR130_138_NestedBouncer.v": "NestedBouncer: closed family of nested bouncers (Lean here, PRs 130/138)",
+ "M_1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_HHH1RE.v": "PR137: Skelet 1-like halt, tape split at a checkpoint",
+ "PR144Loop4Mono.v": "Loop4Mono: verified accelerator run to the halt (PR 144)",
+ "PR143_145BEC.v": "BEC fee: bell eats counter with a frozen column (PRs 143/145)",
+ "Sk1Class1_M5_Binary.v": "Sk1Class1_M5_Binary: symbolic values with tower bounds (PRs 146-151)",
+ "Long56.v": "Long56: nested visits, integer carry, linear invariant (PRs 152-155)",
+ "Long49.v": "Long49: weighted price on the right half-tape",
+ "SOC93.v": "SOC93: one-sided FAR certificate from a gap recursion (PR 156)",
+ "SOC_Long49b.v": "SOC_Long49b: gears, ports and affine certificates",
+ "SOBC157.v": "SOBC157: budget inequality on a bouncer counter (PR 157)",
+ "FT7Pair.v": "FT7Pair: call/return block machine with a linear inequality (PR 158)",
+ "Return436.v": "Return436: return counting, halts (PR 159)",
+ "1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---": "accelerated run to the halt (here, 1 Dec)",
+ "1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---": "accelerated run to the halt (here, 1 Dec)",
+ "1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF": "Collatz-type map run to the halt (here, 4 Dec)",
+ "1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA": "Collatz-type map run to the halt (here, 4 Dec)",
+ "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---": "Collatz-type map run to the halt (here, 29 Nov)",
+ "1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF": "Collatz-type map run to the halt (here, 29 Nov)"
+}

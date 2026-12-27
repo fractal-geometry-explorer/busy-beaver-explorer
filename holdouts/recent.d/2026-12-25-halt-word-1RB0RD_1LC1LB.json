@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "An exact halting condition: A meets 110001",
+ "text": "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD halts from blank tape if and only if at some step the head stands in state A on the first cell of 110001 (Lean). In 10^11 steps the head met 1100 thousands of times and the next cell was always a 1. Changing one cell almost never causes a halt unless the change writes 110001 itself, but 2 of 58,151 other changes did, so nothing found so far forbids the word. The machine stays open.",
+ "rests": "Lean kernel (HaltWord.lean); the runs and the changed-cell trials are computation",
+ "machines": [
+  "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD"
+ ]
+}

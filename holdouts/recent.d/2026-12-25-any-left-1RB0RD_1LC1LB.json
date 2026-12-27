@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "evidence",
+ "title": "A new way to a proof: no left tape seems to lead to a halt",
+ "text": "Put 1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD at the right end of its tape in state D, with any tape to the left. No halt was found, for any left tape before 25 of its cells are read, nor for about 368,000 random ones. If that always holds, the machine never halts, and nothing about its old tape has to be known. Three moves on the list of gaps cover a little over half of the head's turns, and they cannot create the pair of gaps a halt needs; the turns at short gaps are not covered yet. The machine stays open.",
+ "rests": "computation (c/anyleft.cpp, c/randleft.cpp, py/gapmoves.py)",
+ "machines": [
+  "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD"
+ ]
+}

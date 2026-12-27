@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "A program with bad meetings for two token queue machines",
+ "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB share a table. A program that keeps groups of walls apart and lets groups that touch go on as one now follows both runs from blank tape, bad meetings included, with the same numbers as the plain run for 3 billion steps. Lean proves why a group can be worked out by itself. Fewer than one group in five gets to the right end alone and without a bad meeting, so a proof must deal with groups that meet. Both machines stay open.",
+ "rests": "Measured (groups.py, walk.cpp); Lean kernel for single groups (Groups.lean)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

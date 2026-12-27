@@ -1,0 +1,21 @@
+$ list_map.py normal 1000000 1
+normal checked 994200 {'count': 861013, 'end + refill': 10804, 'push': 55379, 'pop T': 16421, 'pop T + refill': 20603, 'end': 18643, 'pop S + refill': 5849, 'pop S': 5488} skipped 5800
+$ list_map.py small 4
+small states that stay normal: 1317648  rare case (k, tail): {(1, 'b'): 48, (2, 'a'): 48, (2, 'b'): 48}
+$ list_map.py cells 6000 1 (then seeds 2 and 3)
+cells checked 5739 {'count': 4330, 'pop S': 262, 'push': 401, 'pop T': 211, 'end': 157, 'end + refill': 68, 'pop S + refill': 164, 'pop T + refill': 146} skipped 261
+cells checked 5760 {'count': 4285, 'pop T + refill': 126, 'pop S': 285, 'end + refill': 58, 'end': 164, 'push': 414, 'pop T': 243, 'pop S + refill': 185} skipped 240
+cells checked 5747 {'count': 4335, 'push': 402, 'pop T + refill': 150, 'pop T': 219, 'pop S': 267, 'pop S + refill': 168, 'end + refill': 64, 'end': 142} skipped 253
+$ list_map.py orbit 540
+direct run: reaches the start at step 5328 and the next 59 states in order, by step 198751
+map: 96510274 steps, tape about 10^448 cells {'end': 4723, 'pop S': 12068045, 'refill': 25621, 'push': 24127079, 'count': 48223037, 'pop T': 12061769}
+last run met at n = -1: 9379 times; smallest 14 ; smallest once the tape is over 2^40 cells: 2^29 ; most bits below the tape size: 16
+$ random_lists 150000 21 2 30000 -1; 150000 22 3 30000 -1; 40000 11 2 30000 1; 40000 12 2 30000 2
+defects -1 trials 150000 halts 0 :  0/49705 L 0/100295
+defects -1 trials 150000 halts 0 :  0/50160 L 0/99840
+defects 1 trials 40000 halts 130 : L 0/9118 j 38/9174 k 61/5808 p 28/10873 r 3/5027
+defects 2 trials 40000 halts 413 : jL 35/7161 jk 109/3228 jr 20/2202 kL 49/3231 kr 25/2243 pL 25/5507 pj 18/5418 pk 68/3089 pp 33/2790 pr 22/2295 rL 8/2234 rr 1/602
+$ rare_starts 40000 s 300000 s for s = 1, 2, 3
+rare starts 40000 halts 0 steps 12000000000
+rare starts 40000 halts 0 steps 12000000000
+rare starts 40000 halts 0 steps 12000000000

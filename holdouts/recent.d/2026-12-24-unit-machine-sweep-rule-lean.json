@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "reduction",
+ "title": "The sweep rule of 1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF is proved in Lean",
+ "text": "A tape of this machine is a list of units, and one sweep of the head changes every unit by a small amount that a finite rule decides. Lean now checks this for any number of units of any size, and that the run from blank tape reaches such a list at step 18,219. A halt would need a list for which the rule has no case. The machine is not decided.",
+ "rests": "kernel",
+ "machines": [
+  "1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF"
+ ]
+}

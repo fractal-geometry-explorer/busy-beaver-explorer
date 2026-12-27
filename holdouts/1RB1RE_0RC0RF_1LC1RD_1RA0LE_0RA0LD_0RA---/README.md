@@ -1,5 +1,8 @@
 # 1RB1RE_0RC0RF_1LC1RD_1RA0LE_0RA0LD_0RA---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 60274, one of the six-state holdouts. **Open; only the shape is known.** The tape is a list of
 blocks of a = 111110 and b = 111010 with short separators, and a small counter-like region at the right end; within
 a phase one block of a's is transferred into another, one a at a time, while a block of b's grows; the phases are

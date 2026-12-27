@@ -1,0 +1,51 @@
+# What others know about 1RB1RA_1LC1LD_1LD0LB_1RE0RF_---1RD_1RA1RB
+
+Collected by `tools/outside/folders.py` on 25 December 2026. These are other people's results, quoted; they are checked here only where the text says so. Our own results are in `README.md` and `status.json`.
+
+## DeepMind (google-deepmind/cryptids, Lean 4, Apache 2.0)
+
+- [M_1RB1RA_1LC1LD_1LD0LB_1RE0RF_HHH1RD_1RA1RB.lean](https://github.com/google-deepmind/cryptids/blob/b4d84c3/BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RB1RA_1LC1LD_1LD0LB_1RE0RF_HHH1RD_1RA1RB.lean) (main at `b4d84c3`): reduction to runs of repeated words.
+- Their family name: Bidirectional Multi-Bit Word-Stack Transducer. Their stated simulation reach: 10^11.1 steps (7 December snapshot, method not stated).
+- **Runnable copy:** [`outside/dm_map.lean`](outside/dm_map.lean), their step function `stepMacro`. The first 500 tapes it gives were found, in order, in this machine's own run from blank tape.
+
+### Their description
+
+> Formal `HasWordRunReduction` proof for the 6-state, 2-symbol Busy Beaver holdout
+> `1RB1RA_1LC1LD_1LD0LB_1RE0RF_---1RD_1RA1RB`.
+
+### Their proved rules
+
+Lean statements, shortened (`[011]` is a word on the tape, `⊢⁺` means "reaches in one or more steps", `⊢*` "in any number of steps"); the names are the theorems in the file above.
+
+```text
+chk_eq
+    {c₁ c₂ : Cfg (Fin 2) (Fin 6)} (bl br : Bool) (n : ℕ) (q q' : Fin 6) (ls rs ls' rs' : List (Fin 2)) (l r : tape) (hbl : bl = true → l = default) (hbr : br = true → r = default) (h₁ : c₁ = (ls +> l) {{q}}> (rs +> r)) (h₂ : c₂ = (ls' +> l) {{q'}}> (rs' +> r)) (hc : checkHeadRight bl br target_tm n q ls rs q' ls' rs' = true) : c₁ [target_tm]⊢^{n} c₂
+chk
+    {c₁ c₂ : Cfg (Fin 2) (Fin 6)} (n : ℕ) (q q' : Fin 6) (ls rs ls' rs' : List (Fin 2)) (l r : tape) (h₁ : c₁ = (ls +> l) {{q}}> (rs +> r)) (h₂ : c₂ = (ls' +> l) {{q'}}> (rs' +> r)) (hc : checkHeadRight false false target_tm n q ls rs q' ls' rs' = true) : c₁ [target_tm]⊢^{n} c₂
+chkL
+    {c₁ c₂ : Cfg (Fin 2) (Fin 6)} (n : ℕ) (q q' : Fin 6) (ls rs ls' rs' : List (Fin 2)) (r : tape) (h₁ : c₁ = (ls +> default) {{q}}> (rs +> r)) (h₂ : c₂ = (ls' +> default) {{q'}}> (rs' +> r)) (hc : checkHeadRight true false target_tm n q ls rs q' ls' rs' = true) : c₁ [target_tm]⊢^{n} c₂
+chkR
+    {c₁ c₂ : Cfg (Fin 2) (Fin 6)} (n : ℕ) (q q' : Fin 6) (ls rs ls' rs' : List (Fin 2)) (l : tape) (h₁ : c₁ = (ls +> l) {{q}}> (rs +> default)) (h₂ : c₂ = (ls' +> l) {{q'}}> (rs' +> default)) (hc : checkHeadRight false true target_tm n q ls rs q' ls' rs' = true) : c₁ [target_tm]⊢^{n} c₂
+sweepFwdAW1
+    (dL dR : ℕ) (l_rest : List (TokL × ℕ)) (r_rest : List (TokR × ℕ)) : (evalCfg (mkSys .FwdA ((.U1, dL) :: l_rest) ((.W1, dR) :: r_rest))) [target_tm]⊢^{dR + 1} evalCfg (mkSys .FwdA ((.U1, dL + dR + 1) :: l_rest) r_rest)
+sweepDrainFU1
+    (dL : ℕ) (l_rest : List (TokL × ℕ)) (R : List (TokR × ℕ)) : (evalCfg (mkSys .DrainF ((.U1, dL) :: l_rest) R)) [target_tm]⊢^{9 * (dL + 1)} evalCfg (mkSys .DrainF l_rest (pushW1 dL R))
+stepSweepCU1_sound
+    ∀ (dL : ℕ) (l_rest : List (TokL × ℕ)) (R : List (TokR × ℕ)) (s' : Sys), MergedRunFrames specL ((.U1, dL) :: l_rest) → MergedRunFrames specR R → U01Ok l_rest → GoodR R → HeadNotW1 R → (dL = 0 → HeadNotW0111 R) → stepSweepCU1 dL l_rest R = some s' → ValidState s' ∧ ∃ n, 2 ≤ n ∧ dL + 1 ≤ n ∧ R.length ≤ s'.R.length ∧ ((evalCfg (mkSys .SweepC ((.U1, dL) :: l_rest) R)) [target_tm]⊢^{n} evalCfg s')
+word_run_step_sound
+    (s s' : Sys) (hv : ValidState s) (hsm : stepMacro s = some s') : ValidState s' ∧ ∃ n, StrictFrameProgress specL specR s s' n ∧ ((evalCfg s) [target_tm]⊢^{n} evalCfg s')
+stepMacro_none_halts
+    (s : Sys) (hv : ValidState s) (hsm : stepMacro s = none) : ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)), 1 ≤ n_h ∧ n_h ≤ 32 ∧ ((evalCfg s) [target_tm]⊢^{n_h} cfg_h) ∧ (step target_tm cfg_h).isNone
+```
+
+## Wiki and community tracker
+
+- Tracker class: Cubic Mess.
+- Newer tracker: Our experiments suggest the outcome turns on chaotic digits.
+- Tracker: simulated to: 8.7e20 steps
+
+## Used here
+
+- DeepMind's word-run map ran here for 100,000,000 macro steps (5 December), no halt.
+- DeepMind's map ran here for 42,991,615 macro steps (10 seconds, 25 December 2026), no halt (`tools/outside/runs.json`).
+- Deepest run in our ledger: 10^16.0 steps (trusted).

@@ -1,0 +1,34 @@
+{
+ "1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD": {
+  "machine": "1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD",
+  "theorem": "MapThm.lean: halts_iff (mstep on Kc x m s)",
+  "spec": "mapthm_26350.py",
+  "orbit": {
+   "matched": 360,
+   "last_k": 11252,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 539278694,
+   "last_raw": 986657569,
+   "seeking_k": 11844,
+   "wait": 13342431
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 600,
+   "inside_ok": 592,
+   "inside_halt": 8,
+   "inside_out": 0,
+   "outside": 0,
+   "outside_agree": 0,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": [],
+   "other_lines": 4
+  },
+  "seconds": 35
+ }
+}

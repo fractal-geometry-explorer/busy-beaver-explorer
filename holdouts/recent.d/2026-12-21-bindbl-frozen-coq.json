@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-21",
+ "prs": [],
+ "kind": "proof",
+ "title": "Binary-doubler lead 1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE: Coq reduction to the active zone",
+ "text": "Proved in Coq for 1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE: the 80-letter left part of the round word is left unchanged by every round, which passes 27 calls, the port and 47 calls to the rest. Blank tape reaches that prefix in 43 checked rounds. So the machine runs forever if some set of right half-tapes holds the reached rest and is closed under this fixed round (nonhalt_if_closed). The closed set itself is still open.",
+ "rests": "Coq (busycoq BB6, closed under the global context)",
+ "machines": [
+  "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE"
+ ]
+}

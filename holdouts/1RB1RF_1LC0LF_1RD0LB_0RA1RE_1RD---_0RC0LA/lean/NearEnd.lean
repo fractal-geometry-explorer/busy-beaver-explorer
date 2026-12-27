@@ -12,7 +12,7 @@ groups of `D` and the same far part.
 
 set_option linter.unusedSimpArgs false
 
-namespace H89727
+namespace U89727
 
 def Dset : List Grp := [(2, 1), (2, 2), (2, 3), (2, 5), (3, 4), (3, 5), (3, 7), (4, 3)]
 
@@ -288,4 +288,4 @@ theorem near_inv (f f' : Frame) (w d far : List Grp) (hR : (f.e, w) ∈ R) (hgs 
       · exact hrest.2 x hx
       · exact hd x hx
 
-end H89727
+end U89727

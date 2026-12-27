@@ -55,12 +55,30 @@ edge grows in bursts of `<2>` blocks. Two snapshots:
 - at 2·10^8 steps: about 1,970 × `<2>`, then 137 × `<14>`, then `62 303 853 2150 1118`;
 - at 2.96·10^13 steps: 244,161 blocks with one defect, ending `S 1048574 S 1048574 S 491400`.
 
-**Where it could halt.** Only F reads a 1 to halt, which needs `D>1 0 1 1`. Inside a sweep that means a turn with
-the first right block Y ≤ 1:
-- in a zone of two or more blocks, Y = y + 2 ≥ 2, so the generic rules cannot halt;
-- in a zone of one block, Y = z, and z only comes back as 2 after an event and then grows.
+**Where it could halt.** Only F reads a 1 to halt, which needs `D>1 0 1 1`. The generic turns never do that, and neither do
+the eleven turns of `lean/Events.lean`, whatever the first right block is (checked in Lean for Y >= 2; for Y = 0 and 1, with
+the zone one block, for the cases listed there). An earlier version of this page said that a halt needs a first right block Y <= 1. That is
+not so: a halt also comes from a cluster of old defects on the left. **`cluster_halts`** (`lean/Sweeps.lean`, kernel): an E-record
+whose left end is `<1> 0 <0> 1 <0> 1 <0> 1 <1> 0` halts in the next sweep, for every zone. The run from blank tape
+has not formed this cluster. To form it, two block sizes must run out at the right moments: a block must reach 0
+while the pending `0 <0> 1 <0> 1` is still there, and later again with a block of 2 next to the cluster (worked out from
+simulated runs, not proved). Random and exhaustive searches over tens of millions of small lists found no list with every
+separator whole that halts; the other tripling list, `1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB`, has such lists and halts at the same cluster.
 
 None of the 891 window rules met in the long run halts.
+
+### Does the real run build the cluster? (25 December 2026)
+
+* **A simulator on the list** (`c/lists.cpp`, integers of any fixed size). It keeps the block lengths as numbers, keeps a run of equal blocks as one entry
+  and crosses such a run at once when the state repeats after one block of it. Its tapes equal the machine's at all 18,587 E-records from the 30th
+  to 3*10^8 steps; with and without the jumps over runs, the first 127 run-outs of the last block (to 10^19 steps) are the same.
+  It ran until the tape was 10^917 cells wide, about **10^1830 steps: no halt and no cluster.** The list stays short, a few thousand runs.
+* `0 111 00` at the defect is not a new case: the signal leaves the same cells of it as of `10 10 10`.
+* **Why it is unlikely.** In random tests on small lists (`c/coincidences.cpp`: about 10,000 lists, the last block forced to run out at chosen moments) the
+  cluster never appeared with fewer than three run-outs close together, and 8 times with exactly three. In the real run, pairs of run-outs within 300
+  cells are common (about one run-out in six: a block of 30, then one of 125, 62 cells apart), but a third close one happened
+  only once in 11,547 run-outs, when the tape was 424 cells wide. If later places were random, the chance
+  of a third would be of the order of one over the width of the tape. This is a heuristic: the run has no random element.
 
 ## Status and evidence
 
@@ -76,6 +94,15 @@ None of the 891 window rules met in the long run halts.
 - `fsteps431` and `reach431`: blank tape reaches `<2>S<2>S<2>S 1 <5> 1 E>0` at step 431. `reach457` is the next
   record by `record1_d1`.
 
+**Lean, kernel only** (`lean/Events.lean`, written by `py/gen_events.py`; `lean/Sweeps.lean`), 25 December 2026:
+- eleven rare turns (`turn_*`), each for every first right block of at least 2 and every tape around it, with the short cases
+  Y = 0 and 1 (`short0_*`, `short1_*`) that stay within one turn;
+- `sweep_two`, `sweep_one`, `sweep_zero`, `sweep_single`: any turn combined with any way the last block can end, for zones of any length;
+- `cluster_halts`, `cluster_halts_single`: the halting family above.
+
+`py/check_events.py` compares these and the generic rules with the real run: of the 18,615 sweeps in the first 3*10^8 steps they
+cover 18,598, and every predicted tape is the real one. The other 17 have a zone of one block below 2.
+
 **Lean, native_decide**: `blank_runs_native`, no halt in 10^7 steps (`lean/Blank.lean`).
 
 **Computed (trusted)**:
@@ -90,13 +117,19 @@ None of the 891 window rules met in the long run halts.
 
 **Heuristic**: the halting argument above, and the counter picture. Neither is proved.
 
-**Open**: whether it halts. The events are not in Lean, and no closed language of macro configurations is known.
+**Open**: whether it halts. No closed language of macro configurations is known; closures over cells and over lists of blocks,
+with the far blocks abstracted in several ways, either reached the halting cluster or did not finish.
 
 ## Reproduce
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/lean/check.sh
 python3 holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/py/gen_gadgets.py     # rewrites lean/Gadgets.lean
+python3 holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/py/gen_events.py      # rewrites lean/Events.lean
+python3 holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/py/check_events.py 3e8   # about half a minute
+clang++ -std=gnu++17 -O1 -DBITS=1024 -o lists holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/c/lists.cpp && gcc -O2 -o records holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/c/records.c
+./records 300000000 | tail -n +30 > r.txt; ./lists $(head -1 r.txt) 60 18587 | cmp - r.txt   # list simulator against the machine
+./lists $(head -1 r.txt) 50       # to about 10^487 steps, seconds; BITS=4096 goes to 10^1830
 gcc -O2 -o erec holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/c/erec.c
 ./erec 1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE--- 200000000 > e2e8.txt          # every E-record
 cd holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/py
@@ -112,7 +145,12 @@ python3 long15.py 3e13 long15.log                               # hours
 | `lean/Machine.lean`, `lean/Blank.lean` | the machine and bounded runs (generated) |
 | `lean/Gadgets.lean` | cell gadgets (generated by `py/gen_gadgets.py`) |
 | `lean/Macro.lean` | encodings, passes, the generic sweep rules, the reach from blank tape |
-| `c/erec.c` | direct simulator printing every E-record |
+| `lean/Events.lean` | the rare turns (generated by `py/gen_events.py`) |
+| `lean/Sweeps.lean` | whole sweeps with a rare turn or a last block that runs out; the halting cluster |
+| `py/check_events.py` | checks the sweep theorems against the real run |
+| `c/erec.c`, `c/records.c` | direct simulators printing every E-record |
+| `c/lists.cpp` | the list simulator with jumps over runs of equal blocks |
+| `c/coincidences.cpp` | how many run-outs the halting cluster needs |
 | `py/symrec.py` | one sweep, run symbolically on a macro configuration |
 | `py/mac15b.py`, `py/mac15c.py` | macro simulators (flat and run-length) |
 | `py/cmpm.py`, `py/test15c.py`, `py/verify_e27k.py` | checks against `c/erec.c` output |
@@ -120,12 +158,10 @@ python3 long15.py 3e13 long15.log                               # hours
 
 ## For later
 
-- **Events in Lean.** Prove the event rules with `symtm.prove`. They are short runs on windows of a few blocks.
 - **A full macro step.** Define `mstep` over the list form and prove it sound, as in the worked example. The
   run-length form `mac15c.py` is the natural state space.
-- **A non-halting proof.** Find an invariant on macro configurations that the events keep and that excludes a
-  halting turn: a zone of one block with z ≤ 1 at a turn, or a frozen-defect turn with a right block ≤ 1. Candidates
-  are block values ≡ 2 mod 4 away from the zone, and a single non-S separator after the first long run.
+- **A non-halting proof.** Find an invariant on macro configurations that the events keep and that excludes the cluster
+  `0 <0> 1 <0> 1 <0> 1 <1> 0`. It has to show that the last block never runs out three times at nearly the same place, a statement about block lengths as numbers.
 - **A faster simulator.** Speeding the run up further needs level-2 acceleration: detect cycles in the run-length
   snapshots when the defect passes a run of equal blocks `4^k − 2`.
 

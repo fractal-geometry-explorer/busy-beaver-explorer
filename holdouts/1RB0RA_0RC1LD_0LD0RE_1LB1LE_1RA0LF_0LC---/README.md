@@ -1,5 +1,8 @@
 # 1RB0RA_0RC1LD_0LD0RE_1LB1LE_1RA0LF_0LC---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 110703. A list of runs of the four-cell words 0100 and 0111 whose lengths are nearly all 1 mod 3 (near the left) or multiples of 3 (further right), with a periodic stretch (10, 4, 13, 10, 4, 13, …) between; the lengths further out look irregular.
 
 | state | read 0 | read 1 |

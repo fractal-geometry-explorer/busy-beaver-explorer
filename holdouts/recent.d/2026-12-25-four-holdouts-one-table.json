@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Four holdouts follow one table whose counter rules are proved",
+ "text": "The counter rules proved for 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA hold for three more holdouts: all four follow one table of seven states, two from each of two starts, until it stops. Where it stops, one machine of a pair halts and the other goes on. Lean proves that neither machine of a pair halts if the counter pass can be repeated for ever from a frame reached within 2,158 steps. In 600 million passes from each start no unproved move came up. All four stay open.",
+ "rests": "Lean kernel for the tie and the reduction; the long runs are trusted computation",
+ "machines": [
+  "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA",
+  "1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---",
+  "1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC",
+  "1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---"
+ ]
+}

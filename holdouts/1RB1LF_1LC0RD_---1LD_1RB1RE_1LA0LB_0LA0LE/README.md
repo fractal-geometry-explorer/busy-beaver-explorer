@@ -57,6 +57,80 @@ Open. Lean, all by the kernel:
 
 Computed: C runs to 5·10^9 steps (no halt; the round starts above are from them). C (`tools/c/triage.c`): no halt in 10^9 steps.
 
+## The left part is a list of numbers that shifts and doubles (25 December 2026)
+
+This holds for this table from both starts, this machine and `1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA` (mirrored). At a visit to the
+left end write `1^k` for k single ones and `[m]` for m ones in a row, all set apart by one 0. The tape is then
+
+    1^k0 [m1] 1^k1 [m2] 1^k2 ... [mn] 1^kn [N] (short end)
+
+with N the long block. For example at step 547,364,700: `1^1 [19] 1^19 [13] 1^25 [13] 1^173 [29966]`.
+
+- **Remainders (observed).** Away from the two ends every m is 1 mod 6 and every k is 0 or 1 mod 6. The accelerated run
+  (`py/lists.py`, 7 minutes each) was read at 166,804 visits to the left end, to past step 10^10,500 from both starts:
+  five or more places from the big block, 0 of 21,004 numbers have another remainder. Next to the big block it is not a law: there
+  about one number in ten does (gaps 3 or 5 mod 6), and this is gone before the number is five places away.
+- **A pass shifts the list by one place (observed, read off by hand on 5 passes to step 1.7·10^10).** A run `[6b+1]` becomes a gap of
+  6b or 6b + 1, a gap of 6a or 6a + 1 becomes a run `[12a+1]`, and a new first run `[2k+3]` is made from the first gap.
+  So a number doubles every second pass. From the example the next list is
+  `1^1 [15] 1^19 [37] 1^13 [49] 1^353 [39758]`: 19 to 19, 19 to 37, 13 to 13, 25 to 49. The last run and gap are joined
+  (2·173 + 13 - 6 = 353), N grows by 4/3, and once N has eaten the last gap the list loses its end. Many changes between
+  two settled lists are not a single pass; the rule at the big block is not known.
+- **When it halts (heuristic).** `c/lists.c` starts the table on made-up lists. With free numbers 51 of 300,000 starts halt within 10^5 steps, and with
+  only the runs right (gaps free) 3 of 300,000. With only the gaps right (runs free) none of 300,000 did here, but 1 of
+  400,000 did in an earlier version of the test. With all remainders right none of 560,000 halts, and none of
+  600,000 with exceptions as seen next to the big block (10^5 to 10^6 steps each). So the remainders seem to be what keeps
+  the machine from halting. This is evidence for non-halting, not a proof.
+- **What one visit does to one number (observed, 732 of 732 visits).** A change travels through the list as a mark, a run
+  of two ones, that moves one number to the left per visit to the left end. With `g [m] h [2] k` around the mark,
+
+      g [m] h [2] k   ->   g-3 [2] m-1 [M] k+1      M = 2h+7 if h is 0 mod 3, 2h+5 if h is 1 mod 3
+
+  The mark took 3 from the gap G when it came (h = G - 3), so M is 12a + 1 for G = 6a and for G = 6a + 1, and the run
+  `[6b+1]` becomes the gap 6b, or 6b + 1 once the mark has moved on. So this rule alone keeps the remainders away from the ends; a gap that
+  is 2 mod 3 has no such rule. Check: `py/step.py 0 160`, made-up lists with 6 to 8 gaps, visits in which the big block does not reach the
+  mark. Not proved.
+- **Small numbers matter exactly (heuristic).** `c/redraw.cpp` redraws all long stretches `1^n`, `(10)^n`, `(100)^n` on the
+  tape again and again during a run, keeping remainders (mod 6, 6 and 2). With numbers kept exactly only below 7, 6 and 3,
+  45 runs halt in 8.9·10^10 steps. Below 13, 12 and 6: none in 8.5·10^10 steps (one run in five or six was stopped
+  because the tape got longer than 6,000 cells).
+- **No finite description found.** About 230 closed-language searches that remember the nearest few numbers with their
+  remainders (mod 1, 2, 3, 6, 12) all ran into a halting configuration or 10 to 40 million configurations. About 130 more
+  (blocks of 6 cells; the stretches above as numbers, up to 12 of them to a side; with the last 1 to 3 visits of each cell; 44
+  runs of `tools/c/ngramcps.c`) did no better: every search that finished reached a halting configuration, and those that keep numbers up to 12
+  exactly, as the previous point asks for, outgrew 6 GB at 70 to 90 million configurations. Reason seen in traced cases: the
+  description lets a piece from the far end of the list turn up in the middle.
+- **The numbers next to the big block come from a small table (observed; the table is heuristic).** Call a visit to the left
+  end a round end if the list ends in `1^k [N]` with a new N that is 2 mod 6. The runs from both starts (to step 10^1,630) have
+  2,781 round ends with a list of at least 6 gaps, and the last two numbers before N, read exactly below 12 and mod 6 from 12 up,
+  show only 25 patterns; the last three show 71, the last four 82. From one round end to the next N becomes `(4N + c)/3` with a small c that depends on the
+  list, or several such steps at once.
+- **The table nearly closes, and no start in it halts (heuristic).** `c/endtable.cpp` puts every pattern it finds behind made-up regular lists,
+  follows them for two round ends and adds the patterns it sees. With the last two numbers it finds 40 patterns in 39,601 round ends
+  (38 of them in the first 8,758), among them all 25 of the real runs. With three numbers 238, with four 368 and still
+  growing slowly. 114,205 round ends in all, 0 halts. So the remainder of N mod 9, which looks random, chooses between
+  a few continuations that all seem safe. A proof would have to show this for all sizes of the numbers.
+
+What is left: exact rules for the steps of this table (they depend on where in the list the marks are when the block is used
+up), the rule at the left end, and a proof of the rule for one visit.
+
+## A fast exact simulator, and no late halt (26 December 2026)
+
+`c/trips.cpp` runs this table (both starts) on 6-cell blocks with run lengths and jumps over trips that repeat; the comment at its top
+says why a jump is exact. From blank tape to a tape of 10^30 cells (about 10^60 steps) takes 0.04 s, about ten times as fast as
+`tools/c/late_halts.cpp`.
+
+- **Checked** against the plain machine: all 392 and 435 visits to the end of the big block in the first 10^9 steps of the two starts, and
+  6,500 random small tapes, 3,383 of which halt: no halt missed.
+- **No late halt (heuristic).** With the big counts of the machine's own tapes drawn again (`rate`, 4 x 26 minutes), 147,371 runs to about
+  10^68 steps gave 0 halts in 7,421,718 decades: 3,695,364 for `1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE` and 3,726,354 for
+  `1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA`. So the rate is below 4*10^-7 per decade (95%). The word-queue machine
+  `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE` halted at about 1.7*10^-6, which would have given about 12 halts here.
+- **Tapes settle (heuristic).** Of 10,086 random small tapes 5,238 halted, every one while shorter than 10^4 cells; 4,495 grew to 10^20
+  cells without a halt and 353 were cut off. So the danger is in the first few rounds, before the remainders of the numbers have settled.
+
+A long run in the hope of a halt is not worthwhile. The way forward is a proof that the settled rows never lose their remainders.
+
 ## For later
 
 Where this stopped: the words (`10`, `100`, runs of ones), the transfer of a `c`-block into `a`s, and the round

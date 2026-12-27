@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "run",
+ "title": "Rules for how a nested counter returns",
+ "text": "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB moves from one return to the next by remainders: V = m + 10k goes to (5V + b)/4, with b fixed by V mod 12 and the end. The shapes in between that hold no further large number close up at 43, and none of 14,580 random starts from them halts. All 701 steps compared on the run from blank tape came out as predicted. Some steps put a second number away for later, and there the list is still open. The machine stays open.",
+ "rests": "finite tests",
+ "machines": [
+  "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB"
+ ]
+}

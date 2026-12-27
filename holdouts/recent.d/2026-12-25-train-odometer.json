@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two same-table holdouts run on one exact odometer of trains",
+ "text": "1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB and 1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC have the same table and differ in the starting state. Lean now proves the exact map of every trip of the head for both: trains of 1110 are eaten car by car and reloaded in one pass, with markers that count like an odometer. Neither machine halts while the map stays defined. It does for more than 400,000 reloads from each start, and it could fail only if a row near the head, by then about 2^100000 cells long, shrank to a few cells. Some tapes of the same shape do halt, so both machines stay open.",
+ "rests": "Lean kernel (Trains.lean); the long run and the odds are computation",
+ "machines": [
+  "1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB",
+  "1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC"
+ ]
+}

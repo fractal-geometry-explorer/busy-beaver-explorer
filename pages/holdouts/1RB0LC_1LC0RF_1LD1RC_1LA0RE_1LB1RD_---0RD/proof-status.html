@@ -151,6 +151,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>For any list of blocks 1<sup>4k+3</sup> 0 away from the ends: the rightward sweep alternates <code>C&gt; 1^(4n+3) 0 &rarr; 1^(4n+2) 0 1 D&gt;</code> and <code>D&gt; 1^(4n+3) 0 &rarr; (0101)^n 0 1 1 1 C&gt;</code>; the leftward sweep rewrites one pair of blocks (a, b) at a time into <code>(1111)^(a+1) (0111)^(b+1)</code>; and as letter words the output followed by one more c is c followed by the running XOR of the input (<code>outWord ps ++ [false] = false :: pxor false (inWord ps)</code>). <code>round_trip</code> chains the two sweeps, with the turn at the right end as a hypothesis. The other mode of the leftward sweep, which takes a block read in D with the next one read in C, is proved too: pair (b, a) comes back as <code>(0111)^(b+1) (1111)^(a+1)</code> two cells over, and the word is the running XOR started from 1 (<code>pair_D2</code>, <code>left_sweep2</code>, <code>round_trip2</code>, <code>outWord2_running_xor</code>). Kernel only.</p>
         <p class="where"><code>block_C</code>, <code>block_D</code>, <code>pair_D</code>, <code>pair_D2</code> in <code>lean/Sweep.lean</code> (written by <code>py/ca.py</code>); <code>right_sweep</code>, <code>left_sweep</code>, <code>outR_eq_LT</code>, <code>outWord_running_xor</code>, <code>round_trip</code>, <code>left_sweep2</code>, <code>round_trip2</code>, <code>outWord2_running_xor</code> in <code>lean/Bulk.lean</code></p>
       </div>
+      <div class="card">
+        <h3>It can only halt on untouched tape at the right end</h3>
+        <p>Mark the cells the head has never visited. If the run from blank tape halts, then at the halt the cell under the head and every cell to its right have never been visited. The proof is a certificate of 160 local situations, checked by the kernel against a general theorem.</p>
+        <p class="where"><code>halt_untouched</code>, <code>lean/Untouched.lean</code>, <code>tools/lean/TM/Untouched.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

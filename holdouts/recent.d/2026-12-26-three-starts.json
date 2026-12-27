@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "structure",
+ "title": "Three open machines run one table",
+ "text": "1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE and 1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA--- both do what the well-studied table of 1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE does, only from another start. Lean proves both links, and that the three runs never meet. So everything known about the table now holds for all three: the exact rule for the marks on the tape, and no halt before the tape is 2^65 cells wide, about 10^57 steps. All three stay open, with odds of a halt of about 10^-32 or less.",
+ "rests": "Lean's kernel for the links and for what a halt needs; an exhaustive C computation for the width 2^65; the odds are an estimate from measured frequencies",
+ "machines": [
+  "1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE",
+  "1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---"
+ ]
+}

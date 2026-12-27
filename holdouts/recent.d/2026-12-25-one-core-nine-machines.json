@@ -1,0 +1,19 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Nine open machines share one core and one halting pattern",
+ "text": "Seven transitions of 1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF are also in eight other open machines, up to the names of the states and left/right. All nine halt when a sweep to the right runs into three 0s followed by a 1, and they differ only when a fourth 0 follows. In between, a sweep to the right flips every cell and the sweep back shifts the tape by one, so only doubled cells (00 and 11) matter. One doubled cell on alternating ground can never lead to a halt, whatever sweeps arrive; two that meet can. All nine stay open.",
+ "rests": "Lean kernel (Core.lean, Nine.lean, Particle.lean); that one doubled cell never halts is an exact finite computation",
+ "machines": [
+  "1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF",
+  "1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC",
+  "1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE",
+  "1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC",
+  "1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF",
+  "1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD",
+  "1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---",
+  "1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA",
+  "1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF"
+ ]
+}

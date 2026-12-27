@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "A chaotic block machine follows one halving rule, and halts exactly at a power of two",
+ "text": "1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF keeps a short list of blocks of 1s. Lean now proves the exact rule for their lengths, and that the machine halts exactly when one block whose length is a power of two is left alone on the left. Nothing seems to protect these lengths, so it probably halts, with a chance of a few percent per factor 10 of moves. No halt in 3*10^9 moves (about 10^26 steps); a longer run is under way.",
+ "rests": "kernel",
+ "machines": [
+  "1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF"
+ ]
+}

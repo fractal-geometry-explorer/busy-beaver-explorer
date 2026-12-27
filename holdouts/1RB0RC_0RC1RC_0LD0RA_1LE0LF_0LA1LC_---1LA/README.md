@@ -1,5 +1,8 @@
 # 1RB0RC_0RC1RC_0LD0RA_1LE0LF_0LA1LC_---1LA
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 65826. **It does not halt: Lean theorem `nonhalt_kernel` (`lean/KReplay.lean`), level kernel**: the
 same proof as `nonhalt` (`lean/Replay.lean`, the kernel plus two long computations and twelve short ones evaluated
 by `native_decide`), with every computation checked by the Lean kernel alone; axioms `propext` and `Quot.sound` only

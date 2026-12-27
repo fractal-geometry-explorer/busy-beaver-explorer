@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "A table of walls and words for the token queue",
+ "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB are one tape with 66 or 41 copies of a token. Groups of walls run through its words. Three kinds of group are common, the outcome depends almost only on whether the distance is even or odd, and most words let the walls pass with nothing changed. The table predicts what two groups in a row do. But the words that no wall changes any more get longer in each round, so a finite list will not give a proof. Both machines stay open.",
+ "rests": "Python and C++ experiments (wall_table.py, crossing.cpp), measured",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

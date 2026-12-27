@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two counter-zone holdouts get a halting chance per arrival",
+ "text": "The zone-alone model of 1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA and 1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA, started from shuffled words, halts at about 11% and 6% of its arrivals at the left end. If the machines behave like the model they halt in the end, far beyond any computation. A model, not a proof. The third relative, 1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_---1LA, breaks the model and has no estimate.",
+ "rests": "heuristic",
+ "machines": [
+  "1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA",
+  "1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA"
+ ]
+}

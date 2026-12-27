@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "proof",
+ "title": "Base-4 odometer: every trip away from the left end is proved",
+ "text": "For 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- the trip rules now cover digits of any width and blocks that have run out: such a block merges its two neighbouring digits into one wide digit. The second form of the list turned out to be the first one read one cell over. On the raw run the Lean theorems cover 31,402 of the first 31,435 visits; the other 33 are carries that reach the left end of the tape. Whether the machine halts depends on what happens there and on the sizes of the blocks, and stays open.",
+ "rests": "Lean kernel; the classification of the visits is a C run",
+ "machines": [
+  "1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---"
+ ]
+}

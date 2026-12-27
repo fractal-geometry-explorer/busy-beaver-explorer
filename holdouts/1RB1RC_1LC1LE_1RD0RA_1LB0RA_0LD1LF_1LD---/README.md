@@ -116,9 +116,36 @@ the carry and passes it on in turn. `py/accel.py` computes these schedules as ev
   and the sum of 1/x after the first 2^30 visits is 0.0013.
 * **Open**: whether a slot rebuild ever meets a counter 1 on its left (or the run otherwise leaves the rule's shapes).
 
+## The complete map in Lean, halt included (25 December 2026)
+
+`lean/Rebuild.lean` (kernel) proves every visit, the rebuilds too, for every counter list, and says exactly when the machine
+halts. `py/visit.py` is the same map in Python. The carry walks left; v is the counter just right of the head:
+
+| at a separator | v odd | v even |
+|---|---|---|
+| 0 | cross the next counter | the next counter loses 1; if it is empty, rebuild from v (slot, merge) |
+| 1 | the counter beyond loses 1; if it is empty with a 0 and a counter d beyond, v becomes v + d + 1 and the carry goes on; **if it is empty with a 1 beyond, the machine halts** | v loses 1 |
+| left end | a new counter 0 in front, rebuild from it | rebuild from v |
+
+* `visit_ok`: one visit is one step of `visit`, for every list in normal form (an empty counter with a separator 0 on its
+  right has a separator 0 on its left as well; `red` rewrites any other tape into this form).
+* `halts_iff`: from such a list the machine halts **exactly when** iterating `visit` reaches `halt`.
+* `lean/FourRuns.lean`: so do the four holdouts with this table, all with the one map and four short first lists:
+  1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD--- from 2, 2 (`twin_halts_iff`), 1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC--- from 1 (`solid_halts_iff`), 1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA--- from 2 (`sweep_halts_iff`) and
+  1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB--- from 4 (`drain_halts_iff`).
+* `lean/Trigger.lean`: `no_halt_of_no_trigger`. Before a halt there must be a visited list with an empty counter whose left
+  neighbour is exactly 1 and has a separator **1** on its left. This sharpens "x = 1" above: with a separator 0 there, x = 1 is harmless.
+  In the run of 1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---, all 3,199 rebuilds at an empty counter in the first 10^368 visits had a separator 0 there (x at least 103).
+
+Checks of the Python map: 100,000 random lists with empty counters anywhere, 1,360 of which halt, agree with the machine; 200,000
+visits from blank tape agree with `counters.py`. On 12,000 random lists all 1,604 halts came after a trigger, and 43 lists with a
+trigger did not halt within 3,000 visits.
+
+What is left is a question about this map only.
+
 ## Next steps
 
-* The rebuilds in Lean. They are not local on the tape: a carry that meets an emptied counter through F writes a 1
+* (Done on 25 December 2026, section above.) The rebuilds in Lean. They are not local on the tape: a carry that meets an emptied counter through F writes a 1
   there and keeps scanning left (D), possibly to the front, and the way back then runs in a second phase (C reads
   even blocks, every separator becomes 1, a counter 2 is appended at the end:
   `L 1 0 1 C> 1^(2c) 0 1 1 R` → `... C> R`, `L 1 0 1 C> 1^(2c) 0^inf` → the visit). B meeting an emptied counter, or
@@ -166,6 +193,7 @@ gcc -O2 -o tokvisits ../c/tokvisits.c && ./tokvisits 3000000000 > visits.txt && 
 python3 longrun.py 1e8                                         # 10^8 visits, ~4 minutes
 python3 accel.py check 1e6 && python3 accel.py far 1757 2700   # the odometer in closed form, 10^1757 visits
 python3 macro.py check 20000 && python3 macro.py > ../lean/MacroRules.lean   # the Lean rule; regenerate the pieces
+python3 visit.py random 1e5 && python3 visit.py run 2e5         # the complete map, halt included (lean/Rebuild.lean)
 python3 rules.py > ../lean/Rules.lean                          # regenerate the Lean rules
 gcc -O2 -o tmrun ../../../tools/c/tmrun.c && TMRUN=./tmrun python3 bscheck.py 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD--- 10 A R 20000000
 cd ../../../tools/py && python3 -m bbtools.ctl 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD--- 6

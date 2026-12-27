@@ -1,0 +1,304 @@
+{
+"machine": "1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB",
+"threshold": 5,
+"modes": [
+{
+"rule": "visit_R_1",
+"shape": "L 0 (11)^v0 1 1 1 C> 1 0^inf",
+"after": "L 0 (11)^v0 1 0 1 0 1 0 F> 1 0^inf",
+"counters": [
+"v0"
+],
+"steps": "19",
+"full_tape": false,
+"observed": 15
+},
+{
+"rule": "visit_R_2",
+"shape": "L 0 (1)^2*v3+5 0 (10)^2*v1+2 F> 1 0^inf",
+"after": "L 0 (1)^2*v3+1 0 (10)^2*v1+4 0 1 0 D> 1 0^inf",
+"counters": [
+"v1",
+"v3"
+],
+"steps": "16 * v1 + 39",
+"full_tape": false,
+"observed": 15
+},
+{
+"rule": "visit_R_3",
+"shape": "L 0 (1)^2*v3+5 0 (10)^2*v1+4 0 1 0 D> 1 0^inf",
+"after": "L 0 (1)^2*v3+1 0 (10)^2*v1+6 0 1 0 0 1 D> 1 0^inf",
+"counters": [
+"v1",
+"v3"
+],
+"steps": "16 * v1 + 58",
+"full_tape": false,
+"observed": 15
+}
+],
+"edges": [
+{
+"from": 0,
+"lo": [
+0
+],
+"hi": [
+0
+],
+"res": [],
+"to": "PEEK",
+"A": null,
+"b": null,
+"level": "chain",
+"info": {}
+},
+{
+"from": 0,
+"lo": [
+1
+],
+"hi": [
+1
+],
+"res": [],
+"to": "PEEK",
+"A": null,
+"b": null,
+"level": "run",
+"info": {
+"samples": 1,
+"max_steps_seen": 28
+}
+},
+{
+"from": 0,
+"lo": [
+2
+],
+"hi": [
+null
+],
+"res": [],
+"to": 1,
+"A": [
+[
+"0"
+],
+[
+"1"
+]
+],
+"b": [
+"0",
+"-2"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 1,
+"lo": [
+0,
+0
+],
+"hi": [
+null,
+0
+],
+"res": [],
+"to": "PEEK",
+"A": null,
+"b": null,
+"level": "chain",
+"info": {}
+},
+{
+"from": 1,
+"lo": [
+0,
+1
+],
+"hi": [
+null,
+1
+],
+"res": [],
+"to": "PEEK",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"samples": 40,
+"max_steps_seen": 509
+}
+},
+{
+"from": 1,
+"lo": [
+0,
+2
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": 2,
+"A": [
+[
+"1",
+"0"
+],
+[
+"0",
+"1"
+]
+],
+"b": [
+"0",
+"-2"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 2,
+"lo": [
+0,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": "PEEK",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"samples": 64,
+"max_steps_seen": 811
+}
+}
+],
+"init": null,
+"notes": [],
+"screen": {
+"machine": "1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB",
+"rules": 3,
+"counters": 2,
+"context_rules": 3,
+"rule_instances_checked": 40,
+"rule_check_failures": [],
+"run": {
+"steps": 1000000000,
+"visits": 63699,
+"halted": null
+},
+"t_events": 9.0,
+"context_rules_made_whole": 0,
+"context_words": {
+"visit_R_1": {
+"matches": 1,
+"distinct_contexts": 1,
+"rules_added": 0
+},
+"visit_R_2": {
+"matches": 1,
+"distinct_contexts": 1,
+"rules_added": 0
+},
+"visit_R_3": {
+"matches": 1,
+"distinct_contexts": 1,
+"rules_added": 0
+}
+},
+"t_build": 10.3,
+"proved": {
+"edges": {
+"chain:GAP": 3,
+"chain:PEEK": 2,
+"chain:rule": 2
+},
+"pure_vass": true
+},
+"late_visits_matching": "0 of 200",
+"inits": {
+"first": {
+"step": 647,
+"mode": 0,
+"v": [
+3
+]
+}
+},
+"forward_proved": {
+"first": {
+"status": "door",
+"rules": 1,
+"jumps": 0,
+"mode": 1,
+"v": [
+0,
+1
+],
+"door": {
+"to": "GAP",
+"guard": "v3 = 1",
+"why": ""
+}
+}
+},
+"closed": {
+"edges": {
+"chain:PEEK": 2,
+"chain:rule": 2,
+"observed:PEEK": 2,
+"run:PEEK": 1
+},
+"seconds": 12.2,
+"all_exact": true,
+"doors": 5,
+"halt_doors": []
+},
+"forward_closed": {
+"first": {
+"status": "door",
+"rules": 1,
+"jumps": 0,
+"mode": 1,
+"v": [
+0,
+1
+],
+"door": {
+"to": "PEEK",
+"guard": "v3 = 1",
+"why": ""
+}
+}
+},
+"t_forward": 12.2,
+"backward": {
+"halt": {
+"targets": 0,
+"status": "no such door"
+},
+"any_door": {
+"targets": 5,
+"first": {
+"status": "in-set",
+"exact": true,
+"search": "exact",
+"boxes": 7
+}
+}
+},
+"notes": [],
+"seconds": 12.2
+}
+}

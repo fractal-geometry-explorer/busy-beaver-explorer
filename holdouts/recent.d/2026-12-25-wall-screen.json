@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "Lean: four more machines can halt only after a regular stretch of the tape has run out",
+ "text": "For 1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA, 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB, 1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF, 1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD a halt from blank tape needs the regular stretch at one end of the tape to be used up first. For each of them this was argued by hand or computed before. In their runs it does not happen between step 12,044 and step 3*10^9. All four stay open: whether the irregular part can use up the stretch is not known. 118 cases were tested in the same way; see WALL_SCREEN.md.",
+ "rests": "Lean (native_decide)",
+ "machines": [
+  "1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA",
+  "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB",
+  "1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF",
+  "1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD"
+ ]
+}

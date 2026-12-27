@@ -1,0 +1,19 @@
+# realrows.py, real run, steps 10^6 to 10^10, units 28 or more cells apart are apart
+visits 61738, by number of close groups in the row: 0: 13242, 1: 20192, 2: 17755, 3: 9595, 4: 954; different groups 384, different rows with two or more 1128
+# rowgroups, n = 16, head left, ordinary and long units, one of the 384 groups (real_groups.txt)
+STAGE 0 CLOSED: 74 words of length 16, automaton 37
+stage 1 groups: words 74 -> 3321, configurations 2134665 (longest 183), starts 384, states 8893328, trouble 0, too long 0, halting arrivals 0
+STAGE 1 CLOSED: 27731 words of length 16, automaton 1162
+# rowgroups with R.txt = the 74 words: rows with two or more groups, as in the run, one at a time, shortest first, at most 5 million states each
+complete 310 (13560 visits), no halt in any, 212964664 states together, largest 4671447, longest row 209 cells; stopped at the limit 59; not tried 759
+# rhythmcheck, random rows with one group at a random place (60 passes a tape), automaton of stage 1
+M=1: 1500 tapes, 88500 phase differences read, outside the automaton 0, halts 0
+M=3: 1500 tapes, 88500 phase differences read, outside the automaton 0, halts 0
+M=6: 1500 tapes, 88500 phase differences read, outside the automaton 0, halts 0
+control, automaton of stage 0: M=3: 300 tapes, 14800 read, 74 tapes leave it
+# behind the stage 1 set (n = 16; 27,353 words, 795 states, made with 372 of the groups)
+groups4, two units, ordinary or long: product states 753079 (complete), halts 0
+groups4, three ordinary units: product states 189867267 (NOT complete), halts 1; not known whether a real row can make that rhythm
+# not finished: any group behind the stage 1 set (two groups in a row; 80 million states, 7 halts, false ones:
+# the same start without dropping units in front is complete with 5931292 states and no halt); the right end behind it, 60 and 80 cells (140 s each);
+# groups cut at 44 cells instead of 28 (602 groups, 230 s)

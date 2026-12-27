@@ -1,0 +1,34 @@
+{
+ "1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB": {
+  "machine": "1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB",
+  "theorem": "Orbit.lean: sweep_sound on E S p q r and Model.lean: from_P on P n, with exact step counts (the round map behind the reduction to G)",
+  "spec": "sweep_145825.py",
+  "orbit": {
+   "matched": 111,
+   "last_k": 110,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 326732265,
+   "last_raw": 752352966,
+   "seeking_k": 111,
+   "wait": 247647034
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 528,
+   "inside_ok": 528,
+   "inside_halt": 0,
+   "inside_out": 72,
+   "outside": 0,
+   "outside_agree": 0,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": [],
+   "costs": 528
+  },
+  "seconds": 24
+ }
+}

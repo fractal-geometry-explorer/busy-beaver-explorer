@@ -1,0 +1,608 @@
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 1, "s": 0, "complete": true, "method": "residues", "count": 2, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 1, "s": 1, "complete": true, "method": "residues", "count": 2, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 2, "s": 0, "complete": true, "method": "residues", "count": 4, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 2, "s": 1, "complete": true, "method": "residues", "count": 4, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 2, "s": 2, "complete": true, "method": "residues", "count": 4, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 3, "s": 0, "complete": true, "method": "residues", "count": 8, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 3, "s": 1, "complete": true, "method": "residues", "count": 8, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 3, "s": 2, "complete": true, "method": "residues", "count": 8, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 3, "s": 3, "complete": true, "method": "residues", "count": 8, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 4, "s": 0, "complete": true, "method": "residues", "count": 16, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 4, "s": 1, "complete": true, "method": "residues", "count": 16, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 4, "s": 2, "complete": true, "method": "residues", "count": 16, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 4, "s": 3, "complete": true, "method": "residues", "count": 16, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 4, "s": 4, "complete": true, "method": "residues", "count": 16, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 5, "s": 0, "complete": true, "method": "residues", "count": 32, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 5, "s": 1, "complete": true, "method": "residues", "count": 32, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 5, "s": 2, "complete": true, "method": "residues", "count": 32, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 5, "s": 3, "complete": true, "method": "residues", "count": 32, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 5, "s": 4, "complete": true, "method": "residues", "count": 32, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 5, "s": 5, "complete": true, "method": "residues", "count": 32, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 6, "s": 0, "complete": true, "method": "residues", "count": 64, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 6, "s": 1, "complete": true, "method": "residues", "count": 64, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 6, "s": 2, "complete": true, "method": "residues", "count": 64, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 6, "s": 3, "complete": true, "method": "residues", "count": 64, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 6, "s": 4, "complete": true, "method": "residues", "count": 64, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 6, "s": 5, "complete": true, "method": "residues", "count": 64, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 6, "s": 6, "complete": true, "method": "residues", "count": 64, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 7, "s": 0, "complete": true, "method": "residues", "count": 128, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 7, "s": 1, "complete": true, "method": "residues", "count": 128, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 7, "s": 2, "complete": true, "method": "residues", "count": 128, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 7, "s": 3, "complete": true, "method": "residues", "count": 128, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 7, "s": 4, "complete": true, "method": "residues", "count": 128, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 7, "s": 5, "complete": true, "method": "residues", "count": 128, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 7, "s": 6, "complete": true, "method": "residues", "count": 128, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 7, "s": 7, "complete": true, "method": "residues", "count": 128, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 8, "s": 0, "complete": true, "method": "residues", "count": 256, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 8, "s": 1, "complete": true, "method": "residues", "count": 256, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 8, "s": 2, "complete": true, "method": "residues", "count": 256, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 8, "s": 3, "complete": true, "method": "residues", "count": 256, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 8, "s": 4, "complete": true, "method": "residues", "count": 256, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 8, "s": 5, "complete": true, "method": "residues", "count": 256, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 8, "s": 6, "complete": true, "method": "residues", "count": 256, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 8, "s": 7, "complete": true, "method": "residues", "count": 256, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 8, "s": 8, "complete": true, "method": "residues", "count": 256, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 9, "s": 0, "complete": true, "method": "residues", "count": 512, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 9, "s": 1, "complete": true, "method": "residues", "count": 512, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 9, "s": 2, "complete": true, "method": "residues", "count": 512, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 9, "s": 3, "complete": true, "method": "residues", "count": 512, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 9, "s": 4, "complete": true, "method": "residues", "count": 512, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 9, "s": 5, "complete": true, "method": "residues", "count": 512, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 9, "s": 6, "complete": true, "method": "residues", "count": 512, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 9, "s": 7, "complete": true, "method": "residues", "count": 512, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 9, "s": 8, "complete": true, "method": "residues", "count": 512, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 9, "s": 9, "complete": true, "method": "residues", "count": 512, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 10, "s": 0, "complete": true, "method": "residues", "count": 1024, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 10, "s": 1, "complete": true, "method": "residues", "count": 1024, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 10, "s": 2, "complete": true, "method": "residues", "count": 1024, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 10, "s": 3, "complete": true, "method": "residues", "count": 1024, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 10, "s": 4, "complete": true, "method": "residues", "count": 1024, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 10, "s": 5, "complete": true, "method": "residues", "count": 1024, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 10, "s": 6, "complete": true, "method": "residues", "count": 1024, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 10, "s": 7, "complete": true, "method": "residues", "count": 1024, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 10, "s": 8, "complete": true, "method": "residues", "count": 1024, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 10, "s": 9, "complete": true, "method": "residues", "count": 1024, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 10, "s": 10, "complete": true, "method": "residues", "count": 1024, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 11, "s": 0, "complete": true, "method": "residues", "count": 2048, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 11, "s": 1, "complete": true, "method": "residues", "count": 2048, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 11, "s": 2, "complete": true, "method": "residues", "count": 2048, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 11, "s": 3, "complete": true, "method": "residues", "count": 2048, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 11, "s": 4, "complete": true, "method": "residues", "count": 2048, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 11, "s": 5, "complete": true, "method": "residues", "count": 2048, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 11, "s": 6, "complete": true, "method": "residues", "count": 2048, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 11, "s": 7, "complete": true, "method": "residues", "count": 2048, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 11, "s": 8, "complete": true, "method": "residues", "count": 2048, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 11, "s": 9, "complete": true, "method": "residues", "count": 2048, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 11, "s": 10, "complete": true, "method": "residues", "count": 2048, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 11, "s": 11, "complete": true, "method": "residues", "count": 2048, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 12, "s": 0, "complete": true, "method": "residues", "count": 4096, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 12, "s": 1, "complete": true, "method": "residues", "count": 4096, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 12, "s": 2, "complete": true, "method": "residues", "count": 4096, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 12, "s": 3, "complete": true, "method": "residues", "count": 4096, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 12, "s": 4, "complete": true, "method": "residues", "count": 4096, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 12, "s": 5, "complete": true, "method": "residues", "count": 4096, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 12, "s": 6, "complete": true, "method": "residues", "count": 4096, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 12, "s": 7, "complete": true, "method": "residues", "count": 4096, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 12, "s": 8, "complete": true, "method": "residues", "count": 4096, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 12, "s": 9, "complete": true, "method": "residues", "count": 4096, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 12, "s": 10, "complete": true, "method": "residues", "count": 4096, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 12, "s": 11, "complete": true, "method": "residues", "count": 4096, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 12, "s": 12, "complete": true, "method": "residues", "count": 4096, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 13, "s": 0, "complete": true, "method": "residues", "count": 8192, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 13, "s": 1, "complete": true, "method": "residues", "count": 8192, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 13, "s": 2, "complete": true, "method": "residues", "count": 8192, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 13, "s": 3, "complete": true, "method": "residues", "count": 8192, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 13, "s": 4, "complete": true, "method": "residues", "count": 8192, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 13, "s": 5, "complete": true, "method": "residues", "count": 8192, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 13, "s": 6, "complete": true, "method": "residues", "count": 8192, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 13, "s": 7, "complete": true, "method": "residues", "count": 8192, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 13, "s": 8, "complete": true, "method": "residues", "count": 8192, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 13, "s": 9, "complete": true, "method": "residues", "count": 8192, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 13, "s": 10, "complete": true, "method": "residues", "count": 8192, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 13, "s": 11, "complete": true, "method": "residues", "count": 8192, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 13, "s": 12, "complete": true, "method": "residues", "count": 8192, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 13, "s": 13, "complete": true, "method": "residues", "count": 8192, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 14, "s": 0, "complete": true, "method": "residues", "count": 16384, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 14, "s": 1, "complete": true, "method": "residues", "count": 16384, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 14, "s": 2, "complete": true, "method": "residues", "count": 16384, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 14, "s": 3, "complete": true, "method": "residues", "count": 16384, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 14, "s": 4, "complete": true, "method": "residues", "count": 16384, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 14, "s": 5, "complete": true, "method": "residues", "count": 16384, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 14, "s": 6, "complete": true, "method": "residues", "count": 16384, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 14, "s": 7, "complete": true, "method": "residues", "count": 16384, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 14, "s": 8, "complete": true, "method": "residues", "count": 16384, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 14, "s": 9, "complete": true, "method": "residues", "count": 16384, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 14, "s": 10, "complete": true, "method": "residues", "count": 16384, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 14, "s": 11, "complete": true, "method": "residues", "count": 16384, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 14, "s": 12, "complete": true, "method": "residues", "count": 16384, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 14, "s": 13, "complete": true, "method": "residues", "count": 16384, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 14, "s": 14, "complete": true, "method": "residues", "count": 16384, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 15, "s": 0, "complete": true, "method": "residues", "count": 32768, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 15, "s": 1, "complete": true, "method": "residues", "count": 32768, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 15, "s": 2, "complete": true, "method": "residues", "count": 32768, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 15, "s": 3, "complete": true, "method": "residues", "count": 32768, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 15, "s": 4, "complete": true, "method": "residues", "count": 32768, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 15, "s": 5, "complete": true, "method": "residues", "count": 32768, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 15, "s": 6, "complete": true, "method": "residues", "count": 32768, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 15, "s": 7, "complete": true, "method": "residues", "count": 32768, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 15, "s": 8, "complete": true, "method": "residues", "count": 32768, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 15, "s": 9, "complete": true, "method": "residues", "count": 32768, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 15, "s": 10, "complete": true, "method": "residues", "count": 32768, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 15, "s": 11, "complete": true, "method": "residues", "count": 32768, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 15, "s": 12, "complete": true, "method": "residues", "count": 32768, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 15, "s": 13, "complete": true, "method": "residues", "count": 32768, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 15, "s": 14, "complete": true, "method": "residues", "count": 32768, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 15, "s": 15, "complete": true, "method": "residues", "count": 32768, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 16, "s": 0, "complete": true, "method": "residues", "count": 65536, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 16, "s": 1, "complete": true, "method": "residues", "count": 65536, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 16, "s": 2, "complete": true, "method": "residues", "count": 65536, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 16, "s": 3, "complete": true, "method": "residues", "count": 65536, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 16, "s": 4, "complete": true, "method": "residues", "count": 65536, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 16, "s": 5, "complete": true, "method": "residues", "count": 65536, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 16, "s": 6, "complete": true, "method": "residues", "count": 65536, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 16, "s": 7, "complete": true, "method": "residues", "count": 65536, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 16, "s": 8, "complete": true, "method": "residues", "count": 65536, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 16, "s": 9, "complete": true, "method": "residues", "count": 65536, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 16, "s": 10, "complete": true, "method": "residues", "count": 65536, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 16, "s": 11, "complete": true, "method": "residues", "count": 65536, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 16, "s": 12, "complete": true, "method": "residues", "count": 65536, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 16, "s": 13, "complete": true, "method": "residues", "count": 65536, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 16, "s": 14, "complete": true, "method": "residues", "count": 65536, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 16, "s": 15, "complete": true, "method": "residues", "count": 65536, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 16, "s": 16, "complete": true, "method": "residues", "count": 65536, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 17, "s": 0, "complete": true, "method": "residues", "count": 131072, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 17, "s": 1, "complete": true, "method": "residues", "count": 131072, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 17, "s": 2, "complete": true, "method": "residues", "count": 131072, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 17, "s": 3, "complete": true, "method": "residues", "count": 131072, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 17, "s": 4, "complete": true, "method": "residues", "count": 131072, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 17, "s": 5, "complete": true, "method": "residues", "count": 131072, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 17, "s": 6, "complete": true, "method": "residues", "count": 131072, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 17, "s": 7, "complete": true, "method": "residues", "count": 131072, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 17, "s": 8, "complete": true, "method": "residues", "count": 131072, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 17, "s": 9, "complete": true, "method": "residues", "count": 131072, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 17, "s": 10, "complete": true, "method": "residues", "count": 131072, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 17, "s": 11, "complete": true, "method": "residues", "count": 131072, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 17, "s": 12, "complete": true, "method": "residues", "count": 131072, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 17, "s": 13, "complete": true, "method": "residues", "count": 131072, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 17, "s": 14, "complete": true, "method": "residues", "count": 131072, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 17, "s": 15, "complete": true, "method": "residues", "count": 131072, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 17, "s": 16, "complete": true, "method": "residues", "count": 131072, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 17, "s": 17, "complete": true, "method": "residues", "count": 131072, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 18, "s": 0, "complete": true, "method": "residues", "count": 262144, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 18, "s": 1, "complete": true, "method": "residues", "count": 262144, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 18, "s": 2, "complete": true, "method": "residues", "count": 262144, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 18, "s": 3, "complete": true, "method": "residues", "count": 262144, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 18, "s": 4, "complete": true, "method": "residues", "count": 262144, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 18, "s": 5, "complete": true, "method": "residues", "count": 262144, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 18, "s": 6, "complete": true, "method": "residues", "count": 262144, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 18, "s": 7, "complete": true, "method": "residues", "count": 262144, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 18, "s": 8, "complete": true, "method": "residues", "count": 262144, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 18, "s": 9, "complete": true, "method": "residues", "count": 262144, "hits": 1}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 18, "s": 10, "complete": true, "method": "residues", "count": 262144, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 18, "s": 11, "complete": true, "method": "residues", "count": 262144, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 18, "s": 12, "complete": true, "method": "residues", "count": 262144, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 18, "s": 13, "complete": true, "method": "residues", "count": 262144, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 18, "s": 14, "complete": true, "method": "residues", "count": 262144, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 18, "s": 15, "complete": true, "method": "residues", "count": 262144, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 18, "s": 16, "complete": true, "method": "residues", "count": 262144, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 18, "s": 17, "complete": true, "method": "residues", "count": 262144, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 18, "s": 18, "complete": true, "method": "residues", "count": 262144, "hits": 0}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 18, "s": 9, "C": -13307, "g": [2, 3, 1, 0, 4], "count": 1}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 19, "s": 0, "complete": true, "method": "residues", "count": 524288, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 19, "s": 1, "complete": true, "method": "residues", "count": 524288, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 19, "s": 2, "complete": true, "method": "residues", "count": 524288, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 19, "s": 3, "complete": true, "method": "residues", "count": 524288, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 19, "s": 4, "complete": true, "method": "residues", "count": 524288, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 19, "s": 5, "complete": true, "method": "residues", "count": 524288, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 19, "s": 6, "complete": true, "method": "residues", "count": 524288, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 19, "s": 7, "complete": true, "method": "residues", "count": 524288, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 19, "s": 8, "complete": true, "method": "residues", "count": 524288, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 19, "s": 9, "complete": true, "method": "residues", "count": 524288, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 19, "s": 10, "complete": true, "method": "residues", "count": 524288, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 19, "s": 11, "complete": true, "method": "residues", "count": 524288, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 19, "s": 12, "complete": true, "method": "residues", "count": 524288, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 19, "s": 13, "complete": true, "method": "residues", "count": 524288, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 19, "s": 14, "complete": true, "method": "residues", "count": 524288, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 19, "s": 15, "complete": true, "method": "residues", "count": 524288, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 19, "s": 16, "complete": true, "method": "residues", "count": 524288, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 19, "s": 17, "complete": true, "method": "residues", "count": 524288, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 19, "s": 18, "complete": true, "method": "residues", "count": 524288, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 19, "s": 19, "complete": true, "method": "residues", "count": 524288, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 20, "s": 0, "complete": true, "method": "residues", "count": 1048576, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 20, "s": 1, "complete": true, "method": "residues", "count": 1048576, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 20, "s": 2, "complete": true, "method": "residues", "count": 1048576, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 20, "s": 3, "complete": true, "method": "residues", "count": 1048576, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 20, "s": 4, "complete": true, "method": "residues", "count": 1048576, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 20, "s": 5, "complete": true, "method": "residues", "count": 1048576, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 20, "s": 6, "complete": true, "method": "residues", "count": 1048576, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 20, "s": 7, "complete": true, "method": "residues", "count": 1048576, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 20, "s": 8, "complete": true, "method": "residues", "count": 1048576, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 20, "s": 9, "complete": true, "method": "residues", "count": 1048576, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 20, "s": 10, "complete": true, "method": "residues", "count": 1048576, "hits": 2}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 20, "s": 11, "complete": true, "method": "residues", "count": 1048576, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 20, "s": 12, "complete": true, "method": "residues", "count": 1048576, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 20, "s": 13, "complete": true, "method": "residues", "count": 1048576, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 20, "s": 14, "complete": true, "method": "residues", "count": 1048576, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 20, "s": 15, "complete": true, "method": "residues", "count": 1048576, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 20, "s": 16, "complete": true, "method": "residues", "count": 1048576, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 20, "s": 17, "complete": true, "method": "residues", "count": 1048576, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 20, "s": 18, "complete": true, "method": "residues", "count": 1048576, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 20, "s": 19, "complete": true, "method": "residues", "count": 1048576, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 20, "s": 20, "complete": true, "method": "residues", "count": 1048576, "hits": 0}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 20, "s": 10, "C": -31433, "g": [2, 3, 1, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 20, "s": 10, "C": -84539, "g": [2, 3, 4, 0, 1], "count": 1}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 0, "complete": true, "method": "residues", "count": 2097152, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 1, "complete": true, "method": "residues", "count": 2097152, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 2, "complete": true, "method": "residues", "count": 2097152, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 3, "complete": true, "method": "residues", "count": 2097152, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 4, "complete": true, "method": "residues", "count": 2097152, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 5, "complete": true, "method": "residues", "count": 2097152, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 6, "complete": true, "method": "residues", "count": 2097152, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 7, "complete": true, "method": "residues", "count": 2097152, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 8, "complete": true, "method": "residues", "count": 2097152, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 9, "complete": true, "method": "residues", "count": 2097152, "hits": 1}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 10, "complete": true, "method": "residues", "count": 2097152, "hits": 1}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 11, "complete": true, "method": "residues", "count": 2097152, "hits": 6}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 12, "complete": true, "method": "residues", "count": 2097152, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 13, "complete": true, "method": "residues", "count": 2097152, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 14, "complete": true, "method": "residues", "count": 2097152, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 15, "complete": true, "method": "residues", "count": 2097152, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 16, "complete": true, "method": "residues", "count": 2097152, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 17, "complete": true, "method": "residues", "count": 2097152, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 18, "complete": true, "method": "residues", "count": 2097152, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 19, "complete": true, "method": "residues", "count": 2097152, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 20, "complete": true, "method": "residues", "count": 2097152, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 21, "complete": true, "method": "residues", "count": 2097152, "hits": 0}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 9, "C": -26920, "g": [2, 3, 1, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 10, "C": -47185, "g": [1, 3, 0, 4, 2], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 11, "C": -109228, "g": [1, 2, 3, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 11, "C": -212977, "g": [1, 3, 0, 2, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 11, "C": -125659, "g": [1, 3, 2, 4, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 11, "C": -125599, "g": [2, 1, 3, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 21, "s": 11, "C": -149467, "g": [2, 3, 1, 0, 4], "count": 2}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 0, "complete": true, "method": "residues", "count": 4194304, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 1, "complete": true, "method": "residues", "count": 4194304, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 2, "complete": true, "method": "residues", "count": 4194304, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 3, "complete": true, "method": "residues", "count": 4194304, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 4, "complete": true, "method": "residues", "count": 4194304, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 5, "complete": true, "method": "residues", "count": 4194304, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 6, "complete": true, "method": "residues", "count": 4194304, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 7, "complete": true, "method": "residues", "count": 4194304, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 8, "complete": true, "method": "residues", "count": 4194304, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 9, "complete": true, "method": "residues", "count": 4194304, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 10, "complete": true, "method": "residues", "count": 4194304, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 11, "complete": true, "method": "residues", "count": 4194304, "hits": 4}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 12, "complete": true, "method": "residues", "count": 4194304, "hits": 4}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 13, "complete": true, "method": "residues", "count": 4194304, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 14, "complete": true, "method": "residues", "count": 4194304, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 15, "complete": true, "method": "residues", "count": 4194304, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 16, "complete": true, "method": "residues", "count": 4194304, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 17, "complete": true, "method": "residues", "count": 4194304, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 18, "complete": true, "method": "residues", "count": 4194304, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 19, "complete": true, "method": "residues", "count": 4194304, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 20, "complete": true, "method": "residues", "count": 4194304, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 21, "complete": true, "method": "residues", "count": 4194304, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 22, "complete": true, "method": "residues", "count": 4194304, "hits": 0}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 11, "C": -132143, "g": [1, 3, 2, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 11, "C": -232172, "g": [2, 1, 0, 3, 4], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 11, "C": -210284, "g": [2, 1, 3, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 12, "C": -433619, "g": [1, 2, 4, 3, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 12, "C": -384689, "g": [2, 3, 0, 4, 1], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 22, "s": 12, "C": -343793, "g": [2, 3, 1, 4, 0], "count": 2}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 0, "complete": true, "method": "residues", "count": 8388608, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 1, "complete": true, "method": "residues", "count": 8388608, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 2, "complete": true, "method": "residues", "count": 8388608, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 3, "complete": true, "method": "residues", "count": 8388608, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 4, "complete": true, "method": "residues", "count": 8388608, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 5, "complete": true, "method": "residues", "count": 8388608, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 6, "complete": true, "method": "residues", "count": 8388608, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 7, "complete": true, "method": "residues", "count": 8388608, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 8, "complete": true, "method": "residues", "count": 8388608, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 9, "complete": true, "method": "residues", "count": 8388608, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 10, "complete": true, "method": "residues", "count": 8388608, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 11, "complete": true, "method": "residues", "count": 8388608, "hits": 4}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 12, "complete": true, "method": "residues", "count": 8388608, "hits": 9}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 13, "complete": true, "method": "residues", "count": 8388608, "hits": 1}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 14, "complete": true, "method": "residues", "count": 8388608, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 15, "complete": true, "method": "residues", "count": 8388608, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 16, "complete": true, "method": "residues", "count": 8388608, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 17, "complete": true, "method": "residues", "count": 8388608, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 18, "complete": true, "method": "residues", "count": 8388608, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 19, "complete": true, "method": "residues", "count": 8388608, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 20, "complete": true, "method": "residues", "count": 8388608, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 21, "complete": true, "method": "residues", "count": 8388608, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 22, "complete": true, "method": "residues", "count": 8388608, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 23, "complete": true, "method": "residues", "count": 8388608, "hits": 0}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 11, "C": -108556, "g": [2, 1, 0, 3, 4], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 11, "C": -449908, "g": [2, 3, 1, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 11, "C": -434383, "g": [3, 2, 1, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 12, "C": -581956, "g": [1, 2, 0, 4, 3], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 12, "C": -755923, "g": [1, 3, 4, 0, 2], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 12, "C": -699613, "g": [2, 0, 3, 4, 1], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 12, "C": -508957, "g": [2, 1, 3, 0, 4], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 12, "C": -720925, "g": [2, 1, 3, 4, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 12, "C": -500857, "g": [2, 3, 1, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 12, "C": -657619, "g": [2, 3, 4, 0, 1], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 12, "C": -599569, "g": [3, 1, 2, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 23, "s": 13, "C": -794131, "g": [1, 2, 3, 4, 0], "count": 1}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 0, "complete": true, "method": "residues", "count": 16777216, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 1, "complete": true, "method": "residues", "count": 16777216, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 2, "complete": true, "method": "residues", "count": 16777216, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 3, "complete": true, "method": "residues", "count": 16777216, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 4, "complete": true, "method": "residues", "count": 16777216, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 5, "complete": true, "method": "residues", "count": 16777216, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 6, "complete": true, "method": "residues", "count": 16777216, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 7, "complete": true, "method": "residues", "count": 16777216, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 8, "complete": true, "method": "residues", "count": 16777216, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 9, "complete": true, "method": "residues", "count": 16777216, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 10, "complete": true, "method": "residues", "count": 16777216, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 11, "complete": true, "method": "residues", "count": 16777216, "hits": 2}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 12, "complete": true, "method": "residues", "count": 16777216, "hits": 8}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 13, "complete": true, "method": "residues", "count": 16777216, "hits": 15}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 14, "complete": true, "method": "residues", "count": 16777216, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 15, "complete": true, "method": "residues", "count": 16777216, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 16, "complete": true, "method": "residues", "count": 16777216, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 17, "complete": true, "method": "residues", "count": 16777216, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 18, "complete": true, "method": "residues", "count": 16777216, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 19, "complete": true, "method": "residues", "count": 16777216, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 20, "complete": true, "method": "residues", "count": 16777216, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 21, "complete": true, "method": "residues", "count": 16777216, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 22, "complete": true, "method": "residues", "count": 16777216, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 23, "complete": true, "method": "residues", "count": 16777216, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 24, "complete": true, "method": "residues", "count": 16777216, "hits": 0}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 11, "C": -823640, "g": [1, 2, 0, 3, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 11, "C": -531764, "g": [3, 1, 2, 4, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 12, "C": -512993, "g": [1, 3, 0, 2, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 12, "C": -528572, "g": [1, 3, 2, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 12, "C": -958532, "g": [2, 1, 3, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 12, "C": -1416092, "g": [2, 3, 1, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 12, "C": -1674941, "g": [2, 4, 1, 3, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 12, "C": -1006547, "g": [3, 1, 0, 2, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 12, "C": -1203155, "g": [3, 2, 0, 1, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 12, "C": -1032569, "g": [3, 2, 1, 4, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 13, "C": -2495243, "g": [1, 2, 3, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 13, "C": -1586489, "g": [1, 2, 4, 3, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 13, "C": -1328867, "g": [1, 3, 2, 0, 4], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 13, "C": -1089971, "g": [1, 3, 2, 4, 0], "count": 3}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 13, "C": -1675769, "g": [1, 3, 4, 0, 2], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 13, "C": -2443943, "g": [1, 3, 4, 2, 0], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 13, "C": -1091939, "g": [2, 1, 3, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 13, "C": -1177619, "g": [2, 3, 1, 4, 0], "count": 3}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 24, "s": 13, "C": -2193431, "g": [2, 3, 4, 1, 0], "count": 1}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 0, "complete": true, "method": "residues", "count": 33554432, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 1, "complete": true, "method": "residues", "count": 33554432, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 2, "complete": true, "method": "residues", "count": 33554432, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 3, "complete": true, "method": "residues", "count": 33554432, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 4, "complete": true, "method": "residues", "count": 33554432, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 5, "complete": true, "method": "residues", "count": 33554432, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 6, "complete": true, "method": "residues", "count": 33554432, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 7, "complete": true, "method": "residues", "count": 33554432, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 8, "complete": true, "method": "residues", "count": 33554432, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 9, "complete": true, "method": "residues", "count": 33554432, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 10, "complete": true, "method": "residues", "count": 33554432, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 11, "complete": true, "method": "residues", "count": 33554432, "hits": 1}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 12, "complete": true, "method": "residues", "count": 33554432, "hits": 14}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 13, "complete": true, "method": "residues", "count": 33554432, "hits": 30}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 14, "complete": true, "method": "residues", "count": 33554432, "hits": 5}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 15, "complete": true, "method": "residues", "count": 33554432, "hits": 1}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 16, "complete": true, "method": "residues", "count": 33554432, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 17, "complete": true, "method": "residues", "count": 33554432, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 18, "complete": true, "method": "residues", "count": 33554432, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 19, "complete": true, "method": "residues", "count": 33554432, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 20, "complete": true, "method": "residues", "count": 33554432, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 21, "complete": true, "method": "residues", "count": 33554432, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 22, "complete": true, "method": "residues", "count": 33554432, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 23, "complete": true, "method": "residues", "count": 33554432, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 24, "complete": true, "method": "residues", "count": 33554432, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 25, "complete": true, "method": "residues", "count": 33554432, "hits": 0}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 11, "C": -2104504, "g": [3, 1, 2, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 12, "C": -1405264, "g": [1, 0, 3, 2, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 12, "C": -1027444, "g": [1, 3, 0, 2, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 12, "C": -428068, "g": [2, 1, 0, 3, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 12, "C": -1883980, "g": [2, 1, 3, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 12, "C": -1615123, "g": [2, 1, 4, 3, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 12, "C": -1878364, "g": [2, 3, 1, 4, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 12, "C": -1927357, "g": [3, 0, 1, 2, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 12, "C": -2742172, "g": [3, 1, 2, 4, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 12, "C": -2071699, "g": [3, 1, 4, 2, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 12, "C": -2392660, "g": [3, 2, 0, 1, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 12, "C": -2333611, "g": [3, 2, 0, 4, 1], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 12, "C": -1774387, "g": [3, 2, 1, 0, 4], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 12, "C": -2732221, "g": [3, 4, 2, 0, 1], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 13, "C": -2003179, "g": [1, 0, 3, 2, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 13, "C": -2213131, "g": [1, 0, 3, 4, 2], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 13, "C": -2059084, "g": [1, 2, 0, 3, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 13, "C": -3241420, "g": [1, 3, 0, 2, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 13, "C": -2121643, "g": [1, 3, 2, 4, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 13, "C": -2201239, "g": [2, 0, 1, 3, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 13, "C": -2074636, "g": [2, 1, 0, 3, 4], "count": 4}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 13, "C": -2055511, "g": [2, 1, 3, 0, 4], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 13, "C": -1976779, "g": [2, 1, 3, 4, 0], "count": 4}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 13, "C": -2268793, "g": [2, 1, 4, 0, 3], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 13, "C": -3110041, "g": [2, 1, 4, 3, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 13, "C": -2234233, "g": [2, 3, 0, 1, 4], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 13, "C": -2816587, "g": [2, 3, 1, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 13, "C": -1615123, "g": [2, 3, 1, 4, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 13, "C": -2628217, "g": [2, 3, 4, 0, 1], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 13, "C": -2644300, "g": [2, 3, 4, 1, 0], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 13, "C": -1916947, "g": [3, 1, 2, 4, 0], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 13, "C": -3488875, "g": [3, 2, 1, 0, 4], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 14, "C": -6277189, "g": [1, 3, 4, 2, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 14, "C": -3118393, "g": [2, 1, 3, 4, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 14, "C": -3638329, "g": [2, 3, 0, 4, 1], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 14, "C": -3378553, "g": [2, 3, 1, 4, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 14, "C": -5334073, "g": [3, 0, 4, 1, 2], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 25, "s": 15, "C": -11054251, "g": [1, 2, 4, 0, 3], "count": 1}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 0, "complete": true, "method": "residues", "count": 67108864, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 1, "complete": true, "method": "residues", "count": 67108864, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 2, "complete": true, "method": "residues", "count": 67108864, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 3, "complete": true, "method": "residues", "count": 67108864, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 4, "complete": true, "method": "residues", "count": 67108864, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 5, "complete": true, "method": "residues", "count": 67108864, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 6, "complete": true, "method": "residues", "count": 67108864, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 7, "complete": true, "method": "residues", "count": 67108864, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 8, "complete": true, "method": "residues", "count": 67108864, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 9, "complete": true, "method": "residues", "count": 67108864, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 10, "complete": true, "method": "residues", "count": 67108864, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 11, "complete": true, "method": "residues", "count": 67108864, "hits": 1}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 12, "complete": true, "method": "residues", "count": 67108864, "hits": 9}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 13, "complete": true, "method": "residues", "count": 67108864, "hits": 25}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 14, "complete": true, "method": "residues", "count": 67108864, "hits": 35}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 15, "complete": true, "method": "residues", "count": 67108864, "hits": 3}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 16, "complete": true, "method": "residues", "count": 67108864, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 17, "complete": true, "method": "residues", "count": 67108864, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 18, "complete": true, "method": "residues", "count": 67108864, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 19, "complete": true, "method": "residues", "count": 67108864, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 20, "complete": true, "method": "residues", "count": 67108864, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 21, "complete": true, "method": "residues", "count": 67108864, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 22, "complete": true, "method": "residues", "count": 67108864, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 23, "complete": true, "method": "residues", "count": 67108864, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 24, "complete": true, "method": "residues", "count": 67108864, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 25, "complete": true, "method": "residues", "count": 67108864, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 26, "complete": true, "method": "residues", "count": 67108864, "hits": 0}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 11, "C": -843944, "g": [2, 3, 1, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 12, "C": -2918963, "g": [1, 2, 0, 3, 4], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 12, "C": -2054888, "g": [1, 3, 0, 2, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 12, "C": -1053971, "g": [1, 3, 4, 2, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 12, "C": -3708668, "g": [2, 1, 3, 4, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 12, "C": -881123, "g": [2, 3, 1, 0, 4], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 12, "C": -4217108, "g": [3, 1, 2, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 12, "C": -3177812, "g": [3, 2, 0, 1, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 13, "C": -3330407, "g": [1, 2, 0, 3, 4], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 13, "C": -1318220, "g": [1, 3, 0, 2, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 13, "C": -868643, "g": [1, 3, 2, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 13, "C": -2145035, "g": [2, 0, 1, 4, 3], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 13, "C": -4775159, "g": [2, 0, 3, 1, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 13, "C": -4896011, "g": [2, 0, 3, 4, 1], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 13, "C": -3564857, "g": [2, 1, 0, 3, 4], "count": 3}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 13, "C": -1713548, "g": [2, 1, 0, 4, 3], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 13, "C": -3704060, "g": [2, 1, 3, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 13, "C": -1355852, "g": [2, 3, 0, 1, 4], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 13, "C": -5900564, "g": [2, 3, 1, 4, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 13, "C": -5893724, "g": [2, 3, 4, 1, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 13, "C": -4330361, "g": [3, 1, 0, 2, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 13, "C": -4161623, "g": [3, 1, 2, 4, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 13, "C": -3966329, "g": [3, 1, 4, 2, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 13, "C": -3346211, "g": [3, 2, 0, 1, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 13, "C": -5439575, "g": [3, 2, 0, 4, 1], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 13, "C": -5198663, "g": [3, 2, 1, 4, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 13, "C": -3987065, "g": [3, 2, 4, 0, 1], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 13, "C": -5496503, "g": [3, 4, 1, 0, 2], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 14, "C": -6388001, "g": [1, 0, 3, 4, 2], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 14, "C": -4570436, "g": [1, 2, 0, 3, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 14, "C": -5335076, "g": [1, 2, 0, 4, 3], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 14, "C": -3672443, "g": [1, 2, 3, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 14, "C": -6345956, "g": [1, 2, 4, 3, 0], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 14, "C": -5752427, "g": [1, 3, 0, 2, 4], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 14, "C": -3398081, "g": [1, 3, 2, 0, 4], "count": 4}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 14, "C": -5699243, "g": [1, 3, 4, 2, 0], "count": 5}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 14, "C": -4873925, "g": [2, 1, 0, 3, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 14, "C": -3971369, "g": [2, 1, 3, 0, 4], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 14, "C": -6102725, "g": [2, 3, 0, 1, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 14, "C": -3337385, "g": [2, 3, 1, 0, 4], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 14, "C": -2580089, "g": [2, 3, 1, 4, 0], "count": 7}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 14, "C": -6394475, "g": [2, 3, 4, 1, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 14, "C": -9632453, "g": [3, 0, 2, 1, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 14, "C": -9248297, "g": [3, 0, 4, 2, 1], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 14, "C": -5731481, "g": [3, 1, 2, 4, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 14, "C": -3361577, "g": [3, 2, 1, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 15, "C": -8305643, "g": [1, 2, 3, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 15, "C": -10614251, "g": [1, 2, 4, 0, 3], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 26, "s": 15, "C": -13068971, "g": [1, 3, 4, 2, 0], "count": 1}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 0, "complete": true, "method": "residues", "count": 134217728, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 1, "complete": true, "method": "residues", "count": 134217728, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 2, "complete": true, "method": "residues", "count": 134217728, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 3, "complete": true, "method": "residues", "count": 134217728, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 4, "complete": true, "method": "residues", "count": 134217728, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 5, "complete": true, "method": "residues", "count": 134217728, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 6, "complete": true, "method": "residues", "count": 134217728, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 7, "complete": true, "method": "residues", "count": 134217728, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 8, "complete": true, "method": "residues", "count": 134217728, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 9, "complete": true, "method": "residues", "count": 134217728, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 10, "complete": true, "method": "residues", "count": 134217728, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 11, "complete": true, "method": "residues", "count": 134217728, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 12, "complete": true, "method": "residues", "count": 134217728, "hits": 4}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 13, "complete": true, "method": "residues", "count": 134217728, "hits": 42}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "complete": true, "method": "residues", "count": 134217728, "hits": 67}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 15, "complete": true, "method": "residues", "count": 134217728, "hits": 30}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 16, "complete": true, "method": "residues", "count": 134217728, "hits": 1}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 17, "complete": true, "method": "residues", "count": 134217728, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 18, "complete": true, "method": "residues", "count": 134217728, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 19, "complete": true, "method": "residues", "count": 134217728, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 20, "complete": true, "method": "residues", "count": 134217728, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 21, "complete": true, "method": "residues", "count": 134217728, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 22, "complete": true, "method": "residues", "count": 134217728, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 23, "complete": true, "method": "residues", "count": 134217728, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 24, "complete": true, "method": "residues", "count": 134217728, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 25, "complete": true, "method": "residues", "count": 134217728, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 26, "complete": true, "method": "residues", "count": 134217728, "hits": 0}
+{"type": "scan", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 27, "complete": true, "method": "residues", "count": 134217728, "hits": 0}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 12, "C": -1684408, "g": [2, 1, 0, 3, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 12, "C": -1757293, "g": [3, 1, 0, 2, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 12, "C": -1695988, "g": [3, 1, 2, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 12, "C": -4218196, "g": [3, 2, 4, 1, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 13, "C": -7372471, "g": [1, 0, 2, 4, 3], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 13, "C": -5843353, "g": [1, 2, 3, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 13, "C": -1780135, "g": [1, 3, 2, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 13, "C": -2747275, "g": [1, 3, 2, 4, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 13, "C": -10138369, "g": [1, 3, 4, 0, 2], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 13, "C": -9489172, "g": [2, 0, 1, 4, 3], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 13, "C": -1693804, "g": [2, 1, 0, 3, 4], "count": 4}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 13, "C": -7900564, "g": [2, 1, 0, 4, 3], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 13, "C": -5761003, "g": [2, 1, 3, 0, 4], "count": 4}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 13, "C": -10935400, "g": [2, 1, 4, 3, 0], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 13, "C": -7829239, "g": [2, 3, 0, 1, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 13, "C": -6885895, "g": [2, 3, 1, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 13, "C": -11787448, "g": [2, 3, 4, 1, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 13, "C": -10801876, "g": [3, 0, 2, 1, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 13, "C": -7952185, "g": [3, 1, 0, 2, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 13, "C": -2699863, "g": [3, 1, 2, 0, 4], "count": 4}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 13, "C": -4217419, "g": [3, 1, 2, 4, 0], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 13, "C": -4886785, "g": [3, 1, 4, 2, 0], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 13, "C": -2876281, "g": [3, 2, 0, 1, 4], "count": 3}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 13, "C": -7069441, "g": [3, 2, 0, 4, 1], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 13, "C": -7097548, "g": [3, 2, 1, 0, 4], "count": 6}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 13, "C": -11578423, "g": [3, 4, 2, 0, 1], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -9124609, "g": [0, 1, 3, 4, 2], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -8659732, "g": [1, 2, 0, 3, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -6596932, "g": [1, 2, 3, 0, 4], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -7857700, "g": [1, 3, 0, 2, 4], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -12467044, "g": [1, 3, 0, 4, 2], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -6897700, "g": [1, 3, 2, 0, 4], "count": 4}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -11596132, "g": [1, 3, 4, 0, 2], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -9107812, "g": [1, 3, 4, 2, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -10676713, "g": [2, 0, 4, 1, 3], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -7606651, "g": [2, 1, 0, 3, 4], "count": 12}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -8479588, "g": [2, 1, 0, 4, 3], "count": 3}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -6615364, "g": [2, 1, 3, 0, 4], "count": 3}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -8249188, "g": [2, 1, 3, 4, 0], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -7635883, "g": [2, 1, 4, 0, 3], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -11880292, "g": [2, 1, 4, 3, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -7690729, "g": [2, 3, 0, 1, 4], "count": 3}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -10894180, "g": [2, 3, 0, 4, 1], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -7007809, "g": [2, 3, 1, 0, 4], "count": 4}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -4596025, "g": [2, 3, 1, 4, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -10023268, "g": [2, 3, 4, 0, 1], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -9016804, "g": [2, 3, 4, 1, 0], "count": 3}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -12671257, "g": [2, 4, 1, 0, 3], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -13306945, "g": [2, 4, 1, 3, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -12921061, "g": [2, 4, 3, 1, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -7750657, "g": [3, 0, 1, 4, 2], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -11084395, "g": [3, 1, 0, 2, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -8372281, "g": [3, 1, 2, 4, 0], "count": 5}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -20110795, "g": [3, 1, 4, 2, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -12476260, "g": [3, 2, 0, 4, 1], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -4886785, "g": [3, 2, 1, 4, 0], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 14, "C": -12265579, "g": [3, 2, 4, 1, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 15, "C": -10022059, "g": [1, 3, 0, 4, 2], "count": 3}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 15, "C": -11632123, "g": [1, 3, 2, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 15, "C": -8862571, "g": [1, 3, 2, 4, 0], "count": 5}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 15, "C": -19732687, "g": [1, 3, 4, 2, 0], "count": 3}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 15, "C": -8915323, "g": [2, 1, 3, 0, 4], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 15, "C": -9617323, "g": [2, 1, 3, 4, 0], "count": 3}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 15, "C": -11869867, "g": [2, 3, 0, 4, 1], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 15, "C": -13501867, "g": [2, 3, 1, 0, 4], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 15, "C": -8800363, "g": [2, 3, 1, 4, 0], "count": 7}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 15, "C": -15937195, "g": [2, 3, 4, 1, 0], "count": 2}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 15, "C": -12265579, "g": [3, 1, 2, 4, 0], "count": 1}
+{"type": "hit", "n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "k": 27, "s": 16, "C": -36447745, "g": [2, 3, 4, 0, 1], "count": 1}

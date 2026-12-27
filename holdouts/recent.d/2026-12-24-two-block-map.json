@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "The 3/2-type exit of one visit-rule machine is a stack of blocks; a halt needs a block used up exactly; no decision",
+ "text": "Follow-up to the vector addition screen. On this machine the context next to the main block is a second block of the same 3-cell words that grows by 3/2 per round, eats the main block and then merges back into it; a third block forms the same way. A two-block class table (26 shapes, 160 fitted classes) has no halting class and agrees with 35 of 35 applicable rounds of the earlier one-block map. The only halting tapes found in these shapes have an empty second block. The table is not closed and nothing is proved.",
+ "rests": "fitted class maps (extrapolations checked by simulation) and exhaustive simulation of 5,300 small two-block tapes for 5 rounds; not a proof",
+ "machines": [
+  "1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---"
+ ]
+}

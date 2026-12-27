@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Which groups of walls meet in two token queue machines",
+ "text": "In the runs of 1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB from blank tape groups of walls run into each other. In the first 40,000 tokens the two groups were always sent at most 10 visits of the head apart, and the largest distances come early, but new kinds of meetings keep coming. Lean has 19 of the commonest meetings, for every rest of the tape. The counts of groups in the first 6,000 tokens are corrected slightly. Both machines stay open.",
+ "rests": "Measured (group_meetings.py); Lean kernel for the table (GroupMeetings.lean)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

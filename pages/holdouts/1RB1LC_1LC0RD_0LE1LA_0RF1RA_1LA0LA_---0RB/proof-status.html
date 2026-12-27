@@ -195,6 +195,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.535). Right of the start it grows like a power of the step count other than 1/2 (fitted exponent 0.124).</p>
         <p class="where"><code>tools/py/bbtools/triage.py</code></p>
       </div>
+      <div class="card">
+        <h3>A halt further on is very unlikely</h3>
+        <p>One round leads from one fold to the next. None of the 256 million rounds started from a block of 6 to 32,000,005 ones behind 8 different right sides reaches a halt, nor do the two rounds after it. For random large blocks the smallest number made in a round is below N/2<sup>k</sup> with a chance of about 2<sup>&minus;2.3k</sup> (measured for k up to 10). A halt needs it to be a few units, so if the law goes on, the chance beyond the steps already run is far below 10<sup>&minus;100,000</sup>.</p>
+        <p class="where"><code>c/foldrounds.cpp</code>, <code>py/check_foldrounds.py</code>; <code>holdouts/TRANSFER_SCREEN.md</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

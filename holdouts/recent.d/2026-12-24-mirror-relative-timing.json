@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "evidence",
+ "title": "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---: the extra cell of a rare move is gone long before the next one",
+ "text": "What is left for this machine is a question of time: a rare move can leave an extra cell on the left side of the tape, and it has to be gone before the next rare move. The outermost rare moves form a cycle in which the right side comes back to the same nine cells. In 480 rounds with 1,071 rare moves the extra cell was gone after at most 4,670 visits to the left side, while the gap before the next round is at least 10<sup>92</sup> visits from round 440 on. One rule for the left side stated earlier was wrong for longer stretches and is corrected. No proof, no verdict changes.",
+ "rests": "trusted tests; the follower is checked against 10<sup>8</sup> steps run cell by cell",
+ "machines": [
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---"
+ ]
+}

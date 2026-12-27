@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: the halting row survives the gaps of the real run",
+ "text": "In 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB a row of ten units halts even when every pair of neighbours is as far apart as the real run ever keeps such a pair. The real run often has three units close together, and each such group could halt if the right rhythm reached it. So only the rhythms, not the shape of the row, can keep the machine from halting. The machine stays open.",
+ "rests": "plain simulation for the row; trusted computation for the search and the census",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}

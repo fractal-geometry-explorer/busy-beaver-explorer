@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "proof",
+ "title": "Base-4 odometer: a whole cycle of the low digits counted in Lean",
+ "text": "For 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- the single trips are added up: from the lowest k digits all at 0, exactly 4^k - 1 trips lead to all at 3, with closed-form changes of every block. This is the building block of the accelerator's jumps over many visits. A start in the middle of a cycle, the wide digits and the second form are still only checked.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---"
+ ]
+}

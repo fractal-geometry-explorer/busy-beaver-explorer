@@ -9,7 +9,11 @@ struct FarTM { int ns; int w[8][2], d[8][2], n[8][2]; }; // d: +1 R, -1 L; n: -1
 struct FarResult { int status; long long events; long long dfaStates; };
 // delta(r, b) -> new DFA state id (ids are small non-negative ints).
 template<class Delta>
-FarResult far_closure(const FarTM& tm, Delta delta, long long maxEvents, long long maxDfa, long long* dfaCount) {
+FarResult far_closure(const FarTM& tm, Delta delta, long long maxEvents, long long maxDfa, long long* dfaCount,
+                      long long q0 = 0, long long r0 = 0, const std::vector<std::pair<long long,long long>>* seeds = nullptr) {
+  // q0, r0, seeds: warm start (not in CTL.v, which starts from the blank tape). The start is a configuration with a
+  // blank left half, the head in state q0 on the first cell of a right half whose DFA state is r0; seeds lists the
+  // DFA transitions (target, bit + 2 * source) taken while reading that right half from the far end.
   typedef long long ll;
   auto H2=[&](ll q,ll r){ return q+8*r; }; auto H3=[&](ll w,ll h2){ return w+2*h2; };
   struct PH { size_t operator()(const std::pair<ll,ll>&x) const { return (size_t)(x.first*0x9E3779B97F4A7C15ULL ^ (x.second+0x7f4a7c15ULL)*0xC2B2AE3D27D4EB4FULL); } };
@@ -24,7 +28,8 @@ FarResult far_closure(const FarTM& tm, Delta delta, long long maxEvents, long lo
   bool fail=false;
   auto tmget=[&](int q,int w,int&w0,int&d,int&q0){ if(tm.n[q][w]<0) return false; w0=tm.w[q][w]; d=tm.d[q][w]; q0=tm.n[q][w]; return true; };
   if(delta(0,0)!=0) return {1,0,0};
-  ins(PRE3L,H3(0,H2(0,0)),0); ins(DT,0,0);
+  ins(PRE3L,H3(0,H2(q0,r0)),0); ins(DT,0,0);
+  if(seeds) for(auto& e:*seeds) ins(DT,e.first,e.second);
   E failAt{-1,-1}; int failQ=-1, failW=-1;
   auto onH2pop=[&](ll q,ll r,ll w,ll r0){ int w0,d,q0; if(!tmget(q,w,w0,d,q0)){ fail=true; failAt=cur; failQ=q; failW=w; return; }
     if(d<0){ ll r1=delta(r0,w0); ins(DT,r1,w0+2*r0); ins(RET2,H2(q,r),H2(q0,r1)); }

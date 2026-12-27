@@ -1,5 +1,8 @@
 # 1RB0LF_1LC0LA_1RA0RD_---1RE_1LA1RC_0LB0RC
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 36670, group G08. It does **not halt** from blank tape: `H36670.nonhalting` in `lean/Cert.lean`, checked by Lean (the kernel
 for the rules and the 62 round trips, `native_decide` for the start and the 62 ends of an epoch).
 

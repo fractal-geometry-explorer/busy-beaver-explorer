@@ -262,6 +262,14 @@ Reproduce: `cd holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/py; PYTHONHASH
 python3 lean.py run ../data/b2_lean_last.txt 7000 /tmp/b2.pkl b2` (the log of this run is `data/b2_lean3.log`; the
 end state is `data/b2_lean_last.txt`).
 
+## To 10^2607 steps, from blank tape (25 December 2026)
+
+**Result: no halt in the first 10^2607 steps** (trusted, exact), up from 6.9x10^351. `py/carries.py` in the folder of
+`1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---` runs both machines on the 120 digit-list rules proved in `lean/Dsweep.lean`. From blank tape it lands exactly on the
+older engine's saved states at 5.0x10^137 and 2.0x10^261 steps. The far-end collapse forecast near 10^1179 is passed:
+the oldest digit now holds 1,011 blocks, where the drain law gives about 1,021. Method, checks and limits:
+[`../1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/README.md`](../1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/README.md).
+
 ## What is proved, and how firmly
 
 | level | claim | where |

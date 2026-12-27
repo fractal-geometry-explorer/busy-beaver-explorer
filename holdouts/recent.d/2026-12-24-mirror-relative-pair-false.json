@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "correction",
+ "title": "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---: the tighter candidate invariant is false",
+ "text": "The candidate set of tapes published earlier today for this machine is not an invariant: one of its members halts at step 2,475. The 5,000,000 random members tested had missed it. What the left side of the tape does is now described by six short rules, and the open condition is about time: a rare move leaves an extra cell on the left, and that cell has to be gone before the next rare move. In the first 5·10<sup>9</sup> steps all 84 rare moves satisfy this. No verdict changes.",
+ "rests": "trusted tests; the halting member is a direct check; the condition on time is open",
+ "machines": [
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---"
+ ]
+}

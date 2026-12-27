@@ -1,5 +1,8 @@
 # 1RB---_1RC0LE_1RD1RF_1LB0LB_0RD0LD_0RC0RA
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 165799.
 
 | state | read 0 | read 1 |

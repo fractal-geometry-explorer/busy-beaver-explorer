@@ -23,10 +23,21 @@ Open. Proved in Lean:
   length; `lean/Tokens.lean`);
 - a **checked accelerated simulator** `stepH` (token rules where they apply, single machine steps elsewhere) with
   `halts_iff`: the machine halts from blank tape iff some iterate of `stepH` is undefined (`lean/Sim.lean`), and
-  `no_halt_2e9`: no halt in the first 2·10^9 steps (`lean/Run.lean`, `native_decide`).
+  `no_halt_2e9`: no halt in the first 2·10^9 steps (`lean/Run.lean`, `native_decide`);
+- the **link to the twin** (25 December 2026, see "The link" below): this machine and
+  `1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA` halt together, unless the run ever reaches the right end in a *bad* way
+  (`halts_iff_of_never_bad`, `lean/Link.lean`, kernel only); the **jump theorem** for the right word (`It.sound`,
+  `lean/Jump.lean`, kernel only); and with it no bad arrival, and no halt of either machine, in the first 2^112 steps
+  (kernel only) and 2^1527 steps (`native_decide`), `lean/Linked.lean`;
+- the **end of an epoch** (`epoch_end`, `lean/Epoch.lean`, kernel only): the exact tape at the end of an epoch, for every right
+  word at its start;
+- the **reset** and with it the **law from epoch to epoch** (`epoch_sound`, `lean/Reset.lean`, kernel only): an explicit partial map
+  `epoch` on right words that both machines follow. If it can be applied for ever, neither machine halts (`never_halts`). It can be applied
+  at least 40 times from blank tape: no halt of either machine in the first 2^857 steps (24 epochs, kernel only) and 2^26037 steps
+  (40 epochs, `native_decide`), `lean/Epochs.lean`.
 
-Not proved: the reset (what the machine does when the right word is used up), and so anything about epochs.
-Observed: no halt in 4.83·10^11 steps of the token model (`c/toksim.c`, exact step counts), and the epoch laws below.
+Not proved: that the epoch map can always be applied.
+Observed: no halt in 4.83·10^11 steps of the token model (`c/toksim.c`, exact step counts), and the overflow laws below.
 
 ## What it does
 
@@ -82,6 +93,105 @@ third epoch's frame in the table. For the third epoch the laws only become regul
 longer than 27 cost too much to simulate, so the fit uses three points (21, 24, 27) and is not checked: it predicts
 17 overflows and the end at step 61,748,746,406,452 (2^45.8), weaker evidence than the first two rows.
 
+**The link.** From step 177 of this machine and step 160 of the twin on, the two tapes are the same, except that this one has two
+more 1s at the right end, as long as each arrival at the right end is *good*: state D with `1 1 0 1 0` on the left. Then both rewrite those cells to
+`1 0 1 0` with the head on `1 1 0 1`, this machine in 27 steps and the twin in 17, and the extra `1 1` is there again behind
+three new cells (`endT`, `endU`). So the joint run J (`lean/Link.lean`) is one run of the table with one extra rule, and if no
+arrival is bad, one machine halts if and only if the other does.
+
+Good arrivals are not automatic. After a good arrival from the frame `1 0 0 X | 1 1 0`, the next one is bad, and then the two
+runs part: the twin's tape halts after 2,394 steps while this one is still running after 20,000 (`bad_possible`, `can_part`,
+`lean/Linked.lean`; 300,000 in `py/linkprog.py words`). So the correspondence does not commute with the reset for every left word, and what is
+missing is a statement about the left words that do occur.
+
+**The end of an epoch, exactly** (`lean/Epoch.lean`, kernel only; `py/epochmap.py`). Every right word splits into digits
+`0 0 1^(k+1)`, `0 1 1^(k+1)`, `0 0 0 1^k` or `0 1 0 1^k` (forms 0 to 3). `epoch_end`: from the frame `V | 0 s` the run reaches the frame with
+`V + t` in the register, each digit but the last written behind it on the left, and only the ones of the last digit on the
+right. Going through the digits from the last one, t starts as form + 1 and becomes
+
+```
+k = 0:      4 (t - 1) + 1 + form                   written  1 X
+k = e + 1:  2 floor((t - 1) / 2^e) + 1 + form      written  1 c 0 X    (c: the e low binary digits of t - 1)
+```
+
+This holds for every right word, every register and every left word below it, and for the twin too.
+
+**The reset, exactly** (`lean/Reset.lean`, kernel only). If the last digit has k = 0, the end of the tape turns the head round (this is the good
+arrival) and it sweeps the left word from right to left. At its first visit to each element of the left word it is on the last cell of the
+element, in state B or D, and the cells from the next one on are a right word (its first letter without the 1 in front). Going past an element changes both by one of six rules, with the
+same σ as in the count:
+
+```
+X:  B, 0 u -> B, 1 0 1 u
+1:  B, 0 u -> B, 0 1 u        B, 1 0 1 u -> B, 0 0 0 0 u        D, w -> B, 0 σ(w)
+0:  B, w   -> D, 0 w          D, w -> D, σ(0 w)
+```
+
+The sweep starts at B, `0 0 0 0`; when it is past the left word in state B with the word `0 r`, the next epoch starts from `e | 0 r`. So one epoch is one
+pass over the right word and one over the left word (`epoch` in Lean and in `py/epochmap.py`), with no search and no fitted law. The left words it gives are those of
+`linkprog.py` at arrivals 1 to 22 (`epochmap.py check`). The map is undefined only where a word is too short: when the last digit has k > 0 (a bad
+arrival), when the word ends inside a digit, or when σ meets the end of the word during the reset. A halt of either machine can only come
+after that.
+
+**Why the question is still open.** Call *ordered* the end of the right word made of blocks `0^(3j) 1` and a final `0 0 0`. Its digits have
+k = 0 and k = 1 only, and an epoch gives the same blocks back. In the run it is about a third of a word that grows by a quarter per epoch;
+before epoch 33 it holds 493 ones. What stands left of it can damage it in two ways: a digit `0 1 0` just before it takes one of its 0s, and
+then the next 1 is lost and two blocks merge; or in the reset a carry runs back into it through blocks `0 0 0 1`. With random words in front of a short ordered end
+(`epochmap.py damage 30000 2`), 89 of 119,892 epochs cost more than two of its 1s (at most 7), and the map became undefined on 76 of 30,000
+words. So a long ordered end fails only after many unlucky epochs in a row, and in the run it grows far faster than it is damaged. But the damage depends on
+the middle of the word, which looks random, and no rule found here excludes such a streak.
+
+**The middle of the word** (observed, `epochmap.py zones 30`, `epochmap.py block D Z TRIALS`; no law found). An epoch leaves a prefix of the right
+word alone (about 13% of it), rewrites an active middle (about half of the word from epoch 16 on, 9,067 cells before epoch 31) and keeps
+the ordered end. The large blocks of 1s are made in the middle and then stay where they are for many epochs: `1^112` sits at position 2,629 from
+epoch 30 to epoch 35 at least. What damages the ordered end is a block of ones right before a long run of 0s: then each epoch takes
+4 ones off the block and moves the run of 0s about 24 cells into the ordered end, so a block of d ones costs it about 3d cells (`block 24 99 3`: 79 cells).
+Before epoch 31 the largest block has 112 ones and the ordered end 4,886 cells, more than ten times the cost. But the blocks come from the
+middle, whose content is not described by any rule found here, so their size is not bounded, and that bound is what a proof still needs.
+
+**60 epochs, and a profile that repeats itself** (26 December 2026, observed, `c/epochs.cpp`). The same map written in place on one array, with the number of
+applications of σ kept as binary digits, gives the words of `epochmap.py` for the first 34 epochs and then runs on: 60 epochs, more than 2^1935692, about 10^582,000, steps of both machines, and never undefined.
+
+| epoch | right word | ordered end | cells of it lost in the epoch | how deep the reset reads (share of the new word) | carries |
+|---|---|---|---|---|---|
+| 20 | 1,403 | 670 | 7 | 0.014 | 2^337 |
+| 30 | 12,538 | 4,321 | 7 | 0.515 | 2^3062 |
+| 40 | 108,883 | 37,510 | 22 | 0.579 | 2^26037 |
+| 45 | 317,298 | 88,685 | 73 | 0.577 | 2^76027 |
+| 50 | 930,183 | 245,661 | 61 | 0.576 | 2^223647 |
+| 55 | 2,734,218 | 664,599 | 76 | 0.575 | 2^657482 |
+| 58 | 5,222,033 | 1,174,488 | 31 | 0.576 | 2^1256632 |
+| 59 | 6,478,668 | 1,761,832 | 46 | 0.576 | 2^1558697 |
+| 60 | 8,037,368 | 1,896,604 | 28 | 0.576 | 2^1935692 |
+
+- The share of 1s in each tenth of the word before epoch 61 is 0.87, 0.849, 0.616, 0.487, 0.344, 0.209, 0.062, 0.059, 0.059, 0.059. Before epoch 49 it was 0.872, 0.848, 0.62, 0.484, 0.347, 0.217, 0.06, 0.06, 0.059, 0.058: the word is a longer and longer copy of one profile.
+- The reset has always turned round at 0.575 to 0.577 of the word since epoch 43. The map is undefined only if it reads to the end, at 1.
+- Large blocks of 1s, which damage the ordered end, are rare. In the word before epoch 61, 7,336 blocks have at least 40 ones, 2,211 at least 60, 689 at least 80, 219 at least 100, and the longest has 241. The largest loss in one epoch since epoch 30 was 124 cells, while the ordered end has grown to 2,325,518.
+
+**Odds** (rough, not a proof). A block of d ones costs the ordered end about 3d cells, so using it up takes a block of about 775,000 ones, or several that add up to it. Blocks get about 30 times rarer for every 60 more ones, which puts
+the chance far below 10^-1,000, and it falls with every epoch. This assumes that the tail stays exponential. The counts fit that up to about 160 ones (7,336 blocks of at least 40, 689 of 80, 79 of 120, 3 of 160), but the longest
+block, 241 ones, is an outlier: the fit gives about 0.1 blocks of that length. So a heavier tail is not excluded, and the figure has low confidence. For other words the map does become undefined easily (`epochmap.py damage`); it is the profile that keeps this run away from it.
+So what a proof needs is a bound on how far the reset reads, as a share of the word, for words near this profile.
+
+**The right word on its own.** Write the right word at a carry as `0 s`. While the top of the left word is a plain binary
+number, the machine adds 1 to it and replaces s by σ(s), whatever the left word is (d >= 2; u starts with 0):
+
+```
+σ(0 1 r) = 0 0 r     σ(0 0 0 r) = 0 1 1 r     σ(0 0 1 u) = 0 1 0 σ(u)     σ(0 0 1^d u) = 0 1^(d+1) σ^(2^(d-2))(u)
+```
+
+So a suffix u behind a block of 1s evolves by itself, and σ^n(s) can be computed for n with hundreds of digits (`jump`,
+proved sound; `py/linkprog.py`). The first six left words this gives at the right end are those of the cell-by-cell run. It reproduces
+the frame that the epoch extrapolation below only predicted weakly (the last row of its table), and runs through 30 arrivals,
+all good.
+
+**What the late epochs look like** (observed). From about the tenth on, the right word ends in the same word after every
+reset: single 1s between runs of 0s whose lengths are multiples of 3, `... 1 0^9 1 0^57 1 0^60 1 0^3 1 0`, and this part gets longer.
+A run of 0s of length 3j becomes the marks `1 0 X (1 X)^(j-1)` and then a run of length 3j again. An unlucky word further left can
+damage the outermost of these runs, and repeated damage can work its way to the end: in tests with random words in front of a
+tail with 8 such runs, 4 of 189 trials (most of them cut short after a few resets) ended in a bad arrival. So no fixed tail is safe for every word in front of it, and a
+proof has to control the middle of the tape too.
+
 **Twin.** `1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA` is this table with states renamed (A->D, B->A, C->B, D->C),
 started in another state. Its token model is the same (same rules, `py/rules.py twin`); from step 22.7·10^6 on its
 frames are this machine's frames with the last tokens `1 0` of the right word replaced by `0` (its resets happen at
@@ -90,10 +200,15 @@ frames are this machine's frames with the last tokens `1 0` of the right word re
 the next and 87 in the one after (its resets are 10 steps shorter).
 
 **Halting.** Only F0 halts; F is entered only from E1 (`1RF`). In 10^8 steps F is entered 9,523,781 times, always onto
-a 1. Inside the token rules this cannot happen (they are proved); a halt could only come from a reset.
+a 1. Inside the token rules this cannot happen (they are proved), nor inside a reset that the epoch map covers.
 
 ## How far it was run
 
+- Lean, whole epochs (`lean/Epochs.lean`): 2^857 steps (24 epochs, kernel only) and 2^26037, about 10^7838, steps (40 epochs, `native_decide`), both
+  machines. `lean --run` followed the map through 42 epochs.
+- C++, whole epochs (`c/epochs.cpp 60`, 12 minutes): 2^1935692, about 10^582,000, steps (60 epochs), both machines.
+- Lean, joint run with jumps: at least 2^112 steps (kernel only) and 2^1527, about 10^459, steps (`native_decide`), 14 and 26
+  arrivals at the right end (`lean/Linked.lean`). `py/linkprog.py show 30`: 30 arrivals, at least 2^3822 steps.
 - Lean: 10^7 steps (`native_decide`, list simulator), 2·10^9 (`no_halt_2e9`, the checked token simulator).
 - C, cell by cell (`tools/c/tmrun.c`): 2·10^10 steps.
 - C token model (`c/toksim.c`, the rules of `Rules.lean` with exact step counts, resets cell by cell):
@@ -105,13 +220,10 @@ a 1. Inside the token rules this cannot happen (they are proved); a halt could o
 
 ## Open questions
 
-- Prove the reset: for every left word L of the shape that occurs, the sweep from `L | 1 1 0` to the next frame. The
-  sweep is not a finite transducer on the cell pairs (a carry runs back into the part already written: a search
-  for a closed set of (state, buffer) pairs, buffers of 12 to 32 cells, did not close), so it needs a description of the left word at the end of an epoch (`(1 0)^i` and
-  `(1 X)^i` blocks of length about n).
+- Prove that the epoch map (`lean/Reset.lean`) can always be applied: then neither machine halts (`never_halts`). It cannot be done from the end
+  of the word alone (see "Why the question is still open"); it needs a law for the middle of the word.
 - Prove the overflow law (the gap recurrence and the marker walk) from the token rules, by induction on the counter
-  digits; with the reset this gives the epoch map, and the halting question becomes whether that map ever produces a
-  frame with no rule and no clean reset.
+  digits. The epoch map no longer needs it.
 - Why the epoch map is regular in the track length, and whether its regularity holds for all later epochs.
 
 ## Earlier approaches

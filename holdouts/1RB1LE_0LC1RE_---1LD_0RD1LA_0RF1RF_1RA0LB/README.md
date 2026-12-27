@@ -1,5 +1,8 @@
 # 1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a Lean proof that uses native_decide. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 23376, one of the BB(6) holdouts (group G07).
 Family: **ladder of self-similar levels (an odometer of 16-state digits) eating a fuel of old blocks**.
 Decision: **halts**, after about 1.27·10^758 steps (trust level: *native*: the Lean theorem `halts` in

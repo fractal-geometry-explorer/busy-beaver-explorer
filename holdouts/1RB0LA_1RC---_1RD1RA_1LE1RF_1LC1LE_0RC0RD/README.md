@@ -82,6 +82,9 @@ of invariant that closes there (a word language with a rational potential).
 - Lean (kernel): `Blank.lean`, `Rules.lean` (seven sweep rules), `MirrorRules.lean` (sweep, increment, finish),
   `MirrorClock.lean` (`tick`, for every j, conditional on the excursions), `MirrorBridge.lean` (back to the machine),
   `MirrorInstance.lean` (the run from blank tape goes through 4 ticks of the theorem).
+- Lean (kernel, 21 December 2026): `MirrorTick2.lean`, the tick of the second regime for every level (`tick2`):
+  `L 0 0 0 0 1 1 D> 1^(5+4n) 0 W` reaches `L 1 1 D> 1^(9+4n) 0 W'` in exactly E + 102·2^n − 4 steps whenever W
+  reaches W' by 2^(n+1) excursions of total cost E (sweep `rule_sweep2`, the counter `cnt (n+1)`, finish `rule_fin2`).
 - Trusted: no halt in 3e9 steps (`tmrun`); CTL with K=6 closed (`bbtools.ctl`); `counter.py tmcheck 1e9`.
 - Open: the word map P in the long run, the rebuild rule, halting.
 
@@ -131,3 +134,22 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 - [`1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF`](../1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/README.md): rename A→F, B→A, C→B, D→C, E→D, F→E; it is this table started in state B
 
 <!-- end of related machines -->
+
+## The two-list machine (25 December 2026)
+
+The whole run, halt included, is an exact machine on a stack of blocks and a list of runs of 1s, the same for the
+four holdouts of this table. From its tidy states it cannot halt until the list runs out (300,000 random states
+checked, not proved), and no halt was found after that. No finite automaton
+that covers all reachable states was found, so the machine stays open. See `../R02-clock-word/automata/README.md`.
+
+## The two lemmas for L1 are false (25 December 2026)
+
+A trip into the word with runs 1, 22, 1, 1, 2, 5, 2, 1, 1, 2 of L1 (47 cells) halts, and so does a run after a failed
+tick on a word of L1. No word met so far on this run halts, but nothing known keeps it
+that way. A proof needs a smaller language, and a very late halt is possible. See "Halting words in L1" in
+`../R02-clock-word/automata/README.md`.
+
+## Halt hunt on the two-list machine (25 December 2026)
+
+**Computed.** No halt in the first 10^279 steps (before: 6.3·10^79): `../R02-clock-word/automata/two-list/realrun.cpp`
+from `realstart/F.txt`. See "Halt hunt" in `../R02-clock-word/automata/README.md`.

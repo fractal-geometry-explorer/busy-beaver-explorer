@@ -126,6 +126,12 @@ The second pass aimed at a full proof and did not get one. What is missing, prec
    the language, a proof that every word of it has a rule that applies (stop, chain, context), and induction over
    sample points with `TM.not_halts_of_forall`.
 
+## A second start: `1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA` (25 December 2026)
+
+`1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA` is this table started in state E: its table has one other move, which only saves two
+steps (Lean: `halts_iff_blank` in [its folder](../1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/README.md), `lean/Twin.lean`). The digits, the sweep rules and
+the merger table are the same. A proof by a closed set of digit configurations should be tried for both starts at once.
+
 ## Reproduce
 
 ```sh

@@ -9,5 +9,7 @@ pages/holdouts/recent.html
 pages/holdouts/ranking.html
 pages/holdouts/board.html
 pages/holdouts/equivalence-map.html
+pages/holdouts/progress.html
 holdouts/ranking.json
 holdouts/RANKING.md
+tools/vass/evsnap

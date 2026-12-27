@@ -1,0 +1,148 @@
+608 machines, 142 decided (107 before 2026-12-01, 35 since), 466 open
+14 table features, 53 behaviour features
+
+Validation 1. Nearest decided neighbour has the same proof (leave one out, decided machines whose proof
+covers at least two machines). "no relatives": known same-table / same-tape relatives are not allowed as the neighbour.
+  all neighbours: chance 1.1/74   table 46/74   behaviour 56/74   both 58/74   behaviour within tracker class 56/74   tracker class first 56/74
+  no relatives  : chance 0.6/45   table 16/45   behaviour 28/45   both 29/45   behaviour within tracker class 28/45   tracker class first 28/45
+
+Calibration. For each decided machine, its nearest decided machine by behaviour (known relatives excluded):
+  any table: distance range, same proof / machines (machines that have such a partner at all)
+    0.13 to 0.42   16/24   (18)
+    0.42 to 0.58    8/24   (10)
+    0.59 to 0.70    3/24   (8)
+    0.70 to 0.78    0/24   (2)
+    0.78 to 0.89    0/24   (1)
+    0.90 to 1.29    1/22   (6)
+  tables at least 4 transitions apart under every renaming and the mirror: distance range, same proof / machines (machines that have such a partner at all)
+    0.31 to 0.61    7/24   (9)
+    0.61 to 0.70    1/24   (5)
+    0.70 to 0.74    0/24   (2)
+    0.74 to 0.80    0/24   (3)
+    0.80 to 0.92    0/24   (0)
+    0.92 to 1.29    0/22   (3)
+
+Side check (--lang). Validation 1 without relatives, 12-cell tape windows alone: 22/45; added to behaviour: 30/45.
+
+Validation 2. Rank the 501 machines that were open on 2026-12-01 by distance to the nearest of the
+107 machines decided before. AUC = chance that a machine decided since ranks above one still open (0.5 = no signal).
+  table      AUC 0.467
+  behaviour  AUC 0.581
+  both       AUC 0.538
+  behaviour within tracker class  AUC 0.617
+  tracker class alone (share of the class among earlier decisions)  AUC 0.558
+
+Behaviour distance between decided machines with the same proof: median 0.46, 90% below 1.19;
+with different proofs: median 1.30, 5% below 0.89.
+
+Open machines by distance to the nearest machine decided since 2026-12-01 (bins as in the calibration):
+  0.00 to 0.42:   3 machines, 2 of them known relatives of the neighbour, 1 more within 3 transitions of it
+  0.42 to 0.61:  13 machines, 1 of them known relatives of the neighbour, 0 more within 3 transitions of it
+  0.61 to 0.70:  19 machines, 0 of them known relatives of the neighbour, 0 more within 3 transitions of it
+  0.70 to 9.00: 431 machines, 1 of them known relatives of the neighbour, 0 more within 3 transitions of it
+
+Open machines whose table is within 3 transitions of a machine decided since 2026-12-01: 14 ([(3, 9), (0, 4), (1, 1)]); see near_tables.tsv
+
+Per proof: the five nearest open machines (distance, * = known relative, table distance in brackets)
+  BEC fee: bell eats counter with a frozen column (PRs 143/145)
+    0.98  1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---  [7]  Spaghetti
+    0.98  1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF  [9]  Unknown
+    0.99  1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE  [8]  Unknown
+    0.99  1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF  [9]  Unknown
+    1.00  1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF  [8]  Bouncer + Chaotic Edge
+  Collatz-type map run to the halt (here, 4 Dec)
+    0.20* 1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD  [0]  Bell-like
+    0.27  1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA  [1]  Bell-like
+    0.46* 1RB---_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE  [0]  Bell-like
+    0.89* 1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---  [0]  Bell-like
+    0.95  1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA  [8]  Bell-like
+  FT7Pair: call/return block machine with a linear inequality (PR 158)
+    0.82  1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC  [7]  Shift-overflow bouncer counter
+    0.83  1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---  [7]  Bell-like
+    0.85  1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA  [9]  Chaotic Bell Class 2
+    0.86  1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC  [9]  Chaotic Bell Class 2
+    0.96  1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB  [7]  Bell-like
+  Long49: weighted price on the right half-tape
+    0.66  1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD  [8]  Shift-overflow counter
+    0.74  1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---  [6]  Shift-overflow counter
+    0.76  1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---  [8]  Shift-overflow counter
+    0.77  1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD  [8]  Shift-overflow counter
+    0.77  1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---  [7]  Shift-overflow counter
+  Long56: nested visits, integer carry, linear invariant (PRs 152-155)
+    0.56  1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD  [7]  Shift-overflow counter
+    0.57  1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---  [7]  Shift-overflow counter
+    0.60  1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF  [7]  Shift-overflow counter
+    0.60  1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---  [7]  Shift-overflow counter
+    0.60  1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA  [8]  Shift-overflow counter
+  Loop4Mono: verified accelerator run to the halt (PR 144)
+    0.76  1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---  [8]  Unknown
+    0.82  1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---  [9]  Chaotic 1dCA-like in bouncer
+    0.93  1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC  [9]  Bell-like
+    0.98  1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---  [8]  Bell-like
+    0.99  1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE  [8]  Cubic Mess
+  NestedBouncer: closed family of nested bouncers (Lean here, PRs 130/138)
+    0.63  1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---  [7]  Skelet 1-like Class 1
+    0.75  1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF  [8]  Skelet 1-like Class 1
+    0.76  1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---  [6]  Skelet 1-like Class 1
+    0.76  1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF  [8]  Skelet 1-like Class 1
+    0.77  1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB  [6]  Chaotic Bell Class 2
+  PR136Radix: halt by a memoised low-digit walk
+    0.52  1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD  [7]  Shift-overflow counter
+    0.58  1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---  [9]  Shift-overflow counter
+    0.58  1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---  [7]  Shift-overflow counter
+    0.59  1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF  [7]  Shift-overflow counter
+    0.60  1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA  [5]  Shift-overflow counter
+  PR137: Skelet 1-like halt, tape split at a checkpoint
+    0.69  1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA  [7]  Skelet 1-like Class 1
+    0.70  1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD  [7]  Skelet 1-like Class 1
+    0.72  1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---  [8]  Bell-like
+    0.77  1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---  [8]  Bell-like
+    0.79  1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA  [7]  Structural counter + chaotic edge
+  Return436: return counting, halts (PR 159)
+    0.02* 1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB  [0]  Unknown
+    0.79  1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---  [8]  Skelet 1-like Class 1
+    0.80  1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---  [8]  Skelet 1-like Class 1
+    0.80  1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RA---  [8]  Skelet 1-like Class 1
+    0.82  1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---  [8]  Skelet 1-like Class 1
+  SOBC157: budget inequality on a bouncer counter (PR 157)
+    0.63  1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA  [7]  Bell-like
+    0.67  1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---  [7]  Shift-overflow structural counter
+    0.71  1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF  [7]  Shift-overflow structural counter
+    0.72  1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA  [8]  Shift-overflow structural counter
+    0.72  1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB  [8]  Shift-overflow bouncer counter
+  SOC199: shift-overflow counter engine Word199 (PRs 132-135)
+    0.73  1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---  [8]  Shift-overflow counter
+    0.80  1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---  [8]  Shift-overflow counter
+    0.85  1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD  [9]  Shift-overflow counter
+    0.86  1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---  [8]  Shift-overflow counter
+    0.87  1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC  [7]  Shift-overflow counter
+  SOC93: one-sided FAR certificate from a gap recursion (PR 156)
+    0.57  1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB  [8]  Shift-overflow counter
+    0.61  1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---  [8]  Shift-overflow counter
+    0.68  1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA  [7]  Shift-overflow counter
+    0.71  1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB  [6]  Shift-overflow counter
+    0.71  1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD  [7]  Shift-overflow counter
+  SOC_Long49b: gears, ports and affine certificates
+    0.74  1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD  [7]  Shift-overflow counter
+    0.75  1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD  [6]  Shift-overflow counter
+    0.75  1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---  [6]  Shift-overflow counter
+    0.77  1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---  [6]  Shift-overflow counter
+    0.78  1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---  [6]  Shift-overflow counter
+  Sk1Class1_M5_Binary: symbolic values with tower bounds (PRs 146-151)
+    0.44  1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD  [7]  Skelet 1-like Class 1
+    0.54  1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD  [7]  Skelet 1-like Class 1
+    0.57  1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---  [8]  Bell-like
+    0.58  1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA  [6]  Skelet 1-like Class 1
+    0.64  1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC  [8]  Bell-like
+  SpaghettiS16FAR: generated FAR automaton
+    0.64  1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA  [8]  Unknown
+    0.66  1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF  [8]  Chaotic Bell Class 1
+    0.67  1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF  [8]  Unknown
+    0.74  1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF  [8]  Unknown
+    0.74  1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF  [8]  Unknown
+  accelerated run to the halt (here, 1 Dec)
+    0.75  1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB  [8]  Shift-overflow bouncer counter
+    0.85  1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF  [7]  Unknown
+    0.85  1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB  [6]  Monotone list
+    0.86  1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA  [6]  Structural counter + chaotic edge
+    0.90  1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF  [8]  Shift-overflow structural counter

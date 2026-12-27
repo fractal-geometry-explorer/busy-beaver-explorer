@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "The jumps in a block machine are blocks being used up",
+ "text": "In 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD--- a trip from the left end changes the list of blocks only where it turns. Lean proves, for every length, that trips keep the same depth until the block in front of the turning wall is used up; then the wall changes, and blocks split or merge. The longest stretches of equal trips (up to 4,156 in 6 * 10^9 steps) are such blocks, and the slips in the every-8th-visit rhythm at the right end come when the block nearest that end is used up. A simulator built on the rule finds no halt in 10^70 trips, nor in 10^47 and 10^61 trips for the two holdouts with the same table. No closed set of tapes was found, so all three stay open.",
+ "rests": "Lean (kernel) for the trip rule and the steady phase; computation for the deep runs, the stretches and the slips",
+ "machines": [
+  "1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---",
+  "1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---",
+  "1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF"
+ ]
+}

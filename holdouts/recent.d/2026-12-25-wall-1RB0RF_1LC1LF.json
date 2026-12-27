@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "What three 0s in a row do to a counter holdout",
+ "text": "1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB halts only at three 0s in a row, reached from the left. Lean now proves in which states the head halts there and in which it fills them, and that three 0s made behind a 0 follow a run of one or at least four 1s; behind a single 1 they are filled at once. An earlier remark that all of them are filled at once was wrong: one stood for 917,500 steps. In tests on 31 million short tapes the head always filled them in the cases that matter, but this is not proved. The machine stays open.",
+ "rests": "proved in Lean (kernel); the tests are computed",
+ "machines": [
+  "1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB"
+ ]
+}

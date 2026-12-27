@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA: two more merges, counter of 2,858,407 digits at cycle 357,514",
+ "text": "For 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA the model run passed two more merges with no failed side condition: at cycle 127,370 the merged counter has 1,017,822 digits, at cycle 357,514 it has 2,858,407 digits. This needed three changes to the model code: staircase gaps stored as 2^e plus a small offset instead of full numbers, cycles that only touch the near end of the tape, and long climbs done in batches (the side condition along a regular stretch only needs checking at its two ends).",
+ "rests": "exact round model (higher/round) with the jump simulator for two stretches of each merge; the new code replayed from the seed gives the same log as the earlier step-by-step run on cycles 90 to 162,522; the merge at 357,514 was computed once, by the step-by-step code; not a proof",
+ "machines": [
+  "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA"
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "computation",
+ "title": "What is left when two walls of a block machine meet",
+ "text": "In the run of 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD--- the walls between long blocks are lists of numbers, and when two walls meet the result is again such a list. Lists that halt are known, for example 2 2 6 5 at the right end. The lists of the run avoid them, even in 19 million trips aimed at the closest ones, but every rule about a few neighbouring numbers reaches a halt in the end. So no proof yet, and the machine stays open.",
+ "rests": "computation; no proof",
+ "machines": [
+  "1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---",
+  "1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---",
+  "1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF"
+ ]
+}

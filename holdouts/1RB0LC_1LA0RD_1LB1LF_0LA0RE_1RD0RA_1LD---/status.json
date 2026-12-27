@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 13 November 2026.",
+ "asof": "Status as of 24 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The head sweeps the whole tape. Its background is the period-3 word <code>100</code>, written in three phases; the phases change at walls, and the walls come in groups of three domains of nearly equal length, separated by <code>000</code>. The leftward sweeps over the domains are proved shift rules, but how the walls move between sweeps has not been made into a rule. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>, and proves the shift rules of the sweeps (<code>lean/Rules.lean</code>); the C simulator finds no halt in the first 10<sup>9</sup> steps."
+  "<b>The question is open.</b> The head sweeps the whole tape. Its background is the period-3 word <code>100</code>, written in three phases; the phases change at walls, and the walls come in groups of three domains of nearly equal length, separated by <code>000</code>. The leftward sweeps over the domains are proved shift rules, but how the walls move between sweeps has not been made into a rule. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>, and proves the shift rules of the sweeps (<code>lean/Rules.lean</code>); the C simulator finds no halt in the first 10<sup>9</sup> steps. The whole run to 10<sup>11</sup> steps is a table of 15 shift rules and 19 collisions, and the windows that halt are listed (<code>lean/Collisions.lean</code>, <code>collisions.txt</code>)."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -47,6 +47,18 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>9</sup> steps (rounds jumped)",
+   "text": "A run in Lean that jumps over whole counter units with the proved rule <code>round</code> and counts steps exactly, evaluated by compiled code. The statement is about the table of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC started in state C, which is this machine in a mirror.",
+   "where": "<code>no_halt_C</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/RoundBlank.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>25</sup> steps (whole cycles jumped)",
+   "text": "A run in Lean that does one whole cycle of the machine at a time with the proved rule for the next counter (<code>cycle_rule</code>) and counts steps from below: 1,000,000 cycles, evaluated by compiled code. The statement is about the table of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC started in state C, which is this machine in a mirror.",
+   "where": "<code>far_C</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/QueueBlank.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>9</sup> steps",
    "text": "The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 37,168 cells have been visited and 20,324 of them hold a 1.",
@@ -57,6 +69,12 @@
    "title": "No halt in the first 8.62&middot;10<sup>11</sup> steps (accelerated run, blocks of 6)",
    "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,136,000,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 8.62&middot;10<sup>11</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
    "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD--- 6 2136000000</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 1.00&middot;10<sup>15</sup> steps (rounds jumped)",
+   "text": "The simulator <code>round_sim.cpp</code> jumps over one whole unit of the counter at a time with a rule that Lean proves for a list of any length (<code>round</code>), and runs the machine cell by cell in between. It made 20,413,426 jumps from blank tape without a halt. Its whole tape was compared with a plain run after each of the first 12,000 jumps (3.7&middot;10<sup>8</sup> steps) and was equal every time.",
+   "where": "<code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/round_sim.cpp</code>, start state C; <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/Round.lean</code>"
   },
   {
    "level": "heuristic",
@@ -83,9 +101,51 @@
    "where": "<code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/data/rsim_screen.json</code>"
   },
   {
+   "level": "heuristic",
+   "title": "Draft rule table (batch decode pass, 2026-12-21): open-ended",
+   "text": "At 10^9 steps the 9880 visits to the tape ends show 6574 different kinds of change (3285 of them first seen in the second half); the 10 most common cover only 33%. A visit often changes the tape far from the end the head came from (66% of visits change a word in the far half; median 1309 words changed, 90th percentile 7163): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 9003 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6) reached about 10^7 steps. Commonest kinds: L-end visits A→A (2965 times): z0 → 2, rewriting nothing to 0 d^* at M | L-end visits A→A (69 times): x0 at M → x0 + 1; z0 → 2, rewriting 00 to 0 d^* 0 at M | L-end visits A→A (66 times): x0 at M → x0 + 1, rewriting d^* 0 d^* 00 to nothing at M.",
+   "where": "<code>holdouts/1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Halts if and only if the accelerated run of the shared table stops",
+   "text": "This machine is the table of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC with the states renamed and mirrored, and its run from blank tape is that table's run from state C. Lean proves, with no hypothesis, that it halts from blank tape if and only if the run-length simulator with the proved conveyor jump, started on the empty tape in state C, stops (axioms propext, Quot.sound). This does not decide the machine.",
+   "where": "<code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/Siblings.lean</code>; <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/check.sh</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Complete collision table: 15 shift rules and 19 collisions cover 10<sup>11</sup> steps",
+   "text": "The run is cut into <em>travel</em> (a one-cycle shift rule <code>s&gt; w &rarr; w&prime; s&gt;</code> or its mirror applies, for a word of at most 12 cells) and <em>collisions</em> (the steps between two travels, with the cells the head visited). In the first 10<sup>11</sup> steps from blank tape 99.894% of the steps are travel, by 15 shift rules, and the 105,808,337 collisions between them are of only 19 kinds; the last new kind appears at step 351,590,884. So in that stretch the machine is exactly a table of 34 window rules. The census is a C++ program, not a proof that no other collision can occur.",
+   "where": "<code>collisions.txt</code>; <code>g++ -O2 -o gencol tools/defectgas/gencol.cpp &amp;&amp; ./gencol 1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD--- 1e+11 1 12 400 1</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The shift rules and collisions of the table, and the halting windows",
+   "text": "Each of the 15 shift rules of the census holds for any number of copies and any tape around (<code>sh_*</code>); each of the 19 collisions is a window rule for any tape around (<code>col_*</code>); each of the 11 halting windows below leads to a configuration with no transition (<code>halt_*</code>). All are proved by <code>rfl</code> or from the library lemmas <code>cross_r</code>, <code>cross_l</code>.",
+   "where": "<code>lean/Collisions.lean</code> (generated by <code>tools/defectgas/gencollean.py</code>)"
+  },
+  {
+   "level": "trusted",
+   "title": "Every way the head can leave travel: 288 cases, 11 of them halt",
+   "text": "Starting in each state that has a shift rule, with every cell unknown, the run is followed and split in two whenever an unknown cell is read (by the machine, or by the test whether a shift rule applies). Every case ends: 277 in a collision that hands the head back to a shift rule, 11 in a halt, none unresolved. So the machine halts if and only if, right after some shift step, the cells around the head match one of the halting windows <code>11[A]00</code>, <code>1[A]010</code>, <code>11[A]1</code>, <code>10[B]00</code>, <code>111[B]0</code>, <code>11[B]10</code>, <code>1[C]1</code>, <code>110[D]0</code>, <code>111[D]0</code>, <code>11[E]00</code>, <code>[F]1</code> (the bracket is the head and its state). The collisions of the census are 19 of the 277 possible ones. A Python enumeration, not a Lean proof.",
+   "where": "<code>python3 tools/defectgas/coltree.py 1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Halts if and only if the run reaches the one-step halting window",
+   "text": "The machine halts from blank tape exactly when its run reaches a configuration where state C reads 1 with a 1 on its left: one step later it has no transition, and every halt is reached that way.",
+   "where": "<code>halts_iff_window</code>, <code>lean/Collisions.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Halts if and only if the run with whole rounds jumped stops",
+   "text": "A second, faster run in Lean: its only jump is the rule for one unit of the counter, which does not depend on the length of the list; everything else is one machine step at a time. Lean proves with no hypothesis that the machine halts from blank tape if and only if this run stops. This does not decide the machine.",
+   "where": "<code>H29687SibC.halts_iff_stops</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/Siblings.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Halting needs C to read a 1 with another 1 to its left (<code>1 C&gt;1</code>, then F reads the 1). In the background the sweeps never produce that; it would have to arise at a wall. Nobody has described how the walls move from one sweep to the next, so there is no rule to iterate.",
+   "text": "Not known. Halting needs C to read a 1 with another 1 to its left (<code>1 C&gt;1</code>, then F reads the 1). In the background the sweeps never produce that; it would have to arise at a wall. Nobody has described how the walls move from one sweep to the next, so there is no rule to iterate. <b>Collision table (24 December 2026).</b> The run is now a finite table (15 shift rules, 19 collisions, stable to 10<sup>11</sup> steps), and the halting windows are known. What is missing is a set of tapes that is closed under the table and avoids the halting windows.",
    "where": ""
   },
   {
@@ -99,11 +159,24 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---/lean/check.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD--- 1000000000",
-  "python3 holdouts/1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---/py/rules.py | diff - holdouts/1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---/lean/Rules.lean   # the rules file is current"
+  "python3 holdouts/1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---/py/rules.py | diff - holdouts/1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---/lean/Rules.lean   # the rules file is current",
+  "g++ -O2 -o gencol tools/defectgas/gencol.cpp && ./gencol 1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD--- 1e+11 1 12 400 1 | diff - holdouts/1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---/collisions.txt   # the census (minutes)",
+  "python3 tools/defectgas/coltree.py 1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD--- | grep -c halt   # the exit analysis",
+  "python3 tools/defectgas/gencollean.py 1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---   # rewrites lean/Collisions.lean"
  ],
  "explainer": {
   "lede": "Nobody knows. The head runs back and forth over a tape that repeats the three cells 100, but the repetition slips by one cell at walls, and the walls come in a regular staircase of groups. How the staircase evolves has not been worked out.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "15 + 19 rules",
+    "text": "Shift rules and collisions that cover the whole run to 10<sup>11</sup> steps."
+   },
+   {
+    "level": "trusted",
+    "value": "1.00&middot;10<sup>15</sup> steps",
+    "text": "No halt in a simulator that jumps over whole counter units with a rule proved in Lean."
+   },
    {
     "level": "trusted",
     "value": "8.62&middot;10<sup>11</sup> steps",
@@ -116,8 +189,8 @@
    },
    {
     "level": "native",
-    "value": "10<sup>7</sup> steps",
-    "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
+    "value": "10<sup>9</sup> steps",
+    "text": "No halt, checked in Lean by compiled evaluation; the first 10,000 by the kernel alone."
    },
    {
     "level": "heuristic",
@@ -183,6 +256,17 @@
      "<p>After 10<sup>9</sup> steps the tape spans 37,168 cells (26,406 left of the start, 548 right), with a density of 1s of 0.547.</p>",
      "<p>The tape (run-length coded, <code>1^5</code> is five 1s, <code>C&gt;0</code> the head in state C on a 0) at some of the last moments the head reached a new cell, cut to 400 characters:</p><div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>side</th><th>step</th><th>tape</th></tr></thead><tbody><tr><td>left</td><td>886,707,042</td><td><code>A&gt;0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0</code></td></tr><tr><td>left</td><td>930,376,297</td><td><code>A&gt;0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0</code></td></tr><tr><td>left</td><td>976,296,568</td><td><code>A&gt;0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0</code></td></tr><tr><td>right</td><td>569,545,218</td><td><code>1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2</code></td></tr><tr><td>right</td><td>839,293,741</td><td><code>1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2</code></td></tr><tr><td>right</td><td>928,593,654</td><td><code>1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2 1 0^2</code></td></tr></tbody></table></div>",
      "<p>These are measurements of one bounded run, sorted by <code>tools/py/bbtools/triage.py</code>; the macro structure behind them is the next thing to find.</p>"
+    ]
+   },
+   {
+    "id": "draft-rules",
+    "eyebrow": "Batch decode pass",
+    "heading": "Draft rule table",
+    "html": [
+     "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---/DRAFT_RULES.md</code>.</p>",
+     "<p>At 10<sup>9</sup> steps the 9880 visits to the tape ends show 6574 different kinds of change (3285 of them first seen in the second half); the 10 most common cover only 33%. A visit often changes the tape far from the end the head came from (66% of visits change a word in the far half; median 1309 words changed, 90th percentile 7163): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 9003 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6) reached about 10<sup>7</sup> steps.</p>",
+     "<p>Words: <code>a = 101</code>, <code>b = 1101</code>, <code>c = 1101101101</code>, <code>d = 1</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>2965</td><td>L A→A</td><td>none</td><td>at M: <code>∅</code> &rarr; <code>0 d^*</code></td><td>z0 → 2</td></tr><tr><td>69</td><td>L A→A</td><td>M d</td><td>at M: <code>00</code> &rarr; <code>0 d^* 0</code></td><td>x0 at M → x0 + 1; z0 → 2</td></tr><tr><td>66</td><td>L A→A</td><td>M c</td><td>at M: <code>d^* 0 d^* 00</code> &rarr; <code>∅</code></td><td>x0 at M → x0 + 1</td></tr><tr><td>66</td><td>L A→A</td><td>M a</td><td>at M: <code>c^*</code> &rarr; <code>d^* 0 d^* 0 d^* 0 d^* 0 d^* 00 d^* 0 b^*</code></td><td>x0 at M → x0 + 2; z0 → 2; z1 → 2; z2 → 2; z3 → 2; z4 → 2; z5 → 2; z6 → 2</td></tr><tr><td>66</td><td>L A→A</td><td>M b</td><td>at M: <code>00</code> &rarr; <code>0</code></td><td>x0 at M → x0 + 1</td></tr><tr><td>5</td><td>R D→D</td><td>none</td><td>at N1: <code>0010010010 d^*</code> &rarr; <code>00100100 d^* 0010</code></td><td>z0 → 2</td></tr></tbody></table></div>"
     ]
    },
    {

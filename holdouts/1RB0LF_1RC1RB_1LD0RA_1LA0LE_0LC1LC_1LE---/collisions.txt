@@ -1,0 +1,52 @@
+# steps 20000000000 travel 14657990478 (0.7329) collisions 1997581824 distinct 18 long 0 tape [-136733,1913]
+# by step 1002: 15 kinds
+# by step 10002: 18 kinds
+# by step 100001: 18 kinds
+# by step 1000003: 18 kinds
+# by step 10000001: 18 kinds
+# by step 100000002: 18 kinds
+# by step 1000000000: 18 kinds
+# by step 10000000000: 18 kinds
+# rule A < 00001 -> 11010  (5 steps) used 45466
+# rule A < 0001101 -> 1101010  (9 steps) used 1
+# rule A < 0011101 -> 1111010  (9 steps) used 32
+# rule A < 0001110001 -> 1101001010  (12 steps) used 32
+# rule A < 0011110001 -> 1111001010  (12 steps) used 32
+# rule A > 001 -> 110  (3 steps) used 45532
+# rule A > 01101 -> 11110  (5 steps) used 45501
+# rule A > 011101 -> 111110  (6 steps) used 1
+# rule A > 0111101 -> 1111110  (7 steps) used 32
+# rule B > 1 -> 1  (1 steps) used 10781010
+# rule B > 010 -> 101  (3 steps) used 19168
+# rule C < 110 -> 101  (3 steps) used 1004526703
+# rule C > 100 -> 011  (3 steps) used 331025803
+# rule C > 1010 -> 0111  (4 steps) used 1335607343
+# rule C > 10110 -> 01111  (5 steps) used 330624085
+# rule C > 101110 -> 011111  (6 steps) used 31908
+# rule C > 1011110 -> 0111111  (7 steps) used 79628
+# rule C > 10111110 -> 01111111  (8 steps) used 122793
+# rule C > 101111110 -> 011111111  (9 steps) used 18451
+# rule C > 1011111110 -> 0111111111  (10 steps) used 21642
+# rule C > 10111111110 -> 01111111111  (11 steps) used 21093
+# rule C > 101111111110 -> 011111111111  (12 steps) used 6005
+# rule E < 11 -> 10  (4 steps) used 662186213
+# rule E < 100 -> 010  (3 steps) used 331018031
+# rule E < 101 -> 011  (3 steps) used 45076
+673416410	42	< 10[C]11 -> [C]1010 >
+662029993	106	< 1[E]0 -> [C]10 >
+331018031	184	< 0[C]11 -> [E]010 <
+330952246	324	> 1[C]11 -> [E]110 <
+45563	21	< [C]11 -> 0[A]1 <
+45500	100	> 10[A]1 -> [E]110 <
+45466	75	< END 10[C]11 -> [C]1010 >
+13944	6937	> [C]101 -> 01[B]1 >
+13626	7753	> [B]011 -> [E]110 <
+592	128	< 1[C]11 -> [E]110 <
+368	38	> [B]00 -> 1[C]0 <
+33	36	> [A]01 -> 1[B]1 >
+32	562	< END [A]01 -> 1[B]1 >
+15	6960	> END [B]00 -> 1[C]0 <
+2	197	< END 000[E]0 -> [A]0110 >
+1	0	. END [A]000 -> 11[C]0 <
+1	5	< END 00[C]0 -> [A]011 >
+1	13	> END [A]000 -> 11[C]0 <

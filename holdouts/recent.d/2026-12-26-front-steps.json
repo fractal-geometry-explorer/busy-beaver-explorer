@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "lemma",
+ "title": "A nested counter: 26 more steps proved, and how a number is put away",
+ "text": "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB runs through 43 shapes as long as it puts no second number away. Lean now proves the step to the next shape from 27 of them, for all sizes, and it always leads to one of the 43 again. For the other 16 it proves how the second number is put away, but not the rest of the step. The machine stays open.",
+ "rests": "kernel",
+ "machines": [
+  "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB"
+ ]
+}

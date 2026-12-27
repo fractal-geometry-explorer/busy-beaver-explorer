@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two token queue machines as one short map",
+ "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB share a table and work on a queue of tokens. The left end of the tape turns out to be a single number or one special state, with three short rules. With the earlier theorem for the rest of the tape, Lean now proves that the whole machine is a map on that number and a row of tokens and walls. The two machines are the same map from the rows 0 1 0 and 0 0. If the map never gets stuck from its row, the machine never halts. That is not proved, so both stay open.",
+ "rests": "Lean kernel (QueueMap.lean); compared with the machine for 1,000 moves (queue_map.py)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

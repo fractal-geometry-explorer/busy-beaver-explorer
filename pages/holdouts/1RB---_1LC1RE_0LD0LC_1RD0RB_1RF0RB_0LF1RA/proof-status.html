@@ -82,13 +82,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h1>What is known about 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA</h1>
     <p class="machine">1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-    <p>Nobody knows whether this six-state machine halts from blank tape. Like <code>1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD</code> it runs two binary counters: a long block of 1s at the right end that counts to 2<sup>j</sup>, and the single 0s between the blocks on its left, which receive 2<sup>j</sup> at each full count. Its overflows are different from that machine's and are not modelled. This page lists what has been established, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p>Nobody knows whether this six-state machine halts from blank tape. Like <code>1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD</code> it runs two binary counters: a long block of 1s at the right end that counts to 2<sup>j</sup>, and the single 0s between the blocks on its left, which receive 2<sup>j</sup> at each full count. Its overflows are different from that machine's; the rule for them is now proved. This page lists what has been established, sorted by what each result rests on.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The event rule is proved in Lean for every size (the proof of <code>1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD</code>, states renamed); with <code>blank_to_P</code> it follows that the machine can only halt at an overflow. The overflow rule is not known; the exact accelerated run (jumps between overflows whose endpoints are proved, with step counts checked against the direct run; overflows simulated) reaches the third overflow at step 1.649·10<sup>12</sup> without a halt, and the next one is about 10<sup>15</sup> steps away.</p>
+      <p><b>The question is open, and it is now exactly a question about an integer map.</b> Lean proves (kernel) that the machine halts from blank tape <em>if and only if</em> the orbit of an explicit map on three numbers, started at (7, 103, 1), meets <code>Y = 2C + 1</code> (<code>halts_iff</code>). Y is the value of the bit string left of the head and C the counter right of it. In 30,000,000 overflows (about 10<sup>3.2·10<sup>9</sup></sup> steps) the orbit never meets it, but no proof that it never does is known.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -145,6 +145,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Follows from <code>blank_to_P</code> and <code>event_rule</code> (the deduction is not itself a Lean theorem): the run from blank reaches a P configuration and the rules are runs, so the machine can halt only in a phase P(d, bs) whose addition of 2<sup>d+1</sup> carries out of the top bit.</p>
         <p class="where"><code>event_rule</code>, <code>lean/Count.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The overflow rule, for every size</h3>
+        <p>Write the configuration between string and counter as (M, Y, C). An overflow depends only on M, the parity of Y and H = C + 2<sup>M−1</sup> − ⌊Y/2⌋. The head comes back one or two cells out of step and reads H from the lowest digit in pieces <code>0^z 1</code>; each piece becomes new low bits of the string, until the head is in step again. What is left of H is the new C.</p>
+        <p class="where"><code>phase_ok</code>, <code>tok_reach</code>, <code>overflow_reach</code>, <code>lean/Phase.lean</code>; the tape rules in <code>lean/Overflow.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>It halts if and only if the orbit meets Y = 2C + 1</h3>
+        <p>There is always room for the counts of an overflow unless ⌊Y/2⌋ = C. Then the string overflows a second time: for Y = 2C + 1 the head meets <code>0 1 1</code> and halts, for Y = 2C it goes on. Axioms: propext, Classical.choice, Quot.sound.</p>
+        <p class="where"><code>halts_iff</code>, <code>halts_of_eq</code>, <code>even_reach</code>, <code>lean/Phase.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -191,14 +201,24 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 3.6&middot;10<sup>9</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: 100% of the 14 gaps between defects of its own tape are multiples of 2 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a word-run reduction (PR 61).</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
       </div>
+      <div class="card">
+        <h3>The map agrees with the machine on small cases</h3>
+        <p>All 2,720 configurations with 3 to 6 bits and C &lt; 2<sup>M−1</sup> were run on the machine: 2,660 reach what the map says, and the 60 that halt are those with Y = 2C + 1.</p>
+        <p class="where"><code>py/phasemap.py machine 6</code></p>
+      </div>
+      <div class="card">
+        <h3>30,000,000 overflows without a halt</h3>
+        <p>The map iterated on a packed bit array. The string then has 10,723,435,547 bits, which takes about 10<sup>3.2·10<sup>9</sup></sup> steps. A halt needs the lowest 1 of H at place M − 1; from the 21st overflow on it never came higher than 3.1% of the string.</p>
+        <p class="where"><code>c/phasefast.cpp</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <p class="empty">Nothing yet.</p>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
-        <h3>The overflow rule</h3>
-        <p>What an overflow writes is not known as a formula. By direct simulation of all 240 overflowing phases P(d, bs) with at most 6 bits, the next P configuration has d = 0 in 219 cases (1 to 3 in the others) and a string 4 to 17 bits longer (mostly 5 to 12), in a way that depends on more than the low bits of R; the only 5 that halt are P(M−2, <code>10…01</code>), the phases that end in the all-ones halting pattern. The exact accelerated run gives the real overflows but no rule. <b>Next step (5 December 2026).</b> Find the overflow rule. DeepMind's word-run reduction (PR 61, compiled here) gives a reduced system proved in Lean; run its abstract machine through the first three overflows and compare with the exact run here (step 1.649&middot;10<sup>12</sup>), then fit the overflow as a map on the counter strings. In the small cases, 219 of 240 overflows reset d to 0, so the rule may be simple once the string is read the right way.</p>
+        <h3>Does the orbit ever meet Y = 2C + 1?</h3>
+        <p>The only question left. The digits read from the counter go into the string in reverse order, and the next overflow depends on the difference of the two; no invariant that excludes the equation is known.</p>
       </div>
     </div>
   </section>
@@ -206,6 +226,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA/lean/check.sh
+python3 holdouts/1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA/py/phasemap.py machine 6
+g++ -O2 -o phasefast holdouts/1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA/c/phasefast.cpp &amp;&amp; ./phasefast 30000000
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA 1000000000
 python3 holdouts/1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/py/bitmodel.py exhaust 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA E 6
 ./tmrun 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA 400000000000 at E R 400 &gt; log &amp;&amp; python3 holdouts/1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/py/bitmodel.py events 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA E log</code></pre>

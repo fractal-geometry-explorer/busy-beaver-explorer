@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two token queue machines: long series of walls come from ladders at the left end",
+ "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB: in front of tokens 1 2 1 2 ... the left end sends one wall for each token, and in front of 1 3 1 3 ... two. When it is about five times as far out, these walls reach the right end as a long series of nearly the same length: 119 of 121 long stretches of equal arrivals have such a row at the right place, in each of the two runs. A series of more than 4,872 pairs in the latest round predicted a ladder of more than 11,000 tokens, and one of 11,832 was found at the place. Series of single walls never halt while they last. Computed, not proved; both machines stay open.",
+ "rests": "computed (ladders.py)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "screen",
+ "title": "The 29 F11 decode machines sorted by defect count: 9 have a full sea with a bounded handful of defects",
+ "text": "A defect counter (<code>tools/seas/defects.py</code>) reads 61 tape snapshots per machine from 10^6 to 10^10 steps and counts the gaps between domains of the periodic background (<code>holdouts/F11_SEAS.md</code>, part 3). Nine machines keep a sea over at least 97% of the tape and never more than 29 defects on tapes of 100,000 to 200,000 cells; 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD and 1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF never have more than 4. One more (1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA) has a full sea with a slowly growing count, like three of the four G10 defect gases. Three have a sea with a few wide irregular zones, and in the other 16 the defect count grows with the tape.",
+ "rests": "computation (runs to 10^10 steps); no new Lean",
+ "machines": [
+  "1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE",
+  "1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF",
+  "1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA",
+  "1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD",
+  "1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF",
+  "1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---",
+  "1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB",
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB",
+  "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD",
+  "1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---"
+ ]
+}

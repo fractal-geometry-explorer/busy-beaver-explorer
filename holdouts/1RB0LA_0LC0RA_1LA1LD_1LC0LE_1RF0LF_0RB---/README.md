@@ -1,7 +1,7 @@
 # 1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---
 
-bbchallenge id 69753. One of the six-state holdouts whose halting from blank tape is open. Group G01.
-**Family:** Domain builder: a block of ones at the fast end frozen into ever longer domains.
+bbchallenge id 69753. **It halts**, at step 47,162,564,222,853,064,997 (Lean theorem with `native_decide`, 25 December 2026). Group G01.
+**Family:** Domain builder: a one-way cascade of cells.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -14,7 +14,7 @@ bbchallenge id 69753. One of the six-state holdouts whose halting from blank tap
 
 ## What it does
 
-The question is open. The tape is a sequence of domains, each a periodic pattern (mostly built from `10`, `0111` and blocks of 1s), separated by walls that barely move. At the left end a block of 1s grows by about two cells per visit of the head until it is frozen into a domain of `10`s, and a new block starts. The right end grows by one cell at rare events (62 in 3·10^9 steps). No macro map is known.
+The tape is a sequence of domains, each a periodic pattern (mostly built from `10`, `0111` and blocks of 1s), separated by walls that barely move. At the left end a block of 1s grows by about two cells per visit of the head until it is frozen into a domain of `10`s, and a new block starts. The right end grows by one cell at rare events (62 in 3·10^9 steps).
 
 ### Domains and walls
 
@@ -24,12 +24,39 @@ One row every 2 visits of the head to the left end, in state E (time runs down),
 
 The tape is made of stretches of different repeating patterns (domains) separated by walls that stay in place. At the left end, a block of 1s grows by about two cells per visit of the head; at some moment the whole block is turned into a domain of `10`s (the grey wedges) and a new block starts. The domains are then rewritten by later sweeps into other patterns (dark), while their walls stay put. The right end grows by one cell at rare events.
 
-A halt needs F reading 1; no candidate configuration has been seen. What triggers the freezing of the block, and what the domains encode, is the next thing to find.
+A halt needs F reading 1. It happens far to the left (next section), and looks like two walls meeting in the wrong way (an observation, not proved).
+
+## Why it halts
+
+**The tape is a one-way cascade.** When the head enters a cell from the right, it comes back to the right in a state fixed in advance: a
+visit in state A comes back in B, C in A, D in B, F in B, and E in F (the cell held 0) or B (it held 1). So the right side learns nothing
+about the left, and each cell turns the word of visits (letters) it receives into the word it passes on:
+
+| the cell holds | A | C | D | E | F |
+|---|---|---|---|---|---|
+| 0 | becomes 1, nothing | A | becomes 1, CAC | becomes 1, nothing | nothing |
+| 1 | AC | becomes 0, D | left neighbour 0: becomes 0, E; left neighbour 1: EC | FC | **halt** |
+
+**The run.** The right part of the tape (the start cell and everything right of it) sends 2156 letters to the left before the halt, in
+387,408 of its own steps. A blank block of 2^S cells is a binary tree with shared subtrees, and a table holds what each tree does with a
+letter repeated 2^j times (`c/cascade.cpp`). The word passes 109 blocks and makes F read a 1 in the next one, 2^30 cells that start
+5,368,709,120 cells left of the start. The first 2155 letters alone do not halt.
+
+**The proof.** `lean/Cascade.lean` proves the table above, `lean/Fast.lean` that the table method is sound whatever guesses it is given,
+`lean/Source.lean` the part right of the start (all kernel). `lean/blocks/` evaluates the 113 blocks (the last three show that the letters
+sent on before the halt come back) and `lean/Halts.lean` puts them together: `halts : HaltsFromBlank`. These 114 evaluations use
+`native_decide`, so they rest on Lean's compiler as well as on its kernel.
+
+**The halting step** is number 47,162,564,222,853,064,997 (47,162,564,222,852,677,589 left of the start, 387,408 at the start and right of
+it). This count is made by `cascade exact` and is not part of the Lean proof; it agrees with direct runs wherever they can be compared.
 
 ## What is established
 
 | level | claim | where |
 |---|---|---|
+| native | **It halts from blank tape.** The 113 blocks and the right part are evaluated by compiled Lean code; everything else is checked by the kernel. | `halts`, `lean/Halts.lean`; `lean/check_halt.sh` |
+| kernel | **One-way cascade, and the soundness of the fast evaluator.** | `lean/Cascade.lean`, `lean/Fast.lean`, `lean/Source.lean` |
+| trusted | **The halting step is 47,162,564,222,853,064,997.** | `c/cascade.cpp`, `py/steps.py` |
 | kernel | **The halting configurations.** The machine stops exactly when it reads the symbol of a halting transition (F1); the generated statement covers every configuration. | `step_none_iff`, `lean/Blank.lean` |
 | kernel | **No halt in the first 10,000 steps.** The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel. | `blank_runs_kernel`, `lean/Blank.lean` |
 | native | **No halt in the first 10^7 steps.** The same run, evaluated by compiled code. | `blank_runs_native`, `lean/Blank.lean` |
@@ -38,13 +65,12 @@ A halt needs F reading 1; no candidate configuration has been seen. What trigger
 | trusted | **Rare events at the right end.** Up to 3·10^9 steps the right end grows 62 times (at 9176, 13365, 18394, …, 2173474752, 2810209489), and its position moves from 42 to 70 cells right of the start between 7.6·10^6 and 1.9·10^9 steps. | `py/analyse.py records` |
 | heuristic | **Domains with frozen walls.** In the defect picture (period 4) the tape is cut into regions by vertical, i.e. stationary, walls; new regions are born at the left end with lengths that grow from one to the next. | the picture `pages/holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/defects.png` |
 | heuristic | **Growth shape: exp/sqrt.** Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a bouncer-like shape) (fitted exponent 0.512). Right of the start it grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a counter or of a Collatz-like map whose values are written on the tape (fitted exponent 0.09). | `tools/py/bbtools/triage.py` |
-| open | **Does it halt from blank tape?.** Not known. Next step: Find what freezes the left block (a signal from the right end?), the sequence of block lengths, and the rewriting rules of the domains; then accelerate by domain events. | README.md, Further work |
 
 Levels: kernel = checked by Lean's kernel; native = Lean with `native_decide`; trusted = a computation in this repository (C or Python) that is not formally verified; heuristic = an argument or an observation of pictures, not a proof.
 
 ## Further work
 
-Find what freezes the left block (a signal from the right end?), the sequence of block lengths, and the rewriting rules of the domains; then accelerate by domain events.
+A version for Coq, or one that needs only the kernel, would remove the trust in Lean's compiler.
 
 ## First look
 
@@ -59,11 +85,9 @@ start, 65 right), 35,869 ones.
 
 ## Files
 
-- `lean/Rules.lean`: the shift rules, generated by `py/rules.py` with `bbtools.symtm.prove` (shared helper: `holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/py/sweeps.py`).
-- `py/analyse.py image`: the defect picture `pages/holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/defects.png`; `py/analyse.py records`: the bursts of growth at the slow end (up to 3·10^9 steps, several minutes).
-
-## Files
-
+- `c/cascade.cpp`: the exact compressed run (modes `word`, `run`, `exact`, `probe`; usage at the top of the file); `c/direct.cpp`: the same
+  cascade cell by cell, for comparison.
+- `py/gen_blocks.py`: writes `lean/Words.lean`, `lean/blocks/` and `lean/Halts.lean`; `py/steps.py`: the steps of the right part and the comparison with the raw machine.
 - `lean/Rules.lean`: the shift rules, generated by `py/rules.py` with `bbtools.symtm.prove` (shared helper: `holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/py/sweeps.py`).
 - `py/analyse.py image`: the defect picture `pages/holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/defects.png`; `py/analyse.py records`: the bursts of growth at the slow end (up to 3·10^9 steps, several minutes).
 
@@ -91,5 +115,6 @@ of: D with 1 two left, 1 left, 1 under the head.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/lean/check.sh
+holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/lean/check_halt.sh      # the halt; a few minutes
 python3 holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/py/rules.py && git diff --exit-code holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/lean/Rules.lean
 ```

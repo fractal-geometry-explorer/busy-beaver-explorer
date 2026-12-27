@@ -123,6 +123,8 @@ fails from `EO [b, a, b, a] none 1`, it never halts (Lean). See the section abov
 
 Open. The claims with what each rests on are in `status.json` and the proof-status page.
 
+**The near-end orbit (23 December 2026, heuristic).** The README of `1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF` ("The near end runs on its own", `c/nearend.cpp`) follows only the nearest 2,500 letters of the zone from epoch end to epoch end. From this start (`START=C`) the near end falls into the same cycle of 17 epoch-end words as that machine's own start, and no failure occurs in 3,000 epochs: the prediction is that this machine never halts. Not a proof; it rests on one unproved statement (the zone is clean except near the head at epoch ends).
+
 ## Deciders tried (F11, 13 November 2026)
 
 None closes. Each reaches a halting configuration in its abstraction, which says nothing about halting.

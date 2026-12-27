@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two token queue machines: where the row that makes walls get stuck comes from",
+ "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB: three equal bunches of five walls from the left end can leave the row that turns the next wall into a long token. In 25 million tokens of a run this recipe holds in 88 of 101 cases and explains 89 of 100 long tokens from that row. If only two walls side by side come next, after an even rest, the long token stays alone and makes a long ladder, whose length two simple formulas give on test tapes. Computed, not proved; both machines stay open.",
+ "rests": "computed (row_source.py)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

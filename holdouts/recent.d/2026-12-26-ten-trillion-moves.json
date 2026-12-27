@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "hunt",
+ "title": "A halt hunt of ten trillion moves ends without a halt",
+ "text": "1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF halts exactly when a block of 1s whose length is a power of two stands alone on the left. A run of the map on block lengths to 10,000,000,000,035 moves (about 5*10^36 steps of the machine, estimated) met no such block. Nothing seems to protect these lengths, so the machine probably still halts, but the chance in the next factor of ten is only 5 to 7%.",
+ "rests": "Lean's kernel for the halting condition; a C++ program for the run, compared with a second program for the first 3 billion moves only",
+ "machines": [
+  "1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF"
+ ]
+}

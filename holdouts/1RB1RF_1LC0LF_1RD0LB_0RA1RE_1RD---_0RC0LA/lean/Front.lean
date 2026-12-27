@@ -13,7 +13,7 @@ as in `Pass.lean`. Here:
 * `front_step` and `front_run` chain them: as long as `core` is defined, every pass adds a W and eats a `Z`.
 -/
 
-namespace H89727
+namespace U89727
 
 open TM
 
@@ -119,4 +119,4 @@ theorem front_run (j : Nat) (gs gs' : List Grp) (h : frontIter j gs = some gs') 
       rw [show k + (j + 1) = k + j + 1 by omega]
       exact ⟨n1 + n2, steps_seq trans hs1 hs2⟩
 
-end H89727
+end U89727

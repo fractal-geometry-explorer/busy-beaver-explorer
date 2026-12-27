@@ -1,0 +1,34 @@
+{
+ "1RB1RA_1RC1LB_1LD0RA_---0LE_1LC0LF_1RE0LB": {
+  "machine": "1RB1RA_1RC1LB_1LD0RA_---0LE_1LC0LF_1RE0LB",
+  "theorem": "Macro.lean: next_sound for the macro step on X ls n cs, with its step count (behind halts_iff_run and the super step)",
+  "spec": "macro_bb6b.py",
+  "orbit": {
+   "matched": 376,
+   "last_k": 26052,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 385729752,
+   "last_raw": 847210216,
+   "seeking_k": 28420,
+   "wait": 152789784
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 590,
+   "inside_ok": 589,
+   "inside_halt": 1,
+   "inside_out": 10,
+   "outside": 0,
+   "outside_agree": 0,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": [],
+   "costs": 589
+  },
+  "seconds": 69
+ }
+}

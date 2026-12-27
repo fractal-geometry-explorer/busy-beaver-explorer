@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-21",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---: rebuild cases the run never meets, in Lean",
+ "text": "Toward the whole-tape invariant. <code>lean/Cases.lean</code> proves the fuel/gap cases that a proof needs but the run never meets: fuel level with the gap (both parities), one pair past an even gap, one past an odd gap for any run on Q, two past an odd gap. Each ends in the nesting head the existing tails finish. <code>py/cases.py</code> lists what stays open over generic starts (one-mover right blocks, a one-pair next mover, frozen bits below). Kernel, axioms propext and Quot.sound.",
+ "rests": "Lean kernel; py/cases.py",
+ "machines": [
+  "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---"
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "negative",
+ "title": "Counting local patterns cannot settle the wall machine; its worst case is known",
+ "text": "1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA: it halts only if its irregular left part destroys the whole regular right part. The most destructive left part found is 1010...10, at 1.25 cells per cell, far too little for the run. A proof by weights on groups of up to 9 neighbouring cells is impossible: the best weights leave the full loss rate of that left part unpaid. A rough random model puts the chance of a halt at about 10^-10,000.",
+ "rests": "computation (Python and C++), not a proof",
+ "machines": [
+  "1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA"
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "nonhalting",
+ "title": "1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC never halts: Eric Marion's Coq proof, rebuilt here",
+ "text": "Eric Marion published a Coq proof (emmarion/bb6-175438) that this machine never halts. We rebuilt all 8,749 files from source with Coq 8.20.1: no error, no axioms. A second statement of the machine, written here independently, follows from it. The run is cut into levels; the blank tape reaches level 18, and every level from 18 on leads to the next. Two machines with the same pass rule stay open.",
+ "rests": "outside Coq proof, compiled here (no axioms)",
+ "machines": [
+  "1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC"
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC: followed exactly to the start of its next rebuild",
+ "text": "After the present counter has turned into a slower one (5.79&middot;10<sup>19</sup> sweeps from now), that one is followed in the same way: its carry acts word by word, the tables are learned from the machine, the streams are periodic. It ends 1.5&middot;10<sup>17</sup> sweeps later, when the block of 58,019,099,112,297,856,786 words is rewritten and a rebuild starts. With stand-in blocks the rebuild counts the block down one word per doubling of the time. No halt up to there; the machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC"
+ ]
+}

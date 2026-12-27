@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: why the units of the real run keep larger gaps",
+ "text": "In 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB the units in front let only a few rhythms of the head through. A complete search with these rhythms gives exactly the smallest gaps of the real run for 23 of 29 kinds of neighbours, and with them no row of whole units halts in a visit that crosses each place at most 34 times. A faster simulator followed the run to 10^14 steps and found long regular stretches in the row, up to about 7,000 units. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}

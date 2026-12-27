@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-21",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC: two fronts at any distance, and one front through any wall terrain, never halt (exact post*)",
+ "text": "In the stack model of 1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC, two tokens alone in a run of 13s were modelled as a one-counter system (the gap on the stack) and one front crossing walls as a pushdown system (the terrain ahead on the stack). post* over every gap reaches 26 pair states and 23 single tokens and no halt; over every wall terrain it closes with 544 window states and no event. The rule table shows the fronts are base-4 digits (a front passes one trip in four) and the count of 13s between consecutive fronts only shrinks, by one per four passes of the left front. The left end, the right end and three fronts meeting at once are not covered.",
+ "rests": "trusted computation (exact post* with an independent re-check; uniform large-gap rules and the isolation radius checked numerically, the terrain model compared with 24,895 direct trips)",
+ "machines": [
+  "1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC"
+ ]
+}

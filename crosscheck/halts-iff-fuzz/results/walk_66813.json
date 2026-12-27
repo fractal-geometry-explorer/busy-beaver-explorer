@@ -1,0 +1,33 @@
+{
+ "1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA": {
+  "machine": "1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA",
+  "theorem": "Walk.lean: wstep_good (one step of the base 31/10 walk on cfgW w, w ok) and BlankRun.lean: blank_to_17",
+  "spec": "walk_66813.py",
+  "orbit": {
+   "matched": 13,
+   "last_k": 12,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 374475636,
+   "last_raw": 441127134,
+   "seeking_k": 13,
+   "wait": 558872866
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 527,
+   "inside_ok": 526,
+   "inside_halt": 1,
+   "inside_out": 29,
+   "outside": 11,
+   "outside_agree": 11,
+   "outside_differ": 0,
+   "outside_out": 33,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 30
+ }
+}

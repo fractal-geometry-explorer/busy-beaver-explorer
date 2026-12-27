@@ -63,14 +63,14 @@ canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;border
 
 <header class="band" style="padding-bottom:14px">
 <div class="w">
-<nav class="nav" aria-label="Sections"><a href="#question">The question</a><a href="#models">The model</a><a href="#try">Run a machine</a><a href="#sims">Simulations</a><a href="#table">Table use</a><a href="#bounds">Proved bounds</a><a href="#stuck">The stuck lemma</a><a href="#status">Status</a><a href="#code">Code and data</a></nav>
+<nav class="nav" aria-label="Sections"><a href="#question">The question</a><a href="#models">The model</a><a href="#try">Run a machine</a><a href="#sims">Simulations</a><a href="#small">Small N, exactly</a><a href="#table">Table use</a><a href="#bounds">Proved bounds</a><a href="#stuck">The stuck lemma</a><a href="#status">Status</a><a href="#code">Code and data</a></nav>
 <div id="question" style="margin-top:26px">
 <h1>How many random Turing machines are independent of ZFC?</h1>
 <p>Take all Turing machines with <b>N</b> states and two symbols and exactly one halting transition, start each on a blank tape, and ask: does it halt? For some machines the answer can't be proved or refuted in ZFC, the usual axioms of mathematics. What share of machines are like that, as <b>N</b> grows?</p>
 <p>Nobody knows the limit. This page sets out what can be proved, what simulations of more than 300,000 random machines show, and the one unproved lemma that would move the proven bound. Every demo below runs in your browser.</p>
 <div class="big">
 <div><b>&ge; c&middot;N<sup>&minus;156</sup></b><span>proved floor on the independent share, from the smallest known independent machine (155 states)</span></div>
-<div><b>&le; 79.7%</b><span>ceiling on the independent share for large N: routine to prove, not yet written out</span></div>
+<div><b>&le; 79.7%</b><span>proved ceiling on the independent share for large N</span></div>
 <div><b>0.2%</b><span>share left undecided in simulation at N = 100,000 once the step budget is raised to 1,000&times;N</span></div>
 </div>
 <p class="small mut">One fact drives everything here: <b>a halting machine is never independent</b>, because writing out its run proves that it halts. So the independent machines are non-halting machines whose non-halting ZFC can't prove. To cap their share you need a floor on machines that are <em>provably</em> settled, and a ceiling on halting doesn't give one.</p>
@@ -133,6 +133,24 @@ canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;border
 </div>
 </section>
 
+<section class="band" id="small">
+<div class="w">
+<h2>Small N, exactly</h2>
+<p>For 2 to 5 states there is nothing to sample. The longest halting times are proved (6, 21, 107 and 47,176,870 steps), so a machine that runs longer never halts, and every machine can be sorted. An enumeration of all machines of each size, 63.4 trillion of them at N = 5, gives the exact shares. With one halting transition:</p>
+<div class="scroll"><table>
+<thead><tr><th>N</th><th>halts</th><th>cycler</th><th>translated cycler</th><th>other non-halting</th><th>halts, sampled</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>42.480%</td><td>2.051%</td><td>55.469%</td><td>0</td><td>42.21%</td></tr>
+<tr><td>3</td><td>38.275%</td><td>3.556%</td><td>58.108%</td><td>0.062%</td><td>38.38%</td></tr>
+<tr><td>4</td><td>35.446%</td><td>4.578%</td><td>59.871%</td><td>0.105%</td><td></td></tr>
+<tr><td>5</td><td>33.361%</td><td>5.316%</td><td>61.187%</td><td>0.137%</td><td>33.18%</td></tr>
+</tbody></table></div>
+<p>The sampled runs agree with the exact values. Small machines sit on the falling side of the dip described below: the halting share drops from 42.5% at N = 2 to about 15.6% near N = 300, and climbs back to the N = 5 value only between N = 10<sup>6</sup> and 10<sup>7</sup>. The formula <span class="math">P</span>(halt) = <span class="math">E</span>|<span class="math">U</span>| / 2<span class="math">N</span> of the next section holds as an exact equality of fractions at each of these sizes.</p>
+<p>All of these machines are settled, and the two loop checks settle nearly all of them. The last column is machines that never halt without ever looping: 0.14% at N = 5 (an upper bound there, because loops were searched for over a limited number of steps). In the Busy Beaver count the halting shares are 47.184%, 45.132%, 43.518% and 42.193%; of the 63,403,380,965,376 five-state machines, exactly 26,751,695,615,616 halt.</p>
+<p class="small mut">Method, checks and code: <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/tree/main/random-machines#small-n-exactly-n--2-to-5">the Small N section of the README</a>. The same halting and cycler counts come out of a one-by-one simulation of every table for N = 2 and 3.</p>
+</div>
+</section>
+
 <section class="band" id="table">
 <div class="w">
 <h2>Halting follows how much of its table a machine uses</h2>
@@ -159,8 +177,8 @@ canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;border
 <p>Fix a machine M with k states whose non-halting is independent of ZFC. An N-state machine that copies M's table on its start state plus k &minus; 1 other states is also independent, because its other states are never reached. Fixing those 2k transitions costs a factor of about (4N)<sup>&minus;2k</sup>; choosing which states play M's roles gains about N<sup>k&minus;1</sup>. So the independent share is at least c&middot;N<sup>&minus;(k+1)</sup>.</p>
 <p>Yedidia and Aaronson's machine had 7,910 states (2016); Riebel's had 745 (2023), which is the figure the original write-up used. The bbchallenge wiki lists 155 states as of 12 December 2026, so k = 155 and the floor is about N<sup>&minus;156</sup>. It tends to 0, and no argument of this kind can give a constant: hard-wiring any fixed behaviour forces specific transitions, each of probability about 1/N.</p>
 
-<h3>A ceiling: halting transitions nobody can reach <span class="tag t-routine">routine, not written out</span></h3>
-<p>Draw the table as a graph: each state has two arrows, one per symbol read, to the states it moves to. If the halting transition belongs to a state you can't reach from the start state, the machine can never halt, and checking this is a finite search that ZFC can do. In a random graph with two random arrows per state (the halting transition has no arrow, which changes nothing in the limit), a share &theta; &asymp; 0.797 of the states is reachable, where &theta; solves &theta; = 1 &minus; e<sup>&minus;2&theta;</sup> (the standard exploration argument, as in Karp 1990).</p>
+<h3>A ceiling: halting transitions nobody can reach <span class="tag t-proved">proved</span></h3>
+<p>Draw the table as a graph: each state has two arrows, one per symbol read, to the states it moves to. If the halting transition belongs to a state you can't reach from the start state, the machine can never halt, and checking this is a finite search that ZFC can do. In a random graph with two random arrows per state (the halting transition has no arrow, which changes nothing in the limit), a share &theta; &asymp; 0.797 of the states is reachable, where &theta; solves &theta; = 1 &minus; e<sup>&minus;2&theta;</sup> (an exploration argument; the <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/random-machines/proofs/CEILING.md">full proof</a> is written out, with an error term of order &radic;(log N / N)).</p>
 <p>The single halting transition belongs to a uniformly random state, so it is unreachable with probability 1 &minus; &theta; &asymp; 20.3%. Those machines provably never halt, so <b>the independent share is at most 79.7% + o(1)</b>.</p>
 <div class="pan">
 <p style="margin-top:0">Check it: draw random tables and count how often the halting transition is unreachable from the start state.</p>
@@ -207,7 +225,7 @@ canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;border
 <thead><tr><th>statement</th><th>status</th></tr></thead>
 <tbody>
 <tr><td>Independent share &ge; c&middot;N<sup>&minus;156</sup></td><td><span class="tag t-proved">proved</span></td></tr>
-<tr><td>Independent share &le; 79.7% + o(1)</td><td><span class="tag t-routine">routine, not written out</span></td></tr>
+<tr><td>Independent share &le; 79.7% + o(1)</td><td><span class="tag t-proved">proved</span></td></tr>
 <tr><td>P(halt) = E|U|/2N; birthday floors; visited share 1 &minus; e<sup>&minus;2x</sup></td><td><span class="tag t-proved">proved</span></td></tr>
 <tr><td>Random-walk lemma for a simple random walk (window sum &le; about 24)</td><td><span class="tag t-proved">proved</span></td></tr>
 <tr><td>Stuck lemma, giving independent &le; about 65.4%</td><td><span class="tag t-conj">conjecture</span></td></tr>

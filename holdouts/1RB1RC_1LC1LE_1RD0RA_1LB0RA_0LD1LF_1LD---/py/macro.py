@@ -7,6 +7,8 @@ A counter c is (10)^c, written (1010)^b+1 for c = 2b + 2 and (1010)^b 1 0 for c 
              E (k odd), the counter's cells turned into 1^(2k+4);
   cross_*  : E on a separator 0 crosses the counter left of it, to the next separator, in D (even) or E (odd);
   turn_*   : E on a separator 1 or D on a separator 0: the counter left of it loses one and the head turns right in C;
+  join_*   : E on a separator 1 with an empty counter left of it and a separator 0 beyond: the head runs on through
+             the next counter d, and separators and counter become one block 1^(2d+2) (used by lean/Rebuild.lean);
   ret_*    : C crossing 1^(2j+1) 0 1 back to the right (restoring the counters), and at the end 1^(2j+1) to the visit.
 
 usage: python3 macro.py > ../lean/MacroRules.lean
@@ -41,6 +43,15 @@ for s in "01":
             (f"turn{q}_e{s}", f"{q} on a separator {w}, counter c+1 = 2b+2 left of it: it loses one, C turns right.",
              f"L {s} (1010)^b 1 0 1 0 {q}> {w} R", f"L {s} (1010)^b 1 0 0 1 C> 1 R"),
         ]
+for s in "01":
+    RULES += [
+        (f"join_z{s}", f"E on a separator 1, an empty counter and a separator 0 left of it, then d = 0 (next separator {s}).",
+         f"L {s} 0 E> 1 R", f"L D> {s} 1 1 R"),
+        (f"join_e{s}", f"The same with d = 2b+2: everything becomes one block of 1s.",
+         f"L {s} (1010)^b+1 0 E> 1 R", f"L D> {s} (1111)^b+1 1 1 R"),
+        (f"join_o{s}", f"The same with d = 2b+1.",
+         f"L {s} (1010)^b 1 0 0 E> 1 R", f"L E> {s} 1 1 (1111)^b 1 1 R"),
+    ]
 RULES += [
     ("ret_z", "C over 1 0 1 (j = 0).", "L 1 C> 1 0 1 R", "L 0 1 0 1 C> R"),
     ("ret_o", "C over 1^(2j+1) 0 1, j = 2b+1.", "L 1 C> 1 1 1 (1111)^b 0 1 R", "L 1 (0101)^b 0 0 1 0 1 C> R"),

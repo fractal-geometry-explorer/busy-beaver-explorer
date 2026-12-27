@@ -4,6 +4,9 @@
 // tape after every round (checked token for token against py/tokz.py at round 3,000 and against the plain
 // version of this engine at rounds 8,000 and 30,000).
 //
+// With -DTHIRD it runs the rounds of 1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF instead: the same words and the same
+// counter, other rules for the defect (py/defect.py of that machine lists them).
+//
 // What makes it fast:
 //  * a carry (a number of visits of A) is a run-length coded bit string, lowest bit first, so a doubler,
 //    a digit or a defect step costs O(1) whatever the size of the carry, and a run of L's is skipped at once;
@@ -193,6 +196,33 @@ void Eh(ll i){
   if(u=='I'){ T[j]='O'; T[j+1]='1'; return; }
   adj("E0",j);
 }
+#ifdef THIRD
+// one visit to the defect at i, for the rules of 1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF; n visits are waiting
+void third(Bits &n, ll i){
+  char t=T[i];
+  if(t=='z'){ T[i]='1'; n.dec(); return; }
+  ncross++;
+  while((ll)T.size()<i+3 && more());
+  ll left=(ll)T.size()-i-1;                      // words behind the defect, up to 2
+  auto died=[&](int kind){ dies.push_back({kind,i}); if(--alive==0) dead=true; };
+  if(left==0){ T[i]='I'; died(t=='x'?1:2); return; }
+  char u=T[i+1];
+  if(u=='O'){ T[i]='O'; T[i+1]=t; n.dec(); return; }
+  if(t=='x' && u=='L') return;                   // An goes through words L itself
+  if(t=='x' && u=='I'){
+    if(left==1){ T[i]='L'; T.pop_back(); died(3); return; }
+    T[i]='L'; T[i+1]='1'; Bits one; one.set_one(); An(one,i+1); n.dec(); return; }
+  if(t=='1' && u=='L'){ T[i]='x'; T[i+1]='O'; n.dec(); return; }
+  if(t=='1' && u=='I'){
+    char v= left>1?T[i+2]:'O'; T[i]='O'; Bits m; m.set_one();
+    if(v=='O'){ T[i+1]='L'; if(left>1) T.erase(T.begin()+i+2); m.set_pow2(1); died(0); }
+    else if(v=='I'){ T[i+1]='I'; T[i+2]='1'; }
+    else if(v=='L'){ T[i+1]='I'; T[i+2]='x'; m.set_pow2(1); }
+    else adj("1 I",i);
+    An(m,i+2); n.dec(); return; }
+  adj("third",i);
+}
+#endif
 void An(Bits &n, ll i){
   while(!n.zero()){
     if(dead){ pend.push_back({i,n}); return; }
@@ -204,6 +234,10 @@ void An(Bits &n, ll i){
       n.shl(j-i); i=j; continue; }
     if(t=='O'){ char b=n.pop_bottom(); T[i]= b?'I':'O'; i++; continue; }
     if(t=='I'){ char b=n.pop_bottom(); T[i]= b?'O':'I'; if(b) n.inc(); i++; continue; }
+#ifdef THIRD
+    if(t=='x' && i+1<(ll)T.size() && T[i+1]=='L'){ T[i]='L'; T[i+1]='x'; i++; n.shl(1); ncross++; continue; }
+    third(n,i); continue;
+#endif
     if(t=='z'){ T[i]='1'; n.dec(); continue; }
     if(t=='x'){
       ncross++;
@@ -257,14 +291,19 @@ void norm(){
 int main(int argc,char**argv){
   if(argc<2){ fprintf(stderr,"usage: toksim ROUNDS [EVERY] [DUMP_ROUND] [RECORD_FILE]\n"); return 1; }
   ll R=atoll(argv[1]); ll EVERY=argc>2?atoll(argv[2]):10000; ll DUMP=argc>3?atoll(argv[3]):-1;
-  const char*s0="LLLzLLOLOI"; T.assign(s0,s0+strlen(s0)); T.reserve(5*R+100); Z.init();
+#ifdef THIRD
+  const char*s0="LLLLLLLLLLxOIILIIOIILLOOOIOL"; ll k0=13;
+#else
+  const char*s0="LLLzLLOLOI"; ll k0=6;
+#endif
+  T.assign(s0,s0+strlen(s0)); T.reserve(5*R+100); Z.init();
   ll reach=0, cnt=0; double losssum=0; ll maxe=-1, maxe_k=0;
   double minmargin=1e18; ll minmargin_k=0; double minzk=1e9; ll minzk_k=0;
   ll lastreach=0, lr_runmax=0, lr_run=0;
   // checkpoints: TOKSIM_CKPT=FILE writes the tape every TOKSIM_CKPT_EVERY rounds (default 50,000);
   // TOKSIM_RESUME=FILE starts from such a file (the record file is then appended to)
   const char*ck=getenv("TOKSIM_CKPT"); ll CKE=getenv("TOKSIM_CKPT_EVERY")?atoll(getenv("TOKSIM_CKPT_EVERY")):50000;
-  ll k0=6; const char*rs=getenv("TOKSIM_RESUME");
+  const char*rs=getenv("TOKSIM_RESUME");
   if(rs){ FILE*f=fopen(rs,"r"); if(!f){ fprintf(stderr,"cannot read %s\n",rs); return 1; }
     ll kk; if(fscanf(f,"%lld\n",&kk)!=1) return 1; T.clear(); int c;
     while((c=fgetc(f))!=EOF && c!='\n') T.push_back((char)c);
@@ -277,6 +316,10 @@ int main(int argc,char**argv){
     alive=0; for(char c:T) if(c=='x'||c=='1'||c=='z') alive++; dead=false; Bits one; one.set_one(); An(one,0); flush();
     T.insert(T.begin(),'x'); norm();
     Z.len=Z.bitlen(); if(Z.len==0) while(!T.empty() && T.back()=='O') T.pop_back();
+#ifdef THIRD
+    if(k<100){ while(more()); while(T.back()=='O') T.pop_back();     // x I in front of blank tape is L
+      if(T.size()>1 && T.back()=='I' && T[T.size()-2]=='x'){ T.pop_back(); T.back()='L'; } }
+#endif
     absorb();
     ll nm=0; // markers: the round's new defect only (scan cheap region? count all)
     bool usual = dies.size()==1 && dies[0].kind==0;

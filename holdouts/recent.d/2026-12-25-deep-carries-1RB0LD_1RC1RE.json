@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "evidence",
+ "title": "A walker machine can halt only at one exact tail length",
+ "text": "1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA is now a map on two lists of numbers, proved in Lean, with an exact description of how it would halt. Only a rare deep carry whose tail has one exact length does it, and the tail doubles between deep carries, so a halt is extremely unlikely. This is an estimate, not a proof; the machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA"
+ ]
+}

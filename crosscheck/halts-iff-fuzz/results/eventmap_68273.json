@@ -1,0 +1,33 @@
+{
+ "1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF": {
+  "machine": "1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF",
+  "theorem": "EventMap.lean: visit_sound, visitHalts_sound (no halts-iff: not_halts_of_run only)",
+  "spec": "eventmap_68273.py",
+  "orbit": {
+   "matched": 326,
+   "last_k": 1336,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 251355148,
+   "last_raw": 849267088,
+   "seeking_k": 1484,
+   "wait": 150732912
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 583,
+   "inside_ok": 582,
+   "inside_halt": 1,
+   "inside_out": 17,
+   "outside": 0,
+   "outside_agree": 0,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 31
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "dir": "holdouts/1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Macro"
+ ],
+ "lean_exit": 0,
+ "lemmas": 20,
+ "instances": 240,
+ "confirmed": 238,
+ "exact": 156,
+ "mismatches": [],
+ "unconfirmed": [
+  "H48709.orbit_run i=40 k=122890 z=146: not there after 20000000 steps",
+  "H48709.orbit_run i=38 k=54616 z=149: not there after 20000000 steps"
+ ],
+ "big": 0,
+ "skipped": {},
+ "tables": {
+  "1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB": 240
+ },
+ "other_theorems": 96,
+ "halts": 12,
+ "lemma_instances": {
+  "H48709.a_even": 12,
+  "H48709.a_even_two": 12,
+  "H48709.a_odd": 12,
+  "H48709.a_odd_one": 12,
+  "H48709.aeven": 12,
+  "H48709.aeven_halt": 12,
+  "H48709.aeven_reset": 12,
+  "H48709.aodd": 12,
+  "H48709.aodd_reset": 12,
+  "H48709.d_step": 12,
+  "H48709.d_zero": 12,
+  "H48709.drun": 12,
+  "H48709.dstep": 12,
+  "H48709.dzero": 12,
+  "H48709.halt_even": 12,
+  "H48709.orbit_run": 12,
+  "H48709.reset_even": 12,
+  "H48709.reset_odd": 12,
+  "H48709.start": 12,
+  "H48709.start'": 12
+ }
+}

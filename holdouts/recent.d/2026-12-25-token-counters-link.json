@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two token counters halt together, unless one kind of event occurs",
+ "text": "1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD and 1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA share a table. Lean proves that they halt together as long as the head always reaches the right end of the tape in one particular way, and that it does so for the first 26 times, more than 10^459 steps, in which neither machine halts. The jumps rest on a new rule: the right word changes by a map that ignores the left word. For other left words the condition fails and the two runs part, so the link is not yet unconditional. Both machines stay open.",
+ "rests": "native",
+ "machines": [
+  "1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD",
+  "1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA"
+ ]
+}

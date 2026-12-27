@@ -1,0 +1,20 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "lean",
+ "title": "Sweep transducers and halts-iff in Lean for nine more machines; no word-level invariant on 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---",
+ "text": "tools/sweep-transducer/sweeps.py is the general form of the sweep-transducer script: for any machine it gives the table (direction, state, window of two cells), a run-length simulator and a Lean file with halts_iff. It is run on the nine other machines of the coverage pass (12 to 15 triples each; Lean kernel; simulator agrees with direct simulation on every move to 3 * 10^6 steps, 3 * 10^5 for 1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA, which turns every five steps and is not a sweeper at this window). On 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- the search for a word-level invariant is negative: the window sets at the turns stop growing (131, 303, 520 windows of 8, 12, 16 cells) but are not closed under the sweeps, and changing one run length by up to 3 at the first 11 round starts never leads to a halt within 10^9 steps (227 tapes). No machine is decided.",
+ "rests": "Lean 4 kernel for the halts_iff theorems; the window, closure and perturbation results are trusted computation",
+ "machines": [
+  "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---",
+  "1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---",
+  "1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---",
+  "1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA",
+  "1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---",
+  "1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---",
+  "1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---",
+  "1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA",
+  "1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA",
+  "1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---"
+ ]
+}

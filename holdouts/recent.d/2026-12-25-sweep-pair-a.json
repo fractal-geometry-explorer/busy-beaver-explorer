@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "computation",
+ "title": "Two paired counters run to 10^2336 and 10^2607 steps on proved rules, with no halt",
+ "text": "One new program runs 1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA--- and 1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC--- from blank tape by composing the 120 digit-list rules already proved in Lean. It agrees with single sweeps, lands exactly on the older engine's saved states at up to 2.6*10^261 steps, and passes the next forecast collapse of each machine. The older engine stood at 1.9*10^271 and 6.9*10^351. A deeper run does not show that they never halt; both stay open.",
+ "rests": "computation on rules proved in Lean; the program that composes the rules is trusted",
+ "machines": [
+  "1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---",
+  "1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC---"
+ ]
+}

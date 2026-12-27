@@ -18,6 +18,10 @@ Open.
 - Lean, kernel: the clock for every k and every word, for each tick whose 2^k P-steps all come back, at the right end of the tape (`lean/MirrorBridge.lean`,
   `tick_right_end`, `tick`), proved on the mirror image of the machine (`lean/MirrorMachine.lean`,
   `lean/MirrorRules.lean`, `lean/MirrorClock.lean`) and carried back by a mirror lemma.
+- Lean, kernel (`lean/MirrorTick2.lean`, 21 December 2026): the tick of the second regime for every level, on the
+  mirror image: `L 0 0 0 0 1 1 E> 1^(6+4n) 0 W` reaches `L 1 1 E> 1^(10+4n) 0 W'` in exactly E + 56·2^n − 4 steps
+  whenever W reaches W' by 2^(n+1) P-steps of total cost E (`tick2`; the sweep `rule_sweep2`, one P-step, then the
+  ticks 0..n of `tick`).
 - Lean, kernel (`lean/Rules.lean`): the halting context `B> 1 0 1` (`halt_ctx`) and 11 shift rules; (`lean/HaltPred.lean`) the converse, that every halt passes through `B> 1 0 1` (`halt_iff_2`, `halts_blank_pred_2`).
 - Lean (`lean/Blank.lean`): the halting configurations, no halt in 10,000 steps (kernel), 10,000,000 (`native_decide`).
 - Trusted computation: the exact accelerated run (`holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py`) agrees with `tools/c/tmrun.c` at all 81
@@ -120,9 +124,10 @@ either side.
 
 ## Next steps
 
-Prove the tick of the second regime (`1^N 0 1 0` at the end, the block N growing by 4: the same induction with the
-left context `1 0` in the mirror) and add it to the accelerated run; then describe what a phase end does to the word,
-where the halting context `B> 1 0 1` would have to appear.
+The tick of the second regime is proved (`tick2` in `lean/MirrorTick2.lean`; in the mirror the block has `1 1`
+beside it and four 0s beyond, and the `1 1` moves four cells out per tick). What is left is what a phase end does
+to the word, where the halting context `B> 1 0 1` would have to appear, and a language of words smaller than L1 (the trip lemma for L1 is false)
+(`../R02-clock-word/automata/README.md`).
 
 ## Pages
 
@@ -148,6 +153,18 @@ gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcoun
 
 Tools and the four machines together: [`../R02-clock-word/README.md`](../R02-clock-word/README.md).
 
+## The same map for the other machines with this table (25 December 2026)
+
+`lean/Starts.lean` (kernel) proves that the phase map of `lean/PhaseMap.lean`, started in another state, decides the other holdouts with this table:
+
+| machine | start state | theorem |
+|---|---|---|
+| `1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD` | F | `startF_halts_iff` |
+| `1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---` | D | `startD_halts_iff` |
+| `1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---` | B | `startB_halts_iff` |
+
+All four runs keep their words in L1 (`../R02-clock-word/automata/README.md`) as far as they were followed, but the two lemmas named there, which would have settled all four, are false (last section).
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines
@@ -161,3 +178,22 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 - [`1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD`](../1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD/README.md): rename A→B, B→C, C→D, D→E, E→F, F→A; it is this table started in state F
 
 <!-- end of related machines -->
+
+## The two-list machine (25 December 2026)
+
+The whole run, halt included, is an exact machine on a stack of blocks and a list of runs of 1s, the same for the
+four holdouts of this table. From its tidy states it cannot halt until the list runs out (300,000 random states
+checked, not proved), and no halt was found after that. No finite automaton
+that covers all reachable states was found, so the machine stays open. See `../R02-clock-word/automata/README.md`.
+
+## The two lemmas for L1 are false (25 December 2026)
+
+A trip into the word with runs 1, 22, 1, 1, 2, 5, 2, 1, 1, 2 of L1 (47 cells) halts, and so does a run after a failed
+tick on a word of L1. No word met so far on this run halts, but nothing known keeps it
+that way. A proof needs a smaller language, and a very late halt is possible. See "Halting words in L1" in
+`../R02-clock-word/automata/README.md`.
+
+## Halt hunt on the two-list machine (25 December 2026)
+
+**Computed.** No halt in the first 10^280 steps (before: 2.39·10^248): `../R02-clock-word/automata/two-list/realrun.cpp`
+from `realstart/A.txt`. See "Halt hunt" in `../R02-clock-word/automata/README.md`.

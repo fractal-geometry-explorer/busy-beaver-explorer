@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 22 November 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open; the machine is a probable cryptid.</b> Lean proves the two conversions the sweeps make, the situations that lead to a halt, and that the run is the mirror image of the run of its relative&rsquo;s table started in state D (kernel). Lean also proves (with <code>native_decide</code>, replaying a symbolic class search of 7,030 shapes) that the machine halts from blank tape if and only if its run reaches one tape shape H(P) with P odd. By the programs, H is reached when two block counts M and Q satisfy Q = 3M &minus; 1. The run from blank tape has not hit the line in about 10<sup>95</sup> steps (accelerated, exact); whether it ever does is not known."
+  "<b>The question is open; the machine is a probable cryptid.</b> Lean proves the two conversions the sweeps make, the situations that lead to a halt, and that the run is the mirror image of the run of its relative&rsquo;s table started in state D (kernel). Lean also proves (with <code>native_decide</code>, replaying a symbolic class search of 7,030 shapes) that the machine halts from blank tape if and only if its run reaches one tape shape H(P) with P odd. By the programs, H is reached when two block counts M and Q satisfy Q = 3M &minus; 1. The run from blank tape has not hit the line in more than 10<sup>25,469</sup> steps (accelerated, exact); whether it ever does is not known."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -131,9 +131,15 @@
    "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA --replay '4b2:c@0' --macro 3133000</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>25,469</sup> steps (the node map with exact step counts)",
+   "text": "In the class certificate every piece only shifts, swaps and resets the block counts, so the program keeps each count as a big number plus a small offset, and jumps repeated cycles with the largest number of rounds that every piece allows. It covers 10<sup>12,734</sup> nodes in 40,308,089 jumps, without a halt; the block counts then have about 12,735 digits. The number of steps of each of the 8,015 pieces is a linear function of its variables, fitted and tested on 69,223 plain step-by-step runs, each of which also ended on the predicted tape. The first 20,000 nodes (from step 9,980 to step 7,905,900,782) agree with the run from blank tape cell for cell and step for step. The states after each of the first 100,000 jumps (to 10<sup>1,309</sup> steps) are identical in a second program that does all the arithmetic in full.",
+   "where": "<code>c/shift.cpp</code>; <code>stepcost.py</code>, <code>deep.cpp</code>, <code>blank.c</code>, <code>crosscheck.py</code> of the relative 1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD"
+  },
+  {
    "level": "heuristic",
    "title": "How close the run comes to the line (observed)",
-   "text": "In that run Y is visited 972 times; the closest to the line is |Q &minus; 3M + 1| = 101, and Q &minus; 3M + 1 takes every residue mod 2, 3 and 4, so no simple congruence keeps the run off the line.",
+   "text": "In that run Y is visited 972 times; the closest to the line is |Q &minus; 3M + 1| = 101, and Q &minus; 3M + 1 takes every residue mod 2, 3 and 4, so no simple congruence keeps the run off the line. In the longer run of <code>c/shift.cpp</code>, Q &minus; 3M + 1 took 28,020 values at the visits of Y with M and Q of different parity. The closest one relative to the size of the counts is a factor 10<sup>&minus;3.2</sup>.",
    "where": "<code>py/closure/yline.py run 90</code>"
   },
   {
@@ -160,6 +166,8 @@
   "holdouts/1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA/lean/check.sh",
   "R=holdouts/1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA/py/replay",
   "python3 $R/gen.py --check",
+  "python3 holdouts/1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD/py/closure/stepcost.py holdouts/1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA/py/closure/classes_mod2.json.gz /tmp/m2.txt",
+  "g++ -O2 -march=native -o /tmp/shift holdouts/1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA/c/shift.cpp -lgmpxx -lgmp && /tmp/shift /tmp/m2.txt 0 21 300 1e12",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA 1000000000"
  ],
  "explainer": {
@@ -167,8 +175,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "1.55&middot;10<sup>350</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+    "value": "10<sup>25,469</sup> steps",
+    "text": "No halt when the map on block counts is run with exact big numbers and exact step counts."
    },
    {
     "level": "native",
@@ -257,7 +265,7 @@
    }
   ]
  },
- "summary": "A counter machine in disguise: the tape is a few long blocks of 1s whose lengths change by fixed amounts on every round trip (for long stretches 8 ones leave two blocks and 32 join a third), until a block runs out and the tape is reorganised into a longer epoch. Open. Lean proves (native_decide, replaying a symbolic class search) that it halts iff one checkpoint shape is reached, which by the programs happens when two block counts satisfy Q = 3M - 1; not hit in about 1e95 steps. Accelerated run: no halt in 1.55e350 steps.",
+ "summary": "A counter machine in disguise: the tape is a few long blocks of 1s whose lengths change by fixed amounts on every round trip (for long stretches 8 ones leave two blocks and 32 join a third), until a block runs out and the tape is reorganised into a longer epoch. Open. Lean proves (native_decide, replaying a symbolic class search) that it halts iff one checkpoint shape is reached, which by the programs happens when two block counts satisfy Q = 3M - 1; not hit in more than 1e25469 steps.",
  "family": "two-sided bouncer, words 1111 | 1000, a few counters in epochs; probable cryptid (halting is whether one orbit of block counts hits an exact line)",
  "decision": "open"
 }

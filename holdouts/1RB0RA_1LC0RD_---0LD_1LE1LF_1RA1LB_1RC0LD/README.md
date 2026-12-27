@@ -1,5 +1,8 @@
 # 1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 75665. One of the six-state holdouts whose halting from blank tape is open (group G09: the visited tape grows like the square root of the step count on both sides).
 
 **What it does.** At every visit to the left end the tape is a uniform block `(001)^n`, a steady 77% of the tape, followed by a binary word: single 1s separated by one or three 0s (`01`, `0001`). The head crosses the block with proved shift rules; the binary word is rewritten every round trip like a cellular automaton, with no known rule. The halt (C0) needs E on a 1 with two 0s to its left, which no run has shown. Decision: never halts, by an outside Rocq proof (see below).

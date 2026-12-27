@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD: stalls as finite systems, laws for every block length",
+ "text": "For 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD three counter steps (the base-3 run law, a plain base-3 counter in the other alignment, and the binary counter) are each a short table of transitions inside single tokens, checked against the machine, and each gives a counter of any length by induction. A segment simulator replaces every long part of the tape by its step and runs a stall entry by entry. When the literal cells repeat, the stall's law holds for every block length and width. On 24 sampled stalls, 94 of 154 stages repeat (periods 4 to 2,916 entries), and the count gain per period agrees with plain simulation. Not covered: stall ends (the head sweeping right in F through a number, the only place a halt could come from), and stages with long periods.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD"
+ ]
+}

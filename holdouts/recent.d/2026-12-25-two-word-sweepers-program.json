@@ -1,0 +1,21 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "reduction",
+ "title": "11 two-word sweepers proved to run for more than 10<sup>106</sup> steps",
+ "text": "For 11 open machines, a round of the run is now a short program on base-3 digits and separators, proved right in Lean. Each machine never halts if its program never stops, and it can stop only where the number of visits, doubled at a separator and divided by 3 at a digit, has run out in front of a digit. The Lean kernel runs the first 200 rounds, so all 11 are proved to be still running after 10<sup>106</sup> steps. No verdict changes.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---",
+  "1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA",
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---",
+  "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA",
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---"
+ ]
+}

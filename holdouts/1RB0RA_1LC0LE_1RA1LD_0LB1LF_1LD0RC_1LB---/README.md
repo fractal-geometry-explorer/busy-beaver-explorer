@@ -1,5 +1,8 @@
 # 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 112769, a six-state holdout of group G05 (growth class fixed/sqrt: the tape grows to the left like
 the square root of the step count, the right end hardly moves). **It never halts: Lean proves `never_halts`
 (`lean/OneRun.lean`, kernel only, axioms `propext`, `Classical.choice`, `Quot.sound`).** The machine is a stack of

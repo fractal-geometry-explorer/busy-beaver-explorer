@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-21",
+ "prs": [],
+ "kind": "analysis",
+ "title": "Binary-doubler lead 1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE: a balance law and a two-map price",
+ "text": "In the letter model of 1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE, digits minus doublers changes in each round by exactly the overflows of the end counter minus 3 per stopper, and each round has at most one stopper. From round 250 on, Long49's price follows two affine maps: p' = p + 7*15.771 in a round without a stopper, and p' = p/8 + 7*13.4 in a round with one. The run's minimum price sits on the fixed point of the second map. The left part of the word is frozen, and its round is a finite law P(pi X) = pi V^b P V^a X. Measured over 1,656 rounds, not proved.",
+ "rests": "heuristic (letter-model run; the laws themselves are proved in busycoq/BinDblRound.v)",
+ "machines": [
+  "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE"
+ ]
+}

@@ -103,6 +103,18 @@ the plain run at the first 8 round starts. Here the rounds are seen in a mirror,
   in about 25 minutes. There is no halt in the first 10^24,484 steps, and the word of round 62 has 275,750 tokens.
 - As for that machine, a halt needs a round whose C-calls die out before the last V or Q of the word (see its README).
 
+## The phase map: one map for the four machines with this table (25 December 2026)
+
+Lean (kernel) proves, with no hypothesis, that this machine halts from blank tape exactly when the orbit of the phase map from state E reaches `halt`: `startE_halts_iff` in `../1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/lean/Starts.lean`.
+One step of the map does all the ticks the zeros and the trips allow, then runs cell by cell to the next tick start (`tools/lean/TM/ClockPhase.lean`).
+The table is that of `1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---` in a mirror, with the states renamed, started in its state E.
+The same map, from other start states, decides the other machines with this table: `1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---`, `1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---`, `1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---`.
+
+The round map of `1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---` describes the same run in larger steps; it needs each round to be defined, while this statement has no hypothesis.
+
+Check: the map's tick starts, computed by `R02-clock-word/py/cwmodel.py`, all occur in order in the plain run: 14 map steps in the first 6·10^6 steps (`R02-clock-word/py/orbitcheck.py`).
+Whether the orbit reaches `halt` is open.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

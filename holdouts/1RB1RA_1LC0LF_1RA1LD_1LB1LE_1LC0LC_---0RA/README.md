@@ -22,6 +22,19 @@ step 150,115,972  C 1 e^1132 0 1^2 0 1^8 0 1^8 e 1^9 e 0 1^2 0 1^2 0 1^2 e 1^6 e
 step 200,296,075  C 1 e^1334 1^3 0 1^2 0 1^2 0 1^6 d^2 1^6 d 1^3 d 1^2 0 1^2 e 1^6 e ...
 ```
 
+## The cycle at the right end (25 December 2026)
+
+The end where a halt must happen repeats: every 436 visits the machine adds 1,065 cells there and restores the same 499 cells. It is
+the cycle of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC, whose table this is in a mirror, with the states renamed. Lean proves there, for all three machines
+(`1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/lean/Cycle.lean` and `CycleTwins.lean`: `cycle_C`, `escape_C`), that the end word
+always runs through the whole cycle without a halt, and that some tapes with the same end word leave the cycle afterwards. So the cycle alone does
+not decide this machine. In its own run the cycle starts at step 2,152,784 and has not broken in 10^11 steps
+(365 returns, no halt). Details and programs: the README of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC, same section.
+
+Coming back to the cycle after leaving it does not rule out a halt either. `form_can_halt_C` (`1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/lean/CycleHalt.lean`,
+kernel) is a tape of the form the cycle starts from, with another gap and other frames, that halts after 231,116 steps. Of 93,863 sampled
+ways out of the cycle none halted (the README of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC has the details).
+
 ## Halting
 
 The only halting transition is F0. `bbtools.ctl` finds closed tape languages (windows of 2 to 6 cells) that cover the run but still allow halts, with only a local constraint near the head: at K = 6 the head cell and the cells to its right read `001101` or `001111`.

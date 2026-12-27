@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "search",
+ "title": "How much of a regular stretch is ever lost: measured on every open machine",
+ "text": "One machine was settled by following every loss of the regular stretch at one end of its tape until none was left. That needs a stretch that never loses much. A new program measures the largest loss for all 453 open machines at both ends: 63 ends have a growing stretch that never falls back by 150 cells or more. None is a new candidate: where the stretch would protect the machine, the machines were known already. For 1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA it is also measured how far a disturbance eats into the ordered left end.",
+ "rests": "trusted computation",
+ "machines": [
+  "1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA"
+ ]
+}

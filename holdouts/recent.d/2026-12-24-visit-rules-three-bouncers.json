@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "One table of ten rewrite rules for three holdouts",
+ "text": "The runs of 1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---, 1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA--- and 1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB--- (one transition table, three start states) follow the same ten local rewrite rules at the visits to one end of the tape: all but 11 of 127,596 visits in 3·10<sup>9</sup> steps of each, and no rule predicts a wrong tape. Loading, converting (a block n becomes 5n − 14) and the odd block sizes are all the same two rules. Random lists of blocks never halt, but one altered snapshot does, so the machines stay open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---",
+  "1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---",
+  "1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---"
+ ]
+}

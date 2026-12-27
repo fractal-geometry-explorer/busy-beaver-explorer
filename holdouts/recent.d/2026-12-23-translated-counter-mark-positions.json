@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA: mark positions matter, the grammar plan is refuted",
+ "text": "From the restart tape of 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA, a single mark 3994 or 4001 cells to the right makes the machine halt (plain simulation, 271,808 and 594,435 steps), and so does the real restart of macro step 13,213 with its first gap changed from 1257 to 3487. The halt happens when a walker dies with a mark exactly 16 or 23 cells ahead. So the closed-grammar proof plan of 6 December, which ignored gap lengths, cannot work; a proof needs exact arithmetic for where each walker dies, as for the lone-top sibling 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA, whose proof is not finished. In the real run every such gap has been at least 36,098 cells.",
+ "rests": "plain simulation (higher/anygaps_cex.py); scans with the jump simulator; not a proof",
+ "machines": [
+  "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA"
+ ]
+}

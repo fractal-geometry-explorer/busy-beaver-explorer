@@ -31,8 +31,56 @@ the tape is
 * **The tripling.** With the junction in a later block every round moves one word from the block after it to the
   block before it and adds two: a block of c words that the junction passes comes back as 3c plus what was there,
   which is the 3n, 3n+8 pattern seen in the lists (3, 11 -> 9, 41 -> 35, 123; 51, 107 -> 153, 329). The first block
-  pays one word a round. Not decoded yet: what happens when the junction reaches a separator, when it reaches the
-  tail, and when the first block runs out; these take a bounded number of rounds each.
+  pays one word a round.
+* **Every kind of sweep** (`lean/Sweeps.lean`, kernel, for lists of any length, 25 December 2026): see below.
+
+### The rare events are the same three rules (`lean/Sweeps.lean`)
+
+Read the tape from the left as blocks `(10)^n` split by `s`, up to the first place, the *junction*, where the next cells
+are neither. With R the rest of the tape, which is never read:
+
+| junction after `(10)^b` | becomes |
+|---|---|
+| `11 R` | `(10)^b 10 R` |
+| `010 R` | `(10)^b 101 R` |
+| `00 R`, b >= 2 | `(10)^(b-2) s 1 R` |
+
+The separator before the junction's block then puts `(10)^2` in front of it, the first block pays one word, and the
+blocks between (at least 2 each, any number of them) come back unchanged. A first block of 1 becomes 0. A first
+block of 0 is replaced, with the separator after it, by `(10)^2 1`, a new junction. If the junction is in the first block,
+one word is put in front instead. The junction crossing a separator and the first block running out are
+instances of these rules: for example `<b> 0 <1> s <c>` goes to `<b+4> 1 <1> 0 <c>`, `<b+7> 0 <0> 0 <c>`,
+`<b+7> s <0> 1 <c>`, `<b+7> s <3> 0 <c-1>`.
+
+Lean: `sweep_first`, `sweep_two`, `sweep_one`, `sweep_zero` with `junction_11`, `junction_010`, `junction_00`.
+`lean/sweeps_check.py` compares them with the real run: of the 21,123 sweeps in the first 3*10^8 steps they cover 20,754, and
+every predicted tape is the real one. The other 369 have no junction, or one that involves the end of the tape; almost all of them are
+the `tail_round` above.
+
+### Lists that halt
+
+* **`list_halts`** (`lean/HaltingList.lean`, kernel): from `0^inf D> 0 a^2 s a^5 s a^1 s a^3 s a^2 s a^0 s a^4 1 0^inf`,
+  a tape with every separator whole, the machine makes 31,746 steps and halts. So no invariant that allows every
+  such list can prove that this machine runs for ever. The run from blank tape is not known to reach such a list.
+  `c/findlists.c` found it: 16 of about 243,000 random lists halted.
+* **`cluster_halts`** (`lean/Sweeps.lean`, kernel): a junction `0 1111 0000 1` halts in the same sweep, for any list before it
+  and any tape after it; `cluster_end_halts` is the same with `0 1111 000 1100 1` at the end of the tape.
+  In blocks both begin `0 <0> 1 <0> 1 <0> 1 <1> 0`. The four halting lists looked at also have this
+  cluster at the junction in their last record. The other tripling list,
+  `1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---`, halts at the same cluster.
+
+### Does the real run build the cluster? (25 December 2026)
+
+* **A simulator on the list** (`c/lists.cpp`). It keeps the block lengths as numbers and uses the junction rules, so the
+  plain rounds are done in one stroke. Its tapes equal the machine's at all 39,474 records from the 30th to 1.5*10^9 steps. It ran to 10^20
+  steps (step counts here are estimates to leading order, from the number of sweeps): **the cluster does not form, and no halt.**
+* `0 111 00` at the junction is not a new case: D leaves the same cells of it as of `10 10 10`, so it is a block again.
+* **Why it is unlikely.** The part of the tape right of the junction is only read, so a cluster can come only from
+  places where the first block ran out and left an old junction behind. In random tests on small lists (`c/coincidences.cpp`: about 7,900 lists, the first
+  block forced to run out at chosen moments) the cluster never appeared with fewer than three run-outs close together, and
+  9 times with exactly three. In the real run, two run-outs within 300 cells of each other happened once away
+  from the right end, when the tape was 2,106 cells wide, in 57 run-outs up to 4*10^17 steps. The tape is now about 2*10^10 cells wide. If the
+  places of the run-outs were random, the chance of a cluster later on would be about 10^-13. This is a heuristic: the run has no random element.
 
 ### The run (`c/m5fast.c`)
 
@@ -46,15 +94,15 @@ rounds and each of those rounds is a sweep of the whole tape.
 ## Status
 
 Open. Lean: `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
-`native_decide`), `lean/Rules.lean`, `lean/Rounds.lean`. No halt to 10^12 steps (`c/m5fast.c`). The only halting
+`native_decide`), `lean/Rules.lean`, `lean/Rounds.lean`, `lean/Sweeps.lean`, `lean/HaltingList.lean`. No halt to 10^12 steps (`c/m5fast.c`). The only halting
 transition is C reading 1; none of the proved rounds can halt.
 
 ## For later
 
-* Decode the junction crossing a separator, reaching the tail, and the first block running out, as rules with
-  symbolic lengths; then the run becomes a map on the list of block lengths, and the jumps would cover everything.
-* Prove the rounds with any number of blocks between (a list induction over crossing lemmas; symtm proves the
-  cases with 0, 1, 2 blocks).
+* A proof that the machine runs for ever has to show that three run-outs never fall close together. That is a statement about the
+  block lengths as numbers, and no pattern in them is known.
+* The sweeps that involve the end of the tape, for lists of any length (`tail_round` has 0, 1 or 2 blocks between).
+* Middle blocks of 0 or 1, and `00` after a block below 2, are not covered; neither case occurs in the first 3*10^8 steps.
 
 ## Check
 
@@ -62,6 +110,11 @@ transition is C reading 1; none of the proved rounds can halt.
 . /etc/profile.d/lean.sh && holdouts/1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB/lean/check.sh
 gcc -O2 -o rec holdouts/1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB/c/rec.c && ./rec 1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB 2000000000 L 10000000 > records.txt   # the tape at each record on the left
 gcc -O2 -o m5fast holdouts/1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB/c/m5fast.c
+python3 holdouts/1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB/lean/sweeps_check.py 3e8   # the sweep theorems against the real run, about a minute
+gcc -O2 -o findlists holdouts/1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB/c/findlists.c && ./findlists 1 0 60 200000 9 5   # random lists that halt
+g++ -O2 -o lists holdouts/1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB/c/lists.cpp && gcc -O2 -o records holdouts/1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB/c/records.c
+./records 1500000000 | cut -d' ' -f2 | tail -n +30 > r.txt; ./lists $(head -1 r.txt) 60 39474 | cmp - r.txt   # list simulator against the machine
+./lists $(head -1 r.txt) 1500      # to 10^20 steps, 25 minutes
 SZ=268435456 ./m5fast 12 11   # checked against the plain machine to 10^11 steps, 7 minutes
 ./m5fast 18                   # the long run
 ```
@@ -73,6 +126,30 @@ Observed, not proved: the accelerated simulator `rsim.py` ran 1.52x10^13 steps f
 ```sh
 python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB 400
 ```
+
+## Whole runs in one operation (25 December 2026)
+
+**No halt in more than 10^2498 steps** (11,045 births of a cursor, 1,531 phases without one, more than 10^1249 rounds;
+computed, not proved). This table is one of the cursor-core tables, up to renaming and mirroring. The law of a whole
+crossing (a run n becomes 3n, 3n+4 or 3n+8, for n+1 to n+3 rounds) is proved in Lean for lists of any length in the
+folder of [`1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---`](../1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/README.md), on that machine's table; `py/births.py` there applies it to whole periodic stretches
+of the list at once (300 seconds for this run; the step count is a lower bound). For this machine it gives the same
+tape as the round-by-round simulator after each operation that ends within the first 6,000 rounds (`py/births.py check`). `1111` stood
+at 14 round starts, and the only words directly before a separator were `"1"`, `"0"`, `"11"`, `"10"`, `"00"`; every known halt needs `"110"` or `"1110"`
+there. The machine stays **open**.
+
+    python3 holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/py/births.py run 1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB 300
+
+**Further in C++:** 32,311 births, more than 10^3780 rounds, no halt and never a `"110"` or `"1110"` before a separator
+(`c/births.cpp` in the same folder, `run 1RD E 480`). Its random lists say why a halt is unlikely: the word appears
+only when the numbers near the front are small (a heuristic, see there).
+
+## Halting odds (26 December 2026)
+
+**About 10^-8 or less** (heuristic). The known way to halt needs two exact stops of a cursor. The sizes are linked by tripling, so near
+misses do happen between numbers of 25 digits, but they thin out like 1/log(round), and a halt needs two at once. The measurements, for all 12
+machines on these tables together, are in the folder of
+[`1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---`](../1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/README.md) (`c/births.cpp plant`, `hazard`).
 
 ## Pages
 

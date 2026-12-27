@@ -1,0 +1,352 @@
+{
+"machine": "1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC",
+"threshold": 2,
+"modes": [
+{
+"rule": "visit_R_1",
+"shape": "0^inf (1010)^v1 1 0 1 0 1 0 1 0 1 0 (11)^v0 1 1 1 F> 1 0^inf",
+"after": "0^inf (1010)^v1 1 0 1 0 1 0 1 0 (11)^v0 1 1 1 1 1 F> 0 0^inf",
+"counters": [
+"v0",
+"v1"
+],
+"steps": "4 * v0 + 8",
+"full_tape": true,
+"observed": 113
+},
+{
+"rule": "visit_R_3",
+"shape": "0^inf (1010)^v1 1 0 1 0 1 0 1 0 (11)^v0 1 1 1 F> 1 0^inf",
+"after": "0^inf (1010)^v1 1 0 1 0 1 0 (11)^v0 1 1 1 1 1 F> 0 0^inf",
+"counters": [
+"v0",
+"v1"
+],
+"steps": "4 * v0 + 8",
+"full_tape": true,
+"observed": 84
+},
+{
+"rule": "visit_R_4",
+"shape": "0^inf (1010)^v1 1 0 1 0 1 0 1 0 (11)^v0 1 1 1 A> 1 0^inf",
+"after": "0^inf (1010)^v1 1 0 1 0 1 0 (11)^v0 1 1 1 1 1 1 1 1 1 1 A> 1 0^inf",
+"counters": [
+"v0",
+"v1"
+],
+"steps": "4 * v0 + 25",
+"full_tape": true,
+"observed": 29
+},
+{
+"rule": "visit_R_5",
+"shape": "0^inf (1010)^v4 1 0 1 0 1 0 1 0 (11)^v3 1 1 1 1 0 (1010)^v1 1 0 1 0 1 0 1 0 (11)^v0 1 1 1 A> 1 0^inf",
+"after": "0^inf (1010)^v4 1 0 1 0 1 0 1 0 (11)^v3 1 1 1 1 0 (1010)^v1 1 0 1 0 1 0 (11)^v0 1 1 1 1 1 1 1 1 1 1 A> 1 0^inf",
+"counters": [
+"v0",
+"v1",
+"v3",
+"v4"
+],
+"steps": "4 * v0 + 25",
+"full_tape": true,
+"observed": 7
+},
+{
+"rule": "visit_R_6",
+"shape": "0^inf (1010)^v1 1 0 1 0 1 0 1 0 1 0 (11)^v0 1 1 1 A> 1 0^inf",
+"after": "0^inf (1010)^v1 1 0 1 0 1 0 1 0 (11)^v0 1 1 1 1 1 1 1 1 1 1 A> 1 0^inf",
+"counters": [
+"v0",
+"v1"
+],
+"steps": "4 * v0 + 25",
+"full_tape": true,
+"observed": 19
+},
+{
+"rule": "visit_R_2",
+"shape": "L 0 (1010)^v1 1 0 1 0 1 0 1 0 (11)^v0 1 1 1 F> 1 0^inf",
+"after": "L 0 (1010)^v1 1 0 1 0 1 0 (11)^v0 1 1 1 1 1 F> 0 0^inf",
+"counters": [
+"v0",
+"v1"
+],
+"steps": "4 * v0 + 8",
+"full_tape": false,
+"observed": 137
+}
+],
+"edges": [
+{
+"from": 0,
+"lo": [
+0,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "chain",
+"info": {
+"why": "not tried"
+}
+},
+{
+"from": 1,
+"lo": [
+0,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "chain",
+"info": {
+"why": "not tried"
+}
+},
+{
+"from": 2,
+"lo": [
+0,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "chain",
+"info": {
+"why": "not tried"
+}
+},
+{
+"from": 3,
+"lo": [
+0,
+0,
+0,
+0
+],
+"hi": [
+null,
+null,
+null,
+null
+],
+"res": [],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "chain",
+"info": {
+"why": "not tried"
+}
+},
+{
+"from": 4,
+"lo": [
+0,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "chain",
+"info": {
+"why": "not tried"
+}
+},
+{
+"from": 5,
+"lo": [
+0,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": "PEEK",
+"A": null,
+"b": null,
+"level": "chain",
+"info": {}
+}
+],
+"init": null,
+"notes": [
+"ambiguous match of visit_R_2"
+],
+"screen": {
+"machine": "1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC",
+"rules": 6,
+"counters": 4,
+"context_rules": 1,
+"rule_instances_checked": 51,
+"rule_check_failures": [],
+"run": {
+"steps": 1000000000,
+"visits": 2771,
+"halted": null
+},
+"t_events": 18.3,
+"context_rules_made_whole": 0,
+"context_words": {
+"visit_R_2": {
+"matches": 76,
+"distinct_contexts": 38,
+"rules_added": 0
+}
+},
+"t_build": 23.1,
+"proved": {
+"edges": {
+"chain:GAP": 5,
+"chain:PEEK": 1
+},
+"pure_vass": true
+},
+"late_visits_matching": "41 of 200",
+"inits": {
+"first": {
+"step": 380,
+"mode": 4,
+"v": [
+3,
+5
+]
+},
+"late": {
+"step": 823031157,
+"mode": 5,
+"v": [
+113,
+0
+]
+}
+},
+"forward_proved": {
+"first": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 4,
+"v": [
+3,
+5
+],
+"door": {
+"to": "GAP",
+"guard": "always",
+"why": ""
+}
+},
+"late": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 5,
+"v": [
+113,
+0
+],
+"door": {
+"to": "PEEK",
+"guard": "always",
+"why": ""
+}
+}
+},
+"closed": {
+"edges": {
+"chain:GAP": 5,
+"chain:PEEK": 1
+},
+"seconds": 472.8,
+"all_exact": true,
+"doors": 6,
+"halt_doors": []
+},
+"forward_closed": {
+"first": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 4,
+"v": [
+3,
+5
+],
+"door": {
+"to": "GAP",
+"guard": "always",
+"why": "not tried"
+}
+},
+"late": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 5,
+"v": [
+113,
+0
+],
+"door": {
+"to": "PEEK",
+"guard": "always",
+"why": ""
+}
+}
+},
+"t_forward": 472.8,
+"replay_late": "0 of 40",
+"backward": {
+"halt": {
+"targets": 0,
+"status": "no such door"
+},
+"any_door": {
+"targets": 6,
+"first": {
+"status": "in-set",
+"exact": true,
+"search": "exact",
+"boxes": 5
+},
+"late": {
+"status": "in-set",
+"exact": true,
+"search": "exact",
+"boxes": 6
+}
+}
+},
+"notes": [
+"ambiguous match of visit_R_2"
+],
+"seconds": 472.8
+}
+}

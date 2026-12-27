@@ -1,0 +1,429 @@
+{"n": 5, "b": [0, 0, 0, 0, 0], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 23, "perms": 1, "diffs": 0, "fives": 0, "blocks": 23}
+{"n": 5, "b": [0, -1, -1, -7, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 23, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, -1, -1, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 23, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, -1, -1, -10, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 24, "gen": 24, "all": null, "b5": null, "perms": 10, "diffs": 16, "fives": 0, "blocks": 18}
+{"n": 5, "b": [0, -1, -1, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 21, "gen": 23, "all": null, "b5": null, "perms": 10, "diffs": 8, "fives": 0, "blocks": 12}
+{"n": 5, "b": [0, -1, 2, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, -1, 2, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, -1, -5, -1, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, 1, -1, 1, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, 1, -1, -1, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 22, "gen": 22, "all": null, "b5": null, "perms": 13, "diffs": 13, "fives": 0, "blocks": 17}
+{"n": 5, "b": [0, 1, -1, 1, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 2}
+{"n": 5, "b": [0, 1, -1, -1, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 21, "gen": 21, "all": null, "b5": null, "perms": 14, "diffs": 22, "fives": 0, "blocks": 18}
+{"n": 5, "b": [0, 1, -1, -1, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 18, "gen": 20, "all": null, "b5": 25, "perms": 38, "diffs": 113, "fives": 24, "blocks": 158}
+{"n": 5, "b": [0, 1, -1, 1, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, 1, -1, 2, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, 1, -1, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, 1, -1, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, 1, -1, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, 1, 1, -1, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, 1, 1, -1, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 20, "gen": 20, "all": null, "b5": null, "perms": 23, "diffs": 57, "fives": 14, "blocks": 63}
+{"n": 5, "b": [0, 1, 1, -1, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 21, "gen": 21, "all": null, "b5": null, "perms": 28, "diffs": 77, "fives": 14, "blocks": 46}
+{"n": 5, "b": [0, 1, 1, -1, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 18, "gen": 18, "all": null, "b5": null, "perms": 23, "diffs": 65, "fives": 10, "blocks": 49}
+{"n": 5, "b": [0, 1, 1, 1, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 23, "gen": 22, "all": null, "b5": null, "perms": 10, "diffs": 18, "fives": 0, "blocks": 19}
+{"n": 5, "b": [0, 1, 1, 1, 1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 22, "gen": 21, "all": null, "b5": null, "perms": 11, "diffs": 14, "fives": 2, "blocks": 18}
+{"n": 5, "b": [0, 1, 2, -1, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, 1, 2, 1, 1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, 1, 2, -1, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 25, "gen": 22, "all": null, "b5": null, "perms": 12, "diffs": 6, "fives": 0, "blocks": 14}
+{"n": 5, "b": [0, 1, 2, -1, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 21, "gen": 21, "all": null, "b5": null, "perms": 14, "diffs": 34, "fives": 4, "blocks": 19}
+{"n": 5, "b": [0, 2, -1, -1, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 21, "gen": 21, "all": null, "b5": null, "perms": 15, "diffs": 63, "fives": 10, "blocks": 59}
+{"n": 5, "b": [0, 2, -1, -1, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 22, "gen": 18, "all": null, "b5": null, "perms": 23, "diffs": 60, "fives": 10, "blocks": 52}
+{"n": 5, "b": [0, 2, -1, -5, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, 2, -1, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, 2, -1, 2, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 21, "gen": 21, "all": null, "b5": null, "perms": 13, "diffs": 32, "fives": 4, "blocks": 28}
+{"n": 5, "b": [0, 2, -1, 2, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 22, "gen": 18, "all": null, "b5": null, "perms": 22, "diffs": 66, "fives": 14, "blocks": 64}
+{"n": 5, "b": [0, 2, -1, -10, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, 2, -1, -10, 2], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, 2, -1, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 19, "gen": 19, "all": null, "b5": 25, "perms": 42, "diffs": 118, "fives": 24, "blocks": 185}
+{"n": 5, "b": [0, 2, -1, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 16, "gen": 16, "all": null, "b5": null, "perms": 34, "diffs": 103, "fives": 20, "blocks": 68}
+{"n": 5, "b": [0, 2, -1, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 23, "gen": 21, "all": null, "b5": null, "perms": 19, "diffs": 46, "fives": 8, "blocks": 33}
+{"n": 5, "b": [0, 2, 1, -1, 2], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 3}
+{"n": 5, "b": [0, 2, 1, -1, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 2}
+{"n": 5, "b": [0, 2, 1, 2, 1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, 2, 1, 2, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, 2, 1, -1, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 20, "gen": 23, "all": null, "b5": null, "perms": 11, "diffs": 23, "fives": 0, "blocks": 26}
+{"n": 5, "b": [0, 2, 1, 2, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, 2, 1, 2, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 23, "gen": 20, "all": null, "b5": null, "perms": 6, "diffs": 4, "fives": 0, "blocks": 12}
+{"n": 5, "b": [0, 2, 1, 2, 2], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 20, "gen": 23, "all": null, "b5": null, "perms": 5, "diffs": 2, "fives": 0, "blocks": 9}
+{"n": 5, "b": [0, 2, 2, -1, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, 2, 2, -1, 2], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 25, "gen": 21, "all": null, "b5": null, "perms": 11, "diffs": 5, "fives": 0, "blocks": 16}
+{"n": 5, "b": [0, 2, 2, -1, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 19, "gen": 19, "all": null, "b5": null, "perms": 26, "diffs": 98, "fives": 22, "blocks": 94}
+{"n": 5, "b": [0, 2, 2, -1, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 20, "gen": 20, "all": null, "b5": null, "perms": 31, "diffs": 101, "fives": 22, "blocks": 85}
+{"n": 5, "b": [0, 2, 2, -1, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 19, "gen": 19, "all": null, "b5": null, "perms": 26, "diffs": 72, "fives": 12, "blocks": 55}
+{"n": 5, "b": [0, 2, 2, 1, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, 2, 2, 2, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, 2, 2, 1, 2], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 21, "gen": 22, "all": null, "b5": null, "perms": 8, "diffs": 16, "fives": 2, "blocks": 22}
+{"n": 5, "b": [0, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 20, "gen": 20, "all": null, "b5": 25, "perms": 39, "diffs": 112, "fives": 24, "blocks": 109}
+{"n": 5, "b": [0, 2, 2, 2, 2], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 19, "gen": 16, "all": null, "b5": null, "perms": 27, "diffs": 82, "fives": 12, "blocks": 84}
+{"n": 5, "b": [0, 2, 2, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, 2, 2, 2, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 22, "gen": 19, "all": null, "b5": null, "perms": 14, "diffs": 33, "fives": 4, "blocks": 28}
+{"n": 5, "b": [0, 2, 2, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [0, 2, 2, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 19, "gen": 17, "all": null, "b5": null, "perms": 26, "diffs": 97, "fives": 16, "blocks": 53}
+{"n": 5, "b": [-1, -1, -1, -1, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 21}
+{"n": 5, "b": [-1, -1, -10, -1, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [1, -1, -1, -10, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 23, "gen": 23, "all": null, "b5": null, "perms": 12, "diffs": 17, "fives": 0, "blocks": 16}
+{"n": 5, "b": [1, -1, -5, -10, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [1, 1, -1, -1, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 24, "gen": 24, "all": null, "b5": null, "perms": 11, "diffs": 22, "fives": 0, "blocks": 25}
+{"n": 5, "b": [1, 1, -1, -1, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 18, "gen": 21, "all": null, "b5": null, "perms": 27, "diffs": 85, "fives": 16, "blocks": 122}
+{"n": 5, "b": [1, 1, -1, 1, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": 24, "all": null, "b5": null, "perms": 5, "diffs": 0, "fives": 0, "blocks": 5}
+{"n": 5, "b": [1, 1, -1, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [1, 1, -1, -5, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 22, "gen": 21, "all": null, "b5": null, "perms": 18, "diffs": 44, "fives": 8, "blocks": 30}
+{"n": 5, "b": [1, 1, -1, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 21, "gen": 21, "all": null, "b5": null, "perms": 29, "diffs": 85, "fives": 14, "blocks": 42}
+{"n": 5, "b": [1, 1, -1, -7, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 21, "gen": 21, "all": null, "b5": null, "perms": 15, "diffs": 51, "fives": 6, "blocks": 37}
+{"n": 5, "b": [1, 1, -1, -10, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [1, 1, -1, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 23, "gen": 22, "all": null, "b5": null, "perms": 20, "diffs": 42, "fives": 10, "blocks": 32}
+{"n": 5, "b": [1, 1, 1, -1, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 23, "gen": 23, "all": null, "b5": null, "perms": 17, "diffs": 44, "fives": 4, "blocks": 32}
+{"n": 5, "b": [1, 1, 1, -1, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 19, "gen": 20, "all": null, "b5": null, "perms": 27, "diffs": 70, "fives": 12, "blocks": 85}
+{"n": 5, "b": [1, 1, 1, -1, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 22, "gen": 21, "all": null, "b5": null, "perms": 23, "diffs": 72, "fives": 12, "blocks": 58}
+{"n": 5, "b": [1, 1, 1, -1, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 17, "gen": 17, "all": null, "b5": null, "perms": 33, "diffs": 102, "fives": 18, "blocks": 164}
+{"n": 5, "b": [1, 1, 1, 1, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [1, 1, 1, 2, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [1, 1, 1, 1, 1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 18, "gen": 19, "all": null, "b5": null, "perms": 30, "diffs": 100, "fives": 20, "blocks": 432}
+{"n": 5, "b": [1, 1, 1, 1, 2], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 14, "gen": 19, "all": null, "b5": null, "perms": 41, "diffs": 114, "fives": 22, "blocks": 415}
+{"n": 5, "b": [1, 1, 1, 2, 1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 20, "gen": 23, "all": null, "b5": null, "perms": 16, "diffs": 34, "fives": 4, "blocks": 97}
+{"n": 5, "b": [1, 1, 1, 2, 2], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 15, "gen": 20, "all": null, "b5": null, "perms": 38, "diffs": 111, "fives": 22, "blocks": 471}
+{"n": 5, "b": [1, 1, 1, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [1, 1, 1, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 21, "gen": 21, "all": null, "b5": null, "perms": 11, "diffs": 18, "fives": 0, "blocks": 21}
+{"n": 5, "b": [1, 1, 2, -1, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [1, 1, 2, -1, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [1, 1, 2, -1, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 21, "gen": 23, "all": null, "b5": null, "perms": 15, "diffs": 32, "fives": 6, "blocks": 34}
+{"n": 5, "b": [1, 1, 2, 1, 1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 18, "gen": 24, "all": null, "b5": null, "perms": 14, "diffs": 50, "fives": 6, "blocks": 114}
+{"n": 5, "b": [1, 1, 2, -1, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 21, "gen": 21, "all": null, "b5": null, "perms": 14, "diffs": 29, "fives": 2, "blocks": 29}
+{"n": 5, "b": [1, 1, 2, 1, 2], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 12, "gen": 21, "all": null, "b5": null, "perms": 16, "diffs": 66, "fives": 10, "blocks": 121}
+{"n": 5, "b": [1, 1, 2, -5, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [1, 1, 2, 2, 1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 18, "gen": 25, "all": null, "b5": null, "perms": 9, "diffs": 17, "fives": 0, "blocks": 34}
+{"n": 5, "b": [1, 1, 2, 2, 2], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 21, "gen": 25, "all": null, "b5": null, "perms": 9, "diffs": 26, "fives": 2, "blocks": 39}
+{"n": 5, "b": [1, 2, -1, -1, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 23, "gen": 21, "all": null, "b5": null, "perms": 10, "diffs": 23, "fives": 0, "blocks": 18}
+{"n": 5, "b": [1, 2, -1, -5, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [1, 2, -1, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [1, 2, -1, -7, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [1, 2, -1, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [1, 2, 1, -1, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [1, 2, 1, 1, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [1, 2, 1, 1, 1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 10}
+{"n": 5, "b": [1, 2, 1, 1, 2], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 21, "gen": 23, "all": null, "b5": null, "perms": 12, "diffs": 40, "fives": 4, "blocks": 60}
+{"n": 5, "b": [1, 2, 1, -1, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 18, "gen": 18, "all": null, "b5": null, "perms": 26, "diffs": 84, "fives": 14, "blocks": 87}
+{"n": 5, "b": [1, 2, 1, -1, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 21, "gen": 21, "all": null, "b5": null, "perms": 14, "diffs": 32, "fives": 4, "blocks": 26}
+{"n": 5, "b": [1, 2, 1, 2, 2], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 22, "gen": 22, "all": null, "b5": null, "perms": 15, "diffs": 53, "fives": 8, "blocks": 82}
+{"n": 5, "b": [1, 2, 1, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [1, 2, 1, 2, 1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 20, "gen": 20, "all": null, "b5": null, "perms": 11, "diffs": 27, "fives": 0, "blocks": 66}
+{"n": 5, "b": [1, 2, 2, -1, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 2}
+{"n": 5, "b": [1, 2, 2, -1, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [1, 2, 2, -1, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [1, 2, 2, 1, 1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 10}
+{"n": 5, "b": [1, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [1, 2, 2, 2, 1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 10}
+{"n": 5, "b": [1, 2, 2, -5, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [1, 2, 2, 1, 2], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 20, "gen": 24, "all": null, "b5": null, "perms": 8, "diffs": 18, "fives": 2, "blocks": 36}
+{"n": 5, "b": [1, 2, 2, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 2}
+{"n": 5, "b": [1, 2, 2, 2, 2], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 20, "gen": 21, "all": null, "b5": null, "perms": 15, "diffs": 47, "fives": 0, "blocks": 60}
+{"n": 5, "b": [2, -1, -1, -7, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 23, "gen": 23, "all": null, "b5": null, "perms": 10, "diffs": 22, "fives": 2, "blocks": 19}
+{"n": 5, "b": [2, -1, 2, -7, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [2, -1, 2, -10, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [2, -1, -5, -1, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [2, -1, -5, -10, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [2, 1, -1, -1, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [2, 1, -1, 2, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [2, 1, -1, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 2}
+{"n": 5, "b": [2, 1, -1, -7, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 21, "gen": 22, "all": null, "b5": null, "perms": 6, "diffs": 11, "fives": 2, "blocks": 18}
+{"n": 5, "b": [2, 1, -1, -10, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 21, "gen": 21, "all": null, "b5": null, "perms": 9, "diffs": 15, "fives": 0, "blocks": 22}
+{"n": 5, "b": [2, 1, 1, -1, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [2, 1, 1, 1, 1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 10}
+{"n": 5, "b": [2, 1, 1, 1, 2], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 10}
+{"n": 5, "b": [2, 1, 1, 2, 1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 10}
+{"n": 5, "b": [2, 1, 1, -5, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [2, 1, 1, 2, 2], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 22, "gen": 22, "all": null, "b5": null, "perms": 14, "diffs": 57, "fives": 12, "blocks": 66}
+{"n": 5, "b": [2, 1, 2, -1, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 2}
+{"n": 5, "b": [2, 1, 2, -1, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [2, 1, 2, -1, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 25, "gen": 25, "all": null, "b5": null, "perms": 4, "diffs": 4, "fives": 0, "blocks": 8}
+{"n": 5, "b": [2, 1, 2, -1, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 23, "gen": 23, "all": null, "b5": null, "perms": 9, "diffs": 14, "fives": 2, "blocks": 17}
+{"n": 5, "b": [2, 1, 2, 2, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [2, 1, 2, 1, 2], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 21, "gen": 22, "all": null, "b5": null, "perms": 14, "diffs": 44, "fives": 8, "blocks": 134}
+{"n": 5, "b": [2, 1, 2, 1, 1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 20, "gen": 21, "all": null, "b5": null, "perms": 9, "diffs": 22, "fives": 4, "blocks": 46}
+{"n": 5, "b": [2, 1, 2, -5, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [2, 1, 2, 2, 1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 20, "gen": 25, "all": null, "b5": null, "perms": 8, "diffs": 12, "fives": 0, "blocks": 55}
+{"n": 5, "b": [2, 1, 2, 2, 2], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 20, "gen": 21, "all": null, "b5": null, "perms": 17, "diffs": 46, "fives": 6, "blocks": 181}
+{"n": 5, "b": [2, 2, -1, -1, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [2, 2, -1, 2, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [2, 2, -1, 2, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [2, 2, -1, -1, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 22, "gen": 22, "all": null, "b5": null, "perms": 18, "diffs": 40, "fives": 4, "blocks": 43}
+{"n": 5, "b": [2, 2, -1, -5, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 21, "gen": 18, "all": null, "b5": null, "perms": 25, "diffs": 96, "fives": 20, "blocks": 114}
+{"n": 5, "b": [2, 2, -1, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 2}
+{"n": 5, "b": [2, 2, -1, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 23, "gen": 23, "all": null, "b5": null, "perms": 17, "diffs": 43, "fives": 0, "blocks": 42}
+{"n": 5, "b": [2, 2, -1, -7, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 22, "gen": 20, "all": null, "b5": null, "perms": 33, "diffs": 106, "fives": 18, "blocks": 84}
+{"n": 5, "b": [2, 2, -1, -10, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 22, "gen": 21, "all": null, "b5": null, "perms": 23, "diffs": 71, "fives": 12, "blocks": 67}
+{"n": 5, "b": [2, 2, 1, -1, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [2, 2, 1, -1, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [2, 2, 1, -1, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [2, 2, 1, 2, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [2, 2, 1, 1, 1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 24, "gen": 25, "all": null, "b5": null, "perms": 6, "diffs": 8, "fives": 0, "blocks": 26}
+{"n": 5, "b": [2, 2, 1, 1, 2], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 20, "gen": 21, "all": null, "b5": null, "perms": 17, "diffs": 63, "fives": 6, "blocks": 110}
+{"n": 5, "b": [2, 2, 1, 2, 2], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 19, "gen": 22, "all": null, "b5": null, "perms": 20, "diffs": 67, "fives": 8, "blocks": 187}
+{"n": 5, "b": [2, 2, 1, 2, 1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 21, "gen": 21, "all": null, "b5": null, "perms": 13, "diffs": 37, "fives": 6, "blocks": 79}
+{"n": 5, "b": [2, 2, 2, -1, 2], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 2}
+{"n": 5, "b": [2, 2, 2, -1, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 22, "gen": 22, "all": null, "b5": null, "perms": 20, "diffs": 71, "fives": 14, "blocks": 74}
+{"n": 5, "b": [2, 2, 2, -1, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 18, "gen": 23, "all": null, "b5": null, "perms": 21, "diffs": 65, "fives": 8, "blocks": 58}
+{"n": 5, "b": [2, 2, 2, -1, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 20, "gen": 21, "all": null, "b5": null, "perms": 32, "diffs": 91, "fives": 16, "blocks": 122}
+{"n": 5, "b": [2, 2, 2, -1, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 21, "gen": 20, "all": null, "b5": null, "perms": 36, "diffs": 114, "fives": 22, "blocks": 146}
+{"n": 5, "b": [2, 2, 2, 1, 1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 18, "gen": 22, "all": null, "b5": null, "perms": 16, "diffs": 69, "fives": 8, "blocks": 121}
+{"n": 5, "b": [2, 2, 2, 1, 2], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 19, "gen": 21, "all": null, "b5": null, "perms": 30, "diffs": 103, "fives": 20, "blocks": 259}
+{"n": 5, "b": [2, 2, 2, 2, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 20, "gen": 22, "all": null, "b5": null, "perms": 27, "diffs": 87, "fives": 18, "blocks": 91}
+{"n": 5, "b": [2, 2, 2, 2, 1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 16, "gen": 18, "all": null, "b5": null, "perms": 27, "diffs": 97, "fives": 16, "blocks": 209}
+{"n": 5, "b": [2, 2, 2, 2, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [2, 2, 2, 2, 2], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 16, "gen": 19, "all": null, "b5": null, "perms": 32, "diffs": 103, "fives": 20, "blocks": 570}
+{"n": 5, "b": [2, 2, 2, 2, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 22, "gen": 22, "all": null, "b5": null, "perms": 17, "diffs": 63, "fives": 12, "blocks": 43}
+{"n": 5, "b": [2, 2, 2, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [2, 2, 2, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [2, 2, 2, -5, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 21, "gen": 21, "all": null, "b5": null, "perms": 22, "diffs": 73, "fives": 8, "blocks": 79}
+{"n": 5, "b": [2, 2, 2, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [2, 2, 2, -7, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": 21, "gen": 22, "all": null, "b5": null, "perms": 13, "diffs": 30, "fives": 6, "blocks": 30}
+{"n": 5, "b": [2, 2, -5, -7, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [-5, -1, -10, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 3}
+{"n": 5, "b": [-5, -5, -5, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -5, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -5, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -5, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -5, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -5, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -5, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -5, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -5, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -7, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -7, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -7, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -7, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -7, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -7, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -7, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -7, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -7, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -10, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -10, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -10, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -10, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -10, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -10, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -10, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -10, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -5, -10, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -5, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -5, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -5, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -5, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -5, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -5, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -5, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -5, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -5, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -7, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -7, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -7, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -7, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -7, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -7, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -7, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -7, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -7, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -10, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -10, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -10, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -10, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -10, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -10, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -10, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -10, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -7, -10, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -5, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -5, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -5, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -5, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -5, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -5, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -5, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -5, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -5, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -7, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -7, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -7, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -7, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -7, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -7, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -7, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -7, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -7, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -10, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -10, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -10, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -10, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -10, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -10, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -10, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -10, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-5, -10, -10, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -1, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 3}
+{"n": 5, "b": [-7, -5, -5, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -5, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -5, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -5, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -5, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -5, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -5, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -5, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -5, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -7, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -7, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -7, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -7, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -7, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -7, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -7, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -7, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -7, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -10, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -10, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -10, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -10, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -10, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -10, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -10, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -10, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -5, -10, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -5, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -5, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -5, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -5, -7, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [-7, -7, -5, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -5, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -5, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -5, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -5, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -5, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -7, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -7, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -7, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -7, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -7, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -7, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -7, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -7, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -7, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -10, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -10, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -10, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -10, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -10, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -10, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -10, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -10, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -7, -10, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -5, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -5, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -5, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -5, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -5, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -5, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -5, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -5, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -5, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -7, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -7, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -7, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -7, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -7, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -7, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -7, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -7, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -7, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -10, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -10, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -10, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -10, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -10, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -10, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -10, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -10, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-7, -10, -10, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -5, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -5, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -5, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -5, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -5, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -5, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -5, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -5, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -5, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -7, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -7, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -7, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -7, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -7, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -7, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -7, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -7, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -7, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -10, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -10, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -10, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -10, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -10, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -10, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -10, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -10, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -5, -10, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -1, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 3}
+{"n": 5, "b": [-10, -7, -5, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -5, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -5, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -5, -7, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 3}
+{"n": 5, "b": [-10, -7, -5, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -5, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -5, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -5, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -5, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -5, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -7, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -7, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -7, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -7, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -7, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -7, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -7, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -7, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -7, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -10, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -10, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -10, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -10, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -10, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -10, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -10, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -10, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -7, -10, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -5, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -5, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -5, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -5, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -5, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -5, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -5, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -5, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -5, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -7, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -7, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -7, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -7, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -7, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -7, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -7, -10, -1], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 1}
+{"n": 5, "b": [-10, -10, -7, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -7, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -7, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -10, -5, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -10, -5, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -10, -5, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -10, -7, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -10, -7, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -10, -7, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -10, -10, -5], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -10, -10, -7], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}
+{"n": 5, "b": [-10, -10, -10, -10, -10], "a": [0, 1, 2, 3, 4], "kmax": 25, "ctl": null, "gen": null, "all": null, "b5": null, "cut": 21, "perms": 1, "diffs": 0, "fives": 0, "blocks": 7}

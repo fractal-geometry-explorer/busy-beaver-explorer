@@ -1,0 +1,73 @@
+{
+ "dir": "holdouts/1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Pieces",
+  "Round"
+ ],
+ "lean_exit": 0,
+ "lemmas": 38,
+ "instances": 456,
+ "confirmed": 456,
+ "exact": 288,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "binder type not filled": 6
+ },
+ "tables": {
+  "1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE": 456
+ },
+ "other_theorems": 170,
+ "skip_detail": [
+  "H159080.adv_of_eq: a binder of a type the fuzzer does not fill",
+  "H159080.adv_of_reach: a binder of a type the fuzzer does not fill",
+  "H159080.adv_trans: a binder of a type the fuzzer does not fill",
+  "H159080.halts_of_reach: a binder of a type the fuzzer does not fill",
+  "H159080.reach_of_eq: a binder of a type the fuzzer does not fill",
+  "H159080.reach_trans: a binder of a type the fuzzer does not fill"
+ ],
+ "halts": 24,
+ "lemma_instances": {
+  "H159080.ea1_e": 12,
+  "H159080.ea1_o": 12,
+  "H159080.ea_e": 12,
+  "H159080.ea_o": 12,
+  "H159080.eb2_e": 12,
+  "H159080.eb2_o": 12,
+  "H159080.eb_e": 12,
+  "H159080.eb_o": 12,
+  "H159080.end_a": 12,
+  "H159080.end_a1": 12,
+  "H159080.end_b": 12,
+  "H159080.end_b2": 12,
+  "H159080.halt0_e": 12,
+  "H159080.halt0_o": 12,
+  "H159080.halt1_e": 12,
+  "H159080.halt1_o": 12,
+  "H159080.halt_0": 12,
+  "H159080.halt_1": 12,
+  "H159080.init_reach": 12,
+  "H159080.init_run": 12,
+  "H159080.inner1_e": 12,
+  "H159080.inner1_o": 12,
+  "H159080.inner_e": 12,
+  "H159080.inner_o": 12,
+  "H159080.pass": 12,
+  "H159080.pass1_e": 12,
+  "H159080.pass1_o": 12,
+  "H159080.pass_e": 12,
+  "H159080.pass_o": 12,
+  "H159080.passes": 12,
+  "H159080.r1_11": 12,
+  "H159080.r1_21": 12,
+  "H159080.r1j1": 12,
+  "H159080.s3": 12,
+  "H159080.s_run": 12,
+  "H159080.start": 12,
+  "H159080.start1": 12,
+  "H159080.start2": 12
+ }
+}

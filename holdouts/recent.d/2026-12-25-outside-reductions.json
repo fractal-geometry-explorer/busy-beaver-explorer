@@ -1,0 +1,27 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "tool",
+ "title": "What other people proved now sits in every machine's folder",
+ "text": "Every one of the 608 folders has an OUTSIDE.md: DeepMind's reduction with its proved rules, busycoq's theorems, other repositories, the wiki and the tracker. For 213 machines DeepMind's reduction is also there as a program, outside/dm_map.lean, whose tapes match the machine's own run. Run natively (one ran out of memory), none of them halts, and on 17 machines they go further than our deepest run. The largest jump is on 1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD, from 10^23 to 10^334,355 steps.",
+ "rests": "computation. The programs are copies of DeepMind's proved maps, tested against the direct run but not proved here. 158 other DeepMind reductions are still not run or cited here; holdouts/OUTSIDE_USAGE.md lists them.",
+ "machines": [
+  "1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB",
+  "1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA",
+  "1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---",
+  "1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA",
+  "1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB",
+  "1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE",
+  "1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD",
+  "1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD",
+  "1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC",
+  "1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD",
+  "1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC",
+  "1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA",
+  "1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC",
+  "1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE",
+  "1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD",
+  "1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE",
+  "1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC"
+ ]
+}

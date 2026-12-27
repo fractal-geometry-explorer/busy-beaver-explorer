@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "lemma",
+ "title": "A nested counter: the step from all 43 shapes proved",
+ "text": "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB runs through 43 shapes as long as it puts no second number away. The last 16 of them do put one away, and Lean now proves the whole step from these too, for large numbers: 5,616 cases by remainders. In 654 of them the second number is used up again. In the others it stays, and the steps after that are not proved. The machine stays open.",
+ "rests": "native",
+ "machines": [
+  "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB"
+ ]
+}

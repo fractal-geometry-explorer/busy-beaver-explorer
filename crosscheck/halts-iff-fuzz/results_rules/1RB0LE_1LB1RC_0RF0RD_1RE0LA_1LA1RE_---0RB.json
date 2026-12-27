@@ -1,0 +1,80 @@
+{
+ "dir": "holdouts/1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Model",
+  "Orbit",
+  "Loop",
+  "Reduce",
+  "Depth"
+ ],
+ "lean_exit": 0,
+ "lemmas": 37,
+ "instances": 444,
+ "confirmed": 441,
+ "exact": 336,
+ "mismatches": [],
+ "unconfirmed": [
+  "H145825.orbitG_val f=29 k=11 n=5 g=24303: not there after 20000000 steps",
+  "H145825.running_of_orbitG f=3 k=13 g=77479: not there after 20000000 steps",
+  "H145825.running_of_orbitG f=5 k=14 g=116222: not there after 20000000 steps"
+ ],
+ "big": 0,
+ "skipped": {
+  "binder type not filled": 4,
+  "no draw satisfied the hypotheses": 1
+ },
+ "tables": {
+  "1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB": 444
+ },
+ "other_theorems": 314,
+ "skip_detail": [
+  "H145825.Rch.of: a binder of a type the fuzzer does not fill",
+  "H145825.Rch.refl: a binder of a type the fuzzer does not fill",
+  "H145825.Rch.tr: a binder of a type the fuzzer does not fill",
+  "H145825.halts_of_orbitG: no draw satisfied the hypotheses",
+  "H145825.rch_eq: a binder of a type the fuzzer does not fill"
+ ],
+ "halts": 36,
+ "lemma_instances": {
+  "H145825.c_l": 12,
+  "H145825.c_r": 12,
+  "H145825.cross_l": 12,
+  "H145825.cross_r": 12,
+  "H145825.from_P": 12,
+  "H145825.init_P5": 12,
+  "H145825.level_halt": 12,
+  "H145825.loop_cycle": 12,
+  "H145825.loop_iter": 12,
+  "H145825.orbitG_halt": 12,
+  "H145825.orbitG_val": 12,
+  "H145825.orbit_sound": 12,
+  "H145825.r_back": 12,
+  "H145825.r_halt": 12,
+  "H145825.r_hole": 12,
+  "H145825.r_left": 12,
+  "H145825.r_pop": 12,
+  "H145825.r_push": 12,
+  "H145825.r_q2r1": 12,
+  "H145825.r_q3": 12,
+  "H145825.r_start": 12,
+  "H145825.r_turn": 12,
+  "H145825.rch_descend": 12,
+  "H145825.rch_rounds": 12,
+  "H145825.round": 12,
+  "H145825.round_halt": 12,
+  "H145825.round_val": 12,
+  "H145825.rounds": 12,
+  "H145825.running_of_orbitG": 12,
+  "H145825.sweep_merge": 12,
+  "H145825.sweep_pop": 12,
+  "H145825.sweep_pop_nil": 12,
+  "H145825.sweep_push": 12,
+  "H145825.sweep_q2r1": 12,
+  "H145825.sweep_q3": 12,
+  "H145825.to_P": 12,
+  "H145825.top_descend": 12
+ }
+}

@@ -113,6 +113,13 @@ constructed tapes (not in the status claims):
 . /etc/profile.d/lean.sh && holdouts/1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB---/lean/check.sh
 ```
 
+## Where the real reduction is (24 December 2026)
+
+The strongest result for this machine is in the folder of its sister `1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC`: the step map and the stack of counters, proved in
+Lean for this machine too (`lean/Siblings.lean`, section "The same reduction for two same-table siblings"). An independent
+check with `../1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---/py/prefixwalk.py` (`orbit 1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB--- 6 R BC 5000`): the learned map on (prefix, main block) agrees with the true run
+at all 28,382 stages compared, until the block has 5,000 digits, and the map alone meets no halting class up to 30,000 digits.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

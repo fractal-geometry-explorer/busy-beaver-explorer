@@ -84,3 +84,26 @@ No era rule is given there.
 `lean/Route.lean` (kernel, written by `py/route.py`): `halt_route`, two steps before any halt the machine is in one
 of: C with 0 under the head, 0 right, 0 two right; E with 1 under the head, 0 right, 0 two right.
 
+
+## Sweep rules (24 December 2026)
+
+`TRANSDUCERS.md` (written by `tools/sweep-transducer/report.py`) cuts the run into sweeps and gives each direction
+as a finite transducer over crossing sequences; `lean/Transducers.lean` (written by `leangen.py`, checked by
+`lean/check.sh`) proves every transition, every path and the block rewrites of every cycle. These are the first
+proved sweep rules of this machine. The whole tape is read in these words in `LAP_COUNTER.md`: a bit string incremented at the right end and complemented on every lap, with two regimes of the left part; exact run to 1.89e13 steps and a model run to about 1e41 steps, no halt, machine not decided.
+
+## Lean proofs of the counter (24 December 2026, evening)
+
+`lean/Lap.lean`, `lean/Regime.lean`, `lean/Mode.lean`, `lean/Regime2.lean` and `lean/Rules.lean` (from `py/gen_rules.py`), kernel only:
+the lap on a window of arbitrary bits (complement, then increment), regime 1 on the whole tape for all sizes
+(`regime1`), the second sweep mode after an odd left turn, and a halting criterion (`odd_halts`: the machine halts
+when that mode reaches the right end without meeting two 0 bits in a row). `lean/Regime2.lean` adds regime 2 for
+all sizes (`regime2`: four laps, six more copies of `0111` in the block, twelve cells less in the middle) and
+`Rules.lean` one way from regime 1 into it (`enterR2a` to `enterR2c`). The end of regime 2 and a carry leaving
+the window during it are not proved. See `LAP_COUNTER.md` sections 7 and 8.
+
+## Where it can halt (24 December 2026)
+
+`lean/Untouched.lean` (kernel, written by `tools/haltside/lean_cert.py`): `halt_untouched`, if the run from blank tape halts, the
+head is then on a cell it has never visited, with untouched tape all the way to the right. How often the head reaches that end is in
+[HALT_SIDE.md](../HALT_SIDE.md).

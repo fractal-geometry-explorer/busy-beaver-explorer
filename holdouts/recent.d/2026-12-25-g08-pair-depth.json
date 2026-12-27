@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "computation",
+ "title": "The pair with the largest depth gaps passes 10^25,144 and 10^25,469 steps",
+ "text": "The node maps of 1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD and 1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA now run in C++ with exact step counts: more than 10^25,144 and 10^25,469 steps from blank tape, no halt (before: 10^382 and 10^350; DeepMind states 10^14,556 and 10^13,855). The steps of every certificate piece are a polynomial fitted and tested on plain runs. The map of the second machine only shifts, swaps and resets its counts, so its nodes need no big arithmetic.",
+ "rests": "trusted programs, compared with direct runs from blank tape and with the older accelerated simulator",
+ "machines": [
+  "1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD",
+  "1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA"
+ ]
+}

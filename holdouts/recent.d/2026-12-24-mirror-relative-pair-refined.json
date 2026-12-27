@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---: a tighter candidate invariant that every tested tape comes back to",
+ "text": "The candidate set of tapes for this machine is now given by two small automata, one for each side of the tape. Of 5,000,000 random members, none halts and every one comes back to the set, the slowest after 10,717 steps. With the first version 2 of 1,000,000 did not come back; they were outside the set only because its right side was too narrow. If every member comes back, the machine never halts. That is still not proved.",
+ "rests": "trusted tests only; that every member comes back is open",
+ "machines": [
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---"
+ ]
+}

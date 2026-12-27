@@ -1,0 +1,34 @@
+{
+ "1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA": {
+  "machine": "1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA",
+  "theorem": "HaltIff.lean: halts_iff_stuck (next on Ev F a b with a even, a \u2265 2, b \u2265 1, with step counts)",
+  "spec": "emap_13743.py",
+  "orbit": {
+   "matched": 33,
+   "last_k": 32,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 254940840,
+   "last_raw": 667054287,
+   "seeking_k": 33,
+   "wait": 332945713
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 128,
+   "inside_ok": 125,
+   "inside_halt": 3,
+   "inside_out": 0,
+   "outside": 472,
+   "outside_agree": 221,
+   "outside_differ": 251,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": [],
+   "costs": 272
+  },
+  "seconds": 54
+ }
+}

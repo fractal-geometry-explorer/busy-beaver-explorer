@@ -1,0 +1,34 @@
+{
+ "1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA": {
+  "machine": "1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA",
+  "theorem": "Orbit.lean: halts_iff (step_rel for every state A a, S a cs, raw)",
+  "spec": "orbit_pushrun.py",
+  "orbit": {
+   "matched": 17,
+   "last_k": 16,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 439985581,
+   "last_raw": 798083303,
+   "seeking_k": 17,
+   "wait": 201916697
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 208,
+   "inside_ok": 206,
+   "inside_halt": 2,
+   "inside_out": 0,
+   "outside": 392,
+   "outside_agree": 392,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": [],
+   "other_lines": 37638
+  },
+  "seconds": 184
+ }
+}

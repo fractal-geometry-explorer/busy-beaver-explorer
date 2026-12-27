@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---: four branches of the first-return map proved in Lean",
+ "text": "py/branches.py follows the rounds symbolically from a round start with the short tail and writes lean/Branches.lean: for every i, RS (4i+8) Ts reaches RS (9i+42) Ts, RS (8i+13) Ts reaches RS (33i+84) Ts, RS (8i+10) Ts reaches RS (33i+76) Ts and RS (16i+14) Ts reaches RS (111i+152) Ts, with exact step counts. These are the fitted branches N = 1 mod 4, 6 mod 8, 3 mod 8 and 15 mod 16 (N = n + 1), 56% of all N; five more branches were generated and checked once (66%). Every N = 0 mod 4 leaves the round form that has a closed counting rule, and all unproved branches pass through such a round. The orbit from blank tape was followed through 2,437 returns (16,317 rounds, N with 4,298 digits) without a halt. The machine stays open.",
+ "rests": "Lean 4 kernel for the four branch theorems; the orbit and the five further branches' coverage figures are trusted computation",
+ "machines": [
+  "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---"
+ ]
+}

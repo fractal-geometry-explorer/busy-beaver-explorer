@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "tool",
+ "title": "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA: a merge into the tail is safe for all counts",
+ "text": "The symbolic checker for one pass left one case of the standard head open: the conversion sweep merges into the next block, and the inner rounds then repeat without a bound. A second program cuts the pass into short pieces and restarts from the shape at every cut with free counts. For the left-end tapes (10)^x 0 10 (110)^y 0 10 (110)^c 1, with all x, y, c, the list of shapes ends at 1,473 and no piece halts or creates three 1s away from the left end, so one pass from such a tape is safe. A plain simulator agrees on 7,860 random members of the shapes. With an ordinary block between the merge and the tail the list did not end in 20 minutes; it reported dangers after long chains of cuts, which are probably not real, since 150,000 random tapes of that form are all safe. A proof there has to keep some relations between the counts. The machine stays open.",
+ "rests": "computation (c/pass/cut_closure.py, symbolic runs with Z3; tested with a plain simulator); nothing proved formally",
+ "machines": [
+  "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA"
+ ]
+}

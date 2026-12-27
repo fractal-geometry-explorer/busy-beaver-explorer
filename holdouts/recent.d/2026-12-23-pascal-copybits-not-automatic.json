@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "computation",
+ "title": "The Pascal pair's copy bits are not an automatic sequence",
+ "text": "For 1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD and 1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC the stream of copy bits the bulk sends the zone was read off the real machines (121,746 and 47,153 sweeps). It has the largest possible 2-kernel and 3-kernel at every depth, every block of 12 bits, one bit of entropy per sweep and linear complexity N/2: a fair coin on every test. So the condition \"never 303 copy bits in a row\" cannot be decided by an automaton check; the prefix-XOR argument fails because the zone feeds the triangle digits chosen from the stream itself.",
+ "rests": "trusted computation (statistics of the real run; no proof)",
+ "machines": [
+  "1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD",
+  "1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC"
+ ]
+}

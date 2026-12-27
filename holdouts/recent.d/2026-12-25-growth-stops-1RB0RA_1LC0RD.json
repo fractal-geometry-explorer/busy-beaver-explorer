@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: why the regular stretches stop growing",
+ "text": "In 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB long stretches of equal units grow at the right end while one rhythm of the head arrives there. A complete search shows that such a stretch is always faster than the unit that starts the rhythm, so it runs into it and the growth stops. This predicts the size of four growths of the real run to within 2 units, up to 7,071 units. So this growth cannot show that the machine never halts, as long as the units in front stay apart. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}

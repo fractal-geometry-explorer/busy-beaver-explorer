@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "negative",
+ "title": "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA: tapes of the standard form can halt",
+ "text": "The plan was to show that one pass of this machine is safe from every tape a^x (0 a b^y a^z)* 0 a b^c 1 (a = 10, b = 110), whatever the counts. That is false. The tape a^5 0a 0ab^5 0ab 0ab^2a 0a 0ab^6 1, started at its left end in state B, halts after 2,399 steps, and another one halts within its first pass. Such tapes are rare: 34 of 40,634,000 random ones have an unsafe pass, so earlier samples missed them. The smallest found has five blocks in front of the tail; the pass is shown safe for none and one, and two to six blocks gave no danger in 27,584,000 random tapes. The run from blank tape has at most two such blocks in its first 10^9 steps, so the machine stays open, but a proof has to use the counts or the number of blocks and cannot rest on the form of the tape.",
+ "rests": "computation (c/pass/standard_tapes.cpp; the halting tapes also in a separate Python simulator)",
+ "machines": [
+  "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA"
+ ]
+}

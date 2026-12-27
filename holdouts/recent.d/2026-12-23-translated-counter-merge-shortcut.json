@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA: a closed rule for the slow part of each merge, main epoch of 15,572 digits",
+ "text": "At each merge of 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA the old main counter overflows one digit at a time on blank tape. The stages follow one rule (wall W(n) = 4W(n-1)+9n+6, a block of 2*4^n ones left behind), checked by plain simulation for n = 3..11 and against the jump simulator on seven merges. With it the model run passes the merge at cycle 1962 in 11 minutes instead of days and reaches restart 5475 with a main counter of 15,572 digits and no halt condition.",
+ "rests": "rule checked by plain simulation for small n and against the jump simulator (higher/round/chain_plain.py, hyb.py); not a proof",
+ "machines": [
+  "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA"
+ ]
+}

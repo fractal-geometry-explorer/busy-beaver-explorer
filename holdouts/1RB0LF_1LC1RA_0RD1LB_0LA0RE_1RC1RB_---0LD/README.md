@@ -3,7 +3,8 @@
 bbchallenge id 69875, a six-state holdout of group G05 (growth class fixed/sqrt). **Open.** The tape is a row of
 *digits* (runs of the word `1 0^5`) separated by two kinds of markers, updated by bouncing sweeps; the digits are
 mostly multiples of 3 and grow from left to right. One phase of the run (the bounce) is proved in Lean for all
-parameters; the full digit rule is not yet found. No halt in the first 2.37·10^611 steps (accelerated run with
+parameters, and so is the full map on the digits. By that map a halt needs a rare
+coincidence that has not happened up to a tape of 10^448 cells. No halt in the first 2.37·10^611 steps (accelerated run with
 proved cycle rules, 7 December 2026).
 
 | state | read 0 | read 1 |
@@ -42,14 +43,74 @@ left, and the right end, which walks right; it turns units on one side into twic
 
 **Later phases** (seen, not proved): runs of a are turned into runs of b two for one (`(1 0^2)^2` and `1 0^5` have
 the same length), runs of b are fed back one at a time as three units, and the separators T and S record which of
-these moves ended a phase. This is a digit-by-digit update with carries, of the same flavour as the counters of the
-other G05 holdouts, but the exact rule (which digit changes, by how much, and which separator appears) is not yet
-written down.
+these moves ended a phase. The exact rule is in the next section.
+
+## The map on lists (25 December 2026)
+
+Proved in Lean for all lengths (`lean/ListMap.lean`, `lean/NormalForm.lean`; found and first checked by program). Write the tape as the gaps between neighbouring 1s (a is
+the gap 3, b the gap 6). When C stands on the first cell of the right part, the whole tape is
+
+    0^inf  [p1] ... [pr]  [n]  0001 (001)^j  C>  6^k  sep 6^q1  sep 6^q2 ...  tail  0^inf
+
+where `[p]` is `0001 (001)^p` (and `0` for p = -1; the empty list on the left acts as endless p = -1), sep is S = gaps
+`3 1 6` or T = gaps `3 1^4 3^4`, and the tail is a = `3` or b = `3 1^4 3^2`. (S takes one 6 with it, so its run is one
+shorter here than in the word form above.) The machine then acts on the numbers:
+
+| step | when | what happens |
+|---|---|---|
+| count | n >= 0, k > 0 | n, j, k become n-1, j+3, k-1 |
+| push | k = 0, a separator follows | n joins the left list; n = j; j = 2 (S) or 5 (T); k = the next run |
+| pop | n = -1, k >= 3 | the last p leaves the list; n = p-1, j' = 2; a new first run (j+2)/2 and separator S if j is even, (j-1)/2 and T if j is odd; the old run goes on with k-3 |
+| refill | a pop gave n = -2 | n = -1, j = 5, k becomes k-2 |
+| end | k = 0 and only the tail is left | tail b first pushes n (then n = j, j = 3), tail a adds 1 to j; then j grows by 2(n+1), the last p is popped, n = p-1, j' = 2, and one run is left: (j+1)/2 with tail a if j is odd, (j-2)/2 with tail b if j is even (n = -1, k = 1, tail a: the same with j + 2) |
+| rare case | n = -1, one run left, k = 2, or k = 1 with tail b | not covered by this table |
+
+**Normal form.** Every p and j is 2 mod 3; if a separator is to the right, k is n+1 mod 3 and every run but the last
+is 0 mod 3; the last run is free. Every step above keeps this form (each line is a short sum mod 3), and in this form no
+other case can come up (cases that break it, such as a run shorter than 3 before a separator, are exactly the ones the
+remainders exclude). So **the machine can halt only after the rare case**: at the moment
+n reaches -1 with one run left, that run must have length exactly 1 or 2.
+
+**In Lean** (kernel, standard axioms). With x = p + 1 every number on the left is a block `0 (001)^x`, and the normal form
+says simply that all stored numbers are multiples of 3. `count`, `pushS`, `pushT`, `popS`, `popT`, `mid_pop`,
+`mid_refill`, `tail_a`, `tail_b`, `fin_bounces`, `fin_odd`, `fin_even`, `one_odd`, `one_even` are the lines of the table;
+`normal_next` says that from the normal form the machine reaches the normal form again unless it is at the rare case;
+`blank_normal` that blank tape reaches it after 5,328 steps. Together: `halts_iff_rare` (the machine halts from blank tape
+if and only if it reaches a rare case and halts from there) and `no_halt_of_no_rare`.
+
+**The rare case can lead to a halt.** `rare_can_halt` (Lean kernel, `lean/RareHalts.lean`): the 97-cell tape
+
+    0^inf 0(001)^3 0(001)^3 0(001)^3 0(001)^3 0(001)^3 0 0(001)^9  C>  00001 001 1111 001 001 0^inf
+
+is in the normal form and at the rare case, and the machine halts from it after 26,981 steps. So neither the normal form
+nor any larger set of tapes can prove that the machine never halts: such a proof has to use where blank tape goes. These
+tapes are uncommon: of the 234,372 smallest rare tapes tried (`c/rare_small.c`, 30,000 steps each) this is the only one
+that halts. On its way to the halt it meets a coincidence at the right end again and again; after a single one the right
+end is usually repaired at the next pass. Nothing suggests that blank tape reaches such a tape.
+
+**Checks** (`py/list_map.py`, `c/`, output in `py/list_map_out.txt`):
+
+- 17,246 random steps of the map agree with the machine cell by cell, none disagree;
+- 994,200 random normal states and all 1,317,648 small ones (`list_map.py small 4`) stay normal under the map;
+- the real run is in the normal form at step 5328 and passes the next 59 states of the map in order;
+- from there the map was run for 96.5 million steps, to a tape of about 10^448 cells. The run left at n = -1 was looked
+  at 9,379 times. It was never 1 or 2 (smallest: 14, early on), and it was always within a factor 2^16 of the tape length;
+- 300,000 random tapes in the normal form, run for 30,000 steps each: no halt. With one wrong remainder elsewhere than in
+  the last run, 130 of 30,882 halt, so the remainders do matter;
+- 120,000 random tapes started exactly at the rare case, 300,000 steps each: no halt either.
+
+**What this means.** If the length of the last run behaves like a random number of the size of the tape, the chance that the
+rare case ever comes up after this point is below 10^-400, and even then a halt would need more coincidences. What is
+missing for a proof is control of that one number, the length of the last run, along the orbit of blank tape. A wider
+set of tapes cannot do it, because of the halting tape above. (That is also why the searches for a finite-state
+certificate, with left and right halves read by finite automata, could not close from the whole normal form.)
 
 ## Status and evidence
 
 **Lean, kernel only.** `lean/Rules.lean` (generated by `py/gen_rules.py`): `bounce`, the one-excursion cell rule for
 every m and every tape on the left. `lean/Bounce.lean`: `bounceC`, `bounces`, `bcost_closed`, `init_C`, `init_meet`.
+`lean/ListRules.lean` (generated by `py/gen_rules.py list`), `lean/ListMap.lean`, `lean/NormalForm.lean`,
+`lean/RareHalts.lean`: the map, the normal form and the halting tape (above).
 `lean/Blank.lean`: `step_none_iff`, no halt in 10,000 steps (kernel) and 10^7 steps (`native_decide`).
 
 **Computed (trusted).** `tmrun` (C): no halt in the first 10^10 steps; 139 visits of C to the left end of the tape,
@@ -61,8 +122,8 @@ here on 5 December with only the standard axioms): the tape as a stack of words 
 reduction of this kind it shows that the run stays in a family of tapes that still contains halting configurations,
 so it decides nothing by itself. The tracker classes the machine as "Quadratic Mess".
 
-**Open.** Whether it halts. A proof needs the exact digit rule (a block machine with `halts_iff`, as for the other
-machines of this group) and then an argument about it.
+**Open.** Whether it halts. By `halts_iff_rare` the question is whether the orbit of blank tape under the proved map
+ever meets the rare case, and then whether it halts from there.
 
 ## Reproduce
 
@@ -70,6 +131,10 @@ machines of this group) and then an argument about it.
 . /etc/profile.d/lean.sh && holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/lean/check.sh
 /home/user/w/tmrun 1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD 10000000000 at C L 1000000 | python3 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/py/digits.py   # about 1 minute
 python3 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/py/gen_rules.py > holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/lean/Rules.lean
+python3 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/py/gen_rules.py list > holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/lean/ListRules.lean
+python3 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/py/list_map.py cells 6000 1     # map against machine
+python3 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/py/list_map.py normal 1000000 1 # normal form
+python3 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/py/list_map.py orbit 540        # far run, 9 minutes
 ```
 
 ## Pages
@@ -79,12 +144,8 @@ python3 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/py/gen_rules.py > hol
 
 ## For later
 
-- Write the full digit rule: follow one phase between two visits of C to the left end at the level of the words a,
-  b, m, T, S, find the formula for each move (with `bbtools.symtm.prove` for each, as `bounce` here), and assemble
-  them into a block machine with `mstep_sound` and a `halts_iff` theorem, as in
-  `holdouts/1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/`.
-- Then find out where `0 A>1` can arise in that machine (which digit values would make it) and run the block machine
-  far past 10^10 steps.
+- Find a quantity along the orbit that keeps the last run away from 1 and 2 when N reaches 0. It is a single growing
+  number, halved and tripled by the parity of earlier ones, so this may be as hard as other Collatz-like questions.
 
 ## Accelerated run
 

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: one nested counter in Lean, and how a used-up stock is replaced",
+ "text": "A Lean theorem gives the effect of one carry on the whole tape left of the head, written as a list of levels, inert strings and stocks. A second one gives the step at the end of a stock: three words of the block on the left become one word of the next stock, and the counter there gets one ordinary carry. On random tapes a halt only follows a visit of the head to the blank left end, and almost only the first two visits. No regular invariant was found that explains this. The machine stays open.",
+ "rests": "Lean kernel for the two theorems (lean/Nested.lean); 3,000 random lists compared with the machine; random tapes for the statement about halts",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

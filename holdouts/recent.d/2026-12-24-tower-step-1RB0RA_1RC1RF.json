@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD: run to counter width 1,688, and the step from two frozen blocks to three",
+ "text": "The jump-ahead run of 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD now reaches counter width 1,688 without a halt; the small counter beyond the second frozen block has been steady at 2 digits since width 757. With the second block cut short at width 801, five of six lengths end the same way: a few widths after the ternary digits use up the block, a marker turns the right part into a third frozen block. In the sixth, and in three earlier tests with a 4-digit counter, a crossing marker damages the small counter; the damaged form is the same run law (the right part becomes a ternary run with 2 hits per entry) and in small direct runs it also ends in a new block. A proof would be an induction over this family of forms; it has not been written.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD"
+ ]
+}

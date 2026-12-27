@@ -11,6 +11,8 @@
  * back to it; that is an observation (see the README), and what is reported here is about this model.
  * Reported: `arrival` when a pass reaches the left end of the tape (the block lengths of REST before and after,
  * -k for k zeros), `depth` records between arrivals unless `quiet`, HALT, and CYCLE when REST repeats (Brent).
+ * With MUT=<seed> in the environment, two blocks of the starting REST (not the first or last) are swapped first,
+ * to sample other starting words (25 December 2026).
  * Build: gcc -O2 -o zone zone.c
  */
 #include <stdio.h>
@@ -57,6 +59,12 @@ int main(int c, char **v) {
   while (lo < p && !tape[lo]) lo++;
   long long len = p - lo + 1;                      /* REST = tape[lo .. p] */
   memset(tape + p + 1, 0, hi - p + 8);
+  if (getenv("MUT")) {  /* swap two blocks of REST, chosen by the seed */
+    srand(atoi(getenv("MUT"))); long long ln[4096]; int nb = 0;
+    for (long long a = lo; a < lo + len && nb < 4096;) { long long b = a; while (b < lo + len && tape[b]) b++; ln[nb++] = b - a; a = b + 1; }
+    if (nb > 3) { int i = 1 + rand() % (nb - 2), j = 1 + rand() % (nb - 2); long long t2 = ln[i]; ln[i] = ln[j]; ln[j] = t2;
+      long long a = lo; for (int k2 = 0; k2 < nb; k2++) { for (long long z = 0; z < ln[k2]; z++) tape[a++] = 1; if (k2 < nb - 1) tape[a++] = 0; } }
+  }
   printf("trigger %lld: REST %lld cells before %lld words:", T0, len, n); blocks(tape + lo, len);
   long long pw = 1, lam = 0, mark = 0, slen = -1, steps = 0, deep = 1LL << 40, arrivals = 0;
   for (long long k = 1; k <= TICKS; k++) {

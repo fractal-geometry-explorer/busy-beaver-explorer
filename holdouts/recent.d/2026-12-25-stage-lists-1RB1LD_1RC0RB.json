@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "A slow counter can halt only after an unsafe list, and none came in 2^1,746,030 steps",
+ "text": "The slow counter 1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB--- keeps a list of gaps. Lean now proves that a <b>safe</b> list, a condition checked by an automaton with nine states, cannot lead to a halt before the next list. An exact program that skips from list to list ran it to 2<sup>1,746,030</sup> steps (before: 2<sup>2694</sup>). The last unsafe list is at 2<sup>186</sup> steps and the 21,542 lists after it are all safe. That all later ones are safe is not proved, so the machine stays open.",
+ "rests": "Lean 4 kernel (standard axioms); the long run: C program, compared with the token simulator on 52 lists",
+ "machines": [
+  "1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---"
+ ]
+}

@@ -32,8 +32,9 @@ The near-duplicate `1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---` behaves the same 
 
 ## Halting
 
-F1 halts; F is entered only from E1 (`1RF`), so a halt needs E on a 1 with a 1 to its right. In the first 10^8 steps F
-was entered 75,302 times, always on a 0, 74,846 times at least 7 cells from both ends (`c/sstat.c`). Open.
+F1 halts; F is entered only from A1 (`1RF`), so a halt needs A on a 1 with a 1 to its right. (An earlier version of
+this paragraph named E, which is the state of the twin's table.) In the first 10^8 steps F was entered 75,302 times,
+always on a 0, 74,846 times at least 7 cells from both ends (`c/sstat.c`). Open.
 
 ## Status
 
@@ -60,6 +61,326 @@ Observed, not proved: the accelerated simulator `rsim.py` ran 5.26x10^9 steps fr
 python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- 400
 ```
 
+## Two passes, the counter digits, and what a proof has to contain (24 December 2026)
+
+Brainstorm item 11 of 24 December asked three things about this machine and `1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---`: are they the same run, what
+are the rules, and do the closed-set tools decide them. Short answers: they are two different runs of one table; the
+rules are below and are the same for both; no closed set was found, and the experiments at the end say what kind of
+invariant is missing. Everything is reproduced by [`py/passes.py`](py/passes.py) (`rules` is an exhaustive check
+against the table; the other commands are bounded runs with the C helpers in `c/`).
+
+**One table, three runs.** This table started in state B is `1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---`, and started in state D it is the mirror image of
+`1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB`. So every rule that holds for arbitrary tape holds for all three, including the Coq lemmas of
+`1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB/busycoq/G13Rules.v` read in a mirror. The runs themselves stay apart: the tapes at the reset sweeps (head at
+the leftmost visited cell) of the three start states have no member in common in 4·10^10 steps each (984, 1,009 and
+979 reset tapes; `passes.py samerun`). Two runs that ever met would share every later reset tape.
+
+**The rules: two passes.** The run alternates between a pass to the left and a pass to the right
+(`passes.py rules` checks each rule for every surrounding tape):
+
+- *Left pass.* D stands on the second cell of a pair. `10` becomes `01` and `11` becomes `00`, and D goes on to the
+  pair on the left. A pair that begins with 0 ends the pass: `01` becomes `00`, `00` becomes `01`, and A starts on the
+  second cell of that pair.
+- *Carry.* A reads one of nine words, which form a complete prefix code. Five are rewritten and the carry goes on
+  behind them: `01` to `10`, `101` to `100`, `1000` to `1010`, `0010` to `1110`, `10010` to `10110`. Three turn it
+  round: `000` becomes `001` and `10011` becomes `01000` with D on the cell before the word; `0011` becomes `0000`
+  with E on the cell before the word (E on a 1 writes 0 and hands to D one cell further left, which is what shifts
+  the pair grid by one cell; E on a 0 starts the carry again). The ninth word, `11`, halts.
+
+So the machine halts exactly when a carry starts a word with `11`. (The left pass over `00` followed by a 1 is the
+same event: the pass writes `01` and the carry then reads `11`.)
+
+**The counter on the pair grid.** At the turns of the left pass at the marker, read the tape right of the head in
+pairs. A sea is `(01)^k`. A digit is the pair `00` followed by `01`, `11` or `10` (values 0, 1, 2; written `ka`,
+`kb`, `kc` below with k the width of the sea in front of it). The carry rules above are exactly "add one in base 3":
+`00 01` bounces as `00 11`, `00 11` bounces as `00 10`, `00 10` becomes `11 10` and the carry goes on to the next
+digit; the next left pass turns `11 10` back into `00 01`. A carry out of the last digit meets blank tape, which
+bounces it as `00 10`: a new top digit of value 2 (99% of the lists end in one). In the first 3·10^8 steps, 92% of the 153,727 turns with a 1 under the head are digit lists of this form
+(94% for start B, 93% for start D), with the low digit 0, 1, 2 a third of the time each; the rest are the stretches
+after a round end where part of the list sits one cell off the grid (`passes.py digits`).
+
+The marker is a phase boundary: a pair `00` between a sea already shifted by the left pass and one not yet shifted,
+and each sweep moves it one pair to the right. Left of it the tape is `0 S (0 S)? (11 S)* (1110)*` with `S` a sea
+(33 shapes in all, 98.6% of them just `0 S`). The `11` there are digits the marker has passed: a round does not end
+by "resetting" the counter. The marker walks over the low digit and counts on in the next sea with the next digit as
+low digit, and only when a round ends on a low digit of value 1 does the left pass run through all the passed digits
+back to the left end (the reset sweep), which turns them into digits of value 0 again.
+
+**Which tapes halt.** `passes.py lists`, `marker`, `resets`, `windows`:
+
+- Changing long seas or digit values alone rarely matters: 2,000 lists taken from the run with every sea of 2 pairs
+  or more redrawn (2..30 pairs), and 2,000 with every digit value redrawn, never halt in 10^7 steps (a scratch
+  test, not in the script).
+- Narrow digits (width 0 or 1) are different. Of the 16,065 lists of 3 to 5 narrow digits below a top digit, 46 halt
+  within 200,000 steps, for example `0b 0c 0c 0b` and `1a 0a 0c 0b`. No pair of adjacent digits is missing from the
+  real run, so the real lists are not kept apart from these by a forbidden pair.
+- The real run does carry such clusters, and it is the lengths of the two left seas that keep it away from the halt.
+  At step 2,962,044 the digits are `71b 1b 0c 0b 0b 0c` behind a left sea of 250 pairs. With a left sea of 20 pairs
+  the same tape halts when the marker distance (71 in the run) is 1, 3, 7 or 9, and for no distance up to 329 when
+  the left sea is 200 pairs. A second list (step 2,964,602) halts for distances 10, 12, 16 and 18 only.
+- At the reset sweeps the tape is `0 A> (10)^n` and a tail. Of the 617 reset tapes of the first 3·10^8 steps of the
+  three runs, 3 (all of start B) halt when n is replaced by a smaller number: by an odd n in 19..53, in 51..85 and in
+  13..23, where the run has n = 750, 1,391 and 1,488. No other n up to 1,600 halts for these three, and no n up to
+  600 for the other 614. Redrawing every long sea at once gives 4 halts in 7,404 tapes (none for start A).
+
+**What this says about a proof.** The halt is not excluded by the shape of the tape alone: a regular set that leaves
+the sea lengths free contains halting tapes, both in mid round and at the resets. In every case seen, a cluster of narrow
+digits is dangerous only if a round ends before the counter has carried into it, that is if the round is shorter
+than about the place value of the cluster (below 100 sweeps in these cases) and of the right parity; this reading
+of the data is not proved. The real rounds are
+far longer, because the main sea only grows. So the missing invariant is an inequality between the round length and
+the depth of the narrow clusters, plus the round map that creates those clusters; it is not a closed tape language
+of the usual kind. That also explains the earlier failures listed under `1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB`.
+
+**Closed-set searches tried here** (all negative):
+
+- `tools/c/ngramcps.c` from blank tape: UNKNOWN at widths 8, 12 and 16 on both sides and at 6 left, 20 right; not
+  closed after 3·10^7 configurations at 20/20 and after 6·10^7 at 6/28 and 8/36. The same decider seeded from the real configuration
+  at step 10^8 (so that the small early tapes are not in the set): UNKNOWN at 8, 12, 16 and at 12 left, 20 right.
+- `tools/py/rcs/rcs.py` with `words=10 P=1 T=2 RUNMIN=2 LITMAX=4 N=3 RAD=4 CHECK=E0`: 834,568 configurations seen
+  after 200,000 processed, queue still growing.
+- [`py/tcps.py`](py/tcps.py), written for this machine: the n-gram decider on tokens `0`, `1` and `S` = `(10)^m`
+  with any m of at least K, so that a sea of any length is one token. Started from the real configuration at step 3·10^6 with K = 3, windows of 6/6 and 8/10 tokens
+  reach a halt (the first unreal step glues a wrong digit behind a 10-cell window of narrow digits); at 8/14 it
+  passes 3·10^6 configurations. The clusters of narrow digits are longer than any window that stays affordable.
+
+Next steps, in order: the round map on digit lists (which low digit ends a round how, and what the off-grid stretch
+writes; the three proved cases `pop_g`, `low2b` and `transfer` of `G13Rules.v` are the on-grid part); then a bound
+on the place value of the narrow clusters it creates against the length of the main sea.
+
+## The counter rules, the merge with the mirror sibling, and the one inequality (24 December 2026, second pass)
+
+**The run merges with the run of `1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB`.** This table started in state D is
+the mirror image of that machine. The configuration of this machine at step 12,982,974,836,350 (a reset sweep, tape
+of about 115,700 cells) is the configuration of the start in D at step 12,947,966,568,891 (the mirror sibling's, mirrored), so from there on the two runs
+are one run, 35,008,267,459 steps apart, and the two machines halt or run forever together. Two programs agree on
+this: `passes.py merge` (the sea-jumping simulator `c/fastcfg.cpp`: every one of the 18,532 later reset tapes of
+this run up to 10^15 steps is a reset tape of the other with that same step difference, and none of the 6,176
+earlier ones is), and `c/mrun.c`, which shares no code with it: run on the two machine names to 1.31·10^13 steps
+printing every tape extension, the last 175 right extensions of this machine (from step 12,983,136,115,222) are
+left extensions of the other 35,008,267,459 steps earlier with mirror-image tapes, and none of the 54,760 before
+(up to step 12,981,487,338,549) is. The twin `1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---` (start B) shares no reset
+tape with either up to 10^15 steps (24,841 tapes).
+
+**No halt in 10^16 steps** for any of the three starts (`passes.py long`; 51,200 reset sweeps each).
+
+**The counter rules** (`passes.py counter`; proved only by checking every case of the first 3·10^8 steps of each
+start, the pass rules under them are in [`lean/PassRules.lean`](lean/PassRules.lean)). At a clean marker turn the tape
+is: a sea `(10)^X` up to the head, and right of it the digit list (width, value), the low digit first.
+
+- *Tick.* While the low digit has width at least 1, the next clean turn has X + 1, the low width less by 1, and the
+  values plus one in base 3; a carry out of the top makes a new top digit of width 0 and value 2. Exact at all
+  424,097 such turns, whatever stands left of the sea. So the low digit's value when the marker reaches it is its
+  value plus its width, mod 3, plus the carries.
+- *A low digit of width 0 runs out* (next digit of width at least 1; exact in all 2,085 cases, and 7 early cases
+  where the jump below does not fit):
+  - value 0: it is absorbed. The sea gains 3 pairs and the tick is applied to the next digit.
+  - value 2: it becomes a wall `11 10` left of the marker. The sea gains 1 pair, a new sea of 1 pair starts behind
+    the wall, and the tick is applied to the next digit.
+  - value 1: it becomes a wall as for value 2, the next digit loses one pair of width but is not incremented, and a
+    second, inner marker `0` in the leftmost sea moves right by 2·3^k pairs, where k is the number of walls before
+    this one (it is created at 2 if there was none). While it moves, the walls are digits of value 0 that count
+    up and return to walls: the left part of the tape is the same counter one level down.
+- *A round ends* when the marker reaches the top digit. The walls become the new digit list, all of value 0, each
+  as wide as the sea before it, and the inner marker becomes the marker. If no digit of value 1 ran out in the round
+  the new marker starts at the left end: these are the reset sweeps.
+
+**Which tapes halt.** Only a leftmost sea that is too short for the tail it stands before.
+
+- At the 809 moments where a digit of value 1 runs out (first 3·10^8 steps, three starts), redrawing the leftmost
+  sea from 2 to 1,500 pairs moves the landing point of the inner marker over every position, short of the first
+  wall and past it. Nothing halts except at 4 moments of start B, and there exactly when the whole leftmost sea is
+  18 to 84 pairs, wherever the jump lands (`passes.py inner`). A jump longer than the sea happens in the real run
+  (in 10^12 steps of this machine the jump is above 0.6 of the sea 9 times and above the whole sea 3 times) and
+  is harmless.
+- At reset tapes the halting lengths grow with the run but stay below a fifth of the real length in every case seen. Of 2,597 reset
+  tapes between 10^8 and 10^12 steps (every third, three starts), 8 halt for some length above a tenth of the real
+  one, and the largest ratios are 0.160, 0.161 and 0.156 (`passes.py ceiling`). Exact scans of four of them: real
+  sea 7,342, halts up to 1,178; 22,609, up to 3,674; 22,544, up to 3,706; 22,148, up to 3,514.
+- These wide ranges follow the powers of 3. All 8 tapes have a sea between 3.11 and 3.45 times a power of 3 (3^6,
+  3^7 or 3^8), and their largest halting length is 0.32 to 0.57 times that power. The prediction for 3^9 = 19,683
+  holds: of the 959 reset tapes sampled with a sea from 57,000 to 69,000 pairs (every fourth, three starts, 1.4 to
+  2.3·10^13 steps), none with a sea below 61,992 = 3.15·3^9 halts for any length above a twentieth of the real
+  one, and 21 from 61,992 on do. The largest is 12,158 = 0.62·3^9 behind a real sea of 68,465 (start B, ratio
+  0.178, the largest ratio seen anywhere); for this machine it is 10,696 behind 66,507 (0.161).
+
+**Where the halting lengths come from (24 December 2026, third pass; one case followed by hand, the rest
+measured).** The tail of a reset tape is not all on one pair grid. Read from the marker it is digits on the grid,
+then one skipped cell, then more digits, and so on; the last stretch, the top, is usually `10 01` or longer. A
+carry that arrives at a skipped cell from the low side reads the cells beyond it one cell off, and in every case
+followed that is how the `11` comes to be read.
+
+- The case followed: start B, step 33,407,655,544, real sea 7,342, tail of 7 grid digits (base-3 value 190) under
+  the top `10 01`. The 7 digits overflow after T = 3^7 - 190 = 1,997 ticks, and that overflow rewrites the top
+  onto the grid: with a sea of 3,000 the marker is at 54 + 8·243 = 1,998 when the tail becomes the clean list
+  `1001a 30a 0a 1a 0a 1a 0a 1a 1c`. Before that the top is changed once every 3^5 = 243 ticks, and it is harmless
+  as long as the carries keep arriving along the original digits. With a sea of 1,178 the marker reaches the first
+  digit after 5 of those changes; the round end turns the low digits into walls and digits with other widths, the
+  next carries arrive on the other grid, and the run halts near step 4,852,420. With 1,180 the round end lands
+  differently and the tail is cleaned at step 2,860,970. So this tape halts only for seas below 0.59·T.
+- Measured on the 27 reset tapes of the scan to 10^12 steps that halt for some sea up to 1,500 pairs: writing T for
+  the ticks until all digits of the tail (on any grid, top digit included) overflow, the largest halting sea is at
+  most 0.59·T in every case (0.59, 0.49, 0.48, 0.48 the largest; two tapes whose range passed 1,500 were rescanned
+  exactly: 0.48 and 0.34).
+- That T is not bounded by the real sea: about a tenth of all reset tapes have T above the real sea, and in the
+  ceiling scan almost none of them halts for a sea above a tenth of the real one. A bound from the digits under the first skipped cell alone fails the other way
+  (the halting range can be 50 times that overflow time when the skipped cell is low in the list). So neither
+  simple overflow count is the invariant. What a proof has to track is, for each skipped cell, whether a round
+  can end between two carries into it; the scans say the real rounds never do, with the margin given above.
+
+**The cleaning time: a one-round criterion that holds, and why it is not yet an invariant (24 December 2026,
+fourth pass).** For a tail, let Tc be the number of ticks, behind an endless sea, until the tape is a sea and a
+digit list on one pair grid (`fastcfg clean`; 1,998 for the tape followed above). It replaces the overflow counts
+tried there, and it tracks every skipped cell at once.
+
+- Every reset tape has one: all 8,137 of the three starts up to 10^12 steps, and all 14,166 of starts A and B up
+  to 2·10^13.
+- *A sea at least as long as Tc does not halt.* For each of the 8,137 tapes the sea was redrawn to Tc, Tc + 1, ...,
+  Tc + 7 and to about 1.25, 1.6 and 2 times Tc: 102,142 tapes, no halt. Below Tc there are halts, up to 0.65·Tc
+  (45 of 150,302 seas sampled from 0.55·Tc to Tc).
+- *The real sea is always longer.* Real sea over Tc is at least 2.14 at every reset tape after 10^7 steps (1.73
+  once before, at step 7,639,491), and below 3 at only 17 of the 14,166. The closest late case is step
+  5,694,317,170,935 of this machine: sea 43,695, Tc 20,405, just above 3^9. The margin does not shrink with time
+  in this range; it comes back to about 2.1 each time the sea passes about 2.2 times a power of 3.
+- *But the condition does not carry itself.* Starting from real tails with the sea redrawn to Tc..1.3·Tc and
+  following 12 resets (`passes.py closure`, start B, 446 starts): none halts, yet 262 of the 5,352 later reset
+  tapes have a sea below their own Tc. Asking for 2.1·Tc, and in addition for a third of the time until all digits
+  of the tail overflow (both hold on the real run), still lets 286 of 848 edge starts leave the set. The next
+  tail's Tc is set by how many digits are not 0 when the marker reaches them, and with a redrawn sea that number
+  is not tied to the sea any more. In the real run it is, because the widths of the digits are the seas of the
+  round before.
+
+So the statement to prove is now exact in one half and open in the other. Half one: a reset tape with sea at
+least Tc reaches a clean list before the marker reaches the first digit, and a clean list behind a pure sea does
+not halt in that round (checked, not proved; it needs the run-out rules with the next digit of width 0). Half
+two: the next reset tape has sea at least Tc again; this needs a property of the digit widths that the real run
+has and redrawn tapes do not, and it is not found yet.
+
+**Looking for the property that carries the condition (24 December 2026, fifth pass; nothing closed).**
+
+- The closure failures are partly an artefact: "sea at least Tc" is sufficient for a safe round, not necessary. In
+  the worst failure (start B, tape of step 173,823,600, real sea 1,237, Tc 54, sea redrawn to 54) the next reset
+  comes after one tick with the tail almost unchanged (`14z 0b 1b 3a 1a 2a 1c`, where `z` is the half-done digit
+  `00 00`, and one skipped cell after the first digit); its Tc is 2,022 behind a sea of 55, and it is safe: the two
+  resets after it have Tc 6. So a tail whose first digit is half done right after a reset needs its own rule.
+- The halting seas of one tail are not an interval. For the tape followed above (start B, step 33,407,655,544)
+  the 568 halting lengths up to 1,178 are 11 runs: 2..248, then 262..302, 316..356, 370..410, 424..464 (period
+  54 = 2·27, length 41), 478..734, 748..788, 817..827, 1045..1085, 1099..1139, 1168..1178, most of them of one
+  parity. Whether a round end is fatal depends on the values the digits have when the marker reaches them, that
+  is on the sea length in base 3, not on its size alone.
+- Three candidate properties were tested against the real reset tapes and none separates them: the cleaning time
+  against the count of digits 2 and 1 in the base-3 form of the previous sea (no relation; log3 of Tc ranges
+  over 5 units at fixed counts); Tc = 3^D - v for the D digits under the first skipped cell (true up to a small
+  constant, +1 in 321 of 1,315 tapes, but the sea is anywhere from 0.25 to 16 times 3^D); and the sea against
+  3^D and v together (no bound in either direction).
+- In the tightest real cases the sea grows by exactly 1 from the reset before (912 to 913, 306 to 307, 2,900 to
+  2,901) and the same tail value comes back at different seas (Tc 423 at seas 913 and 1,044), so the tail there
+  is older than the last round. A property that carries itself has to describe tails that survive several resets.
+
+**What a proof needs now.** One inequality instead of a tape language: a tail that halts behind a sea of up to
+W pairs is only ever written by a round whose sea is longer than about 5·W (5.6 in the closest case seen), and
+the leftmost sea never shrinks (it does not from one reset tape to the next in 3·10^11 steps of starts A and B).
+The reason suggested by the rules: a wall can only come from a digit that is not 0 when the marker reaches it, the
+digits above the reach of the round's carries are still 0 and are absorbed, so the depth j of the deepest narrow
+cluster in the new tail is bounded by the base-3 length of the round, 3^(j+1) below the sea length, while the
+cluster is disarmed as soon as about 0.6·3^j ticks have carried into it. That is the statement to prove; it is
+not proved here, and the clean rules above do not yet cover a digit that runs out when the next one also has width 0, nor the
+marker turns that are off the grid (6 to 8% of all marker turns).
+
+## The two grids, many ticks at once, and 3·10^24 steps (24 December 2026, sixth pass)
+
+**What the second grid is.** A tail is ordinary digits (`00 01`, `00 11`, `00 10`, and the half-done `00 00`) with
+seas between them, split in places by one extra cell `1`. Everything after such a cell is again digits and seas,
+read one cell later; the usual top `10 01` is the extra cell and the top digit `00 1`. A tick only touches the
+digits it carries through, so the tick rule holds unchanged for the digits before the first extra cell, and the
+only events that are not base-3 addition are: a carry that passes all digits before an extra cell (it reads the
+word that starts with that `1`: `101`, `1000`, `10010`, `10011`, or `11`, which is the halt), a low digit that
+runs out, and the half-done digit.
+
+**The simulator.** `c/fastcfg.cpp` with a last argument `bulk` uses this: at a marker turn whose right side is
+`1 (01)^w` and grid digits, it applies k ticks as one addition, with k below the first carry out of the digits it
+read and at most w, and it plays every other step as before. The step count of k ticks is exact: a tick with main
+sea w that passes j digits of value 2 and turns at a digit of value d costs 4·(w + the seas before the next j
+digits) + 8j + 6 (d = 0) or + 14 (d = 1).
+
+- `passes.py bulkcheck`: for each of the three starts the reset tapes of the first 10^14 steps (11,907, 11,966 and
+  11,902 tapes) are the same tapes at the same step numbers as in the plain run; for start B also the 24,841 up to
+  10^15.
+- `passes.py far`: in seven minutes, no halt in 3.3·10^24 steps for this machine (28,311,552 reset sweeps, sea
+  4.3·10^8 pairs) and none in 3.7·10^24 for `1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---` (29,360,128 sweeps). These
+  two numbers rest on the tick rule and its cost formula being true for every digit list; both are checked on the
+  run (above, and `passes.py counter`), neither was proved at the time. The tick rule itself is now proved in `lean/TickRule.lean` (next section).
+- The run of start B still shares no reset tape with this one up to 3·10^21 steps (about 3 million tapes each).
+
+This is the round map in executable form: a round is a handful of additions and a handful of special events. It
+does not decide the machine. It makes the special events cheap to collect at any scale, which is what the search
+for a condition that carries itself needs next.
+
+## The tick rule in Lean, and where the halting word shows up (24 December 2026, seventh pass)
+
+**The tick rule is proved.** `lean/TickRule.lean` (kernel-checked with the rest by `lean/check.sh`, no `sorry`)
+proves the counter tick for every number of digits passed. At a marker turn (E reads 0) with the cells
+`1 01` after the head, then any list of digits of value 2 (`00 10`, each after a sea `(01)^k` of any width, zero
+included), then a sea and a digit of value 0 or 1:
+
+- `tick_zero`: if that digit is `00 01` it becomes `00 11`,
+- `tick_one`: if it is `00 11` it becomes `00 10` (through the half-done digit `00 00` and a second carry),
+
+and in both cases the passed digits are `00 01` again, the main sea is one pair shorter, the left side has gained
+`10`, E reads 0 one pair to the right, and nothing else has changed. The tape left of the marker and right of the
+turn digit is arbitrary. The proof is two inductions on the digit list (`carry_twos` for the carry, `back_passed`
+for the left pass) on top of the lemmas of `lean/PassRules.lean`.
+
+What this does and does not cover: every single tick that the many-ticks simulator folds into an addition is an
+instance of these two theorems. The folding itself (k ticks are one base-3 addition) and the step cost of a tick
+(`4·(w + seas) + 8j + 6` or `+ 14`) are still checked against the plain run only, so the 3·10^24-step figures stay
+a computation, now resting on a proved rule plus two checked bookkeeping steps. The run-out and wall rules are
+not proved.
+
+**Where carry words that start with 1 are read.** The five carry words that start with 1 are `101`, `1000`,
+`10010`, `10011` and the halting `11`. `fastcfg runw` counts, for every time state A reads a 1, which word follows
+and whether the step before was E reading a 0. In the first 10^12 steps of start B: `101` 31,891,571 times, `1000`
+6,950, `10010` 7,486, `10011` 5,342, and every one of them directly after E read a 0; not once in the middle of a
+carry (the same for starts A and D over 3·10^10 steps). This is an observation on the run, not a proved invariant.
+
+**The halting word shows up before the halt, if the tail is cut the right way.** The halt is a carry that starts on
+`11`. Cut the cells right of the head, at a turn where E reads 0, into the words a carry will use: `01`, the five
+words that start with 1, and digits of 4 cells for everything that starts with `00` (a carry turns on such a digit
+until its value is 2 and then passes all 4 cells). `passes.py haltword` tests this cut on reset tapes with the main
+sea shortened, each followed for up to 5·10^6 steps:
+
+| start | shortened tapes | halt | `11` enters the cut and stays until the halt | turns before the halt | 400 tapes that did not halt: `11` ever in the cut |
+|---|---|---|---|---|---|
+| A | 59,003 | 21 | 21 | 4 to 76 | 0 |
+| B | 59,135 | 39 | 39 | 2 to 164 | 0 |
+| D | 58,841 | 52 | 52 | 2 to 116 | 0 |
+
+So on this sample `11` in the cut is a point of no return: once there it never leaves, and the halt follows. The
+halts found come from 15 different reset tapes, so this is evidence and not a proof. In the runs from blank tape
+`11` is never in the cut (start B: 33.7 million turns, 3.8·10^11 steps; A and D: 7.6 million turns, 4·10^10 steps).
+That adds nothing to the absence of a halt: if `11` never leaves the cut, a run that goes on for long cannot have
+shown it.
+
+**What creates it.** Over the same tapes, 311 different 12-cell patterns were seen where the carry turns just before
+such a turn; at 8 of them `11` entered the cut, and 7 of those 8 also occur without that. The cells at the turning
+point do not decide it alone; it also depends on where the left pass stops, since the next carry starts there.
+(A scratch count, not kept as a script.)
+
+**What this leaves for a proof.** The set "no `11` in the cut" excludes the halt but does not carry itself, because
+short seas do create a `11`. The number of word patterns in the cut (start B, `fastcfg runw`) does not settle that
+question either way: at 512 and 1,024 resets there are 76 and 76 patterns of two words, 353 and 376 of three, 4,231
+and 4,941 of five, 25,819 and 36,442 of seven. Longer patterns are still growing, so no closed set was found. What is
+excluded is only a set that leaves the main sea free (second pass): it contains halting tapes. Both machines stay open.
+
+*Correction.* The first version of this section said that no invariant of the tape's shape can work, because `11`
+sat in the right side at 0.8% of turns (61,705 of 7,928,375). That came from a cut that takes `000` as a word of 3
+cells, which is not how the tail is read once the digit has counted up. The conclusion was wrong.
+
+**Save points.** `fastcfg runq START N bulk` saves and resumes its state when `LR_CKPT` is set, for the project's
+long-run tool. Killed and resumed twice, it prints the same report lines as the uninterrupted run (start B, to
+3·10^22 steps). An uninterrupted run without save points reached 2.51·10^25 steps from start A and 2.67·10^25 from
+start B with no halt.
+
 ## Pages
 
 - [`pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html`](../../pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html)
@@ -73,6 +394,7 @@ python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB
 . /etc/profile.d/lean.sh && holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/lean/check.sh
 gcc -O2 -o mrun holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/mrun.c && ./mrun 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- 2 1000000000000000
 gcc -O2 -I tools/c -o sstat holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/sstat.c && ./sstat 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- 100000000
+python3 holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py rules      # then: digits, lists, marker, resets, windows, samerun, counter, inner, long, merge, ceiling, cleaning, closure, bulkcheck, far
 ```
 
 ## Later

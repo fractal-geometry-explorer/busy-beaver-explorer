@@ -1,5 +1,8 @@
 # 1RB1RA_0LC0RA_1RC1LD_0LB1LE_1LF0RC_---0LD
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 152765. One of the six-state holdouts whose halting from blank tape is open. Family: a
 two-counter marker sweep, cryptid-like and not solved.
 

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "proof",
+ "title": "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF halts: a Lean theorem from blank tape",
+ "text": "The two computations behind the 21 December halt were redone inside Lean. The 245,194,932 list steps are 16 segment theorems about segRun, a packed evaluator proved in the kernel to compute the list program astep (the far part of the zone goes through many sweeps by one checked polynomial equation over GF(2); hinted parities are each compared with the true one), with literal boundary states of up to 23 MB. The last 6,630,055,723 machine steps are nine more passes over the tape and then D on a 1 (lean/Tail.lean). Each of the 17 closed statements is evaluated once by compiled Lean code (8.3 core-hours); everything else is kernel-checked. Result: theorem halts : HaltsFromBlank. No C++ result is trusted. The two same-start partners stay open.",
+ "rests": "Lean kernel plus native_decide (compiled Lean code) on 17 statements",
+ "machines": [
+  "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF"
+ ]
+}

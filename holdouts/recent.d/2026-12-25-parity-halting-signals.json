@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "The parity machine that stays open can halt for some signals",
+ "text": "The left half of 1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD--- is driven by a signal that is linear modulo 2. A guided search found signals of 98 to 248 tokens that make it halt, so a proof that it never halts has to use the actual signal, not only the shape of the tape. Such signals are extremely rare, and the machine's own does not halt in the first 800 million levels, more than 9&middot;10<sup>18</sup> steps. The question stays open.",
+ "rests": "trusted computation; the rarity is a rough sampling estimate",
+ "machines": [
+  "1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---"
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "tool",
+ "title": "Base-4 odometer: first block followed to its end, no halt",
+ "text": "The accelerator for 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- now jumps whole stretches of counting in closed form, including a second form of the list that appears after an inner block runs out. The first block runs out at visit 2.1e19 without a halt and the second block (12,288 copies) takes its place; the list is followed to 1e35 visits (57 digits, first block 11,410).",
+ "rests": "C program checked against the cell-by-cell machine; the second-form rule is measured, not proved",
+ "machines": [
+  "1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---"
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "run",
+ "title": "Two machines followed for 10^582,000 steps, always equally far from a halt",
+ "text": "1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD and 1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA follow one map from epoch to epoch, proved in Lean earlier. A new program applies it 60 times instead of 42, about 10^582,000 steps, and neither machine halts. The word that the map works on keeps the same profile while it grows to 9,973,063 letters: each time the machine reads 58% of it and turns round, and a halt can only come if it reads all of it. The chance of that is put far below 10^-1,000. This is an estimate, not a proof.",
+ "rests": "Lean's kernel for the map; a C++ program for the 60 epochs; the odds are heuristic",
+ "machines": [
+  "1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD",
+  "1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA"
+ ]
+}

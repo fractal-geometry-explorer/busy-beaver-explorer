@@ -1,0 +1,71 @@
+{
+ "dir": "holdouts/1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Family"
+ ],
+ "lean_exit": 0,
+ "lemmas": 34,
+ "instances": 408,
+ "confirmed": 408,
+ "exact": 408,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "error": 2,
+  "hypothesis not decidable": 1
+ },
+ "tables": {
+  "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---": 252,
+  "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---": 156
+ },
+ "other_theorems": 224,
+ "skip_detail": [
+  "H95020.FA.fevent: error: symTape: stuck at fun n =>",
+  "H95020.FA.visit_closed: a hypothesis is not decidable by evaluation",
+  "H95020.visit: error: symTape: stuck at fun n =>"
+ ],
+ "errors": [
+  "H95020.FA.fevent: error: symTape: stuck at fun n =>",
+  "H95020.visit: error: symTape: stuck at fun n =>"
+ ],
+ "lemma_instances": {
+  "H95020.FA.birth": 12,
+  "H95020.FA.birth_raw": 12,
+  "H95020.FA.go_spec": 12,
+  "H95020.FA.pop": 12,
+  "H95020.FA.pop_raw": 12,
+  "H95020.FA.push": 12,
+  "H95020.FA.push_raw": 12,
+  "H95020.FA.round1": 12,
+  "H95020.FA.round2": 12,
+  "H95020.FA.round3": 12,
+  "H95020.FA.round4": 12,
+  "H95020.FA.tail1": 12,
+  "H95020.FA.tail1_raw": 12,
+  "H95020.FA.tail2": 12,
+  "H95020.FA.tail2_raw": 12,
+  "H95020.FA.tail3": 12,
+  "H95020.FA.tail3_raw": 12,
+  "H95020.FA.tail4": 12,
+  "H95020.FA.tail4_raw": 12,
+  "H95020.FA.turn": 12,
+  "H95020.FA.turn_raw": 12,
+  "H95020.r_bend": 12,
+  "H95020.r_cend": 12,
+  "H95020.r_d4": 12,
+  "H95020.r_start": 12,
+  "H95020.sw_c2": 12,
+  "H95020.sw_cc2": 12,
+  "H95020.sw_of1": 12,
+  "H95020.sw_of2": 12,
+  "H95020.sw_p0": 12,
+  "H95020.sw_p0p": 12,
+  "H95020.sw_p1": 12,
+  "H95020.sw_p2": 12,
+  "H95020.sw_p3": 12
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "negative",
+ "title": "The even-gap rule does not follow from the nearest gaps",
+ "text": "If the even-gap rule of 1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD always holds, the machine never halts. Working back from the halt gives closed lists of patterns the run must never meet (8 settings, up to 176,581 patterns), but every list contains the blank start, so none is a proof. Adding counts of the whole side does not help either. A proof has to describe the whole list of gaps. The machine stays open.",
+ "rests": "computation (c/backset.cpp, c/sideclose.cpp)",
+ "machines": [
+  "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD"
+ ]
+}

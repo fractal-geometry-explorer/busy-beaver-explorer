@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "lean",
+ "title": "Two tape ends proved separately and joined at a cut (TM.Cut, TM.Open); a conditional far-end theorem for 1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB, which stays open",
+ "text": "New library modules: TM.Cut (a far end that stops when handed the head often enough, plus a near end that hands it back, decides the machine; each end is proved for every tape on the other side) and TM.Open (a checked run-length simulator for a tape with an unknown side). For 1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB, FarTail.lean proves in the kernel a conditional statement about the last 150 hand-backs of the far end of the state-C run, for every near tape that hands the head back. The machine stays open: near-end liveness and the rest of the far end's run are not proved.",
+ "rests": "Lean kernel only for the stated theorem; the far end's earlier run and the near end are not proved",
+ "machines": [
+  "1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB"
+ ]
+}

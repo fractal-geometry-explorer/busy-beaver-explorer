@@ -1,0 +1,31 @@
+{
+ "1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA": {
+  "machine": "1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA",
+  "theorem": "Visit.lean: halts_iff (visit_sound_big: first run even and \u2265 12, other runs \u2265 1)",
+  "spec": "visit_175628.py",
+  "orbit": {
+   "matched": 309,
+   "last_k": 596,
+   "raw_steps": 403483,
+   "end": "map step cap (600)",
+   "mismatch": null,
+   "max_gap": 75386,
+   "last_raw": 403483
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 271,
+   "inside_ok": 265,
+   "inside_halt": 6,
+   "inside_out": 0,
+   "outside": 329,
+   "outside_agree": 139,
+   "outside_differ": 190,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 117
+ }
+}

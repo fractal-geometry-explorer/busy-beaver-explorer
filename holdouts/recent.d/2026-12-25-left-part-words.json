@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "run",
+ "title": "A nested counter that seems safe for any order of its words",
+ "text": "For 1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB, more than 94,000 tapes built from its two words in any order, with at least four words left of the head, were run and none halted. On real tapes, only changes in the first three runs at the left end led to a halt. A new search for a finite automaton that would turn this into a proof did not finish. The machine stays open.",
+ "rests": "finite tests",
+ "machines": [
+  "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB"
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "Mirror pair: what happens when inner pieces meet",
+ "text": "In the mirror pair 1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC--- and 1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC--- two copying fronts never meet: they keep their distance, counted in trips of the head (<code>keep_distance</code>). A front that reaches a single <code>101</code> turns it into two letters <code>v</code> and one more front (<code>meeting</code>, for a run of <code>u</code> of any length between them). Neither machine is decided.",
+ "rests": "Lean 4 kernel (standard axioms)",
+ "machines": [
+  "1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---",
+  "1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---"
+ ]
+}

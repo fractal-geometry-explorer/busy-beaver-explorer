@@ -1,5 +1,8 @@
 # 1RB1LF_1RC1RB_1RD0RB_0LE0LF_---1LD_0LE1LA
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 60424. Open. A **bouncer with merging counters**: the tape is a row of blocks `(01)^x (1)^y`; every
 round trip of the head grows each `01`-block by one pair and shrinks each `1`-block by two cells; an emptied `1`-block
 makes its two neighbours merge by a zigzag, and a merge at the left end **halts** the machine if its left block is not

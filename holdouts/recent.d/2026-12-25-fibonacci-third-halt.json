@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "halts",
+ "title": "The third Fibonacci counter halts too, at a block whose number has 122,971,397 digits",
+ "text": "1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC--- halts when started on a blank tape. It has the same table as 1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA--- and 1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---, which were proved to halt earlier the same day, started in another state. A queue of growing blocks feeds a counter whose levels are Fibonacci numbers, and the machine stops when a rare oversized block meets a low counter. This run passes 12 oversized blocks; the one that stops it is written after 272 million blocks have been read. The Lean proof follows those exactly, then needs only the number and the sizes of the blocks behind them, a bound for the counter, log 2 / log &phi; to 408 million bits and a parity. So all three holdouts with this table are decided.",
+ "rests": "Lean 4: kernel-checked lemmas and two closed statements evaluated by <code>native_decide</code>; the block number: a separate program",
+ "machines": [
+  "1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---",
+  "1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---",
+  "1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---"
+ ]
+}

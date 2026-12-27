@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "Hole-wandering pair: a halt needs three small events in order",
+ "text": "For 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA and 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB: a split of a first block of at most N cells needs a crossed block of at most 16 N + 5 cells earlier in the same round. So a halt needs a crossed block of at most 21 cells, then in the same round a split of a first block of exactly 1, then a crossed inner block of exactly 4. In 10^9 simulated rounds the last crossing of at most 21 cells was in round 136 and round 48. Neither machine is decided.",
+ "rests": "Lean kernel (Scale.lean); the 10^9 rounds are a trusted C++ run",
+ "machines": [
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA",
+  "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB"
+ ]
+}

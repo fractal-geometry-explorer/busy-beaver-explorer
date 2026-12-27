@@ -1,0 +1,393 @@
+{
+ "_about": "Hand-kept: which thread took which item, and the thread's state when this file was last edited (23 December 2026, 02:06 UTC, from the project's thread list). States: working, review (waiting for the person), done, closed early, not started. Optional keys: prs (pull requests the thread opened itself, outside the merge train). Optional keys: result (one sentence), negative (true if the thread's answer was no). build.py also links every merge-train patch whose description names the thread title. Lists before 21 December are covered by the patches that cite their items; add entries here for any item whose thread filed no patch.",
+ "dec21-01": {
+  "title": "Replay DeepMind's rules from state C",
+  "state": "done",
+  "prs": [
+   965,
+   966
+  ],
+  "result": "The far end replayed from state C halts, conditional on near-end liveness; the crossing rule for long digit blocks is in Lean (166 theorems)."
+ },
+ "dec21-02": {
+  "title": "Settle the Pascal list machine",
+  "state": "review"
+ },
+ "dec21-03": {
+  "title": "Prove the R07 rebuild in Lean",
+  "state": "done"
+ },
+ "dec21-04": {
+  "title": "Close the G08 exact pair with event models",
+  "state": "done",
+  "result": "Closed 11 minutes after it started; notes in the shared folder under notes/g08-exact-pair. Outcome not read (unchecked)."
+ },
+ "dec21-05": {
+  "title": "Find a residue invariant for F05 marker counters",
+  "state": "done",
+  "prs": [
+   914
+  ],
+  "negative": true,
+  "result": "Already answered no before it was proposed: it is brainstorm-50 (14 Dec) item 10, merged in #914 (tools/deepmind/stepmap-nearmiss/residue/README.md). No closed residue set."
+ },
+ "dec21-06": {
+  "title": "Search automata for the R02 clock-and-word maps",
+  "state": "review",
+  "prs": [
+   962
+  ],
+  "negative": true,
+  "result": "The second-regime tick is proved in Lean for both T14 machines, but the closed-set search that uses it still does not close; the pair stays open."
+ },
+ "dec21-07": {
+  "title": "Screen open machines against new upstream proofs",
+  "state": "done"
+ },
+ "dec21-08": {
+  "title": "Build an automatic budget invariant finder",
+  "state": "done",
+  "prs": [
+   956
+  ],
+  "result": "budgetlp: an automatic budget/potential finder by linear programming with exact checks."
+ },
+ "dec21-10": {
+  "title": "Port DeepMind's word-stack reductions to Lean",
+  "state": "done",
+  "prs": [
+   963
+  ],
+  "result": "All 19 one-sided word-stack reductions of DeepMind PR 109 built as halts-iff maps (38 theorems, standard axioms only)."
+ },
+ "dec21-11": {
+  "title": "Rerun embedding screens on newly decided machines",
+  "state": "done"
+ },
+ "dec21-12": {
+  "title": "Close the junk-11 11100 case by closure",
+  "state": "review",
+  "result": "Left for the merge train; outcome not read (unchecked)."
+ },
+ "dec21-13": {
+  "title": "Fit the nested counter's generation map",
+  "state": "closed early",
+  "result": "Closed within three minutes of starting; no result recorded (unchecked)."
+ },
+ "dec21-14": {
+  "title": "Close the one-lemma board with a potential",
+  "state": "done"
+ },
+ "dec21-15": {
+  "title": "Find the binary-doubler's missing inequality",
+  "state": "done"
+ },
+ "dec21-16": {
+  "title": "Model F09's fronts by their distance",
+  "state": "done"
+ },
+ "dec21-17": {
+  "title": "Build F07's top-end model",
+  "state": "done"
+ },
+ "dec21-18": {
+  "title": "Transfer proofs to six same-table groups",
+  "state": "closed early",
+  "result": "Closed within three minutes of starting; no result recorded (unchecked)."
+ },
+ "dec21-19": {
+  "title": "Resume the GoodPair-twin halt search",
+  "state": "closed early",
+  "result": "Closed within three minutes of starting; no result recorded (unchecked)."
+ },
+ "dec21-20": {
+  "title": "Decode the 155 undecoded machines",
+  "state": "done",
+  "result": "All 155 machines have a draft rule table; 36 have some visit rules proved in Lean, 10 of them covering 90% or more of visits. None of the 29 F11 machines got a short table. No machine moved up a stage."
+ },
+ "dec21-21": {
+  "title": "Learn F01's bounded-engine transducers",
+  "state": "done",
+  "prs": [
+   958,
+   964
+  ],
+  "result": "A sweep transducer learned and checked for each of the 15 undecoded F01 machines; turn rules and counter models."
+ },
+ "dec21-22": {
+  "title": "Cluster and decode F10 block-splitting machines",
+  "state": "review",
+  "prs": [
+   959,
+   961
+  ],
+  "result": "The 14 undecoded block-splitting machines clustered; the halving-marker machine reduced to a one-number map; T81 mod-6 closure notes."
+ },
+ "dec21-23": {
+  "title": "Compute the vampire family's halt symbolically",
+  "state": "done",
+  "prs": [
+   954
+  ],
+  "negative": true,
+  "result": "The context is a counter with borrows, and that does not shorten the halting run."
+ },
+ "dec21-24": {
+  "title": "Fit the G two-way hunt on disk",
+  "state": "done",
+  "result": "Closed on 22 December; outcome not read (unchecked). The 23 December list rules out the G two-way hunt beyond what fits on disk."
+ },
+ "dec21-26": {
+  "title": "Refresh the ranking and one-lemma board",
+  "state": "done",
+  "prs": [
+   955
+  ],
+  "result": "Board and ranking redated to 21 December: 206 of 464 open holdouts on the board, 20 entries updated, 5 new."
+ },
+ "dec21-27": {
+  "title": "Calibrate the halting-odds predictions",
+  "state": "done"
+ },
+ "dec21-28": {
+  "title": "Add explainers for newly decided machines",
+  "state": "done",
+  "prs": [
+   960
+  ],
+  "result": "The proofs of busycoq 137, 157, 158 and 159 explained on the seven machines' pages."
+ },
+ "dec21-29": {
+  "title": "Build a progress page and one consistent count",
+  "state": "done",
+  "prs": [
+   953
+  ],
+  "result": "One count of the holdouts everywhere, and a progress page."
+ },
+ "dec21-30": {
+  "title": "Build a progress page and one consistent count",
+  "state": "done",
+  "prs": [
+   953
+  ],
+  "result": "One count of the holdouts everywhere, and a progress page."
+ },
+ "dec21-09": {
+  "title": "",
+  "state": "not started",
+  "result": "Ruled out by the person on 21 December: nothing goes upstream."
+ },
+ "dec21-25": {
+  "title": "",
+  "state": "not started",
+  "result": "Ruled out by the person on 21 December: no larger servers."
+ },
+ "dec23-01": {
+  "title": "Certify the Pascal start-E halt",
+  "state": "working"
+ },
+ "dec23-02": {
+  "title": "Prove the near end keeps crossing",
+  "state": "working"
+ },
+ "dec23-03": {
+  "title": "Chain a full halting certificate",
+  "state": "review"
+ },
+ "dec23-04": {
+  "title": "Describe the Pascal list for starts A and D",
+  "state": "working"
+ },
+ "dec23-05": {
+  "title": "Prove the 303 copy bits lemma",
+  "state": "done"
+ },
+ "dec23-06": {
+  "title": "Show a long P2 never fully carries",
+  "state": "done"
+ },
+ "dec23-07": {
+  "title": "Prove the hole-wandering round map",
+  "state": "working"
+ },
+ "dec23-08": {
+  "title": "Close the T14 clock-and-word pair",
+  "state": "done"
+ },
+ "dec23-09": {
+  "title": "Prove the 0-runs parity law",
+  "state": "working"
+ },
+ "dec23-10": {
+  "title": "Prove the two global growth events",
+  "state": "done"
+ },
+ "dec23-11": {
+  "title": "Prove the higher translated counters",
+  "state": "working"
+ },
+ "dec23-12": {
+  "title": "Prove the R07 wall inequality",
+  "state": "done"
+ },
+ "dec23-13": {
+  "title": "Decide counters as vector addition systems",
+  "state": "working"
+ },
+ "dec23-14": {
+  "title": "Synthesize invariants with an SMT solver",
+  "state": "done"
+ },
+ "dec23-15": {
+  "title": "Build an automatic-sequence checker",
+  "state": "done"
+ },
+ "dec23-16": {
+  "title": "Batch-run budgetlp on partial rule tables",
+  "state": "working"
+ },
+ "dec23-17": {
+  "title": "Finish coverage on the 90% machines",
+  "state": "working"
+ },
+ "dec23-18": {
+  "title": "Run deciders on macro alphabets",
+  "state": "working"
+ },
+ "dec23-19": {
+  "title": "Match open machines to proof techniques",
+  "state": "done"
+ },
+ "dec23-20": {
+  "title": "Reuse new proofs on one-step neighbours",
+  "state": "done"
+ },
+ "dec23-21": {
+  "title": "Fuzz every halts-iff map",
+  "state": "working"
+ },
+ "dec23-22": {
+  "title": "Build a verified coverage checker in Lean",
+  "state": "review"
+ },
+ "dec23-23": {
+  "title": "Shrink hunt checkpoints with replay logs",
+  "state": "working"
+ },
+ "dec23-24": {
+  "title": "Rank which orbit hunts are worth running",
+  "state": "done"
+ },
+ "dec23-25": {
+  "title": "Speed orbit hunts with residue sieves",
+  "state": "working"
+ },
+ "dec23-26": {
+  "title": "Hunt the F10 halving-marker map",
+  "state": "review"
+ },
+ "dec23-27": {
+  "title": "Run the top-end simulators as hunters",
+  "state": "working"
+ },
+ "dec23-28": {
+  "title": "Decode F11 with grammar compression",
+  "state": "working"
+ },
+ "dec23-29": {
+  "title": "Sort F11 by sea and defect count",
+  "state": "done"
+ },
+ "dec23-30": {
+  "title": "Decode one machine per F10 cluster",
+  "state": "done"
+ },
+ "dec23-31": {
+  "title": "Prove the F01 transducers in Lean",
+  "state": "working"
+ },
+ "dec23-32": {
+  "title": "Prove one F07 machine halts-iff in Lean",
+  "state": "working"
+ },
+ "dec23-33": {
+  "title": "Carry the F09 bouncer proof to partners",
+  "state": "working"
+ },
+ "dec23-38": {
+  "title": "Run the Collatz few-slot searches",
+  "state": "working"
+ },
+ "dec23-39": {
+  "title": "Prove lower bounds for few-slot constants",
+  "state": "working"
+ },
+ "dec23-40": {
+  "title": "Formalize the L-hardness complexity wrapper",
+  "state": "done"
+ },
+ "dec23-41": {
+  "title": "Referee the L-hardness draft",
+  "state": "done"
+ },
+ "dec23-42": {
+  "title": "Add a compile-your-program Collatz widget",
+  "state": "done"
+ },
+ "dec23-43": {
+  "title": "Bound copied-run length for random machines",
+  "state": "working"
+ },
+ "dec23-44": {
+  "title": "Write out the 79.7% ceiling proof",
+  "state": "working"
+ },
+ "dec23-45": {
+  "title": "Compare random machines at small N",
+  "state": "working"
+ },
+ "dec23-49": {
+  "title": "Land the 14 waiting patches",
+  "state": "review"
+ },
+ "dec23-50": {
+  "title": "Index every past brainstorm item",
+  "state": "working"
+ },
+ "dec23-34": {
+  "title": "",
+  "state": "not started",
+  "result": "Groups E and G were left out when the person started the list on 23 December."
+ },
+ "dec23-35": {
+  "title": "",
+  "state": "not started",
+  "result": "Groups E and G were left out when the person started the list on 23 December."
+ },
+ "dec23-36": {
+  "title": "",
+  "state": "not started",
+  "result": "Groups E and G were left out when the person started the list on 23 December."
+ },
+ "dec23-37": {
+  "title": "",
+  "state": "not started",
+  "result": "Groups E and G were left out when the person started the list on 23 December."
+ },
+ "dec23-46": {
+  "title": "",
+  "state": "not started",
+  "result": "Groups E and G were left out when the person started the list on 23 December."
+ },
+ "dec23-47": {
+  "title": "",
+  "state": "not started",
+  "result": "Groups E and G were left out when the person started the list on 23 December."
+ },
+ "dec23-48": {
+  "title": "",
+  "state": "not started",
+  "result": "Groups E and G were left out when the person started the list on 23 December."
+ }
+}

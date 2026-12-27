@@ -1,5 +1,8 @@
 # 1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RB_0RC---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 23933. One of the six-state holdouts whose halting from blank tape is open (group G11).
 
 Family **G11-Y** (two counters ticking together, `1RB0LB_0RC0LD` and relatives): this machine is the reference machine with E1 = 1RB instead of 1RF: after E1 the head reads a 0 every time, and F0 = B0 = 0RC, so the run is the reference machine's run cell for cell (same head and tape at every step for 10^10 steps).

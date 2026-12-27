@@ -1,0 +1,46 @@
+{
+ "dir": "holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Counter",
+  "Init"
+ ],
+ "lean_exit": 0,
+ "lemmas": 14,
+ "instances": 168,
+ "confirmed": 168,
+ "exact": 144,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "binder type not filled": 3
+ },
+ "tables": {
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---": 168
+ },
+ "other_theorems": 109,
+ "skip_detail": [
+  "H163183.reachGE_trans: a binder of a type the fuzzer does not fill",
+  "H163183.reach_of_ge: a binder of a type the fuzzer does not fill",
+  "H163183.reach_trans: a binder of a type the fuzzer does not fill"
+ ],
+ "lemma_instances": {
+  "H163183.cyc3": 12,
+  "H163183.cyc5a": 12,
+  "H163183.cyc5b": 12,
+  "H163183.pair3": 12,
+  "H163183.pair5a": 12,
+  "H163183.pair5b": 12,
+  "H163183.pass_even": 12,
+  "H163183.pass_even2": 12,
+  "H163183.pass_even_g1": 12,
+  "H163183.pass_odd": 12,
+  "H163183.pass_odd3": 12,
+  "H163183.pass_odd_halt": 12,
+  "H163183.run3": 12,
+  "H163183.run5": 12
+ }
+}

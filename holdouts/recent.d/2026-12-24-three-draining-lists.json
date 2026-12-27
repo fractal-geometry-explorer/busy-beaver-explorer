@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "Three draining lists: the drain step proved for any number of counters, and why it does not decide them",
+ "text": "For 1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC the list of counters is a binary counter laid out in space, and its drain step is proved in Lean for every number of counters. The machine halts exactly when C stands on 0 0 0 0 1, which on the list is two neighbouring counters running out together; a small list of the run's shape does it. 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- is the base-4 version (same table as an odometer already decoded) and 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB--- the mirrored binary one; small lists of their shapes halt too. All three stay open: the question is now about the sizes, not the shape.",
+ "rests": "lean",
+ "machines": [
+  "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC",
+  "1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---",
+  "1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---"
+ ]
+}

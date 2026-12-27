@@ -794,6 +794,48 @@ collapse of either machine is at the far end near 10^1179 (twin) or 10^1318 (b1)
 away, so both long-run jobs are stopped (twin at 6.9x10^351, b1 at 1.9x10^271). On the way, `py/lean.py` crashed at
 1.7x10^308 when it printed the step count as a float; it now formats step counts exactly.
 
+## One engine for both machines, from blank tape to 10^2336 and 10^2607 (25 December 2026)
+
+Result: **no halt in the first 10^2336 steps (b1) and 10^2607 steps (the twin)**, exact step counts included. One
+program, `py/carries.py`, runs both machines from blank tape. It uses nothing but the 120 digit-list rules proved in
+`lean/Dsweep.lean`, so every move is a composition of proved sweeps; the program that composes them is trusted, not
+proved. Each run took about 36 minutes of one core. The older engine needed 60 hours for one power of ten near 10^260.
+
+**How it works.**
+
+1. *Single sweeps as rules.* A rule of the table is read as: guards on the runs, new runs that are a constant plus
+   old runs, and a step count linear in the runs.
+2. *Excursions.* An excursion of the first k digits is everything that happens until a sweep needs digit k + 1. It is
+   built from excursions of the first k - 1 digits and the single sweeps between them, and it is kept: it holds for
+   every tape with the same walls that meets its guards.
+3. *Carries.* Beyond digit 13 the digits are a plain ternary counter fed by carries. When the low part comes back to a
+   state where the composed rule of its last M carries applies again (M is about 4,400 to 4,700 in the logged cases), that rule is applied as often as its guards
+   allow, in closed form. This replaces the learned periods of 4 to 5 million sweeps of `py/lean.py`.
+
+**Checks.**
+
+* `check`: the same digits, steps and sweep counts as single sweeps at 800 stops in the first 60,000 sweeps from blank
+  tape, and again over 40,000 sweeps from the states at 10^136 (b1) and 10^138 (twin).
+* `goto`: from blank tape it lands exactly on the states saved by the older engine at 6.1x10^135 and 2.6x10^261 steps
+  (b1), and at 5.0x10^137 and 2.0x10^261 steps (twin): every digit and the step count are the same.
+
+**The forecast collapses.** Both runs are past the next far-end collapse that `py/margins.py` forecast (near 10^1318 for b1 with
+a new oldest digit of 3,060 blocks, near 10^1179 for the twin with 4,015). At the end the oldest digit holds 910 blocks (b1) and 1,011 (twin). The
+forecast start values, less 2 blocks per cycle, give 925 and 1,021. So the collapses came where the
+drain law puts them. The next ones are forecast near 10^2775 (b1) and 10^3092 (twin).
+
+**Where it slows down.** The last half of each run gained little or nothing: after some collapses the low part takes more carries to
+repeat than the engine waits for with 13 low digits. A larger `LOW` or a second level of cycles would be the next step.
+
+A deeper run does not show that the machines never halt. It only moves the open collapses (see "Every future collapse
+of today's digits") further out.
+
+```sh
+python3 holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/py/carries.py b1 check      # 1 minute
+python3 holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/py/carries.py b1 goto       # 3 minutes
+python3 holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/py/carries.py b1 run 1600 --ck FILE.json
+```
+
 ## The other stop rules, in Lean for every carry length (25 November 2026)
 
 `lean/Chain.lean` covered the sweeps whose carry stops on a Z or an O digit after a top T digit with at least one

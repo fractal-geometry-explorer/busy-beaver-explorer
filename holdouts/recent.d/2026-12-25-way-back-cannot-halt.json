@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "A cycle machine can only halt inside its first word",
+ "text": "Lean proves for 1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA--- that the head cannot halt on its way back from the first word of the tape, over any row of blocks of any size, unless it comes back to that word. The proof is a closed list of 374 cases. First visits are covered by an earlier closed table while the first gap stays odd and long enough, so the danger left there is a second visit within one cycle. In the complete lists for gaps below 10,000 zeros, three neighbouring blocks never run out in the same cycle. The machine is still open.",
+ "rests": "Lean kernel for the way back, C++ runs (trusted) for the counts",
+ "machines": [
+  "1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---"
+ ]
+}

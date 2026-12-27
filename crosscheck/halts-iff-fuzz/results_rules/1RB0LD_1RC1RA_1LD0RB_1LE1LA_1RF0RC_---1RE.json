@@ -1,0 +1,47 @@
+{
+ "dir": "holdouts/1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Macro",
+  "Epoch3"
+ ],
+ "lean_exit": 0,
+ "lemmas": 11,
+ "instances": 132,
+ "confirmed": 130,
+ "exact": 96,
+ "mismatches": [],
+ "unconfirmed": [
+  "H155226.epoch_halt A=19: not there after 20000000 steps",
+  "H155226.epoch_sound A=20 A'=29899: not there after 20000000 steps"
+ ],
+ "big": 0,
+ "skipped": {
+  "binder type not filled": 3
+ },
+ "tables": {
+  "1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE": 132
+ },
+ "other_theorems": 85,
+ "halts": 11,
+ "skip_detail": [
+  "H155226.mstep_halt: a binder of a type the fuzzer does not fill",
+  "H155226.mstep_sound: a binder of a type the fuzzer does not fill",
+  "H155226.walk: a binder of a type the fuzzer does not fill"
+ ],
+ "lemma_instances": {
+  "H155226.end_even": 12,
+  "H155226.end_odd": 12,
+  "H155226.epoch_halt": 12,
+  "H155226.epoch_sound": 12,
+  "H155226.init_M0": 12,
+  "H155226.inner": 12,
+  "H155226.reset_a": 12,
+  "H155226.reset_b": 12,
+  "H155226.start": 12,
+  "H155226.sweeps": 12,
+  "H155226.to_halt": 12
+ }
+}

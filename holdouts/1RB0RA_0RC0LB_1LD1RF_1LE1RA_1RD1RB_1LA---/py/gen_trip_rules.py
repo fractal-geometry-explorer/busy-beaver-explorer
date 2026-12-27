@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Writes lean/TripRules.lean, lean/HardRules.lean, lean/MergeRules.lean and lean/ExactRules.lean: the local moves from which lean/Rounds.lean,
+lean/Hard.lean, lean/Merge.lean and lean/Exact.lean put the rounds together, each proved for all values of its variables by a symbolic run (bbtools.symtm).
+
+usage: python3 gen_trip_rules.py
+"""
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'tools', 'py'))
+from bbtools import symtm  # noqa: E402
+from bbtools.machine import Machine  # noqa: E402
+
+M = Machine.parse('1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---')
+P, D = '(10100)', '(01000)'
+RULES = [
+    ("g_S_in", "L 000 A> 1000 Y", "L 1101 000 A> Y"),
+    ("g_S_out", "L 1101 B> 1001 Z", "L B> 1001 0001 Z"),
+    ("g_P_in", "L 000 A> 10100 Y", "L 11010 000 A> Y"),
+    ("g_P_out", "L 11010 B> 1001 Z", "L B> 1001 01001 Z"),
+    ("g_TS", "L 000 A> 101 1000 10100 Y", "L B> 1001 01001 010100 Y"),
+    ("g_zig_in", "L 00010 B> 0000101 Y", "L 000111010 000 A> Y"),
+    ("g_zig_out", "L 000111010 B> 1001 Z", "L B> 0000101 10100 1 Z"),
+    ("g_Q_in", "0^inf 11011101 B> 0000101 Y", "0^inf 11010001000010 000 A> Y"),
+    ("g_Q_out", "0^inf 11010001000010 B> 1001 Z", "0^inf 1101 00010011 D> 01000 1 Z"),
+    ("g_P_in2", "0^inf 1101 00011101 B> 0000101 10100 Y", "0^inf 11011101000100001000010 000 A> Y"),
+    ("g_P_out2", "0^inf 11011101000100001000010 B> 1001 Z", "0^inf 11011101 00010 00010011 D> 01000 1 Z"),
+    ("g_pop_in", "L 01000 D> 01000 Y", "L 0111010 000 A> Y"),
+    ("g_pop_out", "L 0111010 B> 1001 Z", "L D> 01000 10100 1 Z"),
+    ("g_cr_in", f"L 00010011 D> 01000 {P}^m+1 101 Y", f"L 0001110100 {D}^m+1 010 000 A> Y"),
+    ("g_cr_out", "L 00010 B> 1001 Z", "L 011 D> 01000 1 Z"),
+    ("g_eat", f"L 00010011 D> 01000 {P}^m+1 101 0100 Y", f"L 0001110100 {D}^m+1 0111010 000 A> Y"),
+    ("g_V", f"L 000 A> 101 0100 {P}^a+1 1000 1 Y", f"L 11 {D}^a+2 01 B> 01010 1 Y"),
+    ("g_V1", f"L 000 A> 101 0100 1000 1 Y", f"L 11 01000 01 B> 01010 1 Y"),
+    ("g_Ve", f"L 000 A> 101 0100 {P}^a+1 1 0^inf", f"L 11 {D}^a+2 01 B> 0101 0^inf"),
+    ("g_Ve1", "L 000 A> 101 0100 1 0^inf", f"L 11 01000 01 B> 0101 0^inf"),
+    ("g_V_out", "L 11 D> 01000 1 Y", "L B> 1001000 1 Y"),
+    ("g_end", "L 000 A> 1 0^inf", "L B> 100 10100 1 0^inf"),
+    ("g_T", "L 000 A> 101 10100 Y", "L B> 1001 01001 01 Y"),
+    ("g_mark", "L 00011101 B> 0000101 Y", "L B> 0000101 10100 101 Y"),
+    ("g_start", "L 00011101 00 D> 01000 Y", "L 00011101 B> 0000101 Y"),
+    ("g_sep_in", "L 0010000100 D> 01000 Y", "L 001110100010 000 A> Y"),
+    ("g_sep_out", "L 001110100010 B> 1001 Z", "L 0 D> 01000 10100 1000 1 Z"),
+    ("g_s11", "L 00010011 D> 01000 10100 Y", "L 0001110100 A> 100 10100 Y"),
+    ("g_s110", "L 000010011 D> 01000 1000 1 Y", "L 000011101000100 A> 100 1 Y"),
+    ("g_e1", "L 0001110100 0100 D> 01000 1 Y", "L B> 0000101 10100 1000 101 1 Y"),
+    ("g_conv", f"L A> 100 {P}^a+1 1000 1 Y", f"L {D}^a+1 0100 A> 100 1 Y"),
+    ("g_conv_end", f"L A> 100 {P}^b+4 1 0^inf", f"L {D}^b D> 01000 {P}^4 1000 {P}^3 1 0^inf"),
+    ("g_next", f"L 01 B> 01010 {P}^a+1 1000 1 Y", f"L 0111 {D}^a+1 01 B> 01010 1 Y"),
+    ("g_last", f"L 01 B> 01010 {P}^a+1 1 0^inf", f"L 0111 {D}^a+1 01 B> 0101 0^inf"),
+    ("g_low_end", f"L 01000 01 B> 0101 0^inf", f"L D> 01000 {P}^3 1 0^inf"),
+    ("g_sepd", "L 0111 D> 01000 1 Y", "L D> 01000 1000 1 Y"),
+]
+HARD = [
+    ("g_zigE_in", "L 00010 0001 B> 0000101 Y", "L 0001110100010 000 A> Y"),
+    ("g_zigE_out", "L 0001110100010 B> 1001 Z", "L B> 0000101 10100 1000 1 Z"),
+    ("g_conv_T", f"L A> 100 {P}^k+1 101 Y", f"L {D}^k+1 010 000 A> Y"),
+    ("g_VT", f"L 000 A> 101 0100 {P}^a+1 101 1 Y", "L 0011010 (11010)^a+1 110101 F> 1 Y"),
+]
+
+MERGE = [
+    ("m_g1", f"L A> 100 {P}^a+1 10 {P}^n+1 X", "L (01000)^a+1 01 (11010)^n+1 000 A> X"),
+    ("m_c1", "L 01000 01 (11010)^j+1 B> 100 X", "L 0111010 (11010)^j+1 000 A> X"),
+    ("m_c", "L 01000 0111010 (11010)^j+1 B> 100 X", "L 0111010 (11010)^j+2 000 A> X"),
+    ("m_g3", "L 01000 0100 0111010 (11010)^j+1 B> 100 X", "L 01110100010 (11010)^j+2 000 A> X"),
+    ("m_p1", "L 01000 01110100010 (11010)^j+1 B> 100 X", "L 01110 (10110)^2 1 (11010)^j+1 000 A> X"),
+    ("m_pk", "L 01000 01110 (10110)^k+2 1 (11010)^j+1 B> 100 X", "L 01110 (10110)^k+3 1 (11010)^j+1 000 A> X"),
+    ("m_end", "L 00011101 00 01110 (10110)^k+2 1 (11010)^j+1 B> 100 X", f"L 00011101 B> 0000101 {P}^k+2 1000 {P}^j+1 X"),
+    ("m_end2", "L 00011101 00 01110100010 (11010)^j+1 B> 100 X", f"L 00011101 B> 0000101 10100 1000 {P}^j+1 X"),
+]
+
+EXACT = [
+    ("g_nextT", f"L 01 B> 01010 {P}^a+1 101 1 Y", "L 01 001 (10101)^a+2 F> 1 Y"),
+]
+
+def write(name, rules, doc):
+    out = [symtm.prove(M, n, s, e, rotate=True, max_seg=40, max_moves=3000, count_first=True)[0] for n, s, e in rules]
+    with open(os.path.join(HERE, '..', 'lean', name), 'w') as h:
+        h.write(symtm.rules_file('Machine', 'H97509', out, doc + ' (generated by py/gen_trip_rules.py).'))
+
+
+if __name__ == '__main__':
+    write('TripRules.lean', RULES, 'Local moves of the rounds, for all counts')
+    write('HardRules.lean', HARD, 'Local moves of the hard rounds, for all counts')
+    write('ExactRules.lean', EXACT, 'Local moves of the rounds with a first block of an exact size, for all counts')
+    write('MergeRules.lean', MERGE, 'Local moves of the rounds where the first block merges with the next, for all counts')

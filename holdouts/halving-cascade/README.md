@@ -18,7 +18,8 @@ tape (sizes about B, B/4, B/4, B/8, B/16) repeat the same shape every 64 sweeps 
 4 cells per 64 sweeps, in all three machines, through 10^10 steps (about 42,000 to 51,000 sweeps each). The sweep
 that the driver sends past its last block follows one 16-sweep pattern, the same in all three: 13 of every 16 sweeps
 turn back inside the driver, 3 go on into the rest of the tape. What those 3 do there differs from machine to machine,
-so the three machines are not one run in disguise and a decode of one does not transfer. The halting question lives
+so the three runs are different. (Section 7: they are nevertheless runs of one core table, which six more holdouts
+share; only the far end of the tape differs.) The halting question lives
 entirely in that rest of the tape (the "irregular end"): each machine can halt only when a rightward sweep enters a run
 of at least three 0s from its left end, and in 10^10 steps no sweep ever does.
 
@@ -52,7 +53,7 @@ right steps onto a run of three or more 0s **never** in X and Z, and twice in Y 
 states for a halt), in 10^10 steps (`py/cascade.py`, mode `walls` of `c/cascade.c`). Runs of exactly two 0s are
 entered from the left all the time (about 250,000 to 550,000 times), harmlessly.
 
-## 3. The driver (measured exactly on runs; not proved)
+## 3. The driver (measured exactly on runs; the first two blocks are proved in section 6)
 
 Write the tape at the end of each sweep (the second of the two left extensions it makes) as its list of defects: a
 defect is a doubled bit, `00` or `11`, and between defects the tape alternates. The long alternating stretches are the
@@ -92,9 +93,270 @@ three sweeps per 16 by an exactly known clock; if its response to a sweep could 
 list of blocks, the halting question becomes a question about that map, as for the F10 pair
 (`holdouts/F10-doubling/`).
 
+## 5. The halt chain of Y and Z (24 December 2026)
+
+Y and Z move right with the same four transitions (A0, A1, B1, F0), so the following holds for both.
+
+**Only one kind of wall matters.** A head moving left never crosses two 0s in a row (E on a 0 goes to F, and F on a 0
+turns back), so a run of three 0s that lies right of the head is always met from the right first, and that meeting
+shortens it. The walls of section 2 that are hit 113,000 (Y) and 169,000 (Z) times are of this kind: a rightward sweep
+in state A makes them by erasing a run of 1s and the same sweep removes them on its way back. A halt needs a run of
+three 0s made with the head on its *left*. Reading the tables, the only way to make one is F turning back on a 1 that
+is followed by `0 0`.
+
+**The chain.** That takes four visits of the rightward sweep to the same place, with the state on arrival
+alternating (each step is a Lean theorem for every tape around it, `chain1_…` to `chain4_…` in each machine's
+`lean/Rules.lean`):
+
+| visit | arrives | sees | leaves | Lean |
+|---|---|---|---|---|
+| 1 | A | `0 0 1 0 0` (two `00` defects one pair apart) | `1 1 1 0 0`, turns back | `chain1_make_111_00` |
+| 2 | F | the run of 1s | `0 1 1 0 0`, turns back | `chain2_F_turns_at_111` |
+| 3 | A | `0 1 1 0 0` | `0 1 0 0 0`: a wall right of the head | `chain3_wall_left_of_head` |
+| 4 | F | `0 1 0 0 0 1` | D on a 1: **halt** | `chain4_halt` |
+
+If visit 2 or 3 arrives in the other state the pattern is erased, and if visit 4 arrives in A the wall is filled
+with 1s (`chain4_safe`). Whether a visit arrives in A or F is the parity of the block before it (section 1).
+
+**How far the runs get.** Plain simulation to 4·10^10 steps (`c/chain.c`, outputs `py/chain-4e10-Y.txt`,
+`py/chain-4e10-Z.txt`) and an exact run-length simulation to 10^13 steps (`c/hunt.cpp`, 7 seconds a machine; its
+events agree with the plain run step for step up to 4·10^10):
+
+| to 10^13 steps | visit 1 (S1) | visit 2 in the turning state (S2) | visit 3 (S3: wall left of the head) | visit 4 in the turning state (halt) |
+|---|---|---|---|---|
+| X | 46 | 18 | 0 | 0 |
+| Y | 25 | 8 | 2 (steps 237,808 and 12,617,745,441) | 0 |
+| Z | 10 | 1 | 0 | 0 |
+
+**X has the same chain** with B and A in the roles of A and F (B and A swap on every `01` crossed, B erases 1s, A
+turns back on a 1) and D in the role of C: `B> 0 0 1 0 0` leaves `1 1 1 0 0`, and a halt is `B> 0 0 0 1`. The
+five steps are Lean theorems for X too (`chain1_make_111_00`, `chain2_A_turns_at_111`, `chain3_wall_left_of_head`,
+`chain4_halt`, `chain4_safe`).
+
+The visit-1 events are spread over the whole run (Y: 2 to 3 per factor of 10 in the step count). Y has twice been
+one arrival parity away from halting; both times the fourth visit came in the safe state. This is an observation,
+not a proof in either direction: nothing here shows the arrival parities are free (X reaching visit 2 eighteen
+times and visit 3 never suggests they are not, at least in X), and nothing shows a law that forbids the fourth
+step. It does change what the question is: these machines may halt after a very long time. The four-step chain is
+the only route: since the evening of 25 December this is a Lean theorem for all nine machines of section 7
+(`lean/NineChain.lean`).
+
+**Where the time goes at depth** (measured from checkpoints near 2·10^17 (Y), 4.6·10^16 (X) and 3.5·10^16 (Z)
+steps, 4·10^8 simulator operations each). The driver (the first 20 to 30 pieces of the tape) takes about 1% (Z), 4% (Y)
+and 0.5% (X) of the operations of `c/hunt.cpp`, so jumping its 64-sweep clock would gain almost nothing. Between 94%
+and 97% go into the 0.02% to 0.1% of left-end visits that reach the far region. At the start of the run it is
+different: at 10^13 steps the first 30 pieces take 64% (Y) and 36% (Z).
+
+**The far region is orderly.** More than 99% of the tape's pieces (single cells and runs `(ab)^n`) lie in 57 (X), 80
+(Y) and 95 (Z) stretches that repeat one short word, for example `(01)^10 10 11` in Z and `01 1 (01)^6 1` in Y. The
+heap of section 4 is thus not a random list of blocks: most of it is a few dozen long periodic stretches. The head
+eats such a stretch either in one crossing or one copy at a time while bouncing locally.
+
+**Halt hunt.** `c/hunt2.cpp` keeps runs `(w)^n` of words up to 256 cells and crosses them with rules found by direct
+simulation, including rules in which the head bounces back up to 256 cells. The tape shrinks from about 460,000 to
+about 1,500 to 2,100 pieces, and the run is 2.5 (Y) to about 5 (X, Z) times faster than `c/hunt.cpp` at this depth.
+Checked against `c/hunt.cpp`: same step, state, tape and events in 27 runs of 10^3 to 10^11 steps, and again cell by
+cell over 6.7·10^14 to 3.8·10^15 steps at the current depth of each machine (`c/cmpstate.cpp`). Three longrun jobs
+(`<machine>-halt-chain-hunt2` under `/mnt/project-files/jobs/`) run it towards 10^20 steps, logging S1, S2, S3, the
+safe fourth visit (V4) and a halt. On 25 December 2026: no halt.
+
+| | steps | S1 | S2 | S3 |
+|---|---|---|---|---|
+| X | 4.8·10^18 | 60 (the last at 6.2·10^16) | 18 (the last at 716,358,187,012) | 0 |
+| Y | 7.1·10^18 | 38 | 9 | 3 (the third at step 895,574,799,011,560) |
+| Z | 5.1·10^18 | 18 | 1 (at 12,547,727) | 0 |
+
+The stages are getting rarer, at least in X: 18 of its 46 visits 1 up to 10^13 steps led to S2, and none of the 14 since. So
+running on is unlikely to settle a machine: in 18 factors of 10 Y came to S3 three times, X and Z never. This is an
+impression from a few events, not a law.
+
+*Correction (25 December 2026).* Until then `c/hunt2.cpp` could leave a stage out of its log: for a run crossed
+leftward it filled in the cells behind the head with copies of the run's word, though they are other cells. Halts and
+step counts never depended on that check. It is fixed (such a stretch is now stepped cell by cell or tried with more
+context), and the whole range from 4.9·10^16 (X), 2.3·10^17 (Y) and 3.7·10^16 (Z) steps was run again with the fixed
+program: the same events, and the same state and tape at the end cell by cell (2.3 to 2.4·10^9 cells). Nothing had been
+missed.
+
+## 6. The driver of the first two blocks, proved for every tape beyond (24 December 2026)
+
+Section 3 measured the driver. For its first two blocks it is now a Lean theorem in all three machines, checked by the
+kernel: cut the tape a little way into the third block, with at least 11 pairs `10` there and **any** tape behind them;
+then the left part is the same again every 16 sweeps for ever, the blocks 16 and 4 cells longer each time, or at some
+arrival at the pairs the head never comes back over the last three of them (it halts further right, or stays there for
+ever). It holds for the runs from blank tape, so a halt can only follow after the head is lost beyond the second block.
+(`forever`, `run_from_blank`, `lost_of_haltsFromBlank` in each machine's `lean/Forever.lean` and `lean/FromBlank.lean`.)
+
+| | blank-tape run on the cycle from step | arrivals at the third block in 16 sweeps, by state | claims | entries |
+|---|---|---|---|---|
+| X | 94,777 (sweep 128) | `BBCCCCCBCCCCCBCCBBBC` | 1,067 | 650 |
+| Y | 354,197 (sweep 160) | `AABAABBBABBAAAAABAAA` | 1,073 | 727 |
+| Z | 175,739 (sweep 128) | `AABBBABBAAAAABAAAAAB` | 1,000 | 696 |
+
+The proof has three parts, the same as for [`1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC`](../1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC/README.md):
+
+1. `cycle16` (`lean/Cycle16.lean`, `lean/Cycle16Glue.lean`, written by `py/cycle16.py`): the 16 sweeps for all lengths of
+   the two blocks, in 36 pieces. The head goes over to the pairs 20 times, in the states listed (at a fixed cell). If each
+   time it comes back as the leftward sweep, 6 more pairs stand there at the end.
+2. A table of claims (`lean/ReturnData.lean`, written by `py/returns.py`): every way the head can come back from a tape of
+   which only the first cells are known. The table supports itself, so it is right for every tape (`sound`,
+   `lean/Return.lean`). Three pairs left of the arrival point the head always comes back as the leftward sweep, or not at
+   all; an arrival uses up at most 2 pairs.
+3. A second table (the entries) shows that these losses never add up to more than 8 pairs, since the cycle adds 6.
+
+Nothing of this is about the irregular end. It says that the end sees nothing of the rest of the machine but the state of
+the head at each arrival.
+
+## 7. One core in nine machines (25 December 2026)
+
+The trio is one machine, and six more holdouts contain it. Call X's states B, C, A, F `b, c, a, f`. Then the seven
+transitions
+
+| | reads 0 | reads 1 |
+|---|---|---|
+| `b` | 1 R `c` | 0 R `b` |
+| `c` | (below) | 0 R `a` |
+| `a` | 1 R `b` | 0 L `f` |
+| `f` | 1 L `a` | 1 L `f` |
+
+are in the tables of the nine holdouts below, up to the names of the states and left/right. (In Y, `a` on a 1 goes to C,
+which does the same as `f` with a detour of two steps.) When `c` reads a 0, all nine turn `0 1` into `1 1` and go back
+left in `f`, and **all nine halt on `0 0 1`**. They differ only on `0 0 0`.
+
+| machine | `b c a f` | on `c> 0 0 0` the head |
+|---|---|---|
+| `1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF` (X) | B C A F | leaves right in `f`, wrote 011 |
+| `1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---` (mirror image) | C D B A | leaves right in `f`, wrote 011 |
+| `1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE` (Z) | A B F E | leaves right in `f`, wrote 111 |
+| `1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD` | E F D C | leaves right in `f`, wrote 111 |
+| `1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC` | E F C D | leaves left in `f`, wrote 101 |
+| `1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF` | F A D E | leaves left in `f`, wrote 101 |
+| `1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA` (mirror image) | D E C B | leaves left in `a`, wrote 111 |
+| `1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF` | B C A F | leaves left in `a`, wrote 111 |
+| `1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC` (Y) | A B F E | leaves left in C (as `f`), wrote 010 |
+
+(`py/core_search.py` finds the nine among all 602 folders.) Some of these links were known: Z and
+`1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD` halt together ([`../ray-pair/`](../ray-pair/README.md)), and the two with 101
+have the same table.
+
+**In Lean, kernel only** (`lean/Core.lean`, `lean/Nine.lean`, `lean/check.sh`): each of the nine follows the core move by
+move from any tape (`follow`), it halts if the core comes to `c> 0 0 1` (`halts_of_hits`), and as long as the core does
+not come to `c> 0 0 0` it halts only then (`halts_iff`). So any two of the nine, started on one tape, halt together or not
+at all unless the core first comes to `c> 0 0 0` (`halt_together`). From blank tape that does happen, at the far end of
+the tape, where only 0s follow: this is where the nine runs part. In between, the irregular ends of section 4 obey
+one rule; what differs is the list of defects that each machine's far end has put there.
+
+**What the core does.** A sweep right flips every cell. The sweep back in `f` shifts the tape left by one cell, turning
+round at every `00`. Alternating ground is unchanged by the two together (`ground_right`, `ground_left`), so everything
+is in the doubled cells. The states `b c a b` repeat every 4 cells, so a sweep meets a doubled cell in one of two phases
+(`lean/Particle.lean`, for any length of ground):
+
+| doubled cell | one phase | the other phase |
+|---|---|---|
+| `11` | passed (`pass11`); the sweep back turns round on it, so that two sweeps go on to the right for one | turned back; becomes a `00` one cell to the right (`turn`) |
+| `00` | passed (`pass00`); becomes `11` one cell to the left | turned back; becomes `1111`, three doubled cells (`burst`) |
+
+**One doubled cell never halts, whatever sweeps arrive.** Feed one doubled cell on clean ground with sweeps in any order
+of phases: it has just three shapes, `11`, `00` and `1111`, and the table of what each does with each phase closes
+(`py/particle.py`; an exact finite computation, not yet one Lean theorem). It is the same for X, Y and Z, which explains
+why they share the driver of section 3. So a halt needs two of these particles to meet.
+
+**Two of them can halt.** For two doubled cells up to 14 cells apart, a search through every order of phases finds a halt
+for each distance except two touching `11`, which vanish (`c/pairs.cpp`). The halting chain of section 5 needs four
+sweeps in a row that alternate between the two phases (3 changes). One particle can send that out: if at most 2 changes
+in a row come in, at most 3 go out, and if 3 come in there is no bound. So distances
+and local patterns alone cannot exclude a halt. What is missing is a law for the order of phases that arrives.
+
+**All nine reach the same stages** (`c/hunt2.cpp` now runs all nine; its tapes equal those of a plain run cell by cell at
+10^6, 1.2·10^8 and 2·10^9 steps for each machine). To 2·10^10 steps the nine together come to stage 1 of the halt chain 138
+times, to stage 2 47 times and to stage 3 nine times (six of the nine machines), without a halt. X itself has
+never been at stage 3, but `1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---` has, and it has the same table with another start.
+So no law of the table forbids stage 3.
+
+**The stages die out with depth.** Eight of the nine were run on (`1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD` halts together
+with Z), four of them for the first time this way (longrun jobs `<machine>-halt-chain-hunt2`, stopped at the steps below on
+25 December 2026). No halt.
+
+| machine | steps | stage 1 | stage 2 | stage 3 (at step) |
+|---|---|---|---|---|
+| `1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC` | 1.5·10^15 | 76 | 14 (last at 6.7·10^11) | 3 (13,330, 95,614, 33,700,501,053) |
+| `1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF` | 1.2·10^17 | 77 | 15 (last at 1.9·10^14) | 2 (40,324, 2,414,132,409) |
+| `1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE` | 5.1·10^18 | 18 | 1 (last at 1.2·10^7) | 0 |
+| `1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---` | 1.3·10^17 | 95 | 22 (last at 2.1·10^14) | 1 (102,826,936) |
+| `1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF` | 4.8·10^18 | 60 | 18 (last at 7.1·10^11) | 0 |
+| `1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA` | 2.5·10^16 | 9 | 3 (last at 3.7·10^15) | 1 (681,374,783) |
+| `1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF` | 1.3·10^17 | 12 | 6 (last at 1.1·10^15) | 2 (57,806, 186,774) |
+| `1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC` | 7.1·10^18 | 38 | 9 (last at 8.9·10^14) | 3 (237,808, 12,617,745,441, 895,574,799,011,560) |
+
+(The first machine's run is a ten-minute one without a longrun job. This program logs a few stages close to the end of the
+tape that the count above leaves out.)
+
+Summed over the eight:
+
+| steps | stage 1 | stage 2 | stage 3 |
+|---|---|---|---|
+| 10^3 to 10^9 | 91 | 44 | 8 |
+| 10^9 to 10^12 | 143 | 34 | 3 |
+| beyond 10^12 | 151 | 10 | 1 |
+
+Stage 2 follows stage 1 in 48%, 24% and 7% of the cases. Each of the 12 stage-3 events ended in the safe state. So a run of a few
+more factors of 10 has little chance to halt (roughly 1% a machine), and if the stages keep getting rarer at this pace, the
+chance that one of these machines ever halts is a few percent. That is an extrapolation from few events, not a
+result; if the rate stops falling, each of them halts in the end.
+
+**All stage-1 events lie at the far end of the tape.** In runs of a minute or less for each machine (at most 10^13 steps,
+234 events, the last at step 5.2·10^12) every event after step 10^8 lies in the last 7% of the tape, and every one after 10^11
+in the last 2%.
+
+**What decides stage 2.** After stage 1 the tape has `1 1 1 0 0` there, and the next head to arrive either erases the 1s
+(coming in `b`) or makes stage 2 (coming in `a`). In plain runs of all nine to 4·10^9 steps (`c/origins.c`; unlike
+`c/chain.c` it also counts the patterns right at the end of the tape, where nothing but 0s follows):
+
+| the tape is visited, before the next head arrives, | erased | stage 2 |
+|---|---|---|
+| only right of the place where the last head had turned | 440 | 0 |
+| further left than that | 276 | 489 |
+
+This is the retrace law of
+[`1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---`](../1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---/README.md) (14 December), seen at
+stage 1. **It is not a law of the table for every tape.** `c/return_rule.c` tries every word between the turning place and the
+pattern: with no three equal cells in a row there is no exception up to 48 cells (about 1.4 million words), but with `111` in the
+word the first exception has 36 cells (`010110101110101110101110101110100100`), and with `1111` 29 cells. Of all words of 32 cells
+755 of 85,626 are exceptions. So a proof that a halt needs three trips past the last turning place would have to
+control where runs of 1s can be, which is again a statement about the far end of the tape.
+
+**The chain is the only way to halt** (Lean, kernel only: `lean/Chain.lean`, and `lean/NineChain.lean` for each of the nine
+from blank tape). If one of the nine halts, its run comes to
+
+| | configuration | leaves |
+|---|---|---|
+| S1 | `c> 0 1 0 0 R` | `1 1 1 0 0 R` |
+| S2 | `a> 1 1 1 0 0 R` | `0 1 1 0 0 R` |
+| S3 | `a> 1 0 0 R` | `0 0 0 R` |
+| stop | `c> 0 0 R` | |
+
+in this order, with **the same tape `R` behind all four**, and with a 1 somewhere in `R`. The reason is short. What stands to the
+right of the head was left there by moves to the left, and only `a` turning on a 1 writes a 0 on such a move. So `0 0 0 R` right of
+the head can only come from S3, `0 1 1 0 0 R` only from S2, and `1 1 1 0 0 R` only from S1. Each of these is one step of an
+induction on patterns of at most five cells. The turn at the blank end (`c> 0 0 0 0 ...`), where the nine differ, leaves none of the
+patterns with a 1 behind.
+
+So the stage logs above miss no way to halt, and a stage 1 with only 0s behind it can be ignored. This does not
+decide a machine: the theorem says what a halt needs, not that it never comes.
+
 ## Files
 
 * `c/cascade.c`: plain simulator with three outputs (defect lists per sweep, depth per sweep, wall entries).
+* `c/chain.c`: logs the stages S1, S2, S3 of the halt chain (section 5); `py/chain-4e10-Y.txt`, `py/chain-4e10-Z.txt`
+  are its outputs to 4·10^10 steps (about 7 minutes each).
+* `c/hunt.cpp`, `c/verify.py`: the exact run-length simulator of the halt hunt (two stacks of cells and runs
+  `(ab)^n`; a run is crossed in one go only by a rule checked by direct simulation; 128-bit step count) and its
+  checkpoint check. `LR_CKPT=dir ./hunt MACHINE 13` runs to 10^13 steps and writes `dir/events.txt`.
+* `c/origins.c`, `c/return_rule.c`: how the next head arrives after stage 1, in a run and on every word (section 7).
+* `c/hunt2.cpp`, `c/verify2.py`, `c/cmpstate.cpp`: the faster simulator with runs of long words (all nine machines), its checkpoint check,
+  and the cell-by-cell comparison of two saved states of either simulator.
 * `py/cascade.py`: runs it for the three machines and prints and saves the checks above
   (`python3 holdouts/halving-cascade/py/cascade.py 1e10` takes about 15 minutes; `py/cascade-1e10.json` is its output).
+* `py/core_search.py`, `py/particle.py` (`--diff`: the smallest patterns the trio answers differently), `c/pairs.cpp`,
+  `lean/`: section 7. `py/nine.py` writes `lean/Nine.lean`, `py/nine_chain.py` writes
+  `lean/NineChain.lean`.
 * Lean: `holdouts/<machine>/lean/Rules.lean` (regenerate with each folder's `py/rules.py`, check with `lean/check.sh`).

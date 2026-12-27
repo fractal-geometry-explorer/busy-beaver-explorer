@@ -1,5 +1,8 @@
 # 1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 128426. One of the six-state holdouts whose halting from blank tape is open (group G11).
 
 Family **G11-X** (nested transfers between counters, `1RB---_0LC0RB`): this machine is the twin of 1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE (D, E and F written differently): at all 34 visits of the head to a new cell in the first 1.5·10^9 steps the two machines have exactly the same tape, this one about 5% sooner (step 1,022,064,510 against 1,078,844,998 for the 34th).
@@ -20,7 +23,7 @@ Family **G11-X** (nested transfers between counters, `1RB---_0LC0RB`): this mach
 Compiled here on 12 December 2026 (Coq 8.20.1, BB6 b1156ea, 14 s, closed under the global context, coqchk OK). The proof studies 'visits': the head enters a half-tape at its first cell and leaves one cell beyond it, having replaced the half-tape by another. Seven local rules reduce visits to longer half-tapes to visits to shorter ones. Written with the 4-cell letters D = 1100, o = 0110 and i = 0010, a visit acts as a binary increment on words over o and i, and a visit to D x is D followed by two visits to x. Each epoch of the run then becomes an explicit map on words, driven by an integer counter; the proof checks by computation that the first words keep the counter in a safe range, and proves an invariant on words (a fixed prefix and suffix with a linear balance condition) that the map preserves and that implies safety for all later epochs. All four machines FireflySentinel submitted on 11 December (pull requests 152 to 155) use this same method.
 
 
-DeepMind's cryptids also proves it in Lean (pull request 105, merged 12 December 2026 as main d2b8e4c: `BusyBeaver/BB6/NonHalt/M_1RBHHH_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA.lean`, theorem `is_not_halt`), a second, independent formal proof. Not compiled here (no Lean toolchain in this container).
+DeepMind's cryptids also proves it in Lean (pull request 105, merged 12 December 2026 as main d2b8e4c: `BusyBeaver/BB6/NonHalt/M_1RBHHH_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA.lean`, theorem `is_not_halt`), a second, independent formal proof. Compiled here on 24 December 2026 with Lean 4.35.0-rc4 at their main b4d84c3: `is_not_halt` rests only on `propext`, `Classical.choice` and `Quot.sound`, and the transition table is this machine's.
 
 ## What it does
 

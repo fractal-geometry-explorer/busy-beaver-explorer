@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: 140 runs on varied stocks, no halt; the collapse has period 7 in the stock length",
+ "text": "The first stock of the counter, a run (10)^66, was replaced by (10)^N for N = 2 to 76. None of the 75 exact runs (about 10^17 steps each) halts. Each collapses once, and the chain of runs of 10101011 it leaves depends on N mod 7: 7 more words give one more run, four times the last (for N = 52, 59, 66: 556, 81276, 393167, then 1572810, then 6291392). Continued with the jump simulator, the runs N = 2 to 25 do not halt; three of them pass a second collapse and build a third counter. The machine stays open: the rules are read off the runs, and the list of marker shapes still grows with each generation.",
+ "rests": "exact run-length simulation for the 75 runs and the 41 cut-stock runs; the 24 continued runs use the counter rule read off the run (6,028 consecutive exact trips agree) between exactly simulated carries and collapses",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

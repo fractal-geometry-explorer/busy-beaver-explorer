@@ -1,0 +1,144 @@
+101111111	near	B	bounce	L (111111101)^n+2 1 1 1 1 1 1 1 0 1 E> R
+101111111	near	C	bounce	L (111111101)^n+2 1 1 1 1 1 1 1 0 1 C> R
+101111111	near	A	bounce	L (111111101)^n+2 1 1 1 1 1 1 1 1 1 B> R
+101111111	near	D	cross	L D> 0 0 1 0 1 (010100101)^n+2 0 1 0 1 0 R
+101111111	near	E	halt	
+101111111	near	F	bounce	L (111111101)^n+2 1 1 1 1 1 1 1 0 1 B> R
+101111111	far	B	halt	
+101111111	far	C	bounce	
+101111111	far	A	bounce	
+101111111	far	D	bounce	
+101111111	far	E	halt	
+101111111	far	F	halt	
+010101010	near	B	bounce	L (010101010)^n+2 0 1 0 1 0 1 0 1 1 C> R
+010101010	near	C	bounce	L (010101010)^n+2 0 1 0 1 0 1 1 1 1 E> R
+010101010	near	A	bounce	L (010101010)^n+2 0 1 0 1 0 1 0 1 1 B> R
+010101010	near	D	bounce	L (010101010)^n+2 0 1 0 1 0 1 0 1 1 A> R
+010101010	near	E	bounce	L (010101010)^n+2 0 1 0 1 0 1 0 1 0 F> R
+010101010	near	F	bounce	L (010101010)^n+2 0 1 0 1 1 1 1 1 1 B> R
+010101010	far	B	bounce	
+010101010	far	C	bounce	
+010101010	far	A	cross	L 1 1 1 1 1 0 1 (111111101)^n+2 1 0 F> R
+010101010	far	D	bounce	
+010101010	far	E	bounce	
+010101010	far	F	bounce	
+111011111	near	B	bounce	L (111110111)^n+2 1 1 1 1 1 0 1 1 1 E> R
+111011111	near	C	bounce	L (111110111)^n+2 1 1 1 1 1 0 1 1 1 C> R
+111011111	near	A	bounce	L (111110111)^n+2 1 1 1 1 1 1 1 1 0 F> R
+111011111	near	D	cross	L D> 0 0 1 0 1 (010010101)^n+2 0 1 0 0 1 R
+111011111	near	E	halt	
+111011111	near	F	bounce	L (111110111)^n+2 1 1 1 1 1 0 1 1 1 B> R
+111011111	far	B	halt	
+111011111	far	C	bounce	
+111011111	far	A	bounce	
+111011111	far	D	bounce	
+111011111	far	E	halt	
+111011111	far	F	halt	
+100101010	near	B	bounce	L (010101001)^n+2 0 1 0 1 0 1 0 0 1 E> R
+100101010	near	C	bounce	L (010101001)^n+2 0 1 0 1 0 1 0 0 1 C> R
+100101010	near	A	bounce	L (010101001)^n+2 0 1 0 1 0 1 0 1 1 B> R
+100101010	near	D	bounce	L (010101001)^n+2 0 1 0 1 0 1 1 1 0 F> R
+100101010	near	E	halt	
+100101010	near	F	bounce	L (010101001)^n+2 0 1 0 1 0 1 0 0 1 B> R
+100101010	far	B	bounce	
+100101010	far	C	bounce	
+100101010	far	A	cross	L 1 1 1 1 1 (111011111)^n+2 0 1 1 1 C> R
+100101010	far	D	bounce	
+100101010	far	E	cross	L (111011111)^n+3 E> R
+100101010	far	F	bounce	
+111110111	near	B	bounce	L (111011111)^n+2 1 1 1 0 1 1 1 1 1 E> R
+111110111	near	C	bounce	L (111011111)^n+2 1 1 1 0 1 1 1 1 1 C> R
+111110111	near	A	bounce	L (111011111)^n+2 1 1 1 1 1 1 0 1 1 C> R
+111110111	near	D	cross	L D> 0 0 1 0 1 (001010101)^n+2 0 0 1 0 1 R
+111110111	near	E	halt	
+111110111	near	F	bounce	L (111011111)^n+2 1 1 1 0 1 1 1 1 1 B> R
+111110111	far	B	halt	
+111110111	far	C	bounce	
+111110111	far	A	bounce	
+111110111	far	D	bounce	
+111110111	far	E	halt	
+111110111	far	F	halt	
+101001010	near	B	bounce	L (010100101)^n+2 0 1 0 1 0 0 1 0 1 E> R
+101001010	near	C	bounce	L (010100101)^n+2 0 1 0 1 0 0 1 0 1 C> R
+101001010	near	A	bounce	L (010100101)^n+2 0 1 0 1 0 0 1 1 1 B> R
+101001010	near	D	bounce	L (010100101)^n+2 0 1 0 1 0 1 1 1 0 F> R
+101001010	near	E	halt	
+101001010	near	F	bounce	L (010100101)^n+2 0 1 0 1 0 0 1 0 1 B> R
+101001010	far	B	bounce	
+101001010	far	C	bounce	
+101001010	far	A	bounce	
+101001010	far	D	bounce	
+101001010	far	E	cross	L (111111011)^n+3 E> R
+101001010	far	F	bounce	
+110111111	near	B	bounce	L (111111011)^n+2 1 1 1 1 1 1 0 1 1 E> R
+110111111	near	C	bounce	L (111111011)^n+2 1 1 1 1 1 1 0 1 1 C> R
+110111111	near	A	cross	L C> 0 0 0 1 0 1 (010010101)^n+2 0 1 0 0 R
+110111111	near	D	bounce	L (111111011)^n+2 1 1 1 1 1 1 1 1 1 E> R
+110111111	near	E	halt	
+110111111	near	F	bounce	L (111111011)^n+2 1 1 1 1 1 1 0 1 1 B> R
+110111111	far	B	halt	
+110111111	far	C	bounce	
+110111111	far	A	bounce	
+110111111	far	D	bounce	
+110111111	far	E	halt	
+110111111	far	F	halt	
+001010101	near	B	bounce	L (101010100)^n+2 1 0 1 0 1 0 1 0 1 C> R
+001010101	near	C	bounce	L (101010100)^n+2 1 0 1 0 1 0 1 1 1 E> R
+001010101	near	A	bounce	L (101010100)^n+2 1 0 1 0 1 0 1 0 1 B> R
+001010101	near	D	bounce	L (101010100)^n+2 1 0 1 0 1 0 1 0 1 A> R
+001010101	near	E	bounce	L (101010100)^n+2 1 0 1 0 1 0 1 0 0 F> R
+001010101	near	F	bounce	L (101010100)^n+2 1 0 1 0 1 0 1 1 1 B> R
+001010101	far	B	cross	L (111101111)^n+3 B> R
+001010101	far	C	bounce	
+001010101	far	A	bounce	
+001010101	far	D	bounce	
+001010101	far	E	halt	
+001010101	far	F	bounce	
+111101111	near	B	bounce	L (111101111)^n+2 1 1 1 1 0 1 1 1 1 E> R
+111101111	near	C	bounce	L (111101111)^n+2 1 1 1 1 0 1 1 1 1 C> R
+111101111	near	A	cross	L C> 0 0 0 1 0 (100101010)^n+2 1 0 0 1 0 R
+111101111	near	D	bounce	L (111101111)^n+2 1 1 1 1 1 1 1 0 1 B> R
+111101111	near	E	halt	
+111101111	near	F	bounce	L (111101111)^n+2 1 1 1 1 0 1 1 1 1 B> R
+111101111	far	B	halt	
+111101111	far	C	bounce	
+111101111	far	A	bounce	
+111101111	far	D	bounce	
+111101111	far	E	halt	
+111101111	far	F	halt	
+010010101	near	B	bounce	L (101010010)^n+2 1 0 1 0 1 0 0 1 1 C> R
+010010101	near	C	bounce	L (101010010)^n+2 1 0 1 0 1 0 1 1 1 E> R
+010010101	near	A	bounce	L (101010010)^n+2 1 0 1 0 1 0 0 1 1 B> R
+010010101	near	D	bounce	L (101010010)^n+2 1 0 1 0 1 0 0 1 1 A> R
+010010101	near	E	bounce	L (101010010)^n+2 1 0 1 0 1 0 0 1 0 F> R
+010010101	near	F	bounce	L (101010010)^n+2 1 0 1 0 1 1 1 1 1 B> R
+010010101	far	B	cross	L (111111101)^n+3 B> R
+010010101	far	C	bounce	
+010010101	far	A	bounce	
+010010101	far	D	bounce	
+010010101	far	E	halt	
+010010101	far	F	bounce	
+011111111	near	B	bounce	L (111111110)^n+2 1 1 1 1 1 1 1 1 1 C> R
+011111111	near	C	cross	L C> 0 0 0 1 0 1 (010100101)^n+2 0 1 0 1 R
+011111111	near	A	bounce	L (111111110)^n+2 1 1 1 1 1 1 1 1 1 B> R
+011111111	near	D	bounce	L (111111110)^n+2 1 1 1 1 1 1 1 1 1 A> R
+011111111	near	E	bounce	L (111111110)^n+2 1 1 1 1 1 1 1 1 0 F> R
+011111111	near	F	bounce	L (111111110)^n+1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 0 F> R
+011111111	far	B	halt	
+011111111	far	C	bounce	
+011111111	far	A	bounce	
+011111111	far	D	bounce	
+011111111	far	E	halt	
+011111111	far	F	halt	
+101010100	near	B	bounce	L (001010101)^n+2 0 0 1 0 1 0 1 0 1 E> R
+101010100	near	C	bounce	L (001010101)^n+2 0 0 1 0 1 0 1 0 1 C> R
+101010100	near	A	bounce	L (001010101)^n+2 0 0 1 0 1 0 1 1 1 B> R
+101010100	near	D	bounce	L (001010101)^n+2 0 0 1 0 1 1 1 1 0 F> R
+101010100	near	E	halt	
+101010100	near	F	bounce	L (001010101)^n+2 0 0 1 0 1 0 1 0 1 B> R
+101010100	far	B	bounce	
+101010100	far	C	bounce	
+101010100	far	A	bounce	
+101010100	far	D	cross	L 1 1 1 (111011111)^n+2 1 1 1 0 1 1 E> R
+101010100	far	E	cross	L (111111011)^n+3 E> R
+101010100	far	F	bounce	

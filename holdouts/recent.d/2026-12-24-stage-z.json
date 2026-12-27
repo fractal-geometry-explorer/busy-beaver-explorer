@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "Stage-layout sweepers: changes of stage with a first word Z",
+ "text": "At a change of stage the first word Z of the layout is all ones. Five machines are now proved to reach the next event for a Z of any length, not only an empty one (<code>stage_z</code>). In 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE--- and 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB--- Z was never empty in the first 400 changes counted, so no earlier theorem reached their real run; now 77 and 76 of those 400 have a covered shape. For 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE--- a first count gives 63 of 100 changes covered by the theorems for an empty Z. No machine is decided.",
+ "rests": "Lean 4 kernel (standard axioms); the counts: direct runs",
+ "machines": [
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---"
+ ]
+}

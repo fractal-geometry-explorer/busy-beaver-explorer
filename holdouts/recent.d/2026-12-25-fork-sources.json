@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "Mirror pair: a halt needs one of two stored words",
+ "text": "For the mirror pair 1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC--- and 1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC--- Lean follows a dangerous fork back to its source: a halt needs the word <code>11010010</code> or <code>10000010</code> stored right before the head, in one of two positions on the way out (<code>halt_needs_source</code>). In 10<sup>9</sup> steps the head was in these positions about 70 million times and never met either word. Why is not known, and neither machine is decided.",
+ "rests": "Lean 4 kernel (standard axioms); the counts: direct runs",
+ "machines": [
+  "1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---",
+  "1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---"
+ ]
+}

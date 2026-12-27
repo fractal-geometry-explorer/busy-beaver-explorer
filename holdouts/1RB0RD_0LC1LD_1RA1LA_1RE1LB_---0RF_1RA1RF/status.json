@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state machine halts from blank tape. This page describes what its run looks like at the level of words and counters, what a halt would need, and what is still missing. The description comes from simulation (first look, about an hour of study); nothing beyond the bounded runs is proved."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 26 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps, the C simulator none in 1.5&middot;10<sup>11</sup>. The macro structure described below is observed in the simulation, not proved."
+  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps, the C simulator none in 1.5&middot;10<sup>11</sup>. The macro structure described below is observed in the simulation, not proved. Lean proves that it can halt only after the regular stretch at the right end of the tape has run out: the block at the right end has to be used up."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -105,9 +105,84 @@
    "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
   },
   {
+   "level": "heuristic",
+   "title": "Draft rule table (batch decode pass, 2026-12-21): open-ended",
+   "text": "At 10^9 steps the 2908 visits to the tape ends show 996 different kinds of change (474 of them first seen in the second half); the 10 most common cover only 61%. Changes stay near the ends (only 0% of visits reach the far half; median 5 words changed). The accelerated run (rleaccel_rec, setting 6b) reached about 10^6 steps. Commonest kinds: R-end visits F\u2192F (1454 times): x0 at N3 \u2192 x0 + 1; z0 \u2192 3, rewriting b^* a^* 0 to 0 a^* 0100 at N2 | R-end visits F\u2192F (95 times): x0 at N7 \u2192 x0 + 1; z0 \u2192 2; z1 \u2192 y3 + 1; z2 \u2192 2; z3 \u2192 2, rewriting b^* a^* b^* a^* 0 a^* 0100 to 0 c^* a^* b^* a^* 0 at N6 | R-end visits F\u2192F (76 times): x0 at M \u2192 x0 + 1; x1 at M \u2192 x1 + 4; z0 \u2192 4; z1 \u2192 2; z2 \u2192 2; z3 \u2192 y3 \u2212 1; z4 \u2192 2; z5 \u2192 2, rewriting 0 a^* 0 a^* b^* a^* 0 a^* 0100 to b^* a^* b^* a^* b^* a^* 0 at M.",
+   "where": "<code>holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Every sweep is a small transducer",
+   "text": "Cut into sweeps (turn = the head moves back more than 8 cells), every sweep in the first 3&middot;10<sup>7</sup> steps is a run of a one-way transducer whose states are crossing sequences: 19 states for rightward sweeps, 22 for leftward ones. All 59 transitions pass an exact cell-by-cell check against the table. Busiest rewrites that change the tape: rightward <code>1010</code> &rarr; <code>0101</code>, leftward <code>11</code> &rarr; <code>10</code> (tape order). A run of 3&middot;10<sup>8</sup> steps meets no new crossing sequence.",
+   "where": "<code>holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The sweep transducers are exact",
+   "text": "Lean checks each of the 25 rightward and 34 leftward transitions against the table (<code>sweepR_ok</code>, <code>sweepL_ok</code>) and proves that every path of either transducer is the machine's run across the word it reads, in every tape around it (<code>sweepR_run</code>, <code>sweepL_run</code>). 14 cycles are stated as block rewrites <code>u<sup>k</sup></code> &rarr; <code>v<sup>k</sup></code> for every k, and the turn tiles are checked too (<code>turnR_ok</code>, <code>turnL_ok</code>). These are the machine's first proved sweep rules; they describe single sweeps and do not decide it.",
+   "where": "<code>lean/Transducers.lean</code> (written by <code>tools/sweep-transducer/leangen.py</code>), <code>tools/lean/TM/Tiling.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The machine as twelve moves on runs of 1s",
+   "text": "Between the states A, B, C, D and F the machine makes twelve kinds of move (F run, F fill, A 11, A 101, A 01, A 00, C fill, C zigzag, C bridge, B walk and D walk, B gap, D gap). Lean proves each for every tape, with runs of any length for the zigzag and the walk. Replayed beside the plain machine the table gives the same tape, head and state after each of 8.6 million moves (2&middot;10<sup>7</sup> steps), so no other move occurs there.",
+   "where": "<code>lean/Rules.lean</code> (from <code>py/gen_rules.py</code>), <code>py/runsim.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The right wall",
+   "text": "At rest the right end is a block of N ones followed by <code>0 1 0 1111</code>. When F enters the block the tape grows by 4 cells (N even) or by 8 in two visits (N odd), the tail is the same afterwards and the head leaves to the left (<code>wallEven</code>, <code>wallOdd</code>, all N).",
+   "where": "<code>lean/Rules.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "A halt can only happen at the right end, behind the block",
+   "text": "The only halting move is A on <code>1 0 0</code>. Going through the table, two 0s in a row inside the visited tape exist only directly at the head, in F or C (hand argument; exactly these cases in 10<sup>8</sup> steps), so the second 0 must be blank tape: a halt needs A on a single 1 that is the last 1 of the tape. At the 1,459 extensions of the tape in 4&middot;10<sup>7</sup> steps the tail is always <code>N 1 5</code> or <code>N+1 3 1 2</code> and N never decreased (53 to 1,253). From random interiors, blocks of 20 or more gave no halt and blocks of 2 to 4 mostly halt. The interior takes one cell off the block at each approach and nothing proved bounds that: not decided.",
+   "where": "<code>README.md</code>, <code>py/runsim.py zeros</code>, <code>py/runsim.py wall</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Bounce and pass at the block, and a whole wall visit",
+   "text": "F bounces off a run of two or more and takes one cell from it (<code>bounce</code>); through a single 1 before the run it passes, again for one cell (<code>pass</code>); two single 1s give a bounce (<code>hop2</code>). A whole visit from a single 1 and a block of 2n + 1 ends with a block of 2n + 4 (<code>passWall</code>). All in <code>lean/Rules.lean</code>, 25 theorems."
+  },
+  {
+   "level": "heuristic",
+   "title": "The block gains 4 per wall visit and loses at most 4",
+   "text": "Between two wall visits the block gains exactly 4 cells and loses 1 to 4: one pass and one to three bounces, or one D gap. 21,383 visits in 10<sup>9</sup> steps, no exception (<code>py/budget.py</code>); the block length at a visit never went down. That three bounces are the most is measured, not proved. A closure test with an arbitrary left part without <code>00</code> (<code>py/closure.py</code>) does not close, for a real reason: on small tapes of that kind one visit can cost up to 9 cells (<code>py/visit_loss.py</code>; 32 of 6,800 tapes, all with the runs 5 2 1 before the gap). The real run never has that pattern at the end of a visit (3,061 visits), so the bound rests on the shape of the left part. Random left parts built from the real 16-cell patterns and the real endings still lose 5 to 8 cells in 0.1% of visits (<code>py/random_left.py</code>), so the protection is of longer range than a pattern language of that size."
+  },
+  {
+   "level": "heuristic",
+   "title": "A set of visit-end tapes: typical ones are safe, but the set does not close",
+   "text": "Take the tapes at the ends of 21,201 real visits as runs: 743 triples of consecutive runs and 178 four-run endings occur. On 16,800 random tapes built from these, one visit never costs more than 4 cells, never halts, and leaves a tape whose triples are in the set in 99.6% of cases and whose ending is in the set in 98.7% (<code>py/visit_language.py</code>). Adding the leak and repeating, the sets grow slowly (776 triples, 216 endings after seven rounds) and have not settled. Sampled, not proved. <b>Correction.</b> Drawn uniformly and followed up (<code>py/visit_closure.py</code>), the triples close only at 2,053 of 2,744 and then 19 of 99,352 visits cost more than 4 cells; with four or five runs the sets keep growing. So this is not an invariant."
+  },
+  {
+   "level": "kernel",
+   "title": "It can only halt on untouched tape at the right end",
+   "text": "Mark the cells the head has never visited. If the run from blank tape halts, then at the halt the cell under the head and every cell to its right have never been visited. The proof is a certificate of 107 local situations, checked by the kernel against a general theorem.",
+   "where": "<code>halt_untouched</code>, <code>lean/Untouched.lean</code>, <code>tools/lean/TM/Untouched.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "A halt needs the regular stretch at the right end to run out first",
+   "text": "If the machine halts from blank tape, then at some time after step 300,000 the head has at most 15 written cells to its right and the situation is not one of 69 listed turns, each of which has 6 cells of the regular stretch (period 1) next to the head. So the statement that a halt needs the block of 1s at the right end to be used up, argued by hand until now, is a theorem. The certificate is a closed set of 13,523 situations given by two small automata, checked by compiled code. In the run no other situation that close to the end occurs from step 12,044 to step 3&middot;10<sup>9</sup> (direct count).",
+   "where": "<code>halts_needs_short_end</code>, <code>lean/WallProof.lean</code> (written by <code>tools/py/dfapair_exit.py</code>)"
+  },
+  {
+   "level": "trusted",
+   "title": "Do the runs of ones have a limit? Open",
+   "text": "The longest inner run of ones in the real tape is 27, 24, 30, 35 and 37 in the decades ending at step 10<sup>6</sup> to 10<sup>10</sup>. Bad left parts, found by a hill climb, give at most 47 with 240 cells, and no pair of repeated words of up to 6 cells gives growing runs. No limit is proved.",
+   "where": "<code>tools/c/run_growth.cpp</code>, <code>holdouts/WALL_SCREEN.md</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "A bad left part can take very many cells from the block",
+   "text": "Rows of <code>111101011</code> to the left of the block take 9, 22, 48, 100 and 204 cells from it for 13, 26, 52, 104 and 208 copies: the number of copies minus 4 in each case. So a proof that the block lasts has to use what the machine's own left part looks like.",
+   "where": "<code>py/rows_lose.py</code>, README"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. No macro rule has been proved for this machine yet; see the README's Later section for the next steps. <b>Next step (5 December 2026).</b> Lean proves where a halt must come from (A on 1 with 0 0 to the right, <code>lean/Route.lean</code>), and DeepMind's stack reduction (PR 55, compiled here) now gives a proved reduced system. The README's plan still stands and is the next step: sample the word at the F-right and D-left events, compare consecutive words to get the rule for each end, and check whether the inside of the word ever changes; if it does not, the two ends are separate counters. Read in the stack reduction's tokens, the two ends are the two stacks' tops, which should make the end rules easier to state.",
+   "text": "Not known. No macro rule has been proved for this machine yet; see the README's Later section for the next steps. <b>Next step (5 December 2026).</b> Lean proves where a halt must come from (A on 1 with 0 0 to the right, <code>lean/Route.lean</code>), and DeepMind's stack reduction (PR 55, compiled here) now gives a proved reduced system. The README's plan still stands and is the next step: sample the word at the F-right and D-left events, compare consecutive words to get the rule for each end, and check whether the inside of the word ever changes; if it does not, the two ends are separate counters. Read in the stack reduction's tokens, the two ends are the two stacks' tops, which should make the end rules easier to state. <b>24 December 2026, night.</b> The block at the right end is protected if a wall visit never costs more than four cells. The proof to try: a closed set of configurations with an arbitrary left part without <code>00</code>, the last runs written out and the block as a lower bound that moves down by one per bounce or pass and up by four per visit. <b>24 December 2026, late.</b> That closure was tried and does not close: the left part must be described more finely than \"no <code>00</code>\" (it must exclude the runs 5 2 1 before the gap after a visit). Next: a left language with the parity of the runs near the block. <b>Later the same day.</b> A left part given by its 16-cell patterns is not enough either; the missing statement is about how the long chains of bridge, D gap, pass and bounce deliver single 1s to the block. <b>Evening.</b> The cost of a visit is decided by the run x left of the single 1 when x is odd (2 if x is 1 mod 4, 4 if x is 3 mod 4; 7,149 of 7,157 real visits), and by a carry chain to the left when x is even. The random tapes that lose more than four all end in ways the real run never does, so the pattern closure is still worth running in a compiled checker with 20 to 25 cells written out before the block. <b>Night.</b> The compiled cell-level closure (<code>c/closure_ngram.cpp</code>) passes 30 million abstract tapes at 10-cell patterns without an answer and does not scale to the sizes needed. For even x the cost of a visit depends on the parities of runs arbitrarily far left (a carry chain; six runs still misjudge 54 of 3,183 visits). Next: the same closure at the level of runs, with the twelve proved moves as the step relation. <b>Late night.</b> The run-level closure (<code>py/closure_runs.py</code>) was written and does not close: its learned set of run patterns fills up to every possible triple. Three closure engines now fail for the same reason, that the bound depends on parities along the whole trip to the left. Open: a statement about what a trip leaves behind. <b>After midnight.</b> A concrete candidate for the invariant now exists: the tape at the end of a visit described by its triples of runs and its four-run endings. Next: close the sets, then check one visit exhaustively over an abstract tape with that set fixed. <b>Later.</b> That candidate does not close either. No pattern description tried (cells or runs, all times or visit ends) gives an invariant; the bound of four is a property of where the run goes. Note that a costly visit is not a halt: the block would have to be used up, and it has never shrunk (18,737 after 10<sup>9</sup> steps).",
    "where": "",
    "hand": true
   }
@@ -116,7 +191,10 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/lean/check.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF 1000000000",
-  "python3 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/py/route.py        # rewrites lean/Route.lean"
+  "python3 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/py/route.py        # rewrites lean/Route.lean",
+  "python3 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/py/runsim.py 2e7   # the table of moves against the plain machine",
+  "python3 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/py/budget.py 1e8   # gain and loss of the block per wall visit (35 s)",
+  "g++ -O2 -std=c++17 -o /tmp/closure_ngram holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/c/closure_ngram.cpp && /tmp/closure_ngram 6 6 6 10 3000000   # compiled closure test, small setting (3 s; fails, as it must)"
  ],
  "explainer": {
   "lede": "Nobody knows yet. The head sweeps an irregular word of short blocks back and forth; the word grows at both ends and the tape width grows like the square root of the time.",
@@ -190,6 +268,17 @@
      "<p>After 10<sup>9</sup> steps the tape spans 91,588 cells (5,790 left of the start, 55,393 right), with a density of 1s of 0.792.</p>",
      "<p>The tape (run-length coded, <code>1^5</code> is five 1s, <code>C&gt;0</code> the head in state C on a 0) at some of the last moments the head reached a new cell, cut to 400 characters:</p><div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>side</th><th>step</th><th>tape</th></tr></thead><tbody><tr><td>right</td><td>954,123,344</td><td><code>1 0 1^7 0 1^3 0 1 0 1 0 1 0 1^3 0 1 0 1^2 0 1 0 1^5 0 1^3 0 1 0 1^4 0 1 0 1^4 0 1 0 1^4 0 1 0 1^4 0 1 0 1 0 1 0 1^4 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1^4 0 1 0 1^4 0 1 0 1 0 1 0 1^11 0 1 0 1^5 0 1 0 1^2 0 1 0 1^17 0 1 0 1 0 1 0 1^5 0 1 0 1^2 0 1^3 0 1 0 1^5 0 1^2 0 1^5 0 1 0 1^8 0 1^5 0 1 0 1 0 1 0 1^2 0 1^5 0 1 0 1 0 1 0 1^6 0 1 0 1^2 0 1 0 1^7 0 1 0 1 0 1 0 1^3 0 1 0 1^5 0 1 0 1^2 0 1^3 0 1^2 0 1^7</code></td></tr><tr><td>right</td><td>969,777,250</td><td><code>1 0 1^7 0 1^3 0 1 0 1 0 1 0 1^3 0 1 0 1^2 0 1 0 1^5 0 1^3 0 1 0 1^4 0 1 0 1^4 0 1 0 1^4 0 1 0 1^4 0 1 0 1 0 1 0 1^4 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1^4 0 1 0 1^4 0 1 0 1 0 1 0 1^11 0 1 0 1^5 0 1 0 1^2 0 1 0 1^17 0 1 0 1 0 1 0 1^5 0 1 0 1^2 0 1^3 0 1 0 1^5 0 1^2 0 1^5 0 1 0 1^8 0 1^5 0 1 0 1 0 1 0 1^2 0 1^5 0 1 0 1 0 1 0 1^6 0 1 0 1^2 0 1 0 1^7 0 1 0 1 0 1 0 1^3 0 1 0 1^5 0 1 0 1^2 0 1^3 0 1^2 0 1^7</code></td></tr><tr><td>right</td><td>988,218,678</td><td><code>1 0 1^7 0 1^3 0 1 0 1 0 1 0 1^3 0 1 0 1^2 0 1 0 1^5 0 1^3 0 1 0 1^4 0 1 0 1^4 0 1 0 1^4 0 1 0 1^4 0 1 0 1 0 1 0 1^4 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1^4 0 1 0 1^4 0 1 0 1 0 1 0 1^11 0 1 0 1^5 0 1 0 1^2 0 1 0 1^17 0 1 0 1 0 1 0 1^5 0 1 0 1^2 0 1^3 0 1 0 1^5 0 1^2 0 1^5 0 1 0 1^8 0 1^5 0 1 0 1 0 1 0 1^2 0 1^5 0 1 0 1 0 1 0 1^6 0 1 0 1^2 0 1 0 1^7 0 1 0 1 0 1 0 1^3 0 1 0 1^5 0 1 0 1^2 0 1^3 0 1^2 0 1^7</code></td></tr></tbody></table></div>",
      "<p>These are measurements of one bounded run, sorted by <code>tools/py/bbtools/triage.py</code>; the macro structure behind them is the next thing to find.</p>"
+    ]
+   },
+   {
+    "id": "draft-rules",
+    "eyebrow": "Batch decode pass",
+    "heading": "Draft rule table",
+    "html": [
+     "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/DRAFT_RULES.md</code>.</p>",
+     "<p>At 10<sup>9</sup> steps the 2908 visits to the tape ends show 996 different kinds of change (474 of them first seen in the second half); the 10 most common cover only 61%. Changes stay near the ends (only 0% of visits reach the far half; median 5 words changed). The accelerated run (rleaccel_rec, setting 6b) reached about 10<sup>6</sup> steps.</p>",
+     "<p>Words: <code>a = 1</code>, <code>b = 01</code>, <code>c = 1110101</code>, <code>d = 101011</code>, <code>e = 101</code>, <code>f = 10111</code>, <code>g = 1011</code>, <code>h = 10101111010</code>, <code>i = 11110101</code>, <code>j = 101111101</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>1454</td><td>R F\u2192F</td><td>N3 a</td><td>at N2: <code>b^* a^* 0</code> &rarr; <code>0 a^* 0100</code></td><td>x0 at N3 \u2192 x0 + 1; z0 \u2192 3</td></tr><tr><td>95</td><td>R F\u2192F</td><td>N7 a</td><td>at N6: <code>b^* a^* b^* a^* 0 a^* 0100</code> &rarr; <code>0 c^* a^* b^* a^* 0</code></td><td>x0 at N7 \u2192 x0 + 1; z0 \u2192 2; z1 \u2192 y3 + 1; z2 \u2192 2; z3 \u2192 2</td></tr><tr><td>76</td><td>R F\u2192F</td><td>M a, M a</td><td>at M: <code>0 a^* 0 a^* b^* a^* 0 a^* 0100</code> &rarr; <code>b^* a^* b^* a^* b^* a^* 0</code></td><td>x0 at M \u2192 x0 + 1; x1 at M \u2192 x1 + 4; z0 \u2192 4; z1 \u2192 2; z2 \u2192 2; z3 \u2192 y3 \u2212 1; z4 \u2192 2; z5 \u2192 2</td></tr><tr><td>65</td><td>R F\u2192F</td><td>M a</td><td>at M: <code>b^* a^* b^* a^* b^* a^* 0 a^* 0100</code> &rarr; <code>0 a^* 0 a^* 0 a^* b^* a^* b^* a^* 0</code></td><td>x0 at M \u2192 x0 + 1; z0 \u2192 3; z1 \u2192 2; z2 \u2192 7; z3 \u2192 2; z4 \u2192 y5 \u2212 1; z5 \u2192 2; z6 \u2192 2</td></tr><tr><td>22</td><td>R F\u2192F</td><td>N6 b</td><td>at N5: <code>a^* b^* a^* 0 a^* 0100</code> &rarr; <code>10 c^* a^* b^* a^* 0</code></td><td>x0 at N6 \u2192 x0 \u2212 2; z0 \u2192 2; z1 \u2192 y2 + 1; z2 \u2192 2; z3 \u2192 2</td></tr><tr><td>18</td><td>R F\u2192F</td><td>M b</td><td>at N7: <code>a^* b^* a^* b^* a^* 0 a^* 0100</code> &rarr; <code>g^* 0 a^* b^* a^* b^* a^* 0</code></td><td>x0 at M \u2192 x0 \u2212 2; z0 \u2192 2; z1 \u2192 7; z2 \u2192 2; z3 \u2192 y4 \u2212 1; z4 \u2192 2; z5 \u2192 2</td></tr></tbody></table></div>"
     ]
    }
   ]

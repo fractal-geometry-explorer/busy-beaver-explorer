@@ -1,0 +1,54 @@
+{
+ "dir": "holdouts/1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Macro",
+  "Reduction",
+  "LowerBound",
+  "Doucette",
+  "PowMod",
+  "Preimage"
+ ],
+ "lean_exit": 0,
+ "lemmas": 18,
+ "instances": 216,
+ "confirmed": 216,
+ "exact": 204,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "binder type not filled": 2
+ },
+ "tables": {
+  "1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE": 216
+ },
+ "other_theorems": 308,
+ "halts": 12,
+ "skip_detail": [
+  "H31371.K_step: a binder of a type the fuzzer does not fill",
+  "H31371.halts_of_steps: a binder of a type the fuzzer does not fill"
+ ],
+ "lemma_instances": {
+  "H31371.K_even": 12,
+  "H31371.K_odd": 12,
+  "H31371.K_one_halts": 12,
+  "H31371.K_zero": 12,
+  "H31371.blank_K": 12,
+  "H31371.end_even": 12,
+  "H31371.end_even0": 12,
+  "H31371.end_fin": 12,
+  "H31371.end_loop": 12,
+  "H31371.end_odd": 12,
+  "H31371.end_odd0": 12,
+  "H31371.end_zero": 12,
+  "H31371.even_iter": 12,
+  "H31371.inner_even": 12,
+  "H31371.inner_odd": 12,
+  "H31371.odd_iter": 12,
+  "H31371.reach": 12,
+  "H31371.start": 12
+ }
+}

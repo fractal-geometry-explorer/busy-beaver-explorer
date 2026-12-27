@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "Hole-wandering pair: the two-block round map proved up to two classes; halting starts have no small predecessor",
+ "text": "For 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA and 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB: a generator plays a round with symbolic block lengths and writes the Lean proof, giving 52 more theorems per machine. From a round start [b, c] the next round start is now proved for every even b and, for odd b, for all classes of c mod 256 but two. On 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB, among 974,939 small lists of blocks only 16 round starts with ordinary blocks halt (a block of 4 behind a crossed prefix, then one of seven tails), and none of them is the result of a round from any of the 974,939.",
+ "rests": "Lean kernel for the branches (RoundMap.lean); trusted Python search for the halting starts and their predecessors",
+ "machines": [
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA",
+  "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB"
+ ]
+}

@@ -34,7 +34,7 @@ the borrow runs into the tail, the head goes to the right end (the rare right-en
 `a^x0 1^4 0 a^x1 1^4 0 ... a^xk 1^2 0 D> 0`), most bits are set back to 1 and the old first block becomes a block of
 the list behind a fresh first block (`x = 2`).  When the borrow meets an empty block (`y_j = 0`), the list is
 rewritten: blocks are split and merged and the first block restarts (examples in the table below, from `c/events.c`).
-That rewriting rule is the part not yet decoded.
+The rewriting rule is in the next section.
 
 | left-end visit before | after the rewrite |
 |---|---|
@@ -43,6 +43,40 @@ That rewriting rule is the part not yet decoded.
 
 The log side is the right end (it moves only at the rare full borrows), the sqrt side the left end (the first block
 grows by 2 copies a visit and every visit sweeps to the lowest set bit and back).
+
+## The rewriting rule (25 December 2026; observed, exact on every test)
+
+The table is that of `1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC`, whose walls model (9 December) covers this machine too. Read the
+tape one step apart from the form above, at the moment the head stands in F on a new leftmost cell:
+
+    F> 0 1 (10)^a0 s1 (10)^a1 s2 (10)^a2 ... sn (10)^an 0^inf
+
+The one-cell walls s_i are the digits of a binary counter, lowest on the left (s = 0 is the digit 1, s = 1 the digit 0). A
+visit adds one, a0 grows by 2, and the gap behind the digit that goes from 0 to 1 loses one copy. When gaps are used up:
+
+| what the head meets | result |
+|---|---|
+| walls 0 and 1 with no gap | both vanish, the gaps around them add up |
+| walls 0 and 0 with no gap, on the normal way back | `a [0] 0 [0] b` becomes `a-1 [1] 2 [0] b`; the way back changes mode |
+| the same pair in the other mode | `a [0] 0 [0] b` becomes `a+b`; the mode changes back |
+| no wall 1 at all (overflow) | a new digit at the right end; the way back starts in the other mode |
+| the left end reached in the other mode | a new lowest digit: `a0` becomes `0 [0] a0+1` |
+
+These hold when the gaps around the used-up one are at least 2. This run also meets shorter ones (three visits, all early, for
+instance `12 [0] 10 [0] 0 [0] 0 [1] 1` at step 1,175), which the script `py/walls.py` simulates directly (long gaps shortened
+and put back). `walls.py` agrees with the machine on 60,000 random words (word, step count and halts) and at every visit of the runs of
+all three machines with this table up to 3·10^8 steps (17,902 visits here).
+
+**How far, and the odds.** Jumping over plain counting, the run was followed for 10^300 visits (5.95·10^599 steps)
+without a halt; the Lean bound below goes further (10^1000 steps). In normal circumstances a halt needs two walls 0 to touch at a moment when the gap in
+front of them is exactly 1. In 10^300 visits walls 0 touched some thousands of times. The smallest gap in front was 11 (visit 17), and after 10^10
+visits it was 31,177. The sum of 1/gap over the touches after 10^10 visits is 3.2·10^-5, nearly all of it from that one. So the chance of a halt
+still to come is of the order of 10^-5 or less (heuristic). For the relative
+`1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC`, started in state D, the same sum is 2.6·10^-4 and the smallest gap in front was 3.
+
+    python3 holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/py/walls.py random 1       # random words, about 25 s
+    python3 holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/py/walls.py run            # the three runs, visit by visit
+    python3 holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/py/walls.py far 150 60     # 10^150 visits, about 15 s
 
 ## How it could halt
 
@@ -93,16 +127,15 @@ bit list, and so are runs of regular decrements (`lean/Dec.lean`, `lean/Drain.le
 1. Done: the general decrement by induction over the zero bits (`dec_step`), with an outbound unit
    `L B> 0 (10)^(y+1) R -> L 1 1 1 (01)^y B> R`, a turn at the first bit 1, and a return unit
    `L 1 1 1 (01)^y D> 1 R -> L D> 1 0 1 1 (01)^y R`.
-2. Decode the rewrite when the borrow meets an empty block and the full borrow into the tail (examples above; the
-   events come from `c/events.c MACHINE N 10 1 1`), as a map on (x; bits; blocks).
-3. With the map, halting is "two adjacent blocks empty with zero bits around them"; iterate the map (much faster than
-   the machine) and look for a heuristic: block j pays 2^j copies per right-end event, so the time to exhaustion of
-   each block is a ratio of its length to 2^j, and a halt needs two such clocks to run out together.
+2. Done, by simulation: the rewrite when the borrow meets an empty block and the full borrow into the tail
+   (`py/walls.py`). Next: prove those rules in Lean for any number of walls (the relative has the matching theorems for its own form).
+3. Done: the map was iterated, with odds for the coincidence that a halt needs (see the rewriting rule).
 4. A closed-language proof cannot forget the block lengths (perturbation test); any proof has to carry the arithmetic.
 
 ## Files
 
 - `py/rules.py`: generates `lean/Rules.lean`.
+- `py/walls.py`, `c/visit.cpp`: the walls model with the rewriting rule, its checks and the far run.
 - `c/events.c`: the tape at each new cell at either end, with runs of a word compressed.
 - `c/pert.c`: the perturbation test.
 - `c/zeroruns.c`: how often runs of zeros grow, and to what length.

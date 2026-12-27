@@ -241,3 +241,82 @@ about once a round and grows by one digit. Ports reach B in about 40% of rounds 
 digits). Of 221 such ports in rounds 150 to 399, 106 were restarts of a port stalled just left of B
 (`V([01] D X) = 0 P(V(X))`, each paid for by 2 absorbed calls) and 115 crossed the D/o stretch before B. A proof
 still needs to bound those restarts per round against the flux into B; that step is open.
+
+## The balance law and the price as a two-map system (21 December 2026)
+
+Scripts in [`py/price/`](py/price/) (`rounds.py`, `lawprice.py`, `frozen.py`); run each from `py/roundmodel`. All
+of this is measured on the letter model (rounds 100 to 1,656), not proved.
+
+**The port restarts are not what the end counter pays for.** The restarts `V([01] D X) = 0 P(V(X))` (about 116 a
+round) are neutral: a port stalled on a digit 0 waits for two calls and goes on, just as two calls on a 0 give a 0
+and one carry. What costs something is the three *stoppers* `P(1 1 X)`, `P(1 0 1 X)` and `V([0] 1 X)`.
+
+**Balance.** Let Φ be the number of digits minus the number of doublers in the whole word (fragments `[0]`, `[01]`,
+`[0110]` count +1, +2, −1). In every round Φ changes by exactly (calls that reach the end word `01`) − 3 × (stoppers),
+plus port events at the end word, of which there are none after round 101. Each round has one port, and it ends once,
+so a round has at most one stopper. Φ stays 3, 4, 5 or 6: at Φ = 3 a round with a stopper always overflows B at least
+3 times, and a round without one at least once.
+
+**The price follows two affine maps.** With Long49's price p, from round 250 on, a round without a stopper gives
+p' = p + 7g with g between 15.7709 and 15.7715, and a round with a stopper gives p' = p/8 + 7g' with g' between 13.387
+and 13.417. Both maps keep p/7 ≥ 8g'/7 = 2^3.935, and the observed minimum of log2(p/7) is 3.9386: the run sits on
+the fixed point of the stopper map. `lawprice.py` explains it. With the fragment prices `[0]` = digit 0,
+`[01]`Y = 4y + 11 and `[0110]` = D, every law adds +7w per call (w the weight at the call). The exceptions are the
+port's steps (+7w), its neutral ends (+3w, −w, −4w) and the stoppers, which take 7/8 of the local price
+(for example 4a + 33 → a/2 + 7).
+
+**Why g is a constant: the left part is frozen.** The left part of the word never changes once it has formed. The
+prefix common to all later words is 134 letters long at round 100 and 2,586 at round 1,500. For a prefix π of it, a
+bounded symbolic run (`frozen.py`) gives the round law P(π X) = π V^b P V^a X, with π unchanged: for
+π = `DoDoD1oDooDD`, a = 47 and b = 63; for the first 80 letters, a = 27 and b = 47. So every round feeds the active
+zone a fixed number of calls and one port.
+
+**Still open.** (a) That law for one fixed π as a busycoq `segRLs` fact. (b) The inequalities on the active zone X,
+q' ≥ q/8 + 7(a + b) − 10.25 w (stopper) and q' ≥ q + 7(a + b) − 4w (otherwise), from the law table. (c) The step from
+a lower bound on q to |B| ≥ 3, which needs D − digits ≥ 0 in front of B and a bound on the middle's own share of the
+price.
+
+## The frozen prefix in Coq: the open question is now about the active zone only (21 December 2026, later)
+
+**Proved in Coq** ([`busycoq/BinDblFrozen.v`](busycoq/BinDblFrozen.v), [`busycoq/BinDblReach.v`](busycoq/BinDblReach.v),
+written by `py/roundmodel/genreach.py`; about 12 s, all closed under the global context, `sh busycoq/check.sh`):
+
+- `P_pi80`: for the first 80 letters π of the frozen part, one port call on π X leaves π unchanged and
+  passes 27 calls, the port, then 47 calls to the rest X. The 12-letter prefix has the same kind of law with
+  47 and 63 calls (`P_pi12`). Both are bounded runs checked by busycoq's `segRLs` checker.
+- `frozen_round80`: so a round of the machine maps K(π X) to K(π X′) whenever 27 calls, the port and 47 calls
+  take X to X′.
+- `reach80`: from blank tape the machine reaches K(π X43). It takes 53 steps and then 43 rounds, each checked by
+  bounded simulation, about 1.29 million steps.
+- `nonhalt_if_closed`: the machine runs forever if some set of right half-tapes holds X43 and is closed under that
+  round of the active zone.
+
+So the halting question is now one about the active zone alone: the part right of π, driven each round by a fixed
+27 calls, one port and 47 calls. What remains is to find that closed set. Its two parts are the price lower bound
+(the inequalities of the section above, now with a + b = 74 fixed) and the step from that bound to "the port never
+reaches the end word".
+
+**How a port moves inside B (measured).** In B a port passes a digit 0 by stalling and needs two carries at that
+position to go on. After `1 0 0` it leaves a pending marker `[0]` that moves up one digit per carry
+(`V([0] 0 X) = 1 [0] X`) and stops at the next 1 (`V([0] 1 X)`, a stopper). So a port can reach the end word only
+if every digit of B above it is 0 and enough carries arrive in the same round. That means B overflowing during the
+port's walk. In the model run the port never got more than 12 digits into B. In rounds 600 to 700, B still held at
+least 26 ones above the port's deepest point (`pen2.py`, `pen3.py` in the shared notes).
+
+## The last step looks like a cryptid condition (24 December 2026)
+
+Scripts: [`py/price/race.py`](py/price/race.py), [`py/price/danger.py`](py/price/danger.py), run from `py/roundmodel`.
+
+**An overflow cannot happen while a port is alive in B.** A carry that reaches a stalled port or the pending
+marker `[0]` stops there. Either it ends the port (`V([0] 1 X) = [0110] X`) or it moves the marker up one digit
+(`V([0] 0 X) = 1 [0] X`). So the end word is reached only if the marker climbs all the way to the top of B. In the
+model run, every port action inside B, in rounds 600 to 700, had at least 18 ones of B above it.
+
+**Which values of B are dangerous.** `danger.py` lets a port enter every B of n digits, then sends calls one at a time.
+The port or its marker reaches the end word for only 14 of 64 values (n = 6), 17 of 128 (n = 7) and 20 of 256
+(n = 8), that is 3n − 4 values. They are 0, 1, 2, 2^m, 2^m + 1, 2^m + 2 and 2^m − 2^j + 2, so B (lowest digit first)
+reads `0 1`, a run of 0s, a run of 1s, then 0s. Even then the marker needs about 2^(n−1) more calls. So a halt needs
+B's value, when the port arrives, to be one of about 3n special values out of 2^n, with |B| between 50 and 160 and
+growing. That is the shape of the probabilistic cryptids. The price cannot exclude it, because it fixes B's fill
+only up to 2^−H. Parked unless B's value at the port's arrival turns out to have arithmetic structure. That value is
+B's previous value plus the round's flux, modulo 2^n, and the frozen prefix's 27/47 law fixes the flux.

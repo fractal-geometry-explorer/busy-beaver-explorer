@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "tool",
+ "title": "Lean: single-word rules make the proved F07 macro engine much faster",
+ "text": "The macro engine of 1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA gains proved rules for single words: all calls of one word together (PR 82's loopL and loopJ), the two turns of a left sweep on a block, and the left rule on plain cells. The halts-iff theorems are unchanged. 10,000,000 engine moves now reach a tape of about 6·10^29 cells (2^98); before, 30,000,000 moves reached 2^39. No stop; the three machines with this table stay open.",
+ "rests": "Lean kernel (axioms propext, Quot.sound) for the rules; the run is Lean's interpreter",
+ "machines": [
+  "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA",
+  "1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC",
+  "1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE"
+ ]
+}

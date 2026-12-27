@@ -1,5 +1,8 @@
 # 1RB0RD_1RC1RB_1LD0LA_1LE0RA_0LF---_0LA0LC
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 104518, one of the six-state holdouts (group G06: one side of the tape stops growing, the other grows
 like a square root). Whether it halts from blank tape is open. A wall of 8-cell words `00101011` grows at the left end, and the head crosses it every sweep, rewriting each word on the way; at the right end a region of mixed words changes rarely, like a counter.
 

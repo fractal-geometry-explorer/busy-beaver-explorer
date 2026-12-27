@@ -1,0 +1,69 @@
+{
+ "about": "Lean results (kernel or native_decide) that prove no halt for a stated stretch of the run from blank tape but whose ledger title does not say 'no halt ... steps', so that holdouts/build_pages.py cannot read the bound from the title. 'bound' is a number and its unit; a unit other than steps counts as at least that many steps, because each pass, frame or move of a proved map takes at least one machine step. Add an entry only when the Lean statement itself gives the bound (not a step count worked out in Python).",
+ "machines": {
+  "1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA": [
+   {
+    "bound": "10<sup>8</sup> frames",
+    "level": "native",
+    "claim": "No critical frame among the first 10<sup>8</sup> frames",
+    "why": "no_halt_frames with halts_iff_critical and next_sound (lean/Blocks.lean): a halt is a critical frame, and each frame takes at least one step"
+   }
+  ],
+  "1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB": [
+   {
+    "bound": "10<sup>8</sup> frames",
+    "level": "native",
+    "claim": "No critical frame among the first 10<sup>8</sup> frames",
+    "why": "no_halt_frames with halts_iff_critical and next_sound (lean/Blocks.lean): a halt is a critical frame, and each frame takes at least one step"
+   }
+  ],
+  "1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC": [
+   {
+    "bound": "10<sup>8</sup> frames",
+    "level": "native",
+    "claim": "No critical frame among the first 10<sup>8</sup> frames",
+    "why": "no_halt_frames with halts_iff_critical and next_sound (lean/Blocks.lean): a halt is a critical frame, and each frame takes at least one step"
+   }
+  ],
+  "1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE": [
+   {
+    "bound": "10<sup>8</sup> frames",
+    "level": "native",
+    "claim": "No critical frame among the first 10<sup>8</sup> frames",
+    "why": "no_halt_frames with halts_iff_critical and next_sound (lean/Blocks.lean): a halt is a critical frame, and each frame takes at least one step"
+   }
+  ],
+  "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB": [
+   {
+    "bound": "10<sup>8</sup> moves",
+    "level": "native",
+    "claim": "The run stays inside the rules",
+    "why": "fast_native with fast_sound and iterA_reach (lean/AtmFast.lean, lean/Atm.lean): 10^8 moves of the fast map are defined, each at least one step"
+   }
+  ],
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA": [
+   {
+    "bound": "10<sup>8</sup> moves",
+    "level": "native",
+    "claim": "The run stays inside the rules",
+    "why": "fast_native with fast_sound and iterA_reach (lean/AtmFast.lean, lean/Atm.lean): 10^8 moves of the fast map are defined, each at least one step"
+   }
+  ],
+  "1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB": [
+   {
+    "bound": "1.2&middot;10<sup>8</sup> macro moves",
+    "level": "native",
+    "claim": "The first 1.2&middot;10<sup>8</sup> macro moves",
+    "why": "orbit_native with orbit_reach (lean/Chain.lean): the orbit is defined for 120,000,000 moves, and move k is reached after at least k steps"
+   }
+  ],
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---": [
+   {
+    "bound": "1,700,000,027 steps",
+    "level": "native",
+    "claim": "10<sup>8</sup> macro steps without a failure",
+    "why": "blank_runs_macro (lean/Bound.lean): steps (27 + 17 * 100000000) init is defined"
+   }
+  ]
+ }
+}

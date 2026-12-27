@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 26 November 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -140,6 +140,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>In every configuration of the run from blank tape the tape left of the head, with its leading blanks removed, contains no <code>0 0</code>: the only transition that writes 0 and moves right is F0&nbsp;→&nbsp;0RA, and F is entered only by transitions that write 1 and move right. With the halting pattern this means a halt needs E reading a 1 whose left neighbour is the leftmost 1 of the tape.</p>
         <p class="where"><code>reachable_nogap</code>, <code>halt_at_left_end</code>, <code>lean/LeftEnd.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Tied to its twin, up to one condition</h3>
+        <p>From a common point on (step 1,598 of <code>1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE</code>, step 447 of <code>1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE</code>) the two runs have the same head, state and tape except for the last cells at the right end, where the two tapes go through a fixed cycle of six pairs. If the first of these machines always enters its right end in the expected state, one halts from blank tape if and only if the other does. The condition is not proved, so the two are not yet known to be one question.</p>
+        <p class="where"><code>halts_iff_of_good</code>, <code>halts_iff_or_bad</code>, <code>lean/Twin.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The sweep transducers are exact</h3>
+        <p>Lean checks each of the 20 rightward and 12 leftward transitions learned from the first 3&middot;10<sup>8</sup> steps against the table (<code>sweepR_ok</code>, <code>sweepL_ok</code>) and proves that every path of either transducer is the machine's run across the word it reads, in every tape around it: the head crosses the two ends of the word in the states the path's first and last crossing sequences list, and the word ends as the path's output (<code>sweepR_run</code>, <code>sweepL_run</code>). 13 cycles are stated as block rewrites <code>u<sup>k</sup></code> &rarr; <code>v<sup>k</sup></code> for every k, for example <code>10</code> &rarr; <code>10</code> (rightward, <code>rewriteR_1</code>); <code>10101</code> &rarr; <code>00101</code> (leftward, <code>rewriteL_1</code>). The turns are exact as well: 3 turn tiles for sweeps arriving rightwards and 1 for sweeps arriving leftwards cover all 77,106 turns between two long sweeps in that run (<code>turnR_ok</code>, <code>turnL_ok</code>), and a sweep, a turn tile and the sweep back are proved to be one run of the machine that never passes the turning cell (<code>excursionR_run</code>, <code>excursionL_run</code>). Not proved: that the run from blank tape only makes sweeps and turns of these tables. A proof of that would show the machine never halts, because no table entry contains the halting instruction.</p>
+        <p class="where"><code>lean/Transducers.lean</code> (written by <code>tools/sweep-transducer/leangen.py</code>), <code>tools/lean/TM/Tiling.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -167,6 +177,26 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>README.md</code></p>
       </div>
       <div class="card">
+        <h3>The condition holds for 2&middot;10<sup>10</sup> steps</h3>
+        <p>One joint run of both machines: no halt, and all 55,860 arrivals at the right end are in the expected state.</p>
+        <p class="where"><code>twin/joint.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>Every sweep is a small transducer, and most turns are local walls</h3>
+        <p>Cut into sweeps (turn = the head moves back more than 8 cells), every sweep in the first 3&middot;10<sup>7</sup> steps is a run of a one-way transducer whose states are crossing sequences: 14 states for rightward sweeps, 8 for leftward ones. All 32 transitions pass an exact cell-by-cell check against the table, so the transducers describe a sweep exactly on every tape they accept. Busiest rewrites that change the tape: rightward <code>010</code> &rarr; <code>011</code>, leftward <code>10101</code> &rarr; <code>00101</code> (tape order). A run of 3&middot;10<sup>8</sup> steps needs no new state. Where a sweep stops: rightward turns are decided by the arriving state and 8 cells on each side (43 walls); leftward turns are decided by the arriving state and 16 cells on each side (84 walls) (3&middot;10<sup>7</sup> steps).</p>
+        <p class="where"><code>holdouts/1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code></p>
+      </div>
+      <div class="card">
+        <h3>The left end uses one list of 223 shapes, whatever the start</h3>
+        <p>Each time the head reaches a new leftmost cell, the state and the first 24 cells form one of 223 shapes. The runs of <code>1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA</code>, <code>1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE</code> and <code>1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE</code> to 10<sup>10</sup> steps show exactly the same 223. Uniformly random tapes fall into the same list within 30 left extensions, with no exception in 21 million later ones. Observed, not proved.</p>
+        <p class="where"><code>holdouts/1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA/attractor/</code></p>
+      </div>
+      <div class="card">
+        <h3>Tapes that halt are rare, and the way back from a halt is short</h3>
+        <p>Of all 4&middot;10<sup>8</sup> right parts of up to 33 cells behind the 12 real shapes of 8 cells, 44 halt, after at most 4 left extensions, and none of the 44 begins like a shape of the list for more than 10 cells. Traced back from the halt with at most 36 cells of tape, there are at most 8 left extensions. A finite list closed against every possible right part does not exist by the method tried: it closes, but about a tenth of its shapes halt.</p>
+        <p class="where"><code>holdouts/1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA/attractor/</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -183,6 +213,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>What the tape looks like</h3>
         <p>Seen at the left end (after a leftward sweep) the tape is a soup of runs <code>1<sup>4</sup></code> to <code>1<sup>9</sup></code>, pieces <code>0 0 1 0 1 0 (01)<sup>3</sup></code> and blocks <code>(00101)<sup>k</sup></code>; seen at the right end (after a rightward sweep) it is blocks <code>(10110)<sup>k</sup></code>, <code>(01101)<sup>k</sup></code>, <code>(10101)<sup>k</sup></code>, <code>(101)<sup>k</sup></code>. Unlike the other machines of this group there is no long clean zone: the whole tape stays irregular.</p>
         <p class="where"><code>py/passes.py tape</code></p>
+      </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 11371 visits to the tape ends show 8171 different kinds of change (4102 of them first seen in the second half); the 10 most common cover only 21%. A visit often changes the tape far from the end the head came from (40% of visits change a word in the far half; median 303 words changed, 90th percentile 4220): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 6224 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^6 steps. Commonest kinds: R-end visits F→A (1573 times): x0 at N2 → x0 + 2, rewriting 0 c^* to 01 at N1 | L-end visits D→E (219 times): x0 at N4 → x0 − 2; z0 → 2; z1 → 2; z2 → 2, rewriting c^* 0 c^* 0 to 1 f^* i^* 1 h^* at N0 | L-end visits E→D (132 times): x0 at N4 → x0 − 2; z0 → 3; z1 → 2; z2 → 2; z3 → 2, rewriting 1 f^* c^* 0 to c^* i^* 1 h^* 1 i^* 10 at N0.</p>
+        <p class="where"><code>holdouts/1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

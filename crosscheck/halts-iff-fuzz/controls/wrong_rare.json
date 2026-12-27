@@ -1,0 +1,36 @@
+{
+ "1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA": {
+  "machine": "1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA",
+  "theorem": "NEGATIVE CONTROL: the true map with c off by one whenever a = 37",
+  "spec": "wrong_rare.py",
+  "orbit": {
+   "matched": 98,
+   "last_k": 97,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "seeking_k": 98
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 540,
+   "inside_ok": 531,
+   "inside_halt": 5,
+   "inside_out": 60,
+   "outside": 0,
+   "outside_agree": 0,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [
+    "state 39 9 3: map says ok 37 12 4; raw run: halt after 47104 steps",
+    "state 39 9 0: map says ok 37 12 1; raw run: halt after 104386 steps"
+   ],
+   "unconfirmed": [
+    "state 39 49 26: map says ok 37 52 27; raw run not there after 20000000 steps",
+    "state 39 9 23: map says ok 37 12 24; raw run not there after 20000000 steps"
+   ]
+  },
+  "seconds": 32
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC": {
+  "machine": "1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC",
+  "theorem": "Map.lean: halts_iff (F on S c p b)",
+  "spec": "map_50923.py",
+  "orbit": {
+   "matched": 330,
+   "last_k": 1928,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "seeking_k": 2076
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 600,
+   "inside_ok": 594,
+   "inside_halt": 6,
+   "inside_out": 0,
+   "outside": 0,
+   "outside_agree": 0,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 41
+ }
+}

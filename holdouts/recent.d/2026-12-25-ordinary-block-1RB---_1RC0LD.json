@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "tool",
+ "title": "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA: a merge into one ordinary block is safe for all counts",
+ "text": "One pass of this machine was known to be safe (no halt, no three 1s away from the left end) when its conversion sweep merges into the tail. With one ordinary block in between, (10)^x 0 10 (110)^y 0 10 (110)^w (10)^z 0 10 (110)^c 1, the same method gave false dangers, because it blurred small counts: one danger needs exactly five copies of a word where the piece before always leaves four. With counts below 6 kept exact, and only the three-cell words blurred away from the head, the list of shapes ends at 69,581 and shows no danger, for all x, y, w, z, c. Every cut of the 65,958 finished pieces leads to a finished shape; 313,420 random members of the shapes and 1,200,000 random tapes of the form, with counts up to 1,000, are safe in a plain simulator. Left for one pass: merges with two or more ordinary blocks behind them. The machine stays open.",
+ "rests": "computation (c/pass/cut_closure.py, symbolic runs with Z3; tested with a plain simulator); nothing proved formally",
+ "machines": [
+  "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA"
+ ]
+}

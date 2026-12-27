@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "One more machine passes its signal on by parity",
+ "text": "A screen of the 458 open machines for the structure that decided 1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB found one match: 1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---. Every four cells on its left pass on a running parity, so the run can be followed by arithmetic modulo 2. It does not halt in the first 200 million levels, more than 6&middot;10<sup>17</sup> steps; the previous bound was 10<sup>13</sup>. The question stays open.",
+ "rests": "trusted computation, checked against the raw machine on 1,500 levels",
+ "machines": [
+  "1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---"
+ ]
+}

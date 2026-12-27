@@ -1,5 +1,8 @@
 # 1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 35069. One of the six-state holdouts whose halting from blank tape is open. Group G01.
 **Family:** Complementing sweeper on a list of (010)^n blocks with a doubling front counter.
 

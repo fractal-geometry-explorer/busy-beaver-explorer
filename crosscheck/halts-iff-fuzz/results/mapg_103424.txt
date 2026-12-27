@@ -1,0 +1,3 @@
+1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---
+   orbit: 9 states matched to map step 8, 1000000000 raw steps; end: budget (last match at raw step 166999736, then 833000264 steps without reaching map step 9; longest earlier wait 143496632)
+   fuzz: 600 states inside the lemma (598 steps and 2 halts confirmed, 0 mismatches, 0 unconfirmed); outside: 0 agree, 0 differ, 0 undefined; 0 too big

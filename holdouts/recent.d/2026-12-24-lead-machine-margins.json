@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---: a halt needs a run length to reach zero, and an adversary cannot bring one below half",
+ "text": "One pass (right to the first 00 and back) can halt only if the word before the first 00 contains 1111 or starts or ends with 111: checked on all 16.8 million tapes of at most 25 cells. In the run this can only happen when a run followed by 11 is used up before the runs to its right, which is an inequality between lengths. py/margins.py lets an adversary choose the parities of all long runs: in about 28,000 rounds no such run falls below half of its length, the tail stays below 1.5 n, and nothing halts. The limits agree with a hand calculation that ignores constants. This suggests that the machine never halts and that this can be proved with linear inequalities; the proof is not done, and the machine stays open.",
+ "rests": "trusted computation",
+ "machines": [
+  "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---"
+ ]
+}

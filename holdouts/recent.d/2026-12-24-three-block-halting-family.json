@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "A halting family of three-block tapes for one machine, missed by true runs through a timing relation",
+ "text": "The tapes 0 0 T^a 1 0 T^b 1 T^c 3 (gaps between 1s, T a run of gaps 2) halt in their fourth or fifth round when b is odd, c = (b + 1)/2 and a is 4 or 7 mod 8. In 197,016 rounds of true runs from two-block tapes this skeleton occurs 1,652 times, always with a newborn first block (a = 2), and the next round always removes the gap 3. Non-halting of the run rests on such timing relations between blocks; none is proved.",
+ "rests": "exact simulation of finite tapes (trusted computation, small sizes); no proof",
+ "machines": [
+  "1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---"
+ ]
+}

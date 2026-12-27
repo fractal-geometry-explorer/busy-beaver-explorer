@@ -4,7 +4,7 @@ import Excursion
 
 set_option linter.unusedSimpArgs false
 
-namespace H89727
+namespace U89727
 
 open TM
 
@@ -579,4 +579,4 @@ theorem famsE_sound : ∀ f ∈ famsE, SoundE f := by
   simp only [famsE, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
   exact ⟨f02_sound, f03_sound, f06_sound, f07_sound, f09_sound, f11_sound, f15_sound, f18_sound, f19_sound, f20_sound, f21_sound, f25_sound, f26_sound⟩
 
-end H89727
+end U89727

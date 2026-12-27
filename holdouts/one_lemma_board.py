@@ -6,7 +6,7 @@ hand-curated; this script checks it against the repository and renders it:
 
 - every machine name must be a full TNF name from BB6_holdouts_608.txt;
 - every machine must still be open: not decided here (status.json "decision") and not decided upstream
-  (external.json: "merged", "off_515" or "pending_pr");
+  (external.json: "merged", "off_515" or "off_465" with a verdict, or "pending_pr");
 - "@F05" expands to the open machines whose status.json describes them as the five-state F05 core;
 - an entry's "odds" must be one of the lemma-odds classes in "odds_classes" (holdouts/LEMMA_ODDS.md); it is shown as
   a column of the tier tables and the index.
@@ -61,7 +61,8 @@ def build():
     def is_open(m):
         x = ext.get(m, {})
         d = st.get(m, ({}, None))[0]
-        return d.get("decision") not in ("halts", "nonhalting") and not any(k in x for k in ("merged", "off_515", "pending_pr"))
+        off = x.get("off_465") or x.get("off_515") or {}   # a duplicate (claim null) is off the list but still open
+        return d.get("decision") not in ("halts", "nonhalting") and not off.get("claim") and not any(k in x for k in ("merged", "pending_pr"))
 
     all_open = [m for m in st if is_open(m)]
     entries = []
@@ -109,7 +110,9 @@ def build():
     for t in TIER_ORDER:
         L.append(f"| [{TIER_HEAD[t]}](#{anchor(TIER_HEAD[t])}) | {data['tiers'][t]} | {n_q[t]} | {n_m[t]} |")
     L.append("")
-    L.append(f"In all, {len(covered)} of the {len(all_open)} open holdouts appear on the board. "
+    import progress  # the one count of undecided holdouts (progress.py), written as a marker it keeps current
+    n_und = progress.counts(progress.index_rows())["undecided"]
+    L.append(f"In all, {len(covered)} of the <!-- n:undecided -->{n_und:,}<!-- /n --> undecided holdouts appear on the board. "
              "The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one "
              "sentence there is a Collatz-like problem, not a lemma.")
     L.append("")
@@ -122,6 +125,8 @@ def build():
         for c, what in data["odds_classes"].items():
             L.append(f"| {c} | {what} |")
         L.append("")
+    L.append("What the tapes that DeepMind proves halting say about 75 of these entries: [HALT_SHAPES.md](HALT_SHAPES.md).")
+    L.append("")
     titles = {e["title"] for e in entries}
     L.append("## Shortlist")
     L.append("")

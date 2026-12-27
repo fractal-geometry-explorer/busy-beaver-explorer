@@ -185,6 +185,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>This machine is the table of 1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC started in state E. The exact batch simulator of that machine, started in E (<code>START=E c/segs.c</code>), and its macro map agree on every batch from batch 7 (step 17,201) to 3&middot;10<sup>16</sup> steps: 93 batches, 24 pushes and 34 continues. So from there on this run is the same Collatz-type walk, with a different frozen prefix. Observed, not proved.</p>
         <p class="where"><code>python3 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/py/macro_check.py 3e16 E</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): drafted</h3>
+        <p>At 10^9 steps the visits to the tape ends follow 10 kinds of change, and the 10 most common cover 100% of them, so the run inside a phase is a short rule table (below). Changes stay near the ends (only 0% of visits reach the far half; median 2 words changed). The accelerated run (rleaccel_rec, setting 6) reached about 10^69 steps; between its phase starts there are 10 kinds of change in 10 phases. Commonest kinds: R-end visits C→C (13273 times): x0 at N3 → x0 − 2; x1 at N1 → x1 + 2 | R-end visits C→C (6710 times): x0 at N5 → x0 − 4; x1 at N3 → x1 + 2; x2 at N1 → x2 + 1 | R-end visits C→C (2 times): x0 at N1 → x0 + 3, rewriting a^* 0 to nothing at N3.</p>
+        <p class="where"><code>holdouts/1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

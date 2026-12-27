@@ -11,9 +11,9 @@
   "Nobody knows whether this six-state machine halts from blank tape. This page records what is established about it, sorted by what each result rests on.",
   "At its core the machine is a binary counter. The number is written twice, once on each side of a fixed cell: on the right least significant bit first in 4-cell words <code>1011</code> (1) and <code>1111</code> (0), on the left most significant bit first in words <code>1111</code> (1) and <code>1010</code> (0). Each increment is one trip of the head out and back, and the two increment rules are proved in Lean for every number. The counter runs in <em>rounds</em>: from 1 to 2<sup>w</sup> - 1, then the block at the right end grows by four cells and the count restarts one bit wider, so each round takes twice as long as the one before. Slower counters on the left are driven by the carries out of the counter's left half; how they end is what decides halting, and that is not known."
  ],
- "asof": "Status as of 9 November 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> No halt in the first 10<sup>10</sup> steps (C simulator). The counter's increment rules are proved in Lean (kernel); the rounds and the slower counters that drive the rare events are seen in simulation, not proved."
+  "<b>The question is open.</b> No halt in the first 4.35&middot;10<sup>27</sup> steps (memoized simulator, checked against direct runs). Lean proves exactly when the machine halts: when the head turns at the left end and nothing but pairs <code>1 0</code> and single extra 0s stands before the first three 0s in a row. Whether that ever happens is not known."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -37,6 +37,18 @@
   },
   {
    "level": "kernel",
+   "title": "Exactly when it halts",
+   "text": "The machine halts from blank tape if and only if its run reaches <code>0^inf F&gt; 1 x</code>, where <code>0 x</code> is made of blocks <code>0 1</code> and <code>0 0 1</code> followed by <code>0 0 0</code>. So a halt can only start at the left end of the tape, with no <code>1 1</code> before the first three 0s in a row. Reason: left of the head two 0s in a row occur only in blank tape, and a halt needs the turn <code>0 0 F&gt; 1</code>.",
+   "where": "<code>halts_iff</code>, <code>lean/HaltTurn.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "What happens at three 0s in a row",
+   "text": "Reaching three 0s on the right in state C, D or E halts; in state F, A or B the head fills three, two or one of them. When <code>1 0 F&gt; 1 0 0</code> makes three 0s behind a single 1 (a 0 further left), they are filled nine steps later, whatever else is on the tape. In the run from blank tape the run of 1s behind such three 0s is a single 1 or has at least four 1s.",
+   "where": "<code>wall_halts</code>, <code>wall_F</code>, <code>wall_A</code>, <code>wall_B</code>, <code>wall_run_one</code>, <code>wall_run</code>, <code>lean/Wall.lean</code>"
+  },
+  {
+   "level": "kernel",
    "title": "No halt in the first 10,000 steps",
    "text": "The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.",
    "where": "<code>blank_runs_kernel</code>, <code>lean/Blank.lean</code>"
@@ -46,6 +58,12 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 4.35&middot;10<sup>27</sup> steps",
+   "text": "The memoized simulator <code>tools/c/treememo.cpp</code> runs 4,352,161,422,552,996,789,287,320,298 steps without a halt. Its tapes at every new leftmost or rightmost cell equal those of a direct run up to 5&middot;10<sup>9</sup> steps, and those of a separately written memoized simulator up to 3.2&middot;10<sup>16</sup> steps; it also gives the halting step of the five-state champion.",
+   "where": "<code>treememo 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB 1000 1000000 3e3 3e6</code>, <code>tools/tests/test_treememo.py</code>"
   },
   {
    "level": "trusted",
@@ -90,6 +108,12 @@
    "where": "<code>right_end</code>, <code>lean/Rules.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "What a visit to the left end does",
+   "text": "For every width k of the alternating zone <code>(10)^k</code> at the left end: an arrival in F or C keeps or lengthens the zone and sends the head back right; an arrival in B eats three 1s of the first left digit and lengthens the zone by three pairs; with two 1s or none left it fills the zone with 1s and goes right. One case halts: an arrival in B when the digit is used up and <code>0 0</code> follows the zone.",
+   "where": "<code>left_F</code>, <code>left_C</code>, <code>left_B</code>, <code>left_B_out</code>, <code>left_B_two</code>, <code>left_B_none</code>, <code>left_B_halts</code>, <code>lean/FarLeft.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "The counter runs in rounds, checked to 2&middot;10<sup>9</sup> steps",
    "text": "At every step C0 &rarr; D the script tests whether the tape is the counter configuration with some n (left value equal to n - 1 modulo its width). From 1.15&middot;10<sup>6</sup> steps on, the 35.7 million matches form runs at one fixed cell in which n goes up by exactly one each time: n = 1, 2, ..., 2<sup>w</sup> - 1 for every w from 12 to 24 (round 24 ends at step 1,881,955,329; round 25 is under way at 2&middot;10<sup>9</sup>), with the left half always 12 digits wide. Until step 9.2&middot;10<sup>6</sup> (rounds 13 to 17) a round is cut into runs at the multiples of 4096, where the 12-digit left half overflows and the head leaves to the left and comes back with the count resumed; from then on each round is one unbroken run. The round lengths double: about 2.3&middot;10<sup>5</sup>&middot;2<sup>w-12</sup> steps, about 56 steps per increment.",
@@ -108,15 +132,45 @@
    "where": "<code>tmrun 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB 1000000000 at F L</code>, <code>py/far_left_check.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "The clock at the left end, and the octal pattern",
+   "text": "Read the counter as a clock 2<sup>w</sup> + n (round w, number n). After a visit that eats part of a left digit, the visits up to and including the next such visit come exactly a power of two of ticks later in 41 of 54 cases up to 4.35&middot;10<sup>27</sup> steps. With an eat in round w<sub>0</sub> at number n<sub>0</sub>, a visit 2<sup>m</sup> ticks later (m &gt; w<sub>0</sub>) is in round m at n<sub>0</sub> + 2<sup>w<sub>0</sub></sup> (<code>clock_visit</code>, arithmetic, proved). This gives 2<sup>14</sup>, + 2<sup>17</sup>, + 2<sup>20</sup>, and the predicted + 2<sup>23</sup> in round 26 (step 4,299,808,241), then + 2<sup>26</sup>. The 13 exceptions are visits where a left digit runs out, or that follow one, or that miss the power of two by a comparatively small number (first by 4096, at 2.7&middot;10<sup>11</sup> steps).",
+   "where": "<code>py/far_left_law.py</code>, <code>lean/FarLeft.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "How close the run comes to the halting condition",
+   "text": "The head makes the turn at the left end 36 times between steps 1,000 and 4.35&middot;10<sup>27</sup>. Each time a <code>1 1</code> comes before any three 0s. The longest word without <code>1 1</code> is 250 of 483 cells, at step 9.08&middot;10<sup>18</sup>, and ends at the right-hand number.",
+   "where": "<code>tools/c/treememo.cpp</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The left side is one binary counter between visits",
+   "text": "From one far-left visit to the next the left side counts in the words <code>1111</code> (1) and <code>1010</code> (0), and the odd blocks between its digits stay in place; the visit comes when all digits are 1. Read off the 256 carries between steps 9.2&middot;10<sup>6</sup> and 6.8&middot;10<sup>7</sup>. What happens to an extra 0 left behind by a visit has no rule yet.",
+   "where": ""
+  },
+  {
    "level": "heuristic",
    "title": "Epochs",
-   "text": "The first 9.2&middot;10<sup>5</sup> steps are a smaller copy of the same structure, with a block <code>1^15</code> where the second epoch has <code>1^59</code> = 1^(4&middot;15 - 1). At step 920,431 the left digits have run out and the tape is rebuilt with a longer list of left digits and a wider counter. If this repeats, the second epoch ends when its last left digits are used up, at a step count far beyond direct simulation; whether it does, and whether the rebuild can ever produce the halting pattern, is not known.",
-   "where": "<code>tmrun ... records</code>"
+   "text": "The first 9.2&middot;10<sup>5</sup> steps are a smaller copy of the same structure, with a block <code>1^15</code> where the second epoch has <code>1^59</code> = 1^(4&middot;15 - 1). At step 920,431 the left digits have run out and the tape is rebuilt with a longer list of left digits and a wider counter. The memoized run shows the first left digit used up again at about 2.2&middot;10<sup>12</sup>, 9.1&middot;10<sup>18</sup>, 4.6&middot;10<sup>19</sup> and 1.94&middot;10<sup>25</sup> steps; each time the machine goes on. Whether one of these can ever produce a halting pattern is not known.",
+   "where": "<code>tools/c/treememo.cpp</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Draft rule table (batch decode pass, 2026-12-21): scattered",
+   "text": "At 10^9 steps the 128 visits to the tape ends show 62 different kinds of change (18 of them first seen in the second half); the 10 most common cover only 58%. A visit often changes the tape far from the end the head came from (42% of visits change a word in the far half; median 4 words changed, 90th percentile 12): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The accelerated run (setting 6b, about 10^6 steps) gave too few end visits to compare. Commonest kinds: R-end visits F→F (41 times): x0 at N3 → x0 + 4, rewriting 0 b^* 0 to 0100 at N2 | R-end visits F→F (10 times): x0 at N4 → x0 − 2; x1 at N3 → x1 + 4; z0 → 2, rewriting 0100 to 0 b^* 0 at N0 | L-end visits F→B (4 times): x0 at N5 → ? (Δ 10..30), rewriting a^* 0 b^* a^* 0 to nothing at N0.",
+   "where": "<code>holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Three 0s behind a long run are filled",
+   "text": "Tests, not a proof. If three 0s are made behind a run of four or more 1s, the head reached them in a state that fills them for all 1,346,268 left sides of up to 32 cells, though in 98,931 cases it first turned at the left end. The same held after a turn with <code>1 1</code> directly before the three 0s, for all 29,249,424 right sides of up to 29 cells. Behind a run of two or three 1s some tapes do halt (5,410 of 2,178,309), but <code>wall_run</code> excludes those runs. No proof by a small automaton exists: with one side of the tape kept exactly, none with at most 9 states on the right or 8 on the left closes (exhaustive search).",
+   "where": "<code>c/wall_test.c</code>, <code>c/wall_dfa_right.cpp</code>, <code>c/wall_dfa_left.cpp</code>"
   },
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. A halt needs D reading a 0 (after <code>1 1 0 1</code>), which none of the counter's rules produce; it could only come from the rare events at the ends of the tape, whose rules are not yet worked out. What is missing: the rules of the left counters and of the epoch rebuild, as functions of their parameters, and a fast simulator built on them.",
+   "text": "Not known. By <code>halts_iff</code> it halts only if, at a turn at the left end, three 0s in a row stand in the tape with no <code>1 1</code> before them. Three 0s inside the tape can stand for a long time (917,500 steps in one case), so what is missing is a proof that the head always reaches them in state A, B or F. The blank right end needs its own argument.",
    "where": ""
   },
   {
@@ -132,15 +186,23 @@
   "python3 holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/py/gen_rules.py > /tmp/Rules.lean && diff /tmp/Rules.lean holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/lean/Rules.lean",
   "python3 holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/py/counter_check.py 2e9      # the rounds, about 15 minutes",
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB 10000000000",
+  "g++ -O3 -o treememo tools/c/treememo.cpp && ./treememo 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB 1000 1000000 3e3 3e6 > run.txt      # stop it when you like",
+  "python3 holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/py/far_left_law.py run.txt",
+  "gcc -O2 -o wall_test holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/c/wall_test.c && ./wall_test left 32 && ./wall_test turn 29      # about a minute",
   "cd tools/py && python3 -m bbtools.ctl 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB 5"
  ],
  "explainer": {
-  "lede": "Nobody knows whether this machine halts. Underneath, it is a binary counter: the number is written twice, mirrored about one cell, and every increment is one trip of the head. The counter runs in rounds that double in length, and slower counters to its left are driven by its carries. It has run 10<sup>10</sup> steps without halting.",
+  "lede": "Nobody knows whether this machine halts. Underneath, it is a binary counter: the number is written twice, mirrored about one cell, and every increment is one trip of the head. The counter runs in rounds that double in length, and slower counters to its left are driven by its carries. It has run 4.35&middot;10<sup>27</sup> steps without halting.",
   "facts": [
    {
     "level": "trusted",
-    "value": "2.97&middot;10<sup>10</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4, a back symbol)."
+    "value": "4.35&middot;10<sup>27</sup> steps",
+    "text": "No halt in a memoized simulator that agrees with direct runs."
+   },
+   {
+    "level": "kernel",
+    "value": "one way to halt",
+    "text": "Exactly when it halts, proved in Lean: a turn at the left end with no <code>1 1</code> before three 0s in a row."
    },
    {
     "level": "kernel",
@@ -151,11 +213,6 @@
     "level": "trusted",
     "value": "2&middot;10<sup>9</sup> steps",
     "text": "Every increment of rounds w = 13 to 24 checked against a direct run."
-   },
-   {
-    "level": "trusted",
-    "value": "10<sup>10</sup> steps",
-    "text": "No halt in the C simulator."
    },
    {
     "level": "heuristic",
@@ -198,7 +255,17 @@
     "heading": "Slower counters on the left",
     "html": [
      "<p>Because the left copy has only 12 digits, it overflows every 4096 increments. Its carry goes on into the tape further left, which holds a second counter written in a different code (blocks <code>1^4</code>, <code>1^8</code>, <code>1^12</code>, <code>1^16</code> that grow by four, and a small digit with four phases), and the head comes back with the left copy cleared. Further left still is a list of short blocks, <code>1^7</code>, <code>1^4</code>, <code>1^3</code>, that are used up one by one: the head goes all the way to the left end only when n hits 2<sup>14</sup>, then 2<sup>14</sup> + 2<sup>17</sup>, then 2<sup>14</sup> + 2<sup>17</sup> + 2<sup>20</sup>, and some of these visits consume a block.</p>",
-     "<p>The first 920,431 steps are a smaller version of the whole thing; there the list runs out, and the tape is rebuilt with a longer list, a wider counter and a block <code>1^59</code> in place of <code>1^15</code>. After 5.4&middot;10<sup>8</sup> steps the second list is down to three blocks <code>1^3</code>. When it runs out, the next rebuild should come, but at a step count far beyond what can be simulated directly.</p>"
+     "<p>The first 920,431 steps are a smaller version of the whole thing; there the list runs out, and the tape is rebuilt with a longer list, a wider counter and a block <code>1^59</code> in place of <code>1^15</code>. After 5.4&middot;10<sup>8</sup> steps the second list is down to three blocks <code>1^3</code>. It runs out at about 2.2&middot;10<sup>12</sup> steps, and the machine goes on with a new, longer list.</p>"
+    ]
+   },
+   {
+    "id": "clock",
+    "eyebrow": "The far-left rule",
+    "heading": "Why the visits look octal",
+    "html": [
+     "<p>The first far-left visits come at n = 2<sup>14</sup>, then 2<sup>14</sup> + 2<sup>17</sup>, then 2<sup>14</sup> + 2<sup>17</sup> + 2<sup>20</sup>: the digits 4, 44, 444 in base 8. The guess was that 2<sup>23</sup> comes next, and it does, in round 26 at step 4,299,808,241.</p>",
+     "<p>No base-8 counter is needed to explain it. Read the counter as a clock showing 2<sup>w</sup> + n, where w is the round. Some visits <em>eat</em> three 1s of the first left digit. After an eat the head comes back to the left end a power of two of ticks later. If the eat happened in round w<sub>0</sub> at number n<sub>0</sub>, a visit 2<sup>m</sup> ticks later (m &gt; w<sub>0</sub>) falls in round m at the number n<sub>0</sub> + 2<sup>w<sub>0</sub></sup>. When eats are three rounds apart, the added powers are three apart too, and that is a new octal digit 4.</p>",
+     "<p>Measured to 4.35&middot;10<sup>27</sup> steps, 41 of 54 visits come at an exact power of two. The others are visits where a left digit runs out, or that follow one, or that miss by a comparatively small number.</p>"
     ]
    },
    {
@@ -206,8 +273,10 @@
     "eyebrow": "Halting",
     "heading": "Where a halt could happen",
     "html": [
-     "<p>The machine stops when D reads a 0. A closed tape language with windows of 5 cells, which contains every configuration reachable from blank tape, adds that the four cells left of the head must read <code>1 1 0 1</code>. None of the proved rules does this: inside a round the counter cannot halt. A halt could only come from the rare events, the overflows into the left counters or a rebuild, whose rules have not been worked out.</p>",
-     "<p>So the question reduces to a long chain of nested counters, of which the innermost two levels are understood. The natural next step is to write the rules of the left counters and of the rebuild as functions of their parameters, prove them with the same shift-rule machinery, and build a simulator that does a whole round in one move; it could then follow the run to the end of the second epoch and see what the rebuild produces.</p>"
+     "<p>The machine stops when D reads a 0. Lean proves exactly when that happens: the head must turn at the very left end of the tape, and from there on the tape must consist of pairs <code>1 0</code> and single extra 0s until three 0s come in a row, with no <code>1 1</code> before them.</p>",
+     "<p>The reason is short. The machine writes a 0 while moving right only just behind a 1, so to the left of the head there are never two 0s in a row except in blank tape. A halt needs a turn with two 0s on its left, so that turn is at the left end.</p>",
+     "<p>The head has made this turn 36 times between steps 1,000 and 4.35&middot;10<sup>27</sup>, and each time it met a <code>1 1</code> first. The closest case came at step 9.08&middot;10<sup>18</sup>: 250 of the 483 cells were clear, and the right-hand number stopped it. The word before the blank right end must never become clear all the way.</p>",
+     "<p>Three 0s in a row also appear inside the tape, and some of them stand for hundreds of thousands of steps. Whether they are dangerous depends on the state in which the head reaches them: in C, D or E it halts, in A, B or F it fills them. In tests with millions of short tapes the head could turn several times while the three 0s stood, but behind a run of four or more 1s it always arrived in a state that fills them. A proof of that, and of the same for the blank right end, would show that the machine never halts.</p>"
     ]
    },
    {
@@ -220,6 +289,17 @@
      "<p>After 10<sup>9</sup> steps the tape spans 237 cells (50 left of the start, 179 right), with a density of 1s of 0.802.</p>",
      "<p>The tape (run-length coded, <code>1^5</code> is five 1s, <code>C&gt;0</code> the head in state C on a 0) at some of the last moments the head reached a new cell, cut to 400 characters:</p><div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>side</th><th>step</th><th>tape</th></tr></thead><tbody><tr><td>left</td><td>538,500,367</td><td><code>B&gt;0 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1^4 0 1 0 1 0 1 0 1 0 1^3 0 1^3 0 1^3 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1^59 0 1^11 0 1^11 0 1^11 0 1 0 1 0</code></td></tr><tr><td>right</td><td>941,628,672</td><td><code>1 0 1 0 1 0 1 0 1 0 1 0 1^9 0 1 0 1^9 0 1 0 1^9 0 1 0 1^9 0 1 0 1 0 1 0 1 0 1^13 0 1^49 0 1^97 0 1 0 1 0 1 A&gt;0</code></td></tr></tbody></table></div>",
      "<p>These are measurements of one bounded run, sorted by <code>tools/py/bbtools/triage.py</code>; the macro structure behind them is the next thing to find.</p>"
+    ]
+   },
+   {
+    "id": "draft-rules",
+    "eyebrow": "Batch decode pass",
+    "heading": "Draft rule table",
+    "html": [
+     "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/DRAFT_RULES.md</code>.</p>",
+     "<p>At 10<sup>9</sup> steps the 128 visits to the tape ends show 62 different kinds of change (18 of them first seen in the second half); the 10 most common cover only 58%. A visit often changes the tape far from the end the head came from (42% of visits change a word in the far half; median 4 words changed, 90th percentile 12): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The accelerated run (setting 6b, about 10<sup>6</sup> steps) gave too few end visits to compare.</p>",
+     "<p>Words: <code>a = 1</code>, <code>b = 10</code>, <code>c = 1011</code>, <code>d = 111111111010</code>, <code>e = 111011111111</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>41</td><td>R F→F</td><td>N3 a</td><td>at N2: <code>0 b^* 0</code> &rarr; <code>0100</code></td><td>x0 at N3 → x0 + 4</td></tr><tr><td>10</td><td>R F→F</td><td>N4 b, N3 a</td><td>at N0: <code>0100</code> &rarr; <code>0 b^* 0</code></td><td>x0 at N4 → x0 − 2; x1 at N3 → x1 + 4; z0 → 2</td></tr><tr><td>4</td><td>L F→B</td><td>N5 b</td><td>at N0: <code>a^* 0 b^* a^* 0</code> &rarr; <code>∅</code></td><td>x0 at N5 → ? (Δ 10..30)</td></tr><tr><td>4</td><td>L F→B</td><td>N2 b, N3 a</td><td>at N0: <code>a^* 0</code> &rarr; <code>∅</code></td><td>x0 at N2 → x0 + 4; x1 at N3 → x1 − 3</td></tr><tr><td>3</td><td>L C→B</td><td>N2 b, F2 a</td><td>at N0: <code>a^* 0</code> &rarr; <code>∅</code></td><td>x0 at N2 → x0 + 2; x1 at F2 → x1 + 4</td></tr><tr><td>3</td><td>R F→F</td><td>F0 a</td><td>at N0: <code>0100</code> &rarr; <code>0 b^* 0</code></td><td>x0 at F0 → x0 + 1; z0 → 2</td></tr></tbody></table></div>"
     ]
    },
    {

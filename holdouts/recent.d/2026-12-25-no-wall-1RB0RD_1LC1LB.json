@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "The abandoned left end is not sealed by the tape",
+ "text": "The head of 1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD has not visited the left end of its tape since step 4.4·10^7. Lean proves that no finite stretch of tape can be the reason: for every word there is a finite list of visits from the right after which the head crosses it. What keeps the head away is distance: trips back from the right end get 10 times rarer about every 8,000 cells, and the right end is millions of cells away. That second part is observed, not proved. The machine stays open.",
+ "rests": "Lean kernel (NoSeal.lean); the trip counts are a C run (c/tail.c)",
+ "machines": [
+  "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD"
+ ]
+}

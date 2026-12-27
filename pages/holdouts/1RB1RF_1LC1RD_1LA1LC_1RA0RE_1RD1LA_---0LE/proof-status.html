@@ -213,6 +213,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The method of cryptids pull request 37 does not apply</h3>
         <p>That proof shows that no tail at all can halt and carries only a lower bound on the counter. Here the counter side would work (a epoch never costs the gap more than 9 cells in any case tried), but the tail side does not: the residue of the next gap is one more binary digit of g, so every finite word of residues is followed by some gap, and one such word halts. A proof of non-halting has to show that the orbit of the 3/2 map never spells such a word (about 170 chosen residues in a row), a question of the Collatz type.</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): drafted</h3>
+        <p>At 10^9 steps the visits to the tape ends follow 10 kinds of change, and the 10 most common cover 100% of them, so the run inside a phase is a short rule table (below). Changes stay near the ends (only 0% of visits reach the far half; median 2 words changed). The accelerated run (rleaccel_rec, setting 6b) reached about 10^922 steps; between its phase starts there are 155 kinds of change in 182 phases, and 1 exponent laws of the common kinds are not affine in one or two old exponents (with residues up to 8). Commonest kinds: L-end visits C→C (19980 times): x0 at N0 → x0 + 6; x1 at N3 → x1 − 4 | L-end visits A→C (8 times): x0 at N0 → x0 + 3; x1 at N1 → x1 − 2 | L-end visits C→A (2 times): x0 at N0 → x0 − 3; x1 at N1 → 5; x2 at N2 → 4; x3 at N3 → ? (Δ 9415..14143); x4 at N4 → ? (Δ 7..19); x5 at N5 → ? (Δ 2..8); x6 at N7 → x6 + 8; x7 at F5 → x7 − 6; x8 at F4 → x8 − 4; x9 at F3 → x9 − 10; x10 at F2 → x10 + 4; x11 at F1 → x11 + 26; …, rewriting nothing to b^* a^* at F0.</p>
+        <p class="where"><code>holdouts/1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

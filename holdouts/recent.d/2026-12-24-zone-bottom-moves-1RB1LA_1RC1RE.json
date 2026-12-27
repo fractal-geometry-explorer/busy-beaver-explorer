@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: the bottom of the second counter is a round of 18 moves, proved in Lean; the counters left of a stock are not dead",
+ "text": "Between its stock and its lowest marker the second counter has a short string that answers each carry in one of 18 ways, in a fixed round that uses 11 words of the stock and makes two new levels. All 18 moves are Lean theorems for every stock length. In one of them the packet crosses the whole stock and steps the marker of the block on its left, so the counters left of a stock are not dead: the tape is one nested counter. On 38 synthetic tapes the end of a stock is always the same event: the block on its left becomes the next stock, three words for two. The machine stays open.",
+ "rests": "Lean kernel for the 18 moves (lean/Zone.lean, generated from a symbolic run); exact simulation of synthetic tapes for the end of a stock, whose rule is read off the runs",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

@@ -28,7 +28,16 @@ a 0 (moving left, which leaves a 0 under E). So it halts iff `C> 0 0 1` or `C> 0
 
 ## Status
 
-Open. Under the partner's list hypothesis neither machine halts (`lean/NoBreakE.lean`, kernel).
+Open. The partner 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF halts (a Lean theorem since 23 December 2026, with
+compiled evaluation): its list program fails at list step 245,194,932, and its first break is its own halt on `D> 1`,
+6,630,055,723 steps after the tape of that list state. There this machine stands on the same tape in D (`sim_at_D`),
+writes 0 and goes on (`break_one`). Two steps later it is tied to the partner again, started in E on the break tape
+with two cells changed (`lean/AfterBreak.lean`), and that run of the partner is again a run of the Pascal list
+program, from a crossing state with a far part of 184,168,204 letters (section "After the break" below). So this
+machine's question is now: does the list program fail again from that state, and which break follows. It does not fail in the next
+68,159,128,812 list steps (ten more epochs). A deterministic model that reproduces those epochs says it fails next at a zone
+of about 10^20 letters, that this machine goes on there too, and that the same 86 epochs then repeat without a halt
+(section "The near-end orbit after the break"; heuristic, not a proof).
 
 - **Lean, kernel** (`lean/Rules.lean`, from `py/rules.py`): `b_run`, `a_right`, `b_right`, `a_left`, `f_left`,
   `d_left`, `halt_shape0`, `halt_shape1`, `halt_after_shape`. `lean/Blank.lean`: no halt in 10^7 steps.
@@ -124,6 +133,123 @@ in A) are ported to this start; all kernel-checked, axioms `propext`, `Classical
 
 So the two holdouts are one open statement (the list program never fails) for non-halting; "M halts iff P halts" is
 not proved (a break halts exactly one of them).
+
+## After the break (23 December 2026)
+
+What this machine does after the partner's halt, in three steps. "P" is the partner
+1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF, "M" this machine.
+
+**1. M is tied to P again, in Lean (kernel, `lean/AfterBreak.lean`).** The break is `D> 1 0` (checked on the raw
+tape: the cell after the 1 is 0). `after_break_one`: from `D> 1 0` M makes two steps and stands in F on the break tape
+with `1 0` replaced by `0 1`; P's state E on that same tape is paired with it (`Sim.same`). Call that configuration of
+P d*. `sim_or_break_from` is `sim_or_break` from any tied pair, and `not_halts_after_break`: if P's run from d* never
+reaches a break, M does not halt. On `D> 1 1` M would have halted at once (`after_break_one_one`). Since `Sim` holds
+from d* on, everything in `TwinE.lean` applies again: M halts only at the next break of P's run from d*, and only if
+that break is `D> 0 1` or `D> 1 1`; on `D> 1 0` the same hand-over repeats.
+
+**2. P's run from d* is a run of the list program again (trusted computation, `c/after_break.cpp`).** Raw tapes, no
+acceleration: P from d* and M from the break have identical configurations at the left end in 14 of 14 passes
+(about 7.4·10^8 steps of P a pass). P's first right turn after d*, 736,672,901 steps on, is the list state
+`T2` (a crossing) with |N| = 23, |O| = 184,168,204, p = 0, |s| = 5, r = 1, and the literal list step (`lit::astep`,
+`c/after_break_chk.cpp`) from that state gives the tapes of the raw run's right turns after 2, 3 and 4 list steps
+(4 of 4 saved turns agree; the turn after 1 list step is an `EO` state, not saved). So the zone that blocked the
+partner (184,168,219 letters) is now the far part of an ordinary crossing.
+
+**3. The list program run on from that state (trusted computation, the partner's `c/jump.cpp`, longrun job
+`1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA-pascal-jump-after-break`).** List steps are counted from the state of
+step 2 (list step 0). No failure in 68,159,128,812 list steps (26 December 2026, 00:42 UTC; the job is stopped there and
+can be resumed from its checkpoint). E reads the last 1 at list
+step 1 (during the first crossing), at 185,003,301 and 185,003,306 (zone 323,126,920 letters), at 509,553,102 (zone
+566,897,526 letters, nearest letters `1010001010100010`, the same sixteen as at the partner's fatal moment), at
+1,078,946,255 (zone 994,571,072 letters), at 2,077,961,796 and 2,077,961,801 (zone 1,744,945,614 letters), at
+3,830,829,112 (zone 3,061,570,954 letters), at 6,906,239,165 (zone 5,371,584,676 letters, nearest letters
+`1010010001000000`), at 12,302,257,006 (zone 9,424,702,576 letters, nearest letters
+`1010001010100010`), at 21,769,512,775 (zone 16,535,819,950 letters, nearest letters
+`1010100000101000`), at 38,380,083,372 and 38,380,083,378 (zone
+29,012,424,717 letters, nearest letters `1010001010100100`) and at 67,523,496,345 (zone 50,902,798,785 letters, nearest letters
+`101000000`); each time the next crossing starts without a failure. At 38,380,083,378 E
+reads the last 1 during a crossing (near part 22 letters), as at list step 1 and nowhere between, and the first turn
+after it has no witness; at 67,523,496,345 the same happens again (near part 9 letters). The run goes on without a failure. The epochs are
+again about 1.75 times apart. The block size matters for speed: `LB=14` is about 3.7 times faster than `LB=12` at a
+zone of 6·10^8 letters and gives the byte-identical state (compared after 10^6 list steps); the job ran with `LB=12`
+to list step 9.7·10^8, then `LB=14`, and `LB=15` from 1.9·10^9, about 18.5 hours on one core for the five epochs.
+
+On 24 December `c/jump.cpp` was made about ten times faster at this size (it keeps the packed far part from one
+block to the next instead of rebuilding the zone twice per block, its passes use all four cores, the window scans go
+eight words at a time, and two parts that were quadratic in the block size are transforms now). The states are the
+same: from list step 3,889,599,896 the old and the new build give the byte-identical checkpoint after 2·10^6 steps,
+from list step 0 after 2·10^8 steps (a whole crossing, a plain phase and three of the events above), and the exact
+side-by-side test of `jump.cpp` passes from three starts. The job runs the new build from list step 3,951,278,498
+(four threads, `LB=15`, and `LB=16 LB2=15` from the plain phase of the sixth epoch on). `jump.cpp lr` writes its
+checkpoint in parts of 384 MB with a checksum over all of them, because project storage takes no file over 512 MB.
+The sixth epoch (list steps 3.83·10^9 to 6.91·10^9) took under 4 hours,
+the last 3·10^9 steps of it under 3 hours with the new build. The seventh took about 5 hours of running.
+On 25 December the same jump was applied once more inside the window
+(`LBI`; `LB=18 LB2=18 LBI=10` from list step 1.41·10^10 on), about three times faster again (about 41 million list steps a
+minute instead of 13), checked in the same way: the byte-identical checkpoint after 2·10^8 steps from list step 0 and after 3·10^6 steps from 13,914,306,040.
+The eighth epoch took about 5 hours, its last 7.7·10^9 steps about 3 hours with this build. The ninth
+(`LB=19 LB2=19 LBI=11`) took about 5.7 hours of running. The program
+now holds the list about twice in memory at the turn of an epoch, instead of five times or more. The tenth crossing is
+the second one with a blank near end (after the first), which the nested blocks did not cover yet. For it `c/jump.cpp` got
+them there too, a third level (`LBM`), and small scans that no longer enter a parallel region: about 270 million list
+steps a minute (`LB=22 LB2=22 LBM=16 LBI=10`, from list step 3.99·10^10 on), checked as before (byte-identical after
+2·10^8 steps from list step 0, and at the real size). The tenth epoch took
+about 3.7 hours of running, with a peak of about 13 GB of memory; its checkpoint has about 6 GB. The next epoch would not fit
+in the 15 GB of these machines without further changes.
+A failure would be recorded with its list state (`fail.bin`) and then needs the raw replay to see which break
+follows.
+
+Not done: the list states after the break are not derived in Lean (step 2 is a computation on one tape), and nothing
+bounds when the list program fails next.
+
+```sh
+cd holdouts/1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA/c
+g++ -O3 -o after_break after_break.cpp && g++ -O3 -o after_break_chk after_break_chk.cpp
+./after_break CK 14 S        # CK: the partner's list state of step 245,194,932; about 20 minutes, 1 GB
+./after_break_chk S0.bin S1.bin S2.bin S3.bin
+```
+
+### The near-end orbit after the break (26 December 2026, heuristic)
+
+The README of `1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF` ("The near end runs on its own") follows only the letters nearest
+the head from epoch end to epoch end (`c/nearend.cpp` there). It now takes the table and its right-turn state as options
+(`TABLE`, `TURN`), so that after a failure of the list program this machine's own table runs on. Started from this machine's
+first list states (the run it shares with the partner, exact until the zone has 1,500 letters):
+
+- It finds the partner's failure at a zone of 10^8.2 letters. With the partner's table the run halts there; with this
+  table it goes on and is a list state again.
+- After that, the order, the kind and the 16 nearest letters of **13 of 13** recorded events of the exact run (list step 185,003,301 to
+  67,523,496,345) are reproduced (`py/after_break_orbit.py`, 7 seconds). The event at list step 1 falls inside the
+  stretch where the model runs the plain table, and is not compared.
+- **The next failures** come at zones of about 10^20 letters ("F reaches the blank end inside a crossing", second bounce) and
+  10^24.4 letters ("even bounce blocked by the far part", fifth bounce, the partner's fatal kind). Both times this machine
+  goes on and is a list state again.
+- **The orbit repeats with period 86 epochs**, those two failures included: the start of an epoch equals the start 86
+  epochs later on its nearest 2,250 letters. In 3,000 epochs from the exact zone at list step
+  509,553,102 (69 failures) there is no halt, and none in 1,000 epochs from the machine's own start (23 failures).
+
+The same comes out with 1,500, 2,500 and 5,000 letters kept, 4 and 8 far parts, several seeds, and from the exact zones at list steps
+185,003,306 and 509,553,102 (`FROM`) as starts. (The 3,000 epochs are one run with 2,500 letters; the run with 5,000 letters reached
+epoch 2,457 and the one from 185,003,306 epoch 2,187 before their time limits, with the same outcome.)
+
+**Why the last two epoch ends of the exact run differ.** At 38,380,083,378 and 67,523,496,345 E reads the last 1 during a crossing,
+so the next crossing starts with a blank near end. This is nothing new in the run, only a rarer class of near ends: it happens
+at 15 of the 86 epochs of the cycle, often two or three in a row (here the next epoch is a third). Which
+class comes is decided by the letters nearest the head at the epoch end before: cutting those to 16 to 512 letters and
+putting random clean letters behind them leaves the events of the epoch unchanged in 86 of 87 epochs, in two thirds of them already with
+128 letters or fewer. The failure at 10^20 letters is of this class (it needs a blank near end during a crossing) and 16 letters
+decide it; the one at 10^24.4 letters follows an ordinary epoch end, and 24 letters decide it.
+
+What this rests on: that the traces of the far part near the head die out within an epoch is observed (far parts are random clean
+words and agree), not proved, and the far parts the machine builds are not random. The next failure is far beyond any run of the
+list program (the exact run was stopped at a zone of 5·10^10 letters), so a longer exact run cannot meet it.
+
+```sh
+cd holdouts/1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA
+g++ -O2 -fopenmp -o nearend ../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/c/nearend.cpp
+python3 py/after_break_orbit.py ./nearend
+START=E TABLE=1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA TURN=A HF=40000 ./nearend orbit 1000 2500 1500 4   # about a minute
+```
 
 ## Pages
 

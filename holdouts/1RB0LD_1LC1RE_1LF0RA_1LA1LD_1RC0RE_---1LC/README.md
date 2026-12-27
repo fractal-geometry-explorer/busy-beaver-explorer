@@ -14,7 +14,7 @@ bbchallenge id 125234. One of the six-state holdouts whose halting from blank ta
 ## Status
 
 Open. Lean (kernel): halting configurations and bounded runs (`lean/Blank.lean`), the halt from `0 C> 0`
-(`halt_ctx`; that every halt passes through it is from the table) and shift rules (`lean/Rules.lean`), 49 event rules
+(`halt_ctx`) and shift rules (`lean/Rules.lean`), the exact condition for a halt and the sweep rules (`lean/Sweep.lean`), 49 event rules
 for all sizes (`lean/Events.lean`), the borrow and carry rules of the two counters (`lean/Counter.lean`). C: no halt
 in 2·10^10 steps. Accelerated (`tools/py/bbtools/cjump.py`, trusted computation): no halt in 3.09·10^11 steps; with wider separators (`tools/py/bbtools/cjump_wide.py`, 27 minutes) no halt to about 1.98·10^17 steps (step count from a cost fit with one free coefficient, so approximate: at step 1.5·10^10 the tape equals a direct run's but the count is 2,784,360 too high).
 
@@ -43,42 +43,74 @@ halts the machine in 11 of about 240 cases; inserting two cells never does. So, 
 `1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA`, halting looks like a parity question at the right end that the relayout
 residues do not enter; the defect accounting that would prove the parity is kept is still open.
 
-## The two counters
+## The last six cells decide (26 December 2026)
 
-At every visit of the hub turn, A reading 0 at cell -136 from step 9.5·10^8 to step 1.34·10^11 (two cells left of the E event of `Events.lean`), the tape reads as two binary counters back to back:
+**What a halt needs (Lean, `lean/Sweep.lean`).** The machine halts from blank tape exactly when E, at some step, reads a
+0 with a 0 on its right and `00` on its left (`halts_iff_doomed`). Going right, the head crosses `0 1^(k+1) 0 1` and
+leaves `1 1 0^k 1 0` (`sweep_A`), and `1^k 0 1` and leaves `0^k 1 0` (`sweep_E`), for every k. On `0 1^(k+3) 0 0` it
+halts (`halt_sweep`).
 
-- **left counter**, lowest digit next to the hub: 2-cell digits `00` (1) and `11` (0), separators `001011` and `110000101110111011`;
-- **right counter**, lowest digit next to the hub: 4-cell digits `1011` and `1010`, separators `111010` and `111011`.
+**Epochs.** Cut the run at the moments when C reads a 0 on fresh blank tape past the right end (22 of them in 7*10^8
+steps). From step 6,236 on, the last six cells at these moments go round `111111`, `010111`, `110111`. The same words
+come up from any start: of 240,000 random starts (8 to 30 random cells, `c/late_halts.c`) every halt came before the
+third such moment, and none after it, in 200,000 steps each.
 
-Each hub event takes 1 from the left counter and adds 1 to the right counter. Its cost is linear in what changes:
-4 steps per left digit changed, 8 per right digit changed, 20 or 140 per separator crossed, plus a constant. `tools/py/bbtools/cjump.py` learns these words and costs from the run (exact
-rational fit, accepted only if it predicts every observed event, whole tape and step count) and then jumps whole
-stretches of counting at once; it matched direct runs exactly at every check.
+**Guess (tested, not proved).** Call the words `111111`, `010111`, `110111`, `101111`, `001111`, `101101` good. If C reads
+fresh blank tape behind a good word, then, *whatever stands to the left of that word*, the machine does not halt before
+the next such moment, and the word there is good again. **If the guess holds, the machine never halts**, because the run
+is behind a good word at step 6,236.
 
-**Proved in Lean** (`lean/Counter.lean`, kernel, for every `k`, `j` and every tape beyond the cells shown, written by
-`py/rules.py` from 4,000 sampled events):
+| test | result |
+|---|---|
+| all left parts, up to 27 cells (26 for `101111`; `c/all_lefts.cpp`) | 19,372,704 tests, no halt, only good words |
+| random left parts, up to 60 cells, long epochs copied (`c/epoch_ends.cpp`) | 1,699,393 epochs, 360,577 of them over 30 cells, no halt, only good words |
 
-- `borrow` (4k + 32 steps): `L 00 (11)^k 11 A> 0 1 0 1 0 1 0 1 1 R` -> `L 11 (00)^k 00 A> 0 1 0 1 0 1 0 1 0 R`, the left counter borrowing through `k` digits;
-- `carry0` (8j + 84 steps): `L 0 0 A> (a 25-cell stretch) (1010)^j 1 0 1 1 R`, the right counter carrying through `j` digits;
-- `carry1` (28j + 92 steps): the same beyond a separator, with the 10-cell word `0101010111` repeated, the right counter carrying through `j` digits;
-- `plain` (36 steps): `L 0 0 A> 0 1 0 1 0 1 0 1 0 1 0 1 1 R` -> `L 1 1 A> 0 1 0 1 0 1 0 1 1 1 0 1 0 R`, the most frequent short event.
+`101101` starts the same way as `111111`, and `001111` ends inside the word, so four words cover all six. `101111`
+is rare (20 of 421,709 epochs after `111111`, 90 of 419,234 after `110111`), and `001111` and `101101` come only after
+it. A set with only the first three words is therefore not closed: it fails first at 25 cells.
 
-**Overflows.** When the left counter runs out the hub moves and the counters are laid out again; the accelerator
-then simulates directly until it can learn the new layout. Seen so far: the hub turn moved to cells -109 and -136 at steps 1.4·10^8 and 9.5·10^8, and at step 1.34·10^11 to a layout with four alternating turns.
+**Why there is no proof yet.** One half of the tape is arbitrary, so what is needed is a closed set of right parts, as
+the head leaves them on the left. Tried, all without success:
 
-**Accelerated halt hunt.** A 30-minute run of `cjump.py` reached step 309,371,550,811 (3.09·10^11; re-run with the phase fix of 24 November) with 387 cells visited and no halt. After step 1.34·10^11 the hub moves to a layout with four alternating hub turns (cells -215, -203, -197, -173) that the learner does not fit, so the rest of the run is direct. `cjump_wide.py` (separators up to 40 cells) gets through that layout and later ones: relayouts at steps 1.0·10^8, 9.6·10^8, 1.34·10^11, 9.6·10^12 and 1.98·10^17 (hub at -83, -136, -215, -224, -293), no halt to about 1.98·10^17. Reset analysis: `/mnt/project-files/reset-decode-136/NOTES.md` (thread "Decode the counter resets for #136 jumps").
+- words of up to 14 cells next to the head;
+- lists of up to 9 runs with lengths counted mod 2, 4 or 8 (each reaches a false halt, or did not finish in 20 minutes;
+  a larger modulus lasts longer);
+- small automata learned from the tests (with the first three words only): 34 to 43 states pass all right parts of up to 20 cells and fail at 21 or 22, and
+  the number of states grows with the length;
+- the last 10 visits at each boundary, for all boundaries at once.
 
+A right part free of `1100` seems to be harmless (no halt found before its end is reached), but `1100` does appear, in
+about 1 of 1,000 long epochs. There it is always passed in the harmless way in the tests. A proof has to say why.
+
+**What was learned about the stretches between two `00`** (tests, not proofs). Cut the right part at each `00`.
+
+- If a stretch ends in a single 1 (`...01` before the `00`) and has at least two runs of 1s, no arrival at its far end
+  halts: all 232 such stretches of up to 13 cells, both starting states, all left parts of up to 17 cells. Of the
+  stretches that end in `11`, about half can halt.
+- In the 146,553 different right parts that come up with up to 18 left cells, only 8 contain `1100`. No bound on the
+  number of stretches shows: up to five of them occur.
+- `1100` arises when a stretch that is a single 1 (`00 1 00`) is merged with what is left of it. What stands behind such
+  a stretch gets longer with the depth, 37 different endings at depth 18, so a finite list of endings does not do.
+
+Classes that keep the first a and last b runs of each of the q nearest stretches (run lengths up to 4, longer ones as
+"4 or more" or by parity) were searched for a closed set. The coarse ones reach a false halt, also when the last runs
+of the tape are kept exactly. The finest one tried (a = b = q = 2, lengths 1, 2, "3 or more", last three runs exact)
+was undecided after 52,693,306 cases, with 5.8 million waiting.
 
 ## Files
 
 - `py/rules.py` writes `lean/Counter.lean` (`tools/py/bbtools/hubrules.py`).
 - `py/events.py` writes `lean/Events.lean` and `c/rules.txt`; `py/mined.txt`, `py/hand.py`.
 - Batch tools in `../1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/`: `./evcov M 3000000000 -134 E c/rules.txt 0 0 'C:<00'`.
-- `lean/rules.py` writes `lean/Rules.lean`.
+- `lean/rules.py` writes `lean/Rules.lean`; `lean/Sweep.lean` is written by hand.
+- `c/late_halts.c`, `c/all_lefts.cpp`, `c/epoch_ends.cpp`: the tests of the six-word guess (usage in each file).
 
 ## Next steps
 
-Fit the four-turn layout after step 1.34·10^11 (a period-4 hub with the counters further from it), then decode the overflow; the 49 event rules of `lean/Events.lean` and the counter rules of `lean/Counter.lean` cover the counting phase.
+Prove the six-word guess above: it would settle the machine (it never halts). The missing piece is why `1100` is always
+passed in the harmless way.
+
+Older: Fit the four-turn layout after step 1.34·10^11 (a period-4 hub with the counters further from it), then decode the overflow; the 49 event rules of `lean/Events.lean` and the counter rules of `lean/Counter.lean` cover the counting phase.
 
 ## Pages
 
@@ -94,6 +126,8 @@ gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_-
 gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c && ./ctxcount 1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC 1e9 C 2 -1
 python3 tools/py/bbtools/cjump.py 1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC 1e3000 1800      # accelerated, 30 minutes
 python3 holdouts/1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC/py/rules.py                        # writes lean/Counter.lean
+g++ -O3 -o all_lefts holdouts/1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC/c/all_lefts.cpp && ./all_lefts 111111 25    # about 10 s, 1 GB
+g++ -O3 -o epoch_ends holdouts/1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC/c/epoch_ends.cpp && ./epoch_ends 111111 150000 60 11
 ```
 
 ## chain2x run (10 December 2026)

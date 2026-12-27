@@ -1,0 +1,1 @@
+negative control for rules.py: table of 1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA with the first transition's written symbol changed: 158 instances, 0 confirmed, 132 mismatches, 26 unconfirmed

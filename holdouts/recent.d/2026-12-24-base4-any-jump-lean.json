@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "proof",
+ "title": "Base-4 odometer: jumps over any number of visits proved in Lean",
+ "text": "For 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- the closed form for many visits at once is proved in Lean from any starting digits, for the first form of the list (digits of width 0) and for the second form (digits of any width). The accelerator that followed the machine for 10^35 visits jumps by these counts. Its jumps over wide digits in the first form are still only measured, and the C code is not verified. The machine stays open.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---"
+ ]
+}

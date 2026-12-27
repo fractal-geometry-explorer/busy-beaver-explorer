@@ -15,16 +15,16 @@
   "<b>The question is open.</b> Lean proves that, read in pairs, the tape at each turn is a binary word and one round trip of the head is one <i>XOR sweep</i> of it: find the rightmost <code>00</code>, flip the letter left of it, replace every letter right of it by the XOR of itself and its right neighbour, append <code>11</code> (<code>mstep_ok</code>). A halt needs a <code>00</code> only at the very left end. The block of <code>111110</code> words enters the sweep only through its length mod 3 (<code>zone_step</code>), so Lean drops it: the machine halts from blank tape <i>iff</i> the <i>zone orbit</i> halts (<code>halts_iff_zone</code>), and compiled evaluation runs that orbit through the first 1.7&middot;10<sup>15</sup> steps without a halt. Since the last arrival the tape holds a new zone, a stranded block of 8,397 letters and the old zone at the left end. By the Lean lemmas the old zone moves only when a sweep gets through the new zone, and for as long as the block lasts it then moves exactly as it would alone: run alone it first lets a sweep through, a reset, at its tick 9,947. The disturbance from the new zone spreads about two cells per pass, not one, so the block shields the old zone for only about 4,600 passes, not 8,397 (extrapolated from the first 156 cells), and what the old zone does once it is reached is open. In 3&middot;10<sup>10</sup> sweeps from zone step 3&middot;10<sup>7</sup> only 23 sweeps got through (about 7 per factor of 10). Run a whole period at a time (<code>lean/Window.lean</code>), the cascade gives <b>no halt in the first 1.5&middot;10<sup>39</sup> steps</b> (compiled evaluation, <code>lean/WindowRun.lean</code>), and the C engine runs it for 3&middot;2<sup>77</sup> sweeps without a halt or a reset."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "no model yet",
+  "asof": "25 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 if real arrivals behave like the model's: about 0.06 per arrival at the left end",
   "p_hunt": "negligible: the disturbance front reaches the old zone only near d = 2,600 doublings (about 3*2^2600 sweeps), extrapolated",
-  "outlook": "unknown",
+  "outlook": "probably-halts-unreachable",
   "route": "model",
-  "target": "unknown",
+  "target": "coin",
   "model": "The zone orbit is a deterministic one-bit cascade (Lean: halts iff the zone orbit halts), with no residue or chaotic word to randomize; a halt needs an event to leave the old zone at the left end as F. The leftmost zone run alone halts after 19 more arrivals, which hints at a few percent per arrival, but that model is not the machine, and no per-arrival hazard has been measured.",
   "proof": "No random model yet.",
-  "basis": "status claims 'Two zones', 'The leftmost zone alone' (halts in its tick 4,581,101) and 'Windows up to 3*2^77 sweeps' (1.35 background events per doubling, front 3.3 cells per doubling)",
+  "basis": "zone-alone model with two blocks of the starting word swapped (MUT, 24 seeds): 21 halts, 361 arrivals without a halt",
   "confidence": "low"
  },
  "claims": [
@@ -159,6 +159,12 @@
    "title": "Windows up to 3&middot;2<sup>77</sup> sweeps",
    "text": "Cut after 161 cells, the window is 3&middot;2<sup>77</sup> sweeps: nothing leaves the word. The 79 events that reach the old zone in it are all background, so the old zone has so far moved exactly as alone. The background events come about 1.35 per doubling of the window, the front of the disturbance moves about 3.3 cells per doubling (cell 255 at d = 77). If both speeds hold, the front reaches the old zone at d &asymp; 2,600, after about 3,500 background events, before the 9,947 the old zone alone needs to let a sweep through.",
    "where": "<code>c/window.c</code>, <code>c/passtimes.c</code> in the folder of <code>1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA</code>; <code>README.md</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "About 0.06 of the arrivals halt, in the zone-alone model",
+   "text": "With two blocks of the starting word swapped (24 seeds), the zone-alone model had 21 halts and 361 arrivals at the left end without a halt. Without the swap it follows one orbit and halts after 21 arrivals. Measured on the model, not proved for the machine.",
+   "where": "<code>c/zone.c</code> of <code>1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA</code> (MUT)"
   },
   {
    "level": "open",

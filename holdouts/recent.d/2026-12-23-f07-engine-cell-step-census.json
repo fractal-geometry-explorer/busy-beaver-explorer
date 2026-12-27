@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "observation",
+ "title": "F07 macro engine: every cell step avoids the halting window, but no closed invariant",
+ "text": "With the full rule set, the proved macro engine of 1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA takes its cell steps in the same 24 head windows from all three start states (1,500,000 prototype moves each, tapes over 2^100 cells). B and C read a 0 at a cell step only at the blank end of the tape, and a halt needs C to read 0 with 1 then 0 next. Wider windows keep growing, so this is an observation and not an invariant. The three machines with this table stay open.",
+ "rests": "py/rawcensus.py on the Python prototype of the engine (observed)",
+ "machines": [
+  "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA",
+  "1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC",
+  "1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE"
+ ]
+}

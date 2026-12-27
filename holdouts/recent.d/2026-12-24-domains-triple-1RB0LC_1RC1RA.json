@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD: every domain of the tape triples from one cycle to the next",
+ "text": "At the moments when the right-end wedge is empty, the list of background domains in the right part of the tape is three times the list one cycle earlier, domain by domain, with corrections of at most 40 copies (checked on up to twelve domains per cycle, to record 8,219,546). The wedge peak is twice the last domain plus 8 to 10 words. The corrections are not determined by the two walls next to a domain, so there is still no exact cycle map.",
+ "rests": "exact simulation (c/wrun.cpp); an observation, nothing proved",
+ "machines": [
+  "1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD"
+ ]
+}

@@ -116,6 +116,372 @@ end when the counter holds one `001` or none (`exhaust_one`, `exhaust_zero`) end
 head then goes on right in state C instead of returning), the turn at a frozen boundary, the extension round trip
 and the end of the refill.
 
+## Halts-iff with no hypothesis, and conveyor steps as one jump (23 December 2026)
+
+`lean/Engine.lean` adds one jump rule to the run-length simulator of the shared library (`tools/lean/TM/RLE.lean`).
+At the boundary shape of `lean/Trip.lean` (state B on `0 1`, `1 1` on its left) the rule reads the right side as a
+list (the odd front entry, the even entries, the odd counter) and the left side as complemented entries, and applies
+`conveyor_step` as often as the counter and the left side allow, one list operation per conveyor step. Each conveyor
+step is two round trips over the whole list. Lean proves the rule sound (`jump_ok`) and, with no hypothesis,
+
+    the machine halts from blank tape  if and only if  this run stops        (halts_iff; axioms propext, Quot.sound)
+
+`lean/Siblings.lean` gives the same statement for the two holdouts on this table:
+[`1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB`](../1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB/README.md) (the run started in state D) and
+[`1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---`](../1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---/README.md) (state C, mirrored).
+
+**What it does not give.** This does not decide any of the three machines, and it is not a fast simulator: between
+jumps the run moves almost cell by cell, and the trusted accelerated run above is far ahead of it. The theorem's use
+is that the conveyor, the largest part of a cycle, is now one proved move of a run that provably stops exactly when
+the machine halts, so the open part of the cycle is what the run still does cell by cell.
+
+**Two more steps of the same kind** (23 December 2026, later; `lean/Ext.lean`, on the one-block runs of
+`lean/TripRules2.lean` from `lean/trip2.py`). `conveyor_step` needs two `110` in the complemented entry before the
+carried one. `conveyor_step_z` is the step when the carried entry `1110 (110)^(2x+1)` stands after two 0-entries
+`1110 1110`: both are used up and `1` is left before the boundary. `ext_step` is the step when nothing is left to
+carry and `1110 1` stands before the boundary: the `1110` is used up and the new front entry is a single `001`. In
+both, as in `conveyor_step`, the old front `a^(2y+1)` becomes the entry `a^(2y+2)` and the counter loses two `001`,
+for a list of any length; so the three chain, and the jump of `Engine.lean` takes whichever applies. With them a
+chain runs through the block of 0-entries at the left end until the counter is down to a single `001` (the three
+steps are proved for every odd counter from `(001)^3` on; for example the chain of 47 steps that ends at step
+2,781,228 with the counter at `a`).
+
+**The step that finishes the counter** (`lean/End.lean`). The turn at the right end works the same with a counter
+of one `001` and with none (`turn_one`, `turn_zero`: both come back in 24q+37 steps). So with the counter at a
+single `001` the double round trip still returns to the boundary shape, now with nothing after the last entry, no
+`0 1` and no counter (`tripEnd`; `end_step_x`, `end_step_z`, `end_step_e` for the three cases of the left side, for
+a list of any length). The jump takes this step after a chain when it applies.
+
+**The turnaround** (`lean/Turn.lean`, `turnaround`, `full_turn`). From `tripEnd` the next pass does not come
+back. The head crosses the entries as before; at the last entry `a^(2r+2)` it stays at the right end with that
+entry as the seed of the new counter, the refill eats the entry `a^(2p+2)` before it (`refill3o` iterated by
+induction, then `refill_tail`: each step moves one `110` out of the entry and adds four to the counter), and the
+head ends in state B at a boundary `1 1` with the new counter `(001)^(2r+8p+13)` as the only entry on its right. No
+sizes are compared, and the list may have any length. The jump takes the step that finishes the counter, the pass
+and the turnaround as one move.
+
+**The start-up of a cycle** (`lean/TripRules3.lean`, `startup`; `lean/Start.lean`, `startup_trip`). After the
+turnaround the counter `(001)^(2n+5)` is the only entry right of the boundary. About thirty short trips later the
+three nearest blocks of the list on the left, `(110)^A`, `(110)^B`, `(110)^C` as they are printed (nearest first),
+have become the front `(001)^C` and the entries `(001)^(B+2)` and `(001)^(A+2)` on the right, the fourth block has
+lost one `110`, and the counter is unchanged: the boundary shape of the conveyor step again. This is one rule with
+five parameters and no comparison of sizes (30i + 78k + 36n + 102x + 674 steps), found by a symbolic run and
+checked by the kernel; it fits all 12 cycles that start in the first 2·10^7 steps (observed). The jump takes it and
+goes on with the conveyor steps. With it the jump closes the cycle: chain, end of the counter, turnaround, start-up,
+chain.
+
+**The transfer back** (`lean/TripRules3.lean`, `shift`; `lean/Start.lean`, `shift_step`). A chain of conveyor
+steps ends in one of two ways: the counter is used up (the turnaround above), or the list on the left runs out.
+In the second case the entries on the right go back to the left one at a time, unchanged, in short trips near the
+boundary: at `1 1 D> 0 1 (001)^(2u+2) 1 (001)^(2v+2) 0 (001)^(2w+3)` the entry `(001)^(2u+2)` becomes the block
+`1 (110)^(2u+3)` on the left, and the next entry loses one `001` and gets the marker `1` (6u + 12v + 24 steps). No
+sizes are compared and both contexts are arbitrary. The jump applies it as often as the next entry allows.
+
+**The end of the transfer back** (`lean/Start.lean`, `transfer_end`). When nothing follows the two entries at the
+boundary, `1 1 D> 0 1 (001)^(2u+2) 1 (001)^(2v+2)`, the first becomes a block on the left and the second the seed
+of the new counter (`tend`), and the refill of the turnaround (`refill_loop` of `Turn.lean`, by induction) feeds
+the block into the counter, four `001` for each `110`. The run arrives at the boundary of the start-up with the
+counter `(001)^(8u+2v+13)` as the only entry on the right, for any `u` and `v`. So both ways a chain can end lead
+to the start-up, and the jump follows both.
+
+**The turn at the end of the list and the complementing pass** (`lean/Start.lean`, `term_turn_c`;
+`lean/Sweep.lean`, `sw_spec`). When the transfer back reaches the terminator `0 1` and the counter is not empty,
+the two entries at the boundary become blocks on the left and the head stands on the counter in state C
+(6u + 18v + 29 steps). From there the head runs left over the whole list, one cell per step, and leaves the
+complement of every cell: five of the twelve transitions (C0, D1, B1, F0, F1) move left and write the complement,
+and the pass goes on as long as the head meets one of these five pairs. `sw_spec` proves this for any word, by
+induction over its cells; nothing about blocks or sizes is used. After the pass the whole list stands on the right,
+the head turns at the left end of the tape, and the transfer back starts again with one `001` less in the counter.
+So each unit of the counter costs one pass over the list (observed: the left end of the list changes a little at
+each turn, and that turn is the part still done cell by cell).
+
+**Small cases** (`lean/Start.lean`: `shift_gen`, `transfer_end_gen`, `term_turn_gen`, `term_empty_gen`). The
+transfer step holds with the same formula when a run at the boundary is empty or the next entry is the smallest
+one, `0 001`: for the runs `(001)^(2u)`, `(001)^(2v)` and the next entry `0 (001)^(2w+1)`, any u, v, w from 0, it
+takes 6u + 12v + 6 steps (seven more generated rules, one for each size case). The end of the transfer and the
+turn at the terminator hold for an empty first run as well (new counter `(001)^(8u+2v+5)`; 6u + 18v + 23 steps).
+One more rule covers the terminator with the counter exactly used up, `0 1` and nothing after it: the head bounces
+at the right end and comes back over both entries, each grows by one `001`, the marker between them becomes `0`,
+the `1 1` on the left is erased, and the head enters the list on the left in state F (12u + 24v + 36 steps). The
+complementing pass then starts from state F, so the jump now takes the pass from any state. Not proved as rules: the end
+and the turn when the second run is empty. Symbolic runs show they behave differently (the turn uses up one `001`
+of the counter, and with both runs empty state A is entered, though not on a `1`).
+
+**The pass to the right** (`lean/Sweep.lean`, `swR_spec`). Of the twelve transitions five move left (the pass
+above), one halts (A1), and the other six move right: A0, B0, C1, D0, E0, E1. So every step of the machine belongs
+to a pass to the left or to a pass to the right, each a finite automaton reading the cells in its way, and the
+machine halts exactly when a pass to the right meets state A on a `1`. `swR_spec` proves the pass to the right for
+any word, like `sw_spec`. Three of its transitions (C1, E0, D0) write the complement and turn a run of `100` into
+a run of `011`; at a `1100` the pass goes through E1, A0, B0, writes `0110` and goes on in state C. This is the
+only way state A is entered: in the first 10^8 steps it is entered 287,994 times and reads `0` each time
+(observed). The jump takes a pass in either direction when it is at least twelve cells long. That covers the turns
+at the left end of the tape, which reduce to 89 exact local rules in the first 10^8 steps, many of them a pass to
+the right over a few entries.
+
+**What the run still does without a jump.** About 0.05% of the steps (observed): passes shorter than twelve cells
+at the turns, and the shapes with frozen boundaries in the early cycles. The end and the turn of the transfer with
+an empty second run do not occur in the first 10^8 steps.
+
+**Numbers** (observed). In a direct simulation of the first 2·10^8 steps, 72,794 moves of these shapes occur, and
+they cover 199,989,138 steps (99.99%; of the first 10^8 steps 99.95%; `conveyor_step` alone with counters from
+`(001)^5`: 73%). A compiled copy of the Lean run made 12,000 moves (3,192 jumps, tape 19,115 cells wide at the
+end). The configurations after its first 3,110 jumps occur in the direct simulation of the first 2·10^8 steps, in
+the same order; the direct run stopped there with a tape 16,529 cells wide, before the remaining 82. (The two runs
+do not count the same moves, since the Lean run also crosses some of these shapes by its general crossing rule,
+so the comparison goes by configuration.)
+
+**The cycle as a queue** (observed; `py/cycle_starts.py`, 45 cycle starts in the first 10^8 steps). At the start of each cycle the tape is
+a list of blocks `1110 (110)^k` on the left, the three cells `1 1 1`, and the counter `0 1 (001)^N`. Written as
+the sizes k from the head outwards, the list of one cycle and the next compare as follows in every one of the 43
+cycles that start with at least two blocks: the two blocks nearest the head, of sizes A and B, are gone; the new counter is N' = A + 4B + 13; every
+other block has grown by 2, in the same order; and only the far end is different, by a piece that takes a
+few forms (nothing added; `2 0 2 2 ... 2` added; a final `2 2` replaced by `14 0 2 0 2 2 2`; a final `0` replaced
+by `4 0 0 ... 0`; a final run of `0`s removed; three more seen once or twice). So the list is a queue: two blocks
+leave at the near end and feed the counter, the rest age by 2, and new small blocks enter at the far end. For
+example the cycle starting at step 26,373,565 has N = 193 and the list `38 38 40 40 32 ...` (92 blocks); the next
+has N = 203 = 38 + 4·38 + 13 and the list `42 42 34 ...` followed by nine new blocks `2 0 2 2 2 2 2 2 2`. The
+formula for N' agrees with the proved rules (`full_turn`, `transfer_end_gen`). Beyond the blocks the left end of the tape holds a run of the same period 4 (`1110` shifted), up to 239 cells
+long in these cycles; it shrinks by about 30 to 40 cells per cycle while it lasts, and runs of blocks of size 0
+are created and removed in bulk (up to 60 at once). Which form the far end takes is not
+worked out yet; it is where the remaining counter meets the end of the list, and it is the part a proof would
+have to control. Blocks of odd size appear there (sizes `1 2`, `1 0 2 ...`) and are even again one cycle later.
+
+**The far end of the queue** (observed; `py/cycle_table.py` on the cycle starts printed by
+`lean/EngineRun.lean ... cycles`). In 291 consecutive cycles of the Lean run the counter rule N' = A + 4B + 13
+holds every time. Let d be (N − 1)/2 minus the number of blocks: roughly, how much of the counter is left when the
+conveyor has passed the whole list. The change at the far end depends on d, on the last few blocks, and on r,
+the length of the run of period 4 beyond the last block; blocks of size 0 (`1110` repeated) are the same pattern
+as that run, one cell out of step. What the table shows:
+
+- d < 0: the counter runs out inside the list. The blocks beyond that point do not grow, and the block at that
+  point loses 1 (so it has odd size, for example `2^7` becomes `1 2^6`); one cycle later it has lost 1 again. A
+  final run of z blocks of size 0 always came with d = −z − 4 and was read as 4z − 1 cells of the run afterwards.
+- d ≥ 0 and a long run: new blocks are cut from the run. After an empty far end the new blocks are `2 0 2^(d+3)`
+  and r drops by 23 + 4d; after a final `2 2` they are `14 0 2 0 2^(d+1)` and r drops by 21 + 4d.
+- d ≥ 0 and the run used up (r = 2): a final `0` becomes `4 0^(2d+6)`: two new blocks of size 0 for each unit of
+  d. When the run ends part of the way, mixed forms appear (`14 0 2 0 2^3 4 0^7`, `12 2 0^17`, `18 0^13`).
+
+So the far end is a small machine with counters (d, r, the number of zeros) and a few shapes, driven by d, which
+in turn comes from blocks that were made at the far end about half a list earlier. This is not a proof of
+anything; the forms above are fitted to the cycles seen: 59 different far ends and 149 different changes in 291
+cycles (an earlier version of this text said 36, a miscount), so most far ends were seen only a few times.
+
+**The far end one counter unit at a time** (observed; `py/far_end_steps.py`, first 3·10^7 steps). The per-cycle
+forms above come from a small set of single steps. Take the moments when the head is in state D at the boundary
+`1 1 D> 0 1 (001)^g1 1 (001)^g2`, the list of entries and the counter `(001)^m` to the right, and little left on
+the left; from one such moment to the next m goes down by one. When no ordinary block is left on the left, 28
+kinds of change occur in 264 such steps, and two of them do most of the work:
+
+- *run step* (two units of the counter, 34 of 34 cases): the left side `(1011)^k 1` becomes `(1011)^(k-1) 1`, the
+  boundary becomes g1' = 2, g2' = g1, and one new entry `(001)^(g2+1)` joins the head of the list. One `1011` of
+  the left-end run is turned into a run of two `001`: this is where the new blocks of size 2 come from.
+- *bare step* (one unit, 132 of 132 cases): the left side is just `1011`; g1' = 0, g2' = g1, and one new entry
+  `(001)^(g2+1)` joins the list. Repeated, it adds entries `0 001`, the blocks of size 0, one per unit.
+
+The other 26 kinds are the passage from the last ordinary blocks into the run (each seen 1 to 7 times). They are
+what gives the far end its odd pieces (`14 0 2 0`, `12 2`, `18`). A halt needs state C to meet `1 1 1` on its way
+right (C1, E1, then A on a `1`). A run of blocks of size 0, `1110 1110`, holds exactly that after each `0`: if the
+head came onto one of those `0`s in state B or D, the machine would halt within four steps. So the far end is also
+where the halting transition is closest, and a proof has to show that the 26 kinds above, and any others, never
+do that.
+
+**One counter unit as one rule, for any list** (24 December 2026; `lean/Round.lean`, `c/round_sim.cpp`). With a = `001`, the head in state D
+at the boundary `L 1 1 D> 0 1 a^g1 1 a^g2`, then a list E of entries `0 a^e`, then the terminator and the counter
+`0 1 a^m`: the head crosses the whole list, turns at the terminator, comes back over the whole list and arrives in
+state C on the nearest cell of L. On the right there is then the list `0 a^(g1+1) 0 a^(g2+1) E`, with E unchanged,
+and the counter `0 1 a^(m-1)`. This is proved in Lean (`round`, axioms propext, Quot.sound) for every list E of odd
+entries whose last one is at least 3, for g1 and g2 even, m at least 1, and any tape L and any tape behind the
+first `001` of the counter; it takes exactly 13 + 6 g1 + 12 g2 + 12 (sum of the e) − 2 (number of entries) steps
+(`roundSteps_eq`, in halved sizes). So one unit of the counter acts on the tape as a rule at the boundary: only L
+and the two new entries matter, and the long list just waits. In the first 1.5·10^6 steps the shape came up 10,513
+times and the rule was right each time (observed).
+
+`c/round_sim.cpp` jumps with this rule and runs the machine plainly in between (16 cells at a time through a table).
+A round costs the same however long the list is. Its mode `check` runs the machine cell by cell as well and
+compares the whole tape after every jump: equal after each of the first 12,000 jumps (3.7·10^8 steps) for each of
+the three start states. Results from blank tape, no halt in any of them (exact simulation, not proved in Lean):
+
+| machine | start state in this table | steps | rounds | tape cells |
+|---|---|---|---|---|
+| `1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC` | A | 1.00·10^15 | 20,413,426 | 36,795,911 |
+| `1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---` | C | 1.00·10^15 | 20,413,426 | 36,799,704 |
+| `1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB` | D | 1.00·10^15 | 20,413,426 | 36,793,799 |
+
+The bounds before were 1.62·10^12 steps for the first and 8.62·10^11 for the second and 8.72·10^11 for the third.
+
+**The same jump inside Lean** (24 December 2026; `lean/RoundRun.lean`, `lean/RoundBlank.lean`). A run in Lean that uses `round`
+as its only jump and keeps the exact number of steps: from the empty tape in any state, the machine halts if and only
+if this run stops (`halts_iff_stops`; axioms propext, Quot.sound), and `Siblings.lean` carries that over to the two
+other machines with this table. The jump does not read the list, so it is much faster than the run of `Engine.lean`. By compiled evaluation (`native_decide`) none of the
+three machines halts in the first 10^9 steps (`no_halt_A`, `no_halt_C`, `no_halt_D`). A compiled copy of the run
+(`lean/RoundMain.lean`) reaches 10^11 steps for each of the three without a halt, in a little over two minutes, and at 18 places between
+10^9 and 9·10^9 steps it stops at exactly the step count that `c/round_sim.cpp` reports there.
+
+**No small closed set found** (24 December 2026, observed; scripts not kept). A closed set of tapes that contains the run and
+no halting tape would settle the machine. Tried: the two halves of the tape remembered as their last K cells after
+shortening runs of period 3 by an even number of units (K = 6 to 30, equal or different
+on the two sides, two run lengths, with and without shortening runs of period 4: 50 searches). Every one reached a halting tape that does not occur in the run
+(the deepest after 59 million contexts, K = 16), or passed 8 to 12 million contexts without closing.
+On the other hand halts are rare among tapes that look alike: 42,000 random tapes built from blocks of any size on the
+left and entries of any size on the right, run for 3·10^5 or 10^6 steps, did not halt; and when the left half of
+one tape met in such runs was joined to the right half of another, with the same state and the same few cells next to the head (2 or more on
+each side), 2 of about 90,000 joined tapes halted within 30,000 steps. So the two halves must know something about each other, but little.
+
+**One whole cycle as a map on the two sides of the tape** (24 December 2026). Write the left side with the
+nearest cell first, c = `011`, and let a cycle start be state B on the 0 of `0 1 (001)^N`, with `1 1 1`, blocks
+`c^k 0111` and a short end piece on the left. Then a cycle is:
+
+1. *Rounds.* While the counter has units left, `round` (proved in Lean) gives one unit: the list on the right is only
+   stored, and all that happens is a short rewriting at the near end of the left side. Whole blocks of even size are crossed in one pass
+   to the left, and each comes back as one odd entry of the list, so the left side is read like a stack.
+2. *The last two rounds* (observed, on random tapes with last entry at least 3). The round that takes the last unit follows the same rule (2,239 of
+   2,239). The round after it, with the counter used up, ends in the next cycle start (3,000 of 3,000): with s = (g1, g2, entries − 1) its last two numbers y, z
+   make the new counter N = 4y + z + 3, which is odd, and the others become the new blocks, the last one nearest the head.
+
+So all the machine keeps from cycle to cycle is the left side and N. In 74,000 cycles from 6,000 random starts the left side always had
+the shape above, with about 310 different end pieces (`01`, `101`, `(1011)^j 101`, ...), and none halted.
+
+**A cycle start of this shape can halt** (`c/cycle_random.cpp`, exact runs from made-up starts). When the counter
+and the leading even blocks are drawn at random before every cycle, and only what lies beyond them is kept from
+the cycle before, 22 of 6,887,472 cycles halt. Two of the shortest, each checked with a second, plain simulator like the other 20:
+
+| N | left side, nearest cell first | halts after |
+|---|---|---|
+| 19 | `111011101101101101101110111101101101111101` | 915 steps |
+| 5 | `1110111011011011110110110110110011` | 1,023 steps |
+
+When nothing is redrawn, so that N and the blocks are the ones the machine made itself, 5.1 million cycles from random starts gave
+no halt. The two counts are not a fair comparison of rates, because the tapes of the unchanged runs grow larger (about 100,000
+steps per cycle against 10,000).
+
+None of the halting starts is known to occur in the run from blank tape. The next measurement shows where they come from.
+
+**The halts come from the last blocks, not from the counter** (24 December 2026, `c/cycle_reach.cpp`, observed). Let the
+reach of a cycle be d = (N − 1)/2 − (number of blocks), the d of the far-end table above.
+
+- *Real run.* Up to 10^15 steps each of the three start states makes about 2,606 cycle starts, and step count ≈ 21.7 × (number of cycles)^4.
+  The number of blocks grows to 7,820, but the reach does not grow: half of its values lie between −5 and 3 and all
+  after the first ten cycles between −76 and 33, with much the same spread in cycles 200 to 400 as in cycles 1,600 to 2,600.
+- *Counter drawn at random, everything at the far end left as the machine made it.* No halt in 26.0 million cycles: 21.4 million with d drawn evenly
+  (widths 6 to 50, lists of 30 to 100 blocks) and 4.6 million with d taken from the real run (lists of 80, 160 and 320 blocks).
+- *The sizes of the last 10 even blocks redrawn as well* (from 0, 2, 4, 6): 22 halts in 7.2 million cycles. Redrawing only the
+  last three, or only blocks at least one, three or six places further in, gave none in about a million cycles each, too few to tell.
+
+So the halting starts above come from putting made-up blocks next to an end piece that does not belong to them; `cycle_random` does that
+too. A proof has to say which last blocks go with which end piece. It cannot leave the counter free, though: see the next paragraph.
+
+What it means for the run: no halt was seen at any tape size, so there is no rate to scale, only a bound. The spread of the reach
+is the same at every size, so if there is a chance of a halt per cycle at all, it should not fade as the tape grows. The 4.6 million cycles with
+real reaches put it below about 7·10^-7 per cycle (95%). In this model the run so far had less than a 0.2% chance
+to halt, and a halt would typically take more than a million cycles, about 10^25 steps. The model takes the reach as given from outside, which in the
+real run it is not: it comes from blocks made earlier at the far end.
+
+**A free counter can drive the machine into a halt** (24 December 2026, `py/drain.py`, exact, cell by cell). Start from 50 blocks of size 2
+and the end piece `01`, run every cycle exactly, and before each cycle choose only the counter N. With the reaches 9, −5, −4, then −5 seventeen
+times, then 0, the machine halts in the 21st cycle, after 485,475 steps of it. All these reaches occur in the real run. What happens:
+
+1. Reaches 9, −5, −4 leave the end piece `(011)^4 0011` behind blocks of size 4.
+2. A cycle with reach −5 stops at the last block and takes 1 off it (the first time it goes from 4 to 3). After five of them the block is used up, and the end piece is `1 (011)^4 0011`.
+3. Reach −5 again takes 1 off the new last block each time, from 14 down to 2.
+4. With end piece `1 (011)^E 0011` (tried: E = 2, 4, ..., 14) and a last block of exactly 2, every reach tried from −4 to 30 halts. With last blocks of 0, 1 and 3 to 8
+   none did (12 and 20 blocks, the others of size 2, 4 or 6).
+
+So no closed set that allows every odd counter, or even just the reaches seen in the real run in any order, can avoid the halt, even if it
+remembers the far end exactly. A proof has to use N' = A + 4B + 13: the next counter comes from blocks made at the far end earlier.
+By itself that rule does not forbid the chain either (next paragraph). In the real run up to 10^15 steps, a reach of −5 or
+less was never seen more than 10 cycles in a row (the chain has 17), and the end piece `(011)^E 0011`, E at least 2, stood at 3 of the 7,817 cycle starts
+of the three start states, with last blocks 4, 8 and 4; the form with a 1 in front never did. The 26.0 million cycles above did not meet the chain
+because a random counter almost never hits the same block so many times in a row; so if halts are possible at all, the true chance per cycle may be far below the
+bound given above.
+
+Closed sets with less memory fail sooner (observed, by sampling): when it is only known which 2 to 14 neighbouring pieces of the left side may follow
+each other, and sizes only as 1, 2, or larger odd or even, a halt turns up within a few thousand tries for every length.
+
+**The counter rule alone does not forbid the halt** (24 December 2026, `c/queue_run.cpp`). There is a start of the ordinary shape on which the machine, left alone,
+follows the whole chain: N = 419, end piece `01`, and 200 blocks, nearest first 86 84 88 80 78 78 80 74 74 72 76 68 70 66 70 62 64 60 58 58 60 54 54 52 56
+48 50 46 44 44 46 40 40 38 42 34 36 32 32 32 and then 160 blocks of size 2. It halts in the 21st cycle, after 338,117,287 steps, run cell by cell.
+The front blocks were chosen so that A + 4B + 13 gives the counters of the chain. So a proof needs more: which lists of block sizes the far end can make.
+
+**The counter rule proved, and 10^25 steps inside Lean** (25 December 2026; `lean/Cycle.lean`, `lean/Queue.lean`, `lean/QueueRun.lean`). `cycle_rule` (axioms
+propext, Quot.sound) is one theorem for a whole cycle and a list of any length. Before the cycle the row is A, B, a middle part, and a few last blocks with an end piece. After it:
+the counter is A + 4B + 13, every block of the middle part is larger by 2, and what stands behind it is found by a run that sees only the last blocks (`tailRun`). That run stops
+with no answer if it would have to look further, so its result holds for every middle part. The counter must be odd and the blocks even and not 0, A at least 4, and enough of the counter must be left when the
+last blocks are reached; the run in Lean checks all this in each cycle. The pieces: the start-up (`start_bound`), one block going over to the right for two units of
+the counter (`conv`, by `round` twice), the round that uses up the counter (`round_zero`), the pass back (`finishC`).
+
+`QueueRun.lean` repeats the rule on a queue, touching only its two ends, and counts steps from below (`runQ_spec`, `countQ_spec`); this gives about half of the true number.
+By compiled evaluation none of the three machines with this table halts in the first 10^25 steps (`far_A`, `far_C`, `far_D` in `lean/QueueBlank.lean`): 1,000,000 cycles each,
+about 80 seconds each. The counters at the end (6,000,193, 6,000,201 and 6,000,183 for the start states A, C and D) are those of `c/queue_run.cpp`.
+The rule says nothing about whether the machine halts: that is decided at the end of the row, and the start above that halts by itself obeys it too.
+
+**A run to about 10^31 steps** (exact by the rule above, but the C++ program itself is not proved; `c/queue_run.cpp run`). With the rule N' = A + 4B + 13 and "+2 for every block away from the end",
+a cycle needs only the last 14 or so blocks and two numbers from the front, about 15 microseconds. Against the run of the whole tape it is exact in every cycle
+compared: the complete list, counter and end piece in cycles 61 to 700 for the start states A, C and D, and N, the number of blocks and the last 14 blocks up to 10^15 steps (7,637 cycles).
+Run this way for 30 million cycles from each of the three start states (about 1.8·10^31 steps each, by steps ≈ 21.7 × cycles^4), the machine does not halt.
+
+- Rows of cycles with reach −5 or less get longer with time: at most 10 up to 10^15 steps, at most 22 in the 90 million cycles. Beyond length 6, each further cycle is a little less than half as likely.
+- The end piece `(011)^E 0011` (E at least 2) stood at about 44,600 cycle starts. Its last block was 4 at 34,320 of them, 3 at 982 and 2 at 29. It was never 1 or 0, and the form
+  with a 1 in front, one step before the halt, never came. So one more hit on the last block has a chance of about 3%, twice in a row.
+- The chain needs about 17 such hits. A first guess took 3% for each of them, whatever came before, and got a halt after about 10^118 steps. That was too early: see the next paragraph.
+
+**A short counter cannot halt, and what the road to a halt costs** (25 December 2026; `lean/LowReach.lean`, `c/halt_road.cpp`).
+When the counter is used up at some even block, that block loses one `011`, the blocks before it grow by 2 as always, and everything behind it stays as it is. This is
+proved in Lean for any row and any tape behind it (`short_counter`, axioms propext, Quot.sound; the blocks up to there even and not 0). So reach −5 takes 1 off the last block, reach −6 takes 1 off the
+one before it, and with a lower reach the end of the row does not change. The next cycle start always comes, so a halt needs a counter that lasts to the last block.
+
+The rest is observed:
+
+- *One cycle is never enough.* Each of the 3,134 end pieces (up to 400 cells long) seen in 3 million cycles of the real run, with last blocks of 0 to 10, five sizes before them and reaches −6 to 14: 3.6 million cycles, no halt (`halt_road ends`).
+- *All halts found need one kind of end piece.* With free reaches the row ends were explored in random order (`halt_road map`, six searches of about a minute, 70,000 to 110,000 row ends each, not
+  complete). Every halt found has an end piece that starts with `1 (011)^E 0011` or, less often, `1 (011)^E 0 (011)^2 01`, behind a last block of 2 to 4. In the roads printed, the leading 1 is what is left of a last block that was used up.
+  Of the real end pieces that would turn into such a one, `(011)^4 0011` with last blocks 4 4 is by far the most common (about 1 cycle in 2,900; all end pieces `(011)^E 0011`: 1 in 2,000).
+- *17 hits are needed* from there, in one row of reaches −5 or less: 5 use up the last block, which lets the next one grow to 14, and 12 bring that one to 2. A reach of −6 in the first part counts as a hit too, lower ones only wait.
+- *Hits get rarer faster than 3%.* In such a row no new blocks are made, so the reaches come from the front of the row and do not depend on its end. One can therefore take the real rows and count how many hits each would give
+  (`halt_road rows`). In 120 million cycles, counted from every cycle on:
+
+| hits, at least | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| share of cycles | 7.5·10^-2 | 6.2·10^-3 | 1.7·10^-4 | 2.6·10^-6 | 2 cycles | none |
+| times rarer | | 12 | 37 | 66 | about 150 | |
+
+If each further hit were only 150 times rarer, a cycle would complete the road with chance about 10^-38, and a halt would come after some 10^150 steps. The factor was still growing where the count ends, so the true number should be larger. It
+is a rough model: the search for roads is not complete, and rows of 17 hits are far outside what was measured. The reason hits thin out: in the long rows the reach is mostly far below −6 (in rows of 15 cycles or more, 2% of the reaches are −5, 3% are −6 and 74% are below −15).
+
+*Why low reaches come in rows* (rough averages, not a proof). A cycle makes about 2d + 6 new blocks when d is around 0 or more and hardly any when d is −4 or less. If b blocks are made per cycle for a while, then when these blocks
+reach the front the pair used up changes by 2 − 4/b per cycle, so the reach stays level only if 5 − 10/b = b' − 2, with b' the number made then.
+This has two solutions with b' = b: b = 5, which is stable and is what the run does (3 blocks more per cycle), and b = 2, which is unstable. A long row at reach −5 needs b near 1.4 half a
+list earlier, before that about 1.8, and so on towards 2: a list balanced near the unstable value for many rounds. The rule allows it; the run just rarely comes near.
+
+```sh
+# cycle starts from the Lean run (LEAN_PATH as lean/check.sh sets it), then the far-end table
+lean --run holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/EngineRun.lean 20000 A cycles > /tmp/cycles.txt
+python3 holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/py/cycle_table.py /tmp/cycles.txt
+```
+
+```sh
+. /etc/profile.d/lean.sh && holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/check.sh
+python3 holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/py/engine_check.py 20000000
+g++ -O2 -march=native -o round_sim holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/round_sim.cpp
+./round_sim A 12000 check    # compares the whole tape after every jump, a minute; ./round_sim A 100000000 for a long run
+g++ -O2 -march=native -o cycle_random holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/cycle_random.cpp
+./cycle_random 21 170 12 12 4       # counter and leading blocks redrawn: a halt every few 100,000 cycles
+./cycle_random 24 170 10 10 4 12    # the machine left alone for 12 cycles at a time
+g++ -O2 -march=native -o cycle_reach holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/cycle_reach.cpp
+./cycle_reach real A 1e13           # cycle starts of the real run
+./cycle_reach draw 5 100 30 12      # counter drawn at random: no halt
+./cycle_reach draw 21 100 30 12 10 4   # last 10 blocks drawn too: a halt every few 100,000 cycles
+python3 holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/py/drain.py    # chosen counters lead to a halt, 2 seconds
+g++ -O3 -march=native -o queue_run holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/queue_run.cpp
+./queue_run halt                # the start that halts by itself, a second
+./queue_run check A 700         # queue against the whole tape, 20 seconds
+./queue_run run A 30000000      # 8 minutes
+g++ -O3 -march=native -o halt_road holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/halt_road.cpp
+./halt_road ends A 100000       # no real end piece halts in one cycle
+./halt_road map 60 6            # row ends that can halt, with free reaches, a minute
+./halt_road rows A 3000000      # hits in the real rows of low reaches, a minute
+holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/check_big.sh    # 10^25 steps in Lean for each start state, 4 minutes and a minute to compile
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/explainer.html`](../../pages/holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/explainer.html)

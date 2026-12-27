@@ -1,0 +1,29 @@
+{
+ "dir": "holdouts/1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "EdgeCert",
+  "Edge",
+  "LeftEnd",
+  "LeftEndHalt"
+ ],
+ "lean_exit": 0,
+ "lemmas": 2,
+ "instances": 24,
+ "confirmed": 24,
+ "exact": 12,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {},
+ "tables": {
+  "1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC": 24
+ },
+ "other_theorems": 51,
+ "halts": 12,
+ "lemma_instances": {
+  "H132695.halts_left2": 12,
+  "H132695.left2": 12
+ }
+}

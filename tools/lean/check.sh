@@ -77,8 +77,9 @@ build() {
 }
 
 STORED=0
-# now and then, after storing, keep the shared cache under its size limit (LEAN_CACHE_MAX_MB, default 300)
-prune() { if [ $STORED = 1 ] && [ $((RANDOM % 20)) = 0 ]; then LEAN_CACHE="$LEAN_CACHE" "$HERE/cache_prune.sh" "${LEAN_CACHE_MAX_MB:-300}" || true; fi; }
+# after one storing run in LEAN_CACHE_PRUNE_ODDS (default 5), keep the shared cache under its size limit
+# (LEAN_CACHE_MAX_MB, default 300).  With 1 in 20 the cache reached twice its limit on a busy night (23 Dec 2026).
+prune() { if [ $STORED = 1 ] && [ $((RANDOM % ${LEAN_CACHE_PRUNE_ODDS:-5})) = 0 ]; then LEAN_CACHE="$LEAN_CACHE" "$HERE/cache_prune.sh" "${LEAN_CACHE_MAX_MB:-300}" || true; fi; }
 trap prune EXIT
 for f in Basic Fin CTL ListFrame Sync Insert Shield Resync Rounds RLE MapOrbit RSim RSimCycle MacroRules Tame MacroRun ClockPhase PdsExit; do
   echo "== tools/lean/TM/$f.lean"
@@ -88,9 +89,57 @@ build "$HERE" TM.lean
 # TM.Hybrid is imported directly (not through TM.lean), so adding it changes no other module's key.
 echo "== tools/lean/TM/Hybrid.lean"
 build "$HERE" TM/Hybrid.lean
+# TM.Cut and TM.Open (two ends joined at a cut; the simulator for a tape with an unknown side), TM.Cover (coverage
+# checker) and TM.CoverTape, imported directly too.
+for f in Cut Open Cover CoverTape; do
+  echo "== tools/lean/TM/$f.lean"
+  build "$HERE" "TM/$f.lean"
+done
+# TM.RLEIff (the run-length simulator stops exactly when the machine halts) is imported directly too.
+echo "== tools/lean/TM/RLEIff.lean"
+build "$HERE" TM/RLEIff.lean
+# TM.Tiling (sweep transducers as checked tilings) is imported directly too.
+echo "== tools/lean/TM/Tiling.lean"
+build "$HERE" TM/Tiling.lean
+# TM.Untouched (machines that can only halt on untouched tape) is imported directly too.
+echo "== tools/lean/TM/Untouched.lean"
+build "$HERE" TM/Untouched.lean
+# TM.Multiplier (two odometers whose digits multiply, with jumps) is imported directly too.
+echo "== tools/lean/TM/Multiplier.lean"
+build "$HERE" TM/Multiplier.lean
+# TM.MultiplierUnits (what those odometers do to a word read in units of three cells) is imported directly too.
+echo "== tools/lean/TM/MultiplierUnits.lean"
+build "$HERE" TM/MultiplierUnits.lean
+# TM.MovingShield (two runs that differ in a finite part of a growing end halt together) is imported directly too.
+echo "== tools/lean/TM/MovingShield.lean"
+build "$HERE" TM/MovingShield.lean
+# TM.Push (the two-word sweepers as one map on one side of the tape) is imported directly too.
+echo "== tools/lean/TM/Push.lean"
+build "$HERE" TM/Push.lean
+# TM.SameTable (the same table with the states renamed, or in a mirror, started in another state) is imported directly too.
+echo "== tools/lean/TM/SameTable.lean"
+build "$HERE" TM/SameTable.lean
+# TM.Front (what a round of TM.Push does to a word of whole digits and separators) is imported directly too.
+echo "== tools/lean/TM/Front.lean"
+build "$HERE" TM/Front.lean
+# TM.FrontRun (the rounds on whole digits and separators as a program) is imported directly too.
+echo "== tools/lean/TM/FrontRun.lean"
+build "$HERE" TM/FrontRun.lean
+# TM.DfaPair (closed sets given by two deterministic automata, for large certificates) is imported directly too.
+echo "== tools/lean/TM/DfaPair.lean"
+build "$HERE" TM/DfaPair.lean
+# TM.DfaPairExit (the same with exits: a halt comes only after an exit) is imported directly too.
+echo "== tools/lean/TM/DfaPairExit.lean"
+build "$HERE" TM/DfaPairExit.lean
+# TM.DfaPairRuns (no long run of 1s before an exit) is imported directly too.
+echo "== tools/lean/TM/DfaPairRuns.lean"
+build "$HERE" TM/DfaPairRuns.lean
+# TM.Signal (the crossings of one cut follow an eventually periodic word) is imported directly too.
+echo "== tools/lean/TM/Signal.lean"
+build "$HERE" TM/Signal.lean
 if [ $# -eq 0 ]; then
   mkdir -p "$HERE/out/Test"
-  for f in BB2 BB4 Loop2 Loop2Cert Examples ListFrame Sync Cycle PdsBB4; do
+  for f in BB2 BB4 Loop2 Loop2Cert Examples ListFrame Sync Cycle PdsBB4 Cover DfaPair; do
     echo "== tools/lean/Test/$f.lean"
     build "$HERE" "Test/$f.lean"
   done

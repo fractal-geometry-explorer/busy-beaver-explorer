@@ -1,0 +1,4071 @@
+{
+"machine": "1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---",
+"threshold": 2,
+"modes": [
+{
+"rule": "visit_R_1_ctx1",
+"shape": "0^inf 1 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v2 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v0 1 1 1 1 1 1 B> 1 0^inf",
+"after": "0^inf 1 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v2 1 1 1 1 1 1 1 1 1 1 0 1 1 1 (111)^v0 1 1 1 1 1 A> 0 0^inf",
+"counters": [
+"v0",
+"v2"
+],
+"steps": "6 * v0 + 28",
+"full_tape": true,
+"observed": 33
+},
+{
+"rule": "visit_R_1_ctx2",
+"shape": "0^inf 1 0 1 1 1 1 1 1 (111)^v2 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v0 1 1 1 1 1 1 B> 1 0^inf",
+"after": "0^inf 1 0 1 1 1 1 1 1 (111)^v2 1 1 1 1 1 1 1 1 1 1 0 1 1 1 (111)^v0 1 1 1 1 1 A> 0 0^inf",
+"counters": [
+"v0",
+"v2"
+],
+"steps": "6 * v0 + 28",
+"full_tape": true,
+"observed": 17
+},
+{
+"rule": "visit_R_2_ctx1",
+"shape": "0^inf 1 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v2 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v0 1 1 1 1 1 1 B> 1 0^inf",
+"after": "0^inf 1 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 (111)^v2 1 1 1 1 1 1 1 1 1 0 1 1 1 (111)^v0 1 1 1 1 1 A> 0 0^inf",
+"counters": [
+"v0",
+"v2"
+],
+"steps": "6 * v0 + 28",
+"full_tape": true,
+"observed": 33
+},
+{
+"rule": "visit_R_2_ctx2",
+"shape": "0^inf 1 0 1 1 1 1 1 1 (111)^v2 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v0 1 1 1 1 1 1 B> 1 0^inf",
+"after": "0^inf 1 0 1 1 1 1 1 1 1 1 1 (111)^v2 1 1 1 1 1 1 1 1 1 0 1 1 1 (111)^v0 1 1 1 1 1 A> 0 0^inf",
+"counters": [
+"v0",
+"v2"
+],
+"steps": "6 * v0 + 28",
+"full_tape": true,
+"observed": 18
+},
+{
+"rule": "visit_R_3_ctx1",
+"shape": "0^inf 1 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v2 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v0 1 1 1 1 1 1 B> 1 0^inf",
+"after": "0^inf 1 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v2 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 (111)^v0 1 1 1 1 1 A> 0 0^inf",
+"counters": [
+"v0",
+"v2"
+],
+"steps": "6 * v0 + 28",
+"full_tape": true,
+"observed": 34
+},
+{
+"rule": "visit_R_3_ctx2",
+"shape": "0^inf 1 0 1 1 1 1 1 1 (111)^v2 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v0 1 1 1 1 1 1 B> 1 0^inf",
+"after": "0^inf 1 0 1 1 1 1 1 1 (111)^v2 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 (111)^v0 1 1 1 1 1 A> 0 0^inf",
+"counters": [
+"v0",
+"v2"
+],
+"steps": "6 * v0 + 28",
+"full_tape": true,
+"observed": 17
+},
+{
+"rule": "visit_R_4_ctx1",
+"shape": "0^inf 1 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v3 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v1 1 1 1 1 1 1 1 1 A> 0 0^inf",
+"after": "0^inf 1 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 (111)^v3 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v1 1 1 1 1 1 1 B> 1 0^inf",
+"counters": [
+"v1",
+"v3"
+],
+"steps": "6 * v1 + 38",
+"full_tape": true,
+"observed": 34
+},
+{
+"rule": "visit_R_4_ctx2",
+"shape": "0^inf 1 0 1 1 1 1 1 1 (111)^v3 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v1 1 1 1 1 1 1 1 1 A> 0 0^inf",
+"after": "0^inf 1 0 1 1 1 1 1 1 1 1 1 (111)^v3 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v1 1 1 1 1 1 1 B> 1 0^inf",
+"counters": [
+"v1",
+"v3"
+],
+"steps": "6 * v1 + 38",
+"full_tape": true,
+"observed": 17
+},
+{
+"rule": "visit_R_5_ctx1",
+"shape": "0^inf 1 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v3 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v1 1 1 1 1 1 1 1 1 A> 0 0^inf",
+"after": "0^inf 1 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v3 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v1 1 1 1 1 1 1 B> 1 0^inf",
+"counters": [
+"v1",
+"v3"
+],
+"steps": "6 * v1 + 38",
+"full_tape": true,
+"observed": 33
+},
+{
+"rule": "visit_R_5_ctx2",
+"shape": "0^inf 1 0 1 1 1 1 1 1 (111)^v3 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v1 1 1 1 1 1 1 1 1 A> 0 0^inf",
+"after": "0^inf 1 0 1 1 1 1 1 1 (111)^v3 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v1 1 1 1 1 1 1 B> 1 0^inf",
+"counters": [
+"v1",
+"v3"
+],
+"steps": "6 * v1 + 38",
+"full_tape": true,
+"observed": 17
+},
+{
+"rule": "visit_R_6_ctx1",
+"shape": "0^inf 1 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v3 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v1 1 1 1 1 1 1 1 1 A> 0 0^inf",
+"after": "0^inf 1 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v3 1 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v1 1 1 1 1 1 1 B> 1 0^inf",
+"counters": [
+"v1",
+"v3"
+],
+"steps": "6 * v1 + 38",
+"full_tape": true,
+"observed": 33
+},
+{
+"rule": "visit_R_6_ctx2",
+"shape": "0^inf 1 0 1 1 1 1 1 1 (111)^v3 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v1 1 1 1 1 1 1 1 1 A> 0 0^inf",
+"after": "0^inf 1 0 1 1 1 1 1 1 (111)^v3 1 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v1 1 1 1 1 1 1 B> 1 0^inf",
+"counters": [
+"v1",
+"v3"
+],
+"steps": "6 * v1 + 38",
+"full_tape": true,
+"observed": 18
+},
+{
+"rule": "visit_R_1",
+"shape": "L 0 1 1 1 1 1 1 (111)^v2 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v0 1 1 1 1 1 1 B> 1 0^inf",
+"after": "L 0 1 1 1 1 1 1 (111)^v2 1 1 1 1 1 1 1 1 1 1 0 1 1 1 (111)^v0 1 1 1 1 1 A> 0 0^inf",
+"counters": [
+"v0",
+"v2"
+],
+"steps": "6 * v0 + 28",
+"full_tape": false,
+"observed": 3330
+},
+{
+"rule": "visit_R_2",
+"shape": "L 0 1 1 1 1 1 1 (111)^v2 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v0 1 1 1 1 1 1 B> 1 0^inf",
+"after": "L 0 1 1 1 1 1 1 1 1 1 (111)^v2 1 1 1 1 1 1 1 1 1 0 1 1 1 (111)^v0 1 1 1 1 1 A> 0 0^inf",
+"counters": [
+"v0",
+"v2"
+],
+"steps": "6 * v0 + 28",
+"full_tape": false,
+"observed": 3331
+},
+{
+"rule": "visit_R_3",
+"shape": "L 0 1 1 1 1 1 1 (111)^v2 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v0 1 1 1 1 1 1 B> 1 0^inf",
+"after": "L 0 1 1 1 1 1 1 (111)^v2 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 (111)^v0 1 1 1 1 1 A> 0 0^inf",
+"counters": [
+"v0",
+"v2"
+],
+"steps": "6 * v0 + 28",
+"full_tape": false,
+"observed": 3331
+},
+{
+"rule": "visit_R_4",
+"shape": "L 0 1 1 1 1 1 1 (111)^v3 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v1 1 1 1 1 1 1 1 1 A> 0 0^inf",
+"after": "L 0 1 1 1 1 1 1 1 1 1 (111)^v3 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v1 1 1 1 1 1 1 B> 1 0^inf",
+"counters": [
+"v1",
+"v3"
+],
+"steps": "6 * v1 + 38",
+"full_tape": false,
+"observed": 3330
+},
+{
+"rule": "visit_R_5",
+"shape": "L 0 1 1 1 1 1 1 (111)^v3 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v1 1 1 1 1 1 1 1 1 A> 0 0^inf",
+"after": "L 0 1 1 1 1 1 1 (111)^v3 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v1 1 1 1 1 1 1 B> 1 0^inf",
+"counters": [
+"v1",
+"v3"
+],
+"steps": "6 * v1 + 38",
+"full_tape": false,
+"observed": 3329
+},
+{
+"rule": "visit_R_6",
+"shape": "L 0 1 1 1 1 1 1 (111)^v3 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v1 1 1 1 1 1 1 1 1 A> 0 0^inf",
+"after": "L 0 1 1 1 1 1 1 (111)^v3 1 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 (111)^v1 1 1 1 1 1 1 B> 1 0^inf",
+"counters": [
+"v1",
+"v3"
+],
+"steps": "6 * v1 + 38",
+"full_tape": false,
+"observed": 3331
+}
+],
+"edges": [
+{
+"from": 0,
+"lo": [
+0,
+0
+],
+"hi": [
+0,
+0
+],
+"res": [],
+"to": 17,
+"A": [
+[
+"0",
+"0"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"18",
+"0"
+],
+"level": "run",
+"info": {
+"samples": 1,
+"max_steps_seen": 2398
+}
+},
+{
+"from": 0,
+"lo": [
+0,
+1
+],
+"hi": [
+0,
+1
+],
+"res": [],
+"to": 3,
+"A": [
+[
+"0",
+"0"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"11",
+"8"
+],
+"level": "run",
+"info": {
+"samples": 1,
+"max_steps_seen": 3405
+}
+},
+{
+"from": 0,
+"lo": [
+0,
+2
+],
+"hi": [
+0,
+2
+],
+"res": [],
+"to": 7,
+"A": [
+[
+"0",
+"0"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"1",
+"23"
+],
+"level": "run",
+"info": {
+"samples": 1,
+"max_steps_seen": 6101
+}
+},
+{
+"from": 0,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+0
+]
+],
+"to": 13,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-7",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 4,
+"max_steps_seen": 2860
+}
+},
+{
+"from": 0,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+1
+]
+],
+"to": 13,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-7",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 4,
+"max_steps_seen": 2890
+}
+},
+{
+"from": 0,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+2
+]
+],
+"to": 13,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-7",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 4,
+"max_steps_seen": 2920
+}
+},
+{
+"from": 0,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+3
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"13",
+"16"
+]
+}
+},
+{
+"from": 0,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+4
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"1",
+"13"
+]
+}
+},
+{
+"from": 0,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+5
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"13",
+"2"
+]
+}
+},
+{
+"from": 0,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+6
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"13",
+"16"
+]
+}
+},
+{
+"from": 0,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+7
+]
+],
+"to": 13,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-7",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 5,
+"max_steps_seen": 3070
+}
+},
+{
+"from": 0,
+"lo": [
+1,
+0
+],
+"hi": [
+1,
+null
+],
+"res": [],
+"to": 11,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"4",
+"13"
+],
+"level": "observed",
+"info": {
+"samples": 40,
+"max_steps_seen": 998
+}
+},
+{
+"from": 0,
+"lo": [
+2,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": 8,
+"A": [
+[
+"1",
+"0"
+],
+[
+"0",
+"1"
+]
+],
+"b": [
+"-2",
+"1"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 1,
+"lo": [
+0,
+0
+],
+"hi": [
+0,
+0
+],
+"res": [],
+"to": 16,
+"A": [
+[
+"0",
+"0"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"6",
+"0"
+],
+"level": "run",
+"info": {
+"samples": 1,
+"max_steps_seen": 1123
+}
+},
+{
+"from": 1,
+"lo": [
+0,
+1
+],
+"hi": [
+0,
+1
+],
+"res": [],
+"to": 6,
+"A": [
+[
+"0",
+"0"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"3",
+"0"
+],
+"level": "run",
+"info": {
+"samples": 1,
+"max_steps_seen": 3308
+}
+},
+{
+"from": 1,
+"lo": [
+0,
+2
+],
+"hi": [
+0,
+2
+],
+"res": [],
+"to": 12,
+"A": [
+[
+"0",
+"0"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"12",
+"0"
+],
+"level": "run",
+"info": {
+"samples": 1,
+"max_steps_seen": 1933
+}
+},
+{
+"from": 1,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+0
+]
+],
+"to": 2,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-8",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 4,
+"max_steps_seen": 1824
+}
+},
+{
+"from": 1,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+1
+]
+],
+"to": 2,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-8",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 4,
+"max_steps_seen": 1854
+}
+},
+{
+"from": 1,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+2
+]
+],
+"to": 2,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-8",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 4,
+"max_steps_seen": 1884
+}
+},
+{
+"from": 1,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+3
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"2",
+"3"
+]
+}
+},
+{
+"from": 1,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+4
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"11",
+"2"
+]
+}
+},
+{
+"from": 1,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+5
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"13",
+"2"
+]
+}
+},
+{
+"from": 1,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+6
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"13",
+"2"
+]
+}
+},
+{
+"from": 1,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+7
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"11",
+"2"
+]
+}
+},
+{
+"from": 1,
+"lo": [
+1,
+0
+],
+"hi": [
+1,
+null
+],
+"res": [],
+"to": 16,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"4",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 40,
+"max_steps_seen": 998
+}
+},
+{
+"from": 1,
+"lo": [
+2,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": 9,
+"A": [
+[
+"1",
+"0"
+],
+[
+"0",
+"1"
+]
+],
+"b": [
+"-2",
+"1"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 2,
+"lo": [
+0,
+0
+],
+"hi": [
+0,
+0
+],
+"res": [],
+"to": 1,
+"A": [
+[
+"0",
+"0"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"14",
+"6"
+],
+"level": "run",
+"info": {
+"samples": 1,
+"max_steps_seen": 3265
+}
+},
+{
+"from": 2,
+"lo": [
+0,
+1
+],
+"hi": [
+0,
+1
+],
+"res": [],
+"to": 11,
+"A": [
+[
+"0",
+"0"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"7",
+"14"
+],
+"level": "run",
+"info": {
+"samples": 1,
+"max_steps_seen": 3841
+}
+},
+{
+"from": 2,
+"lo": [
+0,
+2
+],
+"hi": [
+0,
+2
+],
+"res": [],
+"to": 7,
+"A": [
+[
+"0",
+"0"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"25",
+"0"
+],
+"level": "run",
+"info": {
+"samples": 1,
+"max_steps_seen": 3042
+}
+},
+{
+"from": 2,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+0
+]
+],
+"to": 15,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-7",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 4,
+"max_steps_seen": 3152
+}
+},
+{
+"from": 2,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+1
+]
+],
+"to": 15,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-7",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 4,
+"max_steps_seen": 3188
+}
+},
+{
+"from": 2,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+2
+]
+],
+"to": 15,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-7",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 4,
+"max_steps_seen": 3224
+}
+},
+{
+"from": 2,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+3
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"15",
+"16"
+]
+}
+},
+{
+"from": 2,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+4
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"12",
+"15"
+]
+}
+},
+{
+"from": 2,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+5
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"15",
+"16"
+]
+}
+},
+{
+"from": 2,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+6
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"13",
+"15"
+]
+}
+},
+{
+"from": 2,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+7
+]
+],
+"to": 15,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-7",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 5,
+"max_steps_seen": 3404
+}
+},
+{
+"from": 2,
+"lo": [
+1,
+0
+],
+"hi": [
+1,
+0
+],
+"res": [],
+"to": 11,
+"A": [
+[
+"0",
+"0"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"7",
+"14"
+],
+"level": "run",
+"info": {
+"samples": 1,
+"max_steps_seen": 3781
+}
+},
+{
+"from": 2,
+"lo": [
+1,
+1
+],
+"hi": [
+1,
+1
+],
+"res": [],
+"to": 7,
+"A": [
+[
+"0",
+"0"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"25",
+"0"
+],
+"level": "run",
+"info": {
+"samples": 1,
+"max_steps_seen": 2976
+}
+},
+{
+"from": 2,
+"lo": [
+1,
+2
+],
+"hi": [
+1,
+2
+],
+"res": [],
+"to": 16,
+"A": [
+[
+"0",
+"0"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"26",
+"0"
+],
+"level": "run",
+"info": {
+"samples": 1,
+"max_steps_seen": 4979
+}
+},
+{
+"from": 2,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+0
+]
+],
+"to": 15,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-6",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 4,
+"max_steps_seen": 2936
+}
+},
+{
+"from": 2,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+1
+]
+],
+"to": 15,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-6",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 4,
+"max_steps_seen": 2966
+}
+},
+{
+"from": 2,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+2
+]
+],
+"to": 15,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-6",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 4,
+"max_steps_seen": 2996
+}
+},
+{
+"from": 2,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+3
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"12",
+"15"
+]
+}
+},
+{
+"from": 2,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+4
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"15",
+"16"
+]
+}
+},
+{
+"from": 2,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+5
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"13",
+"15"
+]
+}
+},
+{
+"from": 2,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+6
+]
+],
+"to": 15,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-6",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 5,
+"max_steps_seen": 3116
+}
+},
+{
+"from": 2,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+7
+]
+],
+"to": 15,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-6",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 5,
+"max_steps_seen": 3146
+}
+},
+{
+"from": 2,
+"lo": [
+2,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": 10,
+"A": [
+[
+"1",
+"0"
+],
+[
+"0",
+"1"
+]
+],
+"b": [
+"-2",
+"2"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 3,
+"lo": [
+0,
+0
+],
+"hi": [
+0,
+0
+],
+"res": [],
+"to": 16,
+"A": [
+[
+"0",
+"0"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"9",
+"0"
+],
+"level": "run",
+"info": {
+"samples": 1,
+"max_steps_seen": 1304
+}
+},
+{
+"from": 3,
+"lo": [
+0,
+1
+],
+"hi": [
+0,
+1
+],
+"res": [],
+"to": 14,
+"A": [
+[
+"0",
+"0"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"1",
+"8"
+],
+"level": "run",
+"info": {
+"samples": 1,
+"max_steps_seen": 1575
+}
+},
+{
+"from": 3,
+"lo": [
+0,
+2
+],
+"hi": [
+0,
+2
+],
+"res": [],
+"to": 17,
+"A": [
+[
+"0",
+"0"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"10",
+"0"
+],
+"level": "run",
+"info": {
+"samples": 1,
+"max_steps_seen": 2007
+}
+},
+{
+"from": 3,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+0
+]
+],
+"to": 6,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-8",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 4,
+"max_steps_seen": 2116
+}
+},
+{
+"from": 3,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+1
+]
+],
+"to": 6,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-8",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 4,
+"max_steps_seen": 2152
+}
+},
+{
+"from": 3,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+2
+]
+],
+"to": 6,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-8",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 4,
+"max_steps_seen": 2188
+}
+},
+{
+"from": 3,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+3
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"6"
+]
+}
+},
+{
+"from": 3,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+4
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"17",
+"6"
+]
+}
+},
+{
+"from": 3,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+5
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"12",
+"6"
+]
+}
+},
+{
+"from": 3,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+6
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"11",
+"6"
+]
+}
+},
+{
+"from": 3,
+"lo": [
+0,
+3
+],
+"hi": [
+0,
+null
+],
+"res": [
+[
+1,
+8,
+7
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"3",
+"6"
+]
+}
+},
+{
+"from": 3,
+"lo": [
+1,
+0
+],
+"hi": [
+1,
+0
+],
+"res": [],
+"to": 14,
+"A": [
+[
+"0",
+"0"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"1",
+"8"
+],
+"level": "run",
+"info": {
+"samples": 1,
+"max_steps_seen": 1515
+}
+},
+{
+"from": 3,
+"lo": [
+1,
+1
+],
+"hi": [
+1,
+1
+],
+"res": [],
+"to": 17,
+"A": [
+[
+"0",
+"0"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"10",
+"0"
+],
+"level": "run",
+"info": {
+"samples": 1,
+"max_steps_seen": 1941
+}
+},
+{
+"from": 3,
+"lo": [
+1,
+2
+],
+"hi": [
+1,
+2
+],
+"res": [],
+"to": 6,
+"A": [
+[
+"0",
+"0"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"3",
+"0"
+],
+"level": "run",
+"info": {
+"samples": 1,
+"max_steps_seen": 2464
+}
+},
+{
+"from": 3,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+0
+]
+],
+"to": 6,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-7",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 4,
+"max_steps_seen": 1900
+}
+},
+{
+"from": 3,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+1
+]
+],
+"to": 6,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-7",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 4,
+"max_steps_seen": 1930
+}
+},
+{
+"from": 3,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+2
+]
+],
+"to": 6,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-7",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 4,
+"max_steps_seen": 1960
+}
+},
+{
+"from": 3,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+3
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"17",
+"6"
+]
+}
+},
+{
+"from": 3,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+4
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"12",
+"6"
+]
+}
+},
+{
+"from": 3,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+5
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"11",
+"6"
+]
+}
+},
+{
+"from": 3,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+6
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"3",
+"6"
+]
+}
+},
+{
+"from": 3,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+7
+]
+],
+"to": 6,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-7",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 5,
+"max_steps_seen": 2110
+}
+},
+{
+"from": 3,
+"lo": [
+2,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": 11,
+"A": [
+[
+"1",
+"0"
+],
+[
+"0",
+"1"
+]
+],
+"b": [
+"-2",
+"2"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 4,
+"lo": [
+0,
+0
+],
+"hi": [
+0,
+null
+],
+"res": [],
+"to": 11,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"6",
+"9"
+],
+"level": "observed",
+"info": {
+"samples": 40,
+"max_steps_seen": 62
+}
+},
+{
+"from": 4,
+"lo": [
+1,
+0
+],
+"hi": [
+1,
+0
+],
+"res": [],
+"to": 7,
+"A": [
+[
+"0",
+"0"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"1",
+"23"
+],
+"level": "run",
+"info": {
+"samples": 1,
+"max_steps_seen": 6197
+}
+},
+{
+"from": 4,
+"lo": [
+1,
+1
+],
+"hi": [
+1,
+1
+],
+"res": [],
+"to": 16,
+"A": [
+[
+"0",
+"0"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"1",
+"20"
+],
+"level": "run",
+"info": {
+"samples": 1,
+"max_steps_seen": 2098
+}
+},
+{
+"from": 4,
+"lo": [
+1,
+2
+],
+"hi": [
+1,
+2
+],
+"res": [],
+"to": 1,
+"A": [
+[
+"0",
+"0"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"2",
+"22"
+],
+"level": "run",
+"info": {
+"samples": 1,
+"max_steps_seen": 4341
+}
+},
+{
+"from": 4,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+0
+]
+],
+"to": 13,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-5",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 4,
+"max_steps_seen": 3208
+}
+},
+{
+"from": 4,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+1
+]
+],
+"to": 13,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-5",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 4,
+"max_steps_seen": 3244
+}
+},
+{
+"from": 4,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+2
+]
+],
+"to": 13,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-5",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 4,
+"max_steps_seen": 3280
+}
+},
+{
+"from": 4,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+3
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"13",
+"2"
+]
+}
+},
+{
+"from": 4,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+4
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"13",
+"16"
+]
+}
+},
+{
+"from": 4,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+5
+]
+],
+"to": 13,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-5",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 5,
+"max_steps_seen": 3388
+}
+},
+{
+"from": 4,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+6
+]
+],
+"to": 13,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-5",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 5,
+"max_steps_seen": 3424
+}
+},
+{
+"from": 4,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+7
+]
+],
+"to": 13,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-5",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 5,
+"max_steps_seen": 3460
+}
+},
+{
+"from": 4,
+"lo": [
+2,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": 6,
+"A": [
+[
+"1",
+"0"
+],
+[
+"0",
+"1"
+]
+],
+"b": [
+"-2",
+"1"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 5,
+"lo": [
+0,
+0
+],
+"hi": [
+0,
+null
+],
+"res": [],
+"to": 14,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"4",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 40,
+"max_steps_seen": 964
+}
+},
+{
+"from": 5,
+"lo": [
+1,
+0
+],
+"hi": [
+1,
+0
+],
+"res": [],
+"to": 12,
+"A": [
+[
+"0",
+"0"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"12",
+"0"
+],
+"level": "run",
+"info": {
+"samples": 1,
+"max_steps_seen": 2029
+}
+},
+{
+"from": 5,
+"lo": [
+1,
+1
+],
+"hi": [
+1,
+1
+],
+"res": [],
+"to": 3,
+"A": [
+[
+"0",
+"0"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"3",
+"8"
+],
+"level": "run",
+"info": {
+"samples": 1,
+"max_steps_seen": 2640
+}
+},
+{
+"from": 5,
+"lo": [
+1,
+2
+],
+"hi": [
+1,
+2
+],
+"res": [],
+"to": 11,
+"A": [
+[
+"0",
+"0"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"1",
+"9"
+],
+"level": "run",
+"info": {
+"samples": 1,
+"max_steps_seen": 1098
+}
+},
+{
+"from": 5,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+0
+]
+],
+"to": 2,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-6",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 4,
+"max_steps_seen": 2172
+}
+},
+{
+"from": 5,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+1
+]
+],
+"to": 2,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-6",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 4,
+"max_steps_seen": 2208
+}
+},
+{
+"from": 5,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+2
+]
+],
+"to": 2,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-6",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 4,
+"max_steps_seen": 2244
+}
+},
+{
+"from": 5,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+3
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"13",
+"2"
+]
+}
+},
+{
+"from": 5,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+4
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"13",
+"2"
+]
+}
+},
+{
+"from": 5,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+5
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"11",
+"2"
+]
+}
+},
+{
+"from": 5,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+6
+]
+],
+"to": 2,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-6",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 5,
+"max_steps_seen": 2388
+}
+},
+{
+"from": 5,
+"lo": [
+1,
+3
+],
+"hi": [
+1,
+null
+],
+"res": [
+[
+1,
+8,
+7
+]
+],
+"to": 2,
+"A": [
+[
+"0",
+"1"
+],
+[
+"0",
+"0"
+]
+],
+"b": [
+"-6",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 5,
+"max_steps_seen": 2424
+}
+},
+{
+"from": 5,
+"lo": [
+2,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": 7,
+"A": [
+[
+"1",
+"0"
+],
+[
+"0",
+"1"
+]
+],
+"b": [
+"-2",
+"1"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 6,
+"lo": [
+0,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": 0,
+"A": [
+[
+"1",
+"0"
+],
+[
+"0",
+"1"
+]
+],
+"b": [
+"0",
+"2"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 7,
+"lo": [
+0,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": 1,
+"A": [
+[
+"1",
+"0"
+],
+[
+"0",
+"1"
+]
+],
+"b": [
+"0",
+"2"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 8,
+"lo": [
+0,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": 2,
+"A": [
+[
+"1",
+"0"
+],
+[
+"0",
+"1"
+]
+],
+"b": [
+"0",
+"1"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 9,
+"lo": [
+0,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": 3,
+"A": [
+[
+"1",
+"0"
+],
+[
+"0",
+"1"
+]
+],
+"b": [
+"0",
+"1"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 10,
+"lo": [
+0,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": 4,
+"A": [
+[
+"1",
+"0"
+],
+[
+"0",
+"1"
+]
+],
+"b": [
+"0",
+"1"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 11,
+"lo": [
+0,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": 5,
+"A": [
+[
+"1",
+"0"
+],
+[
+"0",
+"1"
+]
+],
+"b": [
+"0",
+"1"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 12,
+"lo": [
+0,
+0
+],
+"hi": [
+1,
+null
+],
+"res": [],
+"to": "PEEK",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"samples": 80,
+"max_steps_seen": 8563
+}
+},
+{
+"from": 12,
+"lo": [
+2,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": 16,
+"A": [
+[
+"1",
+"0"
+],
+[
+"0",
+"1"
+]
+],
+"b": [
+"-2",
+"1"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 13,
+"lo": [
+0,
+0
+],
+"hi": [
+1,
+null
+],
+"res": [],
+"to": "PEEK",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"samples": 80,
+"max_steps_seen": 526
+}
+},
+{
+"from": 13,
+"lo": [
+2,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": 17,
+"A": [
+[
+"1",
+"0"
+],
+[
+"0",
+"1"
+]
+],
+"b": [
+"-2",
+"2"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 14,
+"lo": [
+0,
+0
+],
+"hi": [
+1,
+null
+],
+"res": [],
+"to": "PEEK",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"samples": 80,
+"max_steps_seen": 8229
+}
+},
+{
+"from": 14,
+"lo": [
+2,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": 15,
+"A": [
+[
+"1",
+"0"
+],
+[
+"0",
+"1"
+]
+],
+"b": [
+"-2",
+"1"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 15,
+"lo": [
+0,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": 12,
+"A": [
+[
+"1",
+"0"
+],
+[
+"0",
+"1"
+]
+],
+"b": [
+"0",
+"2"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 16,
+"lo": [
+0,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": 13,
+"A": [
+[
+"1",
+"0"
+],
+[
+"0",
+"1"
+]
+],
+"b": [
+"0",
+"1"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 17,
+"lo": [
+0,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": 14,
+"A": [
+[
+"1",
+"0"
+],
+[
+"0",
+"1"
+]
+],
+"b": [
+"0",
+"1"
+],
+"level": "chain",
+"info": {}
+}
+],
+"init": null,
+"notes": [],
+"screen": {
+"machine": "1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---",
+"rules": 6,
+"counters": 2,
+"context_rules": 6,
+"rule_instances_checked": 84,
+"rule_check_failures": [],
+"run": {
+"steps": 1000000000,
+"visits": 48536,
+"halted": null
+},
+"t_events": 11.7,
+"context_rules_made_whole": 12,
+"context_words": {
+"visit_R_1": {
+"matches": 64,
+"distinct_contexts": 16,
+"rules_added": 2
+},
+"visit_R_2": {
+"matches": 66,
+"distinct_contexts": 17,
+"rules_added": 2
+},
+"visit_R_3": {
+"matches": 65,
+"distinct_contexts": 16,
+"rules_added": 2
+},
+"visit_R_4": {
+"matches": 65,
+"distinct_contexts": 16,
+"rules_added": 2
+},
+"visit_R_5": {
+"matches": 65,
+"distinct_contexts": 17,
+"rules_added": 2
+},
+"visit_R_6": {
+"matches": 65,
+"distinct_contexts": 16,
+"rules_added": 2
+}
+},
+"t_build": 46.8,
+"proved": {
+"edges": {
+"chain:GAP": 9,
+"chain:rule": 18
+},
+"pure_vass": true
+},
+"late_visits_matching": "200 of 200",
+"inits": {
+"first": {
+"step": 604,
+"mode": 13,
+"v": [
+2,
+1
+]
+},
+"late": {
+"step": 985294682,
+"mode": 4,
+"v": [
+12367,
+3766
+]
+}
+},
+"forward_proved": {
+"first": {
+"status": "door",
+"rules": 2,
+"jumps": 0,
+"mode": 14,
+"v": [
+0,
+4
+],
+"door": {
+"to": "GAP",
+"guard": "0 <= v0 <= 1",
+"why": ""
+}
+},
+"late": {
+"status": "door",
+"rules": 12366,
+"jumps": 1,
+"mode": 4,
+"v": [
+1,
+20254
+],
+"door": {
+"to": "GAP",
+"guard": "0 <= v0 <= 1",
+"why": ""
+}
+}
+},
+"closed": {
+"edges": {
+"chain:rule": 18,
+"observed:GAP": 30,
+"observed:PEEK": 3,
+"observed:rule": 38,
+"run:rule": 24
+},
+"seconds": 305.1,
+"all_exact": false,
+"doors": 33,
+"halt_doors": []
+},
+"forward_closed": {
+"first": {
+"status": "door",
+"rules": 2,
+"jumps": 0,
+"mode": 14,
+"v": [
+0,
+4
+],
+"door": {
+"to": "PEEK",
+"guard": "0 <= v0 <= 1",
+"why": ""
+}
+},
+"late": {
+"status": "door",
+"rules": 32615,
+"jumps": 2,
+"mode": 12,
+"v": [
+1,
+26998
+],
+"door": {
+"to": "PEEK",
+"guard": "0 <= v0 <= 1",
+"why": ""
+}
+}
+},
+"t_forward": 305.1,
+"replay_late": "199 of 199",
+"backward": {
+"halt": {
+"targets": 0,
+"status": "no such door"
+},
+"any_door": {
+"targets": 33,
+"first": {
+"status": "in-set",
+"exact": false,
+"search": "widened",
+"boxes": 38
+},
+"late": {
+"status": "in-set",
+"exact": false,
+"search": "widened",
+"boxes": 330
+}
+}
+},
+"notes": [],
+"seconds": 305.3
+}
+}

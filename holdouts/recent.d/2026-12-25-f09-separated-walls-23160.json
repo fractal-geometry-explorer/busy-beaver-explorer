@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1RA_1RC0RE: separated walls are safe for 60 trips",
+ "text": "For 1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC, a halt needs two neighbouring even entries in the word that describes the tape. An exact computation now shows that words whose walls do not touch make no such pair in the next 60 trips, however long the word is. In more than 2 million random words none came later either. A proof for all trips is still missing: every automatic search for a closed set of words failed or kept growing, because safety depends on whether far-away runs are even or odd.",
+ "rests": "exact computation with finite automata (decode/oneway/separated.py) for 60 trips; random search beyond that; the machine stays open",
+ "machines": [
+  "1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC"
+ ]
+}

@@ -156,8 +156,8 @@
   },
   {
    "level": "trusted",
-   "title": "Every defect followed for 500,000 rounds",
-   "text": "The twin's token engine followed 500,000 rounds of the shared system (more than 2<sup>944,371</sup> steps of the twin): every defect died inside the tape about halfway in, and no two defects ever met. The defect gets into the digit end in 30.8% of the rounds and eats at most 60 words there. Because Lean proves that this machine's rounds are the same token rounds, these are also 500,000 rounds of this machine (its step counts differ).",
+   "title": "No halt in more than 10<sup>284,283</sup> steps: every defect followed for 500,000 rounds",
+   "text": "The twin's token engine followed 500,000 rounds of the shared system (more than 2<sup>944,371</sup> steps of the twin): every defect died inside the tape about halfway in, and no two defects ever met. The defect gets into the digit end in 30.8% of the rounds and eats at most 60 words there. Because Lean proves that this machine's rounds are the same token rounds, these are also 500,000 rounds of this machine (its step counts differ, but each visit of the counter takes at least one step here too).",
    "where": "<code>../1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/c/toksim.cpp</code>"
   },
   {

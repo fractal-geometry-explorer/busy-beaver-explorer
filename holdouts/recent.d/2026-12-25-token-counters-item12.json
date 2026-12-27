@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "Two slow counters: exact halting conditions and exponential jumps proved from one token model",
+ "text": "1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA and 1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB--- now have token models that cover every tape: the first halts exactly when state E meets a gap 1 with a gap of at least 1 behind it, the second exactly when the head, moving left, meets two gaps 1 in a row. On both, the word right of the head changes by a map that ignores the left, and a digit d merges into the next one in 2^d trips, so runs can be skipped in powers of two. No halt in 2^83 and 2^99 steps by the kernel, 2^455 and 2^1593 by compiled Lean, 2^4211 and 2^2694 by the fast simulators. Both stay open: each time the right end is used up an odd token is made, and nothing yet proves that it is always harmless.",
+ "rests": "Lean kernel for the rules, the halting conditions and the jumps; native_decide and trusted C++ and Python for the longest runs",
+ "machines": [
+  "1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA",
+  "1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---"
+ ]
+}

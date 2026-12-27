@@ -1,5 +1,8 @@
 # 1RB0LE_1RC---_1RD1RE_1LA0RF_0RC0LA_0LC0RB
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 Group G08 (two-sided square-root growth). It **never halts** from blank tape: Lean proves `nonhalting :
 ¬ HaltsFromBlank` (`lean/Closed.lean`, kernel only; axioms `propext`, `Classical.choice`, `Quot.sound`).
 

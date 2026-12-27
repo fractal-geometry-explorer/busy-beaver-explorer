@@ -1,0 +1,34 @@
+{
+ "1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE": {
+  "machine": "1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE",
+  "theorem": "Reduction.lean: halts_iff (K_step with its step count; halt at a = 1)",
+  "spec": "reduction_31371.py",
+  "orbit": {
+   "matched": 57,
+   "last_k": 56,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 261135643,
+   "last_raw": 802093775,
+   "seeking_k": 57,
+   "wait": 197906225
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 599,
+   "inside_ok": 581,
+   "inside_halt": 18,
+   "inside_out": 0,
+   "outside": 1,
+   "outside_agree": 0,
+   "outside_differ": 1,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": [],
+   "costs": 581
+  },
+  "seconds": 25
+ }
+}

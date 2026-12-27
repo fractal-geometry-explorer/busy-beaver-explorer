@@ -9,7 +9,7 @@ import Pass
   groups `2.q` followed by one leftmost group `1.q`.  Nothing written before (for example by an excursion) survives.
 -/
 
-namespace H89727
+namespace U89727
 
 theorem Rs_fst (g x : Grp) (h : x ∈ Rs g) : x.1 = 2 := by
   unfold Rs at h; split at h <;> simp at h <;> rcases h with h | h <;> simp_all
@@ -155,4 +155,4 @@ theorem pass_keeps_far (f f' : Frame) (t : Grp) (r : List Grp) (hd : f.gs.dropWh
         · exact ⟨(2, f.e - 1) :: ((f.gs.takeWhile isPass).flatMap Rs ++ (List.replicate ((q - 4) / 3) (2, 1) ++ [(p + 1, 3)])), by simp⟩
       · rw [if_neg hC] at h; simp at h
 
-end H89727
+end U89727

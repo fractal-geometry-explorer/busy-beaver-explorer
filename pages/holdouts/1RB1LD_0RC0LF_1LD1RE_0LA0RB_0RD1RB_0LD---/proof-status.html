@@ -95,9 +95,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
-      <div class="card report">
-        <h3>Also formalized in DeepMind cryptids</h3>
-        <p><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/Accelerations/M_1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LDHHH.lean">M_1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LDHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) has a proved acceleration of the run (a Odometer model), with halting left as an open problem. It was not compiled here.</p>
+      <div class="card proof">
+        <h3>A halts-iff map in DeepMind's Lean, compiled here (halting stays open)</h3>
+        <p><a href="https://github.com/google-deepmind/cryptids/blob/b4d84c3/BusyBeaver/BB6/Accelerations/OdometerReduction/M_1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LDHHH.lean">M_1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LDHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>b4d84c3</code>, 13 December 2026) proves <code>IsHalt target &harr; CollatzHalts next start</code>: the machine halts from blank tape if and only if the orbit of an explicit map on stacks of numbers reaches a state with no next step. We built it with Lean v4.35.0-rc4 on 2026-12-24 at their commit <code>b4d84c3</code>: the theorem <code>BusyBeaver.M_1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LDHHH.isHalt_iff_acceleration</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. </p>
       </div>
       <div class="card label">
         <h3>Community label</h3>
@@ -193,9 +193,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 1.45&middot;10<sup>10</sup> steps (accelerated run, blocks of 4 and a back symbol)</h3>
-        <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,792,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.45&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
-        <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD--- 4b 1792400000</code></p>
+        <h3>No halt in the first 10<sup>710</sup> steps (accelerated run, DeepMind's reduction)</h3>
+        <p>The map in DeepMind's proof for this machine (google-deepmind/cryptids, Lean), written out by hand from the rules inside the proof (<code>tools/outside/counters/odometer.py</code>) and run by <code>tools/outside/counters/run.py</code>, makes 39,370,752 macro steps without a halt, in 280 seconds. That is more than 10<sup>710</sup> machine steps, counted only from the most visits that one round pays to one place of the odometer. The program is tested, not proved: every one of its rules, from hundreds or thousands of random states, equals a direct run cell for cell. It says nothing about later steps.</p>
+        <p class="where"><code>python3 tools/outside/counters/run.py run 280 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---</code></p>
       </div>
       <div class="card">
         <h3>Where a halt can be</h3>

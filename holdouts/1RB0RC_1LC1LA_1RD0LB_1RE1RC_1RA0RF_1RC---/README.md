@@ -89,6 +89,255 @@ start, 49,828 right), 65,631 ones.
 python3 holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/py/rules.py | diff - holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/lean/Rules.lean
 ```
 
+## The reader, once for four machines (25 December 2026)
+
+`lean/Law.lean` turns the tape into *blocks* (runs of 1s, behind the head) and *gaps* (runs of 0s, ahead of it). Almost all
+of the gap list is made of three words: S (gap 1), P (gaps 2 2) and Q (gaps 4 2). `lean/Reader.lean` proves, by induction,
+what one excursion in state F does to a word list of **any length**. The head enters `u`, a list of P and Q, with a
+nonempty block behind it, and comes back onto that block:
+
+| gaps ahead | left behind | theorem |
+|---|---|---|
+| `u`, S, a gap `g`, anything | `sigma u`, the gap `g + 2`, the same anything | `f_turn` |
+| `u`, S, blank tape | `sigma u` | `f_turn_last` |
+| `u` (not empty), blank tape | `sigma u`, P | `f_end_run` |
+
+`sigma` leaves P as it is and turns Q into S P. So `P Q S P` comes back as `P S P Q`. These are rules of the table, not of
+one run, so they hold for all four holdouts that share it: this machine (which starts it in state A),
+`1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---` (B, in a mirror), `1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---` (C) and
+`1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---` (E). Each of the other three folders has a `lean/Twin.lean` that proves the link.
+
+**Which words can be written?** Not answered. What is known, all by computation and not proved:
+
+- Every halting tape found that is made of these three words contains S directly before Q. `f_turn` shows what that pair does: it leaves a gap 6, which is
+  in none of the words. Of the runs from all tapes of at most 7 words (two starts each, 20,000 rules), 321 halt and each tape has that pair (`py/law.py words 7`).
+- Without that pair nothing halted: 645,000 random tapes of up to 300 letters (`c/classwords.cpp`).
+- That set of tapes is not closed, so it is not a proof: during a run single gaps 2 and gaps 3 also appear.
+- No automaton with at most 6 states, reading the gaps 1 to 4 from the far end towards the head, gives a closed set that
+  proves non-halting for all four starts at once (`c/gapdfa.cpp`, a complete search, about 7 minutes on 4 cores).
+  Larger ones are not excluded.
+
+The rules for state C are in the next section. A set of tapes that the machine never leaves is still missing.
+
+```sh
+python3 holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/py/law.py words 7
+cd holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/c
+g++ -O2 -std=c++17 -o classwords classwords.cpp && ./classwords 1 5000 300 200000
+g++ -O2 -std=c++17 -o gapdfa gapdfa.cpp && ./gapdfa 5 60 4      # 6 states: PP=4 PK=0..3 ./gapdfa 6 900 4
+```
+
+## The trip game: fourteen rules, state C included (25 December 2026)
+
+`lean/Trips.lean` turns the machine into a small game on two lists of numbers, the blocks behind the head and the gaps
+ahead of it. The head is in one of three modes: going out in F, going out in C with an open block of `o` cells, or coming
+back (R) onto a block of `b` cells.
+
+| mode | next number | what happens |
+|---|---|---|
+| F | gap 1, then a gap `g` | turn: the gaps 1 and `g` become `g + 2`, R |
+| F | gap 1, then blank tape | turn: the gap 1 is gone, R |
+| F | gap 2 | C with `o = 3` |
+| F | gap 3 | a block 3, F |
+| F | gap 4 | a block 4, C with `o = 0` |
+| F | blank tape | R onto a block 5 |
+| C | gap 1 | `o` grows by 2 |
+| C | gap 2 | a block `o + 2`, F |
+| C | gap 3 | a block `o + 3`, C with `o = 0` |
+| C | gap 4 | turn: R onto a block `o + 3`; the next gap, if any, grows by 1 |
+| C | blank tape | R onto a block `o + 4` |
+| R | block `3k + 2` | leaves `k + 1` gaps 2, R onto the next block |
+| R | block `3k + 1` | leaves `k` gaps 2 and then a gap 1, R onto the next block |
+| R | block `3k` | a wall: leaves `k - 1` gaps 2, the next block grows by 4, F |
+
+At the end of the blocks: `3k + 1` leaves `k` gaps 2 and goes on in C with `o = 4`; the other two leave `k` and `k - 1`
+gaps 2 and go on in F behind a block 4. The Lean function `next` lists all cases.
+
+**Proved (kernel).** Every rule is a run of the machine of at least one step (`next_sound`). The game stops only at three
+patterns, F on the gaps `1 3` or `1 4` and C on the gaps `4 4`, where a gap of 5 or 6 would be made (`good_next`). If the game never stops from its four
+starting positions, that is, if none of the three ever comes up (`not_halts_of_no_bad`), this table never halts from blank tape in the states A, B, C and E, so none of the four holdouts halts
+(`four`). The converse is not claimed: a stop of the game would not yet be a halt. For state C, `c_read` proves the reader
+for a list of any length: with an open block 3 it passes every word S^j P (`j` gaps 1, then 2 2) and leaves one block
+`5 + 2j`; at a word Q it turns, adds 4 to the block behind, and goes on behind a block 6 (`c_read_Q`).
+
+**Computed.** From each of the four starts the game ran 10^10 rules, about 6.3·10^10 machine steps, without a stop
+(`c/trips.cpp`; its lists agree with the machine's tape in 1,612 places, `py/trips_check.py`).
+
+**No closed set of tapes found.** So the machines stay open.
+
+- A complete search over finite automata that read the gap list, with the trip rules as steps and the block list kept
+  exactly, finds none with at most 6 states for the four starts at once (`c/tripsearch/`). This allows more than the
+  earlier cell-by-cell search, which also ended at 6.
+- Automata that remember the nearest gaps, made longer only where a false stop showed the need, did not close either
+  (up to about 1,400 remembered endings).
+- A likely reason, observed only: in the tapes that occur, what may come next depends on gaps arbitrarily far away, with any
+  number of 1s and 2s in between. A set that works must carry such a mark over any distance.
+
+```sh
+cd holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---
+g++ -O2 -std=c++17 -o /tmp/trips c/trips.cpp && /tmp/trips A 1e10      # about 40 seconds; starts A, B, C, E
+python3 py/trips_check.py /tmp/trips
+```
+
+## One event decides (25 December 2026)
+
+`lean/OneStop.lean` (kernel) reduces the three stopping patterns to one earlier event.
+
+**The event:** state C with an empty open block (`o = 0`) meets the gaps `1 2 1`.
+
+**Proved.** If the event never comes from the four starting positions, none of the four holdouts halts
+(`four_of_no_meet`; for one position `not_halts_of_no_meet`). The invariant (`Trip.Neat`) is short:
+
+- a gap 1 is made only by a block `3k + 1` with `k` at least 1, so a gap 2 always follows it; F never meets `1 3` or `1 4`;
+- neither that gap 2 nor a gap 4 is followed by a 3 or 4, so C never meets `4 4`;
+- this could fail only when the head comes back onto a block 4 with a gap 3 or 4 next to it, and that needs F to
+  meet a gap 1 with a block 4 right behind it, which in turn needs the event;
+- every block has 2 cells or more, and the farthest one 4 or more.
+
+The event does not by itself stop the game.
+
+**Observed.** In 10^12 rules from each start (`c/chain.cpp`) the event never came. The way towards it seems to be a chain of
+rare growths. Call a block 4 bare if it stands on something other than a 6 (or the end).
+
+| step | real runs, 4 x 10^12 rules | 2 x 10^7 random tapes, 5,000 rules each | put by hand into real positions, 60,000 rules each |
+|---|---|---|---|
+| a block 2 on a bare 4 grows to 6 | 263 times | 550,272 times | |
+| that 6 grows to 10 before it is read | never | 104 times | the next two rows |
+| a block 4 on a block 4 | never | on 40 of those 104 tapes | in 76,876 of 1.5 million, after `4 10` |
+| the event | never | never | in 263 of 1.5 million, after `4 10` |
+| a stop | never | never | in 0 of 1.5 million, after `4 10`; in 27 of 57,561, after `4 4` |
+
+The random tapes are gap lists of up to 60 words `1`, `2 2`, `4 2` (a `2 2` behind every 1) in front of one block 4, all
+allowed by the invariant. So **no rule about single steps forbids the second growth**; it is only rare, about once in
+5,000 first growths. In the real runs first growths come about 110 times (all four starts together) for each factor 10 in
+time, so if the same odds hold there, the second growth is not to be expected for something like 10^50 to 10^200 rules.
+This is a guess, not an estimate with an error bar.
+
+Why it is rare: when the block 2 grew to 6 in a real run, the gap list was a clean list of these words in every case looked at (42 of 42 in the
+first 4 x 10^10 rules). On such a list state F turns at the first gap 1 and comes straight back, so the 6 is read before
+it can grow. One way to a dirty list there (worked out by hand) needs two gaps 4 with only two or four gaps 2 between them. Such
+spacings were never seen in state F; the smallest even one is 8, in 3 x 10^9 rules from each start and on the random tapes.
+
+The shortest example found: the words (nearest gap first) `22 42 22 1 22 42 1 22 22 1 22 42 22 22 1 22 1 22 1 22 22 42 42` reach the
+second growth after 1,166 rules (checked with two programs).
+
+Positions made by hand need not be reachable, and the runs show no stop from a random tape either. So the question stays open in
+both directions.
+
+An automaton on the block list, with the gap list exact, was tried as well: none with 3 states or fewer and blocks up to 26 (complete search);
+4 states undecided.
+
+```sh
+g++ -O3 -fopenmp -std=c++17 -o /tmp/onestop c/onestop.cpp
+/tmp/onestop force 1500000 60000 4 10     # blocks 4 10 put under the head
+/tmp/onestop force 60000 60000 4 4
+g++ -O3 -march=native -fopenmp -std=c++17 -o /tmp/chain c/chain.cpp
+/tmp/chain check                          # against the rule-by-rule game
+/tmp/chain run 1e12                       # about 20 minutes on 4 cores; 1e10 takes 15 seconds
+/tmp/chain random 20000000 5000 60 21     # about 2 minutes
+```
+
+## The gate: a sharper condition (25 December 2026)
+
+The event of `lean/OneStop.lean` does happen from ordinary starting lists, but only in a harmless form. `lean/Gate.lean`
+(kernel) removes that form.
+
+**The gate:** the head, on its way back, comes onto a block 4 while the gaps next to it are `1 2 1`. The head leaves those
+gaps when it has just crossed another block 4 with a gap 1 next to it (`gate_before`). So two blocks 4 in a row must be read
+with a gap 1 beside them.
+
+**Proved.** If the gate never comes from the four starting positions, none of the four holdouts halts (`four_of_no_gate`).
+On the way (`tidy_next`):
+
+- a gap 3 is always used up at once: the block behind it is a 3 or a 6, a wall, and then state F or C with an open block 3 reads it;
+- so state C with an empty open block has just closed a 4 or a 6. Over a 6 the event is harmless: eight rules later the
+  position is an ordinary one again;
+- over a 4 the event needs the gaps `4 1 2 1`, and those can only come from the gate.
+
+**Observed.** In 10^12 rules from each of the four starts (`c/chain.cpp`) the gate never came.
+
+- About 400 million more starting lists of the words `1`, `2 2`, `4 2` were played, most of them bred from the lists that had
+  got furthest. None stopped. In two of the searches 69 separate families reached the event; in the lists looked at in detail
+  it was always over a 6. About 210 million of the lists were watched for the gate, and it never came.
+- What is missing is the step from the pair to the gate. The block right above the pair has to grow twice, for example 5 to 9
+  to 13. The first growth was found in 18 families, the second in none.
+- With blocks put by hand into real positions the gate does lead to stops, and no stop came without it:
+
+| blocks added (farthest first) | positions | gate | stop within 60,000 rules |
+|---|---|---|---|
+| `4 4` | 104,799 | 104,742 | 231 |
+| `4 4 10` | 200,000 | 200,000 | 440 |
+| `4 4 5 6` | 200,000 | 257 | 26 |
+| `4 4 5 9` | 200,000 | 0 | 0 |
+
+So no stop has been seen from any list that was not altered by hand, and the machines stay open. The most promising
+question left is whether a second wall can stand right above the grown block on a pair of blocks 4.
+
+```sh
+/tmp/chain force 200000 60000 4 4 5 6     # c/chain.cpp; a few seconds
+```
+
+## The gate cannot be ruled out position by position (25 December 2026)
+
+An attempt to prove that the gate never comes. It fails, and `lean/Crossing.lean` (kernel) shows why.
+
+**Proved.** There is an ordinary position (`spot_tidy`: it satisfies the invariant of `lean/Gate.lean`) from which the gate comes
+after 6,020 rules (`gate_from_spot`). A pair of blocks 4 forms after 3 rules, the block above it grows from 5 to 9 to 13, and
+the head then crosses the pair with a gap 1 beside it. So the invariant alone does not exclude the gate, and neither does any
+other property that this position has and every rule keeps. A proof has to use which lists a run from blank tape reaches.
+Whether such a run reaches this position is not known.
+
+**How the second growth happens.** The block above the pair becomes a wall 9 when a first wall has walked down to it. A second wall
+must then arrive before the head comes back. In 1.5 million lists of gaps with 4 or 8 faults (runs of 2s of the wrong
+parity) where a first wall arrived over five blocks 5, the second never did, because the list left behind nearly always begins
+without a fault. In 129 million lists with 3 or 6 faults, watched at every height, it came in time 22 times at a height of three
+blocks or more; two of these were five or more blocks up, and in games from ordinary
+lists a pair was only seen with ten or more gaps 2 ahead, which become five or more blocks.
+
+**Also tried.** Counting faults does not give a proof: up to 10 at once were seen in real runs, and no bound is known. In 1.7 million pairs
+bred from ordinary lists, 99.9 percent had no fault left in the gaps ahead, and none of the pairs led to a growth.
+Two positions with the gate were varied far from the head: 727,000 of 1.1 million variants had the gate and none stopped within
+100,000 rules after it.
+
+```sh
+/tmp/chain list 100000 4 5 5 / 4 1 2 2 ...    # c/chain.cpp; the gaps are those of spot in lean/Crossing.lean
+```
+
+## The second growth: an earlier condition, and how rare it is (25 December 2026)
+
+Call a block 4 *bare* when it stands on something other than a 6 and is not the farthest block. It is made with a 2 on top. When the
+head comes back onto a wall right above that 2, the 2 becomes a 6 (the first growth). If a wall then stands right above the 6, the 6
+becomes a 10 (the second growth).
+
+**Proved** (`lean/Growth.lean`, kernel).
+
+- If the second growth never comes from the four starting positions, none of the four holdouts halts (`four_of_no_second`). This
+  comes before the pair of blocks 4 and the gate, and the invariant is simpler: after a gap 1 two gaps 2, after a gap 4 one,
+  and a bare 4 carries a 2 or a 6 (`safe_next`).
+- Call the gaps ahead *fair* when they are made of the words `2 2`, `4 2` and `1 2 2`. After a first growth with fair gaps ahead
+  the head goes out, comes back onto the 6, and the 4 becomes an 8 (`fair_growth`). No second growth comes from it.
+
+**Measured.**
+
+| games | first growths | gaps ahead not fair | second growths |
+|---|---|---|---|
+| the four real runs, 10^12 rules each | 263 | 0 | 0 |
+| short games from random fair lists, rules 10^4 to 10^6 | 225,685 | about 0.5 percent | 0 |
+| the same games with lists of up to 20 words, first 10^4 rules | 93,598 | 2,689 | 31 |
+
+So in the real runs every first growth so far was one that Lean shows to be harmless. In the short games the second growth came
+only while the head was still working on the random list it had been given. Once a game had run 10^4 rules it never came. In the samples looked at,
+the unfair cases of old games were all one and the same list, `2^24 1 2^4 4 2^3 1 2^4 4 2` with a wall 12.
+
+**A rough estimate, not a proof.** Zero in 225,685 puts the chance of a second growth at less than about 1 in 75,000 per first growth, if
+the short games are a fair model of the real run. A real run has about 66 first growths in 10^12 rules, and the count grew roughly like the
+number of rules to the power 0.44. Then a second growth is not to be expected before about 10^19 rules, and the steps after it
+(pair, gate, stop) are rare again. It may also be that it never comes: that would settle all four machines.
+
+```sh
+/tmp/chain firsts 1e10                 # c/chain.cpp; about 17 seconds
+/tmp/chain aged 500000 100000 20 1     # about 30 seconds
+```
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

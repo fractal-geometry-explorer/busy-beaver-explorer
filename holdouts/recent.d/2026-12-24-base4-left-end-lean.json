@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "proof",
+ "title": "Base-4 odometer: the left end is proved, and one parity question is left",
+ "text": "For 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- the trips whose carry reaches the left end of the tape are proved in Lean, so every kind of trip in the run is now covered. By computation the whole machine shrinks to a small list that changes only at the left-end visits, and it goes on as long as the digit behind each first block that ends has odd width. That held for the first eight, through 60 million left-end visits (more than 10^4,300,000 visits of the right end). Why the width is always odd is not proved, so the machine stays open.",
+ "rests": "Lean kernel for the trips; the small list and the long run are computations",
+ "machines": [
+  "1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---"
+ ]
+}

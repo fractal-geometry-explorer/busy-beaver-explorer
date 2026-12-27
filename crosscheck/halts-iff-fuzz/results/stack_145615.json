@@ -1,0 +1,33 @@
+{
+ "1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---": {
+  "machine": "1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---",
+  "theorem": "Stack.lean: phi_sound (the stack map on SC s) and Twins.lean: blankD (the run from blank tape in state D reaches the first stack)",
+  "spec": "stack_145615.py",
+  "orbit": {
+   "matched": 15,
+   "last_k": 14,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 904521528,
+   "last_raw": 994173072,
+   "seeking_k": 15,
+   "wait": 5826928
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 561,
+   "inside_ok": 561,
+   "inside_halt": 0,
+   "inside_out": 39,
+   "outside": 0,
+   "outside_agree": 0,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 22
+ }
+}

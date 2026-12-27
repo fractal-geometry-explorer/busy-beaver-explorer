@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "When one wall becomes several in two token queue machines",
+ "text": "In 1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB Lean now has all moves of a single wall for tokens of every size, and the one place where it can become several walls. As long as it stays one wall it leaves at most five empty tokens in a row. In the first 40,000 tokens of both runs about one in seven of the walls sent alone becomes two or three, mostly for a short time; the large groups come from walls sent together or that met. Both machines stay open.",
+ "rests": "Lean kernel (OneWall.lean); measured in the runs (many_walls.py)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

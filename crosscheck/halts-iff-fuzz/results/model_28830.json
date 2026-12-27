@@ -1,0 +1,30 @@
+{
+ "1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD": {
+  "machine": "1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD",
+  "theorem": "Model.lean: halts_iff (nxt on the X, Y, Z states)",
+  "spec": "model_28830.py",
+  "orbit": {
+   "matched": 361,
+   "last_k": 72900,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "seeking_k": 85050
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 340,
+   "inside_ok": 336,
+   "inside_halt": 4,
+   "inside_out": 0,
+   "outside": 260,
+   "outside_agree": 260,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 41
+ }
+}

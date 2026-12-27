@@ -67,6 +67,12 @@ passes over the prefix.
 - `fsteps3224` and `reach3224`: blank tape reaches `fcfg 95 2 P5` in 3,224 steps;
 - `reach_fill_end`: 23 sweeps later, `fcfg 3 94 P5`.
 
+- `mod_four` (`lean/CycleMap.lean`): the mod 4 rule for one cycle, for every left word; `lift`, `map5`, `reach15`
+  (see "The mod 4 rule in Lean" below);
+- `gap_trip`, `gap_law`, `stay0`, `stay2` (`lean/Walls.lean`): the same rule for long gaps inside the word (see "Long gaps are walls");
+- `way_back`, `after_trip`, `never_halts` (`lean/WayBack.lean`): only a trip into the first word can halt (see "The way back cannot halt");
+- `turn_join`, `sweep_join`, `sweeps_join` (`lean/Short.lean`) and `left_table` (`lean/LeftTable.lean`): see "A gap that is too short".
+
 **Lean, native_decide**: `blank_runs_native`, no halt in 10^7 steps (`lean/Blank.lean`).
 
 **Computed (trusted)**:
@@ -87,6 +93,13 @@ python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/gen_gadgets.py
 gcc -O2 -o cyc17 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/cyc17.c
 ./cyc17 2000000 12 nojump; ./cyc17 2000000 12     # same C lines
 ./cyc17 1500000000 60                            # 28 cycles, ~2 min, 1.5 GB
+python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/check_map.py far 60   # the laws of the cycle map and the 209 words, 3 minutes
+python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/check_walls.py   # the rule for gaps inside the word, 10 seconds
+python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/way_back.py   # the 374 cases of the way back, 2 seconds
+g++ -O2 -pthread -o leftparts holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/leftparts.cpp && ./leftparts test && ./leftparts 3000   # 693,470 left parts, no halt, 10 seconds
+python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/no_cut_works.py 65 67 5 3 5 1 5 3 3 1 7 1 7 7 3 5 3 1 5   # no table with cut 65, 15 seconds
+holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/lean/check_table.sh          # the 83 words, 3 minutes
+g++ -O2 -o exactcycles holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/exactcycles.cpp -lgmpxx -lgmp && ./exactcycles 125000 5000   # 10 minutes
 ```
 
 ## Layout
@@ -96,16 +109,200 @@ gcc -O2 -o cyc17 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/cyc17.c
 | `lean/Machine.lean`, `lean/Blank.lean` | the machine and bounded runs (generated) |
 | `lean/Gadgets.lean` | the fill sweep as the symbolic run writes it (generated) |
 | `lean/Macro.lean` | `fcfg`, `fill`, `fills`, the reach from blank tape |
+| `lean/CycleMap.lean` | one cycle as a map: the mod 4 rule, and the run from blank tape to cycle 15 by it |
+| `lean/Walls.lean` | long gaps inside the word: each part to the left goes through a cycle of its own |
+| `lean/Short.lean` | a gap too short for its left neighbour: three blocks join into one |
+| `lean/WayBack.lean` | the way back over any blocks: closed list of 374 cases without a halt |
+| `py/way_back.py` | finds that list, compares it with the Lean file and tests it on random runs |
+| `lean/LeftTable.lean`, `lean/check_table.sh` | the closed table of 83 words for the leftmost word (3 minutes) |
+| `py/left_words.py` | finds the 83 words |
+| `c/exactcycles.cpp` | the run cycle by cycle, exact, gaps as big numbers |
+| `c/randomgaps.cpp` | the same with random remainders, and forced coincidences |
+| `c/capclosure.cpp` | search for a closed table of whole tapes, long gaps and blocks known only by parity |
+| `c/chains.cpp` | one cycle on random chains of islands behind a long gap; counts halts |
+| `py/no_cut_works.py` | builds the tape that shows why such a table must contain a halt |
+| `c/leftparts.cpp` | complete lists of the left parts of the tape up to the first gap of B zeros |
+| `c/wayback.cpp` | the way back over random blocks behind two long gaps; counts halts |
+| `py/check_walls.py` | compares that rule with cell-by-cell runs and with the machine's own run |
 | `py/gen_gadgets.py` | writes `lean/Gadgets.lean` |
 | `c/cyc17.c` | simulator with the fill jump; prints every cycle start |
+| `c/cyclemap.c` | one cycle from a given P and K |
+| `c/pairsused.cpp` | how many pairs one cycle uses up, on random words |
+| `c/freegaps.c` | many cycles with random gap remainders; counts halts and different words |
+| `py/check_map.py` | checks the laws of the cycle map |
+
+## The cycle as a map on a short word (25 December 2026)
+
+Write a cycle start as `P 0^K 1 E>0`, where P now includes the last `1^3`. The first two points are now proved (next two sections); the rest is computed or observed.
+
+* **The long gap can be forgotten.** The next word P' depends only on P and K mod 4, and K' = 2K + c with c set by the same data. Checked for
+  1,200 words P with both odd remainders and three gaps each: 2,400 of 2,400 (in one of them two cycles are counted, because the start
+  between them has no `1^3` before the gap). K has to be long compared with P: the gaps tried are 2|P| + 160 and more. From blank tape, 16 cycles predicted
+  this way with a short gap all agree with `c/cyc17.c`.
+* **The same one level down.** Let P = `A 0^g 1^3` with g large (65 to 103 tried). The next word before that gap depends only on A, K mod 4 and g mod 8, and
+  the gap becomes 3g/2 + c: 1,392 of 1,392 cases. So the inner gaps grow by 3/2 per cycle, and their remainders come from a 3/2 map, like the bits of a coin.
+* **Few islands.** Read P after its first 5 cells in pairs of cells: only `11`, `10`, `00` occur at cycle starts. In about 210,000 cycle starts the stretches
+  without `00` were of about 18 kinds (`1110`, `11101110`, `1011111011101110`, ...), and no new ones came.
+* **A finite left end.** `c/freegaps.c` runs cycles and gives every gap of 33 or more zeros a new random odd length each time. In 5.9 million cycles
+  there was **no halt**, and the word before the first large gap took only **209 values**, nearly all of them seen in the first few thousand cycles.
+  Another 2.7 million cycles with new lengths for gaps of 17 or more had no halt either.
+  In the machine's own run (accelerated, 2,042 cycles, 10^1233 steps) every cycle after the fifth has one of these words there.
+* The words between later large gaps are not known to be finite in number: 806 different ones after 512,000 cycles, and still about a quarter more with each doubling.
+* **Other starting tapes** do halt: about 1% of random tapes of 30 cells (within 10^5 steps), and up to 1% of tapes made by joining two real words P at a
+  random cell. Joined at large gaps, none of about 23,000 halted.
+
+**What this suggests.** The machine probably never halts, and the reason would be a finite table: large gaps act as walls, and what stands between
+two walls moves through a table that does not depend on the lengths. This is a heuristic.
+
+**Tried and failed.** A closure with the tape right of the head kept exactly (as a pushdown stack) and the tape left of it cut at the
+last gap of G or more zeros, with counts of `10` capped, reaches a halt for G = 6 to 41. The abstract paths leave a long gap or a long run of `10` after
+far fewer cells than were put there. With K short compared with P the laws above fail too, so the caps would have to be longer than
+the words between the gaps (up to 160 cells); that was not tried, because the table would be far larger.
+
+## The mod 4 rule in Lean (25 December 2026)
+
+`lean/CycleMap.lean`, kernel only. Write `start K P` for `P 0^K 1 E>0`, with P any finite word.
+
+* **`mod_four`.** For every word P and every remainder of K mod 4, one of three things holds:
+  1. there are K0, K1 and P' such that `start (K0 + 4j) P` reaches `start (K1 + 8j) P'` for every j. So P' depends only on P and K mod 4,
+     and K' = 2K + c;
+  2. the machine halts from `start (K0 + 4j) P` for every j;
+  3. however many steps N are allowed, every long enough gap is still inside the cycle after N steps.
+* **Why it holds.** The fill sweeps leave fewer than four zeros of the gap, whatever K was, and a run of pairs `(10)^a 1` to the right. When the
+  head comes to the pairs, there are three possibilities. In state D it turns them all into zeros, and the next cycle starts. In state C it runs over them
+  and comes back, with one pair more. In the other states it uses up one pair. None of this depends on how many pairs there are,
+  so the run with the pairs only counted (`srun`) is the same for all larger numbers.
+* **How long is long?** Only the pairs used up matter. `lift` needs one symbolic run that ends, and then covers every longer gap of the same
+  remainder. For the word of cycle 5, `map5` gives the rule for every K ≥ 4: K' = 2K + 9, 2K − 1, 2K + 1, 2K − 1 for K = 0, 1, 2, 3 mod 4, with four
+  different new words. In a C++ copy of the symbolic run (`c/pairsused.cpp`), 20,000 random words of 300 cells never used up more than 20 pairs, and 95% of them used none.
+* **`reach15`.** Applying the rule ten times follows the run from blank tape from cycle 5 to cycle 15 (K = 97,687, a word of 270 cells), more than
+  1.59·10^9 steps, in the kernel. K and the length agree with `c/cyc17.c`, which counts 1,594,521,566 steps there.
+* The rule counts every start `P 0^K 1 E>0`, also when P does not end in `1^3`. `c/cyclemap.c` skips such starts and
+  then reports two cycles as one; that is the one exception in the tests above.
+
+Case 2 is not empty: words that halt exist (0.4% of the random words of 100 or 300 cells). Case 3 seems to happen when P has too few 1s to stop the fill sweeps,
+for example for the empty word (computed, not proved).
+
+## Long gaps are walls (Lean, 25 December 2026)
+
+`lean/Walls.lean`, kernel only. Let the word end in a long gap and an island: `P = A 0^g 1^3`, with A any finite word.
+
+* **`gap_law`.** Take K = 1 or 3 mod 4 (K was odd at every start of the run that we looked at). The head fills the gap `0^g` as it fills the big one, four zeros
+  per sweep. A sweep makes three new pairs there and uses up one pair of the block to its right. When s < 4 zeros are left,
+  the head works on A **exactly as if A stood alone in front of a big gap with that remainder**. So the next start is
+
+      A' 0^(2p) 1^3 0^(2m+3) 1 E>0,   g = s + 4k + c,   p + 1 = n1 + (b + 3k - n0),   m = 2 + 4i - t - k,   K = r + 4 + 4i,
+
+  where A', n1 and t come from one finite run for A with n0 pairs, and (c, b) is (2, 2) for r = 1 and (10, 7) for r = 3. In short: A' is the word the mod 4
+  rule gives for A and remainder s, g' is about 3g/2, and K' is about 2K - g/2. The gap has to leave enough pairs for A (n0 <= b + 3k), and
+  the big gap enough for the sweeps (k + t <= 2 + 4i).
+* **Any number of gaps.** `gap_trip` has the same form in its hypothesis and its conclusion, so it can be used again for
+  `A 0^g1 1^3 0^g2 1^3 ...`: one finite run for the leftmost word A decides the shape, and the gaps follow from their lengths.
+* **K even** (`stay0`, `stay2`): the head turns in the gap, and nothing left of the last three zeros is touched. `Z 0^3 1^3` becomes
+  `Z 1^2 0^3 1^3` or `Z 1^2 0 1^3`, and the gap K' gets the remaining zeros.
+* **Check.** `py/check_walls.py`: 300 of 300 random words with one to three gaps agree with cell-by-cell runs. In the machine's own run, all 15 cycles from 10 to 24
+  have the form `A 0^g1 1^3 ... 0^gj 1^3` with gaps of 19 or more. A has 46 to 84 cells there, and running only A gives the next start, word and gap, every time.
+
+In that part of the run the word is therefore a short word A and a list of numbers. For example, cycle 24 is A (64 cells) with gaps 55, 215, 7383 and K = 49,920,115.
+
+## A gap that is too short (25 December 2026)
+
+Each gap pays for the sweeps in the gap to its left, one pair per four zeros. If the left gap is more than about three times as long, the block runs out.
+
+* **The rule** (`sweep_join`, `sweeps_join` in `lean/Short.lean`, kernel). The next sweep then joins three blocks into one: the front block with n pairs, the
+  empty one, and the block after it with m pairs become a single block of n + 4 + m pairs. The sweeps go on, now paid by the block after that. So the short
+  gap and one island disappear.
+* **An exact and fast simulator.** With this rule a cycle costs only a few steps per gap, however long the gaps are. `c/exactcycles.cpp` starts at
+  cycle 5 and keeps the gaps as big numbers. It agrees with `c/cyc17.c` in K and the whole word at all 23 starts from cycle 5 to 27.
+  It ran **125,000 cycles, more than 10^75,000 steps, with no halt** (the old record for this machine was 10^5,835). K roughly doubles per cycle and
+  a cycle takes at least K^2/8 steps. At the end the word had 1,507 gaps of 16 or more zeros, and 8,769 joins had happened.
+* **The leftmost word has a closed table** (`left_table` in `lean/LeftTable.lean`, kernel). Let A be the word before the first long gap. There are 83 words such that a
+  trip from any of them, with 1 or 3 zeros left, ends, and leaves one of the 83 again (then only zeros, or at least 13 zeros and a rest). The trip uses up at most 6
+  pairs. So nothing goes wrong at the left end while the first gap stays odd and long enough. This replaces the 209 words found by random runs.
+* **The rest of the tape is not covered.** It would halt if B met `1 1` in one of the islands further right. `c/randomgaps.cpp` follows the
+  left part with random remainders: no halt in 10 million cycles from two starts, and only 32 islands between gaps of 16 or more, all found in the first 20,000 cycles. When it forces
+  rare coincidences (a block left with 0 to 8 pairs, 154,000 times in 2 million cycles), new islands keep coming (260), but there is still no halt.
+* **Tried, not finished.** A search for a finite table of everything right of the first long gap, with gaps of 5 or 7 and more zeros treated as unknown odd numbers, met no halt
+  in up to 8 million cases, but it did not close. The words left of the head took only about 145 patterns. What grew was the part right of the head: after a block of
+  exactly 0 pairs the pairs behind it are shifted by one cell, and the search has no block for that. (The next section shows that a cut this short cannot work.)
+
+## Long gaps are not interchangeable (25 December 2026)
+
+The plan was a finite table of tapes in which every gap of at least T zeros is only known by its parity. **For T up to 65 every such table that covers
+the machine's own words contains a tape that halts**, so it cannot prove that the machine never halts. All of this is computed, not proved in Lean.
+
+* **The example** (`py/no_cut_works.py`). Cycle 3,084 of the machine's own run starts with a word A of 54 cells and then
+  18 islands `111` (and more) with odd gaps of at least 65 zeros. Keep A and these islands, and only change the gaps to
+  7,912,364,543, 2,637,454,851, 879,151,619, ..., 555, 187 and 65 zeros, each about three times the next. One cycle later all gaps but the first are used up almost exactly. What is left is one gap of
+  11,868,546,813 zeros and behind it a chain of islands with gaps of 1 to 7. A table that only knows "odd, at least 65" cannot tell this gap from one of
+  67 zeros. With 67 zeros the machine halts in the next cycle, for both odd remainders of K. That halt was also run cell by cell.
+* **Why the machine itself avoids this.** To leave many short gaps in a row, each gap must be about three times its right neighbour. So the first gap is huge
+  compared with the whole chain, and it swallows the chain in the next cycle. A proof has to keep this relation between sizes; parities are not enough.
+* **The search** (`c/capclosure.cpp`). It keeps the numbers of zeros between the ones left of the head and the lengths of the alternating stretches right of it, so shifted blocks
+  are covered. In about 30 settings (3 to 7 numbers on the left, 2 to 5 on the right, cuts 7 to 17 and 6 to 12) none closed. Most met a halt; the larger ones ran out of time or memory
+  after up to 24 million cases without one.
+* **What seems safe** (`c/chains.cpp`, random words with a first gap of 61 to 459 zeros and up to 40 islands). Only islands `111` with odd gaps of 3 or more: no halt in 1.2 million words.
+  With gaps of 1 allowed: 40 halts in 600,000. With islands `1110111` or `10111110111` as well: 37 to 543 halts in 600,000. All need a chain that the first gap cannot swallow.
+
+## One visit per cycle: complete lists up to a gap of B zeros (25 December 2026)
+
+This section uses the sizes of the gaps. Computed, not proved in Lean.
+
+* **How the sizes move.** Up to small constants, a gap g with left neighbour h becomes (3g - h)/2, and the first gap becomes 3g/2. A gap that runs out is swallowed.
+* **Where halts come from.** In a cycle the head first goes left over all gaps to the first word, then runs back to the right. When it meets a block of exactly 0 pairs on the way
+  back, it turns left for a moment. As long as it does not come back to the first word, no halt was seen: none in more than 10 million random stretches of blocks (`c/wayback.cpp`),
+  and in 300,000 random tapes of chains (`leftparts random`) all 161 halts came after a second visit to the first word (5,377 other tapes with a second visit did not halt).
+  So the rule wanted is: **the head visits the first word only once per cycle.**
+* **A gap of B or more zeros protects itself.** While all gaps to its left are shorter than B, it only grows, because (3g - h)/2 > g for h < g. So the part of the tape left of
+  the first gap of at least B zeros depends only on itself and on the remainders of that gap, unless the head comes back over that gap from the right.
+* **The lists are complete** (`c/leftparts.cpp`). Start with the machine's own word at cycle 13, keep all smaller gaps exactly, and try both odd remainders in every cycle:
+
+  | B | left parts | halts | second visits | cycles with an empty block |
+  |---|---|---|---|---|
+  | 13 | 83 | 0 | 0 | 30 |
+  | 100 | 979 | 0 | 0 | 212 |
+  | 1,000 | 117,687 | 0 | 0 | 14,643 |
+  | 3,000 | 693,470 | 0 | 0 | 93,349 |
+  | 10,000 | 5,146,772 | 0 | 0 | 690,093 |
+
+  Every list ends, so it covers all remainders, not only those of the real run. All gaps of B or more were odd. In none of the 690,093 cases did the head cross even one gap on the way back. It went at most
+  10 zeros deep. With the halting tape of `py/no_cut_works.py` the same program does see the second visit, four crossed gaps and the halt.
+* **What is missing.** The rule for all B. A halt would now need the head to come back over a gap of 10,000 or more zeros. For that, several neighbouring blocks have to be used up almost exactly in the same cycle,
+  each gap being about three times the next. Sizes alone do not forbid this, so a proof would have to use which numbers can occur.
+  Heuristic: the number of left parts grows like B^1.7, while each such coincidence should have a chance of order 1/B. So three or more at once should become rarer and rarer, and
+  probably never happen. This is a guess, not a proof.
+
+## The way back cannot halt (Lean, 25 December 2026)
+
+`lean/WayBack.lean`, kernel only. After its trip into the first word the head runs back to the right in state D, over blocks `(10)^b 00 (10)^b' 00 ...`.
+
+* **The theorem** (`after_trip`). Let the head stand in state D in front of at least 2 pairs, with any word P to its left and any blocks after that, of any sizes and in any number.
+  If the machine halts from there, then the head came back to P first (it stood at most four cells away from it). `way_back` says the same for any tape on the left and
+  any sequence of pairs `10` and `00` on the right, also an endless one. It also covers all later cycles, as long as the head stays away from P.
+* **So a halt can only happen during a trip into the first word.** With blank tape instead of P the machine never halts (`never_halts`).
+* **Why it holds.** Read the tape in pairs of cells. The head leaves a pair after at most six steps, and only few patterns of pairs occur near it. Direction, state, two pairs to the left, three to the right
+  and one bit (is there a `01` further right?) give a closed list of 374 cases, and none of them halts. Shorter windows do not close.
+* **What is left** is the second visit. The first visit of a cycle is covered by `left_table` while the first gap is odd and long enough. A second visit within the same cycle finds the word
+  in another phase, and then a halt is possible: the tape of `py/no_cut_works.py` is an example.
+
+**How often do neighbouring blocks run out together?** The head turns left on its way back when it meets an exactly empty block, and in the tests it came back over a whole gap only when several neighbouring blocks had run out. `c/leftparts.cpp` now counts them, over
+the complete lists of the section before (computed; empty when the way back starts):
+
+| B | 1 empty block | 2, apart | 2 in a row | 3, all apart | 3, two of them in a row | 3 in a row, or 4 |
+|---|---|---|---|---|---|---|
+| 100 | 182 | 27 | 3 | 0 | 0 | 0 |
+| 1,000 | 12,070 | 2,281 | 289 | 3 | 0 | 0 |
+| 3,000 | 76,525 | 13,554 | 3,258 | 9 | 3 | 0 |
+| 10,000 | 584,057 | 96,024 | 10,000 | 9 | 3 | 0 |
+
+The number of parts grows sevenfold from B = 3,000 to 10,000, but no new case with three empty blocks came, and three in a row never occurred. This supports the guess that
+such coincidences stop, but it does not prove it.
 
 ## For later
 
-- **The passes as a map.** Prove the two passes over the prefix with `symtm.prove`, for prefixes given as words over
-  `1^3 0^a`, `1 0`, `1^5`. That gives an exact cycle map `(P, K) -> (P', 2K − c)` and a cycle-level simulator
-  needing only O(|P|) work per cycle.
-- **Then the prefix.** Study it as a map of its own. Its gaps look like a nested bouncer: each gap fills at its own
-  rate. A non-halting proof would need a description of the reachable prefixes that keeps `B>1 1` away.
+- **A second visit needs how many empty blocks?** Find the least chain of blocks after which the head comes back to the first word, for any sizes of the other blocks. If it takes three empty blocks in a row,
+  it is enough to exclude those.
+- **Which numbers can occur?** The gaps follow g' = (3g - h)/2 plus a constant from a short list. Look for a reason modulo powers of 3 why three neighbouring gaps never run out together.
 
 ## Remainder classes (family survey)
 

@@ -22,21 +22,40 @@ The tape is a list of blocks that the machine keeps in two spellings and flips b
 
 The leftward pass rewrites each block `1^n 0` as `(10)^k 1` with k = floor(n/2) + 1 (so 1^3061 becomes (10)^1531;
 checked at all 12 such pairs of records in the first 3·10^7 steps, for every block but the one next to the right
-end, which is still being written). Between two flips the head bounces many times at the left end while a marker `00` travels right
-through the `(10)` runs (three copies of `10` further per visit, early in the run), and this inner bouncer reorganizes the block lengths;
-its exact effect on the list is not worked out. The left end grows like the square root of the steps; the right end
-grows very slowly (from cell 25 at 10^5 steps to cell 36 at 3·10^6).
+end, which is still being written). Between two flips the head bounces many
+times at the left end; each bounce is one sweep of the counter list below, and it changes the list by one carry. The left end
+grows like the square root of the steps; the right end grows very slowly (from cell 25 at 10^5 steps to cell 36 at 3·10^6).
+
+## The rule (25 December 2026)
+
+This machine runs the counter-list map of [`1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---`](../1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/README.md), whose
+table it has (in a mirror, other state names, another start). A sweep starts with the head in D on the leftmost cell, reading 0. The tape
+to its right is then a list of counters `(10)^c` with single separator cells, the counter nearest the head being the last one. Per
+sweep that counter gains 3 and the carry takes 1 from one counter further on: the parities of the counters are a binary counter. When the
+carry meets an empty counter or the far end, the list is rebuilt. The full table is in the README of that machine.
+
+**Proved in Lean** (kernel, `lean/Rebuild.lean`, `Trigger.lean` and `FourRuns.lean` in that folder):
+
+* `solid_halts_iff`: this machine halts from blank tape **exactly when** the map, started from the list with the single counter 1
+  (reached at step 3), reaches its halt: an odd counter, a separator 1, an empty counter, a separator 1.
+* `solid_no_halt`: it never halts if no visited list has an empty counter whose far neighbour is exactly 1 with a separator 1 behind it.
+
+**Checked** (`py/via_twin.py`): all 1,193 sweeps of the first 3·10^6 steps follow the rule. The accelerated rule ran **10^1240 sweeps
+without a halt** (16 minutes). Over the first 10^368 sweeps there were 3,199 rebuilds at an empty counter; the neighbour was never below 103, and
+the separator behind it was 0 every time, where a halt needs 1.
 
 ## Status
 
-Open. Lean: the halting configurations and 10^7 steps (`lean/Blank.lean`), and two shift rules for runs of `110`
-and `011` (`lean/Shifts.lean`, kernel). Simulation: no halt in 10^9 steps.
+Open, but now a question about one explicit map. A halt looks very unlikely: it needs a counter of exactly 1 in the right place, and
+the counters met there grow. Lean here: the halting configurations and 10^7 steps (`lean/Blank.lean`), two shift rules
+(`lean/Shifts.lean`).
 
 ## Next steps
 
-Write the inner bouncer as a rule on the sparse list (where the marker enters, what it does at each `1` separator),
-which should give a map from one solid list to the next; then look for an invariant of that map that excludes the
-halting transition F1.
+Show that at every rebuild at an empty counter the neighbour has a separator 0 behind it (then `solid_no_halt` applies). A separator
+1 there is cleared as soon as the carry passes that neighbour, which happens at least once in every few sweeps that touch the
+emptying counter. So the bad case needs that counter to be tiny already when a rebuild sets the separators to 1. That is still a
+coincidence of sizes, so it may be as hard as the question for the other three machines.
 
 ## First look
 
@@ -62,6 +81,9 @@ direct simulator after 2,000,009,926 steps (`python3 holdouts/1RB0LB_1RC0LA_1LB0
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---/lean/check.sh
+holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/lean/check.sh        # the map, solid_halts_iff, solid_no_halt
+python3 holdouts/1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---/py/via_twin.py check 3e6
+python3 holdouts/1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---/py/via_twin.py far 1240 1200
 ```
 
 <!-- related machines: written by holdouts/related.py -->

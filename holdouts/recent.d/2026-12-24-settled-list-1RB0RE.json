@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "The tape of 1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC is one list of numbers",
+ "text": "The two encodings on the tape are two spellings of one list of numbers. Lean proves that every settled list, a condition on the numbers mod 4, passes under the head unchanged and moves 14 cells right in each period, for any length. Only a few unsettled numbers near the turning point get rewritten, in an order that looks random. The machine is not decided.",
+ "rests": "kernel",
+ "machines": [
+  "1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC"
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-21",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---: fuel that ends with the gap, in Lean",
+ "text": "Toward exhaustiveness for brainstorm item 6. <code>fuel_gap_odd</code>, <code>fuel_gap_even</code>, <code>fuel_gap_solo</code> (<code>lean/FuelGap.lean</code>): when the fuel is one pair longer than an odd gap, Q and its run become a mover 3c+8 on a 1, and a transfer starts on the next level (as in a nesting, or via an un-nesting with run 0 when nothing is behind the fuel). Both cases in the run (bounces 100 and 10,769) are as predicted, so every event block_sim.py rule checks to 1.88&times;10<sup>12</sup> steps is a theorem. Kernel, axioms propext and Quot.sound. Open: the whole-tape invariant.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---"
+ ]
+}

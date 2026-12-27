@@ -1,0 +1,38 @@
+# python3 depth.py (automata; words of length 6 and 10)
+level 0 (left edge): [{0: 1, 2: 2}, {2: 2}, {0: 1}]
+level 1: minimal automaton 34 states; words of length 6: 27, 10: 36
+level 2: minimal automaton 176 states; words of length 6: 152, 10: 269
+level 3: minimal automaton 743 states; words of length 6: 741, 10: 1698
+level 4: minimal automaton 2312 states; words of length 6: 2179, 10: 9698
+level 5: minimal automaton 6412 states; words of length 6: 3610, 10: 50927
+level 6: minimal automaton 14398 states; words of length 6: 4096, 10: 199626
+level 7: minimal automaton 25460 states; words of length 6: 4096, 10: 501205
+level 8: more than 400000 subsets, stopped (148 s)
+
+# groups, two units
+M=2 units 25: starts 634, configurations 43814 (complete), halting arrivals 0, trouble 0, longest 145 cells
+configurations that some rhythm makes halt: 0; starts among them 0
+
+# groups, three units, rhythms of depth 0 to 7
+M=3 units 25: starts 16300, configurations 27032382 (complete), halting arrivals 2786, trouble 0, longest 240 cells
+configurations that some rhythm makes halt: 26525904; starts among them 11704
+rhythms of depth 0 (3 states): product states 84964 (complete), halts 0
+rhythms of depth 1 (34 states): product states 523819 (complete), halts 0
+rhythms of depth 2 (176 states): product states 1684997 (complete), halts 0
+rhythms of depth 3 (743 states): product states 4527239 (complete), halts 0
+rhythms of depth 4 (2312 states): product states 10371135 (complete), halts 0
+rhythms of depth 5 (6412 states): product states 21404661 (complete), halts 0
+rhythms of depth 6 (14398 states): product states 39190714 (complete), halts 0
+rhythms of depth 7 (25460 states): product states 64901556 (complete), halts 0
+
+# rhythmcheck, automaton of depth M, 2500 tapes each
+M=1: 297500 phase differences read, outside the automaton 0
+M=2: 197922 phase differences read, outside the automaton 0
+M=3: 160834 phase differences read, outside the automaton 0
+M=4: 133958 phase differences read, outside the automaton 0
+
+# rhythmcheck, control: automaton one depth too low
+automaton of depth 0, M=1: 1000 tapes, 10834 phase differences read, outside the automaton 919
+automaton of depth 1, M=2: 1000 tapes, 8905 phase differences read, outside the automaton 652
+automaton of depth 2, M=3: 1000 tapes, 15955 phase differences read, outside the automaton 494
+automaton of depth 3, M=4: 1000 tapes, 33588 phase differences read, outside the automaton 315

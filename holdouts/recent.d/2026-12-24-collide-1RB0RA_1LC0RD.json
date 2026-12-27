@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: a colliding pair in front does not make three units halt",
+ "text": "For 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB, a complete search (232,798,074 states) covers any row of ordinary far-apart units, then two units that may collide, then three units that may collide: no halt. A halt of three units needs a rhythm that breaks the rules of ordinary rows at least 3 times. With any number of colliding pairs the set of rhythms did not close, so that case is open, as is the machine.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}

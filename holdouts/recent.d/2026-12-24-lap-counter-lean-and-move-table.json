@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "The lap counter of one machine proved in Lean with a halting criterion; a complete move table for another",
+ "text": "For 1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF Lean now proves the lap on a window of arbitrary bits (complement, then increment), the first of its two regimes on the whole tape for all sizes, and an exact way to halt: after an odd left turn the sweep runs in a second mode, and the machine halts when that mode reaches the right end without meeting two 0 bits in a row. The second regime and the changes of regime are not proved. 1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF is stated as twelve moves on runs of 1s, each proved in Lean and together equal to the machine on 2&middot;10<sup>7</sup> steps; a halt can only happen at the right end, behind a block of 1s that two proved wall rules rebuild, and that block never shrank between 1,459 extensions. 1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC and 1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF each have an active zone and a static trail (measured). None is decided.",
+ "rests": "kernel",
+ "machines": [
+  "1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF",
+  "1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF",
+  "1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC",
+  "1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF"
+ ]
+}

@@ -1,5 +1,8 @@
 # 1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RC---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 21160. A row of frozen blocks of 001 on the left and one live block on the right that a sub-bouncer keeps refilling: at each full return the live block (001)^a (011)^b becomes (001)^(a+b+7) (011)^b', and now and then it splits off a new frozen block.
 
 | state | read 0 | read 1 |

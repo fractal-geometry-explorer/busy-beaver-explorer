@@ -1,0 +1,48 @@
+{
+ "dir": "holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Map"
+ ],
+ "lean_exit": 0,
+ "lemmas": 17,
+ "instances": 204,
+ "confirmed": 204,
+ "exact": 192,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "binder type not filled": 3
+ },
+ "tables": {
+  "1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE": 204
+ },
+ "other_theorems": 99,
+ "skip_detail": [
+  "H107208.reach_of: a binder of a type the fuzzer does not fill",
+  "H107208.reach_or_eq_trans: a binder of a type the fuzzer does not fill",
+  "H107208.reach_trans: a binder of a type the fuzzer does not fill"
+ ],
+ "lemma_instances": {
+  "H107208.blank_27": 12,
+  "H107208.l1": 12,
+  "H107208.l1c": 12,
+  "H107208.l2": 12,
+  "H107208.l3": 12,
+  "H107208.l4": 12,
+  "H107208.l5": 12,
+  "H107208.l5c": 12,
+  "H107208.l6": 12,
+  "H107208.w1": 12,
+  "H107208.w1'": 12,
+  "H107208.w1c": 12,
+  "H107208.w2": 12,
+  "H107208.w3": 12,
+  "H107208.w4": 12,
+  "H107208.w5": 12,
+  "H107208.w5c": 12
+ }
+}

@@ -1,6 +1,9 @@
 # 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF
 
-bbchallenge id 58953. One of the six-state holdouts whose halting from blank tape is open.
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a Lean proof that uses native_decide. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
+bbchallenge id 58953. One of the six-state holdouts. **It halts** (trusted computation, 21 December 2026, checked a second way on 23 December; see below).
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -31,7 +34,11 @@ right end; the closest call was `B> 0 1 0 0` (6 times).
 
 ## Status
 
-Open. Lean reduces it to one list question: it halts only if the list machine `astep` fails from step 48 (`lean/Start.lean`).
+**Halts** (Lean theorem `halts : HaltsFromBlank`, 23 December 2026; kernel-checked lemmas and 17 statements evaluated by
+compiled Lean code, section "The halt as a Lean theorem" below). First found by computation on 21 December 2026: Lean
+reduces the machine to one list question, it halts only if the list machine `astep`
+fails from step 48 (`lean/Start.lean`). It does fail, at list step 245,194,932, and the tape of that list state halts
+6,630,055,723 steps later (section "The list program fails" below).
 
 - **Lean, kernel** (`lean/Rules.lean`, from `py/rules.py`): `b_run`, `f_run`, `e_run`, `a_run` (the sweep rules),
   `halt_shape` (`B> 0 0 1` reaches D on a 1 in 2 steps), `halt_after_shape`. `lean/Blank.lean`: no halt in 10^7 steps.
@@ -40,6 +47,144 @@ Open. Lean reduces it to one list question: it halts only if the list machine `a
 - **Heuristic**: the sweep picture, frozen right part, deep sweeps 3.1 times apart (`c/samples.c`).
 - **Computed, negative**: `bbtools.ctl` K = 2..6 closes but allows halts (its right automaton doubles with K); n-gram
   CPS widths 3..7 fail.
+
+**The near-end orbit finds this halt (23 December 2026).** The README of `1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF` ("The near end runs on its own", `c/nearend.cpp`) follows only the nearest 2,500 letters of the zone. From this start (`START=E`) it stops at the same epoch with the same failure and the same 96 near letters as the exact run, and the real table run on that near end halts in state B, 21 cells left of the right end, for every far part tried. The same near end is predicted for `1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB` at a zone of about 2·10^18 letters (unconfirmed).
+
+## The list program fails (21 December 2026)
+
+**Result.** Run exactly from the start of `lean/Start.lean` (`EO [b,a,b,a,a,a]`, p = 1), `astep` returns none at list
+step 245,194,932 (counted as `c/startlist.cpp` counts): "even bounce blocked by far part". E read the last 1 at list
+step 245,194,928 with no crossing and a zone of 184,168,219 letters (nearest letters `1010001010100010`); the zone
+became the far part of a crossing and the fourth bounce of that crossing is an even bounce that the far part blocks.
+On the way: 135,803,200 plain turns, 109,391,693 crossing turns, 39 times E on the last 1, the last dangerous crossing
+start at list step 52,826. Epochs end at list steps ..., 887,530, 1,555,356, 2,729,832, 4,790,585, 8,406,094, 14,748,926,
+25,877,469, 45,402,993, 79,644,783, 139,738,814 and 245,194,928, about 1.75 times apart.
+
+The tape `cfg` of the last list state (about 7.4·10^8 cells), run with the plain simulator (`c/halt.cpp`), halts after
+6,630,055,723 steps, on D reading a 1 (the Pascal table's B), with **322,296,372 ones** on the tape. There is no break
+(D with a 1 in one of the two cells ahead) before that. From blank tape that is 38,327,816,444,997,519 transitions in all, and the halting step is number
+38,327,816,444,997,520 (exact count, 23 December; section below).
+
+What it rests on: the Lean simulation of the list program (each list step is a stretch of the machine's run:
+`lean/Start.lean` and the ported list files), the computed orbit, and the final direct run. The halt is not a Lean or
+Coq certificate. Both computations were redone independently on 23 December (next section).
+
+**How (`c/jump.cpp`): block jumps.** Store the zone far end first. Away from the near end a plain bounce maps it to
+`Z' = x^2 Z/(1+x^2) + b·x/(1+x^2)` over GF(2), with `b` = 1 xor the zone's parity: even and odd positions never mix,
+the even class gets no constant, and a sweep can stop at position k only where `Z'[k] = Z'[k+1] = 1`. So if the even
+class is zero below an even cut `a` it stays zero there, no bounce stops below `a`, and the odd class `U` (q < a/2)
+runs `U -> b/(1+y) + yU/(1+y)`. Above `a` (the window) the bounce needs from below only the parity `S_j` of `U_j`:
+
+    S_j = XOR_{e subset of Q-1-j} V[e]  xor  XOR_{i<j, (j-i) subset of a/2} b_i,     V[e] = XOR_t U_0[a/2 - Q + e - tQ]
+
+(Lucas' theorem; `Q = 2^LB` bounds the block). A block costs one pass to build `V`, a subset-sum transform of size Q,
+the window's bounces with the exact bit-parallel code of `c/startlist.cpp`, and one pass to rebuild
+`U_J = y^J U_0/(1+y)^J` + a part of period Q. In a crossing the far part is the bulk (it is swept only on even
+bounces, with b = its parity) and the near part plus the near end of the far part are the window. Any bounce that
+leaves these shapes is done by the exact step. About 1,000 times faster than the plain list program at these sizes.
+
+**Checks.** `./jump test` compares the full state with the plain program after every block: 10^6 list steps from
+starts A, D and E. Same full state as the exact run at list step 65,124,403 of start D (the long-run job of
+1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB), and after 20,000 exact steps from this orbit's list steps 1.5·10^8
+(a crossing) and 2.32·10^8 (a plain phase). Runs with LB = 10, 12, 13 and different margins reach the byte-identical
+failing state.
+
+**The slow twin** 1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA: the first break of this run is this halt (`D> 1`), where
+the twin (on the same tape, `sim_at_D`) writes 0 and goes on (`break_one`). Run on from there it does not halt in
+3·10^10 steps, so the twin stays open.
+
+    g++ -O3 -march=native -fopenmp -o jump c/jump.cpp && START=E LB=12 ./jump run 245194932 E.bin   # ~20 min
+    g++ -O3 -march=native -o halt c/halt.cpp && ./halt E.bin 10000000000
+    TWIN=1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA H2=30000000000 ./halt E.bin 10000000000
+
+## The halt checked a second way (23 December 2026)
+
+**Result.** Everything in the section above reproduces, with programs that share no code with `c/jump.cpp`:
+
+- **The last stretch.** `c/replay.cpp` builds the tape of `cfg` of the failing list state from the Lean definition
+  (`lit.h`: `cfg`, `astep` and their parts written out literally) and runs this machine's own table
+  `1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF`. It halts after 6,630,055,723 transitions, in D reading a 1, with
+  322,296,372 ones on the tape, and D never has a 1 in the two cells ahead before that (no break). The literal
+  `astep` returns none on that state: the right sweep over the far part (184,168,205 letters) of an even crossing
+  bounce reaches its near end in state E.
+- **The 245,194,932 list steps.** `c/pv.cpp` runs the list program bounce by bounce with no closed form for many
+  bounces (no Lucas theorem, no power series). A sweep of the far list is `Z'[0] = 0`, `Z'[k+1] = Z'[k] xor q[k]`,
+  `q[k] = c xor Z[0] xor ... xor Z[k-1]`, with `c` one bit made from the far list's parity; it is causal from the far
+  end. So for a block of about 1,000 list steps the program first runs the last few hundred letters, the near part
+  and the frozen word literally, taking each sweep's parity from a hint file, and then takes the rest of the far
+  list through the same sweeps in cache-sized pieces, which gives the true parity before each sweep. Every hinted
+  parity is checked against it (184,132,481 checks, none failed), so a wrong hint can only stop the program. The hints
+  (one bit per list step) are written by `c/jump.cpp` with `HINT=file`. Run in 34 segments between checkpoints of
+  `c/jump.cpp` (7.8 core-hours): at the end of every segment the state is identical to the block-jump
+  program's, up to the failing state itself (`data/pv_segments.txt`).
+- **Exact step count.** `c/pv.cpp` also counts the machine steps of every list step. From the first right turn
+  (step 48) to the failing list state that is 38,327,809,814,941,748 steps, so the machine makes
+  **38,327,816,444,997,519 transitions from blank tape** (about 3.832·10^16) and the halting step is number 38,327,816,444,997,520.
+  The earlier figure of 8·10^16 was a rough estimate.
+- **Lean, kernel** (`lean/HaltCert.lean`): `arun_steps_fin` (a finite run of the list program is a run of the
+  machine) and `halts_of_list_run`: if `arun k (EO [b,a,b,a,a,a] none true) = some S` and the machine halts from
+  `cfg S`, it halts from blank tape. The two hypotheses are exactly the two computations above.
+
+**What this is and is not.** The decision still rests on computation: two programs for each half, agreeing, and a
+kernel-checked statement of what the two halves must show. It is not a Lean or Coq certificate of the computations
+themselves. (Later the same day the two computations were redone inside Lean, next section.)
+
+**Checks of `c/pv.cpp`** (`./pv selftest 20000`): the sweeps below the cut against their bit-by-bit definition;
+328,145 random list states stepped as the literal `astep` does (and 71,855 on which both return none); for 81,998 of
+them the raw machine run from `cfg a` for the counted number of steps is exactly at `cfg (astep a)`; 20,000 list steps
+of the real orbit against the literal `astep`; the machine from blank tape is at `cfg` of list state 3,000 after
+exactly 48 + 5,875,837 steps. The first 3·10^6 list steps were also run with four different block sizes and margins,
+with the same result.
+
+    g++ -O3 -march=native -o pv c/pv.cpp && ./pv selftest 20000
+    g++ -O3 -march=native -fopenmp -o jump c/jump.cpp && START=E LB=12 HINT=h.bin ./jump run 245194932 E.bin
+    PV_STEPS=1024 PV_MT=128 PV_MX=4096 CK=pv.ck EXPECT=E.bin ./pv run E 245194932 h.bin     # about 8 core-hours
+    PV_STEPS=1 ./pv run E.bin 245194933        # astep returns none
+    g++ -O2 -o replay c/replay.cpp && ./replay E.bin 20000000000
+
+## The halt as a Lean theorem (23 December 2026)
+
+**Result.** `theorem halts : HaltsFromBlank` for 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF, accepted by Lean. Every
+reasoning step is checked by the kernel; the only other ingredient is `native_decide` on 17 closed Boolean
+statements, that is, compiled Lean code evaluating Lean functions whose meaning is proved (axioms: `propext`,
+`Classical.choice`, `Quot.sound` and one `native_decide` axiom per evaluated statement). No C++ result is trusted:
+the C++ programs only supply hints and the expected states, and a wrong hint or state makes an evaluation fail.
+
+- **The list run in 16 segments.** `segRun P N H H2 ps` (`lean/Seg.lean`) runs `N` steps of the list program
+  `astep` on a packed state: the last few hundred letters of the far list, the near part and part of the frozen word
+  as lists, the rest of the far list (every other letter is `a` there) and of the frozen word as two big numbers.
+  `segRun_sound`: its result is the state after `N` steps of `arun`, up to moving leading `a`s of a crossing's far
+  part to the near part, which does not change the tape (`cfg_nf`). The far part is taken through `J` sweeps at
+  once by one checked equation over GF(2): for the sweep constants `c`, `(1+y)^J Y = y^J u + C(c)` modulo
+  `y^(m+J)` pins the new far part `Y` (`bulk_blockG`, `lean/Bits.lean`; the candidate `Y = (y^J u + C)(1+y)^(2^T-J)`
+  is not trusted). The parities the short part needs come from two hint streams (one bit per list step each, from
+  `c/jump.cpp` and `c/pv.cpp`), and every hinted parity is compared with the true one before a block counts.
+  The 16 theorems `seg_A : segRun par (B - A) H_A H2_A B_A = some B_B` cover list steps 0 to 245,194,932 (15 segments
+  of 15,728,640 list steps and one of 9,265,332); the boundary states `B_X` are literals of up to 23 MB, read from
+  files by a small elaborator (`lean/CertLit.lean`). Each took 19 to 47 minutes of compiled evaluation
+  (8.3 core-hours in all, four at a time).
+- **The last stretch** (`lean/Tail.lean`). At list step 245,194,932 the even crossing bounce is blocked: the right
+  sweep over the far part comes back to the lone 1 in state A. From there the machine makes nine more passes over
+  the whole tape (A turns on a 1, left sweep from C, left end, right sweep back: `passG`, from the sweep lemmas of
+  the list program), the turning point moving two cells to the right each time, and then meets D on a 1 seven cells
+  left of where the stretch began. The few steps to the right of each turning point are run by a plain simulator on
+  a finite list of cells (`loc`, `loc_sound`). `tail_halts : firstRun ps = true -> Halts (cfg (absP ps))`, and
+  `firstRun B_245194932 = true` is the 17th evaluated statement (8 seconds).
+- **Assembly** (`Final.lean`, written by `cert/gen.py`; a copy is `data/cert/Final.lean`): the segments chain by `Reach.trans`, and
+  `halts_of_chain` (`lean/Chain.lean`) with `halts_of_list_run` gives the theorem. Log: `data/cert_final.log`;
+  per segment: `data/cert_segments.txt` (duration and the sha256 of each module text and hint file).
+
+**What it rests on.** The Lean kernel for all lemmas (`lean/check.sh`), and the Lean compiler for the 17 evaluations
+(level "native", as for the 10^7-step run of `lean/Blank.lean`). The boundary states and hints are not in the
+repository (about 0.4 GB); they are recomputed by the commands below, and the theorems are about the regenerated
+files, whose sha256 sums are in the logs.
+
+**To check** (about 20 core-hours, 5 hours on 4 cores; `cert/job.sh` is also the program of the four `longrun` jobs):
+
+    . /etc/profile.d/lean.sh
+    holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/cert/stage.sh /tmp/stage && cd /tmp/stage
+    for J in 0 1 2 3; do LR_CKPT=/tmp/ck$J bash job.sh $J & done; wait      # work folder /home/user/certwork
+    cert/final.sh /home/user/certwork /tmp/ck0 /tmp/ck1 /tmp/ck2 /tmp/ck3    # from the machine's folder
 
 ## Pascal's triangle (21 November 2026)
 

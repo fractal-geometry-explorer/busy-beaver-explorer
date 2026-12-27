@@ -1,0 +1,31 @@
+{
+ "1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---": {
+  "machine": "1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---",
+  "theorem": "PhaseMap.lean: halts_iff through CP.next_lands (tools/lean/TM/ClockPhase.lean). CP.next takes least witnesses by classical choice; fzNext computes the same value by counting P-steps (Piter is monotone, Piter_none_mono), with caps instead of the unbounded searches.",
+  "spec": "clockphase_74449.py",
+  "orbit": {
+   "matched": 303,
+   "last_k": 374,
+   "raw_steps": 27179967,
+   "end": "map step cap (400)",
+   "mismatch": null,
+   "max_gap": 5592684,
+   "last_raw": 27179967
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 600,
+   "inside_ok": 570,
+   "inside_halt": 30,
+   "inside_out": 0,
+   "outside": 0,
+   "outside_agree": 0,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 123
+ }
+}

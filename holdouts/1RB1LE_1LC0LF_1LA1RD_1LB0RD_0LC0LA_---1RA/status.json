@@ -11,23 +11,23 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "It is a binary counter in disguise. At the left end a solid block of 1s grows by four cells per overflow, and each overflow comes about twice as many steps after the previous one. The rest of the tape is a word of blocks <code>1^k</code> separated by <code>110</code> and runs of <code>10</code>, which changes slowly. Around step 3.8&middot;10<sup>8</sup> the word was used up and the run restarted with a longer one."
  ],
- "asof": "Status as of 16 November 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>10</sup> steps.",
-  "<b>Where a halt would come from.</b> The machine halts only in state F reading 0, and F is entered only from B reading 1 and stepping left (<code>0LF</code>). In the first 10<sup>8</sup> steps that happens 11,363,688 times and F always reads a 1.",
-  "<b>What a proof needs.</b> A token model of the counter with rules proved for all digit words (as for 1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD), then the overflow law (measured exactly: gap 2D + 20) and the epoch change."
+  "<b>The question is open.</b> The exact halting condition is proved in Lean, with a token model that covers every case. No halt in the first 2<sup>83</sup> steps by the kernel alone, in the first 2<sup>455</sup> with <code>native_decide</code>, and in the first 2<sup>25036</sup> in C++.",
+  "<b>Where a halt would come from.</b> State E meets a gap of exactly one 0 with another 0 behind the next 1. The digits of the counter forbid this. The odd block made each time the right end is used up does no harm by itself, which is now proved: a halt needs an irregular list of gaps at such a time, later than step 2<sup>83</sup>.",
+  "<b>What a proof needs.</b> A measured law says when the odd block disappears in time: always, unless a small number m at the right end has counted down to 1. The law holds only for lists with a long right end, and it is not proved. Half of it is: once the tape holds only digits right of the head and no nonzero gap left of it, the next list is regular. What is missing is that such a moment is always reached. After m = 1 the list is irregular, and short lists exist that halt then, but with the right end of the real run none of 935,523 random visits halted. A long right end alone is not enough, which is proved: a list with the right end of the real run and a heavy run of gaps further left leads to an irregular one. The real run has stayed far from that shape."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "25 December 2026",
   "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "A counter of counters with exact overflow law (gap 2D + 20) and epoch restarts; F always reads a 1 so far, and the epoch change is not described, so no halting mechanism is located.",
-  "proof": "No random model yet.",
-  "basis": "none: no map or random element in the repo yet",
+  "p_ever": "below about 1 in a million",
+  "p_hunt": "negligible: the list has 151,257 gaps at 2^25036 steps, and halts were seen only with short right ends",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "walk",
+  "model": "At each reset the right end is in a state A(m) or B(m), and a bit moves it: A(m) to B(m) or A(m - 1), B(m) to A(m + 2) or itself. The bit behaves like a fair coin, so m drifts up and falls to 1 with chance about 6% from the last reset seen. Only the list after A(1) is irregular. In 935,523 random visits to A(1) with two or three runs of the real right end there was no halt (6 in 693,855 with one run), so a halt after such a visit has a chance below 1 in 300,000 (rule of three), and the real list is far longer than the random ones.",
+  "proof": "That a digit moment is reached from every list in which no run of gaps 0 and gap behind it both weigh about as much as everything to their right, and that the next list has this property again. A long right end alone does not suffice (proved).",
+  "basis": "py/resets.py and c/tokens.cpp recover: the real run and random lists",
   "confidence": "low"
  },
  "claims": [
@@ -36,6 +36,84 @@
    "title": "The halting configurations",
    "text": "The machine stops exactly when it reads the symbol of a halting transition (F0); the generated statement covers every configuration.",
    "where": "<code>step_none_iff</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Exactly when it halts",
+   "text": "The tape is always a list of gaps (0s and then a 1) left of the head and a list of blocks (a 0 and then 1s) right of it. Thirteen rules on these lists cover every case, each with its exact number of machine steps. The machine halts from blank tape if and only if this token run reaches a frame with state E on a first gap of exactly 1 whose second gap is not 0.",
+   "where": "<code>halts_iff</code>, <code>mstep_none_iff</code>, <code>mstep_sound</code>, <code>lean/Tokens.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Exponential jumps",
+   "text": "A block <code>1^(4d+1)</code> is a digit d. One trip of the head over the digits applies a map that does not depend on the left tape, and 2<sup>d</sup> trips merge the digit d with the digits behind it. With 2<sup>b</sup> trips the first gap falls by 4 and the first digit rises from b + 1 to b + 2, or a gap 3 is pushed and it falls from b + 2 to b + 1. Proved for all digit words.",
+   "where": "<code>lean/Jumps.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No halt in the first 2<sup>83</sup> steps",
+   "text": "The accelerated token simulator, proved to be a run of the machine (<code>go_sound</code>), evaluated by Lean's kernel.",
+   "where": "<code>runs_kernel</code>, <code>lean/FastRun.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 2<sup>455</sup> steps",
+   "text": "The same simulator, evaluated by compiled code.",
+   "where": "<code>runs_native</code>, <code>lean/FastRun.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 2<sup>25036</sup> steps",
+   "text": "The token simulator with the jumps, in C++, 16 minutes. All 22 resets are listed; since 2<sup>13</sup> steps each follows the law and has digit moments before it. Its rules agree with the raw machine on 6,000 random frames (178 of them halting) and its jumps with the rules on 3,437 random frames (<code>py/tokens.py test</code>). The step count is a lower bound.",
+   "where": "<code>c/tokens.cpp</code>, <code>py/tokens.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A regular list is safe until the next reset",
+   "text": "A reset is a time when the word right of the head is used up and p ones are left, p odd and at least 7. The list of gaps is regular if its nonzero gaps are 3 mod 4 with multiples of 4 gaps 0 between them, before the first and after the last, but for one more gap 0 allowed at the far left (the bit). From a reset with any regular list the machine cannot halt before it passes another reset. The proof is a finite set of tape patterns (5,670 triples of a state and two automaton states), closed under every step, checked by the kernel. After the next reset it can halt: the single gap 7 with 7 ones is a regular list that does.",
+   "where": "<code>safe</code>, <code>regular_can_halt</code>, <code>certReset_check</code>, <code>lean/Safety.lean</code>, <code>lean/SafetyCheck.lean</code>; <code>py/safety.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A halt needs an irregular reset",
+   "text": "If the machine halts from blank tape, it first passes a reset whose list of gaps is not regular, later than step 2<sup>83</sup>. With <code>native_decide</code>: later than step 2<sup>455</sup> (<code>halt_needs_irregular_native</code>).",
+   "where": "<code>halt_needs_irregular</code>, <code>lean/Safety.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "After a digit moment the next list is regular",
+   "text": "A digit moment is a time between two resets with only gaps 0 left of the head, n of them with n = 0 or 1 mod 4, and only digits <code>1^(4d+1)</code>, at least one, before a last block that is a positive multiple of 4. From every such moment, whatever the digits, the machine cannot halt before the next reset, and the list of gaps there is regular. So a halt after a digit moment has to pass two more resets. The proof is a second set of tape patterns (920 triples), checked by the kernel. In 90,732 random runs between resets (not proved) the next list was regular in all 74,859 with a digit moment and in only 9 of the 15,873 without one.",
+   "where": "<code>digits_safe</code>, <code>digits_then_two</code>, <code>lean/Digits.lean</code>; <code>py/resets.py moments</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The law of the resets",
+   "text": "Write A(m) for a reset with p = 4m + 3 ones and B(m) for one with p = 9 and 4m gaps 0 next to the head. For a regular list with m &ge; 2 the next list is regular again, and the bit 0 leads from A(m) to B(m) and from B(m) to A(m + 2), the bit 1 from A(m) to A(m &minus; 1) and from B(m) to itself. This holds at all 15 steps of the real run since 2<sup>13</sup> steps and at 6,342 of 6,342 random ones with the real right end. It is not true of every regular list: with 4z gaps 0 before the last gap it failed at 1,831 of 3,088 random steps for z = 1 and at 1 of 3,159 for z = 9, the value in the real run since about step 2<sup>22</sup>. With two more gaps of the real right end it held for all 24,880 lists tried, each with a digit moment on the way. After A(1) the list is irregular.",
+   "where": "<code>py/resets.py</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The counter and the list separate",
+   "text": "Fix a list with a long right end and vary only the bit b, the kind (A or B) and m from 1 to 6. Then the list alone decides whether the bit changes, and the next list is one word that depends only on the list and on b, after a short prefix that depends only on b and the next m. This held at all 244,908 resets tried, from 13,606 random lists. The changes of the bit look like fair coin tosses (3,735 random runs of four resets), so nothing in sight keeps m from falling to 1.",
+   "where": "<code>py/resets.py split</code>, <code>c/tokens.cpp bits</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "A long right end recovers from A(1)",
+   "text": "After A(1) the list is irregular and two irregularities can meet. With only 4 gaps 0 before the last gap the machine halted within two resets in 1,055 of 3,922 random visits. With the last run of gaps 0 of the real run it halted in 6 of 693,855 visits, and with the last two or three runs in none of 935,523: the list was regular again at the second reset after A(1) in all but 492 of them. 1,149 visits were cut off after 300,000 moves.",
+   "where": "<code>c/tokens.cpp recover</code>, <code>py/resets.py ends</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A long right end is not enough",
+   "text": "There is a regular list with the last eight runs of gaps 0 of the real run, and one more run 0^180 and a gap 175 further left, from whose reset A(5) the machine reaches a reset with an irregular list. So a proof that the lists stay regular has to use the far part of the list.",
+   "where": "<code>long_end_fails</code>, <code>lean/LongEnd.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "When the law of the resets fails",
+   "text": "Count the runs of gaps 0 in groups of four, z_1, z_2, ... from the right end. With four or eight runs of the real right end, one more run z and a gap 4y - 1 behind it with y within 5 of z, the next list was irregular only for z at least 2 more than the sum of the z_i - 1 (none of 4,367 lists below that). None of 245,227 such lists halted within four resets. In the real run only one run is that heavy, and the gap behind it is 3.",
+   "where": "<code>py/resets.py heavy</code>, <code>chain</code>"
   },
   {
    "level": "kernel",
@@ -116,9 +194,15 @@
    "where": "<code>tools/py/bbtools/triage.py</code>"
   },
   {
+   "level": "heuristic",
+   "title": "Draft rule table (batch decode pass, 2026-12-21): scattered",
+   "text": "At 10^9 steps the 163 visits to the tape ends show 69 different kinds of change (22 of them first seen in the second half); the 10 most common cover only 62%. A visit often changes the tape far from the end the head came from (27% of visits change a word in the far half; median 3 words changed, 90th percentile 11): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 51 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (setting 2b, about 10^7 steps) gave too few end visits to compare. Commonest kinds: L-end visits A→E (47 times): x0 at N1 → x0 + 5, rewriting 10 to nothing at N0 | L-end visits E→A (20 times): x0 at N0 → x0 − 1; x1 at N2 → x1 + 4; x2 at N3 → x2 − 2, rewriting nothing to 10 at N0 | L-end visits E→E (9 times): x0 at N2 → x0 + 4; x1 at N4 → x1 + 4; x2 at N5 → x2 − 2.",
+   "where": "<code>holdouts/1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. A token model (the digits as blocks <code>1^(4j+1)</code> and runs of <code>0 1</code>, rules proved for all digit words) is the next step; then the overflow law and the epoch change as theorems.",
+   "text": "Not known. The machine halts exactly when E meets a gap 1 with a gap of at least 1 behind it, and before that it must pass a reset with an irregular list of gaps. The measured law of the resets gives a regular list each time, except after a reset A(1), which comes only after enough bits 1. For the regular list it is enough to reach a digit moment before the next reset, which every trial with a long right end did. Neither the law nor the way the bits behave is proved, and A(1) is dangerous when the right end is short; with a long one no trial halted.",
    "where": ""
   }
  ],
@@ -128,22 +212,27 @@
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA 1000000000"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this machine runs a binary counter: every overflow takes twice as long as the last. This page runs the real machine in your browser and lists what is known.",
+  "lede": "Nobody knows. Started on a blank tape, this machine runs a binary counter whose digits merge in powers of two. This page runs the real machine in your browser and lists what is known.",
   "facts": [
    {
-    "level": "trusted",
-    "value": "4.31&middot;10<sup>10</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4, a back symbol)."
+    "level": "kernel",
+    "value": "if and only if",
+    "text": "The exact halting condition, proved: state E on a gap of one 0 with a gap behind it."
+   },
+   {
+    "level": "kernel",
+    "value": "irregular first",
+    "text": "A halt needs an irregular list of gaps at a time when the digits run out, later than step 2<sup>83</sup>. Proved."
    },
    {
     "level": "trusted",
-    "value": "10<sup>10</sup> steps",
-    "text": "No halt in the C simulator."
+    "value": "2<sup>25036</sup> steps",
+    "text": "No halt in the token simulator."
    },
    {
     "level": "native",
-    "value": "10<sup>7</sup> steps",
-    "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
+    "value": "2<sup>455</sup> steps",
+    "text": "No halt, proved in Lean; the first 2<sup>83</sup> by the kernel alone."
    },
    {
     "level": "trusted",
@@ -175,13 +264,23 @@
     ]
    },
    {
+    "id": "tokens",
+    "eyebrow": "Proved",
+    "heading": "Gaps and digits",
+    "html": [
+     "<p>Read the tape left of the head as gaps (some 0s, then a 1) and right of it as blocks of 1s. A block of 4d + 1 ones is a digit d. Each trip of the head over the digits changes them by one fixed map, whatever stands on the left: <code>d 0 e</code> becomes <code>0&hellip;0 (e+1)</code>, with 2d zeros. After 2<sup>d</sup> trips the three digits have merged into the single digit d + e + 1.</p>",
+     "<p>So the head's work can be skipped in powers of two. A simulator that does this passes 2<sup>25036</sup> steps in 16 minutes, a number with more than 7,500 digits. The rules and the jumps are proved in Lean for every tape.</p>",
+     "<p>The digits run out at about 2<sup>50</sup>, 2<sup>86</sup>, 2<sup>156</sup>, 2<sup>235</sup>, 2<sup>458</sup>, 2<sup>738</sup>, 2<sup>912</sup>, 2<sup>1932</sup>, 2<sup>3022</sup>, 2<sup>4211</sup>, 2<sup>9638</sup>, 2<sup>15828</sup> and 2<sup>25036</sup> steps. Each time a block that is no digit appears at the right end, with 2, 6, 10, &hellip; ones. Those blocks are the only way to a halt, and so far each one has passed without harm.</p>"
+    ]
+   },
+   {
     "id": "laws",
     "eyebrow": "Measured",
     "heading": "A counter of counters",
     "html": [
      "<p>Watch the times when E is at the left end. The tape then reads <code>E&gt;0 1 0 1^(4n+1) 0 w</code>: a solid block that grows by four cells from one such time to the next, and each time comes twice as many steps after the last plus 20, exactly, except at a few times when the word w changes shape.</p>",
      "<p>w is itself a counter. Early in an epoch it starts with a second block as long as the first, followed by a run of <code>0 1</code> pairs; each overflow grows both blocks and eats one pair. When the pairs run out the second block freezes, and a block further right starts growing through the next run of pairs, one per overflow, and so on: a counter of counters.</p>",
-     "<p>At steps 327,783, 378,432,855 and 513,974,658 the left block falls back to <code>1^5</code> and a new epoch starts with a longer word. None of this is proved yet; a proof would start from a token model like the one proved for 1RB0RC_1LC0RE.</p>"
+     "<p>At steps 327,783, 378,432,855 and 513,974,658 the left block falls back to <code>1^5</code> and a new epoch starts with a longer word. These laws are measured. The rules underneath them, on gaps and digits, are proved (above).</p>"
     ],
     "stepper": {
      "tape": "E>0 1 0 1^{m} 0 w   (m = 4n+1; next overflow in {D} steps)",
@@ -235,7 +334,8 @@
     "eyebrow": "The halting question",
     "heading": "What a halt would need",
     "html": [
-     "<p>The only halting transition is F reading a 0. F is entered only when B reads a 1, writes a 0 and steps left; a halt needs a 0 there. In 10<sup>8</sup> steps that move happens 11,363,688 times and always lands on a 1.</p>"
+     "<p>The only halting transition is F reading a 0. F is entered only when B reads a 1, writes a 0 and steps left; a halt needs a 0 there. In 10<sup>8</sup> steps that move happens 11,363,688 times and always lands on a 1.</p>",
+     "<p>There is a proved way to see how far off that is. Call the list of gaps regular if every gap that is not 0 leaves the remainder 3 when divided by 4 and the gaps 0 come in fours. If the list is regular at a moment when the digits run out, the machine cannot halt before they run out again. So a halt has to announce itself: at some such moment, later than step 2<sup>83</sup>, the list must be irregular. In the run so far it has been regular every time since step 2<sup>13</sup>, as far as the resets were followed.</p>"
     ]
    },
    {
@@ -249,10 +349,21 @@
      "<p>The tape (run-length coded, <code>1^5</code> is five 1s, <code>C&gt;0</code> the head in state C on a 0) at some of the last moments the head reached a new cell, cut to 400 characters:</p><div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>side</th><th>step</th><th>tape</th></tr></thead><tbody><tr><td>left</td><td>606,248,946</td><td><code>E&gt;0 1 0 1^81 0 1^61 0 1 0 1 0 1 0 1 0 1 0 1^9 0 1 0 1 0 1 0 1 0 1^5 0 1^5 0 1 0 1 0 1^9 0 1 0 1^5 0 1^5 0 1^5 0 1 0 1^5 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1^13 0 1^5 0 1^5 0 1 0 1^5 0 1 0 1^5 0 1^9 0 1 0 1^5 0 1 0 1 0 1 0 1 0 1 0 1 0 1^5 0 1^5 0 1 0 1 0 1^5 0 1^5 0 1^5 0 1^5 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1^5 0 1^5 0 1 0 1 0 1 0 1^4</code></td></tr><tr><td>left</td><td>698,523,614</td><td><code>E&gt;0 1 0 1^85 0 1^61 0 1 0 1 0 1 0 1 0 1 0 1^13 0 1 0 1 0 1^5 0 1^5 0 1 0 1 0 1^9 0 1 0 1^5 0 1^5 0 1^5 0 1 0 1^5 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1^13 0 1^5 0 1^5 0 1 0 1^5 0 1 0 1^5 0 1^9 0 1 0 1^5 0 1 0 1 0 1 0 1 0 1 0 1 0 1^5 0 1^5 0 1 0 1 0 1^5 0 1^5 0 1^5 0 1^5 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1^5 0 1^5 0 1 0 1 0 1 0 1^4</code></td></tr><tr><td>left</td><td>883,072,970</td><td><code>E&gt;0 1 0 1^89 0 1^61 0 1 0 1 0 1 0 1 0 1 0 1^17 0 1^5 0 1^5 0 1 0 1 0 1^9 0 1 0 1^5 0 1^5 0 1^5 0 1 0 1^5 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1^13 0 1^5 0 1^5 0 1 0 1^5 0 1 0 1^5 0 1^9 0 1 0 1^5 0 1 0 1 0 1 0 1 0 1 0 1 0 1^5 0 1^5 0 1 0 1 0 1^5 0 1^5 0 1^5 0 1^5 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1^5 0 1^5 0 1 0 1 0 1 0 1^4</code></td></tr></tbody></table></div>",
      "<p>These are measurements of one bounded run, sorted by <code>tools/py/bbtools/triage.py</code>; the macro structure behind them is the next thing to find.</p>"
     ]
+   },
+   {
+    "id": "draft-rules",
+    "eyebrow": "Batch decode pass",
+    "heading": "Draft rule table",
+    "html": [
+     "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA/DRAFT_RULES.md</code>.</p>",
+     "<p>At 10<sup>9</sup> steps the 163 visits to the tape ends show 69 different kinds of change (22 of them first seen in the second half); the 10 most common cover only 62%. A visit often changes the tape far from the end the head came from (27% of visits change a word in the far half; median 3 words changed, 90th percentile 11): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 51 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (setting 2b, about 10<sup>7</sup> steps) gave too few end visits to compare.</p>",
+     "<p>Words: <code>a = 1</code>, <code>b = 01</code>, <code>c = 101111</code>, <code>d = 10111110</code>, <code>e = 0</code>, <code>f = 1000</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>47</td><td>L A→E</td><td>N1 a</td><td>at N0: <code>10</code> &rarr; <code>∅</code></td><td>x0 at N1 → x0 + 5</td></tr><tr><td>20</td><td>L E→A</td><td>N0 a, N2 a, N3 b</td><td>at N0: <code>∅</code> &rarr; <code>10</code></td><td>x0 at N0 → x0 − 1; x1 at N2 → x1 + 4; x2 at N3 → x2 − 2</td></tr><tr><td>9</td><td>L E→E</td><td>N2 a, N4 a, N5 b</td><td></td><td>x0 at N2 → x0 + 4; x1 at N4 → x1 + 4; x2 at N5 → x2 − 2</td></tr><tr><td>5</td><td>R D→B</td><td>N2 a</td><td>at N1: <code>e^* 1</code> &rarr; <code>∅</code></td><td>x0 at N2 → x0 + 9</td></tr><tr><td>5</td><td>L E→E</td><td>N2 a, N6 a, N7 b</td><td></td><td>x0 at N2 → x0 + 4; x1 at N6 → x1 + 4; x2 at N7 → x2 − 2</td></tr><tr><td>4</td><td>L A→E</td><td>N1 b</td><td>at N0: <code>1</code> &rarr; <code>a^*</code></td><td>x0 at N1 → x0 − 1; z0 → 6</td></tr></tbody></table></div>"
+    ]
    }
   ]
  },
  "family": "binary counter with epochs",
- "summary": "A counter of counters: overflows at the left end grow a block by 4 cells and double in time exactly (gap 2D + 20), first two blocks grow together, then higher digits walk through runs of 01; epochs restart at 3.3·10^5, 3.8·10^8 and 5.1·10^8. Accelerated run: no halt in 4.31e10 steps.",
+ "summary": "A binary counter in epochs with a complete token model proved in Lean: it halts exactly when state E meets a gap 1 with a gap of at least 1 behind it. Digits 1^(4d+1) merge in 2^d trips, which gives exponential jumps. No halt in 2^83 steps (kernel), 2^455 (native), 2^25036 (C++).",
  "decision": "open"
 }

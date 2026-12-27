@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD: long stalls followed to their end; the family of counter forms is infinite but regular",
+ "text": "For 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD the calculator now follows long stalls to their end, with jumps for a two-level base-3 number (a low number whose wraps feed a second one) and a zone rule for zones holding a growing number, all checked against plain simulation. The first long stall to end leaves a form outside the 27 known ones. Larger searches (936 and 1,737 sampled stall ends, all but one computed, no halt) each close, but find 45 and 40 forms with only 28 in common: the list grows with the sample. All 57 forms found are either short words or one of three patterns with a free block (1101)^n, so a zone is itself a short block followed by a smaller zone. A closure proof would need the crossings and stall ends shown for every n.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD"
+ ]
+}

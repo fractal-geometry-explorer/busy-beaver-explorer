@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "A soup machine can only halt if its soup catches the right end",
+ "text": "1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD can only halt at the right end. There the tape is a clean zone (101)^n followed by a fixed end word. Lean proves that a visit of the head crosses the zone, adds five cells and one copy, and comes back without halting, for every n. Every visit in 3*10^10 steps was such a trip, so a halt needs the soup in the middle to eat the whole zone. Net of what the soup eats, the zone grows by 0.28 copies a visit. The soup front stays at about 0.83 of the way to the end, from 21,000 cells out to 3 million cells on the tape of the 10^13-step run. The machine stays open.",
+ "rests": "Lean kernel for the trip; the visits and the race are trusted computation, the odds a heuristic",
+ "machines": [
+  "1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD"
+ ]
+}

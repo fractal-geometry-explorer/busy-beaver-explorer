@@ -61,6 +61,23 @@ Observed, not proved: the accelerated simulator `rsim.py` ran 3.82x10^14 steps f
 python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE 400
 ```
 
+## Halts-iff through the macro engine of the same table (23 December 2026)
+
+This machine is the table of [`1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/README.md) with the states renamed, started
+in that table's state B. That folder's `lean/Engine.lean` has a macro engine proved for every tape and every state,
+and its `lean/Siblings.lean` proves `H160345Sib.halts_iff`: this machine halts from blank tape if and only if the engine,
+started on the empty tape in state B, stops. Kernel only, no hypothesis. `lean --run EngineRun.lean 300000 B` in
+that folder makes 300,000 engine moves without stopping, to a tape of about 5.9·10^32 cells (2^108). The machine is still open.
+
+## Past 10^185 steps with the proved engine (25 December 2026)
+
+The engine of the section above, compiled to a native program (`lean/bigrun.sh`, `lean/BigRun.lean` in that folder), makes
+6,000,000 moves from the empty tape in state B without stopping. Its tape is then 2^616 cells long, more than 10^185, so
+**this machine does not halt in its first 10^185 steps** (a tape of N cells takes at least N steps). That the engine follows the
+machine is a kernel theorem (`halts_iff_node`); that this run did not stop is a computation. An
+older run of busycoq PR 93's engine, moved to this table, got to a tape of about 10^553 cells (`holdouts/REDUCED_EQUIVALENCE_SCREEN.md`);
+that engine is not proved for this table.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE/explainer.html`](../../pages/holdouts/1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE/explainer.html)
@@ -69,6 +86,7 @@ python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB
 ## Check
 
 ```sh
+holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/check.sh && holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/bigrun.sh /tmp/bigrun && /tmp/bigrun 6000000 100000 B   # minutes
 . /etc/profile.d/lean.sh && holdouts/1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE/lean/check.sh
 ```
 

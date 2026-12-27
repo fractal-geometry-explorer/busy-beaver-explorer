@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "page",
+ "title": "One-lemma board: the results of merge trains 28 to 34, and three corrections",
+ "text": "<a href=\"https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/ONE_LEMMA_AWAY.md\">ONE_LEMMA_AWAY.md</a> now has the results of merge trains 28 to 34 that bear on its entries: the proved round map of the hole-wandering pair, the orbit reductions of the other two up/down counters, the backward walk of the three threshold machines and the sharper halts-iff of 1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD. 1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA joins the token map, and 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB--- is new (no rebuild next to an empty block). Corrections to the refresh earlier the same day: the parity law of the 0-runs is class H, as measured, not V; the defect-gas and hole-wandering entries lose classes that nobody had measured; and the remark that a hole-wandering halt needs an inner block of 4 is marked as observed in searches, not proved.",
+ "rests": "hand-curated from recent.d and status.json; holdouts/one_lemma_board.py checks every name against the open list",
+ "machines": []
+}

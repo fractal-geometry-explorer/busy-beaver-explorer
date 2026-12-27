@@ -1,5 +1,8 @@
 # 1RB0RA_1RC0LC_0LD1RF_1RA1LE_1LD0LB_0RE---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 180313. One of the six-state holdouts whose halting from blank tape is open. Family: **clock and word map (block grows by 2, the word is rewritten by 2^k excursions)** (with the four other clock machines of this batch).
 
 | state | read 0 | read 1 |

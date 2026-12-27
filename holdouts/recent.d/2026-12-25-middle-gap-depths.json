@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "computation",
+ "title": "Two machines followed past 10^999 steps without a halt",
+ "text": "1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB--- does not halt in its first 10^1,271 steps and 1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC does not halt in its first 10^999 steps. The ledger had 10^283 and 10^131. Both runs use the known rules of the machines and do long regular stretches in one jump with exact step counts; the step counts were checked against the plain machine, for the second one at 623 tapes up to step 2.3 billion. Both are now deeper than the reach DeepMind states. Both stay open.",
+ "rests": "trusted computation; the trip rules of the second machine are proved in Lean, the programs are not",
+ "machines": [
+  "1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---",
+  "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC"
+ ]
+}

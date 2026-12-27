@@ -13,9 +13,75 @@ bbchallenge id 70273. One of the six-state holdouts whose halting from blank tap
 
 ## Status
 
-Open. Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10,000 steps by the kernel,
-in 10,000,000 by `native_decide`; a run-length frame map with every case proved (below, "Earlier approaches").
-C (`tools/c/tmrun.c`): no halt in 20,000,000,000 steps. The macro laws below are measured, not proved.
+Open. Lean (`lean/`): a token model that covers every case (`Tokens.lean`): **the machine halts if and only if the token
+run reaches a frame in which the head, moving left, meets two gaps 1 in a row** (`halts_iff`, `mstep_none_iff`); the laws
+that let it jump exponentially far (`Jumps.lean`); a checked simulator built on them, with no halt in 2^99 steps by the
+kernel and in 2^1593 steps by `native_decide` (`FastRun.lean`); and **a halt needs an unsafe list of gaps**: from a stage
+start with a safe list the machine cannot halt before the next stage start (`safe`, `unsafe_of_halt` in `Safe.lean`; "Stages"
+below). C (`c/stage.cpp`): no halt in 2^1,746,030 steps, and every list after stage 13 (2^186 steps) is safe. The overflow
+and epoch laws below are measured, not proved.
+
+## Token model
+
+A frame is the tape when A reads a 0: gaps on the left (gap g = g cells 0, then a 1), n ones right of the head, then
+blocks (block b = a 0, then b ones). A block `1^(2d+1)` is a digit d. One trip of the head applies `d e r -> 0^d (e+1) r`
+to the word on the right, whatever is on the left, so 2^d trips merge `d e` into `d+e+1` (`trips_merge`). On the left
+only the number of trips counts:
+
+- `store`: n ≥ 1: a new gap n - 1, then n = 0;
+- `turn`: n = 0: the head walks left into the gaps, uses up the gaps 2 on its way (each adds 3 to n), and takes the first
+  other gap down by 3 (n + 3);
+- `count_up`: from n = 3N, 2^N trips take the first gap down by 3 and n up to 3N + 3;
+- `count_down`: from n = 3N + 3, 2^N trips push a gap 2 and take n down to 3N.
+
+**Where it could halt.** Gaps that are 2 mod 3 are used up exactly. A gap that ends at 1 with another gap 1 behind it is
+the halting pattern. Each time the digits are used up (99 times in 2^2160 steps) one gap that is 0 mod 3 is made at the
+near end; in the run it moves one gap further out at a time and has always disappeared long before the far end, where the last
+gap is 1 or 7 at those times.
+
+**Stages** (`c/stage.cpp`; checked against `py/tokens.py` on the first 52 lists, 2^2,329 steps, not proved in Lean). A stage
+starts when the digits are used up: right of the head are n ones and one last block `1^(2+2W)`. The next trip turns that block
+into W digits 0. Read the digits as a binary number T of W bits: a digit d is a 1 followed by d zeros, and the digit next to
+the head is the lowest. Then one trip is T - 1, and T starts at 2^W - 1. So
+
+- `clear` with 3N ones subtracts 2^N, an overflow at the far end with `A>0 1^(3a+2)` subtracts 2^(a+1) and gives
+  `1^(3a+8)`, and every block that the head leaves on its way through the odd gap adds new low bits to T, so W grows;
+- the stage ends when T has no 2^N left. Then the bits of T that are left are read off as the new gaps: from one set bit to the
+  next, D places lower, the gap is 3 D - 1, and the lowest set bit p leaves 3 p ones. At the far end the gap is 3 D + 1.
+
+This is the law from one list to the next: a new far gap 1 or 7, a new run 5^k (overflows subtract every second bit), two gaps
+`2 2` or `2 8`, then the old list as far as the odd gap did not touch it, and a rewritten near end. A stage costs about as much
+time as the list is long, whatever its number of steps, 2^W.
+
+**Safe lists** (`lean/Safe.lean`, proved). Read the gaps from the far end with the automaton below. A stage start is *safe* if
+the far gap is 1 mod 6, all others are 2 mod 3, n is a positive multiple of 3 and the automaton ends in the state 6, which it
+never leaves; for n = 0 the nearest gap, which is changed first, does not count. (Both conditions matter: with far gap 4 the
+list 4 5 5 2 5 (far end first) with n = 3 halts, though its other gaps lead to state 6.) From a safe stage start the machine cannot halt before the next
+stage start. The proof is a closed set of tapes: two finite automata, 167 and 43 states, read the two sides of the head, and
+5,999 triples (state, left, right) contain the safe starts, allow no halt and are left only by a stage start
+(`lean/SafeCert.lean`, made by `py/safe.py` in 10 seconds, checked by the kernel). So a halt needs a later stage start whose list is
+not safe (`unsafe_of_halt`), and one later than step 2^1456 (`halt_needs_unsafe_native`).
+
+**The odd gap as an automaton** (`py/oddgap.py`, measured; the safe state is proved above). The way of the odd gap through the list can be
+followed without the digits (`walk`; it halts on the same 371 of 3,000 random lists as the token rules). Whether it can halt
+depends on the part of the list it has not reached only through the state of an automaton with 9 states, which reads the
+gaps from the far end mod 6. One state is safe: whatever gaps follow, up to four of them tested exhaustively, there is no
+halt, and none of 3,000 longer random lists through it halted. In the real run
+
+- every list since the 27th time the digits were used up (2^216 steps; checked to the 103rd, 2^2371 steps) passes through
+  the safe state, so its odd gap cannot halt;
+- the odd gap got through 151 gaps once (of 237, at the 43rd time) and otherwise through at most 59, of lists of up to
+  1,177 gaps;
+- most of a list is still there the next time: a run of gaps 5 and two other gaps are added at the far end, and only the near
+  end is rewritten. A stretch that leads from every state to the safe one protects all later lists for as long as it stays in.
+
+So a halt would need the odd gap to eat through all these stretches first. That is not excluded: the runs of gaps 5 alone do
+not stop it, and how many stretches there are goes up and down (between 1 and 6 from the 37th to the 89th time).
+
+**How far the odd gap gets** (`c/stage run`, 13,002 stages). Most trips cross fewer than six runs of gaps. The longest ones cross
+one giant run 5^k and make a run of about 5^(2.5 k) in doing so: stages 756 (makes 5^12663), 1778 (31833), 4298 (79593) and 10014
+(199365). Between the place where the odd gap ends and the first safe place, counted from the far end, there were always at
+least 20 gaps since stage 20, and since stage 64 at least 38% of the list.
 
 ## What it does
 
@@ -46,16 +112,21 @@ scale the last one reached, and no overflow follows the one at step 7.84·10^9 i
 
 ## How far it was run
 
-C cell by cell (`tools/c/tmrun.c`): 2·10^10 steps (the overflows to n = 86 and the epoch change at 7.84·10^9). No
-accelerated simulator yet.
+Stage program (`c/stage run 90`): 2^1,746,030 steps, 21,556 stages, 879,460 gaps, no halt; the last unsafe list is the one of
+stage 13, at 2^186 steps.
+
+Token simulator (`py/tokens.py run`): 2^2160 steps in 50 seconds, 2^2694 steps in the longest run; at step 4.48·10^258 its
+tape, head and state are those of the independent chain2x run below (`py/tokens.py chain2x`). The same method checked in
+Lean: 2^1593 steps. C cell by cell (`tools/c/tmrun.c`): 2·10^10 steps (the overflows to n = 86 and the epoch change at
+7.84·10^9).
 
 ## Open questions
 
-- A token model: the digits are the gap lengths `0^(3a+2)` left of the head and the blocks on the right; rules for
-  one increment proved for all digit words (as for 1RB0RC_1LC0RE), then the overflow law `n -> n + 6`,
-  `D -> 4D + 36` and the marker step as theorems.
-- The epoch change at the right end (`1^2`), and whether an epoch extrapolation (shorten the marker's run, fit,
-  extrapolate) shows the next epochs.
+- Whether every list from stage 14 on is safe; then the machine never halts. Enough would be that the odd gap never comes to
+  the first safe place of a list. The law from one list to the next is known ("Stages"), but the odd gap can cross giant runs
+  of gaps 5, so no bound on its way is known.
+- The stage law as a theorem; `Jumps.lean` has the laws for single gaps.
+- The overflow law `n -> n + 6`, `D -> 4D + 36` and the epoch change as theorems; both should follow from the jump laws.
 
 ## Earlier approaches
 
@@ -86,6 +157,10 @@ start, 8 right), 51 ones.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---/lean/check.sh
+cd holdouts/1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---
+g++ -O2 -o stage c/stage.cpp && ./stage run 60
+diff <(python3 py/stages.py 40) <(./stage lists 40)   # the token simulator gives the same lists
+python3 py/safe.py lean/SafeCert.lean                 # makes the same file again
 ```
 
 ## chain2x run (10 December 2026)

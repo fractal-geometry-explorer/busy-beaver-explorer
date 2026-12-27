@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 21 November 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> At each new cell on the right the tape is <code>2 3^16 5 3 5 3^a1 5 3^a2 ... 5 3^am TAIL</code> (lengths of runs of 1s), and the counts a<sub>i</sub> follow a closed-form law P<sub>n</sub> &rarr; Q<sub>n</sub> &rarr; R<sub>n</sub> &rarr; P<sub>n+1</sub>, checked against direct simulation on every event to 10<sup>9</sup> steps. An exact model of the whole tape as one ternary counter follows the machine through the first collapse (2.5&times;10<sup>18</sup> steps) and the middle collapse at 2.06&times;10<sup>35</sup>; a lean accelerator (17 November 2026) carries it on through a second middle collapse at 2.58&times;10<sup>54</sup> steps and the collapse of the third regime's oldest segment (2.8&times;10<sup>54</sup> to 3.0&times;10<sup>54</sup>; the end counter goes 3 &rarr; 4), and on (18 November) through about 87 more middle collapses and the end counter running out at 4.8&times;10<sup>54</sup> (down to 1 block, merged into the oldest segment (290 &rarr; 291)) to 6.1&times;10<sup>135</sup> steps, with no halt. The oldest segment now holds 118 blocks."
+  "<b>The question is open.</b> At each new cell on the right the tape is <code>2 3^16 5 3 5 3^a1 5 3^a2 ... 5 3^am TAIL</code> (lengths of runs of 1s), and the counts a<sub>i</sub> follow a closed-form law P<sub>n</sub> &rarr; Q<sub>n</sub> &rarr; R<sub>n</sub> &rarr; P<sub>n+1</sub>, checked against direct simulation on every event to 10<sup>9</sup> steps. An exact model of the whole tape as one ternary counter follows the machine through the first collapse (2.5&times;10<sup>18</sup> steps) and the middle collapse at 2.06&times;10<sup>35</sup>; a lean accelerator (17 November 2026) carries it on through a second middle collapse at 2.58&times;10<sup>54</sup> steps and the collapse of the third regime's oldest segment (2.8&times;10<sup>54</sup> to 3.0&times;10<sup>54</sup>; the end counter goes 3 &rarr; 4), and on (18 November) through about 87 more middle collapses and the end counter running out at 4.8&times;10<sup>54</sup> (down to 1 block, merged into the oldest segment (290 &rarr; 291)) to 6.1&times;10<sup>135</sup> steps, with no halt. A new engine on the proved digit rules (25 December 2026) runs from blank tape to 10<sup>2607</sup> steps, still with no halt."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -177,6 +177,12 @@
    "title": "No halt in the first 1.2&times;10<sup>260</sup> (b1) and 5.7&times;10<sup>259</sup> (b2) steps",
    "text": "The lean accelerator runs on from 9.6&times;10<sup>235</sup> steps as restartable jobs (logs <code>data/b1_lean6.log</code>, <code>data/b2_lean6.log</code>). Periods of the low system now take longer to learn than one chunk of a job; a learn in progress is saved every 15 minutes and resumed, and a learn interrupted half way gives the same period, state and step count as one run straight through.",
    "where": "<code>py/lean.py run</code>, <code>data/b1_lean6.log</code>, <code>data/b2_lean6.log</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>2607</sup> steps",
+   "text": "One program runs this machine and its twin from blank tape. Every move is a composition of the 120 digit-list rules proved in <code>lean/Dsweep.lean</code>; the program that composes them is not itself proved. It gives the same digits and step counts as single sweeps at 800 stops in the first 60,000 sweeps, and it lands exactly on the older engine&rsquo;s saved states at 5.0&times;10<sup>137</sup> and 2.0&times;10<sup>261</sup> steps. The run is past the far-end collapse forecast near 10<sup>1179</sup>, and the oldest digit then drains at the forecast rate.",
+   "where": "<code>python3 holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/py/carries.py b2 check</code>, <code>goto</code>, <code>run 1600</code>"
   },
   {
    "level": "heuristic",

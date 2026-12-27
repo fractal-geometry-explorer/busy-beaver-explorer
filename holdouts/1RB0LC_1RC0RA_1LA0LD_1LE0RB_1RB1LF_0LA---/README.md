@@ -415,6 +415,30 @@ Observed, not proved: the accelerated simulator `rsim.py` ran 6.03x10^14 steps f
 python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA--- 400
 ```
 
+## Whole runs in one operation (25 December 2026)
+
+**No halt in more than 10^2376 steps** (10,408 births of a cursor, 1,623 phases without one, more than 10^1188 rounds;
+computed, not proved). This table is one of the cursor-core tables, up to renaming and mirroring. The law of a whole
+crossing (a run n becomes 3n, 3n+4 or 3n+8, for n+1 to n+3 rounds) is proved in Lean for lists of any length in the
+folder of [`1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---`](../1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/README.md), on that machine's table; `py/births.py` there applies it to whole periodic stretches
+of the list at once (300 seconds for this run; the step count is a lower bound). For this machine it gives the same
+tape as the round-by-round simulator after each operation that ends within the first 6,000 rounds (`py/births.py check`). `1111` stood
+at 18 round starts, and the only words directly before a separator were `"1"`, `"0"`, `"11"`, `"10"`, `"00"`; every known halt needs `"110"` or `"1110"`
+there. The machine stays **open**.
+
+    python3 holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/py/births.py run 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA--- 300
+
+**Further in C++:** 36,134 births, more than 10^4136 rounds, no halt and never a `"110"` or `"1110"` before a separator
+(`c/births.cpp` in the same folder, `run 1RB A 480`). Its random lists say why a halt is unlikely: the word appears
+only when the numbers near the front are small (a heuristic, see there).
+
+## Halting odds (26 December 2026)
+
+**About 10^-8 or less** (heuristic). The known way to halt needs two exact stops of a cursor. The sizes are linked by tripling, so near
+misses do happen between numbers of 25 digits, but they thin out like 1/log(round), and a halt needs two at once. The measurements, for all 12
+machines on these tables together, are in the folder of
+[`1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---`](../1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/README.md) (`c/births.cpp plant`, `hazard`).
+
 ## Pages
 
 - [`pages/holdouts/1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---/explainer.html`](../../pages/holdouts/1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---/explainer.html)

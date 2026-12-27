@@ -10,22 +10,22 @@
  "intro": [
   "Nobody knows whether this six-state machine halts from blank tape. Its tape is almost all 1s: a few blocks of 1s separated by single 0s (\"holes\"). Each round, the head turns the first block into alternating cells and then sends them back to the right one pair at a time as small gliders, each of which moves a hole 3 cells. The blocks get reshuffled every round, a little like a Collatz map; the two even cases of that map are proved in Lean."
  ],
- "asof": "Status as of 9 December 2026.",
+ "asof": "Status as of 23 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Every round is now decoded: the tape left of the returning head is a stack of <code>1 0</code> pairs with marks, a glider eats two pairs (or a mark, or a seam) at a time, and each mark that comes to the top opens a sub-round on the blocks to its right. Lean proves the general moves (<code>lean/Rules.lean</code>) and all 51 stop-point templates the run uses to 10<sup>10</sup> steps (<code>lean/Templates.lean</code>). B reads 1 only when a sweep meets two 0s, so a halt needs a block of length 0 on the right. No general move makes one; that would need the left part of the tape to leave its small language, which it never does in 10<sup>10</sup> steps. What is missing is an invariant that keeps it there."
+  "<b>The question is open, and it is now a question about arithmetic.</b> From the third round start the whole run is an <em>arithmetic machine</em>: a dozen rules on a stack of pair-run lengths and the list of block lengths. Lean proves each rule for all lengths (<code>next_sound</code>, <code>lean/Atm.lean</code>) and the reduction <code>no_halt_of_atm</code>: if the arithmetic machine never leaves the domain of its rules, the Turing machine never halts. It has been run for 2.00&middot;10<sup>10</sup> rounds, 2.46&middot;10<sup>31</sup> machine steps, without leaving it. The hoped-for induction (\"blocks at a round start stay large\") is refuted: first blocks fall by a factor 4 for several rounds in a row, down to 2. Small numbers become rarer as the tape grows (a 3/2-power law), which makes a halt very unlikely but is not a proof."
  ],
  "halting_odds": {
-  "asof": "9 December 2026",
+  "asof": "23 December 2026",
   "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "Every round is decoded as nested sub-rounds: at stop points the left part is a stack of pair runs with marks and seams, gliders pop it, marks open sub-rounds whose sweeps (an odd stretch crosses the hole after it, an even one stops) push new runs. All moves are Lean-proved templates (51 to 10^10 steps). B reads 1 only when a sweep meets two 0s, so a halt needs a block of length 0 on the right. No general move makes one; that needs the left part to leave its small language (12-13 six-cell words), which never happens in 10^10 steps. No invariant or random model yet.",
-  "proof": "No random model yet.",
-  "basis": "digest claims 'Every round starts on single holes' (685 of 685), 'A class of round starts that is nearly closed' (2 of 21,303 24-cell tapes leave the class), 'The only way to halt'; no halt in 3.94*10^21 accelerated steps; stop-point macro run to 10^10 steps (1,257,774 stop points, blocks after the first always >= 3)",
-  "confidence": "medium"
+  "p_ever": "about 10^-5 (heuristic bound on ever leaving the rules' domain)",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "receding",
+  "model": "From the third round start the run is an arithmetic machine on a stack of pair runs and the blocks (Lean: next_sound, no_halt_of_atm). A halt needs a move outside the rules' domain, which needs a run or block below 8 in the wrong place (a block of length 0 on the right comes only after that). Over 10^9 rounds the share of round starts with first block below eps times the width is about 1.4*eps^1.5, with about one round per 5.6 cells of width; the expected number of domain exits after width W is then about 3.8/sqrt(W), about 10^-5 at the width reached (1.13e+11 cells). Residues are treated as random; not a proof. Mechanism: a first block shrinks only by quarter rounds (b to floor((b+1)/4), 13.7% of rounds, three parity conditions), and chains of k of them have frequency about 7.5^-k. Since the short-run rules (23 December, night) a small first block at a round start is inside the rules, so the estimate above, which counts chains at the left end, is an upper bound for the wrong event; a move outside the rules now needs a run of fewer than 3 pairs under a mark away from the left end, which is rarer and has no fitted law yet. Since the inner rules (23 December, fourth part) the only move outside the rules seen from random starts is a last block of exactly 3 behind a block of at most 6; along the run the last block at a round start is at least 6 and middle blocks are at least 14 (10^15 steps).",
+  "proof": "Open statement: the hypothesis of no_halt_of_atm. Every case random round starts reach is a rule; what is open is a set of states that the rules keep. No condition on block sizes alone is one.",
+  "basis": "lean/Atm.lean (kernel); atm.cpp run of 20,000,000,000 rounds = 2.46·10^31 steps with no move outside the domain; histogram of first blocks over 10^9 rounds (g13-roundmap/hist_1e9_rounds_0RA0LA.txt, measured on 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA)",
+  "confidence": "low"
  },
  "claims": [
   {
@@ -161,9 +161,195 @@
    "where": "thread notes, /mnt/project-files/g13-blocks"
   },
   {
+   "level": "kernel",
+   "title": "The round as an arithmetic machine",
+   "text": "A state is a stack of pair runs (each on a mark, a seam or the left end), a frame flag and the list of blocks. <code>next</code> is one move from stop point to stop point (seven frame moves, and the opening with its sweep through any number of holes). <code>next_sound</code>: whenever <code>next a = some b</code>, the Turing machine goes from the tape of a to the tape of b in at least one step, for all stacks, blocks and lengths.",
+   "where": "<code>next_sound</code>, <code>sweepA_sound</code>, <code>lean/Atm.lean</code> (generated by <code>tools/py/g13/atm/atmlean.py</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "Non-halting reduced to the arithmetic machine",
+   "text": "Blank tape reaches the third round start [12, 6] in 284 steps (<code>init_start</code>), and if every iterate of <code>next</code> from there is defined, the machine does not halt from blank tape. The hypothesis is the open statement.",
+   "where": "<code>no_halt_of_atm</code>, <code>lean/Atm.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The arithmetic machine stays in its domain for 10<sup>4</sup> moves",
+   "text": "Evaluated by the kernel, with the exact state reached; 10<sup>7</sup> moves by compiled code (<code>moves_native</code>, level native).",
+   "where": "<code>moves_kernel</code>, <code>moves_native</code>, <code>lean/Atm.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The arithmetic machine equals the real run to 10<sup>15</sup> steps",
+   "text": "One move agrees with the machine (left part, blocks, step count) on all 26,394 of 30,000 random stop configurations inside the domain; all 68,703 round starts from the third to 10<sup>15</sup> steps agree in step number and blocks with an exact run-length simulator.",
+   "where": "<code>tools/py/g13/atm/atmtest.py</code>, <code>atmcheck.py</code>, <code>rsim.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No move outside the domain in 2.00&middot;10<sup>10</sup> rounds (2.46&middot;10<sup>31</sup> steps)",
+   "text": "The C++ version of the arithmetic machine (plain pops of a run taken together, exact step counts in 128-bit integers) runs 20,000,000,000 rounds from [12, 6] with every move inside the Lean domain; the tape is then 112,840,360,865 cells wide. Since the arithmetic machine is proved sound, this is a run of the machine itself: no halt in 2.46&middot;10<sup>31</sup> steps, if the C++ code is trusted. From round 10<sup>9</sup> on, the smallest first block at a round start is 5,017, the shortest run a sub-round opens on 1,301 pairs, the smallest odd stretch crossed 1,949; the stack never holds more than 19 runs.",
+   "where": "<code>tools/py/g13/atm/atm.cpp</code>; log in <code>g13-roundmap/</code> (shared folder)"
+  },
+  {
+   "level": "trusted",
+   "title": "Blocks at a round start do not stay large",
+   "text": "Round 6,298 (step 7.66&middot;10<sup>11</sup>) starts on [2, 2232, 13342, 20022], after first blocks 8883, 2221, 555, 139, 35, 9 in the six rounds before. An odd first block b becomes a bottom run of (b + 1)/2 pairs; when its sub-round ends in a <code>split</code> the first block restarts at 1 and comes back as about b/4. The 21 December statement \"round starts have first block at least 11 and second at least 72\" holds only to 10<sup>9</sup> steps. All 13 round starts with a first block below 16 come before step 10<sup>12</sup>.",
+   "where": "<code>tools/py/g13/atm/atm.py</code>, <code>rsim.py</code> (exact)"
+  },
+  {
+   "level": "heuristic",
+   "title": "Small first blocks follow a 3/2-power law",
+   "text": "Over the first 10<sup>9</sup> rounds of 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA the share of round starts with a first block below &epsilon; times the width is about 1.4&middot;&epsilon;<sup>1.5</sup> (&epsilon; from 2<sup>-8</sup> to 2<sup>-18</sup>), and the odd stretches crossed by sweeps have the same exponent. With one round per 5.6 cells of width, the expected number of future moves outside the domain after width W is about 3.8/&radic;W: of the order of 10<sup>-5</sup> at the width reached. It treats residues as random.",
+   "where": "<code>tools/py/g13/atm/atm.cpp</code> (histograms)"
+  },
+  {
+   "level": "kernel",
+   "title": "Gliders a whole run at a time",
+   "text": "<code>pops</code>: j plain gliders on one run are j moves of the arithmetic machine (the run loses 2j pairs, the first block gains j, the second 3j). <code>fast</code> takes all plain gliders of a run in one move; K moves of <code>fast</code> are at least K moves of <code>next</code> (<code>iterF_iterA</code>), and if <code>fast</code> is defined forever from the third round start the machine never halts (<code>no_halt_of_fast</code>). This is the batching the C++ runner uses.",
+   "where": "<code>lean/AtmFast.lean</code> (generated by <code>tools/py/g13/atm/atmlean.py fast</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "The run stays inside the rules to round 17,820",
+   "text": "10<sup>5</sup> moves of <code>fast</code> from the third round start, evaluated by Lean's kernel, with the exact state reached. By the tested step counts that is machine step 1.74&middot;10<sup>13</sup>; the step count itself is not proved, only that the state is a configuration of the run from blank tape (<code>fast_reach</code>). Since the inner rules the 10<sup>5</sup> moves are checked in four pieces of 25,000 (<code>fast_kernel_1</code> to <code>_4</code>), because one kernel evaluation needed more than 9 GB; the statement is unchanged.",
+   "where": "<code>fast_kernel</code>, <code>lean/AtmFast.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "The run stays inside the rules to round 17,931,685 (about 1.78&middot;10<sup>22</sup> steps)",
+   "text": "10<sup>8</sup> moves of <code>fast</code>, evaluated by compiled Lean. By the tested step counts that is machine step 1.78&middot;10<sup>22</sup>, past the old accelerated run.",
+   "where": "<code>fast_native</code>, <code>lean/AtmFast.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "A quarter round gives exactly &lfloor;(b + 1)/4&rfloor;",
+   "text": "When the bottom run of a round opens and its sub-round ends in a <code>split</code> on it, the next round starts on a first block of &lfloor;(b + 1)/4&rfloor;, b the first block of the round: all 1,365,678,465 such rounds among the first 10<sup>10</sup>, and random rounds of two to four blocks. 13.66% of rounds are of this kind: b odd (0.481), then the run above the first mark odd (0.530), then the sub-round ending in a split (0.536).",
+   "where": "<code>tools/py/g13/atm/atm.cpp</code>, <code>quarter.py</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Chains of quarter rounds explain the power law",
+   "text": "A first block gets small only through quarter rounds in a row, each needing the new first block to be odd again. In 10<sup>10</sup> rounds there are 1,033,299,745 of length 1, 133,122,411 of length 2, 18,849,158 of length 3, 1,940,040 of length 4, and the longest has 11 (ending on a first block of 5,017 at width 40,686,254,789). Each extra round costs a factor of about 7.5 and divides by 4, which gives a chance like &epsilon;<sup>1.46</sup> for a first block below &epsilon; times the width. A move outside the rules needs such a chain about log<sub>4</sub>(width) long. This is a count, not a bound.",
+   "where": "<code>tools/py/g13/atm/atm.cpp</code>; logs in <code>g13-roundmap/</code> (shared folder)"
+  },
+  {
+   "level": "kernel",
+   "title": "Nine short-run rules: the left end is always inside the rules",
+   "text": "The arithmetic machine now also moves when a seam lies on a run of no pair or one pair (eight frame moves, by the general glider step <code>a_pop</code> and four new pieces) and when an even stretch meets a last block of 3. All are part of <code>next</code> and proved in <code>next_sound</code>. With them a round start with any first block (1, 2, 3 included) is an ordinary round, so a chain of quarter rounds at the left end cannot leave the rules.",
+   "where": "<code>next</code>, <code>shortEnd</code>, <code>a_split2</code>, <code>a_split0</code>, <code>a_end0</code>, <code>a_end3</code>, <code>lean/Atm.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "There is no bound on chains of quarter rounds",
+   "text": "From the round start [1205, 1129] five quarter rounds in a row give first blocks 301, 75, 19, 5, 1; from [299, 117] four give 75, 19, 5, 1. Among all two-block starts about one in 8<sup>k</sup> has a chain of k rounds, at every size. Before the short-run rules 30 of the 32,768 starts [b, c] with b odd and 64 &le; b, c &lt; 320 left the rules at the end of such a chain; with them none does, and the real machine agrees with the new rules on 200,000 random configurations with empty runs.",
+   "where": "<code>tools/py/g13/atm/chains.py</code>, <code>atmtest.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "What was outside the rules after the nine short-run rules",
+   "text": "From random round starts (first block from 1, later blocks from 3) the moves that remain outside the rules all need a short run away from the left end: a split on an empty run over a seam (the left part then ends in <code>1 1 1</code> and an inner block of 1 or 2 can appear; in every example a block of exactly 4 was crossed on an odd stretch), two short runs on top of each other, or a last block of 3 over a run of fewer than 4 pairs. From 100,000 random starts with blocks up to 12, 60 and 400 the first happens 25, 10 and 2 times. In the run to 2&middot;10<sup>10</sup> rounds no run of fewer than 5 pairs ever opens. Since the fourth part of 23 December all of these but one are rules (next entries).",
+   "where": "<code>tools/py/g13/atm/census.py</code>, <code>atm.cpp</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Inner short runs are rules: three 1s in a row, short blocks, last blocks of 1 and 5",
+   "text": "The arithmetic machine now also moves when two seams lie on empty runs (the left part ends in <code>1 1 1</code>: the split leaves a block of 3 behind the new first block, blocks [k, 3, b1, ...]), when a seam on at most one pair lies over a seam on an empty run, when a sweep lands on a block of 1 or 2 (one landing lemma for every block, <code>land_gen</code>), when it lands with one pair in hand, and when the last block is 1 or 5. All are cases of <code>next_sound</code>.",
+   "where": "<code>next_sound</code>, <code>land_gen</code>, <code>lean/Atm.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "One case was left outside the rules after the inner rules",
+   "text": "From 100,000 random round starts with later blocks of at least 3, six rounds each, the only move outside the rules is: the first sweep crosses every block, the last block is exactly 3 and the block before it is at most 6 (first block at most 5 for two blocks), such as [1, 3], [3, 3], [7, 4, 3]. The real machine goes on from them. One move agrees with the real machine for all 23 short-run kinds on 300,000 random stacks with empty runs. With inner blocks of 1 allowed at the start the remaining case can halt: [5, 1, 1, 1, 3] halts after 240 steps. 160,000 random small starts with later blocks of at least 3 were followed exactly and none halts. Since the fifth part of 23 December that case is a rule too (next entry).",
+   "where": "<code>tools/py/g13/atm/census.py</code>, <code>atmtest.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The last block of 3 is a rule for every run under the mark",
+   "text": "Eleven more cases of the even end (<code>shortEnd</code>): a last block of 3 when the run under the mark has 3, 2 or 1 pairs, by what that run stands on. Proved in <code>shortEnd_sound</code> from eleven pieces. With them none of 100,000 random round starts with later blocks of at least 3 leaves the rules in six rounds.",
+   "where": "<code>shortEnd_sound</code>, <code>lean/Atm.lean</code>; <code>tools/py/g13/atm/atmtest.py</code> (end3), <code>census.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No condition on block sizes is a closed set",
+   "text": "Orbits of small round starts, 1,000 rounds each: of 316,960 starts with later blocks of at least 3, one leaves the rules ([33, 4, 12, 10, 40, 25], four 1s in a row) and four more reach a round start with a later block of 1 or 2; all five cross an inner block of 4 first, as do 3,318 harmless starts. Of 129,880 starts with later blocks of at least 5 none does either, but middle blocks of 4 appear and 14 starts cross one. So neither condition is a closed set. The run from blank tape crosses no inner block of 4 in its first 10<sup>15</sup> steps.",
+   "where": "<code>tools/py/g13/atm/orbits.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "What goes wrong in one round",
+   "text": "Of all 46,800 round starts of 2 to 5 blocks up to 10 (later blocks from 3), one round gives a later block below 3 for 50, all among the 4,360 whose first sweep crosses an inner block of 4. But 676 of the 42,440 others lead to a round start that crosses one, so that condition is not closed. On the sister machine 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB the same kind of start halts: [5, 4, 5, 9, 9] after 1,372 steps.",
+   "where": "<code>tools/py/g13/atm/onemap.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The run keeps away from the block of 4, but only statistically",
+   "text": "In 10<sup>10</sup> rounds of the run from blank tape no inner block below 16 cells is crossed, and the few small values (a first block below 16 at a split: 13 times (2, 5, 8, 13, 14)) all occur in the first 10<sup>8</sup> rounds. On this machine 61 tails behind a crossed block of 4 give a later block of 1 or 2 in one round and 14 leave the rules, among 71,148 starts; some are large, so the list may not be finite. No stronger condition kept by the rules was found: a chain of k quarter rounds needs only a condition on the base-4 digits of the first block (digits +1 or -1), which the rules do not prevent.",
+   "where": "<code>tools/py/g13/atm/atm.cpp</code> (counters of small values), <code>tails.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The round map on two blocks is a Collatz-like map",
+   "text": "From a round start [b, c] the next round start is an affine function of b and c on classes of b mod 4 and c mod a power of 4. Even b: [b/4 + c, 3b/4 + 3] for b = 0 mod 4 and [(b - 2)/4 + c, (3b + 18)/4] for b = 2 mod 4. Odd b: 28 of the 32 classes of (b mod 4, c mod 16) are one branch each (slopes 1/4, 3/4, 3/16, 13/16), and each further base-4 digit of c settles three quarters of the rest. Fitted and checked on all 488,600 starts with b, c up to 700; not derived symbolically. The quarter rounds are the branches with c = 5, 9 or 12 mod 16.",
+   "where": "<code>tools/py/g13/atm/roundfit.py</code>; table in the README"
+  },
+  {
+   "level": "kernel",
+   "title": "Four branches of the round map, for every length",
+   "text": "From a round start [4n + 4, c, ...] the next round start is [n + 1 + c, 3n + 6 (+ d), ...], and from [4n + 2, c, ...] it is [n + c, 3n + 6 (+ d), ...], for every n, every c of at least 1 and any blocks behind (<code>round_even0</code>, <code>round_even2</code>). For two odd blocks with the second 3 mod 4: [4q + 5, 4m + 7] gives [m + q + 2, 3m + 3q + 15] and [4q + 3, 4m + 7] gives [m + q + 2, 3m + 3q + 12] (<code>round_odd1_3</code>, <code>round_odd3_3</code>). Each is a number of moves of the arithmetic machine, so a run of the Turing machine.",
+   "where": "<code>lean/RoundMap.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Three blocks: the same kind of map",
+   "text": "For all 352,800 round starts [b, c, d] with blocks up to 72, the next round start is affine in (b, c, d) on classes of b mod 4 and of c and d mod powers of 4: all even classes, and 404 of the 512 odd classes at (b mod 4, c mod 16, d mod 16), with 11 different sets of slopes. Fitted with exact rationals; only the even branches are proved.",
+   "where": "<code>tools/py/g13/atm/roundfit3.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The round map on two blocks, proved up to two classes",
+   "text": "For a round start [b, c]: the next round start is proved for every even b, and for odd b on every class of c mod 256 except c = 120 or 157 mod 256: 52 generated theorems (28 classes of c mod 16, 12 of c mod 64, 12 of c mod 256), each a number of moves of the arithmetic machine with symbolic block lengths, from a smallest b and c of the class on.",
+   "where": "<code>lean/RoundMap.lean</code>, generated by <code>tools/py/g13/atm/roundproof.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No round ends on a start [x, 4, ...] with x at least 5",
+   "text": "From any round start, no positive number of moves of the arithmetic machine ends with empty stack on blocks [x, 4, ...] with x at least 5, for blocks of any size. No move leaves a second block of exactly one cell, and such a state can only be entered from one. The one small round start found to leave the rules, [33, 4, 12, 10, 40, 25], has this shape.",
+   "where": "<code>lean/Eden.lean</code>: <code>x4_not_reached</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Rounds that descend to any depth",
+   "text": "For round starts [b, c] with b odd and c = 0 mod 4 or c = 13 mod 16 the round descends through quarter rounds of two alternating kinds, to any depth, and then unwinds a stack whose runs have mixed parities. By induction over the depth the round ends with the blocks a function deepEnd computes, and for b at least 5 with c = 0 mod 4 from 12 or c = 13 mod 16 from 29 it always computes them, so all these rounds end.",
+   "where": "<code>lean/RoundDeep.lean</code>: <code>gun_sound</code>, <code>descendP</code>, <code>descendQ</code>, <code>deep_round</code>, <code>totalP</code>, <code>round_ends1_c0</code> and three more"
+  },
+  {
+   "level": "kernel",
+   "title": "A halt needs a split of a first block of exactly 1 cell",
+   "text": "If the machine halts from blank tape, then the arithmetic machine first reaches a split of a first block of exactly one cell, and later a sweep that crosses an inner block of exactly 4 cells. All other moves keep the state inside the rules: every later block at least 3, the last a multiple of 3, no short run below the top of the stack. In 10^10 rounds (trusted C++ run) neither event happened.",
+   "where": "<code>lean/Cross4.lean</code>: <code>good_next</code>, <code>halt_needs_cross4</code>, <code>halt_needs_split1</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A small split needs a small crossing in the same round",
+   "text": "For every N at least 1: a round from a good round start that splits a first block of at most N cells has earlier crossed or entered a block of at most 16 N + 5 cells. So a halt needs a crossed block of at most 21 cells, then in the same round a split of a first block of exactly 1 cell, then a crossed inner block of exactly 4. In a trusted C++ run of 10^9 rounds the last crossing of at most 21 cells was in round 136.",
+   "where": "<code>lean/Scale.lean</code>: <code>big_next</code>, <code>split_needs_cross_round</code>, <code>halt_needs_cross21</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Blocks shrink by a factor of about 16 a sweep at most",
+   "text": "A sweep takes a state of size N to one of size at least N' whenever N is at least 16 N' + 2, and all other moves keep the size; the end of a round needs no extra step. So from a good state of size 1, 18, 290, 4642, ... (the d-th, counted from 0) a halt needs more than d further sweeps, through any number of rounds.",
+   "where": "<code>lean/Drop.lean</code>: <code>wide_frame</code>, <code>wide_sweep</code>, <code>wide_run</code>, <code>halt_needs_sweeps</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The small split most likely never happens again",
+   "text": "In 2*10^9 simulated rounds the width grows in proportion to the rounds, and splits with a first block r times smaller than the width become rarer like r to the power -1.5. If that goes on, the expected number of splits of a first block of 1 after that point is about 10^-5. An estimate from the run, not a proof.",
+   "where": "<code>tools/py/g13/atm/atm.cpp</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The even rounds are proved, and so is the sweep's step through a hole that starts an odd round; the rest of an odd round (gliders crossing the marks, over any number of merged blocks) is not. Single holes with blocks of at least 2 is not an invariant (two 24-cell counterexamples), so a proof needs a finer one. <b>Next step (5 December 2026).</b> Write the odd rounds as rules (the sweep running on through a hole into the next block, then the gliders crossing the marks), with the number of merged blocks as a variable, and look for an invariant finer than single holes with blocks of at least 2. The random-tape screen supports a local one: its own tape with one or three cells flipped never halts, and defects on a lattice mod 2 and 5 never do. The twins 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE and 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB share the round pieces, so their proofs can be built together.",
+   "text": "Not known. Every move of the run is proved, and non-halting is reduced to one statement about an arithmetic machine (<code>no_halt_of_atm</code>). That statement is Collatz-like: the rules leave their domain only on a run or block below 8, and whether one turns up depends on the residues of the runs at every level of the stack. <b>Next step (24 December 2026, eighth part).</b> The structure is settled: a halt needs three small events in order, blocks shrink by a factor of about 16 a sweep at most, and the run makes the first event ever rarer. What is missing is control of the base-4 digits of the block lengths, a Collatz-like question for which no method is known here. Smaller steps left: sharpen the factor 16 (the last block shrinks only by 3/4 a sweep), and say which residues of the blocks give the largest shrinkage. The sister machine is 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB.",
    "where": ""
   }
  ],
@@ -178,15 +364,44 @@
   "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 2 1000000000000000 run.ck 300    # 30 minutes",
   "python3 tools/py/g13/macro.py check 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 3e8",
   "python3 tools/py/g13/macro.py run 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 1e10",
-  "python3 tools/py/g13/macro.py lean 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 1e10 T.lean && diff T.lean holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA/lean/Templates.lean"
+  "python3 tools/py/g13/macro.py lean 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 1e10 T.lean && diff T.lean holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA/lean/Templates.lean",
+  "python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 30000",
+  "python3 tools/py/g13/atm/atmcheck.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 1e15",
+  "g++ -O2 -o atm tools/py/g13/atm/atm.cpp && ./atm 0 1000000000 100000000",
+  "python3 tools/py/g13/atm/atmlean.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA | diff - holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA/lean/Atm.lean",
+  "python3 tools/py/g13/atm/atmlean.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA fast | diff - holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA/lean/AtmFast.lean",
+  "python3 tools/py/g13/atm/quarter.py",
+  "python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 2 200000 0",
+  "python3 tools/py/g13/atm/chains.py 0 64 320",
+  "python3 tools/py/g13/atm/census.py 0 40000 60 6",
+  "python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 4 300000 0",
+  "python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 5 60000 end3",
+  "python3 tools/py/g13/atm/orbits.py 0 1000 3000000 60 14 3000",
+  "python3 tools/py/g13/atm/onemap.py 0 10 5",
+  "python3 tools/py/g13/atm/tails.py 0 44 30",
+  "python3 tools/py/g13/atm/roundfit.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA",
+  "python3 tools/py/g13/atm/roundfit3.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA",
+  "python3 tools/py/g13/atm/atmlean.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA roundmap | diff - holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA/lean/RoundMap.lean",
+  "python3 tools/py/g13/atm/deepstart.py 0",
+  "python3 tools/py/g13/atm/splits.py 0 3 14 200 60000"
  ],
  "explainer": {
   "lede": "Nobody knows. This machine keeps a solid block of 1s with one or two holes in it, and spends each round moving a hole: the first block is turned into <code>0 1</code> pairs, and every two pairs come back as a glider that knocks the hole 3 cells left. Rounds cost about the square of the width and add a few cells, so the width grows like the cube root of the time.",
   "facts": [
    {
+    "level": "kernel",
+    "value": "arithmetic machine",
+    "text": "From the third round start every move is a rule on a stack of numbers, proved for all lengths; if the rules always apply, the machine never halts (lean/Atm.lean). Compiled Lean follows the rules for 10<sup>8</sup> batched moves, about 1.78&middot;10<sup>22</sup> steps."
+   },
+   {
     "level": "trusted",
-    "value": "3.94&middot;10<sup>21</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol)."
+    "value": "2.46&middot;10<sup>31</sup> steps",
+    "text": "20,000,000,000 rounds of the arithmetic machine with every move inside the proved rules."
+   },
+   {
+    "level": "heuristic",
+    "value": "&epsilon;<sup>1.5</sup>",
+    "text": "Share of round starts with a first block below &epsilon; times the width; first blocks do fall to 2, but ever more rarely."
    },
    {
     "level": "kernel",
@@ -264,6 +479,24 @@
     ]
    },
    {
+    "id": "atm",
+    "eyebrow": "Reduced 23 December 2026",
+    "heading": "The whole run as arithmetic on a few numbers",
+    "html": [
+     "<p><b>Only numbers are left.</b> At a stop point the tape is a stack of pair runs (each sitting on a mark, on a seam or on the left end, sometimes with a single 1 on top: a <em>frame</em>) and the blocks. From the third round start, [12, 6] at step 284, every move from one stop point to the next is one line of arithmetic on those numbers:</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>state</th><th>what changes</th></tr></thead><tbody>\n<tr><td>frame, top run r &ge; 2</td><td>a glider: r &minus; 2, first block + 1, second + 3</td></tr>\n<tr><td>frame, r = 1 over a mark</td><td>run and mark go, first + 1, second + 3; the run below opens</td></tr>\n<tr><td>frame, r = 1 over a seam</td><td>run and seam go, the run below loses a pair, first + 2, second + 3</td></tr>\n<tr><td>frame, r = 1 at the left end</td><td>first + 1, second + 3; the round is over</td></tr>\n<tr><td>frame, r = 0 over a mark</td><td>the mark goes, the run below loses a pair, second + 3</td></tr>\n<tr><td>frame, r = 0 over a seam</td><td>the seam goes, the run below loses two pairs, a new first block of 1, the old first + 3</td></tr>\n<tr><td>frame, r = 0 at the left end</td><td>second + 3; the round is over</td></tr>\n<tr><td>opening on a run n</td><td>the run keeps n &minus; 1 pairs; a seam and a run of 1 go on top; then the sweep:</td></tr>\n<tr><td>&hellip; odd stretch s, more blocks</td><td>top run + (s &minus; 1)/2, a mark and a run of 1 on top, go on into the next block (its length less 1)</td></tr>\n<tr><td>&hellip; even stretch s, next block c</td><td>top run + s/2 &minus; 2; blocks [c, next + 3, &hellip;]</td></tr>\n<tr><td>&hellip; odd stretch, right end</td><td>top run + (s &minus; 1)/2 &minus; 1; blocks [3, 3]</td></tr>\n<tr><td>&hellip; even stretch, right end</td><td>top run + s/2 &minus; 4; blocks [1, 6]</td></tr>\n</tbody></table></div>",
+     "<p>Each line needs a little room (two pairs for the seam move, four for the even end, a next block of at least 3 to land on). Lean proves that inside that room each line is exactly a run of the machine, for all stacks and all lengths (<code>next_sound</code>), and so: <b>if the arithmetic never runs out of room, the machine never halts</b> (<code>no_halt_of_atm</code>). The widget below is that arithmetic, with exact step counts; it reaches round 68,704 in a blink.</p>",
+     "<div id=\"g13atm\" style=\"border:1px solid var(--line);padding:10px;border-radius:6px\"><div class=\"pic\"></div><div class=\"txt\" style=\"font:13px var(--mono);margin:6px 0\"></div><button class=\"mv\">one move</button> <button class=\"rd\">to the end of the round</button> <button class=\"r100\">100 rounds</button> <button class=\"jump\">jump to round 6,292</button> <button class=\"rs\">reset</button><div class=\"tab\"></div></div>",
+     "<script>(function(){\nvar P={\"odd_loss\": 1, \"odd_blocks\": [3, 3], \"cross_min\": 1, \"jump\": 6292};\nvar el=document.getElementById('g13atm');\nvar S,frame,B,steps,round,last,hist;\nfunction reset(){S=[];frame=false;B=[12,6];steps=284n;round=3;last='the third round start, 284 steps from blank tape';hist=[[3,steps,B.slice()]];}\nfunction big(x){return BigInt(x);}\n// one move (plain pops of one run are taken together); returns false outside the domain of the rules\nfunction move(){\n  if(frame){\n    if(!S.length||B.length<2||B[0]<1||B[1]<1)return false;\n    var t=S[S.length-1],r=t[0],sep=t[1],b=B[0];\n    if(r>=2){var j=Math.floor(r/2);t[0]-=2*j;steps+=big(j)*(10n+6n*big(b))+3n*big(j)*big(j-1);B[0]+=j;B[1]+=3*j;last=j+' glider'+(j>1?'s':'')+': the top run loses '+2*j+' pairs, first block +'+j+', second +'+3*j;return true;}\n    if(r==1){\n      if(sep=='M'){S.pop();B[0]+=1;B[1]+=3;steps+=10n+6n*big(b);frame=false;last='the last pair and its mark go: the run below will open';return true;}\n      if(sep=='S'){if(S.length<2||S[S.length-2][0]<1)return false;S.pop();S[S.length-1][0]-=1;B[0]+=2;B[1]+=3;steps+=11n+6n*big(b);last='the last pair and its seam go: first block +2, the run below loses a pair';return true;}\n      S=[];B[0]+=1;B[1]+=3;steps+=10n+6n*big(b);frame=false;last='the last pair at the left end: the round is over';return true;}\n    if(sep=='M'){if(S.length<2||S[S.length-2][0]<1)return false;S.pop();S[S.length-1][0]-=1;B[1]+=3;steps+=9n+6n*big(b);last='a mark with no pair on it goes: the run below loses a pair';return true;}\n    if(sep=='S'){if(S.length<2||S[S.length-2][0]<2)return false;S.pop();S[S.length-1][0]-=2;B=[1,b+3].concat(B.slice(1));steps+=11n;last='split: a new first block of 1, the old first block +3';return true;}\n    S=[];B[1]+=3;steps+=9n+6n*big(b);frame=false;last='the left end: the round is over';return true;}\n  if(!B.length||B[0]<1)return false;\n  if(S.length){if(S[S.length-1][0]<1)return false;S[S.length-1][0]-=1;S.push([1,'S']);}else S.push([1,'B']);\n  var i=0,s=B[0],crossed=0,swept=0;\n  while(true){\n    var lastb=(i==B.length-1);swept+=s;\n    if(s%2==1&&!lastb){if(B[i+1]<P.cross_min)return false;S[S.length-1][0]+=(s-1)/2;S.push([1,'M']);crossed++;i++;s=B[i]-1;continue;}\n    var t2=S[S.length-1][0]+Math.floor(s/2);\n    var what='a sweep opens'+(crossed?', crosses '+crossed+' hole'+(crossed>1?'s':'')+' (odd stretches)':'');\n    if(s%2==1){if(t2<P.odd_loss)return false;S[S.length-1][0]=t2-P.odd_loss;B=P.odd_blocks.slice();steps+=big(36+3*crossed+2*swept);last=what+' and ends odd at the right end: blocks ['+B.join(', ')+']';frame=true;return true;}\n    if(!lastb){var c=B[i+1];if(t2<2||c<3)return false;var rest=B.slice(i+2);if(rest.length)rest[0]+=3;else rest=[3];S[S.length-1][0]=t2-2;B=[c].concat(rest);steps+=big(8+3*crossed+2*swept+6*c);last=what+' and ends on an even stretch: its glider lands behind the next block';frame=true;return true;}\n    if(t2<4)return false;S[S.length-1][0]=t2-4;B=[1,6];steps+=big(18+3*crossed+2*swept);last=what+' and ends even at the right end: blocks [1, 6]';frame=true;return true;}\n}\nfunction one(){var ok=move();if(ok&&!S.length&&!frame){round++;hist.push([round,steps,B.slice()]);if(hist.length>8)hist.shift();}return ok;}\nfunction endRound(){var r=round;while(round==r){if(!one())return false;}return true;}\nfunction fmt(n){return n.toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g,',');}\nfunction draw(){\n  var tot=0;S.forEach(function(t){tot+=2*t[0]+1;});B.forEach(function(b){tot+=b+1;});tot+=2;\n  var W=640,k=W/tot,x=0,h='<svg viewBox=\"0 0 '+W+' 30\" style=\"width:100%;height:auto;max-width:'+W+'px\" role=\"img\" aria-label=\"stack and blocks\">';\n  function bar(w,col,y,hh){var ww=Math.max(w*k,1);h+='<rect x=\"'+x.toFixed(2)+'\" y=\"'+y+'\" width=\"'+ww.toFixed(2)+'\" height=\"'+hh+'\" fill=\"'+col+'\"/>';x+=Math.max(w*k,1)+0.5;}\n  S.forEach(function(t){if(t[1]=='M')bar(1,'#ef4444',4,22);else if(t[1]=='S')bar(1,'#3b82f6',4,22);if(t[0])bar(2*t[0],'var(--fg2)',8,14);});\n  if(frame)bar(1,'var(--fg2)',8,14);\n  bar(1,'var(--head)',2,26);\n  B.forEach(function(b){bar(b,'#16a34a',8,14);x+=1;});\n  h+='</svg>';\n  el.querySelector('.pic').innerHTML=h;\n  var st=S.map(function(t){return (t[1]=='M'?'mark ':t[1]=='S'?'seam ':'')+t[0];}).join(' · ')||'empty';\n  el.querySelector('.txt').innerHTML='round '+fmt(round)+', step '+fmt(steps)+': <b>'+last+'</b><br>stack (pairs per run, left end first): '+st+(frame?' · 1':'')+'<br>blocks ['+B.map(fmt).join(', ')+']';\n  var t='<table style=\"font:12px var(--mono);border-collapse:collapse;margin-top:6px\"><tr><th style=\"text-align:right;padding:0 10px 0 0\">round</th><th style=\"text-align:right;padding:0 10px 0 0\">step</th><th style=\"text-align:left\">blocks at its start</th></tr>';\n  hist.forEach(function(r){t+='<tr><td style=\"text-align:right;padding:0 10px 0 0\">'+fmt(r[0])+'</td><td style=\"text-align:right;padding:0 10px 0 0\">'+fmt(r[1])+'</td><td>['+r[2].map(fmt).join(', ')+']</td></tr>';});\n  el.querySelector('.tab').innerHTML=t+'</table>';\n}\nfunction guard(ok){if(!ok)last='outside the domain of the rules (this never happens in the run from the third round start)';draw();}\nel.querySelector('.mv').onclick=function(){guard(one());};\nel.querySelector('.rd').onclick=function(){guard(endRound());};\nel.querySelector('.r100').onclick=function(){var ok=true;for(var q=0;q<100&&ok;q++)ok=endRound();guard(ok);};\nel.querySelector('.jump').onclick=function(){reset();var ok=true;while(ok&&round<P.jump)ok=endRound();guard(ok);};\nel.querySelector('.rs').onclick=function(){reset();draw();};\nreset();draw();\n})();\n</script>",
+     "<p><b>Blocks at a round start do not stay large.</b> The plan of 21 December was an induction over rounds on \"the first two blocks are large and the nesting is shallow\". The exact map shows there is no such bound. An odd first block b turns into a run of (b + 1)/2 pairs at the bottom of the stack; when that run opens and its sub-round ends on the seam move, the first block restarts at 1 and comes back as about b/4. That can repeat: the first blocks 8883, 2221, 555, 139, 35, 9, 2 (rounds 6,292 to 6,298, near step 7.6&middot;10<sup>11</sup>). Press the jump button to watch it.</p>",
+     "<p><b>What holds is a law of chance.</b> Over 10<sup>9</sup> rounds, the share of round starts with a first block below a fraction &epsilon; of the width is about 1.4&middot;&epsilon;<sup>1.5</sup>. Small numbers therefore come ever more rarely as the tape grows: from round 10<sup>9</sup> to round 2.00&middot;10<sup>10</sup> (2.46&middot;10<sup>31</sup> steps) the smallest first block at a round start is 5,017 and the shortest run a sub-round opens on has 1,301 pairs, while the arithmetic runs out of room only on numbers below 8. By that law the expected number of such events still to come is of the order of 10<sup>-5</sup>. That is a heuristic (it treats residues as random), not a proof.</p>",
+     "<p><b>Where the 3/2 comes from.</b> A round divides its first block b by 4 (it becomes exactly &lfloor;(b + 1)/4&rfloor;) when three things happen, each decided by a parity: b is odd; the run above the first mark is odd, so the bottom run opens; and the sub-round on the bottom run comes back with no pair left over. They happen 48%, 53% and 54% of the time, so 14% of rounds are such <em>quarter rounds</em>, and a chain of k of them in a row is about 8<sup>k</sup> times rarer. Dividing by 4 at a cost of about 8 each time gives a power law with exponent about 1.5. In 10<sup>10</sup> rounds the longest chain has 11 rounds. A proof would have to show that such chains cannot go on for about log<sub>4</sub> of the width.</p>",
+     "<p><b>Chains at the left end are harmless.</b> There is no bound on these chains: from the round start [1205, 1129] five quarter rounds in a row give first blocks 301, 75, 19, 5, 1. But when the first block reaches 1 or 3 the machine simply plays an ordinary short round. Nine more rules, proved in Lean like the others, cover those cases, so a round may now start on any first block. What can still fall outside the rules is the same thing one level up: a run of fewer than 3 pairs under a mark <em>inside</em> the stack, which needs a block of exactly 4 (or a first block of 3 at a sub-round) to be crossed. In 2&middot;10<sup>10</sup> rounds the shortest run that opened has 5 pairs.</p>",
+     "<p><b>Three 1s in a row.</b> Seen from the frame, the left part is a row of blocks of 1s. A first left block of 1 is a glider, a block of 2 is the split, and a block of 3 is a split that leaves a block of 3 behind the new first block. After that move an inner block on the right can be 1 or 2 cells long, which the earlier rules did not allow. The machine handles these too, with one landing rule for every block length, and Lean proves each case. From 100,000 random round starts only one small case is still outside the rules (a last block of exactly 3 behind a block of at most 6), and the machine goes on there.</p>",
+     "<p><b>Looking for a closed set.</b> The last small case, a last block of 3 behind a short block, is now a proved rule as well, so random round starts no longer leave the rules at all. To prove that the machine never halts one needs a set of round starts that contains the real run and that every round maps into itself. Simple candidates fail: when hundreds of thousands of small round starts are each run for 1,000 rounds, \"every later block has at least 3 cells\" holds almost always, but the rare exceptions all come after the sweep crosses an inner block of exactly 4 cells. The real run has not crossed one in 10<sup>15</sup> steps.</p>"
+    ]
+   },
+   {
     "id": "growth",
     "eyebrow": "Growth law",
     "heading": "Why the width grows like t<sup>1/3</sup>",
@@ -276,7 +509,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (9 December 2026).</b> The rounds are decoded and every move is a Lean theorem; what is missing is an invariant. In 10<sup>10</sup> steps every block after the first has at least 3 cells, and the left part uses only a dozen of the 64 six-cell words (never <code>111</code> or <code>000</code>). A halt needs a block that breaks the first rule, and the moves make one only from a left part outside that language. The next step is to find a property of the stack <em>and</em> the blocks that every move keeps; a first try that looks only at the last 10 cells of the left part and at block lengths by parity does not close. The three hole-wandering machines share the return half of the round, so the invariant can be built for all three together.</p>"
+     "<p><b>Next step (24 December 2026, eighth part).</b> It is now proved that this machine cannot halt suddenly: its blocks have to shrink over several sweeps first, each time by a factor of about 16 at most. In two billion simulated rounds the blocks grow steadily and small ones become ever rarer, so the machine most likely never halts. Proving that needs control over the digits of the block lengths, as in the Collatz problem, and no method for that is known here.</p>"
     ]
    },
    {
@@ -294,6 +527,6 @@
   ]
  },
  "family": "hole-wandering solid block",
- "summary": "A nearly solid block of 1s with one or two single-cell holes; each round turns the first block into 0 1 pairs, which come back as gliders that push the hole 3 cells left apiece, so the hole jumps around and the width grows like t^(1/3). Accelerated run: no halt in 3.94e21 steps.",
+ "summary": "A nearly solid block of 1s with one or two single-cell holes; each round turns the first block into 0 1 pairs, which come back as gliders that push the hole 3 cells left apiece, so the hole jumps around and the width grows like t^(1/3). Reduced in Lean to an arithmetic machine on a stack of numbers; that machine runs 2.46e31 steps inside its rules.",
  "decision": "open"
 }

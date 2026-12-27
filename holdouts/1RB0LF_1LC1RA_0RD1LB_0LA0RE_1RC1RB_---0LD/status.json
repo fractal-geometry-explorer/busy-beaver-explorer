@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 7 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The tape is a row of digits (runs of <code>1 0^5</code>) separated by two kinds of separators; Lean proves (kernel) one phase of the run, the bounce <code>C (n+1) m &rarr; C n (m+2)</code> for all n and m, and that blank tape enters it. The C simulator finds no halt in the first 10<sup>10</sup> steps, and the run-length accelerator with proved cycle rules none in the first 2.37&middot;10<sup>611</sup>. DeepMind's one-sided word-stack reduction is compiled here but decides nothing. The full digit rule, needed for a reduction like the other machines of this group, is not yet written down."
+  "<b>The question is open.</b> The tape is a row of digits (runs of <code>1 0^5</code>) separated by two kinds of separators; Lean proves (kernel) one phase of the run, the bounce <code>C (n+1) m &rarr; C n (m+2)</code> for all n and m, and that blank tape enters it. The C simulator finds no halt in the first 10<sup>10</sup> steps, and the run-length accelerator with proved cycle rules none in the first 2.37&middot;10<sup>611</sup>. DeepMind's one-sided word-stack reduction is compiled here but decides nothing. The full map on the list of run lengths is proved in Lean (kernel): the machine halts if and only if it first meets one rare coincidence and then halts from there. A small tape that halts after the coincidence is known. On the real run it has not happened up to a tape of about 10<sup>448</sup> cells."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "A halt needs 0 A>1; the tape is a row of digits split by two kinds of separators, only one bounce phase is proved and the full digit rule is not written down.",
-  "proof": "No random model yet.",
-  "basis": "digest VERDICT and open question; accelerated run with proved cycle rules to 2.37*10^611 steps",
+  "asof": "25 December 2026",
+  "log10_p_ever": -400,
+  "p_ever": "below 10^-400",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "By the proved map on lists, a halt needs the last run to be exactly 1 or 2 long when n reaches -1. That length has the size of the tape (within 2^16), and the tape grows geometrically, so the chance is dominated by the next few events at a tape of 10^448 cells.",
+  "proof": "Lean: a halt needs the last run to be 1 or 2 long as N reaches 0. A normal-form tape that halts after that is known, so no wider set of tapes can exclude a halt; a proof must control one growing number along the orbit.",
+  "basis": "py/list_map.py orbit: 96.5 million map steps, 9,379 events, tape about 10^448 cells; the map is proved in Lean; of 234,372 small tapes started at the coincidence one halts",
   "confidence": "medium"
  },
  "claims": [
@@ -77,15 +77,39 @@
    "where": "<code>python3 py/bigrun.py 1500</code>, <code>py/bigrun_out.txt</code>"
   },
   {
+   "level": "kernel",
+   "title": "The map on lists, and what a halt needs",
+   "text": "At the moments the map looks at, the left of the tape is a list of numbers and the right a row of runs of <code>1 0^5</code>. The machine counts the last number down, stores a number, or takes one back and writes a new run half as long as the stretch just built. Each line is proved for all numbers and lists. The map keeps a normal form (every stored number is a multiple of 3), which blank tape reaches after 5,328 steps, and one rare case is left over: N = 0 with a single run of length 2, or 1 before the tail b. So the machine halts from blank tape if and only if it reaches the rare case and halts from there.",
+   "where": "<code>normal_next</code>, <code>blank_normal</code>, <code>halts_iff_rare</code>, <code>lean/NormalForm.lean</code>, <code>lean/ListMap.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The normal form does not exclude a halt",
+   "text": "One 97-cell tape in the normal form, at the rare case, halts after 26,981 steps. So a proof that the machine never halts cannot rest on the normal form or a larger set of tapes; it has to use the orbit of blank tape. Nothing suggests that blank tape reaches this tape.",
+   "where": "<code>rare_can_halt</code>, <code>lean/RareHalts.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The rare case has not come up to a tape of about 10<sup>448</sup> cells",
+   "text": "From step 5,328 the map was run for 96.5 million steps. The last run at N = 0 was looked at 9,379 times; the smallest was 14, early on, and it was always within a factor 2<sup>16</sup> of the tape length. The program's map agrees with the machine cell by cell on 17,246 random steps.",
+   "where": "<code>py/list_map.py</code>, <code>py/list_map_out.txt</code>"
+  },
+  {
    "level": "heuristic",
-   "title": "Digits",
-   "text": "Nearly every run of <code>1 0^5</code> has a length divisible by 3; runs of <code>1 0^2</code> are turned two for one into runs of <code>1 0^5</code> (same length) and runs of <code>1 0^5</code> are fed back as three units: a counter whose digits and carries are not yet described exactly.",
-   "where": "<code>README.md</code>"
+   "title": "After the rare case a halt is uncommon",
+   "text": "Of the 234,372 smallest tapes at the rare case one halts within 30,000 steps; of 120,000 random ones none within 300,000 steps. 300,000 random tapes in the normal form did not halt within 30,000 steps.",
+   "where": "<code>c/rare_small.c</code>, <code>c/rare_small_out.txt</code>, <code>c/rare_starts.c</code>, <code>c/random_lists.cpp</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Draft rule table (batch decode pass, 2026-12-21): mostly",
+   "text": "At 10^9 steps the visits to the tape ends follow 88 kinds of change, and the 10 most common cover 99% of them, so the run inside a phase is a short rule table (below). A visit often changes the tape far from the end the head came from (44% of visits change a word in the far half; median 2 words changed, 90th percentile 2): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 13332 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^25 steps; between its phase starts there are 22 kinds of change in 22 phases. Commonest kinds: R-end visits D→D (6567 times): x0 at M → x0 + 1; x1 at M → x1 − 1; z0 → 2, rewriting nothing to 1 b^* at N0 | L-end visits C→B (24 times): x0 at M → x0 − 3; x1 at M → x1 − 3; z0 → 2; z1 → 5; z2 → 5; z3 → 2, rewriting 0111 b^* 1 b^* 1 b^* 1 b^* 1 b^* 1 to 011 b^* 1 b^* 1 b^* 1 b^* 11111 at N0 | L-end visits C→C (13 times): x0 at N3 → x0 − 3; x1 at N5 → x1 − 3; x2 at N7 → x2 − 3; x3 at M → x3 − 3; x4 at M → x4 − 3; x5 at M → x5 − 3; x6 at M → x6 + 3; z0 → 5; z1 → 5; z2 → 2, rewriting nothing to 1 b^* 1 b^* 1 b^* at M.",
+   "where": "<code>holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
   },
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Open. It halts exactly when A reads a 1 with a 0 on its left (<code>0 A&gt;1</code>, then F reads 0); whether the digit dynamics ever produce that is not known.",
+   "text": "Open. It halts if and only if its orbit under the proved map meets the rare case (the last run 1 or 2 long as N reaches 0) and halts from there. That it never does is not proved.",
    "where": ""
   }
  ],
@@ -94,10 +118,11 @@
   "holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/lean/check.sh",
   "/home/user/w/tmrun 1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD 10000000000 at C L 1000000 | python3 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/py/digits.py",
   "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD 6 1000000000000000 run.ck 300    # 30 minutes",
-  "python3 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/py/bigrun.py 1500    # 25 minutes, to 2.37e611 steps"
+  "python3 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/py/bigrun.py 1500    # 25 minutes, to 2.37e611 steps",
+  "python3 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/py/list_map.py cells 6000 1    # the map against the machine; also: normal 1000000 1, orbit 540"
  ],
  "explainer": {
-  "lede": "Nobody knows yet. This machine writes a row of <em>digits</em> &mdash; runs of the word <code>1 0 0 0 0 0</code> &mdash; separated by two kinds of markers, and rewrites them with sweeps that bounce between a marker and the end of the tape. One of its phases is proved in Lean for every size; the full rule for the digits, the key to deciding it, is still to be found. An accelerated run with proved rules has followed it for 2.37&middot;10<sup>611</sup> steps without a halt.",
+  "lede": "Nobody knows yet. This machine writes a row of <em>digits</em> &mdash; runs of the word <code>1 0 0 0 0 0</code> &mdash; separated by two kinds of markers, and rewrites them with sweeps that bounce between a marker and the end of the tape. One of its phases is proved in Lean for every size. The full rule for the digits is now proved in Lean too: by it, the machine can halt only after one rare coincidence. An accelerated run with proved rules has followed it for 2.37&middot;10<sup>611</sup> steps without a halt.",
   "facts": [
    {
     "level": "trusted",
@@ -165,9 +190,10 @@
    {
     "id": "counter",
     "eyebrow": "The emergent behaviour",
-    "heading": "A counter with unknown carries",
+    "heading": "A stack of numbers",
     "html": [
-     "<p>Other phases turn runs of units into runs of b two for one (two units and one b have the same length, six cells) and feed runs of b back to the left three units at a time; which separator is written records how a phase ended. Together they update the digits one at a time, like carries in a counter. The exact rule is not yet written down, so the machine cannot yet be reduced to a simpler question the way its group-mates have been.</p>"
+     "<p>Put a marker into the tape: to its left is a list of numbers, to its right a row of runs of b. The machine counts the last number on the left down by one while it uses up one b of the first run. If the run ends first, the number is stored on the list. If the number ends first, the machine takes the previous one from the list and writes a new run, half as long as the stretch it has just built; whether that stretch is even or odd decides between the separators S and T.</p>",
+     "<p>The remainders mod 3 of all these numbers never change their pattern, and in that pattern nothing can halt. The one exception is at the far right: when a number reaches its end and exactly one run is left, that run must not be 1 or 2 long. The run there has about the size of the whole tape. Followed to a tape of about 10<sup>448</sup> cells, it was never that short. Lean proves these rules for all sizes. It also proves that the exception matters: a tape of 97 cells that starts there does halt, after 26,981 steps.</p>"
     ]
    },
    {
@@ -183,12 +209,23 @@
     "eyebrow": "Status",
     "heading": "What is proved",
     "html": [
-     "<p><b>Kernel:</b> the bounce rule for all n and m (<code>bounceC</code>, <code>bounces</code>), its cost, and that blank tape reaches it (<code>init_C</code>, <code>init_meet</code>); no halt in 10,000 steps. <b>native_decide:</b> no halt in 10<sup>7</sup> steps. <b>Computed:</b> no halt in 10<sup>10</sup> steps (direct) and 2.37&middot;10<sup>611</sup> steps (accelerated, proved cycle rules). <b>DeepMind:</b> a Lean one-sided word-stack reduction, compiled here, which decides nothing by itself. <b>Open:</b> the digit rule and the decision.</p>"
+     "<p><b>Kernel:</b> the bounce rule for all n and m (<code>bounceC</code>, <code>bounces</code>), its cost, and that blank tape reaches it (<code>init_C</code>, <code>init_meet</code>); no halt in 10,000 steps. <b>native_decide:</b> no halt in 10<sup>7</sup> steps. <b>Computed:</b> no halt in 10<sup>10</sup> steps (direct) and 2.37&middot;10<sup>611</sup> steps (accelerated, proved cycle rules). <b>DeepMind:</b> a Lean one-sided word-stack reduction, compiled here, which decides nothing by itself. <b>Kernel:</b> the full rule for the digits, and that a halt needs the rare case (<code>halts_iff_rare</code>). <b>Open:</b> whether the real run ever meets it.</p>"
+    ]
+   },
+   {
+    "id": "draft-rules",
+    "eyebrow": "Batch decode pass",
+    "heading": "Draft rule table",
+    "html": [
+     "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/DRAFT_RULES.md</code>.</p>",
+     "<p>At 10<sup>9</sup> steps the visits to the tape ends follow 88 kinds of change, and the 10 most common cover 99% of them, so the run inside a phase is a short rule table (below). A visit often changes the tape far from the end the head came from (44% of visits change a word in the far half; median 2 words changed, 90th percentile 2): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 13332 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10<sup>25</sup> steps; between its phase starts there are 22 kinds of change in 22 phases.</p>",
+     "<p>Words: <code>a = 010</code>, <code>b = 0</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>6567</td><td>R D→D</td><td>M b, M b</td><td>at N0: <code>∅</code> &rarr; <code>1 b^*</code></td><td>x0 at M → x0 + 1; x1 at M → x1 − 1; z0 → 2</td></tr><tr><td>24</td><td>L C→B</td><td>M b, M b</td><td>at N0: <code>0111 b^* 1 b^* 1 b^* 1 b^* 1 b^* 1</code> &rarr; <code>011 b^* 1 b^* 1 b^* 1 b^* 11111</code></td><td>x0 at M → x0 − 3; x1 at M → x1 − 3; z0 → 2; z1 → 5; z2 → 5; z3 → 2</td></tr><tr><td>13</td><td>L C→C</td><td>N3 b, N5 b, N7 b, M b, M b, M b, M b</td><td>at M: <code>∅</code> &rarr; <code>1 b^* 1 b^* 1 b^*</code></td><td>x0 at N3 → x0 − 3; x1 at N5 → x1 − 3; x2 at N7 → x2 − 3; x3 at M → x3 − 3; x4 at M → x4 − 3; x5 at M → x5 − 3; x6 at M → x6 + 3; z0 → 5; z1 → 5; z2 → 2</td></tr><tr><td>9</td><td>L C→C</td><td>N3 b, N5 b, N7 b, M b, M b</td><td>at M: <code>∅</code> &rarr; <code>1 b^* 1 b^* 1 b^*</code></td><td>x0 at N3 → x0 − 3; x1 at N5 → x1 − 3; x2 at N7 → x2 − 3; x3 at M → x3 − 3; x4 at M → x4 − 3; z0 → 5; z1 → 5; z2 → 2</td></tr><tr><td>8</td><td>R D→D</td><td>N7 b, N5 b</td><td>at N0: <code>∅</code> &rarr; <code>1 b^*</code></td><td>x0 at N7 → x0 + 1; x1 at N5 → x1 − 1; z0 → 2</td></tr><tr><td>7</td><td>L C→C</td><td>N7 b, M b, M b, M b, M b</td><td>at M: <code>11111 b^* 1 b^* 1 b^* 1 b^* 1 b^* 1 b^* 1 b^* 1 b^* 1 b^* 1</code> &rarr; <code>1 b^* 1 b^* 1 b^* 1 b^* 1 b^* 1 b^* 1 b^* 1 b^* 1 b^* 11111</code></td><td>x0 at N7 → x0 + 3; x1 at M → x1 − 3; x2 at M → x2 − 3; x3 at M → x3 − 3; x4 at M → x4 − 3; z0 → 5; z1 → 5; z2 → 5; z3 → 5; z4 → 5; z5 → 5; z6 → 5; …</td></tr></tbody></table></div>"
     ]
    }
   ]
  },
- "family": "counter with digit runs of 1 0^5 and two separators (rule not yet found)",
- "summary": "The tape is a row of digits, runs of the word 1 0<sup>5</sup> (mostly multiples of 3 long) split by two kinds of separators, rewritten by bouncing sweeps; one bounce phase is proved in Lean, the full digit rule is not yet known. Accelerated run with proved cycle rules: no halt in 2.37&middot;10<sup>611</sup> steps.",
+ "family": "counter with digit runs of 1 0^5 and two separators (map found; a stack of numbers)",
+ "summary": "The tape is a row of digits, runs of the word 1 0<sup>5</sup> split by two kinds of separators, rewritten like a stack of numbers. The full map is proved in Lean: a halt needs one rare coincidence, not met up to a tape of 10<sup>448</sup> cells. No halt in 2.37&middot;10<sup>611</sup> steps.",
  "decision": "open"
 }

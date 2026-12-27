@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Four holdouts reduced to one short game on two lists",
+ "text": "Four holdouts run one transition table from four start states. Lean now reduces them to a game with about a dozen rules on two lists of numbers: if the game never stops from its four starting positions, none of the four machines halts. It ran 10^10 rules from each start without a stop. A complete search found no automaton with at most 6 states that proves it never stops, so all four stay open.",
+ "rests": "Lean kernel (propext, Quot.sound) for the reduction; trusted C++ and Python for the runs and the search",
+ "machines": [
+  "1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---",
+  "1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---",
+  "1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---",
+  "1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---"
+ ]
+}

@@ -102,6 +102,57 @@ arithmetic, and the changes of stage (run cell by cell; their law is only partly
 - (Done: the middle is the stage layout.) The changes of stage in closed form, and whether a carry can reach the halting 1 at one.
 - Write the rare D1 events as rules on the counters; can D ever read 1 with a 1 to its left?
 
+## One round is one map on a word (25 December 2026)
+
+`lean/Push.lean` proves a short form of the whole run (an instance of `tools/lean/TM/Push.lean`, which covers the 13 open
+machines with the same six table entries up to names and mirror; kernel only). Between rounds the tape is a word y on
+the left of the head, then the cells 0, 0, 1 going away from y with the head on the second in state A, and blank beyond. One round is
+
+    y  ->  V(10 y)
+
+where y is read away from the head and V is one visit: the head starts in state D on the 0 next to the word and comes
+back out over that 0 in state E. The run gets there at step 8 with y = `1`. **The machine never halts if every
+round's visit ends (`not_halts_of_rounds`), and halts if one of them halts (`halts_of_round`).** This replaces no open
+question: whether the visits always end depends on what comes up from deep in the word.
+
+`tools/py/bbtools/push.py` follows the rounds with many visits at once: 8,000 rounds, more than 10^4798 steps, no halt
+(trusted; `python3 -m bbtools.push check` compares it with the plain machine).
+
+## A halt needs a word that is not whole digits and separators (25 December 2026)
+
+Call the word y of a round *clean* if it is made of the digits `010`, `110`, `100` (0, 1, 2) and the separator `1010`,
+with blank tape behind. `lean/Front.lean` proves (kernel only; written by `tools/py/bbtools/front.py`, general part in
+`tools/lean/TM/Front.lean`):
+
+- **A round that starts from a clean word always ends** (`round_ends`).
+- **If every round leaves a clean word, the machine never halts** (`not_halts_of_clean_rounds`).
+
+A visit adds 1 to a digit, passes one visit on when 2 becomes 0, and two through a separator. The new `10` in front moves
+through 0s and separators unchanged and is used up at the first other digit; that can leave a single cell out of step, and a
+few more visits put it right again. So a halt needs two rare things: a round that ends before that is put right, and a later
+front that runs into the place.
+
+In 8,000 rounds from the start every word was clean (trusted, `bbtools.push run`). From round 7 on, up to round
+1,500, more than nine visits still reach the place where the front stops (in round 1,500 more than 2^750), and cells stay out
+of step only when few are left. What is open is
+whether that holds for ever. It can fail only if the visits run out on the way in, so it depends on long runs of equal digits,
+as in the change-of-era rules of this family; no proof of that is known.
+
+### The rounds as arithmetic
+
+`tools/lean/TM/FrontRun.lean` says what a round leaves, as a program on lists of digits and separators. It carries one
+number, the visits still to be made to the rest of the word: a separator doubles it, a digit divides it by 3. The program
+can stop only where the visits have run out: with none left, the front meets a digit 1, or an extra cell `0` a digit 0 or 1,
+or an extra cell `1` a digit 1. In `lean/Front.lean`, kernel only:
+
+- **If the program never stops, the machine never halts** (`not_halts_of_program`).
+- **The machine is still running after 10^110 steps** (`runs_long`): the kernel runs the first 200 rounds of the program, and
+  every visit takes at least one step.
+
+`python3 -m bbtools.tokens check` compares the program with the machine's visits on random words, stops included (trusted).
+In rounds 101 to 600 at least 10^29 visits were left where the word was back in step (trusted, `bbtools.tokens run`; this is
+the smallest value over the eleven tables). That is evidence, not a proof: nobody knows a bound for all rounds.
+
 ## Scripts
 
 - `c/cross.c`, `c/longrun.c`, `c/d1ev.c`, `c/vislaws.c` (as in 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---).
@@ -129,3 +180,53 @@ start, 37 right), 83 ones.
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---/lean/check.sh
 ```
+## The return at a change of stage (24 December 2026)
+
+At a change of stage the carry leaves R, the last word, and the head comes back in state C through every item.
+`cwave` (`lean/CWaveLaw.lean`, kernel only) proves what this return leaves, for any number of items in the phases 1 and 3
+(which increment of Q and of P in the last unit wraps the word) and every width with Q at least 2 and P at least 3 digits:
+an item in phases (a, b) comes out with Q = a - 1 and P = b - 1, its `11` and `01` move two cells right in phase 1 and two
+left in phase 3, and R gets the top digit 1. This is the law of `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---`.
+
+**A phase 2 ends the return** (`chain_absorbs`, `lean/Absorb.lean`, kernel only). In phase 2 this machine reads a 0 in state
+F, where the tables of the family differ. The return then goes no further left than the last item with a 2 among its
+phases; that item and every item before it take the carry as in the chain law. So at a change of stage where the first
+item has b = 2 (`change_absorbed`), or a later item has a phase 2 (`change_absorbed_event`), the event is an ordinary one: the
+left words get one increment and the head is back on the event cell in A. In the second case the result is an event of the
+layout again. The item that ended the return keeps a defect. `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/absorb_port.py` writes the file, and its `check` finds no
+mismatch in 1,500 random chains. Open: chains that already carry defects.
+
+**Every change of stage on a wide chain reaches another event** (`stage_wide`, `lean/StageWide.lean`, kernel only), for
+any number of items, any phases and any left words of digits and separators, with Q of the first item at least 3 digits wide and P at least 3
+(Z empty). The one case left out is a first item with b = 2 and no phase 2 after it: there the head is back on the event cell, but the item has a defect. After the return the head works only on the left
+words and on cells it wrote itself; `lean/Walk.lean` follows that as an automaton with 104 nodes that reads the left words
+one unit at a time. `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/wide_port.py` and `change_walk.py` write the files. `change_walk.py test`
+finds no mismatch in 3,000 random left words. Open: narrower first items, Z not empty, left words with a junction cell, chains with
+defects, and that the run only meets the covered shapes.
+
+**Short and empty words** (`stage_narrow`, `lean/Narrow.lean`, kernel only). A change of stage with Z empty also reaches
+another event when P is a word of ones of any length, or in phase b = 3 with at least 3 digits,
+or empty at the end of the chain (an empty R) or before an item with a = 1. Q may have a single digit (two if b is 2 or 3);
+Q of the first item leaves at least two zero digits. No item after the first may have a phase 2, and the first not b = 2. The proof only keeps what the rest of the
+change needs: the return leaves the chain in A, and the first Q then begins with zero digits. Of the first 100 changes of stage in the real run after step 20,000,000, 38 have a covered shape; the wide theorems alone cover 2 (`stage_count.py`).
+`1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/narrow_port.py` writes the file, and its `check` finds an event after all of 1,500 random
+covered chains. Open: an empty Q, an empty P before an item with a = 2 or 3, and chains with defects.
+
+**A first word Z** (`stage_z`, `lean/StageZ.lean`, kernel only). The same holds when Z is not empty. At a change of stage Z is all
+ones. The return passes each digit `1010`, leaves `1000` and is back on the event cell in A. The tape then begins in one of four
+ways (`Fr`), and the automaton of `lean/Walk.lean` leads from each to the next event without a new node. Z may have any length, the
+items are as above, and the first item needs no extra width. No item may have a phase 2.
+In the changes of stage counted so far that end in a closed R, Z is always empty (`stage_count.py`), so this adds no real change here yet.
+`narrow_port.py` writes the file, and its `check` finds an event after all of 1,500 random covered chains with 1 to 5 digits in Z.
+Open: an empty Q, an empty P before an item with a = 2 or 3, chains with defects, and left words with a junction cell.
+
+**Words of any width** (`stage_short`, `stage_short0`, `lean/Short.lean`, kernel only; `cF_sound` for the chain after the return).
+Words of one or two digits can wrap twice in one unit, which the shapes above do not allow. Here the change of stage is computed with the functions of the chain law: a unit fails at one increment of one item after another, and at that increment Q and P are all ones, whatever their widths. So one rule covers all widths. The return leaves a clean chain that can be computed, also for Z of any length, and from there the walk over the left words ends in another event. With Z empty the first Q of that chain must begin with two zero digits.
+Of the first 100 changes of stage in the real run after step 20,000,000, 48 have a covered shape; the theorems before this one cover 38 (`stage_count.py`).
+`1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/short_port.py` writes the file. Its `check` compares with direct runs. In 2,000 random covered chains direct runs always reach an event, and in the 1,000 of them with Z not empty the tape after the return is the computed one.
+Not covered: an empty Q above a P that fails at its second or third increment, and an empty P before an item that fails in phase a = 2 or 3; also a P that fails at its second increment, and an item in phase a = 2 unless it is the first and Z is empty. Chains with defects and left words with a junction cell are open too.
+
+The files are written by `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/wave_port.py` from those of `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---`. Its
+`check` compares the law with direct runs: 1,500 random chains, no mismatch. Narrower
+words and the lemma `StageChanges` are still open.
+

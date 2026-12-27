@@ -1,0 +1,4 @@
+ 22594  not absorbed / sizes and rooms as predicted
+  4937  absorbed / sizes as predicted
+  1742  chain ends in a block (not predicted)
+chains: 29273 (727 more skipped: three blocks in a row, or a top level that is not a run of ones)

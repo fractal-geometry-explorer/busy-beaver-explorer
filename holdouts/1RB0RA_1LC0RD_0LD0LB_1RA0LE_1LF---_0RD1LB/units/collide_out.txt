@@ -1,0 +1,33 @@
+# tworows (ordinary units = 22 units without 111 and 000; R12_0 from closedset.py)
+row, 1 unit, 3 units: configurations 52 and 148018, states 8728462 (complete), halts 0
+row, 2 units, 2 units: configurations 4254 and 5127, states 8668154 (complete), halts 0
+row, 2 units, 3 units: configurations 4254 and 335705, states 232798074 (complete), halts 0
+control, 111 fed with the halting rhythm less its first letter, then units 000100 and 11: halts
+the same with 0001010100 instead of 111: states 91305 (complete), halts 0
+
+# rhythmsets, at most one colliding pair anywhere
+CLOSED with at most 0 events: 55 words of length 12, automaton 223 states
+CLOSED with at most 1 events: 2506 words of length 12, automaton 3051 states
+CLOSED with at most 0 events: 96 words of length 16, automaton 490 states
+CLOSED with at most 1 events: 25473 words of length 16, automaton 32431 states
+length 20 and 24: at most one colliding pair, not finished at 40 million states
+
+# any number of colliding pairs (single units and pairs both applied until nothing is new): last line before the limit
+length 16, round 4, group of 2: words 2367 -> 9241, automaton 5997, configurations 22637, states 60259222 (not finished)
+length 20, round 4, group of 2: words 4482 -> 16848, automaton 15250, configurations 16141, states 60096472 (not finished)
+length 24, round 4, group of 2: words 4746 -> 56052, automaton 21689, configurations 12269, states 60084397 (not finished)
+length 28, round 5, group of 2: words 55538 -> 191792, automaton 213210, configurations 17065, states 60283397 (not finished)
+length 12, round 4, group of 2: words 753 -> 2918, automaton 1414, configurations 40121, states 50041910 (not finished)
+
+# groups4, three units
+at most one colliding pair anywhere, length 16: 650005355 states (not finished), halts 0
+R12_0, up to 0 breaks: 878842 states, halts 0
+R12_0, up to 1 breaks: 6596064 states, halts 0
+R12_0, up to 2 breaks: 15594293 states, halts 0
+R12_0, up to 3 breaks: halts
+
+# pairrows, 200 returns a tape at most
+4 groups of 2, then 3 units, gaps 10..50: 600 tapes, 120000 returns, 2.77e+09 steps, halts 0
+10 groups of 2, then 3 units, gaps 10..50: 250 tapes, 27397 returns, 3.7e+09 steps, halts 0
+6 groups of 3, then 4 units, gaps 10..50: 250 tapes, 18423 returns, 4.67e+09 steps, halts 0
+6 groups of 2, then 3 units, all 25 kinds of units, gaps 10..50: 300 tapes, 59880 returns, 2.54e+09 steps, halts 0

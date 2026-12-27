@@ -9,7 +9,7 @@ when the carry reaches a leftmost group `1.q` with `q mod 3 = 1` (an *overflow*)
 after pass without halting for as long as no overflow comes.
 -/
 
-namespace H89727
+namespace U89727
 
 open TM
 
@@ -225,4 +225,4 @@ theorem no_halt_until_overflow (f : Frame) (he : 1 ≤ f.e) (hg : Good f.gs) (j 
       · exact Or.inl ⟨f', by simp [passIter, hp, h'], he', hg'⟩
       · exact Or.inr ⟨i + 1, by omega, f', by simp [passIter, hp, h'], he', hg', ho'⟩
 
-end H89727
+end U89727

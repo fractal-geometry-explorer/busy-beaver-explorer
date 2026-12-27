@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two machines halt, if their Fibonacci map is right",
+ "text": "Correction to the Fibonacci counter shared by 1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---, 1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA--- and 1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---: a halt is not almost impossible. In rare rounds the machine writes a block 7 times the sum of all earlier ones, and such a block halts it if it is read while the counter is low. Computing with logarithms of the blocks, 1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA--- halts at block 2.87*10^250 and 1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD--- at block 1.42*10^3890; 1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC--- passes its first 12 oversized blocks. The rounds that matter are observed, not proved, so all three stay open.",
+ "rests": "computation from an observed map, checked against direct runs of the map at 67 points; no proof",
+ "machines": [
+  "1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---",
+  "1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---",
+  "1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---"
+ ]
+}

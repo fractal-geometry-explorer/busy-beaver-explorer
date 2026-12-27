@@ -10,7 +10,11 @@ the first N_(T-1) > 2^(bits of N_T - 2) steps.
 
 It also reports the least ratio k_upper / k_lower over two open counters next to each other.
 
-usage: python3 modelorbit.py STEPS
+usage: python3 modelorbit.py STEPS [SEED]
+
+SEED B or C runs the orbit of a same-table sibling instead (lean/Siblings.lean): the empty wall with N = 51
+(1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB---, this table started in B) or N = 52 (1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---,
+started in C).
 """
 import math
 import os
@@ -31,8 +35,12 @@ def okO(lv):
     return True
 
 
-def run(T):
-    lv, N, t0, minr, maxlen = [(2, False)], 48, time.time(), None, 1
+SEEDS = {"A": ([(2, False)], 48), "B": ([], 51), "C": ([], 52)}
+
+
+def run(T, seed="A"):
+    (lv, N), t0, minr, maxlen = SEEDS[seed], time.time(), None, 1
+    lv = list(lv)
     for i in range(1, T + 1):
         r = stepN(lv, N)
         if r is None or r[1] < 5 or not okO(r[0]):
@@ -52,4 +60,4 @@ def run(T):
 
 
 if __name__ == "__main__":
-    run(int(sys.argv[1]))
+    run(int(sys.argv[1]), *sys.argv[2:3])

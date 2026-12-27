@@ -1,0 +1,33 @@
+{
+ "1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE": {
+  "machine": "1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE",
+  "theorem": "Phases.lean: halts_iff (next_sound for every phase; e x z with z \u2264 1 halts)",
+  "spec": "phases_70028.py",
+  "orbit": {
+   "matched": 351,
+   "last_k": 5924,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 218083759,
+   "last_raw": 851282664,
+   "seeking_k": 6516,
+   "wait": 148717336
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 241,
+   "inside_ok": 233,
+   "inside_halt": 8,
+   "inside_out": 0,
+   "outside": 359,
+   "outside_agree": 359,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 36
+ }
+}

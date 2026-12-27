@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "A block-splitting machine is a short map on two lists",
+ "text": "<code>1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE</code>: the runs of 1s left and right of the head are two lists of numbers, and the machine is a short map on them. Lean proves every line, and that the machine halts from blank tape if and only if the map stops (<code>halts_iff</code>). Lean also proves that one other tape of the same shape halts and that another gets stuck in a round that never ends, so the shape alone cannot decide the machine. The map ran 2.2&middot;10<sup>30</sup> steps from blank tape without a halt. The machine is not decided.",
+ "rests": "Lean 4 kernel (standard axioms); the far run and the odds: programs",
+ "machines": [
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE"
+ ]
+}

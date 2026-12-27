@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1RA_1RC0RE: a tuned tape that halts",
+ "text": "For 1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC, it had seemed that every tape made of the pieces seen in its own run is safe, which would have shown that it never halts. That is false. Six fronts at distances 3938, 984, 245, 61, 15 and 6, about four times apart, reach a pair of walls together, and the machine halts after 18,315,244,834 steps. Changing any distance by a single piece removes the halt. The run from blank tape has never been near such an arrangement, but a proof now has to control the distances.",
+ "rests": "the machine itself run step by step on one finite tape (decode/oneway/halting_tape.c); whether it halts from blank tape stays open",
+ "machines": [
+  "1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC"
+ ]
+}

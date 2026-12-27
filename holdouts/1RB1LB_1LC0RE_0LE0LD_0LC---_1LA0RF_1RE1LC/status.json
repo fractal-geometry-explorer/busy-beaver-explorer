@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 24 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The left side is a list of segments x<sup>n</sup> (x = 1110) separated by <code>1 0 11 0</code> and <code>00</code> markers. Lean proves the twelve shift rules the sweeps use; the cascade is only observed."
+  "<b>The question is open.</b> The left side is a list of segments x<sup>n</sup> (x = 1110) separated by <code>1 0 11 0</code> and <code>00</code> markers. Lean proves fifteen shift rules, whose copies make up 99.6% of the steps of the run, and that the table is that of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- in a mirror; the cascade is only observed."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -67,8 +67,26 @@
   {
    "level": "kernel",
    "title": "Shift rules",
-   "text": "Twelve rules over words of 2 and 4 cells, each for every n and every tape around; e.g. F turns (0111)<sup>n</sup> into (0010)<sup>n</sup> going right (12 steps a word), C turns (0010)<sup>n</sup> back into (1110)<sup>n</sup> going left.",
+   "text": "Fifteen rules over words of 1 to 4 cells, each for every n and every tape around; e.g. F turns (0111)<sup>n</sup> into (0010)<sup>n</sup> going right (12 steps a word), C turns (0010)<sup>n</sup> back into (1110)<sup>n</sup> going left. Three were added on 23 December 2026, among them the rightward sweep that is three quarters of the run: E, on a 1, goes right over (0111)<sup>n</sup> and leaves (0001)<sup>n</sup>.",
    "where": "<code>lean/Rules.lean</code> (from <code>py/rules.py</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "One table for two machines",
+   "text": "This machine's table is the table of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- read in a mirror, with that machine's states A, B, C, D, E, F renamed to B, C, E, A, F, D. So this machine halts from blank tape if and only if that table halts from blank tape when started in its state D. The two runs are different, and nothing here says the two machines halt together.",
+   "where": "<code>is_mirror</code>, <code>halts_iff</code>, <code>lean/Mirror.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The rules cover 99.64% of the run",
+   "text": "Of the first 3&middot;10<sup>7</sup> steps from blank tape, 99.64% are copies of the fifteen rules: 74.64% the rightward rule over 0111, 24.85% the leftward rule over 0010. The turns between the sweeps are not proved.",
+   "where": "<code>py/coverage.py 3e7 D</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- (the table in the mirror)"
+  },
+  {
+   "level": "trusted",
+   "title": "To 2&middot;10<sup>10</sup> steps the run is 15 sweep rules and 26 turns",
+   "text": "Cut where a sweep rule copy starts, the run has 26 kinds of stretches in between, none new after step 112,146, and 21 of them shared with the partner's run. Each is proved in Lean as a rule for every tape around (in the mirrored table, in the partner's folder). None contains the halting transition. It is not proved that the list stays complete.",
+   "where": "<code>c/turns.c</code> and <code>lean/Turns.lean</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---"
   },
   {
    "level": "heuristic",
@@ -99,6 +117,12 @@
    "title": "What the December screens found",
    "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 3.8&middot;10<sup>16</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 4b). Quick_Sim's proof system leaves it undecided (over_loops after 49,939 loops; <code>iqs-sweep.tsv</code>). The level screen passes: the run's history at a tape end compresses like a counter with levels (K = 4, deepest level 11, compression 38.3; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: 97% of the 102 gaps between defects of its own tape are multiples of 2 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a one-sided word-stack reduction (PR 68, 5 December).",
    "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
+   "level": "heuristic",
+   "title": "Draft rule table (batch decode pass, 2026-12-21): scattered",
+   "text": "At 10^9 steps the 19659 visits to the tape ends show 136 different kinds of change (26 of them first seen in the second half); the 10 most common cover only 93%. Changes stay near the ends (only 19% of visits reach the far half; median 3 words changed). The number of words on the tape keeps growing (1 → 16 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 4b) reached about 10^15 steps; between its phase starts there are 22 kinds of change in 24 phases. Commonest kinds: L-end visits A→B (3912 times): x0 at N0 → x0 + 1; z0 → 2, rewriting nothing to 0 b^* at N1 | L-end visits B→B (2542 times): x0 at N5 → x0 + 1, rewriting 0 b^* to nothing at N1 | L-end visits B→A (2538 times): x0 at N0 → x0 − 1; x1 at N2 → x1 − 1; x2 at N4 → x2 + 2, rewriting 01 to nothing at N1.",
+   "where": "<code>holdouts/1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
   },
   {
    "level": "open",
@@ -133,7 +157,7 @@
    },
    {
     "level": "kernel",
-    "value": "12 shift rules",
+    "value": "15 shift rules",
     "text": "Proved for all lengths."
    },
    {
@@ -200,6 +224,17 @@
     "heading": "Open",
     "html": [
      "<p>The halting transition is D reading 1. The cascade looks like a counter with several digits (the positions of the markers) plus a slow counter on the right; its rule, and the configuration that would trigger D1, have not been worked out.</p>"
+    ]
+   },
+   {
+    "id": "draft-rules",
+    "eyebrow": "Batch decode pass",
+    "heading": "Draft rule table",
+    "html": [
+     "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC/DRAFT_RULES.md</code>.</p>",
+     "<p>At 10<sup>9</sup> steps the 19659 visits to the tape ends show 136 different kinds of change (26 of them first seen in the second half); the 10 most common cover only 93%. Changes stay near the ends (only 19% of visits reach the far half; median 3 words changed). The number of words on the tape keeps growing (1 → 16 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 4b) reached about 10<sup>15</sup> steps; between its phase starts there are 22 kinds of change in 24 phases.</p>",
+     "<p>Words: <code>a = 0111</code>, <code>b = 1</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>3912</td><td>L A→B</td><td>N0 b</td><td>at N1: <code>∅</code> &rarr; <code>0 b^*</code></td><td>x0 at N0 → x0 + 1; z0 → 2</td></tr><tr><td>2542</td><td>L B→B</td><td>N5 a</td><td>at N1: <code>0 b^*</code> &rarr; <code>∅</code></td><td>x0 at N5 → x0 + 1</td></tr><tr><td>2538</td><td>L B→A</td><td>N0 b, N2 a, N4 a</td><td>at N1: <code>01</code> &rarr; <code>∅</code></td><td>x0 at N0 → x0 − 1; x1 at N2 → x1 − 1; x2 at N4 → x2 + 2</td></tr><tr><td>2537</td><td>L B→B</td><td>N1 a, N3 a</td><td>at N1: <code>∅</code> &rarr; <code>010 b^*</code></td><td>x0 at N1 → x0 − 2; x1 at N3 → x1 + 1; z0 → 2</td></tr><tr><td>2527</td><td>L B→B</td><td>N3 a, N5 a</td><td>at N1: <code>010 b^*</code> &rarr; <code>01</code></td><td>x0 at N3 → x0 − 2; x1 at N5 → x1 + 3</td></tr><tr><td>1200</td><td>L B→B</td><td>N1 a, N4 a, N6 a</td><td>at N1: <code>∅</code> &rarr; <code>010 b^*</code></td><td>x0 at N1 → x0 − 1; x1 at N4 → x1 − 2; x2 at N6 → x2 + 2; z0 → 2</td></tr></tbody></table></div>"
     ]
    },
    {

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC: the next overflow of its counter, computed exactly",
+ "text": "The carry streams through the 46 digits of the counter are periodic (period 86 from the fourth digit on), so the state of the counter after any number of trips is an exact integer computation. Replaying with the machine each sweep in which a carry reaches the end: the first one comes 2.45&middot;10<sup>18</sup> sweeps from now, and after 5.79&middot;10<sup>19</sup> sweeps (about 7&middot;10<sup>40</sup> steps) the counter has turned into a slower counter of another form, with no halt and no rebuild. This rests on the carry table, which is checked but not proved. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC"
+ ]
+}

@@ -127,6 +127,15 @@ A run-length simulator in Lean (`tools/lean/TM/RLE.lean`), proved to agree with 
 
 <!-- end Lean runs -->
 
+## One table, two starts (25 December 2026)
+
+Started in state C (not A), this machine's table follows the run of [`1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF`](../1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF/README.md) in the mirror, except for a few extra steps where the tables differ. This is proved in Lean (kernel, `../two-starts/lean/WallsA.lean`).
+
+Started in state B (not A), the table of [`1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---`](../1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---/README.md) follows this machine's run in the mirror, except for a few extra steps where the tables differ. This is proved in Lean (kernel, `../two-starts/lean/WallsB.lean`).
+
+So rules proved for one run can be reused for the other. The two starts differ, and the runs did not meet in 5·10^8 steps, so this does not
+tie the two halting questions. All pairs of this kind: [`two-starts`](../two-starts/README.md).
+
 ## Pages
 
 - [`pages/holdouts/1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---/explainer.html`](../../pages/holdouts/1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---/explainer.html)

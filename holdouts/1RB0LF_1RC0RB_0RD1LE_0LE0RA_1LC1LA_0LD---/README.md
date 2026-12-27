@@ -1,5 +1,8 @@
 # 1RB0LF_1RC0RB_0RD1LE_0LE0RA_1LC1LA_0LD---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 11596, group G08 (two-sided square-root growth). Whether it halts from blank tape was open; it is now decided outside (it never halts, see below).
 
 | state | read 0 | read 1 |

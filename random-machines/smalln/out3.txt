@@ -1,0 +1,35 @@
+# smalln N=3 S=21 detect_steps=400 ngram=0 task_depth=-1 task=0/1 seconds=0.0
+# nodes: halt=1772 cycler=2735 translated=15815 other=935 proved=0
+# nonhalting leaves by proof: step_bound=935 ngram=0 ; longest run before a loop verdict=176
+# longest halting time=21 machine=1RB!!!_1LB0RC_1LC1LA  (!!! = the halting transition)
+class halt 0 1
+class halt 1 8
+class halt 2 52
+class halt 3 308
+class halt 4 1436
+class halt 5 5280
+class cycler 2 4
+class cycler 3 36
+class cycler 4 340
+class cycler 5 1724
+class cycler 6 8836
+class translated 1 4
+class translated 2 40
+class translated 3 280
+class translated 4 1896
+class translated 5 9884
+class translated 6 51152
+class other 4 24
+class other 5 344
+class other 6 3372
+hlog2 0 0 1
+hlog2 1 1 8
+hlog2 1 2 48
+hlog2 2 2 4
+hlog2 2 3 308
+hlog2 2 4 1344
+hlog2 2 5 1984
+hlog2 3 4 88
+hlog2 3 5 3236
+hlog2 4 4 4
+hlog2 4 5 60

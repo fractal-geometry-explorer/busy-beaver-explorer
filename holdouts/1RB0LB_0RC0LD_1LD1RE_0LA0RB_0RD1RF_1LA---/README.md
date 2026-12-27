@@ -1,5 +1,8 @@
 # 1RB0LB_0RC0LD_1LD1RE_0LA0RB_0RD1RF_1LA---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 133258. One of the six-state holdouts whose halting from blank tape is open (group G11).
 
 Family **G11-Y** (two counters ticking together, `1RB0LB_0RC0LD` and relatives): this machine is the mirror case of the family: the same engine, but the junk sits between the digits of the left counter and the right counter is clean, and neither side is clockwork.

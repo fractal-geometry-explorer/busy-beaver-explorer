@@ -1,6 +1,6 @@
 # 1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD
 
-bbchallenge id 175040. Halting from blank tape is open. The tape is a list of blocks of `0111110` separated by a few kinds of separator, like digits.
+bbchallenge id 175040. Halting from blank tape is open. Decoded on 25 December 2026: mirrored, it is the wall counter of `1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD`.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -21,7 +21,25 @@ Long blocks of `p` separated by `0 1^9 0`, `0 1^3 0` or `q`. Earlier lists: 2230
 1.59·10^8; 8011, 3169, 12, 311, 1467, 15, 1007, 156 at 2.82·10^9. The sweeps rewrite the tape seven cells at a time
 (the Lean rules). The width grows like 2·sqrt(t) (72,388 at step 1.36·10^9, 147,106 at 5.61·10^9).
 
+## Decode (25 December 2026): the wall map of the same-table machine
+
+Mirrored and renamed (A→B, B→C, C→A) this is the table of [`1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD`](../1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/README.md), started in its state C.
+The separators above are that machine's ten walls, and its proved map applies as it stands: one round trip advances
+every wall the head reaches by one digit, a carry out of the top adds a wall, and walls merge. The blocks change
+irregularly because the walls are digits of a counter.
+
+- **Check against the run.** The model gives the exact step and tape at all 22,056 visits to the growing end from step
+  2,191 to 399,962,649; 21,117 of the round trips (95.7%) are steps of the proved map, the rest births and merges.
+- **What it cannot do.** Some wall lists halt (Lean: `birth_crowd_halts`, `crowd_halts`), so the map plus "any walls"
+  is not an invariant. See "Crowded walls" in the other machine's README.
+- **The real run.** At its 28 births up to 1.4·10^10 steps, four neighbouring walls are never closer than 104 blocks.
+  Halting lists of four walls found so far have gaps adding up to 10 blocks or fewer.
+
 ## What is proved
+
+- Lean, kernel (`holdouts/1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/lean/Sibling.lean`, namespace `H175040`): `pass_spec` (one round trip is one step of the
+  wall map, for every wall list), `reach_total` (181,367 steps from blank tape, the last 99,696 by 99 steps of the
+  map), `halts_iff` (this machine halts from blank tape iff the other table halts from that record).
 
 - Lean, kernel (`lean/Rules.lean`, from `py/rules.py`): the sweep rules
 
@@ -38,17 +56,35 @@ Long blocks of `p` separated by `0 1^9 0`, `0 1^3 0` or `q`. Earlier lists: 2230
 
 Everything under "What it does" is observation from simulation, not proof.
 
+## A run by jumps to 10^100 visits (25 December 2026)
+
+`py/jumprun.py` of [`1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD`](../1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/README.md) jumps from one merge or birth to the next. It reached 10^100 visits to the
+growing end, at least 2.7·10^199 steps, without a halt (tested against the direct run, not proved). Four walls were never
+closer than 81 blocks at a birth, 78,934 after the 100th. The gaps show no sign of a rule that keeps walls apart.
+
+The first 10^100 steps are proved in Lean without a halt: `H175040.no_halt_far` in `lean/JumpRun.lean` of the twin
+(`native_decide`). Every move of that simulator is proved, and it uses the true run lengths.
+
+## A halt needs four walls close together (25 December 2026)
+
+For the twin's table, the mirror image of this one: Lean proves that merging pairs of walls never halt while a third wall
+stays away, for sweeps without a birth (`lean/Groups.lean` of [`1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD`](../1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/README.md)). A computer search with births
+finds no halt for up to three close walls. A halt needs four, or the end of the tape and three walls.
+
 ## Open
 
-Halting. How a round trip changes the separators and blocks is not known.
+Halting. A proof needs the merges and births as rules, and a lower bound on the gaps between walls along this run.
 
 ## For later
 
-- Follow one round trip at the level of blocks and separators, and write it as a map on the list.
+- The merge catalogue and the sweeps of a birth as rules, then the distances between walls.
 
 ## Reproduce
 
 ```sh
+# the wall map against this machine's run (state 2 = C is this machine's A); verify.py takes several minutes
+(cd holdouts/1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD && gcc -O2 -o /tmp/dump c/dump.c && /tmp/dump 400000000 2190 1 2 > /tmp/dump.txt && python3 py/verify.py /tmp/dump.txt)
+holdouts/1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/lean/check.sh
 tools/c/tokrun 1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD 6000000000 p=0111110,q=011111110,r=011111111110 LR 100000
 python3 holdouts/1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD/py/rules.py > holdouts/1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD/lean/Rules.lean
 . /etc/profile.d/lean.sh && holdouts/1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD/lean/check.sh

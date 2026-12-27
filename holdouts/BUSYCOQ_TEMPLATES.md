@@ -6,6 +6,8 @@ templates: shift-overflow counters (`SOC*`, `SOBC*`, `SOMDC*`), sync bouncer cou
 "this machine never halts" from a short certificate, and each comes with the list of machines it was applied to.
 Can any of them be instantiated for our 608 holdouts? This page reports the search (24 November 2026).
 
+**Update, 21 December 2026:** the proofs merged upstream from 17 to 20 December (157, 158, 159, 156, 137, 53, 66, 92, 102, 106) are screened in [`recent-proofs/upstream-template-screen-dec21.md`](recent-proofs/upstream-template-screen-dec21.md).
+
 **Result.** No template proves any holdout. That was expected: the holdout list is what was left after these
 templates were run. The search shows where each one stops:
 

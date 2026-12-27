@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 13 November 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The machine is a base-5 counter written as walls in a sea of <code>1000</code> blocks (described below; its one-sweep and carry rules are proved in Lean). It can halt only during a rare event, the merger of two walls; a merger is harmless when its neighbouring gaps are not small (next gap at least 2, left gap at least 11 blocks, by symbolic runs of every merger type), but the same mergers halt when a neighbour is close, so the question is whether two mergers ever happen close together, and the C simulator finds no halt in the first 10<sup>10</sup> steps. A proof would have to show that mergers never come close together; that has not been done."
  ],
@@ -99,6 +99,18 @@
    "title": "No halt in the first 1.31&times;10<sup>217</sup> steps (region-memo accelerator)",
    "text": "The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran with blocks of 4 cells, from blank tape for 3600 seconds and reached step 1.31&times;10<sup>217</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 22 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.",
    "where": "<code>python3 tools/py/bbtools/regaccel.py 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA--- 4 3600</code>; <code>holdouts/regaccel.json</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 1.02&middot;10<sup>300</sup> steps (wall-counter accelerator)",
+   "text": "<code>py/wallrun.py</code> runs the machine on its wall counter: at each sample point the tape is gaps of the block 1000 and walls, one sweep changes the gaps by fixed amounts (read off the run; the first sweep and the one-wall carry are kernel lemmas), and whole digit cycles are done as one affine map on the gaps, used only while no gap it touches can fall below 3 blocks. Every other sweep (mergers, overflows) is run exactly by a run-length simulator. Checked against the exact run from blank tape at every sample point up to 3&middot;10<sup>8</sup> steps (same configurations, same step counts) and against the tape at step 9,999,665,187. It reached step 1.02&middot;10<sup>300</sup> without a halt in 225 seconds, with 215 walls at the end. Bounded run; it says nothing about later steps.",
+   "where": "<code>python3 py/wallrun.py check 3e8</code>; <code>python3 py/wallrun.py run 300</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Every gap shrinks by 9 blocks per cycle of the wall to its right",
+   "text": "From the one-sweep rules: a wall's cycle takes two blocks from the gap on its right and gives one to the gap on its left, so every gap except the first loses 9 blocks per cycle of the wall to its right, and the gaps run out (mergers) lowest digits first. In the run to 10<sup>300</sup>, at every sweep run exactly after 10<sup>20</sup> steps (11,347), the adjacent pair of gaps that were small together was at worst 1 to 3 blocks next to 8,481 blocks: the mergers came one at a time.",
+   "where": "README, <i>The counter as rules on the gaps</i>"
   },
   {
    "level": "open",

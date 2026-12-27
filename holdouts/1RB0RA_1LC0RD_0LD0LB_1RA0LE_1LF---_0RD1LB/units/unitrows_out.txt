@@ -1,0 +1,158 @@
+# closepairs left_units.txt
+starts 286
+configurations 41475 (complete), halts 0, middles of odd length 0
+with the head on the left the tape is:
+  111(01)00 + 00                 451
+  111(01)00 + 0000               462
+  111(01)00 + 11                 220
+  111(01)00 + 111(01)00          6819
+  111(01)00 + 111(01)0000        6588
+  111(01)0000 + 111(01)00        6302
+  111(01)0000 + 111(01)0000      6072
+two whole units: smallest gap (left ending, left is 11100 or 1110000, right unit, gap mod 4: smallest)
+  ..00   long  111(01)00   middle 0, 0 mod 4: 4
+  ..00   long  111(01)00   middle 0, 2 mod 4: 2
+  ..00   long  111(01)00   middle 2, 0 mod 4: 0
+  ..00   long  111(01)00   middle 2, 2 mod 4: 2
+  ..00   long  111(01)00   middle 4 or more, 0 mod 4: 0
+  ..00   long  111(01)0000 middle 0, 0 mod 4: 0
+  ..00   long  111(01)0000 middle 0, 2 mod 4: 2
+  ..00   long  111(01)0000 middle 2, 0 mod 4: 0
+  ..00   long  111(01)0000 middle 4 or more, 0 mod 4: 0
+  ..00   short 111(01)00   middle 0, 2 mod 4: 2
+  ..00   short 111(01)00   middle 2, 0 mod 4: 4
+  ..00   short 111(01)00   middle 2, 2 mod 4: 2
+  ..00   short 111(01)00   middle 4 or more, 0 mod 4: 0
+  ..00   short 111(01)0000 middle 0, 2 mod 4: 2
+  ..00   short 111(01)0000 middle 2, 0 mod 4: 4
+  ..00   short 111(01)0000 middle 4 or more, 0 mod 4: 0
+  ..0000 long  111(01)00   middle 0, 0 mod 4: 4
+  ..0000 long  111(01)00   middle 0, 2 mod 4: 6
+  ..0000 long  111(01)00   middle 2, 0 mod 4: 4
+  ..0000 long  111(01)00   middle 2, 2 mod 4: 2
+  ..0000 long  111(01)00   middle 4 or more, 2 mod 4: 2
+  ..0000 long  111(01)0000 middle 0, 0 mod 4: 0
+  ..0000 long  111(01)0000 middle 0, 2 mod 4: 6
+  ..0000 long  111(01)0000 middle 2, 2 mod 4: 2
+  ..0000 long  111(01)0000 middle 4 or more, 2 mod 4: 2
+  ..0000 short 111(01)00   middle 0, 0 mod 4: 4
+  ..0000 short 111(01)00   middle 0, 2 mod 4: 6
+  ..0000 short 111(01)00   middle 2, 0 mod 4: 4
+  ..0000 short 111(01)00   middle 2, 2 mod 4: 2
+  ..0000 short 111(01)00   middle 4 or more, 2 mod 4: 2
+  ..0000 short 111(01)0000 middle 0, 0 mod 4: 0
+  ..0000 short 111(01)0000 middle 0, 2 mod 4: 6
+  ..0000 short 111(01)0000 middle 2, 2 mod 4: 2
+  ..0000 short 111(01)0000 middle 4 or more, 2 mod 4: 2
+
+# unitrows (phase = index of the arrival; first = first example)
+rule, 3 to 30 units, middles up to 40, gaps up to 60: 150000 rows (random)
+  -10 units, all whole                 1   first: (long)
+  -2 units, all whole               3171   first: (long)
+  -2 units, some lone                749   first: (long)
+  -4 units, all whole                155   first: (long)
+  -4 units, some lone                 57   first: (long)
+  -6 units, all whole                 10   first: (long)
+  -6 units, some lone                  5   first: (long)
+  -8 units, all whole                  2   first: (long)
+  -8 units, some lone                  1   first: (long)
+  0 units, all whole              273211   first: (long)
+  0 units, some lone               22638   first: (long)
+rule, 3 units, middles up to 10, gaps up to 14: 38529 rows (all)
+  -2 units, all whole                498   first: 111001110101001110100, phase 0
+  0 units, all whole               71775   first: 1110010111001011100, phase 0
+  0 units, some lone                4785   first: 11100101011101001110100, phase 0
+rule, 4 units, middles up to 6, gaps up to 8: 113455 rows (all)
+  -2 units, all whole               3113   first: 11100101011101001011101001110000, phase 0
+  -2 units, some lone                137   first: 111010100111010010111001011100, phase 0
+  0 units, all whole              200700   first: 11100101110010111001011100, phase 0
+  0 units, some lone               22944   first: 111001010111010010111001011100, phase 0
+  nothing left                        16   first: 11101010011101001011101001110000, phase 0
+rule, 5 units, middles up to 4, gaps up to 6: 283572 rows (all)
+  -2 units, all whole              10421   first: 11100101011101001011100101011101001110000, phase 0
+  -2 units, some lone               1237   first: 11100111010100111010010111001011100, phase 0
+  -4 units, all whole                370   first: 1110011101010011101001011101001110000, phase 0
+  0 units, all whole              521774   first: 111001011100101110010111001011100, phase 0
+  0 units, some lone               33342   first: 1110010101110100101110010111001011100, phase 0
+rule, 6 units, middles up to 2, gaps up to 4: 69669 rows (all)
+  -2 units, all whole                832   first: 111001010111010010111001010111010011101001110100, phase 0
+  -2 units, some lone                115   first: 111001010111010010111010011100001011101001110100, phase 0
+  -4 units, all whole                 34   first: 11100101011101001011101001110000101011101001110100, phase 0
+  0 units, all whole              121802   first: 1110010111001011100101110010111001011100, phase 0
+  0 units, some lone               16555   first: 11100101011101001011100101110010111001011100, phase 0
+rule, 3 to 8 units, middles up to 12, gaps up to 16: 1000000 rows (random)
+  -2 units, all whole              25470   first: 11101010011101000010101011100, phase 0
+  -2 units, some lone               2638   first: 1110101010010111010011100001011101010100111000010101011100101010111001011100, phase 0
+  -4 units, all whole                700   first: (long)
+  -4 units, some lone                 26   first: (long)
+  -6 units, all whole                 12   first: (long)
+  0 units, all whole             1834654   first: 111010000101110100001011101010000, phase 0
+  0 units, some lone              136470   first: 1110101010101001010111010101000010101011101000010101010101010111010101010100, phase 0
+  nothing left                        30   first: 1110101001110100101010101010111010100111010000, phase 0
+even, 3 to 12 units, middles up to 12, gaps up to 16: 150000 rows (random)
+  +2 units, some lone                  4   first: (long)
+  -10 units, all whole                 1   first: (long)
+  -2 units, all whole               4980   first: (long)
+  -2 units, some lone               1376   first: (long)
+  -4 units, all whole                283   first: (long)
+  -4 units, some lone                 64   first: (long)
+  -6 units, all whole                 18   first: (long)
+  -6 units, some lone                  2   first: (long)
+  0 units, all whole              263112   first: (long)
+  0 units, some lone               30069   first: (long)
+  HALT                                85   first: (long)
+  nothing left                         6   first: 11101010101001110100101110101010100111010010111001110100, phase 0
+even, 2 units, middles up to 14, gaps up to 16: 2304 rows (all)
+  0 units, all whole                4418   first: 1110011100, phase 2
+  0 units, some lone                 182   first: 1110011100, phase 0
+  nothing left                         8   first: 111001110100, phase 0
+even, 3 units, middles up to 14, gaps up to 18: 409600 rows (all)
+  -2 units, all whole               3020   first: 11100111001110100, phase 0
+  0 units, all whole              773622   first: 111001110011100, phase 2
+  0 units, some lone               42558   first: 111001110011100, phase 0
+any, 3 to 12 units, middles up to 12, gaps up to 16: 150000 rows (random)
+  +2 units, some lone                 34   first: (long)
+  -2 units, all whole               4851   first: (long)
+  -2 units, some lone               2337   first: (long)
+  -4 units, all whole                404   first: (long)
+  -4 units, some lone                145   first: (long)
+  -6 units, all whole                 29   first: (long)
+  -6 units, some lone                  2   first: (long)
+  -8 units, all whole                  2   first: (long)
+  0 units, all whole              162037   first: 11100001010101110100001110101010101010000, phase 0
+  0 units, some lone              129520   first: (long)
+  HALT                               627   first: 111001010101010101110100100001010101110101010000, phase 0
+  nothing left                        12   first: 11100110101010101011100001011100, phase 0
+any, 2 units, middles up to 14, gaps up to 16: 3196 rows (all)
+  0 units, all whole                5251   first: 0010100, phase 3
+  0 units, some lone                1101   first: 00100, phase 1
+  HALT                                10   first: 00100, phase 3
+  nothing left                        30   first: 1110010100, phase 0
+any, 3 units, middles up to 8, gaps up to 11: 79092 rows (all)
+  -2 units, all whole               2730   first: 001010011, phase 3
+  0 units, all whole               92155   first: 0010100101010100, phase 3
+  0 units, some lone               62633   first: 00100100, phase 1
+  HALT                               666   first: 00100100, phase 3
+
+# realunits.py on snap.c, 10^10 steps
+visits 61738 ; rows of whole units only 57493 ; with a middle of odd length 0
+lone walls in the others (I = ones, O = zeros): {'O4': 4019, 'O4 O4': 147, 'O2': 79}
+neighbouring whole units 1518345 , closer than 26 cells 346028 ; gaps against the table 5 {((2, 2), (2, 4), 66): 2, ((2, 10), (2, 4), 66): 3}
+alternating cells after the last unit: {15: 46716, 13: 9825, 5: 4025, 21: 522, 29: 347, 7: 303}
+
+# unitmc, stretches of 2 units: first two lines, last round, last halting round
+M=2 caps 16 8: rows 61738 (different 61738), misfit 0, windows 1494
+round 0: new windows 4195, all 5689, letters 44, tapes with new 3945 of 4000, halts 0 (0 of them from a row of whole units), unfinished 0, misfit 0, 0.1s
+round 59: new windows 227, all 61338, letters 82, tapes with new 176 of 4000, halts 33 (0 of them from a row of whole units), unfinished 0, misfit 0, 0.0s  e.g. ^19+ u10 1 b $39  after 0 visits
+
+# unitmc, stretches of 3 units: first two lines, last round, last halting round
+M=3 caps 16 8: rows 61738 (different 61738), misfit 0, windows 3898
+round 0: new windows 11849, all 15747, letters 41, tapes with new 9172 of 10000, halts 0 (0 of them from a row of whole units), unfinished 0, misfit 0, 0.3s
+round 39: new windows 16720, all 738940, letters 65, tapes with new 5808 of 10000, halts 3 (0 of them from a row of whole units), unfinished 0, misfit 0, 0.5s  e.g. ^15 v2 18+ u4 0 u8 16+ u4 10 a 2 B 10 u8 8 u2 12 u8 9 B 16+ u0 10 v0 8 u2 14 u2 6 u0 10 u6 $15 
+
+# unitmc, stretches of 4 units: first two lines, last round, last halting round
+M=4 caps 16 8: rows 61738 (different 61738), misfit 0, windows 7037
+round 0: new windows 11615, all 18652, letters 36, tapes with new 7978 of 10000, halts 0 (0 of them from a row of whole units), unfinished 0, misfit 0, 0.2s
+round 29: new windows 32764, all 846721, letters 49, tapes with new 6180 of 10000, halts 0 (0 of them from a row of whole units), unfinished 0, misfit 0, 0.6s
+
+# all rounds: M=2 1410 halts, M=3 66, M=4 0; from a row of whole units: 0

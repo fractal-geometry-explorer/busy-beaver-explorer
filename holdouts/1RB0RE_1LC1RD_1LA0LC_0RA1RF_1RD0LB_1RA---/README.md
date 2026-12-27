@@ -1,5 +1,8 @@
 # 1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 152969. A six-state holdout of BB(6). **Never halts (Lean, 8 December 2026).** It is the table of [`1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---`](../1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/README.md) with the states renamed and left and right exchanged, started in that table's state B. After 77,699,191 steps its run joins the closed family `Fam` of that machine's proof, so it never halts. See [The proof](#the-proof) below.
 
 | state | read 0 | read 1 |

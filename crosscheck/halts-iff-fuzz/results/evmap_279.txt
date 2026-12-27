@@ -1,0 +1,9 @@
+1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC
+   orbit: 19 states matched to map step 18, 1000000000 raw steps; end: budget (last match at raw step 166760732, then 833239268 steps without reaching map step 19; longest earlier wait 90745603)
+   fuzz: 600 states inside the lemma (589 steps and 2 halts confirmed, 0 mismatches, 9 unconfirmed); outside: 0 agree, 0 differ, 0 undefined; 0 too big
+       state H279.S.k6 445 1512 21 8: map says ok H279.S.k7 3358 1845 22 8; raw run not there after 20000000 steps
+       state H279.S.k6 445 1517 17 3: map says ok H279.S.k7 3368 1850 18 3; raw run not there after 20000000 steps
+       state H279.S.k6 450 1512 17 3: map says ok H279.S.k7 3360 1849 18 3; raw run not there after 20000000 steps
+       state H279.S.k6 445 1517 21 3: map says ok H279.S.k7 3368 1850 22 3; raw run not there after 20000000 steps
+       state H279.S.k6 445 1521 17 3: map says ok H279.S.k7 3376 1854 18 3; raw run not there after 20000000 steps
+       state H279.S.k3 590 1068 18 3: map says ok H279.S.k4 2581 1512 17 3; raw run not there after 20000000 steps

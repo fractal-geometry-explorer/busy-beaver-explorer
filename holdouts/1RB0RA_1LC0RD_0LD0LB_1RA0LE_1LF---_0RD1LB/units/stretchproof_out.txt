@@ -1,0 +1,8 @@
+awake_keeps      300 agrees
+falls_asleep     300 agrees
+night            300 agrees
+runs_through     300 agrees
+wakes            300 agrees
+  440 words: T; from unit 2 to 8 on  {1: 41, 2: 91, 3: 142, 4: 117, 5: 41, 6: 7, 7: 1}
+ 2995 words: sleep, then A and B in turn; from unit 2 to 7 on  {1: 25, 2: 875, 3: 1390, 4: 536, 5: 165, 6: 4}
+  661 words: steady; from unit 1 to 5 on  {0: 1, 1: 12, 2: 260, 3: 387, 4: 1}

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: a left end on which the machine provably runs forever",
+ "text": "A Lean theorem gives a large family of tapes on which this machine never halts: the base-4 counter with any number of markers, next to a left end that answers every carry and grows by itself. About 3 of 100 small random tapes end like this. The left end of the real tape was followed on its own: it survives until its stock of 762 words is used up, and then the row collapses again. Whether the run from blank tape ever reaches the provable mode is not known, so the machine stays open. A rerun also corrects earlier numbers for second collapses on synthetic tapes.",
+ "rests": "Lean kernel for the theorem (lean/Regular.lean); the left end of the real tape by a jump simulator compared with exact cell runs",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

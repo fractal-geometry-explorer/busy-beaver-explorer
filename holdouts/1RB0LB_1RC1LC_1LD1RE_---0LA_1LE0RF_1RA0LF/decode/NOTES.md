@@ -24,5 +24,5 @@ the words `10`, `01`, `0110`, `1001` with short period-8 runs (3 or 4 copies) sc
 The same picture of segments born at the left and then frozen appears in `1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC`
 (see its decode notes). There the segments are separated by `10110`.
 
-Next step: find what starts a new block. It is likely the head reaching the far end of the field. Then find what
-absorbs a block (the 2,476 case).
+What starts a new block is now known: a trip left of one of two kinds runs through the old block and rewrites it (see "What a halt needs" in
+the README). Open: what decides the kind of trip, and what absorbs a block (the 2,476 case).

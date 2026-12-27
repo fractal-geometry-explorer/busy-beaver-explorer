@@ -83,17 +83,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 21 November 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (renamed): a clock at the right end, block +4 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 1.27·10<sup>139</sup> steps, no halt. A halt can only come at a phase end.</p>
+      <p><b>The question is open.</b> Same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (renamed): a clock at the right end, block +4 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 1.27·10<sup>139</sup> steps, no halt. A halt can only come at a phase end. Lean (kernel): it halts exactly when the phase map of this table, shared by four holdouts, reaches a halt from state B. A later run on an exact machine of two lists goes past step 10<sup>278</sup> without a halt.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
+      <div class="card proof">
+        <h3>A one-sided word-stack reduction in DeepMind's Lean, compiled here, with a halts-iff map (halting stays open)</h3>
+        <p><a href="https://github.com/google-deepmind/cryptids/blob/3392f63/BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RAHHH.lean">M_1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RAHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/109">google-deepmind/cryptids pull request 109</a> (Tom Zahavy, commit <code>3392f63</code>, 14 December 2026; open, not merged into their main branch) proves <code>HasOneSidedWordStackReduction target</code>: from blank tape the run enters a closed family of configurations in which each half of the tape is a stack of runs of short words, the valid states are fixed by finite local checks and at most one small automaton (48 states or fewer) on one side, that side's stack keeps growing, and a state with no next macro step halts within 64 steps. This turns the question into one about that system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 21 December 2026 at their commit <code>3392f63</code>: the theorem <code>BusyBeaver.M_1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RAHHH.has_one_sided_word_stack_reduction</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. We appended to their file, after DeepMind's own text, a halts-iff map: the theorem <code>BusyBeaver.M_1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RAHHH.isHalt_iff_stack_orbit</code> states <code>IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none</code>, so the machine halts from blank tape if and only if the orbit of the system's start state under its macro step reaches a state with no next step. Its proof reuses the step and halt soundness proofs inside DeepMind's goal proof (<code>tools/deepmind/onesided-pr109</code>); built with Lean v4.35.0-rc4 on 21 December 2026, it rests only on the axioms propext, Classical.choice, Quot.sound. </p>
+      </div>
       <div class="card label">
         <h3>Community label</h3>
         <p>In the community's BB(6) tracker the machine's class is <b>Shift-overflow counter</b>. These are labels read off the run by others, not results.</p>
@@ -131,6 +135,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The table is the table of 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF renamed (A→F, B→A, C→B, D→C, E→D, F→E). At the right end a block grows by 4 per tick, and tick k applies one word map P (one trip of the head into the word) 2<sup>k</sup> times, for every k and every word, whenever the 2<sup>k</sup> trips all return; with the exact step count.</p>
         <p class="where"><code>tick</code>, <code>tick_right_end</code>, <code>lean/MirrorBridge.lean</code> (<code>MirrorClock.lean</code>, written by <code>holdouts/R02-clock-word/py/gen_clockx.py</code>)</p>
       </div>
+      <div class="card">
+        <h3>One phase map for the four machines with this table</h3>
+        <p>The machine halts from blank tape if and only if the orbit of the phase map, started in state B, reaches a halt. No hypothesis. The table is that of 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF in a mirror with the states renamed. The same map from other start states decides the other machines with the table.</p>
+        <p class="where"><code>startB_halts_iff</code>, <code>holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/Starts.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -161,6 +170,26 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Clock run: no halt to 1.27·10<sup>139</sup> steps</h3>
         <p>The exact accelerated clock simulator agrees with tools/c/tmrun.c at all 84 visits of the clock end in the first 2&middot;10<sup>9</sup> steps and follows the run past 1.27·10<sup>139</sup> steps without a halt. A halt can only come at a phase end, when a trip does not return.</p>
         <p class="where"><code>holdouts/R02-clock-word/py/runx.py</code>, <code>out/run_1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---.txt</code></p>
+      </div>
+      <div class="card">
+        <h3>The phase map on this run</h3>
+        <p>The words of the clock lie in the small language L1 (runs of 1s of length 1 or 2 mod 4, single 0s between them, the last run 2 mod 4) on all four machines with this table: 25,558 words seen on this run, none outside. The two lemmas for L1 that would have settled all four are false (claim &ldquo;The two lemmas for the word language L1 are false&rdquo;). In the first 6 failed ticks, 180 redrawn stacks gave no halt (33 trials reached the step limit). All 48 map steps in the first 6&middot;10<sup>6</sup> steps match the plain run.</p>
+        <p class="where"><code>holdouts/R02-clock-word/py/cwmodel.py</code>, <code>orbitcheck.py</code></p>
+      </div>
+      <div class="card">
+        <h3>An exact machine on two lists, and no halt found from its tidy states (25 December 2026)</h3>
+        <p>Seen at one kind of moment (up to renaming states and mirroring: state D on a 0 with a 1 on its left), the whole run is an exact machine on two lists of numbers: a stack of blocks (zeros, ones) on one side and a list of runs of 1s on the other. It covers the halt too, and is the same for the four holdouts of this table. Its <em>tidy</em> states (block and run lengths in fixed classes mod 4) led to tidy states again until the list of runs was used up, in all 300,000 random ones tried (not proved). After that no halt was found: 26,000,000 random starts and 51,000,000 cases listed systematically. A search for a finite automaton that covers every state reachable from the tidy ones ends in possible halts for every size tried, so this is evidence and not a proof.</p>
+        <p class="where"><code>holdouts/R02-clock-word/automata/README.md</code> (&ldquo;The two-list machine&rdquo;), <code>two-list/twolist.py</code>, <code>randstart.cpp</code>, <code>lazyleft.cpp</code>, <code>closure.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>The two lemmas for the word language L1 are false (25 December 2026)</h3>
+        <p>The hoped-for proof needed that a trip of the head into any word of L1 never halts, and that the run after a failed tick never halts either. Both fail. The trip into the word with runs 1, 22, 1, 1, 2, 5, 2, 1, 1, 2 (47 cells) halts after 937 steps, and the clock started on blank tape with block 1<sup>14</sup> and the word 10, 1, 10, 1, 1, 2, 9, 1, 6 fails its first trip and then halts after 1,800 steps. Earlier checks stopped at 40 cells, and 47 is the shortest for a trip. No word met so far on the four real runs halts, and about 60 million runs from similar random starts gave no halt either. Nothing known keeps it that way, so a proof needs a smaller language than L1, and a very late halt is possible.</p>
+        <p class="where"><code>holdouts/R02-clock-word/automata/README.md</code> (&ldquo;Halting words in L1&rdquo;), <code>two-list/l1halt.py</code>, <code>tripwords.cpp</code>, <code>evens.py</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>278</sup> steps (25 December 2026)</h3>
+        <p><code>realrun.cpp</code> runs the machine from blank tape on the exact two-list machine and remembers what each block of the stack does to the list it reads, so repeated work is done once. It followed the run past step 10<sup>278</sup> without a halt (before: 1.27·10<sup>139</sup>). Up to about 2 million steps its states and step counts equal those of the Turing machine itself, and on 400 other starts, 11 of them halting, it agrees with the plain two-list machine. This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>holdouts/R02-clock-word/automata/two-list/realrun.cpp</code>, <code>realstart/B.txt</code>, <code>holdouts/R02-clock-word/automata/README.md</code> (&ldquo;Halt hunt&rdquo;)</p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

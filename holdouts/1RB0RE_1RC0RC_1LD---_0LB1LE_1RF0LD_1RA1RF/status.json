@@ -10,22 +10,22 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 9 December 2026.",
+ "asof": "Status as of 21 December 2026.",
  "verdict": [
   "<b>The question is open, and only half tied to its twin's.</b> This machine follows <a href=\"../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/explainer.html\">1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</a> step for step, about 1.5 times slower, until a <em>break</em> (the twin in B with a 1 in one of the two cells ahead). Lean proves, with no assumption, that one of the two halts exactly when a break comes, and that the twin's own reduction to a list program rules out every break. So a non-halting proof for the twin settles both. A halt of the twin does not: at a break the twin halts and this machine goes on, and in machine-like orbits where the twin halts this machine keeps running (observed). It halts only when B stands left of a cell holding 1."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": 0,
-  "p_ever": "about 1 in the perturbed-hazard model (low confidence)",
-  "p_hunt": "about 1 to 4% if the perturbed hazard holds (100 times the compute is about 10 times the list steps, about 4 more epochs); likely less, since the real orbit shows no dangerous crossing lately",
-  "outlook": "probably-halts-unreachable",
-  "route": "neither",
-  "target": "coin",
-  "model": "The Pascal list machine fails (and the machine can halt) only at dangerous crossings; perturbed list orbits fail at about 0.5 to 1% per crossing (later about 0.2%), crossings come about once per epoch and epochs grow about 1.75 times in list steps, so a persistent hazard would give a halt with probability about 1, far beyond reach. The real orbit has shown no dangerous crossing since list step 471,169, so the hazard may be lower on it (LEMMA_ODDS class H).",
-  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
-  "basis": "Slow twin of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF: Lean shows that if the twin's list program never fails neither machine halts, and the list orbit from this start is the twin's own; model and rates reused from the twin's README and holdouts/LEMMA_ODDS.md",
-  "confidence": "low"
+  "asof": "23 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no halt in the near-end orbit of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF (deterministic model, period 17 epochs)",
+  "p_hunt": "about 0: the model has no failure in 3,000 epochs",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "word",
+  "model": "This machine halts only if the list program of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF fails from EO [b, a], p = 1 (Lean, NoBreak.lean). The near-end orbit of that start reproduces all 46 recorded events of the exact run and then repeats with period 17 epochs without a failure. It replaces the perturbed-hazard model.",
+  "proof": "The same as for 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF: claim (C) of its README implies non-halting, but each epoch of it is a chance-like event of data with no short description; no finite check or known method proves it.",
+  "basis": "README of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF, 'The near end runs on its own' (c/nearend.cpp, py/nearend_check.py), 23 December 2026",
+  "confidence": "medium"
  },
  "claims": [
   {
@@ -135,6 +135,12 @@
    "title": "One bounce is one row of Pascal's triangle mod 2 (Lean, no assumption)",
    "text": "Proved from this machine's own table, with no break hypothesis: at a right turn (E on a frozen block <code>1 1 1</code>, the zone of 4-cell letters u = <code>1110</code>, v = <code>1111</code> to its left), one bounce turns the zone into <code>tmap ws</code>, the running XOR of <code>ws 1</code>: the next row of Pascal's triangle mod 2, as for the twin. The leftward sweep carries a hole (B, C, D) where the twin walks in D; per letter 10, 4, 6 or 12 steps. The inner wall, frozen blocks and right end are not covered.",
    "where": "<code>bounce</code>, <code>bounces</code>, <code>lean/Bounce.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No failure of the list program in 2.1&middot;10<sup>9</sup> list steps (block jumps, 21&ndash;22 December 2026)",
+   "text": "The exact block-jump list program <code>c/jump.cpp</code> of <a href=\"../1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/explainer.html\">1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF</a> (away from the head the zone evolves by U &rarr; b/(1+y) + yU/(1+y) over GF(2), so thousands of bounces are jumped at once; checked state for state against the plain program) runs the start-A orbit for 2,134,386,343 list steps (45 E events) without a failure of <code>astep</code>; the job was paused there on 22 December only because its checkpoint reached the storage cap, and it can resume. Its full state at list step 617,843,339 is byte-identical (counters included) to the checkpoint of the separate plain bit-parallel run <code>c/bitlist.cpp</code> at that step, and its E events match that run's (list steps 228,305,441 and 400,578,377). The same program run from 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF's start (EO [b,a,b,a,a,a], p = 1) does fail, at list step 245,194,932, and that machine halts: so the list lemma is false for one start, and these orbits are hunts with a real chance of a halt.",
+   "where": "long-run job <code>1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF-pascal-jump-A</code>; <code>START=A LB=12 ./jump lr 20000000000</code>"
   },
   {
    "level": "open",

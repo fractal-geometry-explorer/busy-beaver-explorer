@@ -13,6 +13,42 @@ other block gains 6 ones, and new small blocks are made at the right end. Checke
 | E | 0RA | 1LD |
 | F | 0RC | 0LC |
 
+## The exact map (25 December 2026)
+
+Look at the tape as k ones, then the head in state D on the first cell of a finite word R, then blank. From blank tape
+this shape is reached at step 3 with k = 3 and R empty. The next such tape depends on k and R only.
+
+**One trip** (k at least 2). Read R from the left and pass every `11` and every `100`. At the first place where neither
+fits, `0` becomes `111` and `101` becomes `10010`. The words it passed are the same again after the way back.
+k goes down by 2. (Past its right end R reads as 0s.)
+
+**The visit of the left end** (k is 0 or 1). With k = 1 the head makes one more trip; with k = 0 it only changes the
+first cells of R (six cases, `last` in `lean/TripMap.lean`). Then it reads the first run of 1s, of length n:
+
+| after the run of n ones | what happens |
+|---|---|
+| `000` | k becomes n + 3, R is the rest |
+| `001` | k becomes n + 1, R is `10` and the rest |
+| `01` | **the machine halts** |
+
+**Lean** (kernel, `lean/TripMap.lean`): every move, for all k and all words R, and
+
+- `halts_iff`: the machine halts from blank tape if and only if this map stops, started from k = 3 and the empty word;
+- `next_none_iff`: the map stops only at a visit where the first run of 1s is followed by exactly one 0;
+- `some_tape_halts`: from k = 2 and R = `00001` the machine halts, after 31 moves of the map.
+
+`py/trip_map.py` has the same map with step counts. It agrees with the plain machine, tape and step, on 29,270 random
+moves, 823 halts and the first 12,214 moves from blank tape. Of the 768 small starts (k up to 5, R up to 7 cells) 317
+halt and 451 grow past 150 cells.
+
+**Where the new blocks come from.** The queue law below is the effect of many trips. A trip that does not find an odd
+block followed by two 0s stops there and adds 3 ones, so a block gains 3 when the changed place enters it and 3 when it
+leaves: 6 in all. The front block of n ones pays for (n + 1)/2 trips; the trips left over when the changed place gets
+past the last clean block write the new blocks at the right end. The details, the weights of the blocks and the measured
+square-root law are in section C4 of [`F10-clusters/decode/README.md`](../F10-clusters/decode/README.md). The run-length
+form of the map (`F10-clusters/decode/c4/qsim2.cpp`) ran 4,194,304 visits, 3.38·10^17 steps, without a halt; the front
+block then has 12,197 ones, and in the normal queue a halt needs a front block of a single 1.
+
 ## The tape as words
 
 At each visit of the left end: `1^n1 00100 1^n2 00100 ... 1^nk` + a tail where new blocks are built, e.g. step
@@ -44,14 +80,15 @@ The only halting transition is B on a 1; B is entered only from A on a 0 (A writ
 
 ## Status
 
-Open. Kernel: halting configurations, 10,000 steps, the two sweep rules. Native: 10^7 steps. Trusted: no halt in
-10^10 steps; the queue law at every visit of the first 3e9 steps.
+Open. Kernel: halting configurations, 10,000 steps, the two sweep rules, and the exact map with `halts_iff`. Native: 10^7
+steps. Trusted: no halt in 3.38·10^17 steps (run-length model); the queue law at every visit of the first 3e9 steps.
 
 ## For later
 
-* Work out the production rule: which new blocks a removed front block of size n produces (its parity or residue mod
-  6 is the natural candidate); with it the machine becomes an explicit tag-like system on block sizes that can be run
-  far beyond 10^10 steps, and its halting condition can be stated.
+* By `halts_iff` a proof has to show that at no visit the first run of 1s is followed by a single 0. In the normal
+  queue this means that the front block is never a single 1. What is missing is a lower bound for the size of new
+  blocks against the length of the queue. The shape of the tape alone is not enough (section C4 of the F10 notes: random
+  trip counts can halt), so the bound has to use the sizes.
 
 ## First look
 
@@ -74,6 +111,9 @@ start, 2,602 right), 4,149 ones.
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC/lean/check.sh
 python3 holdouts/1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC/py/queue.py 1e9
+python3 holdouts/1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC/py/trip_map.py random 3000      # the exact map against the plain machine
+python3 holdouts/1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC/py/trip_map.py run 2e7
+python3 holdouts/1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC/py/trip_map.py small 7 5
 ```
 
 ## Accelerated run

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-21",
+ "prs": [],
+ "kind": "decode",
+ "title": "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA: a top-end-only simulator finds no finite closed set at the top",
+ "text": "engine/topsim keeps the words above the first level with more than 4 blocks exactly and grafts them onto the lower part of other real engine states. Without a level return the top never depends on the tape below (1,016 of 1,016 grafts agree). A breadth-first search of top states finds no finite closed set: with any lower part the count grows about 1.5 times per step and the top drifts far past anything in the real run; with realistic lower parts it keeps the real shape but still gains about 3,500 states per step at depth 57. Pair and triple lists of the real run's top words are not closed either (16% and 44% of samples leave them). No halt in about 760,000 simulated top steps; every near miss has a 1 in the deciding cell. Grammars of the top words come close to closed only with the real level counts, and the last gap is the order of the small top words: between rounds a five-visit cycle near the head only counts down the next word, but each level return rewrites the zone from the words just below the top level, so no top-end-only rule fixes that order.",
+ "rests": "observation (simulation with busycoq PR 82's engine extracted to OCaml; the engine's soundness for this table is not proved)",
+ "machines": [
+  "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA"
+ ]
+}

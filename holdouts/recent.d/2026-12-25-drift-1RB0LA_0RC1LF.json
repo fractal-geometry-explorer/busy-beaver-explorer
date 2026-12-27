@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LA_0RC1LF: how the lone moves drift, and two ways the run could end",
+ "text": "In the list picture of 1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA, lone moves travel left through a growing list of blocks. Lean now proves how each block changes the distance between them: by one more, the same, or one less. So they wander like random walks, and many use each other up when they meet. Two that reach the left end close together can halt the machine, which Lean confirms on an example, or make it run left for ever, which would prove that it never halts. Both are rare, a few times in 100,000 random tries. A new program followed the list for 25.6 million rounds and saw neither. The machine is still open.",
+ "rests": "Lean kernel (lean/Drift.lean); long run and random tests are our own C++ (c/drift.cpp, c/pairs.cpp), the long run compared with the earlier program",
+ "machines": [
+  "1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA"
+ ]
+}

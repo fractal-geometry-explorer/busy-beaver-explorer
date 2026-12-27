@@ -1,0 +1,70 @@
+{
+ "dir": "holdouts/1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Pass",
+  "Macro",
+  "Doucette",
+  "PowMod",
+  "Preimage"
+ ],
+ "lean_exit": 0,
+ "lemmas": 33,
+ "instances": 394,
+ "confirmed": 394,
+ "exact": 240,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 2,
+ "skipped": {
+  "binder type not filled": 4
+ },
+ "tables": {
+  "1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB": 394
+ },
+ "other_theorems": 371,
+ "skip_detail": [
+  "H144815.Reaches.trans: a binder of a type the fuzzer does not fill",
+  "H144815.Reaches1.halts: a binder of a type the fuzzer does not fill",
+  "H144815.Reaches1.trans: a binder of a type the fuzzer does not fill",
+  "H144815.of_rule: a binder of a type the fuzzer does not fill"
+ ],
+ "halts": 12,
+ "lemma_instances": {
+  "H144815.blank_P4": 12,
+  "H144815.c_end": 12,
+  "H144815.c_round": 12,
+  "H144815.c_rounds": 12,
+  "H144815.even_down": 12,
+  "H144815.even_full": 12,
+  "H144815.even_round": 12,
+  "H144815.even_run": 12,
+  "H144815.even_zero": 12,
+  "H144815.even_zero0": 12,
+  "H144815.halt": 12,
+  "H144815.odd_end": 12,
+  "H144815.odd_end_1": 12,
+  "H144815.odd_end_e": 12,
+  "H144815.odd_end_o": 12,
+  "H144815.odd_pass": 12,
+  "H144815.odd_round": 12,
+  "H144815.odd_round0": 12,
+  "H144815.odd_run": 12,
+  "H144815.odd_start": 12,
+  "H144815.orbit_run": 10,
+  "H144815.p_start_1": 12,
+  "H144815.p_start_e": 12,
+  "H144815.p_start_o": 12,
+  "H144815.pstart": 12,
+  "H144815.q_start_e": 12,
+  "H144815.q_start_o": 12,
+  "H144815.qstart": 12,
+  "H144815.xhalt": 12,
+  "H144815.zero_end_e": 12,
+  "H144815.zero_end_o": 12,
+  "H144815.zero_even": 12,
+  "H144815.zero_odd": 12
+ }
+}

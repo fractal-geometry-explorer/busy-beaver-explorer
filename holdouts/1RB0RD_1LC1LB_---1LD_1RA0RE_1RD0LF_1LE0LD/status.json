@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state machine halts from blank tape. This page describes what its run looks like at the level of words and counters, what a halt would need, and what is still missing. The description comes from simulation (first look, about an hour of study); nothing beyond the bounded runs is proved."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps, the C simulator none in 10<sup>9</sup>. The macro structure described below is observed in the simulation, not proved."
+  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps, a C run none in 10<sup>13</sup>. The macro structure described below is observed in the simulation, not proved."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -104,6 +104,78 @@
    "title": "What the December screens found",
    "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 8.3&middot;10<sup>7</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.",
    "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
+   "level": "heuristic",
+   "title": "Draft rule table (batch decode pass, 2026-12-21): open-ended",
+   "text": "At 10^9 steps the 1015 visits to the tape ends show 729 different kinds of change (367 of them first seen in the second half); the 10 most common cover only 29%. Changes stay near the ends (only 0% of visits reach the far half; median 120 words changed). The accelerated run (rleaccel_rec, setting 6b) reached about 10^6 steps. Commonest kinds: R-end visits D→D (172 times): z0 → 2, rewriting a^* 0 a^* to d^* 010 at N3 | R-end visits D→D (75 times): x0 at N3 → x0 − 1; x1 at N1 → x1 + 2; z0 → 2, rewriting nothing to j^* at N2 | R-end visits D→D (28 times): z0 → 2, rewriting a^* to f^* at N3.",
+   "where": "<code>holdouts/1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No stretch of tape is a wall",
+   "text": "For every finite word w, some finite list of visits from the right (entries in state D, E or F that leave again on the right) rewrites w into any other word of the same length, and some finite list of visits followed by one more entry carries the head across w to the left. The entry states are chosen freely; which right-hand tapes produce them is not covered. So the abandoned left end cannot be proved sealed from the frozen tape alone.",
+   "where": "<code>rewrite_any</code>, <code>no_wall</code>, <code>lean/NoSeal.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Long trips back get exponentially rarer",
+   "text": "Between steps 10<sup>8</sup> and 2.4&middot;10<sup>10</sup> the right end gained 9,778,046 cells. 28,213 trips back went at least 10,000 cells deep, 1,753 at least 20,000, 114 at least 30,000 and one at least 50,000: a factor 10 about every 8,000 cells, with the same counts in two successive windows. If this goes on, the head never sees the left end again (chance below 10<sup>-1000</sup>).",
+   "where": "<code>c/tail.c</code>, README"
+  },
+  {
+   "level": "kernel",
+   "title": "The machine halts exactly when A meets 110001",
+   "text": "The machine halts from blank tape if and only if at some step the head is in state A on the first cell of 1 1 0 0 0 1; the halt comes 10 steps later. Until then, whenever A reads a 0 with a 1 after it, the tape to its left ends in 101 or 1011.",
+   "where": "<code>halts_iff</code>, <code>turn_context</code>, <code>lean/HaltWord.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>13</sup> steps",
+   "text": "A table-driven run over blocks of 12 cells, compared with a cell-by-cell run up to 4&middot;10<sup>8</sup> steps, reaches step 10<sup>13</sup> without a halt. The right end is then about 4.06&middot;10<sup>9</sup> cells out. Three comparison runs of the same length with one cell changed did not halt either.",
+   "where": "<code>c/blockhunt.c</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "How close the run comes to a halt",
+   "text": "In 10<sup>11</sup> steps from blank tape, and in three runs of that length with one cell changed, A met 1100 23,036 times after the first steps, and the next cell was a 1 every time. A halt needs 01 there.",
+   "where": "<code>c/hunt.c</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The halting word is rare, not visibly forbidden",
+   "text": "Of 60,000 single-cell changes near the right end, 1,849 wrote 110001 themselves and 524 of those led to a halt within 10<sup>6</sup> steps. Of the other 58,151, 2 did. So a tape without the word can make it, and a proof of non-halting would need a property special to the run's own tape.",
+   "where": "<code>c/pert.c</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "How the head meets walls",
+   "text": "Call two equal neighbours a wall. Going right in state D the head crosses every row of pairs 10 and 01 and turns each into the other, so walls between pairs stay in place. Only a wall inside a pair (11, 000 or 001) turns it, and 001 after the pairs 01, 10 is the halt.",
+   "where": "<code>pass</code>, <code>turn11</code>, <code>turn000</code>, <code>turn001_a</code>, <code>turn001_b</code>, <code>turn001_halt</code>, <code>lean/Walls.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The even-gap rule",
+   "text": "In four runs of 1.5&middot;10<sup>11</sup> steps (the real one and three with one cell changed) A met 1100 34,650 times after step 1,000, and the next wall was an even number of cells further on in all 34,644 cases where it is less than 78 cells away (the other 6 were not measured further). A halt needs a gap of 1. If the rule always holds, the machine never halts; it is not proved, and closed sets that know only the nearest gaps do not give it (24 settings tried), nor does working back from the halt (8 settings: each list of patterns to avoid contains the blank start), nor adding counts of the whole side.",
+   "where": "<code>c/gaps.c</code>, <code>c/wallclose.cpp</code>, README"
+  },
+  {
+   "level": "kernel",
+   "title": "The whole machine as seven moves",
+   "text": "Looked at only when the head has just moved left in state E, or stands in state D, the machine is seven short moves on the cells next to the head, plus one halting pattern, and Lean proves that this list is complete. The run from blank tape is in state D at the right end after 7 steps. So if no left tape leads from that position to a halt, the machine never halts (also Lean). That last condition is not proved.",
+   "where": "<code>lean/Moves.lean</code>, <code>c/moves.c</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "No left tape seems to lead to a halt",
+   "text": "Start the head in D at the right end, with blank cells to the right and any tape at all to the left. No halt was found: not for any left tape before 25 of its cells are read (33,554,431 branches), and not for about 368,000 random ones run for 10<sup>5</sup> to 10<sup>7</sup> steps, nor in 6.4&middot;10<sup>10</sup> more steps from random left tapes. The real run is in this position at each new right-end cell it reaches in D, so if no left tape leads to a halt, the machine never halts. Not proved: closed sets that allow any left tape reach a false halt in all 21 settings tried. In other words, the tape to the right must never have a dangerous beginning when the head reaches a left cell for the first time. The shortest ones are 001, 1101, 10001 and 11001; no finite rule for the whole list was found. Sums over blocks of neighbouring cells do not give one either: the only such quantity that every move keeps is the number of 1s modulo 3, and none only goes one way (blocks of up to 6 cells).",
+   "where": "<code>c/anyleft.cpp</code>, <code>c/randleft.cpp</code>, <code>c/anyleft_close.cpp</code>, README, <code>c/badright.cpp</code>, <code>c/rightclose.cpp</code>, <code>py/kept.py</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Length rules that speak against a halt",
+   "text": "Whenever the head meets a left cell for the first time, the tape to its right seems to obey six rules about distances. The main one: from the last 11 to a 0001 there is one gap divisible by 4, or a gap of 10, 14, 18, &hellip; and then a gap of 3. The halting pattern has a gap of 2 there. The first five rules held at 99,667,772 such moments, and all six at 58,321,857 more. They are not proved, and they do not keep themselves true: of 8,886,230 random right sides that obey them, none halted before the next new cell, but 742,243 broke a rule there. An earlier version of this page wrongly said that none did.",
+   "where": "README, <code>c/gaplaw.cpp</code>"
   },
   {
    "level": "open",
@@ -210,6 +282,17 @@
      "<p>After 10<sup>9</sup> steps the tape spans 411,553 cells (1,973 left of the start, 221,146 right), with a density of 1s of 0.502.</p>",
      "<p>The tape (run-length coded, <code>1^5</code> is five 1s, <code>C&gt;0</code> the head in state C on a 0) at some of the last moments the head reached a new cell, cut to 400 characters:</p><div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>side</th><th>step</th><th>tape</th></tr></thead><tbody><tr><td>right</td><td>954,123,394</td><td><code>1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0</code></td></tr><tr><td>right</td><td>969,762,495</td><td><code>1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0</code></td></tr><tr><td>right</td><td>985,421,467</td><td><code>1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0</code></td></tr></tbody></table></div>",
      "<p>These are measurements of one bounded run, sorted by <code>tools/py/bbtools/triage.py</code>; the macro structure behind them is the next thing to find.</p>"
+    ]
+   },
+   {
+    "id": "draft-rules",
+    "eyebrow": "Batch decode pass",
+    "heading": "Draft rule table",
+    "html": [
+     "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD/DRAFT_RULES.md</code>.</p>",
+     "<p>At 10<sup>9</sup> steps the 1015 visits to the tape ends show 729 different kinds of change (367 of them first seen in the second half); the 10 most common cover only 29%. Changes stay near the ends (only 0% of visits reach the far half; median 120 words changed). The accelerated run (rleaccel_rec, setting 6b) reached about 10<sup>6</sup> steps.</p>",
+     "<p>Words: <code>a = 10</code>, <code>b = 101010101</code>, <code>c = 10101010101</code>, <code>d = 1010101</code>, <code>e = 010110</code>, <code>f = 10101</code>, <code>g = 101001</code>, <code>h = 0</code>, <code>i = 101</code>, <code>j = 1</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>172</td><td>R D→D</td><td>none</td><td>at N3: <code>a^* 0 a^*</code> &rarr; <code>d^* 010</code></td><td>z0 → 2</td></tr><tr><td>75</td><td>R D→D</td><td>N3 a, N1 a</td><td>at N2: <code>∅</code> &rarr; <code>j^*</code></td><td>x0 at N3 → x0 − 1; x1 at N1 → x1 + 2; z0 → 2</td></tr><tr><td>28</td><td>R D→D</td><td>none</td><td>at N3: <code>a^*</code> &rarr; <code>f^*</code></td><td>z0 → 2</td></tr><tr><td>13</td><td>R D→D</td><td>N1 a</td><td>at N3: <code>a^*</code> &rarr; <code>i^*</code></td><td>x0 at N1 → x0 + 1; z0 → 2</td></tr><tr><td>2</td><td>R D→A</td><td>none</td><td>at M: <code>j^* h^* a^* j^* 01 h^* a^* j^* 0 a^* 0 a^* j^* 0 a^* 0 a^* j^* 0 d^* 010</code> &rarr; <code>0 j^* 0 a^* 0 j^* 0 a^* 0 i^* 0 a^* 0 f^* 0 a^* 0 d^* 0 a^*</code></td><td>z0 → 2; z1 → 11; z2 → 2; z3 → 12; z4 → 2; z5 → 10; z6 → 2; z7 → 8; z8 → 2; z9 → 5</td></tr><tr><td>2</td><td>R D→D</td><td>N1 a</td><td>at N3: <code>a^*</code> &rarr; <code>c^*</code></td><td>x0 at N1 → x0 − 3; z0 → 2</td></tr></tbody></table></div>"
     ]
    }
   ]

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: the long first sweep of a collapse does not halt",
+ "text": "Proved in Lean for every row: after a return to the blank right end, no halt comes before the head visits the left edge a second time. Also proved: from a certain position at the edge, the long sweep over the row does not halt. All 75 collapses seen in test rows with the real left end reach this position at their third visit. Open is what follows when that sweep is stopped and the head comes back to the edge.",
+ "rests": "Lean (lean/Collapses.lean), kernel only; that collapses reach the position was seen in 75 test runs, not proved",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

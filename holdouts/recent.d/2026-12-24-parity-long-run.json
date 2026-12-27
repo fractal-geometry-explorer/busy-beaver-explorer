@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE: no halt in 5.89*10^14 token-machine steps; five scars, two triples",
+ "text": "The token machine was run with checkpoints to step 589,326,968,282,840 with no halt and no law-breaking shape. Two more lone 1s (scars) were born, five in all, and closed safely. The fourth corrects the note of 23 December: its two charges did not arrive together, the first left a chain of 2 with a long gap and the second reached it 2.9*10^9 steps later. Three charges met a second time, at step 31,291,792,309,902, away from the right end, at a chain of 5. Still open.",
+ "rests": "trusted computation (token machine in C; the token rules were checked against the tape to 3*10^8 steps)",
+ "machines": [
+  "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE"
+ ]
+}

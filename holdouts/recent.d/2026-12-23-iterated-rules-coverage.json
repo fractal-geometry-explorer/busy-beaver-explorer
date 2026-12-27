@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "lean",
+ "title": "Iterated rules in the coverage pass: uncovered visits on the partly covered machines drop from 2,211 to 707",
+ "text": "tools/ruledraft/itersym.py lets the symbolic run of the coverage pass go through inner loops: when the configuration comes back to the same shape with exponents shifted by constants, one round is proved for all exponents, k rounds by induction on k, and the rule jumps as many rounds as the shrinking block allows. On four machines the rule files were regenerated with these rules (files of at most 3 MB, all compile): 1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA--- goes from 1,813 to 388 uncovered visit pairs, 1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD--- from 54 to 16, 1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB--- from 23 to 5, 1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB--- from 29 to 6. Most of what is left (679 of 707) has a proved rule that is left out of the Lean file for size. 1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA keeps its first file. See holdouts/COVERAGE_PASS.md. No machine is decided.",
+ "rests": "Lean 4 kernel for each rule; which rule applies to which visit is trusted computation over the first 10^9 steps only",
+ "machines": [
+  "1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---",
+  "1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---",
+  "1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---",
+  "1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---"
+ ]
+}

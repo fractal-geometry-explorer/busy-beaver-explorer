@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "negative",
+ "title": "Mirror pair: short allowed pieces cannot exclude a halt",
+ "text": "For the mirror pair 1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC--- and 1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---, no closed set of tapes described by its allowed pieces of up to 30 cells contains the real tapes and avoids a halt. Most halting tapes contain the word <code>1000010101000</code>, which the real tape did not show in 10^8 steps. Neither machine is decided.",
+ "rests": "own program (c/grow.cpp), not in Lean",
+ "machines": [
+  "1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---",
+  "1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---"
+ ]
+}

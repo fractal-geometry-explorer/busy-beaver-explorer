@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-21",
+ "prs": [],
+ "kind": "computation",
+ "title": "Embedding and equivalence screens rerun against the 34 machines decided since 4 December: no free decisions",
+ "text": "The embedding screen (raw, mirrored and block-coded tapes, stretched 1-runs) and the reduced-system equivalence screen were rerun with today's statuses and ten times deeper (10^10 steps, all 608 holdouts). No open holdout shares a sustained run with any of the 34 newly decided machines: the most shared tapes is 50, for the already known GoodPair twins; no uniform k-cell block emulation (k up to 8) passes the exact check; stretched matches are all (10)^k coincidences; the strong reduced-system pairs are the known PR 82/93 cluster. Details in holdouts/EMBEDDING_SCREEN.md and holdouts/REDUCED_EQUIVALENCE_SCREEN.md.",
+ "rests": "trusted computation (simulation fingerprints; no decision claimed)",
+ "machines": []
+}

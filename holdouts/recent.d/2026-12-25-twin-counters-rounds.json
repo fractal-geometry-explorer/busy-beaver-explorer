@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "Twin counters: the regular parts of a round, and stacks that do halt",
+ "text": "The runs of 1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- and 1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- go in rounds, about 184 in 10^100 steps. Lean proves how the front and the end of the word are read in each round, and that no halt can come while the end is read. It also proves that both machines halt from some other stacks, so a proof has to use the stacks the run makes. At the only moments when a halt could come, the room left grows from round to round; nothing yet proves that it must.",
+ "rests": "Lean kernel for the reading rules and the halting examples; the round data is computation.",
+ "machines": [
+  "1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---",
+  "1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---"
+ ]
+}

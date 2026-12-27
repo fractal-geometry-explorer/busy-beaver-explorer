@@ -1,0 +1,2 @@
+1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---
+   fuzz: 66 states inside the lemma (66 steps and 0 halts confirmed, 0 mismatches, 0 unconfirmed); outside: 4 agree, 444 differ, 86 undefined; 0 too big; step counts compared on 70

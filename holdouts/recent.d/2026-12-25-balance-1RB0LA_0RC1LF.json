@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LA_0RC1LF: a limit for dense groups of rare moves",
+ "text": "For 1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA, the open question is whether many rare moves can reach the left end close together. There is now a proved limit: each block that a group passes can make it denser by at most one unit. So a dense group needs many blocks to form. In 25.6 million rounds the groups stayed far below what the limit allows, and the densest one at the left end was too thin to do harm. The limit grows with the number of blocks, so it does not settle the machine yet.",
+ "rests": "Lean kernel (lean/Balance.lean) for the limit; computation (c/drift.cpp dense) for the run",
+ "machines": [
+  "1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA"
+ ]
+}

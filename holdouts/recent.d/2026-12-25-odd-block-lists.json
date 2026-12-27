@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two machines with one table: five halting tapes, and nothing leads to them",
+ "text": "1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA and 1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB share one table and differ in the starting state. At the visits to the left end in state F the tape is a list of blocks of ones, all odd except the last. Of the 1,243,523 such lists of at most 72 cells, five lead to a halt, and no list leads to any of the five. If that holds for all lengths, neither machine ever halts; it is not proved. Both runs were followed for ten million phases without a halt.",
+ "rests": "computation (C++), not a proof",
+ "machines": [
+  "1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA",
+  "1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB"
+ ]
+}

@@ -49,15 +49,174 @@ appears. For example [146,126,22,102,182] -> [145,118,6,70,118,374] (steps 49,83
 involve a block running out or a leading block of length 1, which shifts the indexing. These have not been decoded
 yet.
 
+## The list is a binary counter with fuel (24 December 2026)
+
+Item 9 of the 24 December brainstorm. At a visit of the right end the tape ends in `0011` with the head in B on the
+blank cell after it, and in front of that are blocks `(01)^b` separated by single cells:
+
+```
+... (01)^b1 0 (01)^b2 0 ... 0 (01)^bk 0011 B>
+```
+
+The parities of the blocks are the digits of a binary counter, lowest digit last, and one trip of the head adds one
+to it. Going left the head takes two copies of `01` at a time. A block that is odd is crossed; the first block that
+is even stops the head, which takes one copy from the block on its left (the drain) and turns. Going right it
+rebuilds every block it crossed as it was, and the last block gains three copies. So the last block changes parity
+every trip, the one before it loses a copy every second trip, the one before that every fourth, and so on.
+
+**Proved in Lean** (`lean/Drain.lean`, written by `py/drain.py`), for any number of odd blocks and any tape `L`:
+
+| theorem | from | to |
+|---|---|---|
+| `drain_even` | `L (01)^(d+1) 0 (01)^(2n+2) 0011 B>` | `L (01)^d 0 (01)^(2n+5) 0011 B>` |
+| `drain_odd` | `L (01)^(d+1) 0 (01)^(2n+2) 0 (01)^(2c1+3) 0 ... 0 (01)^(2ck+3) 0 (01)^(2c+3) 0011 B>` | `L (01)^d 0 (01)^(2n+2) 0 (01)^(2c1+3) 0 ... 0 (01)^(2ck+3) 0 (01)^(2c+6) 0011 B>` |
+
+Eight local lemmas come from symbolic runs (`enter`, `zz`, `pass`, `stop`, `rpA`, `rpB`, `finA`, `finB`); the
+induction over the list of crossed blocks is `descend` (way left) and `ascend` (way right), with `turn` between
+them. Against the raw run from blank tape (`py/blocks.py 3e7`): 3,380 of the 3,493 trips in the first 3x10^7 steps
+are this step, with no mismatch. The other 113 are the events the step does not cover: a separator 1 in the part
+the head crosses (72), every block odd so the trip reaches the left prefix (23, the list grows by a block), and a
+block too small to take from (15, the refills).
+
+This is the same kind of list as
+[`1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC`](../1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/README.md), mirrored. There
+the counter digits are the separators; here they are the parities of the blocks.
+
+### The whole trip table
+
+Write the list as `s1:n1 s2:n2 ... sk:nk`, a separator and the number of copies of `01` behind it; `s1` is 1 with
+blank tape on its left. Going left from the end the head crosses odd blocks behind separators 0 and stops at the
+first even block, or at an odd block behind a separator 1. Eight rules cover every trip of the run
+(`py/trip_table.py`, function `step`):
+
+| rule | when | what happens |
+|---|---|---|
+| drain | stop block behind 0, block on its left not empty | left block −1, last block +3 (`drain_even`, `drain_odd`) |
+| drain2 | stop block behind 1, left block at least 2 | left block −2, that 1 becomes 0, stop block +1, last +3 (`drain2`, `drain2_last`) |
+| drain-odd1 | an odd block behind a 1 (not the first block), left block not empty | left block −1, that 1 becomes 0, last +3 (`drain_odd1`, `drain_odd1_last`) |
+| overflow | every block odd, back to the first | first block +2, every later separator becomes 1, a new block of 2 at the end |
+| rebuild-left | the first block is the even one | first block +1, a block of 1 behind a 1 appears in front of it, every later separator becomes 1, a new block of 2 at the end |
+| rebuild | stop block behind 0, left block empty behind 0 | the empty block goes; stop block +1 behind a 1; every later separator becomes 1; a new block of 2 at the end |
+| unwall | stop block behind 0, left block empty behind 1 | the cells `1 0` go and the two blocks around them join; last +3 |
+| merge | stop block behind 1, left block one copy behind 1 | `1 01 1` becomes `01`: three blocks join into one; last +3 |
+
+All eight rules are proved in Lean (`lean/Drain.lean`; the crossed odd blocks with at least 3 copies and the even
+stop block with at least 2). The three drains hold for any number of crossed blocks, also none. The other five
+(`overflow`, `rebuild_left`, `rebuild`, `unwall`, `merge`) are proved for a list whose last block is odd, so the
+head crosses at least one block before it turns; the same five trips with an even last block are not written out.
+Overflow and the two rebuilds share `trip1_of_turn` (a way right that puts a separator 1 in front of every block and
+appends the new block of two copies), unwall and merge share `trip_of_turn` with the drains. The separators 1 are a second kind of marker: overflow and rebuild set them, and each is cleared the first time
+the counter reaches it, at the price of two copies instead of one. Checks:
+
+- all 3,493 trips of the raw run in the first 3x10^7 steps follow the table (`py/trip_table.py run 3e7`: 3,391
+  drain, 66 drain2, 5 drain-odd1, 8 overflow, 7 rebuild-left, 7 rebuild, 1 unwall, 8 merge);
+- on 60,000 random small lists every rule that applies agrees with one trip of the raw machine
+  (`py/trip_table.py random 5 60000`);
+- `c/blocks_acc.c` applies the table alone: 10^11 trips from the list of the second visit without meeting a list no
+  rule covers (all but 1,022 are drain; 846 drain2, 42 drain-odd1, 17 overflow, 23 rebuild-left, 69 rebuild, 8 unwall,
+  17 merge). At the end the list has 35 blocks, the largest with 1.3x10^11 copies;
+- `py/far.py` applies the same table but jumps over each stretch of plain drain trips in closed form, with exact
+  integers. Its list after 10^9 trips equals the one of `blocks_acc`, and its counts at 10^11 are the same. It runs
+  10^400 trips without meeting a list no rule covers (10^100 in six seconds, 10^400 in twelve minutes; at 10^100
+  the list has 332 blocks and there were 879 rebuilds, at 10^400 about 3,400 rebuilds).
+
+**Where the list halts.** Three shapes have no rule, and the random lists show what the raw machine does there:
+
+- the stop block is even behind a 1 and the block on its left is **empty behind another 1** (cells `1 1` in front
+  of the even block, not at the left end): the machine **halts**, in 893 of 893 random lists;
+- the stop block is even behind a 1 and the block on its left is one copy behind a 0: 967 lists go on to a next
+  visit, 5 halt;
+- an odd block behind a 1 whose left block is empty behind a 1: all 1,553 go on.
+
+None of them occurred in the run. For the first one an empty block must sit between two separators 1 when the
+counter arrives: rebuild can put a fresh separator 1 next to an older one with an empty block between them, and
+the block behind the fresh one must then be drained to an even size before its separator is cleared. That is a
+coincidence between block sizes, as in `1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC`. Small lists do it, for example
+`(01)^3 0 (01)^4 0 (01)^12 1` (head in A on the last cell) halts after 84 visits (3,293 steps), and 69 of 2,000
+random lists with blocks of 3 to 12 copies halt (`py/halting_lists.py 2 2000 9 3`). So the drain law does not
+decide the machine: a halt depends on which block is empty when.
+
+**No invariant, but one event to watch.** There is no parity or counting invariant that keeps the halting shape
+away: small lists reach it. What the checks do show is which trip starts the trouble. Call a rebuild *bad* when the
+block two places left of the stop block is empty, or is one copy behind a separator 0. A rebuild deletes the empty
+block next to the stop block and puts a separator 1 in its place, so after a bad rebuild that fresh 1 sits next to
+a block with nothing (or one copy) in it, which is how the shapes without a rule arise.
+
+- On 1,500 random lists followed with the table for 4,000 trips each (`py/bad_rebuild.py`), 398 reach a list
+  without a rule and every one of them had a bad rebuild first; 1,091 are still running and had none; 11 had one and
+  are still running.
+- In the run from blank tape none of the 69 rebuilds of the first 10^11 trips is bad. The block two places left of
+  the stop block (`blocks_acc 1e11 0 v` prints it at every rebuild) has, in order, 26, 57, 6, 178, 365, 679, 475,
+  1026, ... copies, and 2.6x10^10 at the last one. The sizes grow on the whole but not steadily: the 21st rebuild
+  has 103 there, the 30th 117, the 38th 274, the 48th 356,992, the 56th 1,192,399. The smallest is the 6 of the
+  third rebuild.
+
+- `py/far.py 100` prints the same block for the 879 rebuilds of the first 10^100 trips. None is bad. The smallest
+  values are 6 (trip 608), 9 (a trip near 10^19, behind a separator 1), 26, 57, 103, 117, 178, 237, 274, 333, 365,
+  475; every other rebuild has more than 475 copies there.
+
+So a halt needs two neighbouring blocks to run out at the same trip, and the drain rates say how likely that is.
+In a stretch of plain drain trips the block at place p from the right loses one copy every 2^p trips, so a block
+loses copies half as fast as its right neighbour. When a block E empties, its left neighbour X has lost half as
+many copies as E had; the rebuild is bad only if X had about half the size of E (within one or two copies) when the
+stretch began. Both sizes are large numbers that depend on the whole earlier run, so this is a coincidence with a
+chance of about one over the block size, and the sizes at the rebuilds grow geometrically with the rebuild number
+(all but five of the 3,347 rebuilds between 10^12 and 10^400 trips happen at the thirteenth block from the left
+or further right, where the blocks are large). The sum of these chances over the rest of the run is small, which is why
+the machine probably never halts, and also why no parity or counting invariant is expected: nothing in the rules
+forbids the coincidence, it is only rare.
+
+**Can the two sizes coincide?** Yes for lists of this shape, so no argument from the rules and the shape alone can
+exclude it. `py/other_starts.py` follows every list `1:a 0:b` with a and b from 1 to 40 (the machine's own run has
+`1:5 0:2` at its second visit) for 10^30 trips:
+
+- 532 of the 1,600 reach the shape that halts, 226 reach another list without a rule, 842 are still running. All
+  758 that end had a bad rebuild first. 526 of the 532 halts were reproduced on the machine itself, from the
+  starting list, within 2x10^5 steps (the other six take longer), and none of the 842 halts that early.
+- Most halts come early (526 before trip 1,000), the latest at trips 142,987 and 142,988 (`1:25 0:33`,
+  `1:26 0:30`). Bad rebuilds go on happening much later: the latest one followed by an end is at trip 1.1x10^29, from `1:15 0:37`, and
+  leads to a list without a rule at trip 1.4x10^29 (not the halting shape).
+- *Residues.* Over the 879 rebuilds of the machine's own first 10^100 trips, X (the block two places left of the
+  stop block) takes every residue mod 3 and mod 8, each between 60 and 190 times mod 8. Over all rebuilds of the
+  1,600 other runs X takes every value from 0 to 23. The counts are uneven, and many of these runs flow into each
+  other, so they are not independent samples; but 0 is not avoided.
+- *Growth.* If a bad rebuild has a chance of order 1/X, the sum of 1/X says how many to expect. In the machine's
+  own run it is 0.38 over the first 10^100 trips, 0.33 of it from X = 6, 9, 26, 57; from 10^20 to 10^100 it is
+  6x10^-8. The rebuilds near the left end add about 4x10^-4 between 10^100 and 10^400 (X = 2,988, 17,706 and
+  92,415). So a halt has become unlikely, but this is an estimate, not a bound: the blocks at the left end are worn
+  down over time, so small X can come back.
+
+An invariant that decides the machine would have to use something special to the start `1:5 0:2`, not a property
+all lists of this shape share.
+
+**The left end.** The only blocks that stay small are the first few, and they wear away slowly. Each time the
+counter overflows or rebuilds at the left end the front blocks lose a few copies: the largest of the first blocks
+has 1,496 copies near 10^19 trips, 987 at 10^100, 481 at 10^180 and 65 near 10^249, and it is gone by 10^260. The
+rebuilds there (one near 10^19, two near 10^141 and 10^161, one near 10^249) are the near misses with small
+numbers, and none was bad; the run goes on to 10^400 trips with the next blocks (thousands of copies) in front.
+So the front does not halt the machine in the range followed, but it is the place where small numbers keep
+meeting, and a proof would have to control it. All of this is measured, not proved.
+
 ## Status
 
-Open. Lean: the halting configurations and no halt in 10^7 steps (`lean/Blank.lean`), and the three sweep rules
-(`lean/Rules.lean`). C: no halt in 4*10^9 steps. The binary-counter picture is a heuristic read off the run.
+Open. Lean: the halting configurations and no halt in 10^7 steps (`lean/Blank.lean`), the three sweep rules
+(`lean/Rules.lean`), and all eight trip rules of the list of blocks (`lean/Drain.lean`; five of them for a list whose
+last block is odd). C: no halt in 4*10^9 steps. The eight rules cover every trip of the run, and followed alone they
+run 10^400 trips (`py/far.py`, closed-form jumps). One shape of the list halts. It is only reached after a rebuild
+next to a block that is empty or nearly empty; none of the 879 rebuilds of the first 10^100 trips is such, the
+closest had 6 and 9 copies there, and nothing proves it stays so. No invariant was found, and the drain rates say
+why none is expected: a bad rebuild is a coincidence between two block sizes, rare but not forbidden.
 
 ## For later
 
-- Prove the zigzag at a block boundary, i.e. how much the left block loses for each unit the right block gains,
-  as a symtm rule. Then derive the list map, including the refill of a block that runs low.
+- Overflow, the two rebuilds, unwall and merge with an even last block (the head turns in the last block itself):
+  the turn lemmas are there (`wallO`, `wallE`, `turnR`, `turnU`, `turnM`), the statements are not written out.
+- A halt needs a bad rebuild first (README, "No invariant, but one event to watch"). A lower bound on the block two
+  places left of every rebuild, as a function of the trip number, would decide the machine; the drain rates are
+  exact (block i from the right loses one copy every 2^i trips), the refills by rebuild are what is not bounded.
+- The first few blocks wear away over hundreds of decades of trips (README, "The left end"); a rule for one whole
+  wrap of the counter at the left end (overflow or rebuild-left, then the drains back to the front) would say
+  exactly how, and is the natural next lemma.
 - Compare it with `1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA`, which looks like the same mechanism in base 4.
 
 ## Check
@@ -65,6 +224,15 @@ Open. Lean: the halting configurations and no halt in 10^7 steps (`lean/Blank.le
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/lean/check.sh
 python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/lean/rules.py | diff - holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/lean/Rules.lean
+python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/py/drain.py      # rewrites lean/Drain.lean
+python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/py/blocks.py 3e7 # the drain step against the raw run, about two minutes
+python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/py/trip_table.py run 3e7        # the eight-rule table against the raw run
+python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/py/trip_table.py random 5 60000 # the table on random small lists
+gcc -O2 -o blocks_acc holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/c/blocks_acc.c && ./blocks_acc 1e11   # the table alone, about ten minutes
+python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/py/far.py 100            # 10^100 trips with closed-form jumps, six seconds
+python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/py/other_starts.py 40 30     # 1,600 other starting lists, about a minute on 4 cores
+./blocks_acc 1e11 0 v | grep REBUILD                                              # the block two places left of every rebuild
+python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/py/bad_rebuild.py              # random lists: no rule only after a bad rebuild
 ```
 
 ## Deep exact run
@@ -72,6 +240,13 @@ python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/lean/rules.py | diff 
 No halt in the first 2.11x10^19 steps: the macro simulator `holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/c/msim.c` with blocks of 8 cells ran
 from blank tape to step 21,152,114,940,677,496,051. It is exact, and at this block size it agrees with the
 direct simulator after 2,000,014,521 steps (`python3 holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/py/deep.py run 240`, then `verify`).
+
+## Halts exactly when a map does (25 December 2026)
+
+`drain_halts_iff` (Lean, `lean/FourRuns.lean` in the folder of [`1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---`](../1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/README.md)): this
+machine halts from blank tape exactly when the complete counter-list map of that machine, rebuilds and halt included, reaches its halt
+from the list with the single counter 4 (step 22). The same map serves all four holdouts with this table. A halt needs a rebuild at an empty
+counter whose neighbour is exactly 1 with a separator 1 behind it (`no_halt_of_no_trigger`, `lean/Trigger.lean` there).
 
 ## Pages
 

@@ -1,0 +1,82 @@
+{
+ "dir": "holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Family",
+  "StartTwin",
+  "Visits"
+ ],
+ "lean_exit": 0,
+ "lemmas": 42,
+ "instances": 504,
+ "confirmed": 504,
+ "exact": 504,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "hypothesis not decidable": 5,
+  "error": 1
+ },
+ "tables": {
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---": 504
+ },
+ "other_theorems": 363,
+ "skip_detail": [
+  "H170624.FA.block: a hypothesis is not decidable by evaluation",
+  "H170624.FA.carry: a hypothesis is not decidable by evaluation",
+  "H170624.FA.fevent: error: symTape: stuck at fun n =>",
+  "H170624.FA.left_end: a hypothesis is not decidable by evaluation",
+  "H170624.FA.merge3: a hypothesis is not decidable by evaluation",
+  "H170624.FA.visit_closed: a hypothesis is not decidable by evaluation"
+ ],
+ "errors": [
+  "H170624.FA.fevent: error: symTape: stuck at fun n =>"
+ ],
+ "lemma_instances": {
+  "H170624.FA.a_one": 12,
+  "H170624.FA.birth": 12,
+  "H170624.FA.birth_raw": 12,
+  "H170624.FA.bpass": 12,
+  "H170624.FA.bpass_raw": 12,
+  "H170624.FA.carry_in_raw": 12,
+  "H170624.FA.carry_out_raw": 12,
+  "H170624.FA.e_zero": 12,
+  "H170624.FA.endin_raw": 12,
+  "H170624.FA.fin_raw": 12,
+  "H170624.FA.gap_raw": 12,
+  "H170624.FA.go_spec": 12,
+  "H170624.FA.left_raw": 12,
+  "H170624.FA.merge3_in_raw": 12,
+  "H170624.FA.merge3_out_raw": 12,
+  "H170624.FA.pop": 12,
+  "H170624.FA.pop_raw": 12,
+  "H170624.FA.push": 12,
+  "H170624.FA.push_raw": 12,
+  "H170624.FA.round1": 12,
+  "H170624.FA.round2": 12,
+  "H170624.FA.round3": 12,
+  "H170624.FA.round4": 12,
+  "H170624.FA.tail1": 12,
+  "H170624.FA.tail1_raw": 12,
+  "H170624.FA.tail2": 12,
+  "H170624.FA.tail2_raw": 12,
+  "H170624.FA.tail3": 12,
+  "H170624.FA.tail3_raw": 12,
+  "H170624.FA.tail4": 12,
+  "H170624.FA.tail4_raw": 12,
+  "H170624.FA.turn": 12,
+  "H170624.FA.turn_raw": 12,
+  "H170624.round_m1_p1": 12,
+  "H170624.round_m1_p2": 12,
+  "H170624.round_m1_p3": 12,
+  "H170624.round_m1_p4": 12,
+  "H170624.round_m2_p1": 12,
+  "H170624.round_m2_p2": 12,
+  "H170624.round_m2_p3": 12,
+  "H170624.round_m2_p4": 12,
+  "H170624.visit": 12
+ }
+}

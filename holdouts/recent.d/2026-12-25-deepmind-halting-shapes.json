@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "The parity-law machine halts only by one door, and DeepMind's halting tapes are listed for 321 machines",
+ "text": "DeepMind's files name tapes that halt. For 321 machines these are now short patterns, listed in each machine's folder with the closest its own run came to them, and compared with our own near misses. One comparison closed a gap: 1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE halts from blank tape if and only if state B meets 0 0 1, which until now rested partly on reading the table. The other patterns are the last moves of halts we had already described, or show that the form of the tape alone cannot prove a condition. No machine is decided.",
+ "rests": "Lean kernel for the one theorem (lean/OnlyWayIn.lean). The patterns, the closest approaches (first 3*10^8 steps) and the comparison are computation",
+ "machines": [
+  "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE"
+ ]
+}

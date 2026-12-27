@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "A repeating left end that is not enough for a proof",
+ "text": "1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA can only halt at the left end of its tape, and the first 64 cells there alternate between two words. Lean now proves that these cells alone cannot rule out a halt: each word occurs in the run from blank tape, and each also stands in front of some other tape on which the machine halts. On random tapes such halts become rare quickly as more cells are kept. The machine stays open.",
+ "rests": "kernel",
+ "machines": [
+  "1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA"
+ ]
+}

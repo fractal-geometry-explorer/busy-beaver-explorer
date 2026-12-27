@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "lemma",
+ "title": "Far-end rule for 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- in Lean: the top counter never shrinks along its two main forms",
+ "text": "New lean/FarEnd.lean for 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- (kernel only): when the chain at an overflow is a top run of k digits 1 (k odd) followed by 0 T 1, the next chain has the same top run followed by 0 1 T; when it is followed by 0 1 T, the next top run has k + 2 digits. The proof follows the far rows through the cascade, a fill to capacity and the re-reading, for every chain in front that passes at most one more call per call. 413 of the run's 464 logged overflows meet the hypotheses, and the conclusion holds at all of them. The link from one overflow to the next (the form as an invariant, and the engine end) is still open.",
+ "rests": "Lean kernel (axioms propext, Classical.choice, Quot.sound) for the two theorems; the count over the run is computed",
+ "machines": [
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---"
+ ]
+}

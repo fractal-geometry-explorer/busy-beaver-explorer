@@ -1,0 +1,21 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "screen",
+ "title": "Technique matching: twelve open machines behave like machines decided in December (leads, nothing decided)",
+ "text": "Every holdout was reduced to 53 features of its run to 10^8 steps, and the 466 open machines were ranked by distance to the 35 machines decided since 1 December. On the decided machines the similarity finds the right proof 28 times out of 45 with known relatives excluded, but only about three times in ten between machines with really different tables, and never beyond distance 0.70. The three closest open machines are relatives already known. Twelve more are new leads in the band where three in ten are right: six next to the halting proof of busycoq pull request 136 (a clock that drives a word map), four next to the Sk1Class1 proofs of pull requests 146 to 151 (wall counters in a periodic word), one next to Long56 and one next to SOC93. For the other 431 open machines the ranking says nothing. Note: holdouts/recent-proofs/technique-matching-dec23.md.",
+ "rests": "heuristic (similarity of runs, calibrated on the 142 decided machines)",
+ "machines": [
+  "1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD",
+  "1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF",
+  "1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---",
+  "1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---",
+  "1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---",
+  "1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA",
+  "1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD",
+  "1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD",
+  "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA",
+  "1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---",
+  "1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB"
+ ]
+}

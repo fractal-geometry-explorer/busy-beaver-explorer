@@ -15,7 +15,8 @@ Family: **two-block bouncer whose exchange is a binary halving cascade, with sel
 ## What it does
 
 Each time the head steps onto a new cell at the right end in state C (an *event*) the tape is almost always
-`(10)^x 0^y`, written (x, y), and the width 2x + y has grown by 4 since the last event. Between two events the head
+`(10)^x 0^y`, written (x, y), and the width 2x + y has grown by 4 or more since the last event (by 4 + 2r, see the
+closed form below). Between two events the head
 makes one *pass*: a sweep left, then a sweep right.
 
 **The sweep left** turns the 0 block into pairs: `(10)^x 0^y` becomes `(10)^(x-2) 11 (10)^(y/2+1)` with a separator
@@ -73,7 +74,7 @@ end creeps 3 cells left each pass). When the buffer runs out, everything depends
   (X + x, y) where (x, y) is the blank run's (k+1)-th event.
 - **Y0 = 2 mod 3**: the buffer reaches 2 and **the machine halts** two passes later.
 - **Y0 = 1 mod 3**: the buffer reaches 1 and the wall itself is cut down (to about half, or 3/4) with a new buffer;
-  this nested case is not decoded yet.
+  this nested case is decoded below (block rules, Z = 1).
 
 (`python3 py/passmap.py check-restarts 40` compares the first two cases with the simulator.) So the halting
 question is: **does the run ever reach a restart whose buffer is 2 mod 3?** Example halting tapes:
@@ -92,20 +93,106 @@ Restarts are rare (y has to be tiny when the left block has many resets in a row
 buffer is 2 mod 3. Whether one ever comes is a question about how often y is small at the same time as x - 5 has a
 long run of the right binary digits.
 
+## It is predicted to halt (26 December 2026)
+
+**An unconfirmed prediction, not a proof: the machine halts from blank tape after about 6·10^54 steps.** Write N = x + y/2 - 2 and
+q = y/2 for an event (x, y). The run reaches the event N = 2,270,368,501,379,637,189, q = 3
+(x = 2,270,368,501,379,637,188, y = 6), restarts there with a buffer that is 2 mod 3, and halts.
+
+**One pass in closed form** (Lean, kernel, every size: `pass` in `lean/Pass.lean`). With p = x - 4 = 2^j u (u odd):
+
+- if j > q + 1 the pass ends in a restart;
+- otherwise put T = u + q + 2 - j = 2^r w (w odd). The next event has q' = (w + 5)/2 and N' = N + 2 + r.
+
+So the half-width grows by 2 plus a power-of-two valuation, about 2.56 a pass on average.
+
+**Runs merge.** When p is odd, T = N: the next event depends on N alone and the run forgets x. Runs from different
+starts therefore fall together, usually within about 50 cells of growth. So whether the run reaches a given far event can
+be tested by starting a little before it.
+
+**Restarts can be listed by algebra.** A restart needs a small q, so the T before it is 2^r w with w small. Along a chain of
+passes since the last odd p, T is a fixed fraction of the N at the start of the chain, so each chain and each (r, w)
+gives at most one N. `c/restarts.c` goes through all chains of up to 38 bits (786 million; 10^11 divisions) and finds
+three restarts on the merged run up to there:
+
+| N | q | j | buffer | mod 3 | what happens |
+|---|---|---|---|---|---|
+| 2,497,093 | 3 | 6 | 156,069 | 0 | merges, the run goes on (seen directly) |
+| 164,917,633,293,320 | 6 | 10 | 1,288,419,010,105 | 1 | the front takes the wall again; new wall 82,136,711,894,135, new buffer 164,273,423,788,269 = 0 mod 3; merges near N = 2.24·10^14 |
+| 2,270,368,501,379,637,189 | 3 | 6 | 141,898,031,336,227,325 | 2 | **halts** |
+
+What supports it:
+
+- `py/blocks.py merge`: 4,998 of 5,000 random starts 1,000 to 4,000 cells before each of the two far restarts reach it.
+- `c/windows.c`, a separate search that runs the map near each possible place, lists the same 24 events with q <= 9 between 2^24 and
+  2^34 as following the map all the way, and finds the same three restarts.
+- 730 restarts with q = 3, j = 6 and smaller u: every one with u = 1 mod 3 (buffer 2 mod 3) halts.
+
+What is missing for a proof:
+
+- That the real run has merged before each of these events. Nothing yet excludes a long chain of even p.
+- That no other restart lies on the way. Chains over 38 bits are not searched. A missed restart would matter only if it halts
+  (then the machine halts anyway), or carries the run past the last event (it would have to lie shortly before it), or runs off for ever.
+- That the last restart halts, as a theorem: the copy of the run inside the buffer has to be replayed.
+
+## Block rules: every restart decoded (26 December 2026)
+
+Between events the tape is a list of walls with buffers, `(10)^X 0^Z`, then a front `(10)^a 0^z D>` and blocks of pairs
+separated by runs of ones. `py/blocks.py` (`step`) has the rules. The ones that settle the restarts:
+
+- **A restart** is a front with one pair left before anything but a separator `11` with pairs behind it. It leaves its
+  a pairs as a wall with a buffer of z - 1 zeros, and a new copy of the run starts behind them.
+- **Each sweep back takes 3 zeros** from the nearest buffer Z.
+- **Z = 3**: the buffer is used up and the front goes on right after the wall (the merge).
+- **Z = 1**: the sweep goes on over the wall, and the front takes the wall's pairs again as its first block. This is the case that was
+  not decoded before. It usually makes a new wall and a new buffer.
+- **Z = 2**: the sweep takes one zero too many and leaves the wall as `(10)^(X-1) 1`, a buffer of -1. The run goes on, and
+  **the next sweep that meets this wall halts**. That is the only way the machine halts, up to a few tiny tapes.
+
+Two patterns run for ever, so the table itself can also escape a halt: `1 0 D> 1 1 0 1 (10)^c ...` on blank tape moves left,
+and a last block of 4 pairs met by a front without zeros moves right. Both need tiny tapes, and the run from blank meets
+neither in the part followed.
+
+Checks: `blocks.py rules` (1,499 of 1,500 random tapes agree, the other is a tiny tape the rules leave out),
+`blocks.py runs` (1,500 whole runs of up to 12 passes agree, 673 of them halt), `blocks.py form` (100,000 random events).
+
+## The last restart halts (26 December 2026, Lean kernel)
+
+`lean/Halt.lean`, `lean/Thirds.lean`, `lean/ThirdsCert.lean` (written by `py/thirds_cert.py`):
+
+- Events are written (x, q) here, as in `lean/Pass.lean` (q = y/2). From the event (11, 3) the run enters the cells left of everything it has visited only in state E, and then takes
+  three of them: `1 1 1` in states E, F, A, and back. A closed set of 7,466 situations (6 cells left, 5 right) proves it.
+- A restart at (x, q) with x - 4 = 2^(q+1)·2h leaves the wall, 2h + 2 zeros, and the event (1, 2), where the run from blank
+  tape is after 13 steps (`restart_to`). So the run starts again in front of the wall.
+- The copy cannot tell the wall from free tape until it wants new cells for the (m+1)-st time, if 2h + 2 = 15 + 3m. Then
+  it reads the wall's last 1 in state E, the halting transition (`copy_halts`, `restart_halts`).
+- `last_restart_halts`: if the run from (11, 3) reaches the event x = 2270368501379637188, q = 3 (y = 6) having taken more than
+  47,299,343,778,742,437 groups of three new cells, the machine halts. The hypothesis is stated for every tape beyond the
+  cells the run uses, so it is about the run alone.
+
+What is not proved is that hypothesis: that the run gets there (with no restart on the way that carries it past).
+
 ## Status
 
-**Open.** Lean (`lean/check.sh`): the halting configurations, no halt in 10^4 steps (kernel) and 10^7 steps
+**Open, predicted to halt.** Lean (`lean/check.sh`): `Halt.lean`: `last_restart_halts`, the last restart halts if the run reaches it (kernel); `Pass.lean`: `pass`, one whole pass in closed form for every size
+(kernel); `Orbit.lean`: `first_restart`, from blank tape the machine reaches the event (2497092, 6) after 975,980
+passes, where the map stops (`native_decide`); the halting configurations, no halt in 10^4 steps (kernel) and 10^7 steps
 (`native_decide`); `Rules.lean`: `fill`, `cycle`, `sweep_left` (generated by `lean/rules.py` with
 `tools/py/bbtools/symtm.py`); `Front.lean`: `front_cycle` and `front_cycles` (k cycles, by induction). Deciders tried
 without success before: `bbtools.ctl` (K = 2..6), `ngramcps` (widths 2..6, `-H 2`, `-H 3`, `-U`).
 
 ## For later
 
-- Decode the Y0 = 1 mod 3 restart (the wall is processed by a front of its own) and run the model past it.
-- Prove the separator and right-end rules in Lean with `symtm` (they split on parity), then the pass map as a
-  theorem by induction on the resets.
-- Push `c/model.c` further (it does about 10^9 passes in 20 s; it needs a deeper table of the blank run once a
-  buffer passes 3·975,986).
+- ~~Prove the last restart~~: done, `lean/Halt.lean` (see "The last restart halts").
+- Prove that the run reaches the event x = 2270368501379637188, q = 3 (y = 6). Followed pass by pass it takes about 9·10^17 passes
+  (the map runs at 1.2·10^8 passes a second on one core, so decades of CPU); a proof needs a way to skip.
+  Tried (26 December 2026): block jumps. Write N = c·2^K + n; from a pass with odd p the next passes are the same functions
+  of n for every c until a 2-adic valuation depends on c. One path through a block, with bitmaps of its passes, then
+  lets the run jump to the next such pass (checked exactly against the plain map). But these passes come from chains of
+  even p and thin out only like 2^(-K/4): 3.4% of passes at K = 16, 0.5% at K = 28. With the memory for K = 34 that is
+  about a 100-fold gain, still 10^15 passes or more. A way around the chains would be needed.
+- Exclude long chains of even p near the last event (or bound them), so that the merge is a theorem.
+- Exclude restarts that carry the run past the last event.
 
 ## Reproduce
 
@@ -113,6 +200,9 @@ without success before: `bbtools.ctl` (K = 2..6), `ngramcps` (widths 2..6, `-H 2
 gcc -O2 -o c/events c/events.c && python3 py/passmap.py check-blank 800 && python3 py/passmap.py check-random 300
 python3 py/passmap.py check-restarts 40 && python3 py/passmap.py halts 9
 gcc -O2 -o model c/model.c && ./model 100000000000
+gcc -O2 -o c/blocks c/blocks.c && python3 py/blocks.py rules 1 1500 && python3 py/blocks.py runs 1 1500
+python3 py/blocks.py form 100000 && python3 py/blocks.py merge 1 5000
+gcc -O2 -o c/restarts c/restarts.c && c/restarts 100 2270368501379637400 24 0 1    # a second; 38 bits: about 80 minutes of CPU
 . /etc/profile.d/lean.sh && lean/check.sh
 ```
 

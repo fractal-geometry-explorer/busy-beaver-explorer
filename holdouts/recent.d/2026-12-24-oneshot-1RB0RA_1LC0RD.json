@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: what lets three far-apart units halt, and why ordinary units cannot",
+ "text": "On tapes of 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB with all units far apart, a row of 54 units <code>111</code> makes three more units halt (plain simulation, 1,177,338 steps), because each <code>111</code> vanishes and sends the head back once in a chosen phase. Without <code>111</code> and <code>000</code>, the rhythms behind any number of units form a closed finite set, and complete searches find no halt for three or four units there. Collisions among the units in front and the right end are not covered. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}

@@ -1,0 +1,19 @@
+Trip lemma for L1 on 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (21 December 2026).
+
+py/satctl_trip.py MACHINE nL fix4   (word side fixed: L1's DFA x the last 4 cells, 35 states; left DFA unknown)
+  nL =  4: UNSAT   6.2 s     nL =  8: UNSAT 11.7 s     nL = 12: UNSAT 12.1 s
+  nL = 16: UNSAT  12.0 s     nL = 24: UNSAT 16.4 s
+  (word side fixed to L1's DFA alone, 11 states: UNSAT for nL = 4, 6, 8, 10)
+  (sanity: with neither the halting nor the return condition, SAT)
+
+py/satctl_trip.py MACHINE nL nR     (both sides unknown)
+  2x3, 3x4, 4x5: UNSAT; 5x6 did not finish in 15 minutes
+
+py/satctl_trip2.py MACHINE L1 nL nF (labelled cells: unvisited word cells tracked by L1, visited by unknown DFAs)
+  3x3: UNSAT 0.4 s     5x5: UNSAT 46.5 s     8x8: no answer in 15 minutes
+  (sanity: with neither the halting nor the return condition, 3x3 is SAT)
+
+c/tripchk.cpp (explicit; R = L1 x last 4 cells; E = first 8 cells exact, then rE runs, lengths exact below 3, then mod 4)
+  B = 8,  rE = 3: HALT (abstract path of 90 steps), 1,661,619 states, least fixpoint reached
+  B = 16, rE = 3: HALT (abstract path of 207 steps), 37,323,299 states
+  B = 8,  rE = 5: GAVEUP at 80,000,000 states

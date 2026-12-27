@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: what a collision does to a long regular stretch",
+ "text": "In 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB a collision in front of a long regular stretch only puts it to sleep: all units take the same resting form, and only the first few differ. When the steady rhythm returns the units wake one by one. Each round of sleeping and waking makes the gaps larger, and no case halted. The forms seen in the real run up to 10^14 steps follow this rule. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}

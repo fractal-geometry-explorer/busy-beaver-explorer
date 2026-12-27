@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "Mirror pair: dangerous stored words have period 3",
+ "text": "In the mirror pair 1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC--- and 1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC--- the stored words that lead to the dangerous word <code>11010010</code> come in infinite families: a run of <code>10</code>s can be made longer by three of them without changing what happens (<code>passes</code>, <code>family</code>). This is why no list of short words settles halting. A first search that counts modulo 3 does not exclude a halt yet, and neither machine is decided.",
+ "rests": "Lean 4 kernel (standard axioms); the counts: direct runs",
+ "machines": [
+  "1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---",
+  "1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---"
+ ]
+}

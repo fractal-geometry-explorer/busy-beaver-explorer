@@ -81,7 +81,7 @@ for a in "$@"; do
   esac
 done
 for f in RouteTree CleanTree RouteExplore CleanRange RouteEntry EntryTree CleanEntryTree SmallEnd WideEntry BigEnd \
-  MassPar RouteEntryC EntryTestsC Count3; do
+  MassPar RouteEntryC EntryTestsC Count3 Starts; do
   echo "== BB6/$f.lean"; $LEAN BB6/$f.lean -o out/BB6/$f.olean
 done
 for f in ExitStart EndgameStart EndgameCloseStart PrefixBase; do
@@ -124,6 +124,7 @@ export -f compile
 export LEAN DYN
 stage() { printf '%s\n' "$@" | xargs -P "$JOBS" -I{} bash -c 'compile {}'; }
 stage PrefixKernel EndgameTheorem ExitTheorem Prefix CleanTheorem RouteTheorem FourWallPass
+stage OtherStarts                 # the two other machines on this table (half a minute, kernel only)
 # each imports the one before (seconds each)
 stage CleanEntryTheorem
 stage CleanSmallTheorem

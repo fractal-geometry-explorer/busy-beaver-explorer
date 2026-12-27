@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "depth",
+ "title": "Two twin counters run to 10^99 steps",
+ "text": "1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- has now been followed for 10^100 steps and 1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- for 10^99, without a halt; by direct simulation it was 5·10^11 for both, and DeepMind states 10^49.2 and 10^40.2. The program uses DeepMind's step rules with our own jump over many visits. The word came within one cell of a halting one about 850 times. In all small cases a halt needs a visit that empties the whole stack while the word begins 011, and no such visit was seen.",
+ "rests": "computation. The jump is tested against direct runs, not proved.",
+ "machines": [
+  "1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---",
+  "1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---"
+ ]
+}

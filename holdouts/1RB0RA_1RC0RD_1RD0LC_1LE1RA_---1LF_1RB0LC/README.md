@@ -1,5 +1,8 @@
 # 1RB0RA_1RC0RD_1RD0LC_1LE1RA_---1LF_1RB0LC
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 69417. Its tape is a few long runs of <code>110</code> separated by short groups of 0s; a marker cuts the first run at a point that moves from round to round, and a solid tail on the right grows two cells at a time.
 
 | state | read 0 | read 1 |

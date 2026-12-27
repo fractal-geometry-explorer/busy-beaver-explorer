@@ -84,12 +84,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p>Its run is two binary counters sharing one head. At a tick the head adds one to a long counter <code>W</code> on the right (digits <code>1111</code> and <code>1010</code>) and then to a short counter <code>L</code> on the left (digits <code>0001</code> and <code>0000</code>); when <code>L</code> is full it gains a digit, so its period doubles, and <code>W</code> gains 2<sup>j&minus;1</sup> per period. When <code>W</code> itself runs out of digits the tape is rebuilt (a restructure) and a longer epoch starts.</p>
-    <p class="asof">Status as of 9 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>); the C simulator finds no halt in the first 10<sup>11</sup> steps, and an exact accelerated simulator (checked against direct simulation to 1.58&middot;10<sup>11</sup>) runs to 3.36&middot;10<sup>23</sup> steps without a halt.</p>
+      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>); the C simulator finds no halt in the first 10<sup>11</sup> steps, and an exact accelerated simulator (checked against direct simulation to 1.58&middot;10<sup>11</sup>) runs to 3.36&middot;10<sup>23</sup> steps without a halt. Lean (kernel): it halts exactly when the phase map of this table, shared by four holdouts, reaches a halt from state D. A later run on an exact machine of two lists goes past step 10<sup>346</sup> without a halt.</p>
       <p><b>What it does.</b> Two binary counters on one tick (decoded 9 December 2026). Lean (kernel) proves one tick for any counter values with room, the overflow tick, and the macro step <code>period</code>: from one overflow to the next, <code>L</code> gains a digit and <code>W</code> gains exactly 2<sup>j&minus;1</sup>. The earlier &ldquo;change sweeping through the word&rdquo; is the highest digit of <code>W</code> a carry reaches.</p>
       <p><b>Why it is hard.</b> The restructure that follows an overflow of <code>W</code> (at steps 1,354,998, 1.509&middot;10<sup>11</sup>, 1.944&middot;10<sup>15</sup>, 3.362&middot;10<sup>23</sup>) is not decoded: it rebuilds the tape with nested inner counters. A halt needs the head in B on a 1 with <code>1 0</code> on its left; no tick can make it, and in the first 1.6·10<sup>11</sup> steps the head was never even in B on a 1 with a 0 on its left.</p>
     </div>
@@ -97,6 +97,10 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
+      <div class="card proof">
+        <h3>A one-sided word-stack reduction in DeepMind's Lean, compiled here, with a halts-iff map (halting stays open)</h3>
+        <p><a href="https://github.com/google-deepmind/cryptids/blob/3392f63/BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LBHHH.lean">M_1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LBHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/109">google-deepmind/cryptids pull request 109</a> (Tom Zahavy, commit <code>3392f63</code>, 14 December 2026; open, not merged into their main branch) proves <code>HasOneSidedWordStackReduction target</code>: from blank tape the run enters a closed family of configurations in which each half of the tape is a stack of runs of short words, the valid states are fixed by finite local checks and at most one small automaton (48 states or fewer) on one side, that side's stack keeps growing, and a state with no next macro step halts within 64 steps. This turns the question into one about that system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 21 December 2026 at their commit <code>3392f63</code>: the theorem <code>BusyBeaver.M_1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LBHHH.has_one_sided_word_stack_reduction</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. We appended to their file, after DeepMind's own text, a halts-iff map: the theorem <code>BusyBeaver.M_1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LBHHH.isHalt_iff_stack_orbit</code> states <code>IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none</code>, so the machine halts from blank tape if and only if the orbit of the system's start state under its macro step reaches a state with no next step. Its proof reuses the step and halt soundness proofs inside DeepMind's goal proof (<code>tools/deepmind/onesided-pr109</code>); built with Lean v4.35.0-rc4 on 21 December 2026, it rests only on the axioms propext, Classical.choice, Quot.sound. </p>
+      </div>
       <div class="card label">
         <h3>Community label</h3>
         <p>In the community's BB(6) tracker the machine's class is <b>Shift-overflow counter</b>. These are labels read off the run by others, not results.</p>
@@ -133,6 +137,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>From one overflow to the next</h3>
         <p>With the counters as numbers (<code>tick2</code>: one tick is L + 1, W + 1), <code>period</code> proves the macro step of the run: from the tick start right after an overflow, with <code>L</code> = n zero digits and any <code>W</code> with room (value + 2<sup>n</sup> &lt; 2<sup>digits</sup>), the machine reaches the tick start right after the next overflow, <code>L</code> = n + 1 zero digits, and <code>W</code> has gained exactly 2<sup>n</sup>. This is why the gap between overflows doubles and the block at the left end grows by four cells.</p>
         <p class="where"><code>tick2</code>, <code>ticks</code>, <code>period</code>, <code>lean/Period.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>One phase map for the four machines with this table</h3>
+        <p>The machine halts from blank tape if and only if the orbit of the phase map, started in state D, reaches a halt. No hypothesis. The table is that of 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF with the states renamed. The same map from other start states decides the other machines with the table.</p>
+        <p class="where"><code>startD_halts_iff</code>, <code>holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/Starts.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -171,6 +180,26 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/near.c</code></p>
       </div>
       <div class="card">
+        <h3>The phase map on this run</h3>
+        <p>The two counters of this page are the clock seen from outside: the left counter L is the growing block with its stack of zeros, and each restructure after an overflow of W is a failed tick (the seven known ones all appear among them, and the next comes at about 10^38 steps). The map covers the restructures too, with no gap. The words of the clock lie in the small language L1 (runs of 1s of length 1 or 2 mod 4, single 0s between them, the last run 2 mod 4) on all four machines with this table: 8,109 words seen on this run, none outside. The two lemmas for L1 that would have settled all four are false (claim &ldquo;The two lemmas for the word language L1 are false&rdquo;). In the first 7 failed ticks, 140 redrawn stacks gave no halt (9 trials reached the step limit), and none of the 256 possible first 8 cells of the word halts at the first 6. All 65 map steps in the first 6&middot;10<sup>6</sup> steps match the plain run.</p>
+        <p class="where"><code>holdouts/R02-clock-word/py/cwmodel.py</code>, <code>orbitcheck.py</code></p>
+      </div>
+      <div class="card">
+        <h3>An exact machine on two lists, and no halt found from its tidy states (25 December 2026)</h3>
+        <p>Seen at one kind of moment (up to renaming states and mirroring: state D on a 0 with a 1 on its left), the whole run is an exact machine on two lists of numbers: a stack of blocks (zeros, ones) on one side and a list of runs of 1s on the other. It covers the halt too, and is the same for the four holdouts of this table. Its <em>tidy</em> states (block and run lengths in fixed classes mod 4) led to tidy states again until the list of runs was used up, in all 300,000 random ones tried (not proved). After that no halt was found: 26,000,000 random starts and 51,000,000 cases listed systematically. A search for a finite automaton that covers every state reachable from the tidy ones ends in possible halts for every size tried, so this is evidence and not a proof.</p>
+        <p class="where"><code>holdouts/R02-clock-word/automata/README.md</code> (&ldquo;The two-list machine&rdquo;), <code>two-list/twolist.py</code>, <code>randstart.cpp</code>, <code>lazyleft.cpp</code>, <code>closure.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>The two lemmas for the word language L1 are false (25 December 2026)</h3>
+        <p>The hoped-for proof needed that a trip of the head into any word of L1 never halts, and that the run after a failed tick never halts either. Both fail. The trip into the word with runs 1, 22, 1, 1, 2, 5, 2, 1, 1, 2 (47 cells) halts after 937 steps, and the clock started on blank tape with block 1<sup>14</sup> and the word 10, 1, 10, 1, 1, 2, 9, 1, 6 fails its first trip and then halts after 1,800 steps. Earlier checks stopped at 40 cells, and 47 is the shortest for a trip. No word met so far on the four real runs halts, and about 60 million runs from similar random starts gave no halt either. Nothing known keeps it that way, so a proof needs a smaller language than L1, and a very late halt is possible.</p>
+        <p class="where"><code>holdouts/R02-clock-word/automata/README.md</code> (&ldquo;Halting words in L1&rdquo;), <code>two-list/l1halt.py</code>, <code>tripwords.cpp</code>, <code>evens.py</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>346</sup> steps (25 December 2026)</h3>
+        <p><code>realrun.cpp</code> runs the machine from blank tape on the exact two-list machine and remembers what each block of the stack does to the list it reads, so repeated work is done once. It followed the run past step 10<sup>346</sup> without a halt (before: about 10<sup>38</sup>). Up to about 2 million steps its states and step counts equal those of the Turing machine itself, and on 400 other starts, 11 of them halting, it agrees with the plain two-list machine. This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>holdouts/R02-clock-word/automata/two-list/realrun.cpp</code>, <code>realstart/D.txt</code>, <code>holdouts/R02-clock-word/automata/README.md</code> (&ldquo;Halt hunt&rdquo;)</p>
+      </div>
+      <div class="card">
         <h3>What the December screens found</h3>
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 7.2&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 4 never halt (off the lattice 62% halt); 100% of the 38 gaps between defects of its own tape are multiples of 2 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
@@ -187,6 +216,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Why a halt looks unlikely</h3>
         <p>No tick can halt (Lean), so a halt needs a restructure to write <code>1 0 B&gt;1</code>. Seven restructures have been run (five of them checked cell by cell) and the weaker word <code>0 B&gt;1</code> never appeared, so the risk is not a matter of chance per restructure but of a local invariant that appears to hold.</p>
         <p class="where">the claims above</p>
+      </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 81 visits to the tape ends show 66 different kinds of change (33 of them first seen in the second half); the 10 most common cover only 28%. A visit often changes the tape far from the end the head came from (51% of visits change a word in the far half; median 3 words changed, 90th percentile 9): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 39 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 2b) reached about 10^7 steps. Commonest kinds: L-end visits D→D (3 times): x0 at N1 → x0 − 5; z0 → 2, rewriting nothing to 0 d^* 1 at N1 | L-end visits D→D (3 times): x0 at N2 → x0 + 4; x1 at F3 → x1 − 2; x2 at F2 → x2 + 4 | L-end visits D→D (3 times): x0 at N2 → x0 + 4; x1 at M → x1 − 2; x2 at M → x2 + 4.</p>
+        <p class="where"><code>holdouts/1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

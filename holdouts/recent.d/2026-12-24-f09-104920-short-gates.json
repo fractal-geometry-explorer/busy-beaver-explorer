@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "decode",
+ "title": "1RB0LC_0RC0RF: one short gate is harmless, two together are not",
+ "text": "For 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---: a complete finite graph of what happens between two long gates. A single gate that runs down from three or more words is used up without a halt, whenever the markers arrive. Two short gates side by side can reach the halt if the marker arrives at the worst moments; with random arrival times 38 of 13,800 trials did. What is left for non-halting is a statement about lengths: two neighbouring gates are never short together. The machine is still open.",
+ "rests": "computation: every visit simulated cell by cell (c/shortgraph.cpp, c/shortpairs_random.cpp); replacing a long run by another of the same parity is tested, not proved",
+ "machines": [
+  "1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---"
+ ]
+}

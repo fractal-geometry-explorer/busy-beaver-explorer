@@ -1,0 +1,62 @@
+{
+ "dir": "holdouts/1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Map",
+  "Orbit"
+ ],
+ "lean_exit": 0,
+ "lemmas": 27,
+ "instances": 323,
+ "confirmed": 320,
+ "exact": 180,
+ "mismatches": [],
+ "unconfirmed": [
+  "H166535.orbit_reach i=19 m=11273 n=856723: not there after 20000000 steps",
+  "H166535.orbit_reach i=8 m=11292 n=5: not there after 20000000 steps",
+  "H166535.orbit_reach i=7 m=1 n=16931: not there after 20000000 steps"
+ ],
+ "big": 1,
+ "skipped": {
+  "binder type not filled": 1
+ },
+ "tables": {
+  "1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA": 323
+ },
+ "other_theorems": 140,
+ "halts": 12,
+ "skip_detail": [
+  "H166535.reach_of: a binder of a type the fuzzer does not fill"
+ ],
+ "lemma_instances": {
+  "H166535.b1": 12,
+  "H166535.b2": 12,
+  "H166535.b3": 12,
+  "H166535.cycle": 12,
+  "H166535.entry": 12,
+  "H166535.finish": 12,
+  "H166535.h_pre": 12,
+  "H166535.halts_P1": 12,
+  "H166535.init_P": 12,
+  "H166535.init_run": 12,
+  "H166535.loop": 12,
+  "H166535.next_reach": 12,
+  "H166535.orbit_reach": 11,
+  "H166535.phase_loop": 12,
+  "H166535.phase_r0": 12,
+  "H166535.phase_r0_zero": 12,
+  "H166535.phase_r1": 12,
+  "H166535.phase_r1_zero": 12,
+  "H166535.phase_r2": 12,
+  "H166535.phase_r2_one": 12,
+  "H166535.phase_r2_zero": 12,
+  "H166535.r1a": 12,
+  "H166535.r1b": 12,
+  "H166535.reset": 12,
+  "H166535.reset_P": 12,
+  "H166535.z1": 12,
+  "H166535.z2": 12
+ }
+}

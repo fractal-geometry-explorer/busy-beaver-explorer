@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "A block-shifting machine is a rule on digit lists, and probably halts",
+ "text": "The tape of 1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA is a list of small digits, and Lean proves the exact rule by which one trip of the head rewrites it, for every list. The rule shows no halt before the machine's next new leftmost cell, at about 10^20 steps. After that the list has about 3.3 billion digits, too long to run. In shortened copies about 4 rounds in 10 end in a halt, so it probably halts, at a time far out of reach. Still open.",
+ "rests": "Lean kernel for the rule; the long run is trusted computation; the odds are sampling",
+ "machines": [
+  "1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA"
+ ]
+}

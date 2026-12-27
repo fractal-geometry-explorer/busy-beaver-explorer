@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB: the tail can lose only a few copies while the runs of ones stay short",
+ "text": "The machine can halt only after the regular tail of its tape has run out. A search that follows whole passes of the head, and remembers more of the tape only where a loss can go on, now bounds the loss: at most 4 copies while every run has fewer than 12 ones, at most 7 with fewer than 15. Windows of fixed length gave no bound at all. The machine stays open: its own tape has runs of up to 20 ones, and with runs of up to 17 the tail can already lose 22 copies.",
+ "rests": "exhaustive search (C++), checked against direct play",
+ "machines": [
+  "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB"
+ ]
+}

@@ -1,0 +1,1825 @@
+{
+ "no_family": [
+  {
+   "machine": "1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC",
+   "family": "F08",
+   "commits": 3,
+   "readme_bytes": 6136,
+   "deepest_log10": 10.23,
+   "route": "proof",
+   "target": "receding",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB",
+   "family": "F10",
+   "commits": 3,
+   "readme_bytes": 7610,
+   "deepest_log10": 6130.1,
+   "route": "proof",
+   "target": "regular",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB",
+   "family": "F01",
+   "commits": 3,
+   "readme_bytes": 8724,
+   "deepest_log10": 13179.0,
+   "route": "model",
+   "target": "exact",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF",
+   "family": "F02",
+   "commits": 5,
+   "readme_bytes": 3498,
+   "deepest_log10": 10.4,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA",
+   "family": "F03",
+   "commits": 5,
+   "readme_bytes": 5847,
+   "deepest_log10": 10.63,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD",
+   "family": "F02",
+   "commits": 5,
+   "readme_bytes": 5859,
+   "deepest_log10": 160.29,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA",
+   "family": "F02",
+   "commits": 5,
+   "readme_bytes": 6281,
+   "deepest_log10": 219.02,
+   "route": "proof",
+   "target": "power",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB",
+   "family": "F01",
+   "commits": 5,
+   "readme_bytes": 7089,
+   "deepest_log10": 1000003.0,
+   "route": "model",
+   "target": "exact",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA",
+   "family": "F02",
+   "commits": 5,
+   "readme_bytes": 7608,
+   "deepest_log10": 29.8,
+   "route": "proof",
+   "target": "receding",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE",
+   "family": "F08",
+   "commits": 5,
+   "readme_bytes": 7739,
+   "deepest_log10": 10.31,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB",
+   "family": "F02",
+   "commits": 5,
+   "readme_bytes": 7756,
+   "deepest_log10": 12.3,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB",
+   "family": "F02",
+   "commits": 5,
+   "readme_bytes": 8867,
+   "deepest_log10": 12.18,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---",
+   "family": "F06",
+   "commits": 5,
+   "readme_bytes": 13802,
+   "deepest_log10": 16.39,
+   "route": "proof",
+   "target": "exact",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---",
+   "family": "F03",
+   "commits": 5,
+   "readme_bytes": 20905,
+   "deepest_log10": 11.7,
+   "route": "proof",
+   "target": "regular",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---",
+   "family": "F03",
+   "commits": 5,
+   "readme_bytes": 22177,
+   "deepest_log10": 11.7,
+   "route": "proof",
+   "target": "regular",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD",
+   "family": "F06",
+   "commits": 6,
+   "readme_bytes": 4051,
+   "deepest_log10": 19.29,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---",
+   "family": "F06",
+   "commits": 6,
+   "readme_bytes": 4155,
+   "deepest_log10": 15.89,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC",
+   "family": "F08",
+   "commits": 6,
+   "readme_bytes": 4753,
+   "deepest_log10": 13.7,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---",
+   "family": "F11",
+   "commits": 6,
+   "readme_bytes": 4917,
+   "deepest_log10": 13.0,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---",
+   "family": "F03",
+   "commits": 6,
+   "readme_bytes": 5253,
+   "deepest_log10": 258.65,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE",
+   "family": "F10",
+   "commits": 6,
+   "readme_bytes": 5812,
+   "deepest_log10": 281.0,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC",
+   "family": "F08",
+   "commits": 6,
+   "readme_bytes": 5825,
+   "deepest_log10": 9.83,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA",
+   "family": "F03",
+   "commits": 6,
+   "readme_bytes": 6234,
+   "deepest_log10": 10.0,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE",
+   "family": "F11",
+   "commits": 6,
+   "readme_bytes": 6630,
+   "deepest_log10": 12.7,
+   "route": "proof",
+   "target": "regular",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA",
+   "family": "F10",
+   "commits": 6,
+   "readme_bytes": 6725,
+   "deepest_log10": 277.0,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC",
+   "family": "F08",
+   "commits": 6,
+   "readme_bytes": 7061,
+   "deepest_log10": 16.0,
+   "route": "model",
+   "target": "coin",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---",
+   "family": "F10",
+   "commits": 6,
+   "readme_bytes": 7388,
+   "deepest_log10": 24.0,
+   "route": "model",
+   "target": "power",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB",
+   "family": "F07",
+   "commits": 6,
+   "readme_bytes": 8216,
+   "deepest_log10": 702.7,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF",
+   "family": "F08",
+   "commits": 6,
+   "readme_bytes": 8382,
+   "deepest_log10": 15.0,
+   "route": "neither",
+   "target": "word",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD",
+   "family": "F08",
+   "commits": 6,
+   "readme_bytes": 8629,
+   "deepest_log10": 14.94,
+   "route": "proof",
+   "target": "walk",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD",
+   "family": "F02",
+   "commits": 6,
+   "readme_bytes": 8745,
+   "deepest_log10": 4809.0,
+   "route": "proof",
+   "target": "receding",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF",
+   "family": "F08",
+   "commits": 6,
+   "readme_bytes": 9408,
+   "deepest_log10": 2780.98,
+   "route": "model",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD",
+   "family": "F08",
+   "commits": 6,
+   "readme_bytes": 10428,
+   "deepest_log10": 14.38,
+   "route": "neither",
+   "target": "word",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF",
+   "family": "F08",
+   "commits": 6,
+   "readme_bytes": 10480,
+   "deepest_log10": 12.0,
+   "route": "neither",
+   "target": "coin",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD",
+   "family": "F06",
+   "commits": 6,
+   "readme_bytes": 10572,
+   "deepest_log10": 1000.0,
+   "route": "model",
+   "target": "exact",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC",
+   "family": "F01",
+   "commits": 6,
+   "readme_bytes": 10924,
+   "deepest_log10": 10.74,
+   "route": "model",
+   "target": "coin",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD",
+   "family": "F03",
+   "commits": 6,
+   "readme_bytes": 10998,
+   "deepest_log10": 11.68,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA",
+   "family": "F11",
+   "commits": 7,
+   "readme_bytes": 3186,
+   "deepest_log10": 9.72,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA",
+   "family": "F11",
+   "commits": 7,
+   "readme_bytes": 3316,
+   "deepest_log10": 10.6,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF",
+   "family": "F11",
+   "commits": 7,
+   "readme_bytes": 3784,
+   "deepest_log10": 10.5,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC",
+   "family": "F11",
+   "commits": 7,
+   "readme_bytes": 4113,
+   "deepest_log10": 9.5,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB",
+   "family": "F11",
+   "commits": 7,
+   "readme_bytes": 4302,
+   "deepest_log10": 10.62,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA",
+   "family": "F10",
+   "commits": 7,
+   "readme_bytes": 4415,
+   "deepest_log10": 15.0,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC",
+   "family": "F09",
+   "commits": 7,
+   "readme_bytes": 4425,
+   "deepest_log10": 10.4,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB",
+   "family": "F10",
+   "commits": 7,
+   "readme_bytes": 4478,
+   "deepest_log10": 17.58,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA",
+   "family": "F10",
+   "commits": 7,
+   "readme_bytes": 4531,
+   "deepest_log10": 17.0,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---",
+   "family": "F11",
+   "commits": 7,
+   "readme_bytes": 4534,
+   "deepest_log10": 10.03,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC",
+   "family": "F10",
+   "commits": 7,
+   "readme_bytes": 4868,
+   "deepest_log10": 13.0,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF",
+   "family": "F11",
+   "commits": 7,
+   "readme_bytes": 4910,
+   "deepest_log10": 11.18,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB",
+   "family": "F10",
+   "commits": 7,
+   "readme_bytes": 5018,
+   "deepest_log10": 21.5,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE",
+   "family": "F08",
+   "commits": 7,
+   "readme_bytes": 5118,
+   "deepest_log10": 13.24,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---",
+   "family": "F06",
+   "commits": 7,
+   "readme_bytes": 5433,
+   "deepest_log10": 177.68,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF",
+   "family": "F08",
+   "commits": 7,
+   "readme_bytes": 5821,
+   "deepest_log10": 13.42,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD",
+   "family": "F09",
+   "commits": 7,
+   "readme_bytes": 6029,
+   "deepest_log10": 9.7,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC",
+   "family": "F11",
+   "commits": 7,
+   "readme_bytes": 6079,
+   "deepest_log10": 13.0,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---",
+   "family": "F07",
+   "commits": 7,
+   "readme_bytes": 6152,
+   "deepest_log10": 13.82,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA",
+   "family": "F11",
+   "commits": 7,
+   "readme_bytes": 6203,
+   "deepest_log10": 11.82,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB",
+   "family": "F07",
+   "commits": 7,
+   "readme_bytes": 6392,
+   "deepest_log10": 15.88,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA",
+   "family": "F08",
+   "commits": 7,
+   "readme_bytes": 6399,
+   "deepest_log10": 16.49,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE",
+   "family": "F10",
+   "commits": 7,
+   "readme_bytes": 6442,
+   "deepest_log10": 22.0,
+   "route": "model",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC",
+   "family": "F07",
+   "commits": 7,
+   "readme_bytes": 6493,
+   "deepest_log10": 831.0,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD",
+   "family": "F10",
+   "commits": 7,
+   "readme_bytes": 6567,
+   "deepest_log10": 611.37,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB",
+   "family": "F02",
+   "commits": 7,
+   "readme_bytes": 6897,
+   "deepest_log10": 10.3,
+   "route": "model",
+   "target": "word",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF",
+   "family": "F09",
+   "commits": 7,
+   "readme_bytes": 7041,
+   "deepest_log10": 18.02,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---",
+   "family": "F07",
+   "commits": 7,
+   "readme_bytes": 7093,
+   "deepest_log10": 15.0,
+   "route": "proof",
+   "target": "regular",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---",
+   "family": "F07",
+   "commits": 7,
+   "readme_bytes": 7097,
+   "deepest_log10": 15.0,
+   "route": "proof",
+   "target": "regular",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF",
+   "family": "F09",
+   "commits": 7,
+   "readme_bytes": 7434,
+   "deepest_log10": 18.54,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC",
+   "family": "F07",
+   "commits": 7,
+   "readme_bytes": 8489,
+   "deepest_log10": 15.84,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB",
+   "family": "F10",
+   "commits": 7,
+   "readme_bytes": 8852,
+   "deepest_log10": 59.83,
+   "route": "proof",
+   "target": "power",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---",
+   "family": "F11",
+   "commits": 7,
+   "readme_bytes": 9149,
+   "deepest_log10": 10.8,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  }
+ ],
+ "family_members": [
+  {
+   "machine": "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA1RF_---1RD",
+   "family": "R08",
+   "commits": 3,
+   "readme_bytes": 8002,
+   "deepest_log10": 73.37,
+   "route": "neither",
+   "target": "coin",
+   "empty_cells": [
+    "cycler-2e9",
+    "backward",
+    "ngramcps",
+    "repwl",
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB",
+   "family": "R03",
+   "commits": 4,
+   "readme_bytes": 6697,
+   "deepest_log10": 13.18,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "cycler-2e9",
+    "backward",
+    "ngramcps",
+    "repwl",
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE",
+   "family": "R08",
+   "commits": 4,
+   "readme_bytes": 7006,
+   "deepest_log10": 18.93,
+   "route": "neither",
+   "target": "coin",
+   "empty_cells": [
+    "cycler-2e9",
+    "backward",
+    "ngramcps",
+    "repwl",
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC",
+   "family": "R08",
+   "commits": 4,
+   "readme_bytes": 7039,
+   "deepest_log10": 15.4,
+   "route": "neither",
+   "target": "coin",
+   "empty_cells": [
+    "cycler-2e9",
+    "backward",
+    "ngramcps",
+    "repwl",
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---",
+   "family": "R03",
+   "commits": 4,
+   "readme_bytes": 9395,
+   "deepest_log10": 13.47,
+   "route": "proof",
+   "target": "regular",
+   "empty_cells": [
+    "cycler-2e9",
+    "backward",
+    "ngramcps",
+    "repwl",
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
+   "family": "R02",
+   "commits": 4,
+   "readme_bytes": 12729,
+   "deepest_log10": 202.0,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "cycler-2e9",
+    "backward",
+    "ngramcps",
+    "repwl",
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA",
+   "family": "R15",
+   "commits": 4,
+   "readme_bytes": 13600,
+   "deepest_log10": 94000.0,
+   "route": "proof",
+   "target": "power",
+   "empty_cells": [
+    "cycler-2e9",
+    "backward",
+    "ngramcps",
+    "repwl",
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE",
+   "family": "R07",
+   "commits": 4,
+   "readme_bytes": 16367,
+   "deepest_log10": 465.0,
+   "route": "proof",
+   "target": "power",
+   "empty_cells": [
+    "cycler-2e9",
+    "backward",
+    "ngramcps",
+    "repwl",
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---",
+   "family": "R07",
+   "commits": 4,
+   "readme_bytes": 23424,
+   "deepest_log10": 11455.0,
+   "route": "proof",
+   "target": "power",
+   "empty_cells": [
+    "cycler-2e9",
+    "backward",
+    "ngramcps",
+    "repwl",
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA",
+   "family": "R12",
+   "commits": 5,
+   "readme_bytes": 5560,
+   "deepest_log10": 264.1,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "cycler-2e9",
+    "backward",
+    "ngramcps",
+    "repwl",
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA",
+   "family": "R04",
+   "commits": 5,
+   "readme_bytes": 5734,
+   "deepest_log10": 333.24,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "cycler-2e9",
+    "backward",
+    "ngramcps",
+    "repwl",
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---",
+   "family": "R02",
+   "commits": 5,
+   "readme_bytes": 6165,
+   "deepest_log10": 11.18,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "cycler-2e9",
+    "backward",
+    "ngramcps",
+    "repwl",
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---",
+   "family": "R02",
+   "commits": 5,
+   "readme_bytes": 7549,
+   "deepest_log10": 139.0,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "cycler-2e9",
+    "backward",
+    "ngramcps",
+    "repwl",
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---",
+   "family": "R12",
+   "commits": 5,
+   "readme_bytes": 9243,
+   "deepest_log10": 11.0,
+   "route": "proof",
+   "target": "regular",
+   "empty_cells": [
+    "cycler-2e9",
+    "backward",
+    "ngramcps",
+    "repwl",
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---",
+   "family": "R02",
+   "commits": 5,
+   "readme_bytes": 9339,
+   "deepest_log10": 21241.0,
+   "route": "proof",
+   "target": "receding",
+   "empty_cells": [
+    "cycler-2e9",
+    "backward",
+    "ngramcps",
+    "repwl",
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---",
+   "family": "R02",
+   "commits": 5,
+   "readme_bytes": 9630,
+   "deepest_log10": 26210.0,
+   "route": "proof",
+   "target": "regular",
+   "empty_cells": [
+    "cycler-2e9",
+    "backward",
+    "ngramcps",
+    "repwl",
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF",
+   "family": "R04",
+   "commits": 5,
+   "readme_bytes": 9818,
+   "deepest_log10": 15.39,
+   "route": "proof",
+   "target": "regular",
+   "empty_cells": [
+    "cycler-2e9",
+    "backward",
+    "ngramcps",
+    "repwl",
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  },
+  {
+   "machine": "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---",
+   "family": "R02",
+   "commits": 5,
+   "readme_bytes": 10308,
+   "deepest_log10": 199.0,
+   "route": "decode",
+   "target": "unknown",
+   "empty_cells": [
+    "cycler-2e9",
+    "backward",
+    "ngramcps",
+    "repwl",
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB",
+   "family": "R08",
+   "commits": 5,
+   "readme_bytes": 11005,
+   "deepest_log10": 12.3,
+   "route": "neither",
+   "target": "coin",
+   "empty_cells": [
+    "cycler-2e9",
+    "backward",
+    "ngramcps",
+    "repwl",
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked"
+   ]
+  },
+  {
+   "machine": "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
+   "family": "R02",
+   "commits": 5,
+   "readme_bytes": 11816,
+   "deepest_log10": 24484.0,
+   "route": "proof",
+   "target": "regular",
+   "empty_cells": [
+    "cycler-2e9",
+    "backward",
+    "ngramcps",
+    "repwl",
+    "hand-abstractions",
+    "zonelaw",
+    "cafit",
+    "hpre",
+    "hpre-absfix",
+    "collatz-rules",
+    "order-splits",
+    "rsim-checked",
+    "accel-claim"
+   ]
+  }
+ ]
+}

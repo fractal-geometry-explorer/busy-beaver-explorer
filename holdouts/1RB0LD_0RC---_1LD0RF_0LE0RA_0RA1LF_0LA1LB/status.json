@@ -11,21 +11,21 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "<p>The left end is a run of <code>011</code> after the head's cells (<code>A&gt;0 0 1 (011)^n</code>), one copy longer at each visit to the left end (13 at step 1,530,193,864, 14 at step 1,815,265,479). The right end is a run of <code>10</code>. In between lies an irregular word of <code>10</code>, <code>110</code> and <code>1000</code>. No exact rule has been found.</p>"
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The machine can halt only from <code>A&gt; 0 1</code> or <code>1 F&gt; 1</code> (both directions proved in Lean); in 20,000,000,000 steps that never happens. In the first 10<sup>9</sup> steps A never had <code>0 1</code> under and after it (its contexts are <code>0 0</code> and <code>1 0</code>), and F reading a 1 never had a 1 on its left (<code>ctxcount M 1e9 F 2 -1</code>: <code>0 0</code>, <code>0 1</code>, <code>1 0</code>). No near misses at all."
+  "<b>The question is open.</b> The machine can halt only from <code>A&gt; 0 1</code> or <code>1 F&gt; 1</code>. Its stack is a counter, and Lean proves that a halt can only follow one of the counter's overflows (<code>halts_iff</code>, kernel). An accelerated run that jumps from overflow to overflow finds no halt in the first 240 of them, about 10<sup>135</sup> steps. The halt is avoided by a margin that grows with every overflow, not by a local rule, and no proof of the margin is known."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "25 December 2026",
   "log10_p_ever": null,
-  "p_ever": "not quantified (no near miss of either halting context in 2*10^10 steps)",
+  "p_ever": "below 10^-300 for the halt after 0111 (heuristic); the other ways to halt are not estimated",
   "p_hunt": "negligible",
-  "outlook": "unknown",
+  "outlook": "probably never halts",
   "route": "model",
   "target": "word",
-  "model": "An odometer of base-3 digits linked by binary sections that pass carries at rate 3/2^k (proved token rules); a halt needs A to read 10111 on the stream (A> 0 1 or 1 F> 1 on the tape), and neither context has ever been approached, which points to a local invariant rather than a random event.",
-  "proof": "A finite word state must reach a halting word; the model expects a halt.",
-  "basis": "status claims 'Every halt passes through these two' (kernel), 'Two local laws', 'The odometer law, rule by rule' (kernel); README on the shared reduced system with 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---",
+  "model": "The halt studied (0111 meeting a second defect) needs 2^u <= 3^T to its right (Lean: safe), so a defect that has passed almost every base-3 digit. Defects are absorbed after about 30 of them, at most 51 seen; beyond 30 each further one is passed with probability about 0.8. With over 4,000 on the tape after 6,376 turns, 0.8^4000 is below 10^-300.",
+  "proof": "Show that a defect from the right end never passes almost all base-3 digits of the tape. Which digits it meets is set by the base-2 and base-3 digits of numbers like 36^k / 3^n, so this looks like open questions on the digits of powers.",
+  "basis": "lean/Overflow.lean (halts_iff, kernel); py/overflow.py (accelerated run, trusted); README section on the counter overflow",
   "confidence": "low"
  },
  "claims": [
@@ -116,8 +116,32 @@
   {
    "level": "heuristic",
    "title": "Same turns as 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---, different middle",
-   "text": "Every record turn of this machine from the third on has the same side and the same width as the corresponding turn of <a href=\"../1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/explainer.html\"><code>1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---</code></a>, shifted one cell to the left (58 of 58 shared turns; turns 53 to 60 of <code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code> were predicted from the other machine and then found, the last at 2.87&middot;10<sup>12</sup> steps, width 300). Renaming the other machine's states E, F, B, C, A, D to A, B, C, D, E, F makes the tables equal except in two transitions (this machine's D1 and E0); both halt only from <code>A&gt; 0 1</code> or <code>1 F&gt; 1</code> in the first machine's names. The tapes at the turns agree on the right 65&ndash;88 cells and on the left 8&ndash;54 cells, but differ in the middle by up to 80 cells, and the step counts are in ratio 0.82 to 3.5 with no trend, so this is not a cell-level simulation. On 400 perturbed turn tapes the two halt differently in 5 (all off the reachable set), so nothing local ties their halting. Both are counters of the same Collatz-like kind: base-3 digits (<code>110</code> words) linked by sections of binary words that pass carries on at the rate 3/2<sup>k</sup> (k = 2, 3, 4, 6 measured), with the same rate per section in both machines but different words inside. If the turn relation were proved, one question would decide both; a proof would have to show that each section type gives the same carries in both machines. Observed, not proved.",
+   "text": "Every record turn of this machine from the third on has the same side and the same width as the corresponding turn of <a href=\"../1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/explainer.html\"><code>1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---</code></a>, shifted one cell to the left (6,376 turns with <code>py/twin_turns.py</code> of the other machine; in the plain runs 58 of 58 shared turns; turns 53 to 60 of <code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code> were predicted from the other machine and then found, the last at 2.87&middot;10<sup>12</sup> steps, width 300). Renaming the other machine's states E, F, B, C, A, D to A, B, C, D, E, F makes the tables equal except in two transitions (this machine's D1 and E0); both halt only from <code>A&gt; 0 1</code> or <code>1 F&gt; 1</code> in the first machine's names. The tapes at the turns agree on the right 65&ndash;88 cells and on the left 8&ndash;54 cells, but differ in the middle by up to 80 cells, and the step counts are in ratio 0.82 to 3.5 with no trend, so this is not a cell-level simulation. On 400 perturbed turn tapes the two halt differently in 5 (all off the reachable set), so nothing local ties their halting. Both are counters of the same Collatz-like kind: base-3 digits (<code>110</code> words) linked by sections of binary words that pass carries on at the rate 3/2<sup>k</sup> (k = 2, 3, 4, 6 measured), with the same rate per section in both machines but different words inside. If the turn relation were proved, one question would decide both; a proof would have to show that each section type gives the same carries in both machines. Observed, not proved.",
    "where": "<code>holdouts/REDUCED_EQUIVALENCE_SCREEN.md</code>, section on the F02/F03 pair"
+  },
+  {
+   "level": "kernel",
+   "title": "The digit rule and the exchange between base 3 and base 2",
+   "text": "Read from the left, the tape is a word of base-2 digits <code>1010</code>, <code>1000</code> and base-3 digits <code>101</code>. A visit of the head in state C lowers the word's <i>need</i> by exactly 1 and comes back in state F, until the need is 1; then it gets through. A two-cell defect from the right end turns base-3 digits into base-2 digits. The statements are the same as for <a href=\"../1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/explainer.html\"><code>1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---</code></a> except for one move, from the cells <code>0111</code>: here the head goes right once more, there it goes back left.",
+   "where": "<code>arrive</code>, <code>need_dec</code>, <code>through</code>, <code>TTh</code>, <code>z_T2'</code>, <code>lean/Digits.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "One number decides every turn, in this machine and in the one with the same turns",
+   "text": "With b base-2 and T base-3 digits on the tape, let W = (1201/2240) &middot; 2<sup>b</sup> / 3<sup>T</sup>. The tape next grows on the right when W is below a constant W*, on the left when it is above; W* lies between 0.6177732 and 0.6178002. A move of the left end divides W by 3, a move of the right end multiplies it by 36. This holds at all 3,168 right turns after the first 40 turns, and the turns of <a href=\"../1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/explainer.html\"><code>1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---</code></a> agree at all 6,376 turns run (after the first two). The constant 1201/2240 was read off the digits: their value approaches it in both machines, to 60 decimals at 680 base-2 digits. Computed, not proved.",
+   "where": "<code>holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "This way to halt needs few base-2 digits to its right",
+   "text": "For every word W of digits, need(W) is at least 2<sup>u</sup>/3<sup>T</sup>, where u is the number of digits <code>1000</code> and T the number of digits <code>101</code> in W. So when the cells <code>0111</code> are made and 2<sup>u</sup> &gt; 3<sup>T</sup> to their right, the head comes back without a new defect and this halt does not happen.",
+   "where": "<code>need_lower</code>, <code>safe</code>, <code>lean/Digits.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Defects die out near the right end",
+   "text": "Each defect is absorbed after passing few base-3 digits: about 30 on average and never more than 51, once the tape has more than 60 of them, in runs where the tape grew to about 2,200. The halt described above needs a defect that has passed almost all of them, because only near the left end are the powers of 2 and 3 to the right in balance.",
+   "where": "<code>holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/defect_depth.py</code>"
   },
   {
    "level": "trusted",
@@ -144,9 +168,33 @@
    "where": "<code>holdouts/recent-proofs/followup/bulk-variant-families.md</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 240 counter overflows, about 10<sup>135</sup> steps",
+   "text": "The stack of the odometer law is a counter: a 0 on the stream adds one, token L0 becomes L1, L1 becomes L0 and passes one call down, L2 passes three calls down. <code>py/overflow.py</code> does every call that stays above the bottom of the stack by arithmetic, with its exact cost in steps, and runs only the overflowing calls rule by rule. It agrees with the rule-by-rule run on the first 20 overflows and with the C simulator on overflows 22 to 27 (the last at step 29,258,603,276). It reaches overflow 240, at about 10<sup>135</sup> steps, with no halt; a longer run reached overflow 352. The accelerator is not verified.",
+   "where": "<code>py/overflow.py check</code>, <code>py/overflow.py run 240</code>, <code>py/overflow_240.txt</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>1,509</sup> steps (accelerated run, DeepMind's reduction)",
+   "text": "The map in DeepMind's proof for this machine (google-deepmind/cryptids, Lean), written out by hand from the rules inside the proof (<code>tools/outside/counters/odometer.py</code>) and run by <code>tools/outside/counters/run.py</code>, makes 18,546,688 macro steps without a halt, in 280 seconds. That is more than 10<sup>1,509</sup> machine steps, counted only from the most visits that one round pays to one place of the odometer. The program is tested, not proved: every one of its rules, from hundreds or thousands of random states, equals a direct run cell for cell. It says nothing about later steps.",
+   "where": "<code>python3 tools/outside/counters/run.py run 280 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A halt can only follow an overflow of the stack counter",
+   "text": "On the proved token rules, the stack's room <code>cap</code> (L0: 2c+1, L1: 2c, L2: c/3) is all that matters: a call on a stack with room c+1 returns to the unchanged stream with room c, and a call on a stack with no room ends at the empty stack (<code>call</code>). <code>halts_iff</code>: the machine halts from blank tape exactly when, at some overflow with stream X, the number system <code>Dies</code> started with no room on <code>10X</code> reads <code>10111</code> before a call finds no room. So the question is only about the streams at overflows.",
+   "where": "<code>call</code>, <code>halts_of_dies</code>, <code>halts_iff</code>, <code>lean/Overflow.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The dangerous overflows are far away",
+   "text": "The stream does contain <code>10111</code> off the item boundaries, which is why no closed set of small windows exists (an n-gram closure on the token rules with up to 6 tokens and 16 stream bits reaches the halt). In the first 240 overflow streams 102 of 11,457 call sites on a plain 0 are dangerous: an overflow there would halt. None of the 21,818 calls inside the rule <code>11</code> is. When each dangerous site is passed, the stack can take at least 2<sup>1.7k</sup> more calls (overflow k, from k = 100; 2<sup>1.8k</sup> from k = 200). From overflow 7 on, every overflow falls in the blank tape beyond the stream, where it is harmless. Showing that this margin never closes is a question about powers of 2 against powers of 3.",
+   "where": "<code>py/overflow_240.txt</code>; README, section on the counter overflow"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Neither halting context has ever been approached, which points to a local invariant (A is entered after a write of 0 to its left or right, and the words of the tape keep a 0 after every place A starts on a 0); it is not proved. A windowed closed tape language (<code>bbtools.ctl</code>) with windows up to 7 cells does not exclude the halt. <b>Next step (5 December 2026).</b> Two concrete leads. First, the reduced-system equivalence screen found that it follows the same reduced system as 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB--- at every turn (<code>REDUCED_EQUIVALENCE_SCREEN.md</code>), so the two questions can be merged. Second, the six machines that differ from it only in D1 are all decided upstream, and Lean proves the odometer rules for all of them (<code>lean/D1Variants.lean</code>), so its hard part does not live in D1. The local invariant suggested by the absence of near misses (A always starts on a 0 with a 0 beside it) is still the most direct proof attempt.",
+   "text": "Not known. Neither halting context has ever been approached, which points to a local invariant (A is entered after a write of 0 to its left or right, and the words of the tape keep a 0 after every place A starts on a 0); it is not proved. A windowed closed tape language (<code>bbtools.ctl</code>) with windows up to 7 cells does not exclude the halt. <b>Next step (5 December 2026).</b> Two concrete leads. First, the reduced-system equivalence screen found that it follows the same reduced system as 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB--- at every turn (<code>REDUCED_EQUIVALENCE_SCREEN.md</code>), so the two questions can be merged. Second, the six machines that differ from it only in D1 are all decided upstream, and Lean proves the odometer rules for all of them (<code>lean/D1Variants.lean</code>), so its hard part does not live in D1. The local invariant suggested by the absence of near misses (A always starts on a 0 with a 0 beside it) is still the most direct proof attempt. <b>24 December 2026.</b> The local invariant does not exist in that form: the halting word <code>10111</code> occurs on the stream off the item boundaries, and the machine avoids it only because every counter overflow so far (240 of them, 10<sup>135</sup> steps) fell where the shift it causes is harmless. The open step is a lower bound on the stack's capacity at the few dangerous call sites. <b>Later on 24 December.</b> <code>halts_iff</code> in <code>lean/Overflow.lean</code> (kernel) reduces the question to the streams at overflows: what is left is to show that <code>Dies 0 (10X)</code> fails for each of them. The link between the two machines is not proved either. The one move that differs changes the digits' value by an amount that shrinks exponentially in the run, so the turns could part only where W comes extremely close to W*. Ruling that out needs a bound on how close 36<sup>k</sup>/3<sup>n</sup> can come to a fixed number, and a proof that the digits stay close to W. For the halt after <code>0111</code> it would be enough to show that no defect ever passes almost all base-3 digits of the tape; no argument for that is known.",
    "where": ""
   }
  ],
@@ -157,12 +205,17 @@
   "gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c && ./ctxcount 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB 1e9 A 2"
  ],
  "explainer": {
-  "lede": "Nobody knows. This machine has run 20,000,000,000 steps without stopping. Its tape is a slow counter with a run of <code>011</code> on the left and a run of <code>10</code> on the right. It can stop only from two local patterns, <code>A&gt; 0 1</code> and <code>1 F&gt; 1</code>, neither of which it has ever produced.",
+  "lede": "Nobody knows. Its tape is a counter of binary and ternary digits, and the machine can stop only just after the counter overflows, if the overflow comes at one of a few dangerous moments. It has overflowed 240 times in about 10<sup>135</sup> steps and never at such a moment, with more room each time.",
   "facts": [
    {
     "level": "trusted",
-    "value": "20,000,000,000 steps",
-    "text": "No halt in the C simulator; 247 cells visited."
+    "value": "10<sup>1,509</sup> steps",
+    "text": "No halt in an accelerated run (DeepMind's reduction, run as a program)."
+   },
+   {
+    "level": "trusted",
+    "value": "10<sup>135</sup> steps",
+    "text": "No halt in the first 240 counter overflows (accelerated run, <code>py/overflow.py</code>); 20,000,000,000 steps directly."
    },
    {
     "level": "kernel",
@@ -173,6 +226,11 @@
     "level": "native",
     "value": "10<sup>7</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
+   },
+   {
+    "level": "kernel",
+    "value": "only after an overflow",
+    "text": "A halt can only follow an overflow of the stack counter (Lean: <code>halts_iff</code>)."
    }
   ],
   "presets": [
@@ -255,10 +313,32 @@
      "<table><tr><th>head</th><th>what is next to it</th><th>times</th></tr><tr><td><code>A&gt; 0 0</code></td><td>0 on the right</td><td>161,290,275</td></tr><tr><td><code>A&gt; 1 0</code></td><td>0 on the right</td><td>64,516,087</td></tr><tr><td><code>A&gt; x 1</code></td><td>a 1 on the right</td><td><b>0</b></td></tr><tr><td><code>1 F&gt; 1</code></td><td>a 1 on the left</td><td><b>0</b></td></tr></table>",
      "<p>These look like local facts, but no small automaton proves them: the reason lies in how the words <code>10</code>, <code>110</code> and <code>1000</code> of the middle of the tape are laid out, which the automata tried (windows of up to 8 cells, finite automata reduction with up to 7 states) do not capture.</p>"
     ]
+   },
+   {
+    "id": "overflow",
+    "eyebrow": "24 December 2026",
+    "heading": "Only an overflow can stop it",
+    "html": [
+     "<p>Right of the head the tape is a stack of tokens that works as a counter: L0 and L1 are binary digits, and L2 is a digit that passes every count on three times. Each 0 the head meets on the left (the stream) adds one. As long as the count does not run through the whole stack, everything it takes off the stack it puts back, and the rest of the stream will be read exactly as before.</p>",
+     "<p>When the count does run through the whole stack (an overflow), the machine writes <code>10</code> in front of the rest of the stream, and the rest is read one notch shifted. The halting word <code>10111</code> is on the stream all the time, but across the boundaries of the items; only a shift at the wrong place can line it up. So the machine can stop only just after an overflow. This step is proved in Lean (<code>halts_iff</code> in <code>lean/Overflow.lean</code>).</p>",
+     "<p>An accelerated run does the harmless counts by arithmetic and jumps from overflow to overflow:</p>",
+     "<table><tr><th>overflow</th><th>step</th><th>stream (bits)</th></tr><tr><td>10</td><td>3,472</td><td>51</td></tr><tr><td>20</td><td>2,425,628</td><td>163</td></tr><tr><td>27</td><td>29,258,603,276</td><td>246</td></tr><tr><td>100</td><td>about 10<sup>54</sup></td><td>1,106</td></tr><tr><td>240</td><td>about 10<sup>135</sup></td><td>2,757</td></tr></table>",
+     "<p>In those 240 streams there are 11,457 places where a count starts, and an overflow at 102 of them would stop the machine. None came close: when the run passes such a place at overflow k, the stack still has room for at least 2<sup>1.7k</sup> counts. From the seventh overflow on, every overflow falls in the blank tape beyond the stream, where it does no harm.</p>",
+     "<p>This is evidence, not a proof. The room is what is left when long runs of doubling (L0) are set against long runs of dividing by 3 (L2), and showing that it never runs out at a dangerous place is the same kind of question as for the other Collatz-like machines.</p>"
+    ]
+   },
+   {
+    "id": "twin",
+    "eyebrow": "A second machine",
+    "heading": "Another machine turns at the same places",
+    "html": [
+     "<p><a href=\"../1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/explainer.html\"><code>1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---</code></a> has a different table, but its tape grows left and right in the same order, every time, in all 6,376 turns that were run. Lean proves why the two are so alike: they count with the same digits and exchange base 3 for base 2 by the same moves, except one.</p>",
+     "<p>One number decides the turns of both: W = (1201/2240) &middot; 2<sup>b</sup> / 3<sup>T</sup>, with b base-2 and T base-3 digits on the tape. Below about 0.6178 the tape next grows on the right, above it on the left. The move that differs changes the digits in the middle of the tape, but hardly the number. This is measured, not proved, and it does not yet show that the two machines halt together.</p>"
+    ]
    }
   ]
  },
- "summary": "A run of 011 on the left, of 10 on the right and an irregular word between; halts only from A> 01 or 1 F> 1, neither ever approached in 2·10^10 steps.",
+ "summary": "A stack counter of binary and ternary digits fed by a stream; a halt can only follow a counter overflow, and none of the first 240 overflows (about 10^135 steps) halts. Accelerated run: no halt in 1.00e1509 steps.",
  "family": "two-ended counter, (011)^n left / 10 right",
  "decision": "open"
 }

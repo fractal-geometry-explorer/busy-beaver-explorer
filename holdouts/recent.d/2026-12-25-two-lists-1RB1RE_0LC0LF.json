@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two holdouts with one table: exact rules on two lists of numbers",
+ "text": "1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE and 1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA have the same table and differ in the starting state. Their tape is two lists of numbers, runs of 1s left of the head and runs of 10 from the head on, and Lean proves a handful of exact rules for all lists. Each machine halts if and only if the rules run out, which happens when a pass over an odd run meets a run of exactly two 1s. With big numbers neither does in more than 10^8,700 steps. A pattern mod 3 keeps such a run away in both holdouts, but other starting numbers break it, so it is no proof and both stay open.",
+ "rests": "Lean kernel (Lists.lean); the long runs are trusted computation, the odds heuristic",
+ "machines": [
+  "1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE",
+  "1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA"
+ ]
+}

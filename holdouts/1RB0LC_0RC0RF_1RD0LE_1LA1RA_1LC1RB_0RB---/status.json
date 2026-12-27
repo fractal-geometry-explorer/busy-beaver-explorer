@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 13 November 2026.",
+ "asof": "Status as of 24 December 2026.",
  "verdict": [
   "<b>Open; analysis only begun.</b> Sampled when the head is in E at the left end, the tape is a list of blocks of the words <code>0100</code>, <code>0010</code> and <code>0001</code>, as in <code>E&gt; (10)^2 (0100)^189 (10)^3 (0010)^633 (01)^2 (0001)^n</code> plus a short tail. All blocks but the last are frozen. The last one grows by a factor of about 1.4 per event: n = 13, 159, 363, &hellip;, 28,645, 40,230 up to step 1.9&middot;10<sup>10</sup>. From time to time a new level begins: 189 copies of <code>0100</code> froze at step 0.43&middot;10<sup>6</sup>, and 633 copies of <code>0010</code> at step 9.1&middot;10<sup>6</sup>. The exact map and the halting condition are further work.",
   "<b>Third pass.</b> No halt in 10<sup>18</sup> steps (macro simulation); the third level froze at 40,231 copies and a fourth grows. The growth factor 1.40 is 7/5 (community tracker: a recursive counter)."
@@ -48,6 +48,66 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "Sweep rules",
+   "text": "Fifteen rules over words of 1 to 4 cells, each for every n and every tape around. Twelve are the rules of the same-table partner 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC turned around; three were found here. Two of them make up almost all of the run: C, on a 1, goes left over (1110)<sup>n</sup> and leaves (1000)<sup>n</sup> (12 steps a word), and B, on a 0, goes right over (0100)<sup>n</sup> and leaves (0111)<sup>n</sup> (4 steps a word).",
+   "where": "<code>lean/Rules.lean</code> (from <code>py/rules.py</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "One table for two machines",
+   "text": "This machine's table is the table of 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC read in a mirror, with that machine's states A, B, C, D, E, F renamed to D, A, B, F, C, E. So this machine halts from blank tape if and only if that table halts from blank tape when started in its state B. The two runs are different, and nothing here says the two machines halt together.",
+   "where": "<code>is_mirror</code>, <code>halts_iff</code>, <code>lean/Mirror.lean</code> (from <code>py/mirror.py</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "The frontier rules, and the run as one repeated cycle",
+   "text": "For every gate length from two words up and every tape around it: the three waiting phases of the frontier behind a gate, the marker crossing a gate, and the marker at the counter for each of its seven tails. From the form <code>0^inf (1110)^189 1101 B&gt; 001110 (0010)^633 00 R</code> the machine returns to the same form with another R, if the part behind the first gate answers its visits; and a set of parts R closed under this cycle never halts. Not proved: that the run from blank tape has such a set.",
+   "where": "<code>lean/FrontierGate.lean</code>, <code>lean/CounterMarker.lean</code>, <code>lean/Cycle.lean</code> (pieces from <code>py/frontier.py</code>)"
+  },
+  {
+   "level": "trusted",
+   "title": "The rules cover 99.75% of the run",
+   "text": "Of the first 10<sup>8</sup> steps from blank tape, 99.75% are copies of the fifteen rules: 74.75% the leftward rule over 1110, 24.90% the rightward rule over 0100. The partner's twelve rules alone cover 62%. The rest is the turns at block borders and at the two ends, which are not proved.",
+   "where": "<code>py/coverage.py 1e8</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Rounds and resets on blocks",
+   "text": "Ten rules for every block length. A round: the bar (1110)<sup>a</sup> 0 (0111)<sup>b</sup> moves two words from its right part to its left part and the tail steps through seven forms, adding two words to the next block every seven rounds. A reset: with the bar used up, the next block is rebuilt, seven new words for five old ones. This is the origin of the growth factor 7/5. The start and end of a reset, the second level and the condition for a block to freeze are not proved.",
+   "where": "<code>lean/Rounds.lean</code> (from <code>py/rounds.py</code>), <code>decode/NOTES.md</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Gates around a counter answer the head forever",
+   "text": "In a round the head visits the right part of the tape once (in at B with a 1 behind it, out at C leaving two 1s). A frozen block is a one-bit gate: with its flag at 1 the visit clears the flag and touches nothing behind it; with the flag at 0 the visit is handed to the part behind and the flag is set on the way back. Any nest of such gates around the counter answers a visit with a nest of the same depth, and against such a right part a bar of b + 2j words is carried 2j words in j rounds, for any tape further left. This covers the run between two events where a bar is used up; those events are not proved.",
+   "where": "<code>nest_ticker</code>, <code>bar_run</code> in <code>lean/Nest.lean</code> (by hand), on the rules of <code>lean/Tick.lean</code> (from <code>py/tick.py</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "The bar at the left end used up",
+   "text": "With the bar at the left end of the tape used up and a gate with its flag at 1 behind it, the head crosses the gate's block and gives the part behind it one tick; on the way back the old bar is rebuilt and parked, and the gate's block is the new bar. Both halves are rules for every length and any tape behind the gate.",
+   "where": "<code>used_up_in</code>, <code>used_up_out</code> in <code>lean/Tick.lean</code> (from <code>py/tick.py</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "The turns",
+   "text": "Cut the run wherever a copy of a sweep rule starts at the head; the stretches in between are the turns. The 22 kinds seen in the run, and 5 more from the partner's run, are each proved as a rule for every tape around: a turn reads only the cells it visits. None contains the halting transition.",
+   "where": "<code>lean/Turns.lean</code> (from <code>py/turns.py</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "The periods of the gates double (theorem about the gate recurrence)",
+   "text": "While no gate is short, the words, parity and visits of a gate at successive crossings by the marker follow from those of the gate in front by a recurrence of three lines. Proved for this recurrence, from any starting values: if a gate repeats with period P (its length up to a constant), the next one repeats with period 2P, or 3P when 3 does not divide P. So the j-th gate behind one with period 1 repeats with period 3&middot;2<sup>j</sup>. That the machine follows the recurrence is not derived from the tape in Lean; it is compared with the simulator's rules on 22 gates over 6,000 cycles, without a mismatch. The theorem does not say which gates shrink, so it does not decide the machine.",
+   "where": "<code>lean/Doubling.lean</code>, <code>py/doubling_check.py</code>; <code>decode/NOTES.md</code>, last section"
+  },
+  {
+   "level": "trusted",
+   "title": "To 2&middot;10<sup>11</sup> steps the run is 15 sweep rules and 22 turns",
+   "text": "In the first 2&middot;10<sup>11</sup> steps from blank tape, 99.9939% of the steps are copies of the 15 sweep rules and the rest are the 22 turns; no new kind of turn appears after step 751,293. It is not proved that the list stays complete. A halt needs a configuration that no rule and no listed turn fits.",
+   "where": "<code>c/turns.c</code> (<code>turns 200000000000 A</code>, 20 minutes)"
+  },
+  {
    "level": "trusted",
    "title": "The shape of the run from blank tape",
    "text": "The E-events at the left end up to 1.93&middot;10<sup>10</sup> steps have the form described: a frozen prefix <code>(10)^2 (0100)^189 (10)^3 (0010)^633 (01)^2</code> since step 9.1&middot;10<sup>6</sup>, then <code>(0001)^n</code> with n = 13, 159, 363, 649, 1050, 1612, 2398, 3499, 5039, 7197, 10215, 14443, 20361, 28645, 40230, then a short tail (<code>0^5 1^2</code>, <code>(001)^2 1</code>, <code>0^2 1^2</code>, &hellip;). At the last event the tail is <code>0^2 (10)^2 (0010)^7 0^2 1^2</code>, which looks like the start of a new level.",
@@ -64,6 +124,30 @@
    "title": "No halt in the first 6.93&middot;10<sup>22</sup> steps (accelerated run, blocks of 4 and a back symbol)",
    "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,525,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 6.93&middot;10<sup>22</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
    "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- 4b 1525400000</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Gates run out, and some small nests halt",
+   "text": "The gates drift: followed on its own, the front of the nest has its sixth gate (1,188,876 words) losing one word every six cycles, down to 2 words after 7,133,218 cycles. Played with a stand-in for the far part, it disappears without a halt. But the shape alone does not exclude a halt: in direct runs from the machine's real front with 3 to 6 random gates of 1 to 8 words behind it, 4 of 255 tapes halted, all with one-word gates close to others. With one short gate between two long ones, a systematic check found halts for a gate of one word (52 of 800 starts) or two (16 of 800), always with the frontier waiting on both sides of it, and none for three or four (1,600 starts, 5&middot;10<sup>7</sup> steps each). A complete finite graph (52,758 situations) shows that one gate running down from three or more words between two long ones never leads to a halt; with two short neighbours the halt can be reached if the marker arrives at the worst moments, and was reached in 38 of 13,800 trials with random arrival times. A proof of non-halting therefore needs control of the gate lengths. The real front has been followed past its first five used-up gates, to cycle 2,254,345,572,614: between events the gates repeat exactly and whole periods are skipped, a used-up gate lets its two neighbours join, and no other followed gate was below 8,120 words.",
+   "where": "<code>c/smallnests.c</code>, <code>c/shortgate.c</code>, <code>c/shortgraph.cpp</code>, <code>c/shortpairs_random.cpp</code>; <code>python3 py/chain.py 14 8192 110</code>; <code>python3 py/cyclerun.py --front 9 CYCLES</code>; <code>decode/NOTES.md</code>, section \"Gates run out\""
+  },
+  {
+   "level": "trusted",
+   "title": "Which gates shrink, and how fast (from the gate recurrence)",
+   "text": "Patterns come in two kinds, fixed by the first few gates. In one all far gates have speed exactly 0; in the other they drift with typical speed 1/&radic;period, and 34 to 50% of them shrink. 8,400 random starts gave no exception. The first pattern of the real run is of the first kind (checked down to gate 29), the next four of the second. Some gate shrinks in every one of 6,400 starts tested, so gates keep running out for ever unless the machine halts, and no last, stable pattern is to be expected. Proved in Lean for the recurrence: where the period doubles, the share of crossings that leave a waiting frontier lies between 1/3 and 2/3.",
+   "where": "<code>c/drifts.cpp</code>, <code>py/front_values.txt</code>, <code>two_of_three</code> and <code>words_sum</code> in <code>lean/Doubling.lean</code>; <code>decode/NOTES.md</code>, last section"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 7.72&middot;10<sup>469</sup> steps (run by rounds with the frontier rules)",
+   "text": "The parts behind the gates are a frontier that moves through the nest: as a marker <code>001010</code> in front of a gate it turns the gate's block into a bar, runs it against everything behind, and puts it back as a longer gate; at the counter it runs the 7/5 loop and, for two of five residues, leaves a new gate and a new counter. With these rules the run is one cycle repeated: 94 visits by the bar of 189 words at the left end, then a fixed stretch of 10,218 steps. 200,000 moves reach a step count of 470 digits without a halt. The rules were read off direct runs on small tapes and are not Lean theorems. Tests: 46,000 jumps on random small tapes equal direct runs; the real run equals the run without these rules at every jump up to 10<sup>72</sup> steps. The same table started in D (the partner's run) stands at 6.76&middot;10<sup>489</sup> after 200,000 moves, no halt.",
+   "where": "<code>python3 py/nestsim.py 200000</code> (5 minutes; <code>py/nestsim_frontier_2e5.txt</code>), <code>--selftest</code>, <code>--check-frontier</code>; rules in <code>decode/NOTES.md</code>, section \"The frontier\""
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 2.49&middot;10<sup>89</sup> steps (run by rounds)",
+   "text": "A simulator on words with exact repeat counts (<code>py/blocksim.py</code>: the 15 Lean sweep rules, sweeps it checks on their own cells, single steps) with two jumps that apply theorems of this folder (<code>py/nestsim.py</code>: all rounds of a bar at once by <code>bar_run</code>, and the 7/5 loop) runs 30,000,022 moves from blank tape, to step 2.49&middot;10<sup>89</sup>, without a halt. The code is Python and not checked in Lean. Tests: the block simulator equals a direct run after every move for 5&middot;10<sup>6</sup> steps; the runs with and without jumps agree in tape and step count after each of the first 88 jumps (8.8&middot;10<sup>10</sup> steps); 4,400 jumps on random small tapes equal a direct run; the block sizes at 5&middot;10<sup>21</sup> steps are those of the earlier macro run.",
+   "where": "<code>python3 py/nestsim.py 30000000</code> (14 minutes; last lines in <code>py/nestsim_3e7.txt</code>), <code>--check</code>, <code>--selftest</code>"
   },
   {
    "level": "trusted",
@@ -90,6 +174,12 @@
    "where": "README (table), <code>py/laps_1e16.txt</code>"
   },
   {
+   "level": "heuristic",
+   "title": "Draft rule table (batch decode pass, 2026-12-21): mostly",
+   "text": "At 10^9 steps the visits to the tape ends follow 58 kinds of change, and the 10 most common cover 99% of them, so the run inside a phase is a short rule table (below). Changes stay near the ends (only 10% of visits reach the far half; median 4 words changed). The accelerated run (rleaccel_rec, setting 4b) reached about 10^16 steps; between its phase starts there are 13 kinds of change in 13 phases. Commonest kinds: R-end visits D→A (3996 times): z0 → 3, rewriting nothing to 0 b^* at N0 | R-end visits A→A (3474 times): x0 at N5 → x0 + 1; x1 at N2 → x1 + 1, rewriting 0 b^* to nothing at N1 | R-end visits A→A (3470 times): x0 at N3 → x0 + 1; x1 at N1 → x1 − 2; x2 at N0 → x2 − 1; z0 → 3, rewriting nothing to 010 b^* at N0.",
+   "where": "<code>holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
    "level": "open",
    "title": "The map and the halting condition",
    "text": "The growth ratio of the last block is not constant (1.44 falling to 1.40), and the tail changes from event to event, so the event map has more structure than a single number. During a sweep 14 copies of the middle block move at a time. No halting configuration of a high-level map has been identified yet.",
@@ -105,7 +195,9 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/lean/check.sh",
-  "python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/events.py 2e10"
+  "python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/events.py 2e10",
+  "python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/rules.py --check",
+  "python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/coverage.py 1e8"
  ],
  "explainer": {
   "lede": "Not known yet. The tape fills up with long blocks of a repeated four-cell word. Only the last block keeps growing, by about 40% per sweep of the head, and the earlier ones stay frozen. Now and then a new block with a new word is started. How it could halt is still to be found.",
@@ -129,6 +221,11 @@
     "level": "native",
     "value": "10<sup>7</sup> steps",
     "text": "No halt, proved in Lean (first 10,000 by the kernel)."
+   },
+   {
+    "level": "kernel",
+    "value": "15 sweeps, 22 turns",
+    "text": "Proved in Lean for every tape around. Together they replay the first 2&middot;10<sup>11</sup> steps exactly (the replay is a computation)."
    }
   ],
   "presets": [
@@ -186,6 +283,17 @@
     ]
    },
    {
+    "id": "draft-rules",
+    "eyebrow": "Batch decode pass",
+    "heading": "Draft rule table",
+    "html": [
+     "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/DRAFT_RULES.md</code>.</p>",
+     "<p>At 10<sup>9</sup> steps the visits to the tape ends follow 58 kinds of change, and the 10 most common cover 99% of them, so the run inside a phase is a short rule table (below). Changes stay near the ends (only 10% of visits reach the far half; median 4 words changed). The accelerated run (rleaccel_rec, setting 4b) reached about 10<sup>16</sup> steps; between its phase starts there are 13 kinds of change in 13 phases.</p>",
+     "<p>Words: <code>a = 1110</code>, <code>b = 1</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>3996</td><td>R D→A</td><td>none</td><td>at N0: <code>∅</code> &rarr; <code>0 b^*</code></td><td>z0 → 3</td></tr><tr><td>3474</td><td>R A→A</td><td>N5 a, N2 b</td><td>at N1: <code>0 b^*</code> &rarr; <code>∅</code></td><td>x0 at N5 → x0 + 1; x1 at N2 → x1 + 1</td></tr><tr><td>3470</td><td>R A→A</td><td>N3 a, N1 a, N0 b</td><td>at N0: <code>∅</code> &rarr; <code>010 b^*</code></td><td>x0 at N3 → x0 + 1; x1 at N1 → x1 − 2; x2 at N0 → x2 − 1; z0 → 3</td></tr><tr><td>3468</td><td>R A→D</td><td>N4 a, N2 a, N0 b</td><td>at N1: <code>10</code> &rarr; <code>∅</code></td><td>x0 at N4 → x0 + 2; x1 at N2 → x1 − 1; x2 at N0 → x2 − 1</td></tr><tr><td>3467</td><td>R A→A</td><td>N5 a, N3 a</td><td>at N2: <code>b^* 010</code> &rarr; <code>10</code></td><td>x0 at N5 → x0 + 3; x1 at N3 → x1 − 2</td></tr><tr><td>450</td><td>R A→A</td><td>F5 a, N6 a, N3 a, N2 b</td><td>at N1: <code>0 b^*</code> &rarr; <code>∅</code></td><td>x0 at F5 → x0 + 2; x1 at N6 → x1 − 2; x2 at N3 → x2 + 1; x3 at N2 → x3 + 1</td></tr></tbody></table></div>"
+    ]
+   },
+   {
     "id": "related-machines",
     "eyebrow": "Family",
     "heading": "Related machines",
@@ -196,7 +304,7 @@
    }
   ]
  },
- "summary": "A growing list of frozen blocks: the last block of the tape grows by a factor of about 1.4 per sweep while the earlier blocks stay fixed, and from time to time a new level with a new word starts; the map and halting condition are not yet known. Accelerated run: no halt in 6.93e22 steps.",
+ "summary": "A growing list of frozen blocks: the last block of the tape grows by a factor of about 1.4 per sweep while the earlier blocks stay fixed, and from time to time a new level with a new word starts; the map and halting condition are not yet known. Run by rounds with the frontier rules: no halt in 7.72e469 steps; the run is one fixed cycle on a nest of gates; gates can run out, and some small nests of this shape halt.",
  "family": "List of frozen blocks with a last block growing by about 1.4 per sweep",
  "decision": "open"
 }

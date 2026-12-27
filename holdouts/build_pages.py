@@ -42,6 +42,11 @@ def specs():
 _EXTERNAL = None
 
 
+def off_list(e):
+    """Why a machine left bbchallenge's list (external.json entry): off_465 (list of 26 December) or off_515, or None."""
+    return e.get("off_465") or e.get("off_515")
+
+
 def external():
     global _EXTERNAL
     if _EXTERNAL is None:
@@ -99,6 +104,10 @@ DM_HOW = {"reduction": "a structural reduction of the run to a {how} machine, pr
           "acceleration": "a proved acceleration of the run (a {how} model), with halting left as an open problem",
           "cryptid": "a Lean module that classes it as a hard cryptid (<code>{how}</code>)"}
 
+# DeepMind renamed its "cryptid" classes to reductions on 10 December 2026 (their pull request 93).
+HOW_NOW = {"IsSegmentedCryptid": "segmented", "IsStackCryptid": "stack", "IsOdometerCryptid": "odometer",
+           "Stacked": "stack", "Odometer": "odometer", "Transducer": "transducer"}
+
 
 def wiki_link(page):
     from urllib.parse import quote
@@ -111,6 +120,9 @@ def main_text(e):
     g = e.get("main")
     if not g:
         return ""
+    if g.get("later"):
+        return ("DeepMind has edited the file since it was merged; the version built here is the one on their main branch "
+                f"at commit <code>{g['commit']}</code>. ")
     if g.get("identical"):
         r = g.get("rechecked")
         return ("The file merged into their main branch is identical to the one built here"
@@ -177,11 +189,23 @@ def dm_more_entry(r, name, what):
     text = (f"{link} {what}. This turns the question into one about that system; it does not say whether the "
             "machine halts. " + (f"The file replaces their earlier <code>{r['upgraded']}</code> proof. " if r.get("upgraded") else ""))
     c = r.get("compiled")
+    if c and c["theorem"].endswith(".has_segmented_reduction"):      # renamed by DeepMind on 10 December 2026
+        text = text.replace("IsSegmentedCryptid target", "HasSegmentedReduction target")
     if not c:
         return {"kind": "report", "title": f"Reported: {name.lower()} in DeepMind's Lean (halting stays open)",
                 "text": text + (build_failed_text(r["build_failed"]) if r.get("build_failed")
                                 else "It has not been compiled here.")}
-    return {"kind": "proof", "title": f"{name} in DeepMind's Lean, compiled here (halting stays open)",
+    h = r.get("halts_iff")
+    ht = ""
+    if h:
+        ht = ("We appended to their file, after DeepMind's own text, a halts-iff map: the theorem "
+                 f"<code>{html.escape(h['theorem'])}</code> states <code>{html.escape(h['statement'])}</code>, so the "
+                 "machine halts from blank tape if and only if the orbit of the system's start state under its macro step "
+                 "reaches a state with no next step. Its proof reuses the step and halt soundness proofs inside DeepMind's "
+                 f"goal proof (<code>{html.escape(h['tool'])}</code>); built with Lean {h['lean']} on {h['date']}, it rests "
+                 f"only on the axioms {', '.join(h['axioms'])}. ")
+    return {"kind": "proof", "title": f"{name} in DeepMind's Lean, compiled here" +
+                                      (", with a halts-iff map" if h else "") + " (halting stays open)",
             "text": text + (f"The version first submitted did not build here; DeepMind fixed it (commit "
                             f"<code>{r['fixed']['commit']}</code>, {r['fixed']['date']}) and merged the fix. "
                             if r.get("fixed") else "")
@@ -190,7 +214,7 @@ def dm_more_entry(r, name, what):
                     + f"We built it with Lean {c['lean']} on {c['date']} at their commit "
                     f"<code>{c['at']}</code>: the theorem <code>{html.escape(c['theorem'])}</code> rests only "
                     f"on the axioms {', '.join(c['axioms'])}, and its transition table was checked against this machine. "
-                    + main_text(r) + removed_text(r)}
+                    + main_text(r) + removed_text(r) + ht}
 
 
 def removed_text(r):
@@ -221,6 +245,11 @@ def deepmind_entry(M, e, decision):
                 f"(commit <code>{e['commit']}</code>, {e['date']}; " +
                 (f"merged into their main branch on {e['main']['date']}, merge commit <code>{e['main']['merge']}</code>)"
                  if e.get("main") else "open, not merged into their main branch)"))
+    elif e.get("now"):
+        n = e["now"]          # the file's place on their main branch when it was last built here
+        link = (f"<a href=\"{dm['repo']}/blob/{n['commit']}/BusyBeaver/BB6/{n['path']}\">"
+                f"{html.escape(n['path'].rsplit('/', 1)[-1])}</a> in "
+                f"<a href=\"{dm['repo']}\">google-deepmind/cryptids</a> (commit <code>{n['commit']}</code>, {n['date']})")
     else:
         link = (f"<a href=\"{dm['base']}{e['path']}\">{html.escape(e['path'].rsplit('/', 1)[-1])}</a> in "
                 f"<a href=\"{dm['repo']}\">google-deepmind/cryptids</a> (commit <code>{dm['commit']}</code>, {dm['date']})")
@@ -282,6 +311,18 @@ def deepmind_entry(M, e, decision):
         return {"kind": "report", "title": "Reported: a halts-iff map in DeepMind's Lean",
                 "text": f"{link} proves that the machine halts from blank tape if and only if an explicit map reaches "
                         f"its halting case. {gap} It was not compiled here."}
+    c = e.get("compiled")
+    if c:
+        iff = "isHalt_iff_acceleration" in c.get("theorems", [])
+        what = ("proves <code>IsHalt target &harr; CollatzHalts next start</code>: the machine halts from blank tape if and "
+                "only if the orbit of an explicit map on stacks of numbers reaches a state with no next step" if iff else
+                "has " + DM_HOW["reduction"].format(how=html.escape(HOW_NOW.get(e["how"], e["how"]))))
+        return {"kind": "proof", "title": ("A halts-iff map" if iff else "A reduction") +
+                                          " in DeepMind's Lean, compiled here (halting stays open)",
+                "text": f"{link} {what}. We built it with Lean {c['lean']} on {c['date']} at their commit "
+                        f"<code>{c['commit']}</code>: the theorem <code>{html.escape(c['theorem'])}</code> rests only on the "
+                        f"axioms {', '.join(c['axioms'])}, and its transition table was checked against this machine. "
+                        + main_text(e)}
     return {"kind": "report", "title": "Also formalized in DeepMind cryptids",
             "text": f"{link} has {DM_HOW[k].format(how=html.escape(e['how']))}. It was not compiled here."}
 
@@ -387,9 +428,9 @@ def elsewhere(M, decision="open"):
                             f"{html.escape(x['run_check'])}. Independently, this repository's Lean proves the same "
                             f"implication from its own model ({html.escape(x['lean_here'])}). The computation of the bit "
                             "itself was not repeated here."})
-    u = e.get("off_515")
+    u = off_list(e)
     if u:
-        ul = ext["upstream_list"]
+        ul = ext["upstream_list_465" if e.get("off_465") else "upstream_list"]
         if u.get("claim"):
             out.append({"kind": "report", "title": f"Resolved upstream: it {CLAIM[u['claim']]}",
                         "text": f"bbchallenge's newer list of {ul['count']} BB(6) holdouts (received {ul['received']}) "
@@ -422,7 +463,7 @@ def elsewhere(M, decision="open"):
                     "text": f"<a href=\"{ext['busycoq']}/pull/{pp['pr']}\">busycoq pull request {pp['pr']}</a>"
                             + (" (a draft)" if pp.get("draft") else "") +
                             f" proves that this machine {CLAIM[pp['claim']]}. It is not merged yet, so the machine is "
-                            f"still on bbchallenge's list of {ext['upstream_list']['count']} holdouts."})
+                            f"still on bbchallenge's list of {ext['upstream_list_465']['count']} holdouts."})
     c = ext["coq_here"].get(M)
     if c:
         stmt = c.get("statement", "~ halts tm c0")
@@ -551,8 +592,9 @@ def elsewhere(M, decision="open"):
                             "that is closed under the machine's steps up to halting. This turns the question into one "
                             "about a stack system; it does not say whether the machine halts. "
                             + (f"The file replaces an earlier <code>is_stack_cryptid</code> proof. " if sr.get("upgraded") else "")
-                            + f"We built it with Lean {c['lean']} on {c['date']} at the head of the stacked pull requests 55 to 58 "
-                            f"(commit <code>{c['at']}</code>): the theorem <code>{html.escape(c['theorem'])}</code> rests only "
+                            + f"We built it with Lean {c['lean']} on {c['date']} at the head of "
+                            + ("the stacked pull requests 55 to 58 " if sr["pr"] in (55, 56, 57, 58) else f"pull request {sr['pr']} ")
+                            + f"(commit <code>{c['at']}</code>): the theorem <code>{html.escape(c['theorem'])}</code> rests only "
                             f"on the axioms {', '.join(c['axioms'])}, and its transition table was checked against this machine."
                             + (" The file merged into their main branch is identical to the one built here." if sr.get("main", {}).get("identical") else "")})
         out[-1] = dm_detail(out[-1], M, "dm_stack")
@@ -647,10 +689,12 @@ def standing_line(M, decision, level="lean", reduced=None):
                 "text": f"busycoq's maintainer proved it in Rocq directly in the BB6 branch (commit {g['commit']}, {g['date']}), "
                         f"and the proof was compiled here on busycoq's own definitions, {ax}. It is their proof, not one "
                         "written in this repository; the ledger below says what this repository checked on its own."}
+    if kind == "outside" and outside_by(M, decision) == "repo":
+        return dict(e["external_proof"]["standing"], kind="merged")
     if kind == "outside":
         k = CLAIM[e["deepmind"]["kind"]]
         where = (f"An open pull request ({e['deepmind']['pr']}) to DeepMind's cryptids repository proves it in Lean"
-                 if e["deepmind"].get("pr") else "DeepMind's cryptids repository proves it in Lean")
+                 if e["deepmind"].get("pr") and not e["deepmind"].get("main") else "DeepMind's cryptids repository proves it in Lean")
         return {"kind": "merged", "label": f"Decided by an outside Lean proof: it {k}",
                 "text": where + ", and the proof was compiled here with only the "
                         "standard axioms. It is their proof, on their definitions, not one written in this repository; "
@@ -772,16 +816,20 @@ def refresh_cards(spec):
 
 def outside_by(M, decision):
     """Which outside proof an "outside" verdict rests on: "lean" (DeepMind's Lean file, compiled here), "rocq" (a Rocq
-    proof in an open busycoq pull request, compiled here) or "" (none)."""
+    proof in an open busycoq pull request, compiled here), "busycoq" (a proof in its BB6 branch), "repo" (a complete proof
+    in another repository, compiled here: external_proof with "full") or "" (none)."""
     e = external()["machines"].get(M, {})
     dm = e.get("deepmind", {})
-    if dm.get("compiled") and dm.get("kind") == decision:
+    if dm.get("compiled") and dm.get("kind") == decision and not dm.get("second"):   # second: the Rocq proof came first
         return "lean"
     if any(p.get("compiled") and p["claim"] == decision for p in e.get("prs", [])):
         return "rocq"
     g = e.get("merged", {})
     if g and not g.get("pr") and g.get("rechecked") and g.get("claim") == decision:
         return "busycoq"
+    x = e.get("external_proof", {})
+    if x.get("full") and x.get("compiled") and x.get("claim") == decision:
+        return "repo"
     return ""
 
 
@@ -858,24 +906,69 @@ def build_studied_pages():
 
 
 def _log10(m):
-    a, e1, e2, plain = m.groups()
+    a, e1, e2, plain = m.groups()[:4]
     if e1 or e2:
         return int((e1 or e2).replace(",", "")) + (math.log10(float(a)) if a else 0)
     v = int(plain.replace(",", ""))
     return math.log10(v) if v > 0 else 0
 
 
-def lean_bound(spec):
+# units a Lean run is counted in when it follows a proved map instead of single steps; each takes at least one step
+_UNITS = r"(?:closed |macro |map )?(?:passes|frames|phases|rounds|visits|moves|sweeps|cycles|epochs|steps)"
+_FIRST = re.compile(r"first\s+(?:" + _NUM + r")\s+(" + _UNITS + r")\b")
+_BOUND = re.compile(r"(?:" + _NUM + r")\s+(" + _UNITS + r")\b")
+_LEAN_BOUNDS = None
+
+
+def lean_bounds():
+    """holdouts/lean_bounds.json: Lean no-halt results whose ledger title does not say so in so many words."""
+    global _LEAN_BOUNDS
+    if _LEAN_BOUNDS is None:
+        with open(os.path.join(HERE, "lean_bounds.json")) as f:
+            _LEAN_BOUNDS = json.load(f)["machines"]
+    return _LEAN_BOUNDS
+
+
+def _unit(u):
+    return "" if u.endswith("steps") and not u.startswith(("macro", "map")) else u
+
+
+def lean_bound(spec, M=None):
     """The largest number of steps from blank tape that a Lean claim (kernel or native_decide) of the ledger says
-    the machine runs without halting, read from the claim titles: (log10 of it, level), or None."""
+    the machine runs without halting: (log10 of it, level, unit), or None. Read from the claim titles: "no halt
+    ... N steps", or "no halt ... first N passes" (frames, phases, ...), which is at least N steps since each of
+    them takes at least one step; the unit is then kept so that the index can say so. holdouts/lean_bounds.json adds
+    the Lean results whose title is worded differently."""
     best = None
+    def take(v, level, unit):
+        nonlocal best
+        if best is None or v > best[0]:
+            best = (v, level, unit)
     for c in spec.get("claims", []):
         t = c.get("title", "")
-        if c.get("level") not in ("kernel", "native") or not re.search(r"(?i)no halt|without a halt|without halting", t):
+        if c.get("level") not in ("kernel", "native") or not _NOHALT.search(t):
             continue
-        vals = [_log10(m) for m in _STEPS.finditer(t)]
-        if vals and (best is None or max(vals) > best[0]):
-            best = (max(vals), c["level"])
+        for m in _STEPS.finditer(t):
+            take(_log10(m), c["level"], "")
+        for m in _FIRST.finditer(t):
+            take(_log10(m), c["level"], _unit(m.group(5)))
+    for b in lean_bounds().get(M, []):
+        m = _BOUND.fullmatch(b["bound"])
+        take(_log10(m), b["level"], _unit(m.group(5)))
+    return best
+
+
+def deepest_run(spec, lean=None):
+    """The deepest exact run from blank tape without a halt in the ledger, at any level but heuristic (a trusted
+    computation, or Lean): (log10 of the steps, level), or None."""
+    best = (lean[0], lean[1]) if lean else None
+    for c in spec.get("claims", []):
+        t = c.get("title", "")
+        if c.get("level") not in ("kernel", "native", "trusted") or not _NOHALT.search(t):
+            continue
+        for m in _STEPS.finditer(t):
+            if best is None or _log10(m) > best[0]:
+                best = (_log10(m), c["level"])
     return best
 
 
@@ -908,14 +1001,15 @@ def reductions():
 def dm_url(dm):
     """Link to a machine's Lean file in google-deepmind/cryptids: main at the recorded commit, or an open PR's head."""
     ext = external()["deepmind"]
-    if dm.get("pr"):
+    dm = dm.get("now") or dm
+    if "commit" in dm:
         return f"{ext['repo']}/blob/{dm['commit']}/BusyBeaver/BB6/{dm['path']}"
     return ext["base"] + dm["path"]
 
 
 def lean_results(M, folder, spec):
     """The index fields of a machine's Lean results: its map (mp), halt-together partners (ht), Lean no-halt bound
-    (bl, bk), DeepMind's Lean file (dm, from external.json) and the link to its Lean folder."""
+    (bl, bk, and bu when it is counted in passes or frames), deepest run at any level (br, brk), DeepMind's Lean file (dm, from external.json) and the link to its Lean folder."""
     red = reductions()
     mp = red["maps"].get(M)
     if mp:
@@ -923,10 +1017,18 @@ def lean_results(M, folder, spec):
               "h": mp["halts_when"], "fn": mp["file"] or "lean/",
               "f": GITHUB + f"holdouts/{M}/lean/" + mp["file"]}
     dm = external()["machines"].get(M, {}).get("deepmind")
-    b = lean_bound(spec)
+    ledger = spec
+    if not ledger.get("claims") and M in STUDIED:      # a studied machine keeps its ledger in its own folder
+        p = os.path.join(REPO, STUDIED[M], "status.json")
+        if os.path.isfile(p):
+            with open(p) as f:
+                ledger = json.load(f)
+    b = lean_bound(ledger, M)
+    run = deepest_run(ledger, b)
     lean = folder + "/lean" if os.path.isdir(os.path.join(REPO, folder, "lean")) else folder
     return {"mp": mp, "mt": 0 if not mp else (1 if mp["t"] == "iff" else 2), "mn": mp["n"] if mp else None,
             "ht": red["together_by"].get(M, []), "bl": round(b[0], 2) if b else None, "bk": b[1] if b else "",
+            "bu": b[2] if b else "", "br": round(run[0], 2) if run else None, "brk": run[1] if run else "",
             "dm": {"k": dm["kind"], "h": dm.get("here", ""), "c": 1 if dm.get("compiled") else 0, "u": dm_url(dm)} if dm else None,
             "lean": GITHUB.replace("/blob/", "/tree/") + lean}
 
@@ -960,7 +1062,7 @@ def index_rows(triage, known, spec_by):
             "ob": outside_by(M, rows[-1]["dec"]),
             "ws": e["wiki_solved"]["claim"] if e.get("wiki_solved") else "",
             "fm": families()["machine"].get(M, ""),
-            "up": ([e["off_515"].get("claim") or "dup"] if e.get("off_515") else []),
+            "up": ([off_list(e).get("claim") or "dup"] if off_list(e) else []),
             "pp": ([e["pending_pr"]["pr"], e["pending_pr"]["claim"]] + ([1] if e["pending_pr"].get("draft") else [])
                    if e.get("pending_pr") else []),
         })
@@ -1052,14 +1154,14 @@ td.fm{white-space:nowrap;font-family:var(--mono);font-size:.75rem}
  <p>The list is a moving target. Since it was drawn up, proofs for some of these machines have appeared here and
  elsewhere; the bar below sorts the machines by where each one stands, and keeps what this repository checked apart
  from what others report (__ASOF__).</p>
- <p>bbchallenge has since published a shorter list of <b>515</b> holdouts (received 30 November 2026). The 93 machines
- it dropped stay on this map, marked <i>off the 515 list</i> with the verdict upstream (92 were proved in busycoq's BB6
- branch; one was dropped as the duplicate of an equivalent machine). Nine machines still on it are solved by busycoq
- pull requests that are not merged yet. The <i>Lean results</i> chips filter both.</p>
+ <p>bbchallenge has since published a shorter list of <b>465</b> holdouts (received 26 December 2026; the one before had 515). The 143
+ machines dropped since October stay on this map, marked <i>off the 465 list</i> with the verdict upstream (134 were
+ proved in busycoq's BB6 branch; nine were dropped as duplicates of an equivalent machine that is still listed). The <i>Lean results</i> chips filter both.</p>
  <p><b>New:</b> the <a href="recent.html">latest results</a>, newest first, and the
  <a href="families.html">families of the undecided machines</a>, each family with its mechanism, what is known and the
  technique that could settle it, the <a href="ranking.html">machines closest to being solved</a>, and
  <a href="negative-results.html">what has been tried on each machine</a> (every sweep, its parameters and outcome).
+ The <a href="progress.html">progress page</a> shows every decision so far: when, who proved it first and with which technique.
  The <a href="board.html">holdout board</a> puts every open machine's question, halting odds and last change in one
  filterable table, and <a href="collatz-hard.html">why these are Collatz-hard</a> explains why remainders cannot settle
  the orbit questions, and <a href="why-hard.html">why these machines are hard</a> gathers the four kinds of obstacle
@@ -1129,7 +1231,7 @@ td.fm{white-space:nowrap;font-family:var(--mono);font-size:.75rem}
  <div class="tblwrap hide-run" id="tw"><table id="tbl"><thead><tr>
   <th data-k="id">id</th><th data-k="m">machine</th><th data-k="c">growth</th><th class="run" data-k="al">left exp.</th>
   <th class="run" data-k="ar">right exp.</th><th class="run" data-k="w">cells</th><th class="run" data-k="d">density</th><th data-k="so">standing</th><th data-k="fm">family</th>
-  <th data-k="mt">proved map</th><th data-k="mt">halts when</th><th data-k="bl">no halt before</th><th data-k="htn">halts together with</th><th data-k="exn">external</th><th>links</th>
+  <th data-k="mt">proved map</th><th data-k="mt">halts when</th><th data-k="bl" title="the most steps from blank tape for which Lean proves there is no halt">no halt before (Lean)</th><th data-k="br" title="the deepest run from blank tape without a halt, by Lean or by a trusted computation">deepest run</th><th data-k="htn">halts together with</th><th data-k="exn">external</th><th>links</th>
   <th data-k="tc">community class</th><th data-k="n">notes</th>
  </tr></thead><tbody></tbody></table></div>
  <p id="count" class="crumb"></p>
@@ -1138,7 +1240,7 @@ td.fm{white-space:nowrap;font-family:var(--mono);font-size:.75rem}
 <footer>
  <p>Built by <code>holdouts/build_pages.py</code> from <code>holdouts/triage.json</code> (the triage run,
  <code>tools/c/triage.c</code> and <code>tools/py/bbtools/triage.py</code>), each machine's <code>status.json</code>,
- <code>holdouts/known.json</code> (community names from the bbchallenge wiki), <code>holdouts/reductions.json</code> (the proved maps and halt-together groups; the no-halt bounds are read from each ledger's Lean claims) and <code>holdouts/external.json</code>
+ <code>holdouts/known.json</code> (community names from the bbchallenge wiki), <code>holdouts/reductions.json</code> (the proved maps and halt-together groups; the Lean no-halt bounds are read from each ledger's Lean claims and <code>holdouts/lean_bounds.json</code>; a bound marked &ge; is counted in passes or frames of a proved map, each at least one step; the deepest run is the deepest no-halt claim of the ledger at any level, Lean or a trusted computation) and <code>holdouts/external.json</code>
  (outside proofs: busycoq pull requests __ASOF__, DeepMind's cryptids at commit 3647718 of 12 November 2026 and its open pull request 37 (commit ee4318b, 21 November 2026), the wiki export of 17 November 2026; and the community tracker's labels). The growth class is a heuristic read off one
  bounded run. Larger, outlined dots in the plot are the machines that are not simply open.</p>
 </footer>
@@ -1183,8 +1285,8 @@ function visible(r){
 }
 function standingText(r){ return standingBase(r) + upText(r); }
 function upText(r){
-  if (r.up.length) return r.up[0] === "dup" ? "; <i>off the 515 list (a duplicate)</i>" : `; <i>off the 515 list: ${WORD[r.up[0]]} upstream</i>`;
-  if (r.pp.length) return `; <i>pending PR ${r.pp[0]}${r.pp[2] ? " (draft)" : ""}` + (r.pr.some(p => p[0] === r.pp[0]) ? "" : `: ${WORD[r.pp[1]]}`) + ", still on the 515 list</i>";
+  if (r.up.length) return r.up[0] === "dup" ? "; <i>off the 465 list (a duplicate)</i>" : `; <i>off the 465 list: ${WORD[r.up[0]]} upstream</i>`;
+  if (r.pp.length) return `; <i>pending PR ${r.pp[0]}${r.pp[2] ? " (draft)" : ""}` + (r.pr.some(p => p[0] === r.pp[0]) ? "" : `: ${WORD[r.pp[1]]}`) + ", still on the 465 list</i>";
   return "";
 }
 function standingBase(r){
@@ -1193,6 +1295,7 @@ function standingBase(r){
   if (r.st === "computed") return `<b>${WORD[r.dec]}</b>, computed here, not proved` + (prs ? `; also ${prs}` : "");
   if (r.st === "outside" && r.ob === "rocq") { const n = r.pr.filter(p => p[2] && p[1] === r.dec).map(p => p[0]);
     return `<b>${WORD[r.dec]}</b>, by the Rocq proof of PR ${n[0]}, compiled here` + (r.dm ? `; DeepMind Lean: ${WORD[r.dm.k]}` : ""); }
+  if (r.st === "outside" && r.ob === "repo") return `<b>${WORD[r.dec]}</b>, by a Rocq proof in another repository, compiled here`;
   if (r.st === "outside" && r.ob === "busycoq") return `<b>${WORD[r.dec]}</b>, by a Rocq proof in busycoq's BB6 branch, compiled here`;
   if (r.st === "outside") return `<b>${WORD[r.dm.k]}</b>, by DeepMind's Lean proof, compiled here` + (prs ? `; also ${prs}` : "");
   if (r.st === "merged") return "open here; proved in busycoq (merged)";
@@ -1207,7 +1310,7 @@ function stats(){
   for (const b of $("bar").querySelectorAll("button")) b.onclick = () => { const k = b.dataset.s; activeS.has(k) ? activeS.delete(k) : activeS.add(k); render(); };
   const named = rows.filter(r => r.n).length, coq = rows.filter(r => r.coq).length;
   const halts = rows.filter(r => r.st === "pr" && r.pr.some(p => p[1] === "halts")).length;
-  $("stats").innerHTML = [[rows.length, "holdouts on the list of 30 October 2026"], [rows.filter(r => !r.up.length).length, "still on bbchallenge's newer list of 515"], [coq, "proved here in both Lean and Coq"],
+  $("stats").innerHTML = [[rows.length, "holdouts on the list of 30 October 2026"], [rows.filter(r => !r.up.length).length, "still on bbchallenge's newest list of 465"], [coq, "proved here in both Lean and Coq"],
     [halts, "of the outside proofs awaiting review say the machine halts"], [named, "with a community name"]]
     .map(([v, t]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join("");
 }
@@ -1246,15 +1349,15 @@ const RF = [
   ["iff", "proved map", r => r.mt === 1, "Lean proves: halts from blank tape iff the orbit of an explicit map on a fixed list of numbers reaches its halting case"],
   ["cond", "map, with a condition", r => r.mt === 2, "a map is proved, but the iff needs an assumption Lean does not check, or only the no-halt direction is proved"],
   ["ht", "halts together with another holdout", r => r.ht.length > 0, "one halting question shared with another machine on the list"],
-  ["dma", "in DeepMind's Lean", r => !!r.dm, "google-deepmind/cryptids has a Lean file for the machine: a proof, a halts-iff map, a reduction or an acceleration; 46 of them compiled here"],
+  ["dma", "in DeepMind's Lean", r => !!r.dm, "google-deepmind/cryptids has a Lean file for the machine: a proof, a halts-iff map, a reduction or an acceleration; those built here are marked compiled"],
   ["dms", "solved in DeepMind's Lean", DMS, "google-deepmind/cryptids has a Lean proof that it halts or never halts; those built here are marked compiled"],
   ["both", "map formalized here and in DeepMind's Lean", r => r.dm && r.dm.k === "map" && r.dm.h === "iff", "both repositories prove a halts-iff map, written independently"],
-  ["dmm", "map only in DeepMind's Lean", r => r.dm && r.dm.k === "map" && r.dm.h !== "iff", "google-deepmind/cryptids proves a halts-iff map that this repository has only with a condition, or not at all; all 15 compiled here"],
+  ["dmm", "map only in DeepMind's Lean", r => r.dm && r.dm.k === "map" && r.dm.h !== "iff", "google-deepmind/cryptids proves a halts-iff map that this repository has only with a condition, or not at all; all of them compiled here"],
   ["ws", "solved on the wiki (reported)", r => !!r.ws, "the bbchallenge wiki lists the machine as solved; not compiled here"],
   ["big", "Lean no-halt bound past 10<sup>100</sup>", r => (r.bl ?? 0) >= 100, "Lean proves no halt for at least 10^100 steps from blank tape"],
-  ["off", "off the 515 list", r => r.up.length > 0, "not on bbchallenge's newer list of 515 holdouts: resolved upstream, or dropped as a duplicate"],
-  ["on", "on the 515 list", r => r.up.length === 0, "still on bbchallenge's newer list of 515 holdouts"],
-  ["pp", "solved by a pending busycoq PR", r => r.pp.length > 0, "still on the 515 list, but an open busycoq pull request solves it"]];
+  ["off", "off the 465 list", r => r.up.length > 0, "not on bbchallenge's newest list of 465 holdouts: resolved upstream, or dropped as a duplicate"],
+  ["on", "on the 465 list", r => r.up.length === 0, "still on bbchallenge's newest list of 465 holdouts"],
+  ["pp", "solved by a pending busycoq PR", r => r.pp.length > 0, "still on the 465 list, but an open busycoq pull request solves it"]];
 let activeR = new Set();
 function rvisible(r){ for (const [k, , f] of RF) if (activeR.has(k) && !f(r)) return false; return true; }
 function pow10(x){ if (x == null) return ""; if (x < 6) return Math.round(10 ** x).toLocaleString("en-US");
@@ -1265,11 +1368,13 @@ function rchips(){
   $("lstats").innerHTML = RF.map(([k, t, f, g]) => `<div class="stat"><button data-r="${k}"><b>${rows.filter(f).length}</b><span>${t}<br><small>${g}</small></span></button></div>`).join("");
   for (const b of $("lstats").querySelectorAll("button")) b.onclick = () => { activeR = new Set([b.dataset.r]); render(); $("tbl").scrollIntoView({behavior: "smooth"}); };
 }
-const LV = {kernel: "kernel", native: "native_decide"};
+const LV = {kernel: "kernel", native: "native_decide", trusted: "computed"};
 function mapCell(r){ const p = r.mp; if (!p) return "";
   return `<code>${p.v}</code>${p.s ? " from <code>" + p.s + "</code>" : ""}<span class="lvl ${p.t === "iff" ? "k" : "c"}">${p.t === "iff" ? "iff, Lean" : "conditional"}</span>`; }
 function haltCell(r){ const p = r.mp; if (!p) return ""; return p.h.replace(/\^(\d+)/g, "<sup>$1</sup>"); }
-function boundCell(r){ if (r.bl == null) return ""; return pow10(r.bl) + `<span class="lvl k">${LV[r.bk] || r.bk}</span>`; }
+function boundCell(r){ if (r.bl == null) return ""; const v = pow10(r.bl);
+  return (r.bu ? `<span title="Lean follows the run for ${v} ${r.bu}; each takes at least one step">&ge; ${v}</span>` : v) + `<span class="lvl k">${LV[r.bk] || r.bk}</span>`; }
+function runCell(r){ if (r.br == null) return ""; return (r.bu && r.br === r.bl ? "&ge; " : "") + pow10(r.br) + `<span class="lvl k">${LV[r.brk] || r.brk}</span>`; }
 function htCell(r){ return r.ht.map(h => `<a href="${XB[h.m] || h.m + "/explainer.html"}">${h.m}</a> <span class="crumb">(${h.h.replace(/\^(\d+)/g, "<sup>$1</sup>")})</span>`).join("<br>"); }
 const DMW = {halts: "<b>halts</b>", nonhalting: "<b>never halts</b>", map: "halts-iff map", reduction: "structural reduction",
   acceleration: "acceleration (open)", cryptid: "hard cryptid"};
@@ -1292,7 +1397,7 @@ function table(){
   $("tbl").querySelector("tbody").innerHTML = vs.map(r => `<tr><td>${r.id}</td><td class="m"><a href="${r.x}">${r.m}</a></td>
    <td><span class="dot" style="background:${color(r.c)}"></span>${r.c}</td><td class="run">${r.al ?? ""}</td><td class="run">${r.ar ?? ""}</td><td class="run">${fmt(r.w)}</td><td class="run">${r.d}</td>
    <td class="st"><span class="dot" style="background:${cssv("--s-" + r.st)}"></span><a href="${r.p}">${standingText(r)}</a></td><td class="fm" title="${FN[r.fm] || ""}">${r.fm}</td>
-   <td class="mp">${mapCell(r)}</td><td class="hc">${haltCell(r)}</td><td class="bd">${boundCell(r)}</td><td class="tg">${htCell(r)}</td><td class="tg">${extCell(r)}</td><td class="lk">${linkCell(r)}</td><td>${r.tc}</td><td class="n">${r.n ? "<b>" + r.n + "</b> " : ""}${r.sum || r.k}</td></tr>`).join("");
+   <td class="mp">${mapCell(r)}</td><td class="hc">${haltCell(r)}</td><td class="bd">${boundCell(r)}</td><td class="bd">${runCell(r)}</td><td class="tg">${htCell(r)}</td><td class="tg">${extCell(r)}</td><td class="lk">${linkCell(r)}</td><td>${r.tc}</td><td class="n">${r.n ? "<b>" + r.n + "</b> " : ""}${r.sum || r.k}</td></tr>`).join("");
   $("count").textContent = `${vs.length} of ${rows.length} machines shown.`;
 }
 for (const th of document.querySelectorAll("th")) th.onclick = () => { const k = th.dataset.k; sortD = sortK === k ? -sortD : 1; sortK = k; table(); };

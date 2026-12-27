@@ -1,5 +1,8 @@
 # 1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 149962, group G08, family F08 (a counter beside a chaotic edge). Whether it halts from blank tape is
 **open**.
 

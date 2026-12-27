@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "run",
+ "title": "F07: the Lean reset map answers the first 8,543 resets",
+ "text": "For 1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB, the proved map between left-end visits answers every reset of the run from blank tape through number 8,543 (Lean's interpreter, 3 hours; stopped when the state reached 150 MB). The earlier record was 2,999 with the Python rule. So the hybrid run of the machine's halts-iff needs no cell step that far. The machine stays open.",
+ "rests": "a run of Lean's interpreter on the proved map (computation, not a proof)",
+ "machines": [
+  "1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB"
+ ]
+}

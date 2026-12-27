@@ -97,6 +97,10 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
       <div class="card report">
+        <h3>Resolved upstream: it never halts</h3>
+        <p>bbchallenge's newer list of 465 BB(6) holdouts (received 26 December 2026) no longer includes this machine: busycoq pull request 138, merged into the BB6 branch. That agrees with the verdict on this page.</p>
+      </div>
+      <div class="card report">
         <h3>Merged upstream: it never halts</h3>
         <p>The Coq proof from this repository was submitted as <a href="https://github.com/ccz181078/busycoq/pull/138">busycoq pull request 138</a>. busycoq's maintainer merged it into the BB6 branch on 2026-12-09 (merge commit <code>e4a955c</code>) after rewriting the proof; it now lives in <code>verify/PR130_138_NestedBouncer.v</code> on the BB6 branch (head <code>e4a955c</code>). We rebuilt the BB6 branch at <code>e4a955c</code> with Coq 8.20.1 on 2026-12-09 and the rewritten proof compiles: <code>Print Assumptions</code> reports no axioms. </p>
       </div>

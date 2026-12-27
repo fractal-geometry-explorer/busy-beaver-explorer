@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LA_0RC1LF: how much the last block of five protects",
+ "text": "For 1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA, a block of five 1s next to the leftmost block seemed to protect the machine from halting. Part of that is now proved: rare moves that arrive far apart always leave the five in place, and on the shortest list so does any group of up to five. But the protection has a limit. Twelve rare moves close together can halt the machine. This corrects an earlier note that said no group of up to twelve could. What is needed now is a bound on how many rare moves can arrive close together.",
+ "rests": "Lean kernel (lean/LeftEnd.lean) for the proved part; computation (c/groups.cpp) for the rest",
+ "machines": ["1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA"]
+}

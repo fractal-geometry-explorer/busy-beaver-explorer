@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "The 3/2 ladder map proved in Lean for three holdouts, with a condition under which they never halt",
+ "text": "The map from stage to stage of the three holdouts that share one 3/2 table is now a theorem for every prefix and every length of the main block, not a fit: a main block of m blocks is rebuilt as about 3m/2 blocks, only the parity of m reaches the prefix, and each visit to the prefix uses a fixed number of blocks. It follows that each machine never halts if its main block is at every stage as long as the visits need. The condition holds at the 30,000 stages computed for each run; proving it for all stages is an open question about a 3/2 map. The rungs of the ladder themselves follow the same kind of map as far as computed.",
+ "rests": "Lean kernel; compiled evaluation for five of the twelve rung computations; the 30,000 stages and the rule for the rungs are trusted computation",
+ "machines": [
+  "1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---",
+  "1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA",
+  "1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---"
+ ]
+}

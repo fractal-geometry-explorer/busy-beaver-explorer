@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "One table, three runs: the halt is kept away by the length of the rounds",
+ "text": "1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- and 1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA--- are one table started in two states (a third start is the mirror of 1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB), and their runs do not meet in 4&times;10<sup>10</sup> steps. The table is a left pass on pairs and a carry with nine words, and it halts exactly when a carry starts on 11; the counter is a list of base-3 digits on the pair grid. The halt is not excluded by the shape of the tape: 3 of 617 reset tapes would halt if the main sea were a short odd length (below 86 pairs where the run has 750 or more), so no closed set with free sea lengths exists and a proof needs the round map. Both machines stay open.",
+ "rests": "computation",
+ "machines": [
+  "1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---",
+  "1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---"
+ ]
+}

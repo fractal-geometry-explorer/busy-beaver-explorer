@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LC_0RC0RF: which gates shrink, and how fast",
+ "text": "For 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---: the patterns between two used-up gates come in two kinds. In one all far gates keep their length on average, in the other they drift with typical speed 1/sqrt(period). In every one of 6,400 random starts some gate shrinks, so gates keep running out and no last, stable pattern is to be expected. Two short neighbours would be a coincidence, by a rough estimate one chance in 10^11. The machine is still open.",
+ "rests": "counting with the gate recurrence (c/drifts.cpp); the limits on the speed are proved in Lean for the recurrence; the chance is an estimate",
+ "machines": [
+  "1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---"
+ ]
+}

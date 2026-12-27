@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "structure",
+ "title": "Counter-level rule for 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---: blocks walk to the engine one row per overflow",
+ "text": "The chain of 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- at an overflow is a stack of binary counter levels separated by x3 blocks. A closed rule gives the next overflow's chain: each block moves one row toward the engine unless its level's remaining count is 0 mod 3, the rooms follow from filling to capacity, and a block that catches the one in front absorbs the overflow and the pair disappears. The rule reproduces casc + refill + re-read exactly at all 420 overflows of the run that reach the engine (sizes and rooms), gives the absorbing block and the sizes at the other 44, and is exact on 27,531 random chains. Computed, not proved; what remains open is the engine end.",
+ "rests": "computation (the rule against the Python ports of lean/Ovf.lean and lean/Reread.lean)",
+ "machines": [
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---"
+ ]
+}

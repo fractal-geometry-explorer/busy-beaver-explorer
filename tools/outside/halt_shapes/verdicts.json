@@ -1,0 +1,302 @@
+{
+ "A long P2 never carries through every counter level": {
+  "kind": "same",
+  "text": "The shape is a tape 4 steps before the halt. Our theorems follow the halt much further back, to a +3 that carries through the whole counter, so the shape adds nothing."
+ },
+ "The counter is never exactly 2^(B-1) at a one-block anomaly": {
+  "kind": "one-way",
+  "text": "Our proof has one direction: no halt unless the orbit reaches the named case. The shape is the tape at the end of such a case. That it halts was never in doubt; what is open is whether the orbit gets there."
+ },
+ "No anomaly with a gap 3q pending, and no word-end collision with too much fuel": {
+  "kind": "not decoded",
+  "text": "The statement speaks about their step function on an index we could not sample. By its text it only repeats that the machine halts where their map stops."
+ },
+ "No lone 1 is born in the rule-102 bulk": {
+  "kind": "warning",
+  "text": "These are DeepMind's own counterexamples: tapes inside the set of tapes they reason with that do halt. So the form of the tape alone cannot prove this condition; a proof has to use the sizes that occur in the run. Here all their shapes hold 1 0 0 at the head, the hole that our halts-iff names."
+ },
+ "No inside 000 in the (1110)^n particle system": {
+  "kind": "one-way",
+  "text": "The shape is the halting word our reduction already ends in. It gives no reason why the run avoids it. Their shapes are the pattern 0 0 0 (1 0 0 for the third machine) and the same pattern met 7 steps later at the end of a runner."
+ },
+ "No block of zeros gets a halting size": {
+  "kind": "one-way",
+  "text": "The shape is only the last step before the halt. Our proof has one direction: no halt unless the orbit reaches the named case. The shape is the tape at the end of such a case. That it halts was never in doubt; what is open is whether the orbit gets there."
+ },
+ "Every overflow cycle lands on another block list": {
+  "kind": "same",
+  "text": "Their families are the last sweeps before the halt, with odd runs at the head. Our Lean overflow laws already cover every run up to 14, which is more."
+ },
+ "The parity law of the 0-runs": {
+  "kind": "used",
+  "text": "DeepMind's shapes are complete: every halt passes one of them. That pointed at the one step here that rested on reading the table, and it is now a Lean theorem (`halts_blank_iff_B`, `lean/OnlyWayIn.lean`): the machine halts if and only if the run reaches B> 0 0 1. The parity law itself is untouched."
+ },
+ "No round's cascade halts at the word's right end": {
+  "kind": "same",
+  "text": "The shapes 1 1 1 and 1 1 1 1 at C are the word our visit law already names. They give no reason why the cascade misses the end of the word."
+ },
+ "The 3-adic phase orbit never reaches a halt": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "The zone never reaches the right end": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "The Pascal bulk never sends 303 copy bits in a row": {
+  "kind": "same",
+  "text": "Their shapes are the words our zone automaton stops on. The open part is how many copy bits the bulk sends in a row, and no shape speaks about that."
+ },
+ "Every change of stage returns to the stage layout": {
+  "kind": "warning",
+  "text": "These are DeepMind's own counterexamples: tapes inside the set of tapes they reason with that do halt. So the form of the tape alone cannot prove this condition; a proof has to use the sizes that occur in the run. They confirm that a change of stage has to be followed on real tapes."
+ },
+ "RoundGood: six start-twin pairs": {
+  "kind": "same",
+  "text": "The shape is where the machine started in A halts. Our pair theorem already treats it as the halting case; RoundGood is about earlier moments, where the two runs differ."
+ },
+ "F05 twin windows: ten pairs": {
+  "kind": "same",
+  "text": "Already used: `lean/Twin.lean` of each pair counts a 1 left of D as a halt of both machines. The board's condition was written more strictly than the proof needs: a 1 left of D does not have to be excluded. The board text is corrected."
+ },
+ "Antihydra": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "N is a power of two at a super step": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "A Euclid coincidence": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "A carry of value 2^t - 1 or 2^t - 2 at the end": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "The orbit of 4 lands on 5·2^k - k - 6": {
+  "kind": "not decoded",
+  "text": "No tape could be sampled. Their rules 4 and 5 are the two stops of the map, which our halts-iff already covers."
+ },
+ "A power of two reaches the left end": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "The recursion G meets G(4) before G(6)": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "DeepMind's map visits m = 3b + 1": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "A zigzag starts on a halting row": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "n + 2 a power of two": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "p + 3 a power of two": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "F10's halving map reaches a critical frame": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "Unary blocks used up together": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "A term D_k is a power of two": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "A phase ends in the halting residue": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "The two binary counters reach a corner": {
+  "kind": "not decoded",
+  "text": "No tape could be sampled. By their text the statements say that the two overflow cases halt, which is the corner of our theorem."
+ },
+ "The fold map reaches a halt": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "The remainder m_j is 0": {
+  "kind": "not decoded",
+  "text": "No tape could be sampled. Their rules 4 and 5 are the stops of the map, which our halts-iff already covers."
+ },
+ "The base 31/10 walk runs out at the wrong place": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "A halting odd pool without a bracket": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "A reset with 2u = v": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "The orbit of 1 hits a threshold": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "A doubling leaves exactly one pair": {
+  "kind": "not decoded",
+  "text": "No tape could be sampled. Their rules 1 and 8 are the stops of the map, which our halts-iff already covers."
+ },
+ "An overflow lands on (d, M, 2^(d+1) + 1)": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "A near-power-of-2 chain": {
+  "kind": "not decoded",
+  "text": "No tape could be sampled. Their six halting rules are the stops of the map, which our halts-iff already covers."
+ },
+ "Z_k with k odd and n = 12k + 9": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "The counter a runs out": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "The wall counter y returns to 0 off a multiple of 3": {
+  "kind": "one-way",
+  "text": "Our proof has one direction: no halt unless the orbit reaches the named case. The shape is the tape at the end of such a case. That it halts was never in doubt; what is open is whether the orbit gets there."
+ },
+ "Three- and four-counter budgets": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "Small reductions to a two- or three-number orbit": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "E(x, 0) or E(x, 1)": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "Event maps with a counter run-out": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "Epoch maps that halt when m runs out": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "A push run starts at a + 3 = 2^m": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "A first block reaches 1": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "DeepMind's map reaches A(a, a)": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "Translated counters: the higher level": {
+  "kind": "warning",
+  "text": "The first shapes, 1 0 0 1 at C with whole blocks before it, are the known halting word. Longer members show that a gap of exactly the wrong length halts, which fits our finding that no invariant may forget gap lengths."
+ },
+ "Base-5 wall counters: two mergers close together": {
+  "kind": "one-way",
+  "text": "Their shapes are the last sweep over a solid wall. No halts-iff onto the merger condition is proved here, and the shapes do not give one: they say nothing about how two mergers make such a wall."
+ },
+ "Two global events": {
+  "kind": "no help",
+  "text": "The shape is the last step before the halt. The two missing facts are about growth over the whole run."
+ },
+ "The head never meets the dangerous block in the bouncing phase": {
+  "kind": "same",
+  "text": "The shape is the halting word our reduction already ends in. It gives no reason why the run avoids it."
+ },
+ "A 4/3 round map reaches a halting tail": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "The clock-and-word phase map reaches a halt": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "The token map stops at a parity defect": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "Nested counter: a closed set of round templates": {
+  "kind": "no help",
+  "text": "Their shapes are single last stages of a halt, of the kind `wall_halts` already proves for all lengths. What is missing is a closed set of round templates."
+ },
+ "Hole-wandering blocks: the arithmetic machine stays in its domain": {
+  "kind": "one-way",
+  "text": "The shapes are the last two steps before the halt. Our proof needs three events in a row much earlier; no shape reaches back that far."
+ },
+ "A Long49-style counter behind doublers": {
+  "kind": "no help",
+  "text": "One shape holds 0 1 1 0, the damaged doubler. The missing piece is a lower bound on how often the counter is called."
+ },
+ "A jump leaves an unsafe remnant": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "Every overflow excursion returns to the between-overflow invariant": {
+  "kind": "no help",
+  "text": "The shape is the halting transition itself."
+ },
+ "No wall runs into a frozen 01 wall": {
+  "kind": "no help",
+  "text": "The shape, A> 1 1, is one step before the halt, and other ways to halt exist beside it. That a halt needs a frozen 01 wall still rests on simulation."
+ },
+ "The up/down counters' rebuild walk always stops below the top": {
+  "kind": "one-way",
+  "text": "For the second machine the shape is the last 3 steps before the halt; the other one was not decoded. Our proof has one direction: no halt unless the orbit reaches the named case. The shape is the tape at the end of such a case. That it halts was never in doubt; what is open is whether the orbit gets there."
+ },
+ "No rebuild next to an empty block": {
+  "kind": "warning",
+  "text": "These are DeepMind's own counterexamples: tapes inside the set of tapes they reason with that do halt. So the form of the tape alone cannot prove this condition; a proof has to use the sizes that occur in the run. What makes an empty block is not in them."
+ },
+ "No left tape leads to a halt": {
+  "kind": "same",
+  "text": "Our theorem names the exact word on which the machine halts. Their shapes are the last 1 to 11 steps before a halt."
+ },
+ "Every fork is safe": {
+  "kind": "same",
+  "text": "Their shapes are the last steps before a halt. Our `halt_needs_fork` and `halt_needs_word` name a necessary shape further back."
+ },
+ "The long unit never runs out": {
+  "kind": "warning",
+  "text": "These are DeepMind's own counterexamples: tapes inside the set of tapes they reason with that do halt. So the form of the tape alone cannot prove this condition; a proof has to use the sizes that occur in the run. Their five shapes are the last unit with 3, 2 or 1 1 left, which is what `halt_needs_short` excludes."
+ },
+ "The game on two lists never stops": {
+  "kind": "same",
+  "text": "Their two shapes are the last 2 and 6 steps before the halt, and our game already stops exactly on its bad patterns."
+ },
+ "No turn at the left end faces a dead word": {
+  "kind": "same",
+  "text": "Their shapes are the last steps before a halt. Among them are short tapes with three 0s right after 1 0 pairs, the form of the dead words in our `halts_iff`."
+ },
+ "The stage pair never meets 000 1 in state D": {
+  "kind": "warning",
+  "text": "These are DeepMind's own counterexamples: tapes inside the set of tapes they reason with that do halt. So the form of the tape alone cannot prove this condition; a proof has to use the sizes that occur in the run. The stage pair has a proved joint tape language; the shape 1 D> 1 is a halt of both machines, not the window 0 0 0 D> 1 that is open."
+ },
+ "No overflow stream reads 10111 before the room runs out": {
+  "kind": "iff",
+  "text": "Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there."
+ },
+ "The odd token at the right end does no harm": {
+  "kind": "same",
+  "text": "Their shapes are the last 2 to 5 steps before a halt, and our token models already give the exact halting conditions."
+ },
+ "The head never comes back to the right end": {
+  "kind": "same",
+  "text": "All shapes stand at the right end of the tape, as our theorem says they must. How deep the trips go is not in them."
+ }
+}

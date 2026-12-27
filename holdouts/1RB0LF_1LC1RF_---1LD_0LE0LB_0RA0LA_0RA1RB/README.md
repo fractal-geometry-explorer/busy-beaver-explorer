@@ -85,6 +85,9 @@ tape; `no_halt_1e95`, no halt in the first 10^95 steps, by kernel evaluation of 
 **Heuristic.** Resets 8 to 10, the level-up rule, and the reset rule of `py/reset_sim.py`, which follows the orbit
 through 2,999 resets without a halt (below).
 
+**Lean, halts-iff** (`lean/Hybrid.lean`, 23 December 2026): `halts_iff_hybrid`, the machine halts from blank tape if
+and only if the hybrid run (the proved map, with cell steps where it has no answer) reaches `halt`. No hypothesis.
+
 **Open.** Whether it halts. The Lean reset map covers the cases the orbit has met so far, and some digit lists that
 the orbit has not met halt; nothing yet shows that the orbit stays in the covered cases forever.
 
@@ -277,6 +280,34 @@ random ones gives a phase that emits nothing in 6,477 of 6,540 tries. So the orb
 way: every phase's counter is at least about 1.38 times the bounces it needs to emit its first digit (resets 2 to
 150; the ratio reaches 10^0.14 at resets 15 and 52 and goes no lower). That inequality looks like something an
 invariant could prove. Even with it, the bottom-park equation above would remain.
+
+## Halts-iff with no hypothesis (23 December 2026)
+
+`lean/Hybrid.lean` (axioms `propext`, `Classical.choice`, `Quot.sound`):
+
+```lean
+theorem halts_iff_hybrid : HaltsFromBlank ↔ ∃ k, hrun k ks0 = .halt
+```
+
+The machine halts from blank tape if and only if the hybrid run from the first left-end visit `[1, 2, 1]` reaches
+`halt`. The hybrid run (`tools/lean/TM/Hybrid.lean`) applies the proved map `orbitStep` (the round trips of the
+simple phase, then the reset map) at a left-end visit. Where the reset map has no answer, it writes the tape out,
+runs the machine one step at a time, and reads the tape back as a left-end visit as soon as it is one again. So
+the cases the reset map does not cover are no longer a hypothesis: they are cell steps of the same run.
+`hrun_of_orbit` says that while `orbitStep` answers, the hybrid run is its orbit, so the 101 resets of `lean/Run.lean`
+are its first moves.
+
+**How far the map answers (23 December 2026).** `lean --run lean/OrbitProbe.lean N` applies `orbitStep` along the
+orbit from the blank tape and stops at the first reset the map has no answer for. A long run of it in Lean's
+interpreter (a computation, not a proof; 3 hours, with checkpoints, as the job
+`1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB-reset-map-reach` of the project's long-run tool) answered every reset
+through number 8,543 and was stopped there because its state had grown to 150 MB (26,496 runs of digits). The
+Python rule `py/reset_sim.py` had followed 2,999. So no reset on the orbit is known to be uncovered, and up to there
+the hybrid run never needs a cell step. The cases the map does not cover (the `end-partial` ending, bottom parks,
+the halting lists of `py/halt_check.py`) have only been seen on digit lists the orbit has not met.
+
+The machine is still open. The theorem moves the halting question to the hybrid run and does not answer it; a halt
+can only come from a cell step in a reset the map does not cover.
 
 ## Pages
 

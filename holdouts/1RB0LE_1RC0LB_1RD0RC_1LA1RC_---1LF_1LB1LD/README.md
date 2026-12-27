@@ -1,5 +1,8 @@
 # 1RB0LE_1RC0LB_1RD0RC_1LA1RC_---1LF_1LB1LD
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 173433. One of the six-state holdouts whose halting from blank tape is open. Group G01.
 **Family:** Antihydra-like: A → (3A+g)/2 or a push A → (A+g)/4 on a growing list of (1101)^n blocks, g = 6 + sum b_k/2^k.
 

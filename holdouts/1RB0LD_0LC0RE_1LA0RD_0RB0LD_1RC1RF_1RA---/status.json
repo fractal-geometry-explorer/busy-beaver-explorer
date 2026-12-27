@@ -10,7 +10,7 @@
  "intro": [
   "This six-state machine is a holdout of the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 9 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
   "<b>The question is open.</b> In its first regime the machine is exactly two counters fed by one engine: per pair of visits the left side gets 3 (binary) and the right side gets 1 (base 3); these event rules are proved in Lean for every size (kernel), and a simulator built on them reproduces the run step for step through the first regime (computed, <code>py/phase1.py</code>). Each overflow of the left counter changes the layout and writes junk into the base-3 side; halting needs one of the sweeps after an overflow to find three 1s, which has not happened in 3.02&middot;10<sup>119</sup> steps (an exact accelerator that jumps from overflow to overflow, checked against direct simulation; 704 close calls, every one <code>1 1 0</code>)."
  ],
@@ -222,6 +222,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 10<sup>1,579</sup> steps (accelerated run, DeepMind's reduction)",
+   "text": "The map in DeepMind's proof for this machine (google-deepmind/cryptids, Lean), written out by hand from the rules inside the proof (<code>tools/outside/counters/odometer.py</code>) and run by <code>tools/outside/counters/run.py</code>, makes 20,733,952 macro steps without a halt, in 280 seconds. That is more than 10<sup>1,579</sup> machine steps, counted only from the most visits that one round pays to one place of the odometer. The program is tested, not proved: every one of its rules, from hundreds or thousands of random states, equals a direct run cell for cell. It says nothing about later steps.",
+   "where": "<code>python3 tools/outside/counters/run.py run 280 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---</code>"
+  },
+  {
+   "level": "trusted",
    "title": "704 close calls, all 1 1 0",
    "text": "E1 fires 704 times in that run, never inside a jump: always in the direct stretch after a left-end visit. Each of the 701 with a logged context has B on a 1, E on the next 1 and then a 0. Per visit their number grows slowly (302 in the first 100 visits, 412 in the last 100).",
    "where": "<code>py/blockjump/results/nearmiss.txt</code>, <code>py/blockjump/nearmiss.py</code>"
@@ -231,6 +237,30 @@
    "title": "Can a reset sweep find 1 1 1?",
    "text": "The machine halts exactly when B meets 1 1 1. The event rules never do; every one of the 704 close calls up to 3.02&middot;10<sup>119</sup> steps is in a sweep after a left-end visit and reads 1 1 0. What decides it is what those sweeps find in the junk of the base-3 side, and no rule for it is known.",
    "where": "README, Next steps"
+  },
+  {
+   "level": "kernel",
+   "title": "One round of the run is one map on a word",
+   "text": "Between rounds the tape is a word on the right of the head, the cells 0, 0, 1 in the direction away from it (the head on the second, in state C) and blank beyond. One round puts 10 in front of the word and visits it once: a visit starts in state E on the 0 next to the word and ends in state D when the head leaves that 0 on the other side. The run gets there at step 13 with the word 1. If every round's visit ends, the machine never halts; if one halts, so does the machine. Every machine with the same six table entries (up to names and mirror) has this form, 13 open ones here.",
+   "where": "<code>not_halts_of_rounds</code>, <code>halts_of_round</code>, <code>lean/Push.lean</code>; the general theorem is <code>tools/lean/TM/Push.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A halt needs a round that leaves a word that is not made of whole digits and separators",
+   "text": "Call the word of a round clean if it is made of the digits 010, 110, 100 and the separator 1010, with blank tape behind. A round that starts from a clean word always ends, so the machine cannot halt in it. If every round leaves a clean word, the machine never halts. A round can leave one cell out of step, and only a later round that runs into it can halt.",
+   "where": "<code>round_ends</code>, <code>not_halts_of_clean_rounds</code>, <code>lean/Front.lean</code>; the general theorem is <code>tools/lean/TM/Front.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>112</sup> steps",
+   "text": "What a round leaves is worked out by a short program on digits and separators. It carries the number of visits still to be made: a separator doubles it, a digit divides it by 3. If the program never stops, the machine never halts, and it can stop only where the visits have run out in front of a digit. The Lean kernel runs its first 200 rounds.",
+   "where": "<code>runs_long</code>, <code>not_halts_of_program</code>, <code>lean/Front.lean</code>; the program is <code>tools/lean/TM/FrontRun.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "8,000 rounds, more than 10<sup>4769</sup> steps, no halt",
+   "text": "The rounds followed with many visits at once to the common digits and everything else cell by cell. The program agrees with the plain machine on 20,000 random words and on the first rounds of the run. Every word on the way is made of whole digits and separators.",
+   "where": "<code>cd tools/py &amp;&amp; python3 -m bbtools.push run 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- 8000</code> (minutes), <code>python3 -m bbtools.push check</code> (seconds)"
   },
   {
    "level": "trusted",
@@ -247,6 +277,11 @@
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine feeds two counters from one engine: per pair of visits, 3 is added to a binary number on the left and 1 to a base-3 number on the right. Each time the left one overflows the layout shifts and junk piles up on the right. It halts only if a sweep after an overflow finds three 1s in a row; 704 close calls in 3&middot;10<sup>119</sup> steps, all misses, each one two 1s followed by a 0.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "10<sup>1,579</sup> steps",
+    "text": "No halt in an accelerated run (DeepMind's reduction, run as a program)."
+   },
    {
     "level": "trusted",
     "value": "3&middot;10<sup>119</sup> steps",
@@ -360,7 +395,7 @@
    }
   ]
  },
- "summary": "Counts n twice, as 3n in binary on the left and n in base 3 on the right (proved event rules for all sizes); each left overflow shifts the layout and piles junk into the base-3 side, and it halts only if a reset sweep finds 111. An exact overflow-to-overflow accelerator finds no halt in 3.02e119 steps (704 close calls, all 1 1 0).",
+ "summary": "Counts n twice, as 3n in binary on the left and n in base 3 on the right (proved event rules for all sizes); each left overflow shifts the layout and piles junk into the base-3 side, and it halts only if a reset sweep finds 111. An exact overflow-to-overflow accelerator finds no halt in 3.02e119 steps (704 close calls, all 1 1 0). Accelerated run: no halt in 1.00e1579 steps.",
  "family": "G11-T base 2 and base 3 (1RB0LD_0LC0RE)",
  "decision": "open"
 }

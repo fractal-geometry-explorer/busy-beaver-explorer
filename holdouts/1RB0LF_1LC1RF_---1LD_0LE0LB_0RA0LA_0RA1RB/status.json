@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 7 December 2026.",
+ "asof": "Status as of 23 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves (kernel) the simple round trip for every digit list: a 2 is inserted after the first digit and the last digit loses 1. It also proves the reset rule as a function on digit lists, and by evaluating it along the orbit Lean's kernel shows that the machine does not halt in its first 10<sup>95</sup> steps (101 resets; compiled evaluation: 10<sup>986</sup> steps, 1,001 resets); DeepMind's Lean reduction to a run-length stack system is compiled here but decides nothing. Computed: no halt in the first 2.93&middot;10<sup>10</sup> steps; between resets every transition follows that rule (289 of 297 transitions), and the seventh reset, which runs from step 9,477,912 to step 29,332,144,810, ends without a halt. An accelerated run (validated, not proved) follows resets 8, 9 and 10, the last ending near step 1.84&middot;10<sup>15</sup>: at each of them nearly every digit moves up one level of a base-3 ladder. An empirical rule for a whole reset, checked against the real machine on resets 1 to 10 (it predicted the tenth exactly) and on random small digit lists, follows the orbit through 2,999 resets without a halt. Some other digit lists do halt in a reset, so the question is whether the orbit ever reaches one."
+  "<b>The question is open.</b> Lean proves (kernel) the simple round trip for every digit list: a 2 is inserted after the first digit and the last digit loses 1. It also proves the reset rule as a function on digit lists, and by evaluating it along the orbit Lean's kernel shows that the machine does not halt in its first 10<sup>95</sup> steps (101 resets; compiled evaluation: 10<sup>986</sup> steps, 1,001 resets); DeepMind's Lean reduction to a run-length stack system is compiled here but decides nothing. Computed: no halt in the first 2.93&middot;10<sup>10</sup> steps; between resets every transition follows that rule (289 of 297 transitions), and the seventh reset, which runs from step 9,477,912 to step 29,332,144,810, ends without a halt. An accelerated run (validated, not proved) follows resets 8, 9 and 10, the last ending near step 1.84&middot;10<sup>15</sup>: at each of them nearly every digit moves up one level of a base-3 ladder. An empirical rule for a whole reset, checked against the real machine on resets 1 to 10 (it predicted the tenth exactly) and on random small digit lists, follows the orbit through 2,999 resets without a halt. Some other digit lists do halt in a reset, so the question is whether the orbit ever reaches one. <b>23 December 2026:</b> Lean proves with no hypothesis that the machine halts if and only if a hybrid run (the proved map, with cell steps where it has no answer) reaches a halt; the machine is still open."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -69,6 +69,12 @@
    "title": "No halt in the first 10<sup>95</sup> steps",
    "text": "Lean's kernel evaluates <code>orbitFrom</code> from the blank tape through the left-end visit after the 101st reset (about 90 seconds). The last 1 of that tape lies about 1.2&middot;10<sup>95</sup> cells right of the head, and after n steps from the blank tape every cell more than n away from the head is blank, so the machine runs at least 10<sup>95</sup> steps without halting.",
    "where": "<code>no_halt_1e95</code> (<code>lean/Run.lean</code>), <code>steps_ge_of_visit</code> (<code>lean/Bound.lean</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "Halts if and only if the hybrid run halts",
+   "text": "The hybrid run applies the proved map from one left-end visit to the visit after the next reset. Where the reset map has no answer it runs the machine one cell step at a time on the written-out tape and reads the tape back as a left-end visit as soon as it is one again. Lean proves, with no hypothesis, that the machine halts from blank tape if and only if this run reaches a halt (<code>halts_iff_hybrid</code>; axioms propext, Classical.choice, Quot.sound). While the map answers, the hybrid run is the map's orbit (<code>hrun_of_orbit</code>). This does not decide the machine.",
+   "where": "<code>holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/lean/Hybrid.lean</code>, on <code>tools/lean/TM/Hybrid.lean</code>; <code>sh holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/lean/check.sh</code>"
   },
   {
    "level": "native",
@@ -147,6 +153,12 @@
    "title": "The resets are ternary odometers",
    "text": "During a reset the tape is a row of blocks <code>0 1 0 1^4 (0 1 1)^n</code>, and the block sizes n are almost all of the form 3<sup>k</sup>&minus;1: 2, 8, 26, 80, 242, 728, 2186, 6560, 19682, 59048, 177146, 531440. Snapshots every 2&middot;10<sup>8</sup> steps of the seventh reset show a front moving left through the row in which three neighbouring blocks of size 3<sup>k</sup>&minus;1 become one block of size 3<sup>k+1</sup>&minus;1 (for example six blocks of 80 become two of 242, then three of 728 one of 2186), with one irregular block at the front. Left of the front the reset leaves the low levels untouched: 99 blocks of level 0, 78 of level 1 (size 2), 74 of level 2 (size 8) at step 4&middot;10<sup>9</sup>. So a reset is a carry running through a base-3 counter, the setting of the level-tower (H2) arguments, not a closed-form quadratic era.",
    "where": "<code>tmrun 1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB 4000000000 every 200000000</code>, compressed by repeated words; <code>rsim_longrun.py</code> snapshots"
+  },
+  {
+   "level": "heuristic",
+   "title": "Draft rule table (batch decode pass, 2026-12-21): mostly",
+   "text": "At 10^9 steps the visits to the tape ends follow 105 kinds of change, and the 10 most common cover 98% of them, so the run inside a phase is a short rule table (below). Changes stay near the ends (only 5% of visits reach the far half; median 3 words changed). The number of words on the tape keeps growing (1 → 680 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^10 steps; between its phase starts there are 28 kinds of change in 46 phases. Commonest kinds: R-end visits B→B (8177 times): x0 at N3 → x0 − 1; x1 at N1 → x1 + 2 | R-end visits B→B (5871 times): x0 at M → x0 − 1; x1 at M → x1 + 3; x2 at N1 → x2 − 1 | R-end visits B→B (4263 times): x0 at N7 → x0 − 1; x1 at N5 → x1 + 3; x2 at N1 → x2 − 1.",
+   "where": "<code>holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
   },
   {
    "level": "open",
@@ -262,6 +274,17 @@
     "heading": "What is proved",
     "html": [
      "<p><b>Lean (kernel):</b> the simple round trip for every digit list, with its exact cost (12 times the sum of the digits after the first, plus 29 steps); the halting configurations; no halt in 10<sup>7</sup> steps (generated). DeepMind's Lean proof that the machine reduces to a stack system of runs of 1s is compiled here; it decides nothing by itself. <b>Computed:</b> no halt in 2.93&middot;10<sup>10</sup> steps. <b>Observed:</b> resets 8 to 10, and the level-up rule d &rarr; 3d&minus;2. <b>Open:</b> the tail of a reset, and the decision.</p>"
+    ]
+   },
+   {
+    "id": "draft-rules",
+    "eyebrow": "Batch decode pass",
+    "heading": "Draft rule table",
+    "html": [
+     "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/DRAFT_RULES.md</code>.</p>",
+     "<p>At 10<sup>9</sup> steps the visits to the tape ends follow 105 kinds of change, and the 10 most common cover 98% of them, so the run inside a phase is a short rule table (below). Changes stay near the ends (only 5% of visits reach the far half; median 3 words changed). The number of words on the tape keeps growing (1 → 680 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10<sup>10</sup> steps; between its phase starts there are 28 kinds of change in 46 phases.</p>",
+     "<p>Words: <code>a = 110</code>, <code>b = 0101111</code>, <code>c = 0110110</code>, <code>d = 1</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>8177</td><td>R B→B</td><td>N3 a, N1 a</td><td></td><td>x0 at N3 → x0 − 1; x1 at N1 → x1 + 2</td></tr><tr><td>5871</td><td>R B→B</td><td>M a, M a, N1 a</td><td></td><td>x0 at M → x0 − 1; x1 at M → x1 + 3; x2 at N1 → x2 − 1</td></tr><tr><td>4263</td><td>R B→B</td><td>N7 a, N5 a, N1 a</td><td></td><td>x0 at N7 → x0 − 1; x1 at N5 → x1 + 3; x2 at N1 → x2 − 1</td></tr><tr><td>265</td><td>L D→D</td><td>N0 c, F1 a</td><td></td><td>x0 at N0 → x0 + 1; x1 at F1 → x1 − 1</td></tr><tr><td>262</td><td>R B→B</td><td>F0 b, N1 a</td><td></td><td>x0 at F0 → x0 + 1; x1 at N1 → x1 − 1</td></tr><tr><td>169</td><td>R B→B</td><td>M a, N1 a</td><td>at M: <code>0 d^*</code> &rarr; <code>∅</code></td><td>x0 at M → x0 + 3; x1 at N1 → x1 − 1</td></tr></tbody></table></div>"
     ]
    }
   ]

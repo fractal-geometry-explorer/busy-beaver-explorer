@@ -64,3 +64,279 @@ None closes. Each reaches a halting configuration in its abstraction, which says
 `lean/Route.lean` (kernel, written by `py/route.py`): `halt_route`, two steps before any halt the machine is in one
 of: D with 1 two left, 1 left, 0 under the head.
 
+
+## Sweep rules (24 December 2026)
+
+`TRANSDUCERS.md` (written by `tools/sweep-transducer/report.py`) cuts the run into sweeps and gives each direction
+as a finite transducer over crossing sequences; `lean/Transducers.lean` (written by `leangen.py`, checked by
+`lean/check.sh`) proves every transition, every path and the block rewrites of every cycle. These are the first
+proved sweep rules of this machine. Not done: reading the units `(01)^k 0` and `(110100)^k 110 (010011)^j` as words of these transducers. Most turns (145,000 of 145,400 in 3e7 steps) are inside the tape, so the next step is the list of turn walls in `TRANSDUCERS.md`, not the ends.
+
+## The tape as a list of units (24 December 2026, evening)
+
+`py/trail.py` takes a snapshot each time the head reaches a new cell on the right in state D. Half of these (69
+of 137 in 4e6 steps) are exactly `1 (01)^k1 0 (01)^k2 0 ...`, a list of numbers k. Between two such snapshots
+2 to 9 new units appear on the left, the last 4 to 44 units change, and the others (110 of 155 at the end) stay:
+they are k = 12 (86 times), 3 and 21 (12 times each), in the order `12 12 12 12 21 12 12 12 12 3 ...`. The units
+that still change have other sizes (9, 11, 15, 6, 18, 8, 14, 54, ...). Measured, not proved; the rule that makes the
+order of 3, 12 and 21 is not decoded.
+
+### The units that still change come in pairs (24 December 2026, night)
+
+Read from the right end, the last unit of every snapshot is 15 and the one before it is a multiple of 3 that
+goes down by 3 from one snapshot to the next (57, 54, 51, 48, 45, 42) and is set back up when it takes in the pair
+on its left. Left of it the units pair up as (b + 9, b) with b = 3, 6, 9, 12 or as (b, b) with b = 3, 6, 9:
+`... 18 9 6 6 18 9 9 9 9 9 15 6 18 9 57 15`. Between two snapshots one or two pairs carry a unit that is 1 short
+(`17 6`, `14 3`, `9 8`, `5 3`, `21 11`): a defect that moves left through the pairs and lowers them by 3 as it
+passes, `18 9` to `17 6` to `14 3`, `9 9` to `8 6` to `5 3`, after which the pair is gone. The part that stays
+is made of the largest sizes, 12 and 21. This is a description of 49 snapshots, not a rule: what sends
+a defect, and whether the last unit can run out, is not decoded.
+
+### The rule at the very end, exact on the run (24 December 2026, late)
+
+A snapshot that is a list of units ends `... a b x 15`. From one such snapshot to the next (`py/last_pair.py`,
+126 of 126 over 2e7 steps):
+
+- x goes down by 3;
+- if b is more than 3, the pair (a, b) becomes (a - 1, b - 3) when a is a multiple of 3 and (a - 3, b - 3)
+  otherwise: `18 9`, `17 6`, `14 3`; `9 9`, `8 6`, `5 3`;
+- if b is 3, the pair is taken in and x gains a - 3 (a a multiple of 3) or a - 5 (otherwise): `12 3` and `14 3`
+  give 9, `21 3` and `23 3` give 18, `3 3` and `5 3` give nothing.
+
+So x is a budget: a pair that arrives as (b, b) costs it b in all, a pair (b + 9, b) changes it by 9 - b, and
+`12 3` or `21 3` add 6 or 15. On the run x went from 27 to 135 in 2e7 steps and the last unit was always 15.
+
+Further left the same thing happens more slowly and with more cases: a pair first loses 1 from its second unit
+(`9 9` to `9 8`, `18 9` to `18 8`, `21 12` to `21 11`), then becomes the pair 3 lower (`6 6`, `15 6`, `18 9`),
+sometimes both in one round; and a pair whose second unit has run out joins the next one, which is where the
+pairs (b + 9, b) come from (`12 2` and `9 9` become `18 9`). These are read off 40 snapshots and not checked
+by a script. Not decoded: which pairs are hit in a given round (it looks like a counter: the further left, the
+less often), and therefore what arrives at the end. Halting is not decided: the question is whether x can run
+out, and that depends on the supply of pairs.
+
+### One sweep as a finite rule, and where a halt would come from (24 December 2026, evening)
+
+Take the tape each time the head comes back to the left end, and write it as a list of marks: `|` for a boundary
+between two units, `S` and `T` for the places where the next right sweep would stop (A on a 1, D on a 0). The last
+mark is the `T` at the right end. The head goes right to the leftmost `S` or `T`, then back. On the way back each
+mark moves by 6, 4, 3 or 1 cells, chosen by a small finite automaton that reads only the distance to the next mark mod 6
+(tables `NEXT`, `MOVE`, `LEFT` in `py/sweep_rule.py`). Nothing right of the stop changes. This includes the hits
+further left: a pair is hit whenever a sweep stops or turns a boundary into an `S` there.
+
+- Run freely from step 20,520 to step 2*10^7, the rule and the machine agree on every mark at all 2,044 arrivals
+  (`python3 py/sweep_rule.py 20000000`). Alone it runs 40,000 sweeps and always has a rule; the last long unit is
+  then 2,833 long (`--far 40000`).
+- It also holds on tapes that are not in the run: 429 of 429 with one unit removed near the left end
+  (`py/edited_tapes.py`).
+- **The danger.** If a boundary sits 4 cells after an `S`, the next marks are `T S S` followed by a halt when the
+  boundary left of the `T` is 1 mod 6 away. Tapes edited to have such a boundary halt in 32 of 33 cases.
+- **What it takes.** `py/unit_closure.py` collects all triples of neighbouring marks that sweeps can produce
+  (distances above 10 only mod 6). If the last long unit never gets as short as 4, the set closes at 449 triples and
+  every case has a rule. Without that assumption it closes at 488 triples and the only case without a rule is the
+  boundary 4 cells after an `S`.
+
+So, by this closed set (now replaced by a Lean proof, `lean/Closed.lean`, see below), the machine can halt only after the last long unit has shrunk to
+4 or less. That unit is the budget x of the section above: it loses 3 per round and is fed by the units arriving
+from the left.
+
+**Not found yet:** a proof that x stays large. What was tried and measured (`py/unit_balance.py`):
+
+- *Short patterns are not enough.* In 60 of 60 random tapes with x near 150 in which every four neighbouring marks
+  occur in the run, x is used up and the sweep reaches the dangerous case. With pieces of 11 or 21 marks it is still
+  11 of 60. So no argument that looks only at a few neighbouring units can work, and a linear program for
+  a weight on triples to quintuples of marks (unit sizes exact up to 9) indeed has no solution. With sizes exact up to
+  21 it did not finish.
+- *What keeps x up is a long-range order.* In the settled part 3 and 21 strictly alternate, with an even number of 12s
+  between them, so the units average 12 (1,142 units of 12, 169 of 3, 169 of 21).
+- *x follows a balance.* x plus the sum of (unit - 12) over the units to its left rises by about 1 per visit to the
+  right end (25 to 1,123 for x over 1,051 visits). The difference between x and this balance stayed between -33 and 179.
+
+The next step is therefore to prove the alternation of 3 and 21 at the left end, and then to bound the
+difference between x and the balance.
+
+### The machine as a chain of units, and what the alternation rests on (24 December 2026, night)
+
+A sweep reaches a boundary only by passing everything right of the stop first, so the sweep rule can be sorted by
+unit instead of by sweep. Each unit then reads a stream of letters P, Q, R, T from its right neighbour and sends one
+to its left neighbour (`py/unit_chain.py`):
+
+| unit u | P | Q | R | T |
+|---|---|---|---|---|
+| 0 mod 3 | send Q | send P | send P, u - 1 | - |
+| 2 mod 3 | send P R, u - 2 | send R, u + 1 | - | send P, u + w - 2 |
+
+A unit of size 2 that reads P sends P R T and vanishes, together with its right neighbour w, into its left neighbour.
+The long unit x loses 3 per round and sends R P. The left end reads P and Q and writes the units 3, 12 and 21.
+Checked: 375 of 375 single rounds, and a free run over 375 rounds that ends with all 932 units equal; 1,500 more
+rounds then run without a missing case (x = 2,136 at the end, never below 417).
+
+- **Alternation follows from pairing.** Suppose the letters that reach a settled boundary come in pairs PQ or QP. A
+  settled unit swaps P and Q, so all settled boundaries then have paired letters. Going through the states of the
+  left end with both kinds of pair, a 3 can only be followed (after 12s) by a 21, and a 21 by a 3.
+- **The pairing is measured, not proved.** It held at all 63 sampled boundaries that read P/Q letters, followed for
+  up to about 3,000 letters (11 more sampled marks were short-lived stop marks that read none). In the runs above the left end never
+  met a letter that breaks the alternation.
+- **Short letter words are not enough here either.** The words of up to 6 letters that units can produce close, but
+  the closed set contains nearly all P/Q words, because it lets a unit vanish at a moment its size does not allow. A
+  proof must tie the letters a unit reads to the units that the left end wrote from earlier letters.
+- **How x is used up.** An R travels left through the units. At each unit it takes 3 if the next letter is P and
+  nothing if it is Q, until a unit of size 3 vanishes and absorbs it. This is what a bound on x has to count; no
+  bound is proved.
+
+### Groups of two units: the pairing proved for the chain (24 December 2026, late night)
+
+Left of the long unit, taken from right to left, the units group in twos of sizes (3b, 3b + 9d) with b >= 1, d >= 0.
+Write a = PQ, b = QP, r = PR for the letters between groups (`py/unit_groups.py`):
+
+| the group | reads a | reads b | reads r |
+|---|---|---|---|
+| holds no r | sends a | sends b | sends a, now holds r |
+| holds an r | sends b r, size b - 1 | sends r | sends b r, size b - 1 (only next to the long unit) |
+
+When b would reach 0 the group vanishes: it sends b a (or b, and the new r moves on), and its d goes to the group on
+its right, or 9d to the long unit. The table follows from the unit table by working through the cases by hand; it
+agrees with the unit chain in 375 of 375 rounds and in a free run of 330 rounds.
+
+**Pairing.** The table only ever sends whole letters a, b, r, so P and Q always come in pairs. What has to be shown is
+that the grouping itself survives:
+
+1. Between groups the words `bb` and `aaa` never occur, and `rr` only as the source next to the long unit. The set
+   of 4-letter words closes under the table at 29 words, with no `bb` and no `aaa` (`words()` in the script).
+2. The left end writes one unit per letter: a 12 when the letter changes, a 3 or a 21 in turn when it repeats. With
+   no `bb`, repeats are only `aa`, so an even number of 12s lies between two of them. So 3 always falls on the first
+   unit of a group and 21 on the second, and every new group is (12,12), (3,12), (12,21) or (3,21): d >= 0.
+3. A vanishing group only adds its d to another, so d >= 0 stays true, and the right unit of a group is always the
+   first to run out.
+
+So, starting from a tape of this form, letters stay paired and **3 and 21 alternate for ever, as long as no r reaches
+the left end** and x does not run out. The start (step 20,520 and the snapshots after it) has this form. This is a proof about the chain,
+by hand plus a small closure; the chain itself rests on the sweep rule (since proved in Lean, see below); the step from sweeps to the chain is measured.
+
+**What is left.**
+
+- *No r reaches the left end.* Measured: in 11,250 rounds an r was held at most 24 groups from the right (looked at
+  every 25th round), while the number of groups grew to 13,063. Not proved.
+- *x does not run out.* Each r removes exactly one group before it disappears, so one group is used up per round
+  (1,500 rounds: 1,501 groups gone, one r fewer on the tape). In threes, x loses 1 per round and gains 3d for every d that reaches it. So x grows if the groups
+  have d above 1/3 on average and the groups in motion stay few. Measured average: 0.46. In letters, `aa` must make up more than 1/6 of all
+  neighbouring letters at the left end; the closed set alone does not give this, since it allows long runs `abab...`.
+
+### An exact count for the supply (24 December 2026, late night)
+
+`py/unit_supply.py` writes down the letters each r reads. Let n be the number of rounds, A and B the letters a and b
+read by all r's so far, and E the number of times an r reads `aa`. No r reads `bb`, so A = B + E up to the ends of the
+words. Each step of an r writes a fixed number of letters, so the left end has received exactly
+
+    n + B letters a   and   n + A - B letters b        (5,000 rounds: 13,250 and 8,329, both exact)
+
+and the condition "`aa` above 1/6 of all letters" becomes **5B - 7E > 2n** (measured: 3.59 n; `aa` is 0.228 of the letters).
+In 5,000 rounds every r read R, then blocks `ba` and `baa`; `aaa` never came. If about every block were `baa`, the
+supply would be zero, so what is needed is a bound on how often `baa` comes.
+
+**Local patterns do not give that bound.** A linear program over all steps of the r's, with the balance of every
+pattern of c + 1 letters as constraints and c letters of context on each side, still allows no supply at all for
+c = 1, 2, 3 and 4 (c = 5 did not finish in the time limit). The program leaves out where the groups of size b = 1 are. (Scratch program,
+not kept.)
+
+**The start matters.** With 1,499 groups of d = 0 put on the tape (letters `abab...`), x loses 1 in every round and an r was
+held 1,270 groups deep. So neither open point holds for every tape of this form; a proof has to use what the machine
+itself writes. In the five starts tried, the newest groups at the left end had d of 0.41 to 0.53 on average.
+
+### Can the incoming tape starve the long unit? (24 December 2026)
+
+Measurements on the chain of groups; nothing in this section is proved except where it says so. Only the group sizes b
+steer the letters, so a tape is given by the gaps between its groups of size 1. Because neither `aaa` nor `bb` is written,
+these gaps are at least 3. The supply (average d of the groups written) has to stay above 1/3.
+
+- **Some tapes starve it.** If the gaps 7, 4, 6, 3, 4, 3 repeat and the r's enter at the right moment, the chain locks into a
+  cycle that writes a supply of 0.324. So "every tape with gaps of at least 3 gives enough" is false. With gaps of at
+  most 6 the same search found nothing below 0.34. (`py/unit_hostile.py`, `c/unit_adversary.cpp`)
+- **One generation later the effect is gone.** The tape written during that cycle gives 0.464 when it is read in turn, the
+  next ones 0.454 and 0.453. In a search from about 20,000 start
+  positions, no written tape followed the bad gaps for more than 17 rounds. (Scratch program, not kept.)
+- **Two and three generations.** An adversary that chooses the first tape freely (gaps up to 7), but must let the chain write
+  the second tape itself, got the supply down to 0.37 at worst; with one more generation in between, to 0.39. These are
+  beam searches of up to 700 rounds, not lower bounds.
+- **The run itself.** In 20 million rounds the chain has supply 0.4534, never below 0.4408 in a stretch of 2,000 rounds. The
+  long unit is at 7,198,334 threes and was never below 12. The deepest r was 56 groups from the long unit, and no r reached the left end.
+  (`c/unit_groups_run.c`)
+- **Short patterns do not exclude the bad gaps.** The run contains every piece of the bad gap sequence up to 7 gaps
+  long, and new pieces keep appearing. It contains none of 10 gaps.
+- **Linear programs still fail** with the group sizes put in: one group with up to 12 letters of context, or up to 4
+  neighbouring groups with 4 letters, allow no supply at all. (Scratch program, not kept.)
+
+**A formula for the tape.** Let T_i be the letters written by the r's number i, i + 1, ... Then T_i = b s(W_i) a U_i, where
+T_(i+1) = W_i U_i, W_i is what r number i reads after its R, and s(a) = ab, s(b) = a (the Fibonacci substitution). It gives the
+letters written in 20 of 20 random tapes. Consequence, by hand: s(W) a contains `aa` exactly once for each b in W. Since W has no
+`aaa` and no `bb`, the letters of a long rewritten piece are at least 1/5 `aa`, more than the 1/6 that is needed. The supply can only fail
+where many letters are never rewritten, that is where many r's in a row die at the first group.
+
+**So the property to prove** is about two generations: a tape that the chain has written from any tape with gaps of
+at least 3 gives a supply above 1/3 when it is read. The searches leave a clear margin. A proof must also bound how deep an r goes.
+
+### Cutting the run into stretches, and the first halting odds (24 December 2026)
+
+Still about the chain of groups; measurements, except for the first point, which follows from the rules by hand.
+
+- **Stretches.** A letter is rewritten by the first held r it meets. So a round's own two letters stay as they are
+  exactly when no older r is left on the tape. Cut the run at those rounds: apart from one letter at the cut, letters of
+  different stretches never mix, and the gain (6 times the number of `aa`, minus the number of letters) is the sum over the stretches.
+- **In the run** 3 million rounds fall into 197,783 stretches. A stretch gains 23.6 on average. The plain losses, stretches of one
+  round (gain -2), are 74,065, or 2.5% of the rounds. The bad tape above has half of its stretches of that kind and loses 0.5
+  per stretch. (`c/unit_stretches.cpp`)
+- **No rule for a single stretch.** With group sizes 1 to 4 chosen freely, a stretch of 60 rounds can have a gain of -69.
+  So "a long stretch gains" is false for free sizes, and a proof has to use which sizes earlier r's leave behind. (Scratch
+  program, not kept.)
+- **The gains look like independent steps.** Over blocks of 1 to 50,000 gaps the variance per gap stays between 1.17 and 1.21,
+  with mean gain 1.588. No memory is visible at any scale. (`py/unit_walk.py`)
+- **Halting odds.** If the steps were random with that mean and variance, a long unit of 7,198,334 threes would ever run out
+  with chance about 10^-8,000,000. This is a heuristic: it assumes the chain describes the machine beyond the rounds
+  that were compared.
+
+This points to a drift that is real but looks random, with no exact rule found that pays for every loss. No proof was found, and the
+two-generation property stays open.
+
+### The sweep rule proved in Lean (24 December 2026)
+
+`lean/SweepRule.lean` proves the sweep rule for the machine itself, for tapes with any number of units of any size
+(kernel-checked, standard axioms only). A tape is a list of units (m, u): the text `(10)^u` and an end mark, written
+as the next right sweep would leave it. `py/unit_rule.py` is the same rule in Python.
+
+- **The rule in one line.** On the way back every mark is in one of the states P, Q, R, F, and a unit u becomes
+  u + g(right mark) - g(left mark), with g = 3 for P and Q, 2 for R, 1 for a P that turns the boundary into an `S`,
+  and 0 for F.
+- `sweep_ok`: if the rule sends the list `its` to `its'`, the machine goes from a tape that reads `its` to one that
+  reads `its'` in finitely many steps, without halting.
+- `start_ok`: at step 18,219 the run from blank tape has such a tape (15 units).
+- `halt_needs_missing_case`: if the machine halts, then the rule, started there, reaches a list for which it has no
+  case. `not_halts_of_invariant`: a property of lists that holds at the start and that every sweep keeps would prove
+  that the machine never halts.
+
+How the proof goes: cut the tape two cells after every mark. There the way back always crosses with the same list
+of states, and the next right sweep always passes in the same state, so each unit is a tile, and tiles of size u and
+u + 3 differ by one turn of a loop.
+
+**Checked against the script.** The rule in Lean and `py/sweep_rule.py` agree after 3,000 sweeps from step 18,219, and the
+Python form agrees at each of 9,000 sweeps. On random unit lists they never gave different answers, and the Lean rule
+covers every list that the script covers (and more). On 61,894 random lists the machine itself did what the Lean
+rule says.
+
+### A halt needs the long unit to be used up: proved in Lean (24 December 2026)
+
+`lean/Closed.lean`, theorem `halt_needs_short`: if the machine halts from blank tape, then after some number of sweeps
+from step 18,219 the tape is *short*: it has only boundaries up to its right end, and either at most two units, or a last
+unit before the end one of size 3 or less. This replaces the claim above that rested on `unit_closure.py`, and it no
+longer rests on anything measured.
+
+- **The pattern.** Look at any three neighbouring units, with their marks and their sizes (exact up to 3, from 4 on
+  only mod 3). In the lists of the run only 836 triples can occur. `sweep_inv`: if a list has this pattern and is not
+  short, the rule has a next list, and that has the pattern too.
+- **The check.** The way back over a list is a finite automaton that carries the unit it stands on, its left
+  neighbour and the last two finished units. A search found the triples and the 4,229 states; Lean's kernel checks that they
+  are closed (about 2 minutes).
+- **The extra case** (a unit of size 2 next to the first unit) needed no new idea, only more tiles in the rule. The other added tiles are
+  for state R, for a `T` with one pair before it, and for a stop at a `T` in the first unit.
+
+**What is left** for this machine is one statement: the long unit never shrinks to 3 or less. It loses 1 per round and
+is fed by the units that arrive from the left; see "An exact count for the supply" and "Can the incoming tape
+starve the long unit?".

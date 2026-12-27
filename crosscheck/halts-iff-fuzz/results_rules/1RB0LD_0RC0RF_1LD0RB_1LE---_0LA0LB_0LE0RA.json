@@ -1,0 +1,52 @@
+{
+ "dir": "holdouts/1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "MachineM",
+  "Exec",
+  "Pieces",
+  "Decode",
+  "ExecData",
+  "Data",
+  "Arrive"
+ ],
+ "lean_exit": 0,
+ "lemmas": 2,
+ "instances": 24,
+ "confirmed": 24,
+ "exact": 24,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "binder type not filled": 16
+ },
+ "tables": {
+  "1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA": 24
+ },
+ "other_theorems": 602,
+ "skip_detail": [
+  "H163738M.Reach.refl: a binder of a type the fuzzer does not fill",
+  "H163738M.Reach.trans: a binder of a type the fuzzer does not fill",
+  "H163738M.atEvent_sound: a binder of a type the fuzzer does not fill",
+  "H163738M.crossWith_L: a binder of a type the fuzzer does not fill",
+  "H163738M.crossWith_R: a binder of a type the fuzzer does not fill",
+  "H163738M.cross_sound: a binder of a type the fuzzer does not fill",
+  "H163738M.halts_of_reach: a binder of a type the fuzzer does not fill",
+  "H163738M.move_sound: a binder of a type the fuzzer does not fill",
+  "H163738M.rule_inst: a binder of a type the fuzzer does not fill",
+  "H163738M.rule_instN: a binder of a type the fuzzer does not fill",
+  "H163738M.runTo_sound: a binder of a type the fuzzer does not fill",
+  "H163738M.run_pos: a binder of a type the fuzzer does not fill",
+  "H163738M.run_sound: a binder of a type the fuzzer does not fill",
+  "H163738M.stepS_sound: a binder of a type the fuzzer does not fill",
+  "H163738M.tryRule_sound: a binder of a type the fuzzer does not fill",
+  "H163738M.tryRules_sound: a binder of a type the fuzzer does not fill"
+ ],
+ "lemma_instances": {
+  "H163738.pack": 12,
+  "H163738.unpack": 12
+ }
+}

@@ -1,5 +1,8 @@
 # 1RB1RE_1LC0RA_1LA0LD_1LB0LF_0RB0LE_0LA---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 48016. Open. **Exactly the mirror image of `1RB0RF_1RC0LD_1RD0RA_1LB1LE_0LB0RE_0RD---` with states A
 and D exchanged**: reflect that machine (L and R swapped) and rename A to D and D to A, and you get this machine's
 table, transition for transition. So this run is that machine's table started in state D (instead of A) on a blank

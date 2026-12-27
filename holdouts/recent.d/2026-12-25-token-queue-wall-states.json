@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "One wall as a machine with 388 states in two token queue machines",
+ "text": "In 1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB a wall that goes over a row of tokens 0, 1 and 2 is a machine with 388 states, bad meetings included. Lean checks the whole table and proves that one wall leaves at most nine empty tokens in a row, or four more than there were, for rows of any length. For larger tokens no finite list is known. Both machines stay open.",
+ "rests": "Lean kernel (WallStates.lean); the case of larger tokens is only searched (wall_states.py)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

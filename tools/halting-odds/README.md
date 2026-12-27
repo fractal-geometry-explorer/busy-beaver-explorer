@@ -37,3 +37,20 @@ proofs give halts iff the map reaches `none`). They come from near-miss logs (`t
 use two more targets: `blocked` (a halting arm's neighbours occur all the time and the arm never) and `receding`
 (approaches die out). `log10_p_ever` is `null` for them. `inject.py` writes both files' rows; a machine in
 `odds_data.py` keeps that row.
+
+**Calibration.** `calibrate.py` scores every decided machine against the last `halting_odds` row it had while open
+(read from git history) and tallies the 8 December snapshot by target, route and confidence. It writes
+`holdouts/odds_calibration.json`; the write-up is [holdouts/ODDS_CALIBRATION.md](../../holdouts/ODDS_CALIBRATION.md).
+
+    python3 tools/halting-odds/calibrate.py .
+
+## What a week of hunting is worth (23 December 2026)
+
+`hunt_value.py` turns the rows of the board's 56 orbit entries into the chance of a halt within one CPU-week and a
+median wait, from the depth reached and the measured speed of each machine's fastest engine, and writes
+[`holdouts/HUNT_VALUE.md`](../../holdouts/HUNT_VALUE.md) and `holdouts/hunt_value.json`. The depths, speeds and rates
+of the hunts with a real chance are hand-set in its `HUNT` table: update a row there when a hunt goes deeper, then
+
+```sh
+python3 tools/halting-odds/hunt_value.py
+```

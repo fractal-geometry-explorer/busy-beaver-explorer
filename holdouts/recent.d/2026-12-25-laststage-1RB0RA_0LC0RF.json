@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC: the end of the countdown, tried with stand-in blocks",
+ "text": "Exact walls with the countdown's binary number cut short, as if short rounds had eaten it: no halt and no near miss from the cut. Where the countdown ends, the stand-in block becomes fresh digits and a new counter starts. For 16 block lengths the run depends on the length only modulo 5, as a uniform rewrite of the block would. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC"
+ ]
+}

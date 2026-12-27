@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD: every sampled stall end computed lands in the family of 27 forms",
+ "text": "For 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD the calculator now follows all sampled stalls: a corrected hand-over at the end of a block (one copy of the block belongs to the zone beyond), and jumps for a marker walking through the right part and for a base-3 number anywhere in it, all checked against plain simulation (80 of 80 small stalls agree). Of 192 sampled stall ends, 188 are computed and all land in the 27 known forms; 4 are still stalled after 9 overflows. No halt, nothing refused. Closure of the family holds on every sample but is not yet a finite statement.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD"
+ ]
+}

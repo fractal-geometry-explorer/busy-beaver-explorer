@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "negative",
+ "title": "The up/down counter's last step is a lottery, not an inequality",
+ "text": "For 1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB an attempt to prove that every walk of the closed map stops below the top of the counter found no proof and no route to one. Whether a new sentinel has the parity of the one before is j mod 4 of a walk over the dense low part, and along 320,500 rebuilds that sequence runs like coin flips (longest run 14). The orbit stops only if the untouched sentinels all fall into one parity class; at the end of the run 68,314 and 68,014 sit in the two classes, a chance of about 10<sup>&minus;20,000</sup> in a coin model. The same obstacle holds for the two relatives. Write-up in WALL.md, measurement in py/wall_margin.py.",
+ "rests": "Python run of the closed map (trusted code), heuristic",
+ "machines": [
+  "1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB"
+ ]
+}

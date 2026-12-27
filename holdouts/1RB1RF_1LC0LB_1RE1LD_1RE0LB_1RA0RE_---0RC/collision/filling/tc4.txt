@@ -1,0 +1,18 @@
+BIG (0110)^99 1100010111 (0110)^BIG 011
+== t = 0001
+   w 156 E done: 786 visits simulated, right part BIG [N digits 99 value ~3^99] 11011011 (0110)^BIG 011 
+   w 157 A done: 843 visits simulated, right part BIG (0110)^98 0001101101101101 [N digits BIG value ~3^100] 1 
+   w 157 E done: 2544 visits simulated, right part BIG [N digits 98 value ~3^98] 01101101101101 [N digits BIG value ~3^100] 1 
+   w 158 A done: 957 visits simulated, right part BIG (0110)^98 11011011011011 (0110)^BIG 011 
+   w 158 E done: 7032 visits simulated, right part BIG [N digits 98 value ~3^98] 01101101101101 [N digits BIG value 56] 1 
+   w 159 A done: 861 visits simulated, right part BIG (0110)^98 11011011011011 (0110)^BIG 011 
+== t = 0011
+   w 156 E done: 786 visits simulated, right part BIG [N digits 99 value ~3^98] 11011011 (0110)^BIG 011 
+   w 157 A done: 1329 visits simulated, right part BIG (0110)^99 0011011011 (0110)^BIG 011 
+   w 157 E done: 600 visits simulated, right part BIG [N digits 99 value ~3^99] 11011011 (0110)^BIG 011 
+   w 158 A done: 957 visits simulated, right part BIG (0110)^98 0111101101101101 [N digits BIG value ~3^101] 1 
+   w 158 E done: 4116 visits simulated, right part BIG [N digits 98 value ~3^98] 01101101101101 [N digits BIG value ~3^101] 1 
+   w 159 A done: 18195 visits simulated, right part BIG (0110)^98 11011011011011 (0110)^BIG 110001011101110111 (0110)^BIG 011 
+== t = 0111
+   w 156 E done: 786 visits simulated, right part BIG [N digits 99 value ~3^99] 01011011 (0110)^BIG 011 
+   HALT in w 157 A: 11011 (0110)^BIG 011 

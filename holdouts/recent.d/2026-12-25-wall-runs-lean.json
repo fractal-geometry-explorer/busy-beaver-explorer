@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lemma",
+ "title": "No 22 ones in a row while the tail lasts, now in Lean",
+ "text": "For 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB: from step 300,000 on, as long as the regular tail at the right end has not run out, there are never 22 ones in a row when the machine is in state C, and never 41 at any time. Lean checks a closed set of 2.4 million situations that follow the 347 forbidden patterns. This does not bound what the tail can lose, and a new search for such a bound did not end, so the machine stays open.",
+ "rests": "native",
+ "machines": [
+  "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB"
+ ]
+}

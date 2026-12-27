@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC: the front block follows a square-root law with bounded error",
+ "text": "In the queue model of 1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC the trips T paid by the front block satisfy T^2 = 8.863 * visits - 5229 with an error that stays within about -18 to +36 trips through 4,194,304 visits (T reaches 6,099; a halt needs T = 1). Along one line of descent of 4,106 generations the changes cancel (lag-1 autocorrelation -0.43), so the level is noise around a curve and not a random walk as the earlier note assumed. The level is pinned by the number of ones on the tape, which obeys an exact per-visit bookkeeping rule. Choosing the trip counts freely can still halt the machine, so a proof cannot forget the block sizes. The machine stays open.",
+ "rests": "trusted computation (run-length model qsim2, mode 4, 4,194,304 visits; cell-level model for the free-trip test)",
+ "machines": [
+  "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC"
+ ]
+}

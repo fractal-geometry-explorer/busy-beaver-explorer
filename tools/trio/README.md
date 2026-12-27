@@ -1,0 +1,165 @@
+# One accelerated model for three machines with one table
+
+`1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE`, `1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD` and
+`1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC` have the same transition table up to the names of the states. They differ
+only in the state they start in. `trio.cpp` is one simulator for all three; a machine is one line in it (start state,
+where to cut the tape, when to read the tape in).
+
+It is an exact simulator, not a reduced game: it keeps the whole tape and the exact number of steps. The leaps are
+checked by comparison with the machine and argued below. Proved in Lean: the counter left of the seam for every width
+(`lean/Clock.lean`) and the rule for a full block of any length (`lean/FullBlock.lean`).
+
+## Result (25 December 2026)
+
+No halt.
+
+| machine | run to width | steps | earlier here | DeepMind states |
+|---|---|---|---|---|
+| `1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE` | 3,962 (25 minutes) | 10^2,383 | round 8,899 of `c/game.cpp`: width 8,906, about 10^5,360 | 10^980 |
+| `1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD` | 6,000 | 10^3,612 | width 1,688, about 10^1,016 | 10^872 |
+| `1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC` | 6,000 | 10^3,611 | width 2,359, about 10^1,420 | 10^533 |
+
+Some lines of the logs are in `runs.txt`. The table in `holdouts/OUTSIDE_USAGE.md` gave 10^12.7, 10^13.7 and 10^17 as our
+depths; it does not see the runs of the reduced models. So the first machine had already been played further than here; what
+is new for it is a run of the whole tape with exact steps, which confirms the reduced game up to width 3,962. (Its page
+says "more than 10^2,680"; the exact step counts here grow by a factor 4 per width, which makes round 8,899 about
+10^5,360.)
+
+A deeper run of the same kind should bring nothing new for a long time: the form of the tape changes when the base-3
+digits fill the long block, near width 2·10^15, 2.4·10^74 and 6.45·10^10.
+
+## The model
+
+Cut the tape at the seam (cell 1, 4 or 6 right of the start cell).
+
+- **Left of the seam: a binary counter**, the same one for all three machines. The head always enters it in B or D (names
+  of the third machine) and comes back in A for 3·2^w visits, then in E for 3·2^w visits, then the width w grows by one. Its
+  steps have a closed form, so it is never simulated. **Proved in Lean for every w**
+  ([`lean/Clock.lean`](lean/Clock.lean), `round`), whatever stands right of the seam, as long as every visit there comes back
+  in B or D: the left side takes `120 * 2^w - 56` steps in width w. The three machines are at the start of width 1 after 289, 92 and 40
+  steps, and each halts exactly if it halts from there (`machine1`, `machine2`, `machine3`). So a machine never halts if
+  its right side answers every visit of this schedule (`never_halts`), and that is what stays open.
+- **Right of the seam**: cells, runs of a 4-cell word, and base-3 numbers in two alphabets (`1001 1000 1011` and
+  `0110 0010 1110`, lowest digit first). Entering a number in E (first alphabet) or A (second) adds 1. The program checks
+  the finitely many cases of this rule in the table when it starts.
+- **Leaps.** When the same written form comes back three times and only run lengths and numbers have changed, by the
+  same amounts, the stretch is applied n times at once. This is allowed only if every number that changed was used by
+  nothing but "add 1", and every run that changed is longer than what the stretch takes from it. A second level compares
+  only moments at which a full number was just read, which leaps over whole fillings of a block. Samples of the second level are
+  kept when a shorter leap succeeds, so that a full block can go on filling again and again.
+
+The steps of a leap are summed exactly: a run costs linearly in its length, a number by the count of its carries.
+
+## What the three tapes look like
+
+First width at which each form is seen, at the end of an E stretch (R: a long run; numbers: cells between runs):
+
+| machine | forms |
+|---|---|
+| `1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE` | one block of 32 words; from width 54 a second block of 1,334,399,889,591,204 words; the small counter behind it loses a digit at 116 and 247 |
+| `1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD` | one block of 150 words, small counter shorter at 14 and 41; from 246 a second block of about 1.5·10^74 words, its counter shorter at 325 and 756 |
+| `1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC` | one block that grows until width 36, then stays at 40,722,649,898 words; the counter at the far end shorter at 74 and 317 |
+
+These agree with what the three separate models had found (`c/game.cpp` of the first machine counts rounds, round j is
+width j + 7; `py/counter/hybrid3.py` of the second; `py/rlmodel.py` of the third).
+
+## When the long block fills up
+
+**A filling can halt these machines, but the next one of each real tape does not seem to.** (Corrected on 25 December 2026: the
+first version of this section left out a halt that a side test had found.) On short blocks with nearly the leading digits of the
+real block no case halts. The filling then leaves the full block where it is and
+starts a new, far longer one behind it, with a new small counter at the end. That is the same form as before, one level
+up. This is a computation on shortened tapes, resting on one proved rule. It is not a proof for the real tapes.
+
+**The rule** ([`lean/FullBlock.lean`](lean/FullBlock.lean), checked by `lean/check.sh`). A block of `m` base-3 digits that
+shows `v` shows `(v + K) mod 3^m` after `K` visits, and the tape behind it has then had exactly `floor((v + K) / 3^m)` visits
+of the same kind (`nblock`, `pblock`, for any `m`, `v`, `K`, and any tape behind it whose own visits come back). So a long and
+a short block do the same to the tape behind them when these quotients agree (`nblock_scale`, `pblock_scale`). The table
+of the first two machines is the same up to the names of the states, which is proved too (`renames1`, `renames2`).
+
+For the first alphabet the tape behind the block has to start with a digit, so the top digit is looked at by itself. When it is 2, the
+head first looks further right. If the answer is B, the digit stays 2 and only the lower digits are cleared, so the next look
+comes after `3^(m-1)` visits instead of `3^m` (`top_look`, `top_zero`, `top_one`). That is what happens at the fillings below.
+
+**The computation** (`fill.py`). Near the filling the quotients are small numbers, and they depend only on how a power
+of 2 compares with a power of 3. So we replace the real block by a short one for which this ratio is nearly the same, scale the
+width and the run at the end with it, and start 10 widths before the filling. The state of the small counters at the real
+filling is not known, so every one is tried.
+
+| machine | real block, filled near width | short block, error in the exponent of 2 | cases | halts | after the filling |
+|---|---|---|---|---|---|
+| `1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE` | 1,334,399,889,591,204 words, 2.11·10^15 | 93, 0.0028 | all 729 | 0 | a new block of about 2^208 words (648 cases) or 2^194 words (81 cases) |
+| `1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD` | about 1.5·10^74 words, 2.4·10^74 | 84, 0.0007 | all 81 | 0 | a new block of about 2^379 words (all cases) |
+| `1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC` | 40,722,649,898 words, 6.45·10^10 | 99, 0.0001 | all 162 | 0 | a new block of about 2^158 words (all cases) |
+
+The short blocks fill near widths 198, 371 and 157, so the new block has a few powers of 2 more words than 2 to the width of the
+filling. The outcome also depends on the length of the last run, so there is a second test with random choices: 7 lengths
+between 84 and 405 for each machine (error below 0.01), random counters, and 0 to 728 more words in the last run. None of the 184 cases (66, 88
+and 30) halts, nor do 18 cases with blocks of 705 and 749 words.
+
+Between the old and the new block there is a joint that does not change any more in these runs. The most common one is `11011011011011`, and the old
+block is then one word shorter; there are ten others, such as `11` and `1100110001`. In 2 of the 1,174 cases a short block of 50
+words came first and the long one behind it. Counts of every form: `fills.txt`.
+
+Runs stopped 25 to 45 widths behind the filling. The two cases with the block of 50 words were run on until that block had
+filled too and a new long block stood behind it: no halt up to width 931.
+
+**A filling that halts.** With other leading digits it can happen. On a made-up tape of
+`1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD` (blocks of 150 and 47 words, last run about 0.97 times 2 to the width) a short
+block of 14 words forms behind the full one, with the joint `0111` behind it. When the short block fills, 11 widths after the
+first filling, the machine halts (`fill_halt.txt`). The leading digits matter more than the rest: of 129 tapes with the same
+block lengths, other counters and up to 128 more words in the last run, 10 halt at the same width. The mechanism was checked on
+the machine itself, step by step: small tapes with a short block and the joint `0111` behind it can halt, for all three
+machines (for example after 43,010, 12,908 and 249,857 steps).
+
+How often: fillings with arbitrary leading digits, followed for at least 14 widths (`fill.py MACHINE survey`, and earlier runs
+of the same kind).
+
+| machine | finished | halts |
+|---|---|---|
+| `1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE` | 201 | 0 |
+| `1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD` | 657 | 1 |
+| `1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC` | 150 | 0 |
+
+About 55 more runs hit a time limit, and at least 22 of the finished ones end with a further short block that is not full yet,
+so a later halt would not be seen. The counts are rough lower bounds.
+
+**What this means.** The new block fills up too, near width 2^(2·10^15) on the first machine, and so on. Each level is a new
+filling with other leading digits. If those digits behave like random ones, every level has a small chance to halt, and there
+are infinitely many levels. Then a proof that the machine never halts would have to know how 2^w compares with 3^B at every level;
+the form of the tape alone is not enough. This is a guess from about a thousand runs, not a result about the real tapes.
+
+An older experiment (`cut`, table in `cuts.txt`) cut the long block at an early width and ran on: 98 lengths, no halt. Most of
+those runs stopped at a time limit before anything could be said about the new block, and on the first machine
+the small counter still had its old, longer form.
+
+## Checks
+
+- **Against the machine, on the real tapes**: whole tape and step count equal at all 35 flips of the counter up to width 17
+  (`trio MACHINE 17 check`, to 2.3·10^10 steps on the third machine).
+- **Against the older exact run of the third machine** (`c/odo.c`): the 16 flip steps in its table, up to
+  101,213,336,369,863,186, are the same numbers.
+- **Against the machine, on random tapes** (`trio test`): 6,200 small tapes, 45,191 flips with the whole tape and
+  the step count equal, and 2,485 halts at the same step. No disagreement.
+- **After the change for repeated fillings**: 750 more random tapes, 8,159 flips and 295 halts agree; the real runs to width 350
+  are the same line by line; `trio nested` agrees at 92 more flips, with 12 such leaps.
+- **The second kind of leap** needs longer runs than the machine can make. `trio nested` runs tapes with and without it:
+  steps and tapes agree at 245 flips, with 41 such leaps.
+
+## Use
+
+```sh
+g++ -O2 -o trio trio.cpp -lgmpxx -lgmp            # needs GMP (libgmp-dev)
+./trio 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD 500    # 1 to 2 minutes; or 1, 2, 3 for the machine
+./trio 3 16 check                                 # with the machine beside it
+./trio 1 160 cut 57 60                            # second block cut to 60 words at width 57
+./trio test 400 1 5000000                         # random tapes: number, seed, steps
+./trio nested 4 1 24                              # number, seed, width
+./trio from 146E 40 'TAPE'                        # go on from a tape as printed at the end of a stretch
+python3 fill.py 3                                 # short blocks that behave like the real one
+python3 fill.py 2 survey 100 1                    # fillings with arbitrary leading digits
+python3 fill.py 3 99 10 25 8                      # 8 of the 162 fillings, about a minute
+```
+
+The cost per width is a few hundred to a few thousand simulated visits, up to 50,000 on the first machine, where the small
+counters have a long common period.

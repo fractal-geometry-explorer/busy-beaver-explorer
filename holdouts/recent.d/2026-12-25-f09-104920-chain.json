@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "decode",
+ "title": "1RB0LC_0RC0RF: the first five gates to run out, followed exactly",
+ "text": "For 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---: between two used-up gates the front of the nest repeats exactly, with a period that doubles from gate to gate, so whole stretches can be skipped. Followed this way the front passes its first five used-up gates, the last at cycle 2,254,345,572,614, without a halt. Each time the two neighbours join into one long gate, and no other followed gate had fewer than 8,120 words. The gates far behind are not covered. The machine is still open.",
+ "rests": "computation (py/chain.py, on fitted rules; settings with different depth and copy length agree), not proved",
+ "machines": [
+  "1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---"
+ ]
+}

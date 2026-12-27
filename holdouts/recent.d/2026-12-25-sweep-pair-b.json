@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "computation",
+ "title": "Two clock machines run to 10^924 and 10^899 steps in minutes, with no halt",
+ "text": "A new exact engine keeps a table for a window that grows around the busiest cell, one cell at a time, in the order of how often cells are visited. It runs 1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD and 1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA--- from blank tape past 10^899 steps in seven minutes each; the older engine needed two hours for 10^150 to 10^160. Its tapes agree cell by cell with that engine's at 10^178 and 10^174 steps. Both machines stay open.",
+ "rests": "trusted computation (C++), compared with plain simulation and with a separate engine",
+ "machines": [
+  "1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD",
+  "1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---"
+ ]
+}

@@ -1,5 +1,8 @@
 # 1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a trusted computation, not a kernel proof. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 8084. Its tape is an alternating block followed by a solid block; at the left end the alternating block about doubles again and again, eating into the solid block, until the solid block is used up and a new round starts.
 
 | state | read 0 | read 1 |

@@ -1,5 +1,8 @@
 # 1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 110152. The tape is a list of pairs of (10)-blocks (big, small); between left-end visits every pair moves the same amount from its big block to its small one, so one kind of separator drifts while the other stays, and their collisions reshape the list.
 
 | state | read 0 | read 1 |

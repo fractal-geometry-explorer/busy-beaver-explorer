@@ -56,6 +56,30 @@ makes no jumps within 100 s.
 . /etc/profile.d/lean.sh && holdouts/1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---/lean/check.sh
 ```
 
+## The run as a list of numbers, and where the real reduction is (24 December 2026)
+
+The strongest result for this machine is in the folder of its sister `1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC`: the step map and the stack of counters,
+proved in Lean for both sisters (`lean/Siblings.lean`, section "The same reduction for two same-table siblings"). This
+section is an independent check made without it, with a general tool; it adds no proof.
+
+`py/prefixwalk.py` learns the map of a run as (prefix, main block M) from big-number simulation, for any machine whose
+tape has one dominant periodic block.
+
+- **List form.** At a stage (head in state A on the blank left of the tape) the gaps are all single 0s and the runs of 1s
+  read from the head are `2^n1 1 1 2^n2 1 1 ... 2^nk 1`; write `[n1, ..., nk]`. One round takes `[n]` to `[(3n+14)/2]` for n
+  even, `[n]` to B`[(3n+9)/2]` for n odd (B: state B, with an extra `1 2 1` at the head), and for b odd `[a, b]` to
+  `[(3a+3)/2, (3b-a+10)/2]` (a odd) or B`[(3a-2)/2, (3b-a+11)/2]` (a even). For b even the blocks merge. Checked against
+  direct simulation on 852 lists (`lists 30`: 4 <= n < 120; 2 <= a < 30, 5 <= b < 60, 3b > a + 6).
+- **Agreement with the true runs** (trusted computation). The learned map agrees with the run at every stage compared until
+  M has 5,000 digits: 28,383 stages here, 28,382 for `1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB---`, 28,385 for
+  `1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC` (`orbit`). The map alone, taken to 30,000 digits (170,346 stages each), meets no halting class (`iterate`).
+- **All remainders.** 5,139 classes of M on 1,199 prefixes, none halts; 3 classes ended without an answer (step limit).
+  Over all these paths the prefix is at most about 14 cells (15 for the shortest) per unit of growth of M (`search`).
+- **What a halt needs.** With b odd the ratio b/a drops by about 1/3 per round and otherwise stays, so a prefix block
+  catches up with M only after about 3 M/a odd values in a row. This is the "odd run of a pair" of the sister's notes, and the obstacle
+  is the same 2-adic statement. Halting lists exist, for example `[12, 18, 12, 20, 6, 2]` (after 8,298 steps); in it the
+  last block is not the largest.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

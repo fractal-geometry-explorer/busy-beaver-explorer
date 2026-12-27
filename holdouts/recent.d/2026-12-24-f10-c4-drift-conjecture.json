@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC: a drift conjecture that would prove non-halting",
+ "text": "For 1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC the trips per visit were made free, which turns one generation of blocks into a map F on sequences. F commutes with adding 3 (1,183,200 entries, no exception), so it does not depend on the level. Conjecture: if all entries are at or above m, all later generations stay at or above m - c for a fixed c; this would give non-halting. Hill climbing over up to eight generations found nothing below m - 6. Bounds on sums alone fail, because strongly alternating sizes lose level. A rule on 8 neighbouring blocks is not closed; one on 10 neighbours held its floor over 18 million samples but had not saturated. The machine stays open.",
+ "rests": "trusted computation and random search (forced-trip pair model, checked against 19,000 visits of the real run); the conjecture is not proved",
+ "machines": [
+  "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC"
+ ]
+}

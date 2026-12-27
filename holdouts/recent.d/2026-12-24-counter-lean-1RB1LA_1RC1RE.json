@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: the base-4 rule of the first counter proved in Lean for any number of markers",
+ "text": "A trip of the counter, from one checkpoint to the next, is now a Lean theorem for any row of markers and all block lengths: the first marker below 3 goes up by one, every marker passed goes from 3 to 0, and blocks gain a word at 1 to 2 and at 3 to 0. The proof is an induction on the length of the row over 44 generated theorems about a 10-cell packet (it sweeps a block of n words in 20n steps, turns at digits 0, 1, 2 and passes digit 3). The carry out of the lowest marker and the second counter, whose markers carry inert strings, are not covered; the machine stays open.",
+ "rests": "Lean kernel (lean/Induct.lean on lean/Counter.lean, the latter generated with the symbolic prover)",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

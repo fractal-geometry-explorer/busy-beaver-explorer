@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Long gaps are walls, proved in Lean",
+ "text": "The words of 1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA--- hold long gaps of zeros followed by three 1s. Lean now proves that one cycle treats such a gap like the big one: the part to its left changes exactly as if it stood alone, and the gap grows by about 3/2. The rule holds for any number of gaps, as long as none is too short for its left neighbour. In cycles 10 to 24 of the machine's own run, it computes every next start from a word of at most 84 cells and a list of gap lengths. The machine stays open.",
+ "rests": "Lean kernel (propext, Quot.sound); the comparison with the run is computed",
+ "machines": [
+  "1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---"
+ ]
+}

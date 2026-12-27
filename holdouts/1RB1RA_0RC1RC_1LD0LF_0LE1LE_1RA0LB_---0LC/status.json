@@ -90,9 +90,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 6.53&middot;10<sup>95,322</sup> steps (accelerated run, blocks of 2 and a back symbol, Collatz rules)",
-   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 2 cells with a back symbol: the head carries the block behind it, as in Quick_Sim, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts, and one-cycle Collatz rules (a cycle proved for every length in a residue class, such as x = 2w + 1 going to 3w + 4, taken one cycle at a time); tested cell for cell against direct runs) runs 540,000 macro steps from blank tape without a halt, in 300 seconds. That is more than 6.53&middot;10<sup>95,322</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 tools/py/bbtools/rleaccel_rec.py 1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC 2b --macro 540000</code>"
+   "title": "No halt in the first 10<sup>415,442</sup> steps (accelerated run, DeepMind's reduction)",
+   "text": "DeepMind's reduction of this machine (google-deepmind/cryptids, Lean; our plain copy is <code>outside/dm_map.lean</code>), compiled and run by <code>tools/outside/run_maps.py</code> from its start, makes 2,359,295 macro steps without a halt, in 200 seconds. The largest number in its state then has 415,445 digits. The tape is as wide as that number up to a factor of 100 (compared in the first 120 states), and the head has visited every written cell, so that is more than 10<sup>415,442</sup> machine steps. The copy is tested, not proved: its first 20 tapes occur, in order, in the direct run. It says nothing about later steps.",
+   "where": "<code>python3 tools/outside/run_maps.py 200 1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC</code>"
   },
   {
    "level": "open",
@@ -114,8 +114,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "6.53&middot;10<sup>95,322</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol)."
+    "value": "10<sup>415,442</sup> steps",
+    "text": "No halt in an accelerated run (DeepMind's reduction, run as a program)."
    },
    {
     "level": "trusted",
@@ -162,5 +162,5 @@
  },
  "family": "Collatz-like epochs (y ↦ ⌈3y/2⌉ countdown)",
  "decision": "open",
- "summary": "Epochs of y ↦ ⌈3y/2⌉ with a countdown m (−1 even, −2 odd); an epoch ends in a halt or a new epoch with m ≈ 3y. Computed exactly: epochs start at m = 5, 57, 210,273,201 and then a 24.7-million-digit m; probviously halting, but open. Accelerated run: no halt in 6.53e95322 steps."
+ "summary": "Epochs of y ↦ ⌈3y/2⌉ with a countdown m (−1 even, −2 odd); an epoch ends in a halt or a new epoch with m ≈ 3y. Computed exactly: epochs start at m = 5, 57, 210,273,201 and then a 24.7-million-digit m; probviously halting, but open. Accelerated run: no halt in 1.00e415442 steps."
 }

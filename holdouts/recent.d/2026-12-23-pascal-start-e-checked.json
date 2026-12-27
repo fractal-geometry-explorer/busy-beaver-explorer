@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "computation",
+ "title": "The halt of 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF recomputed independently; exact length 38,327,816,444,997,519 steps",
+ "text": "Both halves of the 21 December halt were redone with programs that share no code with c/jump.cpp. c/pv.cpp runs the 245,194,932 list steps bounce by bounce with no closed form (same bounces in another order, 184,132,481 hinted parities each checked) and reaches the block-jump program's state at the end of each of 34 segments; c/replay.cpp, written from the Lean definition of cfg, halts from the failing state after the same 6,630,055,723 transitions with 322,296,372 ones. lean/HaltCert.lean proves in the kernel that these two finite facts imply the halt. Counting machine steps per list step gives the exact length: 38,327,816,444,997,519 transitions from blank tape (the earlier 8*10^16 was a rough estimate). The computations themselves are still not a Lean or Coq certificate.",
+ "rests": "trusted computation, done twice with independent programs; Lean kernel for the reduction",
+ "machines": [
+  "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF"
+ ]
+}

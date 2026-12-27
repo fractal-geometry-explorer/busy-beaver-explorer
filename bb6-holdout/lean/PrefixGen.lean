@@ -8,7 +8,8 @@ does, and writes a checkpoint every `K` rounds and at the first one-marker clean
 `target`, one per line: `rounds W t p t p …` (the round count, the width, and the marks).  `thm/gen_prefix.py` turns
 consecutive checkpoints into theorems that the kernel checks; nothing printed here is trusted.
 
-usage: lean --run PrefixGen.lean target K out.txt -/
+usage: lean --run PrefixGen.lean target K out.txt [W₀]   (with W₀: from the one-marker clean tape of width W₀, not from blank
+tape; used for `thm/OtherStarts.lean`) -/
 
 def isClean1 : List Mark → Nat → Bool
   | [⟨.M, p⟩], W => p + 2 == W
@@ -24,10 +25,11 @@ def main (args : List String) : IO UInt32 := do
   let target := (args.getD 0 "1048576").toNat!
   let K := (args.getD 1 "5000").toNat!
   let out := args.getD 2 "prefix_checkpoints.txt"
-  let mut ms : List Mark := []
-  let mut W := 5
+  let w0 := (args.getD 3 "5").toNat!
+  let mut ms : List Mark := if w0 == 5 then [] else [⟨.M, w0 - 2⟩]
+  let mut W := w0
   let mut r := 0
-  let mut lines : Array String := #[line 0 [] 5]
+  let mut lines : Array String := #[line 0 ms W]
   repeat
     match roundZ 1000 [] 1 ms W with
     | .newRound ms' W' => ms := ms'; W := W'; r := r + 1

@@ -1,5 +1,8 @@
 # 1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a trusted computation, not a kernel proof. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 119593. One of the six-state holdouts. Analyzed by hand (group G02); the generated first look is replaced by the analysis below.
 
 | state | read 0 | read 1 |

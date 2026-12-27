@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lemma",
+ "title": "A slow counter: once only digits are left, the next reset is regular",
+ "text": "For 1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA a halt needs an irregular list of gaps at a reset. Lean now proves that the next list is regular whenever the machine passes a moment with only digits right of the head and no nonzero gap left of it, for all digits. With the right end of the real run every one of 24,880 lists tried reached such a moment. That it is always reached is not proved: it depends on exponentially large counts, not on patterns. The machine stays open.",
+ "rests": "Lean kernel (Digits.lean); that such a moment is reached is a measurement on random and enumerated lists",
+ "machines": [
+  "1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA"
+ ]
+}

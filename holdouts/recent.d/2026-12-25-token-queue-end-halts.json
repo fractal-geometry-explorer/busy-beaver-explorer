@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two token queue machines: how similar tapes halt, and how close the real run comes",
+ "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB go through rounds on their tapes. On similar tapes about one round in 500 ends in a halt, nearly always at the right end, and nearly half of these halts go through the same four patterns. Lean proves that the last pattern halts the machine if nothing comes in between. The run of the first machine has shown the first pattern 18 times in four rounds, and the second one once. Nothing was found that must keep it from halting; both machines stay open.",
+ "rests": "Lean kernel (EndHalts.lean); computed (end_halts.py)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

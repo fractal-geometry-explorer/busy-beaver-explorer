@@ -1,0 +1,33 @@
+{
+ "1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF": {
+  "machine": "1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF",
+  "theorem": "Wave.lean: halts_iff (next_some, next_none for every list with Inv)",
+  "spec": "wave_141118.py",
+  "orbit": {
+   "matched": 310,
+   "last_k": 633,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 206550750,
+   "last_raw": 656441679,
+   "seeking_k": 670,
+   "wait": 343558321
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 575,
+   "inside_ok": 574,
+   "inside_halt": 1,
+   "inside_out": 0,
+   "outside": 25,
+   "outside_agree": 25,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 42
+ }
+}

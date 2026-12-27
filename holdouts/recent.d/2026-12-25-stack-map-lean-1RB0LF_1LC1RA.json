@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "A halt needs one coincidence, and that is proved",
+ "text": "The map of 1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD, whose tape is a stack of numbers, is proved in Lean. All stored numbers are multiples of 3, and the machine halts from blank tape if and only if it first meets one rare coincidence at the right end and halts from there (<code>halts_iff_rare</code>). A 97-cell tape that starts at the coincidence halts after 26,981 steps (<code>rare_can_halt</code>), so the pattern of the tape alone cannot prove that it runs forever. On the real run the coincidence has not come up to a tape of about 10<sup>448</sup> cells. The machine is not decided.",
+ "rests": "Lean 4 kernel (standard axioms); the far run: a program",
+ "machines": [
+  "1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD"
+ ]
+}

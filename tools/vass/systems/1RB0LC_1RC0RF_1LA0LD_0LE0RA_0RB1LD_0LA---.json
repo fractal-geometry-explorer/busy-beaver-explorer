@@ -1,0 +1,789 @@
+{
+"machine": "1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---",
+"threshold": 5,
+"modes": [
+{
+"rule": "visit_L_4_ctx1",
+"shape": "0^inf E> 0 0 1 0 0 (01)^v1+2 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0^inf",
+"after": "0^inf E> 0 0 0 (01)^v1+3 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0^inf",
+"counters": [
+"v1"
+],
+"steps": "10",
+"full_tape": true,
+"observed": 1
+},
+{
+"rule": "visit_L_1",
+"shape": "0^inf E> 0 (01)^v1+2 0 0 (01)^v3+2 1 (01)^v5+2 0^inf",
+"after": "0^inf E> 0 (01)^v1+1 0 0 (01)^v3+3 1 (01)^v5+2 0^inf",
+"counters": [
+"v1",
+"v3",
+"v5"
+],
+"steps": "6 * v1 + 16",
+"full_tape": true,
+"observed": 11586
+},
+{
+"rule": "visit_L_2",
+"shape": "0^inf E> 0 (01)^v1+2 0 0 (01)^v3+2 1 (01)^v5+2 1 (01)^v7+2 0^inf",
+"after": "0^inf E> 0 (01)^v1+1 0 0 (01)^v3+3 1 (01)^v5+2 1 (01)^v7+2 0^inf",
+"counters": [
+"v1",
+"v3",
+"v5",
+"v7"
+],
+"steps": "6 * v1 + 16",
+"full_tape": true,
+"observed": 5799
+},
+{
+"rule": "visit_L_3",
+"shape": "0^inf E> 0 (01)^v1+2 0 0 (01)^v3+2 1 (01)^v5+2 1 (01)^v7+2 0 0 0 1 0^inf",
+"after": "0^inf E> 0 (01)^v1+1 0 0 (01)^v3+3 1 (01)^v5+2 1 (01)^v7+2 0 0 0 1 0^inf",
+"counters": [
+"v1",
+"v3",
+"v5",
+"v7"
+],
+"steps": "6 * v1 + 16",
+"full_tape": true,
+"observed": 1550
+},
+{
+"rule": "visit_L_4",
+"shape": "0^inf E> 0 0 1 0 0 (01)^v1+2 1 R",
+"after": "0^inf E> 0 0 0 (01)^v1+3 1 R",
+"counters": [
+"v1"
+],
+"steps": "10",
+"full_tape": false,
+"observed": 36
+}
+],
+"edges": [
+{
+"from": 0,
+"lo": [
+0
+],
+"hi": [
+null
+],
+"res": [
+[
+0,
+8,
+0
+]
+],
+"to": 3,
+"A": [
+[
+"1/4"
+],
+[
+"0"
+],
+[
+"1/4"
+],
+[
+"1/2"
+]
+],
+"b": [
+"36",
+"0",
+"36",
+"97"
+],
+"level": "observed",
+"info": {
+"samples": 5,
+"max_steps_seen": 187587
+}
+},
+{
+"from": 0,
+"lo": [
+0
+],
+"hi": [
+null
+],
+"res": [
+[
+0,
+8,
+1
+]
+],
+"to": 2,
+"A": [
+[
+"1/2"
+],
+[
+"0"
+],
+[
+"1/2"
+],
+[
+"0"
+]
+],
+"b": [
+"83/2",
+"0",
+"83/2",
+"81"
+],
+"level": "observed",
+"info": {
+"samples": 5,
+"max_steps_seen": 68309
+}
+},
+{
+"from": 0,
+"lo": [
+0
+],
+"hi": [
+null
+],
+"res": [
+[
+0,
+8,
+2
+]
+],
+"to": 3,
+"A": [
+[
+"1/8"
+],
+[
+"0"
+],
+[
+"1/8"
+],
+[
+"3/4"
+]
+],
+"b": [
+"67/4",
+"0",
+"67/4",
+"277/2"
+],
+"level": "observed",
+"info": {
+"samples": 5,
+"max_steps_seen": 229325
+}
+},
+{
+"from": 0,
+"lo": [
+0
+],
+"hi": [
+null
+],
+"res": [
+[
+0,
+8,
+3
+]
+],
+"to": 2,
+"A": [
+[
+"1/2"
+],
+[
+"0"
+],
+[
+"1/2"
+],
+[
+"0"
+]
+],
+"b": [
+"83/2",
+"0",
+"83/2",
+"81"
+],
+"level": "observed",
+"info": {
+"samples": 5,
+"max_steps_seen": 69079
+}
+},
+{
+"from": 0,
+"lo": [
+0
+],
+"hi": [
+null
+],
+"res": [
+[
+0,
+8,
+4
+]
+],
+"to": 3,
+"A": [
+[
+"1/4"
+],
+[
+"0"
+],
+[
+"1/4"
+],
+[
+"1/2"
+]
+],
+"b": [
+"36",
+"0",
+"36",
+"97"
+],
+"level": "observed",
+"info": {
+"samples": 5,
+"max_steps_seen": 193335
+}
+},
+{
+"from": 0,
+"lo": [
+0
+],
+"hi": [
+null
+],
+"res": [
+[
+0,
+8,
+5
+]
+],
+"to": 2,
+"A": [
+[
+"1/2"
+],
+[
+"0"
+],
+[
+"1/2"
+],
+[
+"0"
+]
+],
+"b": [
+"83/2",
+"0",
+"83/2",
+"81"
+],
+"level": "observed",
+"info": {
+"samples": 5,
+"max_steps_seen": 69861
+}
+},
+{
+"from": 0,
+"lo": [
+0
+],
+"hi": [
+null
+],
+"res": [
+[
+0,
+8,
+6
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 5,
+"seen": [
+"2",
+"LIMIT"
+]
+}
+},
+{
+"from": 0,
+"lo": [
+0
+],
+"hi": [
+null
+],
+"res": [
+[
+0,
+8,
+7
+]
+],
+"to": 2,
+"A": [
+[
+"1/2"
+],
+[
+"0"
+],
+[
+"1/2"
+],
+[
+"0"
+]
+],
+"b": [
+"83/2",
+"0",
+"83/2",
+"81"
+],
+"level": "observed",
+"info": {
+"samples": 5,
+"max_steps_seen": 70655
+}
+},
+{
+"from": 1,
+"lo": [
+0,
+0,
+0
+],
+"hi": [
+0,
+null,
+null
+],
+"res": [],
+"to": 4,
+"A": [
+[
+"0",
+"1",
+"0"
+]
+],
+"b": [
+"1"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 1,
+"lo": [
+1,
+0,
+0
+],
+"hi": [
+null,
+null,
+null
+],
+"res": [],
+"to": 1,
+"A": [
+[
+"1",
+"0",
+"0"
+],
+[
+"0",
+"1",
+"0"
+],
+[
+"0",
+"0",
+"1"
+]
+],
+"b": [
+"-1",
+"1",
+"0"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 2,
+"lo": [
+0,
+0,
+0,
+0
+],
+"hi": [
+0,
+null,
+null,
+null
+],
+"res": [],
+"to": 4,
+"A": [
+[
+"0",
+"1",
+"0",
+"0"
+]
+],
+"b": [
+"1"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 2,
+"lo": [
+1,
+0,
+0,
+0
+],
+"hi": [
+null,
+null,
+null,
+null
+],
+"res": [],
+"to": 2,
+"A": [
+[
+"1",
+"0",
+"0",
+"0"
+],
+[
+"0",
+"1",
+"0",
+"0"
+],
+[
+"0",
+"0",
+"1",
+"0"
+],
+[
+"0",
+"0",
+"0",
+"1"
+]
+],
+"b": [
+"-1",
+"1",
+"0",
+"0"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 3,
+"lo": [
+0,
+0,
+0,
+0
+],
+"hi": [
+0,
+null,
+null,
+null
+],
+"res": [],
+"to": 4,
+"A": [
+[
+"0",
+"1",
+"0",
+"0"
+]
+],
+"b": [
+"1"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 3,
+"lo": [
+1,
+0,
+0,
+0
+],
+"hi": [
+null,
+null,
+null,
+null
+],
+"res": [],
+"to": 3,
+"A": [
+[
+"1",
+"0",
+"0",
+"0"
+],
+[
+"0",
+"1",
+"0",
+"0"
+],
+[
+"0",
+"0",
+"1",
+"0"
+],
+[
+"0",
+"0",
+"0",
+"1"
+]
+],
+"b": [
+"-1",
+"1",
+"0",
+"0"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 4,
+"lo": [
+0
+],
+"hi": [
+null
+],
+"res": [],
+"to": "PEEK",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"samples": 40,
+"max_steps_seen": 182
+}
+}
+],
+"init": null,
+"notes": [],
+"screen": {
+"machine": "1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---",
+"rules": 4,
+"counters": 4,
+"context_rules": 1,
+"rule_instances_checked": 38,
+"rule_check_failures": [],
+"run": {
+"steps": 1000000000,
+"visits": 93749,
+"halted": null
+},
+"t_events": 8.8,
+"context_rules_made_whole": 1,
+"context_words": {
+"visit_L_4": {
+"matches": 3,
+"distinct_contexts": 3,
+"rules_added": 1
+}
+},
+"t_build": 9.8,
+"proved": {
+"edges": {
+"chain:GAP": 2,
+"chain:rule": 6
+},
+"pure_vass": true
+},
+"late_visits_matching": "198 of 200",
+"inits": {
+"first": {
+"step": 267,
+"mode": 1,
+"v": [
+0,
+0,
+0
+]
+},
+"late": {
+"step": 998841081,
+"mode": 1,
+"v": [
+196,
+689,
+885
+]
+}
+},
+"forward_proved": {
+"first": {
+"status": "door",
+"rules": 1,
+"jumps": 0,
+"mode": 4,
+"v": [
+1
+],
+"door": {
+"to": "GAP",
+"guard": "always",
+"why": ""
+}
+},
+"late": {
+"status": "door",
+"rules": 197,
+"jumps": 1,
+"mode": 4,
+"v": [
+886
+],
+"door": {
+"to": "GAP",
+"guard": "always",
+"why": ""
+}
+}
+},
+"closed": {
+"edges": {
+"chain:rule": 6,
+"observed:GAP": 1,
+"observed:PEEK": 1,
+"observed:rule": 7
+},
+"seconds": 11.9,
+"all_exact": false,
+"doors": 2,
+"halt_doors": []
+},
+"forward_closed": {
+"first": {
+"status": "door",
+"rules": 1,
+"jumps": 0,
+"mode": 4,
+"v": [
+1
+],
+"door": {
+"to": "PEEK",
+"guard": "always",
+"why": ""
+}
+},
+"late": {
+"status": "door",
+"rules": 197,
+"jumps": 1,
+"mode": 4,
+"v": [
+886
+],
+"door": {
+"to": "PEEK",
+"guard": "always",
+"why": ""
+}
+}
+},
+"t_forward": 11.9,
+"replay_late": "197 of 197",
+"backward": {
+"halt": {
+"targets": 0,
+"status": "no such door"
+},
+"any_door": {
+"targets": 2,
+"first": {
+"status": "in-set",
+"exact": false,
+"search": "exact",
+"boxes": 3
+},
+"late": {
+"status": "in-set",
+"exact": false,
+"search": "widened",
+"boxes": 12
+}
+}
+},
+"notes": [],
+"seconds": 11.9
+}
+}

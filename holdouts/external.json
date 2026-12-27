@@ -1,6 +1,6 @@
 {
  "_source": "Proofs and labels from outside this repository, as read on 19 November 2026; pull requests #43 to #68 compiled here on 21 November 2026 (pull requests up to #109; #98, #99 and #101 were closed unmerged: #98 and #99 were valu42 resubmitting of our own Coq proofs of 1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA0RF_0LD--- and 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE, which we submitted ourselves as #108 and #109, and #101 is an earlier copy of #100). 'prs': pull requests open (not merged, not reviewed by the maintainer) on github.com/ccz181078/busycoq that contain a Rocq proof about the machine; none was compiled here unless the entry has 'compiled' (Coq version, busycoq BB6 commit it was built on, date, seconds, theorem, and the axioms Print Assumptions reports; [] means closed under the global context; 'note' says when the audit file bridges a second instance of busycoq's TM functor). 'merged': proved in busycoq's BB6 branch ('pr' names the merged pull request; on 26 November 2026 the maintainer merged 25 pull requests, #43 to #114, into BB6 at 9c078ca, covering 37 machines, every merged file byte-identical to the copy compiled here). 'tracker': the class the community's BB(6) tracker spreadsheet gives the machine and whether its 3 November 2026 edition lists it as a cryptid; heuristic labels, not results. 'deepmind': the machine's Lean file in google-deepmind/cryptids (BusyBeaver/BB6, commit 3647718, 12 November 2026), not compiled here; kind 'halts' or 'nonhalting' (a proof of the verdict), 'map' (a halts-iff theorem for an explicit map; 'here' says whether this repository proves one too: 'iff', 'conditional' or 'none'), 'reduction' (a structural stack, odometer or transducer reduction), 'acceleration' (a proved acceleration, halting left open) or 'cryptid' (classed as a hard cryptid); 'compiled': the file was built here (Lean version, module, theorem, axioms, seconds, date). 'rocq_pr' is the open busycoq pull request with a Rocq proof of the same verdict; 'rocq_relation' is 'same' when DeepMind's Alex Havrilla submitted it as a Rocq version of DeepMind's own Lean proof (pull requests 47-53, opened 3 November, before the Lean appeared in cryptids on 6 November) and 'different' when it is someone else's independent proof by another method (pull request 44, Alk). Merge status rechecked with git on 17 November 2026: busycoq's BB6 branch has not moved since 3 November, so none of these pull requests is merged. 'wiki_solved': the bbchallenge wiki export of 17 November 2026 lists the machine as solved. 'coq_here': Coq proofs in this repository, on busycoq's definitions. Edit by hand, then run python3 holdouts/build_pages.py. Pull requests #110 to #112 compiled here on 24 November 2026. DeepMind's open cryptids pull request 37 (Tom Zahavy, 21 November 2026, head ee4318b, 21 single-file BB(6) proofs) compiled here on 24 November 2026; entries from it carry 'pr' and 'commit', and 'earlier' keeps the main-branch entry it replaces. Pull requests #113 to #119 compiled here on 25 November 2026. DeepMind's open cryptids pull request 42 (Tom Zahavy, 26 November 2026, head 84c3ef8, 13 single-file BB(6) proofs) compiled here on 27 November 2026. On 27 November 2026 the maintainer merged 40 more pull requests into BB6 (head 70a1ffc): #47, #54, #56, #58, #61 to #63, #65, #69 to #80, #83 to #85, #87 to #89, #91, #93 to #96, #104, #105, #107, #111 and #115 to #119, covering 46 holdouts that were already decided here plus the #77 equivalence (#65 is about the champion, not a holdout). Except for #61 to #63, the maintainer rewrote each proof before merging (shared libraries, certificates computed instead of stored), so those 'merged' entries carry 'revised': true and 'files' (the files in BB6 that now hold the proof); the 'compiled' entries are the pull requests' own versions; 'rechecked' (28 November 2026) says the merged, revised version was rebuilt here at 70a1ffc with Coq 8.20.1 (all 51 files the merges added compile), with the theorem and the axioms Print Assumptions reports. 'native': true means the merged version uses native_cast_no_check, so it also trusts Coq's native compiler. 'merged_equivalence': a merged halts-iff theorem between two open holdouts; it decides neither. Pull request #121 (Alk) compiled here on 28 November 2026 at BB6 70a1ffc. On 28 November 2026 the maintainer merged #108 and #109 (ours; rewritten to reuse the checked #100 accelerator through PR100RunShared.v) and #121 (unchanged) into BB6 (head 44c84f5). DeepMind merged cryptids pull requests 37 (26 November 2026, d1d231a) and 42 (27 November 2026, a63a9e0) into their main branch; 'main' on those entries gives the main commit rebuilt here (745c4e2, 29 November 2026, all 34 files), the merge commit, and 'identical' (whether the merged file is byte-identical to the pull-request version compiled earlier). On 30 November 2026 bbchallenge's new list of 515 holdouts replaced the 608 list here as the upstream reference: 'upstream_list' describes it and 'off_515' marks the 93 machines no longer on it; 'pending_pr' marks the nine machines still on it that open busycoq pull requests solve. Pull requests #122 to #125 compiled here on 30 November 2026 at BB6 b89dd09 with Coq 8.20.1 (all closed or primitive-integer axioms only). On 30 November 2026 the maintainer merged #122 (visvirial: Alk's pushdown-saturation proof of 1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---, with the stored 11,253-state automaton replaced by one generated in Gallina) unchanged (head b89dd09). #123 to #125 (Alex Havrilla, Rocq translations of Lean proofs) are open. On 1 December 2026 (01:25 UTC) the maintainer merged #123 into BB6 (a72b759) after rewriting it as a generated FAR certificate on the mirrored machine (1LB0RD_1RC0LE_---1RD_1RE1RA_1LA0RF_1RC1LE); the merged file compiles here with Coq 8.20.1 (23 s, native compiler off) and rests only on the PrimInt63/Uint63 and PArray primitives. On 1 December 2026 the maintainer replaced the merged #112 proof in BB6 with a raw FAR certificate (011f8d6); it compiles here and rests only on the PrimInt63/Uint63 and PArray primitives, so that entry now carries 'revised' and 'rechecked'. 'reductions': open busycoq pull requests that prove a halts-iff reduction to an abstract machine (no verdict), compiled here: #127 (Vis Virial, 1 December 2026) for 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB and its state-renamed twin 1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE. On 2 December 2026 the maintainer merged #124 (eaeea70) and #125 (1e5969c), both rewritten into much shorter proofs, and proved the holdout 1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD never halts directly in BB6 (69c20cb, verify/SpaghettiS16FAR.v, a generated finite-automata reduction stated for the mirror image); a 'merged' entry without 'pr' but with 'rechecked' is such a maintainer proof compiled here. 'dm_stack': a 2nd-order digit-stack reduction (HasStackReduction, no verdict) from DeepMind's open cryptids pull requests 55 to 58 (Tom Zahavy, 2-3 December 2026; 116 new files, plus 8 earlier is_stack_cryptid files upgraded in 56), all built here on 3 December 2026 with Lean v4.35.0-rc4 at the stacked head 84769e6 (1479 s for the build), on the standard axioms only, every transition table matching. On 4 December 2026 busycoq's BB6 branch (head 69c20cb) and every open busycoq pull request were scanned for equivalences (3,590 halts-iff pairs in Eqv*.v and other files, matched up to state renaming and mirroring): no holdout is equivalent to a decided machine beyond what is recorded here. The maintainer's verify/FIBv7.v (33209bc, 3 November 2026), the merged proof that 1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD never halts, was compiled here at 69c20cb (Coq 8.20.1, 133 s; Print Assumptions: functional_extensionality_dep only). The merged pull requests #55 and #59 (merge commits 765f97f and 1ff6eba, 26 November 2026; #59's file was shortened by the maintainer in 6724ec2 on 29 November) now carry 'merged' entries for the five holdouts they decide. All five were rebuilt here at 69c20cb on 4 December 2026 with Coq 8.20.1 and are closed under the global context (#59's rewritten file needs PR72_73Check.v, 871 s).",
- "asof": "21 December 2026",
+ "asof": "26 December 2026",
  "busycoq": "https://github.com/ccz181078/busycoq",
  "prs": {
   "43": {
@@ -491,6 +491,11 @@
    "title": "Prove 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF halts",
    "author": "wildfire032",
    "date": "2026-12-18"
+  },
+  "160": {
+   "title": "Prove 1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB halts",
+   "author": "Alex Gu",
+   "date": "2026-12-23"
   }
  },
  "machines": {
@@ -609,7 +614,30 @@
      "date": "12 December 2026",
      "identical": true
     },
-    "note": "Alex Gu: the earlier StackReduction file promoted to a full proof (is_not_halt), with the same visit rules and word invariant as busycoq Long56.v; no sorry or native_decide in the file. Not compiled here (no Lean/Mathlib in this container)."
+    "note": "Alex Gu: the earlier StackReduction file promoted to a full proof, with the same visit rules and word invariant as busycoq's Long56.v",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.NonHalt.M_1RBHHH_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE",
+     "theorem": "BusyBeaver.M_1RBHHH_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE.is_not_halt",
+     "theorems": [
+      "is_not_halt"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 93,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "second": true
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 155, merged into the BB6 branch",
+    "pr": 155
    }
   },
   "1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA": {
@@ -690,7 +718,30 @@
      "date": "12 December 2026",
      "identical": true
     },
-    "note": "Alex Gu: the earlier StackReduction file promoted to a full proof (is_not_halt), with the same visit rules and word invariant as busycoq Long56.v; no sorry or native_decide in the file. Not compiled here (no Lean/Mathlib in this container)."
+    "note": "Alex Gu: the earlier StackReduction file promoted to a full proof, with the same visit rules and word invariant as busycoq's Long56.v",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.NonHalt.M_1RBHHH_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA",
+     "theorem": "BusyBeaver.M_1RBHHH_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA.is_not_halt",
+     "theorems": [
+      "is_not_halt"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 70,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "second": true
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 154, merged into the BB6 branch",
+    "pr": 154
    }
   },
   "1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE": {
@@ -800,6 +851,11 @@
      "axioms": [],
      "coqchk": true
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 157, merged into the BB6 branch",
+    "pr": 157
    }
   },
   "1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE": {
@@ -837,12 +893,52 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RBHHH_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RBHHH_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA",
+     "theorem": "BusyBeaver.M_1RBHHH_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA.isHalt_iff_acceleration",
+     "theorems": [
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 18,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RBHHH_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC": {
    "tracker": {
     "class": "Monotone list"
+   },
+   "dm_segmented": {
+    "pr": 108,
+    "commit": "5eb4b21",
+    "date": "14 December 2026",
+    "path": "Accelerations/SegmentedReduction/M_1RBHHH_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "24 December 2026",
+     "at": "5eb4b21",
+     "theorem": "BusyBeaver.M_1RBHHH_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC.has_segmented_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD": {
@@ -852,7 +948,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RBHHH_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD.lean",
-    "how": "IsSegmentedCryptid"
+    "how": "IsSegmentedCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RBHHH_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD",
+     "theorem": "BusyBeaver.M_1RBHHH_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD.has_segmented_reduction",
+     "theorems": [
+      "has_segmented_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 18,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/SegmentedReduction/M_1RBHHH_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA": {
@@ -932,7 +1050,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RBHHH_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RBHHH_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA",
+     "theorem": "BusyBeaver.M_1RBHHH_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 4,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RBHHH_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 58,
@@ -1076,7 +1216,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RBHHH_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RBHHH_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD",
+     "theorem": "BusyBeaver.M_1RBHHH_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 19,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RBHHH_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 58,
@@ -1239,7 +1401,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RBHHH_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE.lean",
-    "how": "IsSegmentedCryptid"
+    "how": "IsSegmentedCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RBHHH_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE",
+     "theorem": "BusyBeaver.M_1RBHHH_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE.has_segmented_reduction",
+     "theorems": [
+      "has_segmented_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 18,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/SegmentedReduction/M_1RBHHH_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA": {
@@ -1250,6 +1434,23 @@
     "kind": "acceleration",
     "path": "Accelerations/M_1RBHHH_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA.lean",
     "how": "Transducer"
+   },
+   "dm_stack": {
+    "pr": 108,
+    "commit": "5eb4b21",
+    "date": "14 December 2026",
+    "path": "Accelerations/StackReduction/M_1RBHHH_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "24 December 2026",
+     "at": "5eb4b21",
+     "theorem": "BusyBeaver.M_1RBHHH_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE": {
@@ -1273,6 +1474,29 @@
      "date": "2026-11-28",
      "theorem": "Eqv_TailWord.TailWord.eqv",
      "axioms": []
+    }
+   },
+   "dm_segmented": {
+    "pr": 38,
+    "commit": "30d3f61",
+    "date": "26 November 2026",
+    "path": "Accelerations/M_1RBHHH_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE.lean",
+    "main": {
+     "commit": "b4d84c3",
+     "merge": "30d3f61",
+     "date": "26 November 2026",
+     "later": true
+    },
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "24 December 2026",
+     "at": "b4d84c3",
+     "theorem": "BusyBeaver.M_1RBHHH_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE.has_segmented_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
     }
    }
   },
@@ -1411,7 +1635,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RBHHH_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA.lean",
-    "how": "IsOdometerCryptid"
+    "how": "IsOdometerCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RBHHH_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA",
+     "theorem": "BusyBeaver.M_1RBHHH_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA.has_odometer_reduction",
+     "theorems": [
+      "has_odometer_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 60,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/OdometerReduction/M_1RBHHH_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_odometer": {
     "pr": 60,
@@ -1591,7 +1837,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RBHHH_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RBHHH_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD",
+     "theorem": "BusyBeaver.M_1RBHHH_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 30,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RBHHH_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA": {
@@ -1699,6 +1973,35 @@
   "1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RBHHH_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RBHHH_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RBHHH_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF.isHalt_iff_stack_orbit",
+     "statement": "IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---": {
@@ -1803,6 +2106,11 @@
     "note": "The maintainer adapted Alex Havrilla's proof: left digit pairs tracked by insertion time and earliest deadline, terminal computation checked with the local carry rules (2,377 lines in place of 8,287).",
     "head": "b1156ea",
     "not_rechecked": "its last step is native_check_eq on 1,200,000,000 fuel; without the native compiler the VM fallback ran over 45 minutes here without finishing"
+   },
+   "off_465": {
+    "claim": "halts",
+    "basis": "busycoq pull request 144, merged into the BB6 branch",
+    "pr": 144
    }
   },
   "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA": {
@@ -1968,7 +2276,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LAHHH.lean",
-    "how": "IsSegmentedCryptid"
+    "how": "IsSegmentedCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LAHHH",
+     "theorem": "BusyBeaver.M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LAHHH.has_segmented_reduction",
+     "theorems": [
+      "has_segmented_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 14,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/SegmentedReduction/M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LAHHH.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---": {
@@ -1978,7 +2308,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LCHHH.lean",
-    "how": "IsSegmentedCryptid"
+    "how": "IsSegmentedCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LCHHH",
+     "theorem": "BusyBeaver.M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LCHHH.has_segmented_reduction",
+     "theorems": [
+      "has_segmented_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 27,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/SegmentedReduction/M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LCHHH.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB": {
@@ -2420,21 +2772,107 @@
      "theorem": "PR143_145BEC.TM143.nonhalt",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 143, merged into the BB6 branch",
+    "pr": 143
    }
   },
   "1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0LA_1RCHHH_1RD1RA_1LE1RF_1LC1LE_0RC0RD.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB0LA_1RCHHH_1RD1RA_1LE1RF_1LC1LE_0RC0RD.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB0LA_1RCHHH_1RD1RA_1LE1RF_1LC1LE_0RC0RD.isHalt_iff_stack_orbit",
+     "statement": "IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC": {
    "tracker": {
     "class": "Bell-like"
+   },
+   "dm_segmented": {
+    "pr": 38,
+    "commit": "30d3f61",
+    "date": "26 November 2026",
+    "path": "Accelerations/M_1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_HHH0LC.lean",
+    "main": {
+     "commit": "b4d84c3",
+     "merge": "30d3f61",
+     "date": "26 November 2026",
+     "later": true
+    },
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "24 December 2026",
+     "at": "b4d84c3",
+     "theorem": "BusyBeaver.M_1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_HHH0LC.has_segmented_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE": {
    "tracker": {
     "class": "Counter Class 2"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0LA_1RC1RA_1RD1RE_1LCHHH_0RB1LF_1RA0LE.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB0LA_1RC1RA_1RD1RE_1LCHHH_0RB1LF_1RA0LE.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB0LA_1RC1RA_1RD1RE_1LCHHH_0RB1LF_1RA0LE.isHalt_iff_stack_orbit",
+     "statement": "IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE": {
@@ -2862,6 +3300,11 @@
     "note": "The maintainer adapted the six proofs into one shared development (2,697 lines): common carry rules and a five-gap invariant, with a binary clock for the separate entry checks; its entry checks end with native_check_eq.",
     "head": "00d1ef0",
     "not_rechecked": "its entry checks are native_check_eq; without the native compiler the VM fallback did not finish here"
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 151, merged into the BB6 branch",
+    "pr": 151
    }
   },
   "1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---": {
@@ -3011,6 +3454,11 @@
      "theorem": "PR143_145BEC.TM145.nonhalt",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 145, merged into the BB6 branch",
+    "pr": 145
    }
   },
   "1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF": {
@@ -3227,7 +3675,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB0LC_0LC0RF_1RD1LC_0RA1LE_HHH0LD_1LF1LA.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0LC_0LC0RF_1RD1LC_0RA1LE_HHH0LD_1LF1LA",
+     "theorem": "BusyBeaver.M_1RB0LC_0LC0RF_1RD1LC_0RA1LE_HHH0LD_1LF1LA.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 16,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB0LC_0LC0RF_1RD1LC_0RA1LE_HHH0LD_1LF1LA.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA": {
@@ -4298,16 +4771,79 @@
   "1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---": {
    "tracker": {
     "class": "Chaotic Bell Class 3"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LBHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LBHHH.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LBHHH.isHalt_iff_stack_orbit_tm (Proof.lean) and isHalt_target_iff_tm",
+     "statement": "IsHalt target_tm ↔ ∃ j, iterGuardedStack stepStack j s₀_587 = none, and IsHalt target ↔ IsHalt target_tm",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB": {
    "tracker": {
     "class": "Monotone list"
+   },
+   "dm_segmented": {
+    "pr": 108,
+    "commit": "5eb4b21",
+    "date": "14 December 2026",
+    "path": "Accelerations/SegmentedReduction/M_1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RCHHH_1LC0LB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "24 December 2026",
+     "at": "5eb4b21",
+     "theorem": "BusyBeaver.M_1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RCHHH_1LC0LB.has_segmented_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---": {
    "tracker": {
     "class": "Monotone list"
+   },
+   "dm_segmented": {
+    "pr": 108,
+    "commit": "5eb4b21",
+    "date": "14 December 2026",
+    "path": "Accelerations/SegmentedReduction/M_1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LDHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "24 December 2026",
+     "at": "5eb4b21",
+     "theorem": "BusyBeaver.M_1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LDHHH.has_segmented_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC---": {
@@ -4350,6 +4886,35 @@
   "1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---": {
    "tracker": {
     "class": "Chaotic Bell Class 3"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RAHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RAHHH.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RAHHH.isHalt_iff_stack_orbit_tm (Proof.lean) and isHalt_target_iff_tm",
+     "statement": "IsHalt target_tm ↔ ∃ j, iterGuardedStack stepStack j s339_0 = none, and IsHalt target ↔ IsHalt target_tm",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA": {
@@ -4552,7 +5117,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_HHH0LE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_HHH0LE",
+     "theorem": "BusyBeaver.M_1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_HHH0LE.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 34,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_HHH0LE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE": {
@@ -4596,6 +5189,11 @@
      "axioms": [],
      "coqchk_note": "coqchk -norec ran out of memory in this container after 54 s; not a failure of the proof"
     }
+   },
+   "off_465": {
+    "claim": "halts",
+    "basis": "busycoq pull request 137, merged into the BB6 branch",
+    "pr": 137
    }
   },
   "1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD": {
@@ -4605,7 +5203,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RB0LC_1LC0RE_1LD1LC_1LA1RD_HHH0RF_0LB0RD.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LC_1LC0RE_1LD1LC_1LA1RD_HHH0RF_0LB0RD",
+     "theorem": "BusyBeaver.M_1RB0LC_1LC0RE_1LD1LC_1LA1RD_HHH0RF_0LB0RD.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 14,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0LC_1LC0RE_1LD1LC_1LA1RD_HHH0RF_0LB0RD.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 58,
@@ -4922,6 +5542,35 @@
   "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0LC_1RC0RA_1LD1LA_1RE1LD_HHH1RF_0RD1RA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB0LC_1RC0RA_1LD1LA_1RE1LD_HHH1RF_0RD1RA.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB0LC_1RC0RA_1LD1LA_1RE1LD_HHH1RF_0RD1RA.isHalt_iff_stack_orbit_tm (Proof.lean) and isHalt_target_iff_tm",
+     "statement": "IsHalt target_tm ↔ ∃ j, iterGuardedStack stepStack j start626 = none, and IsHalt target ↔ IsHalt target_tm",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---": {
@@ -5237,7 +5886,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RDHHH.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RDHHH",
+     "theorem": "BusyBeaver.M_1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RDHHH.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 50,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RDHHH.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 58,
@@ -5305,6 +5976,11 @@
      "axioms": [],
      "coqchk": true
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 157, merged into the BB6 branch",
+    "pr": 157
    }
   },
   "1RB0LC_1RC1RF_1LD0RA_1LE0LD_1RC0LA_0LA---": {
@@ -5396,7 +6072,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RAHHH.lean",
-    "how": "IsOdometerCryptid"
+    "how": "IsOdometerCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RAHHH",
+     "theorem": "BusyBeaver.M_1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RAHHH.has_odometer_reduction",
+     "theorems": [
+      "has_odometer_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 59,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/OdometerReduction/M_1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RAHHH.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_odometer": {
     "pr": 60,
@@ -5439,7 +6137,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RBHHH.lean",
-    "how": "IsStackCryptid"
+    "how": "IsStackCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RBHHH",
+     "theorem": "BusyBeaver.M_1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RBHHH.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 19,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RBHHH.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 56,
@@ -5555,7 +6275,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RB0LD_0RCHHH_1LD0RF_0LE0RA_0RA1LF_0LA1LB.lean",
-    "how": "Odometer"
+    "how": "Odometer",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB0LD_0RCHHH_1LD0RF_0LE0RA_0RA1LF_0LA1LB",
+     "theorem": "BusyBeaver.M_1RB0LD_0RCHHH_1LD0RF_0LE0RA_0RA1LF_0LA1LB.has_odometer_reduction",
+     "theorems": [
+      "has_odometer_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 30,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/OdometerReduction/M_1RB0LD_0RCHHH_1LD0RF_0LE0RA_0RA1LF_0LA1LB.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0LD_0RC0LE_1RD1RA_0RE1RF_1LF0RC_0LA---": {
@@ -5599,6 +6341,11 @@
      "axioms": [],
      "coqchk_note": "coqchk not run (it ran out of memory on the previous merged file in this container)"
     }
+   },
+   "off_465": {
+    "claim": "halts",
+    "basis": "busycoq pull request 106, merged into the BB6 branch",
+    "pr": 106
    }
   },
   "1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA": {
@@ -5668,6 +6415,11 @@
      "theorem": "TM1.nonhalt",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 124, merged into the BB6 branch",
+    "pr": 124
    }
   },
   "1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA": {
@@ -5920,6 +6672,11 @@
      "date": "7 December 2026",
      "why": "already decided (listed under Lifts in their SegmentedReduction README)"
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 122, merged into the BB6 branch",
+    "pr": 122
    }
   },
   "1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE": {
@@ -6147,6 +6904,11 @@
      "date": "7 December 2026",
      "why": "already decided (listed under Lifts in their SegmentedReduction README)"
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 123, merged into the BB6 branch",
+    "pr": 123
    }
   },
   "1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF": {
@@ -6156,7 +6918,38 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB0LD_1LC1RD_0LE1LA_0RB1RD_HHH0LF_1RA1LF.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LD_1LC1RD_0LE1LA_0RB1RD_HHH0LF_1RA1LF",
+     "theorem": "BusyBeaver.M_1RB0LD_1LC1RD_0LE1LA_0RB1RD_HHH0LF_1RA1LF.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 21,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0LD_1LC1RD_0LE1LA_0RB1RD_HHH0LF_1RA1LF.lean",
+     "date": "13 December 2026"
+    }
+   },
+   "off_465": {
+    "claim": null,
+    "partner": "1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF",
+    "basis": "dropped as a duplicate: busycoq's BB6 branch (verify/Eqv_CarryWaveShort.v) proves it halts exactly when 1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF does, and that machine stays on the list"
    }
   },
   "1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB": {
@@ -6185,11 +6978,89 @@
      "date": "3 December 2026",
      "identical": true
     }
+   },
+   "prs": [
+    {
+     "n": 160,
+     "claim": "halts",
+     "file": "verify/M_1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RFHHH_0LD1RB.v",
+     "compiled": {
+      "coq": "8.20.1",
+      "base": "2e09779",
+      "date": "24 December 2026",
+      "seconds": 1025,
+      "theorem": "halt : halts tm c0",
+      "axioms": [
+       "the PrimInt63 / Uint63 / Sint63 axioms of Coq's primitive 63-bit integers"
+      ],
+      "note": "The run lemma (Mach.check 14000000 = true, 1.4·10^7 ticks with 52 leaps) uses native_check_eq; Coq here has no native compiler, so it fell back to the VM conversion test, which took most of the 1,025 s."
+     }
+    }
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "28c2687",
+    "merge": "28c2687",
+    "date": "2026-12-25",
+    "claim": "halts",
+    "pr": 160,
+    "files": [
+     "verify/Sk1_106.v"
+    ],
+    "revised": true,
+    "native": false,
+    "note": "The maintainer merged pull request 160 (Alex Gu) and adapted its 4,932-line proof into a 3,422-line one on the mirror image.",
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "fbb7587",
+     "date": "2026-12-26",
+     "seconds": 728,
+     "theorem": "Sk1_106.TM106.halt",
+     "axioms": [
+      "the PrimInt63 / Uint63 / Sint63 axioms of Coq's primitive 63-bit integers",
+      "functional extensionality (Coq's FunctionalExtensionality.functional_extensionality_dep)"
+     ],
+     "coqchk_note": "coqchk not run"
+    }
+   },
+   "off_465": {
+    "claim": "halts",
+    "basis": "busycoq pull request 160, merged into the BB6 branch",
+    "pr": 160
    }
   },
   "1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_HHH1LC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_HHH1LC.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_HHH1LC.isHalt_iff_stack_orbit",
+     "statement": "IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB": {
@@ -6405,7 +7276,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_HHH1RE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_HHH1RE",
+     "theorem": "BusyBeaver.M_1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_HHH1RE.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 22,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_HHH1RE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC": {
@@ -6616,6 +7512,11 @@
      "theorem": "SOC199.TM132.nonhalt",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 132, merged into the BB6 branch",
+    "pr": 132
    }
   },
   "1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---": {
@@ -6834,6 +7735,23 @@
     "kind": "acceleration",
     "path": "Accelerations/M_1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LFHHH_1LD1LF.lean",
     "how": "Transducer"
+   },
+   "dm_stack": {
+    "pr": 108,
+    "commit": "5eb4b21",
+    "date": "14 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LFHHH_1LD1LF.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "24 December 2026",
+     "at": "5eb4b21",
+     "theorem": "BusyBeaver.M_1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LFHHH_1LD1LF.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---": {
@@ -6972,7 +7890,33 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_HHH0RB.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_HHH0RB",
+     "theorem": "BusyBeaver.M_1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_HHH0RB.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 15,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_HHH0RB.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---": {
@@ -7075,7 +8019,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0REHHH.lean",
-    "how": "IsStackCryptid"
+    "how": "IsStackCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0REHHH",
+     "theorem": "BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0REHHH.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 21,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0REHHH.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 56,
@@ -7109,7 +8075,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LBHHH.lean",
-    "how": "IsStackCryptid"
+    "how": "IsStackCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LBHHH",
+     "theorem": "BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LBHHH.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 28,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LBHHH.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 56,
@@ -7143,7 +8131,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LEHHH.lean",
-    "how": "IsStackCryptid"
+    "how": "IsStackCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LEHHH",
+     "theorem": "BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LEHHH.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 27,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LEHHH.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 56,
@@ -7177,7 +8187,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LAHHH.lean",
-    "how": "IsStackCryptid"
+    "how": "IsStackCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LAHHH",
+     "theorem": "BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LAHHH.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 29,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LAHHH.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 56,
@@ -7211,7 +8243,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LCHHH.lean",
-    "how": "IsStackCryptid"
+    "how": "IsStackCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LCHHH",
+     "theorem": "BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LCHHH.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 20,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LCHHH.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 56,
@@ -7245,7 +8299,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LAHHH.lean",
-    "how": "IsStackCryptid"
+    "how": "IsStackCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LAHHH",
+     "theorem": "BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LAHHH.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 27,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LAHHH.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 56,
@@ -7279,7 +8355,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LEHHH.lean",
-    "how": "IsStackCryptid"
+    "how": "IsStackCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LEHHH",
+     "theorem": "BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LEHHH.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 25,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LEHHH.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 56,
@@ -7690,6 +8788,11 @@
      "axioms": [],
      "coqchk": true
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 157, merged into the BB6 branch",
+    "pr": 157
    }
   },
   "1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---": {
@@ -7858,6 +8961,11 @@
     "revised": true,
     "native": false,
     "note": "The maintainer merged pull request 102 (valu42) on 20 December 2026 and reused the pull request 100 accelerator with shifted scan costs (PR100RunShared.v), cutting the proof from 5,734 to 308 lines. Not rebuilt here: the merged file imports the pull request 100 proof (M_1RB1RD_1LC0RE_1LD1LC_1RA0LB_0RD0RF_0LCHHH.v), which took 4.3 hours to compile here in November."
+   },
+   "off_465": {
+    "claim": "halts",
+    "basis": "busycoq pull request 102, merged into the BB6 branch",
+    "pr": 102
    }
   },
   "1RB0LE_1RC1RB_1LD0RA_1LA1LC_0LC1LF_0RA---": {
@@ -8212,6 +9320,11 @@
      "axioms": [],
      "coqchk_note": "coqchk -norec stopped at a 25-minute limit without a verdict (default checker; the file's header asks for -bytecode-compiler yes); not a failure"
     }
+   },
+   "off_465": {
+    "claim": "halts",
+    "basis": "busycoq pull request 159, merged into the BB6 branch",
+    "pr": 159
    }
   },
   "1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB": {
@@ -8711,7 +9824,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB0LF_1LC1RA_0RE0RD_HHH1LE_1LF1RC_1LC1LA.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0LF_1LC1RA_0RE0RD_HHH1LE_1LF1RC_1LC1LA",
+     "theorem": "BusyBeaver.M_1RB0LF_1LC1RA_0RE0RD_HHH1LE_1LF1RC_1LC1LA.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 17,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB0LF_1LC1RA_0RE0RD_HHH1LE_1LF1RC_1LC1LA.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---": {
@@ -8761,6 +9902,11 @@
      "theorem": "Eqv_Long45.TM108.eqv",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": null,
+    "partner": "1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF",
+    "basis": "dropped as a duplicate: busycoq's BB6 branch (verify/Eqv_Long45.v) proves it halts exactly when 1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF does, and that machine stays on the list"
    }
   },
   "1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB": {
@@ -8794,6 +9940,35 @@
   "1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA": {
    "tracker": {
     "class": "Counter Class 2"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LAHHH_0RC1LA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LAHHH_0RC1LA.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LAHHH_0RC1LA.isHalt_iff_stack_orbit",
+     "statement": "IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB0LF_1RC0RA_1LD0RB_0LE0LC_0LA0LC_0LB---": {
@@ -9142,7 +10317,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0RA_0LC0RE_1LE1LD_0LEHHH_1LF0LC_1RA1LE.lean",
-    "how": "IsSegmentedCryptid"
+    "how": "IsSegmentedCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0RA_0LC0RE_1LE1LD_0LEHHH_1LF0LC_1RA1LE",
+     "theorem": "BusyBeaver.M_1RB0RA_0LC0RE_1LE1LD_0LEHHH_1LF0LC_1RA1LE.has_segmented_reduction",
+     "theorems": [
+      "has_segmented_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 15,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/SegmentedReduction/M_1RB0RA_0LC0RE_1LE1LD_0LEHHH_1LF0LC_1RA1LE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC": {
@@ -9172,6 +10369,29 @@
     "claim": null,
     "partner": "1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE",
     "basis": "dropped as a duplicate: busycoq pull request 77 (merged) proves it halts exactly when 1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE does, and that machine stays on the list"
+   },
+   "dm_segmented": {
+    "pr": 38,
+    "commit": "30d3f61",
+    "date": "26 November 2026",
+    "path": "Accelerations/M_1RB0RA_0LC0RF_0LB1RD_1LEHHH_1RA0LF_1LE0RC.lean",
+    "main": {
+     "commit": "b4d84c3",
+     "merge": "30d3f61",
+     "date": "26 November 2026",
+     "later": true
+    },
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "24 December 2026",
+     "at": "b4d84c3",
+     "theorem": "BusyBeaver.M_1RB0RA_0LC0RF_0LB1RD_1LEHHH_1RA0LF_1LE0RC.has_segmented_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---": {
@@ -9410,6 +10630,11 @@
      "axioms": [],
      "coqchk_note": "coqchk not run (it ran out of memory on the previous merged file in this container)"
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 53, merged into the BB6 branch",
+    "pr": 53
    }
   },
   "1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---": {
@@ -9581,6 +10806,11 @@
      "theorem": "PR130_138_NestedBouncer.TM1.nonhalt",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 130, merged into the BB6 branch",
+    "pr": 130
    }
   },
   "1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB": {
@@ -9655,6 +10885,11 @@
       ]
      }
     }
+   },
+   "off_465": {
+    "claim": null,
+    "partner": "1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE",
+    "basis": "dropped as a duplicate: busycoq's BB6 branch (verify/Eqv_F11ShieldShort.v) proves it halts exactly when 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE does, and that machine stays on the list"
    }
   },
   "1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA": {
@@ -9719,6 +10954,10 @@
       "PArray (primitive arrays)"
      ]
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "proved by the maintainer in busycoq's BB6 branch (commit 69c20cb)"
    }
   },
   "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB": {
@@ -9907,6 +11146,11 @@
      "axioms": [],
      "coqchk": true
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 158, merged into the BB6 branch",
+    "pr": 158
    }
   },
   "1RB0RA_1RC0LC_0LD1RF_1RA1LE_1LD0LB_0RE---": {
@@ -10320,10 +11564,6 @@
      }
     }
    },
-   "pending_pr": {
-    "pr": 64,
-    "claim": "halts"
-   },
    "merged": {
     "where": "busycoq, BB6 branch",
     "commit": "fe00850",
@@ -10345,6 +11585,11 @@
      "theorem": "PR64Counter.TM1.halt",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "halts",
+    "basis": "busycoq pull request 64, merged into the BB6 branch",
+    "pr": 64
    }
   },
   "1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB": {
@@ -10355,7 +11600,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_HHH1LB.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_HHH1LB",
+     "theorem": "BusyBeaver.M_1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_HHH1LB.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 12,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_HHH1LB.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD": {
@@ -10646,7 +11916,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_HHH1LC.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_HHH1LC",
+     "theorem": "BusyBeaver.M_1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_HHH1LC.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 22,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_HHH1LC.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA": {
@@ -10656,7 +11951,33 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB0RB_1RC0LE_1LD1LA_HHH0LC_1RF1LE_1RA0RA.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0RB_1RC0LE_1LD1LA_HHH0LC_1RF1LE_1RA0RA",
+     "theorem": "BusyBeaver.M_1RB0RB_1RC0LE_1LD1LA_HHH0LC_1RF1LE_1RA0RA.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 17,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0RB_1RC0LE_1LD1LA_HHH0LC_1RF1LE_1RA0RA.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_---1LA": {
@@ -11625,6 +12946,10 @@
      "theorem": "Long49.nonhalt : ~ halts tm c0",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "proved by the maintainer in busycoq's BB6 branch (commit b9846f0)"
    }
   },
   "1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD": {
@@ -11635,7 +12960,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_HHH0RD.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_HHH0RD",
+     "theorem": "BusyBeaver.M_1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_HHH0RD.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 32,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_HHH0RD.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA": {
@@ -11905,7 +13258,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_HHH0RA.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_HHH0RA",
+     "theorem": "BusyBeaver.M_1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_HHH0RA.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 18,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_HHH0RA.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RC---": {
@@ -12130,6 +13511,35 @@
   "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD": {
    "tracker": {
     "class": "Unknown"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0RD_1LC1LB_HHH1LD_1RA0RE_1RD0LF_1LE0LD.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB0RD_1LC1LB_HHH1LD_1RA0RE_1RD0LF_1LE0LD.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB0RD_1LC1LB_HHH1LD_1RA0RE_1RD0LF_1LE0LD.isHalt_iff_stack_orbit_tm (Proof.lean) and isHalt_target_iff_tm",
+     "statement": "IsHalt target_tm ↔ ∃ j, iterGuardedStack stepStack j s₀ = none, and IsHalt target ↔ IsHalt target_tm",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA": {
@@ -12205,6 +13615,11 @@
      "theorem": "SOC93.TM93.nonhalt",
      "axioms": "primitive integers and arrays only (Coq's primitive 63-bit integers and arrays (PrimInt63, Uint63, PArray), as all busycoq FAR certificates do)"
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 156, merged into the BB6 branch",
+    "pr": 156
    }
   },
   "1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---": {
@@ -12253,6 +13668,10 @@
      "theorem": "SOC20.nonhalt : ~ halts tm c0",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "proved by the maintainer in busycoq's BB6 branch (commit 38e75fb)"
    }
   },
   "1RB0RD_1RC0LF_0LA0RB_1RE---_1LB1RA_0LE0LF": {
@@ -12565,6 +13984,29 @@
   "1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB": {
    "tracker": {
     "class": "Bell-like"
+   },
+   "dm_segmented": {
+    "pr": 38,
+    "commit": "30d3f61",
+    "date": "26 November 2026",
+    "path": "Accelerations/M_1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_HHH0LB.lean",
+    "main": {
+     "commit": "b4d84c3",
+     "merge": "30d3f61",
+     "date": "26 November 2026",
+     "later": true
+    },
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "24 December 2026",
+     "at": "b4d84c3",
+     "theorem": "BusyBeaver.M_1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_HHH0LB.has_segmented_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---": {
@@ -12611,7 +14053,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RB0RE_0RCHHH_1LD1LE_1LE1LD_1RF0LC_1RA1RF.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0RE_0RCHHH_1LD1LE_1LE1LD_1RF0LC_1RA1RF",
+     "theorem": "BusyBeaver.M_1RB0RE_0RCHHH_1LD1LE_1LE1LD_1RF0LC_1RA1RF.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 18,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0RE_0RCHHH_1LD1LE_1LE1LD_1RF0LC_1RA1RF.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 58,
@@ -12682,6 +14146,23 @@
     "kind": "acceleration",
     "path": "Accelerations/M_1RB0RE_0RC1RE_1RD1LE_0LEHHH_1RA1LF_1RF0LC.lean",
     "how": "Transducer"
+   },
+   "dm_segmented": {
+    "pr": 108,
+    "commit": "5eb4b21",
+    "date": "14 December 2026",
+    "path": "Accelerations/SegmentedReduction/M_1RB0RE_0RC1RE_1RD1LE_0LEHHH_1RA1LF_1RF0LC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "24 December 2026",
+     "at": "5eb4b21",
+     "theorem": "BusyBeaver.M_1RB0RE_0RC1RE_1RD1LE_0LEHHH_1RA1LF_1RF0LC.has_segmented_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE": {
@@ -12753,6 +14234,11 @@
      "axioms": [],
      "coqchk_note": "coqchk not run (it ran out of memory on the previous merged file in this container)"
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 92, merged into the BB6 branch",
+    "pr": 92
    }
   },
   "1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA": {
@@ -12939,7 +14425,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LEHHH.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LEHHH",
+     "theorem": "BusyBeaver.M_1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LEHHH.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 50,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LEHHH.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 58,
@@ -13226,7 +14734,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_HHH1LB.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_HHH1LB",
+     "theorem": "BusyBeaver.M_1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_HHH1LB.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 28,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_HHH1LB.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0RE_1LC1LF_1RA0LD_1LB1LA_1RB1RC_---0LA": {
@@ -13311,7 +14844,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RAHHH.lean",
-    "how": "IsSegmentedCryptid"
+    "how": "IsSegmentedCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RAHHH",
+     "theorem": "BusyBeaver.M_1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RAHHH.has_segmented_reduction",
+     "theorems": [
+      "has_segmented_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 13,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/SegmentedReduction/M_1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RAHHH.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---": {
@@ -13398,6 +14953,11 @@
      "theorem": "PR130_138_NestedBouncer.TM2.nonhalt",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 138, merged into the BB6 branch",
+    "pr": 138
    }
   },
   "1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---": {
@@ -13435,7 +14995,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0RE_1RCHHH_0RD0RC_1LE1LF_1LD1RA_1RC0LF.lean",
-    "how": "IsSegmentedCryptid"
+    "how": "IsSegmentedCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0RE_1RCHHH_0RD0RC_1LE1LF_1LD1RA_1RC0LF",
+     "theorem": "BusyBeaver.M_1RB0RE_1RCHHH_0RD0RC_1LE1LF_1LD1RA_1RC0LF.has_segmented_reduction",
+     "theorems": [
+      "has_segmented_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 38,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/SegmentedReduction/M_1RB0RE_1RCHHH_0RD0RC_1LE1LF_1LD1RA_1RC0LF.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0RE_1RC0LE_0RD---_0RE0RA_1LF0LB_1LA1LF": {
@@ -13635,7 +15217,33 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_HHH1RA.lean",
-    "how": "Odometer"
+    "how": "Odometer",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_HHH1RA",
+     "theorem": "BusyBeaver.M_1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_HHH1RA.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 16,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/OdometerReduction/M_1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_HHH1RA.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF": {
@@ -13784,7 +15392,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0RF_1LCHHH_1LF1LD_1RE0LD_0RC0RE_1LC1RA.lean",
-    "how": "IsSegmentedCryptid"
+    "how": "IsSegmentedCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0RF_1LCHHH_1LF1LD_1RE0LD_0RC0RE_1LC1RA",
+     "theorem": "BusyBeaver.M_1RB0RF_1LCHHH_1LF1LD_1RE0LD_0RC0RE_1LC1RA.has_segmented_reduction",
+     "theorems": [
+      "has_segmented_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 29,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/SegmentedReduction/M_1RB0RF_1LCHHH_1LF1LD_1RE0LD_0RC0RE_1LC1RA.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA": {
@@ -13794,7 +15424,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0RF_1LCHHH_1RD0LC_0RE0RD_1LF1LC_1LE1RA.lean",
-    "how": "IsSegmentedCryptid"
+    "how": "IsSegmentedCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0RF_1LCHHH_1RD0LC_0RE0RD_1LF1LC_1LE1RA",
+     "theorem": "BusyBeaver.M_1RB0RF_1LCHHH_1RD0LC_0RE0RD_1LF1LC_1LE1RA.has_segmented_reduction",
+     "theorems": [
+      "has_segmented_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 16,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/SegmentedReduction/M_1RB0RF_1LCHHH_1RD0LC_0RE0RD_1LF1LC_1LE1RA.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---": {
@@ -13930,6 +15582,35 @@
   "1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0RF_1LC1LF_1RD1LC_HHH1RE_0RC1RF_1RA0LB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB0RF_1LC1LF_1RD1LC_HHH1RE_0RC1RF_1RA0LB.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB0RF_1LC1LF_1RD1LC_HHH1RE_0RC1RF_1RA0LB.isHalt_iff_stack_orbit_tm (Proof.lean) and isHalt_target_iff_tm",
+     "statement": "IsHalt target_tm ↔ ∃ j, iterGuardedStack stepStack j start204 = none, and IsHalt target ↔ IsHalt target_tm",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB0RF_1LC1RA_0RD0LC_1LB1RE_---0RA_1RC1RA": {
@@ -13967,6 +15648,35 @@
   "1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC": {
    "tracker": {
     "class": "Spaghetti"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_HHH0LC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_HHH0LC.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_HHH0LC.isHalt_iff_stack_orbit",
+     "statement": "IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC": {
@@ -14069,6 +15779,11 @@
       ]
      }
     }
+   },
+   "off_465": {
+    "claim": null,
+    "partner": "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+    "basis": "dropped as a duplicate: busycoq's BB6 branch (verify/Eqv_SOC23PairsShort.v) proves it halts exactly when 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- does, and that machine stays on the list"
    }
   },
   "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---": {
@@ -14411,7 +16126,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB0RF_1RC1RF_1LD0LE_HHH1LC_1RA1LE_1LC1RB.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0RF_1RC1RF_1LD0LE_HHH1LC_1RA1LE_1LC1RB",
+     "theorem": "BusyBeaver.M_1RB0RF_1RC1RF_1LD0LE_HHH1LC_1RA1LE_1LC1RB.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 18,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB0RF_1RC1RF_1LD0LE_HHH1LC_1RA1LE_1LC1RB.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE": {
@@ -14422,7 +16162,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_HHH1LE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_HHH1LE",
+     "theorem": "BusyBeaver.M_1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_HHH1LE.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 25,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_HHH1LE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---": {
@@ -14460,7 +16225,38 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB1LA_1LA0RC_1RD1RC_1LE0RC_HHH0LF_1LE0LA.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1LA_1LA0RC_1RD1RC_1LE0RC_HHH0LF_1LE0LA",
+     "theorem": "BusyBeaver.M_1RB1LA_1LA0RC_1RD1RC_1LE0RC_HHH0LF_1LE0LA.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 26,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB1LA_1LA0RC_1RD1RC_1LE0RC_HHH0LF_1LE0LA.lean",
+     "date": "13 December 2026"
+    }
+   },
+   "off_465": {
+    "claim": null,
+    "partner": "1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA",
+    "basis": "dropped as a duplicate: busycoq's BB6 branch (verify/Eqv_DoublingShort.v) proves it halts exactly when 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA does, and that machine stays on the list"
    }
   },
   "1RB1LA_1LA1RC_1RD0RB_1LE1LD_---1LF_1RA0LF": {
@@ -14605,7 +16401,30 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB1LA_1LC0RE_HHH0LD_1RE0LF_1RA1RE_1LA0LB.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1LA_1LC0RE_HHH0LD_1RE0LF_1RA1RE_1LA0LB",
+     "theorem": "BusyBeaver.M_1RB1LA_1LC0RE_HHH0LD_1RE0LF_1RA1RE_1LA0LB.isHalt_iff_acceleration",
+     "theorems": [
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 15,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB1LA_1LC0RE_HHH0LD_1RE0LF_1RA1RE_1LA0LB.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD": {
@@ -14616,7 +16435,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_HHH0LD.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_HHH0LD",
+     "theorem": "BusyBeaver.M_1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_HHH0LD.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 23,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_HHH0LD.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA": {
@@ -14627,7 +16474,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_HHH0LA.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_HHH0LA",
+     "theorem": "BusyBeaver.M_1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_HHH0LA.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 40,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_HHH0LA.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---": {
@@ -14702,6 +16577,11 @@
       ]
      }
     }
+   },
+   "off_465": {
+    "claim": null,
+    "partner": "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---",
+    "basis": "dropped as a duplicate: busycoq's BB6 branch (verify/Eqv_SOC23PairsShort.v) proves it halts exactly when 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB--- does, and that machine stays on the list"
    }
   },
   "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---": {
@@ -14781,6 +16661,35 @@
   "1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---": {
    "tracker": {
     "class": "Chaotic Bell Class 3"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RBHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RBHHH.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RBHHH.isHalt_iff_stack_orbit_tm (Proof.lean) and isHalt_target_iff_tm",
+     "statement": "IsHalt target_tm ↔ ∃ j, iterGuardedStack stepStack j s₀ = none, and IsHalt target ↔ IsHalt target_tm",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF": {
@@ -14790,7 +16699,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RB1LA_1RC0RF_1RDHHH_0LE1RB_HHH0LA_1LD1RF.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1LA_1RC0RF_1RDHHH_0LE1RB_HHH0LA_1LD1RF",
+     "theorem": "BusyBeaver.M_1RB1LA_1RC0RF_1RDHHH_0LE1RB_HHH0LA_1LD1RF.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 19,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB1LA_1RC0RF_1RDHHH_0LE1RB_HHH0LA_1LD1RF.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 58,
@@ -14847,6 +16778,35 @@
   "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---": {
    "tracker": {
     "class": "Shift-overflow structural counter"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RAHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RAHHH.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RAHHH.isHalt_iff_stack_orbit",
+     "statement": "IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---": {
@@ -14963,7 +16923,33 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_HHH1RD.lean",
-    "how": "Odometer"
+    "how": "Odometer",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_HHH1RD",
+     "theorem": "BusyBeaver.M_1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_HHH1RD.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 29,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/OdometerReduction/M_1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_HHH1RD.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1LB_1RC0RD_0LA1RE_0RF1LC_1LA0RB_---1LC": {
@@ -15012,6 +16998,11 @@
      "axioms": [],
      "coqchk_note": "coqchk not run (it ran out of memory on the previous merged file in this container)"
     }
+   },
+   "off_465": {
+    "claim": "halts",
+    "basis": "busycoq pull request 66, merged into the BB6 branch",
+    "pr": 66
    }
   },
   "1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---": {
@@ -15090,6 +17081,11 @@
      "theorem": "SOC199.TM133.nonhalt",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 133, merged into the BB6 branch",
+    "pr": 133
    }
   },
   "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC": {
@@ -15789,7 +17785,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_HHH0RE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_HHH0RE",
+     "theorem": "BusyBeaver.M_1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_HHH0RE.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 29,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_HHH0RE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF": {
@@ -15831,6 +17852,11 @@
      "theorem": "SOC199.TM135.nonhalt",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 135, merged into the BB6 branch",
+    "pr": 135
    }
   },
   "1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA": {
@@ -15932,7 +17958,34 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LDHHH.lean",
-    "how": "Odometer"
+    "how": "Odometer",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LDHHH",
+     "theorem": "BusyBeaver.M_1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LDHHH.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_odometer_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 28,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/OdometerReduction/M_1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LDHHH.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF": {
@@ -16216,6 +18269,11 @@
      "theorem": "PR136Radix.TM136.halt",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "halts",
+    "basis": "busycoq pull request 136, merged into the BB6 branch",
+    "pr": 136
    }
   },
   "1RB1LD_1LC0RF_0RD0LB_1LB0LE_1LA---_0RA0RF": {
@@ -16430,7 +18488,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_HHH0LB.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_HHH0LB",
+     "theorem": "BusyBeaver.M_1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_HHH0LB.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 13,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_HHH0LB.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 58,
@@ -16464,7 +18544,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_HHH1RD.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_HHH1RD",
+     "theorem": "BusyBeaver.M_1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_HHH1RD.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 22,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_HHH1RD.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---": {
@@ -16614,7 +18722,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_HHH0RC.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_HHH0RC",
+     "theorem": "BusyBeaver.M_1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_HHH0RC.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 39,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_HHH0RC.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB": {
@@ -16673,6 +18806,11 @@
     "note": "The maintainer adapted the six proofs into one shared development (2,697 lines): common carry rules and a five-gap invariant, with a binary clock for the separate entry checks; its entry checks end with native_check_eq.",
     "head": "00d1ef0",
     "not_rechecked": "its entry checks are native_check_eq; without the native compiler the VM fallback did not finish here"
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 150, merged into the BB6 branch",
+    "pr": 150
    }
   },
   "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD": {
@@ -16732,6 +18870,11 @@
     "note": "The maintainer adapted the six proofs into one shared development (2,697 lines): common carry rules and a five-gap invariant, with a binary clock for the separate entry checks; its entry checks end with native_check_eq.",
     "head": "00d1ef0",
     "not_rechecked": "its entry checks are native_check_eq; without the native compiler the VM fallback did not finish here"
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 146, merged into the BB6 branch",
+    "pr": 146
    }
   },
   "1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC": {
@@ -16790,6 +18933,11 @@
     "note": "The maintainer adapted the six proofs into one shared development (2,697 lines): common carry rules and a five-gap invariant, with a binary clock for the separate entry checks; its entry checks end with native_check_eq.",
     "head": "00d1ef0",
     "not_rechecked": "its entry checks are native_check_eq; without the native compiler the VM fallback did not finish here"
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 147, merged into the BB6 branch",
+    "pr": 147
    }
   },
   "1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE": {
@@ -17005,7 +19153,33 @@
      "date": "11 December 2026",
      "identical": false
     },
-    "note": "isHalt_iff_acceleration: the machine is a mixed-radix bi-stack (left stack of binary blocks and base-3 division gates, right stack of doubling gates and shifted balanced-ternary blocks); halts iff the head meets 010 at a zero-capacity boundary. Write-up: artifacts/bb6_mixed_radix_bistack/README.md. Not compiled here (no Lean/Mathlib in this container)."
+    "note": "isHalt_iff_acceleration: the machine is a mixed-radix bi-stack (left stack of binary blocks and base-3 division gates, right stack of doubling gates and shifted balanced-ternary blocks); halts iff the head meets 010 at a zero-capacity boundary. Write-up: artifacts/bb6_mixed_radix_bistack/README.md. Not compiled here (no Lean/Mathlib in this container).",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD",
+     "theorem": "BusyBeaver.M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD.isHalt_iff_acceleration",
+     "theorems": [
+      "drain_mersenne_into_blank",
+      "halting_dbl_cone",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 22,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/OdometerReduction/M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1LE_0RC1RA_0LD0RB_1LA1LF_0LC1RF_---0LA": {
@@ -17115,6 +19289,11 @@
      "axioms": [],
      "coqchk": true
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 158, merged into the BB6 branch",
+    "pr": 158
    }
   },
   "1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD": {
@@ -17509,6 +19688,11 @@
      "theorem": "SOC199.TM134.nonhalt",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 134, merged into the BB6 branch",
+    "pr": 134
    }
   },
   "1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE": {
@@ -17547,7 +19731,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_HHH0RE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_HHH0RE",
+     "theorem": "BusyBeaver.M_1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_HHH0RE.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 50,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_HHH0RE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RC---": {
@@ -17979,6 +20191,35 @@
   "1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA": {
    "tracker": {
     "class": "Shift-overflow structural counter"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LBHHH_1LA0LA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LBHHH_1LA0LA.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LBHHH_1LA0LA.isHalt_iff_stack_orbit",
+     "statement": "IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC": {
@@ -18160,7 +20401,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1LF_1RC1RF_0LD1RE_HHH1LC_0RB1RE_1LA0LE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1LF_1RC1RF_0LD1RE_HHH1LC_0RB1RE_1LA0LE",
+     "theorem": "BusyBeaver.M_1RB1LF_1RC1RF_0LD1RE_HHH1LC_0RB1RE_1LA0LE.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 20,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1LF_1RC1RF_0LD1RE_HHH1LC_0RB1RE_1LA0LE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---": {
@@ -18252,7 +20521,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_HHH1LC.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_HHH1LC",
+     "theorem": "BusyBeaver.M_1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_HHH1LC.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 33,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_HHH1LC.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD": {
@@ -18291,7 +20588,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_HHH0RA.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_HHH0RA",
+     "theorem": "BusyBeaver.M_1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_HHH0RA.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 20,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_HHH0RA.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE": {
@@ -18352,6 +20674,35 @@
   "1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA": {
    "tracker": {
     "class": "Spaghetti"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_HHH0RA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_HHH0RA.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_HHH0RA.isHalt_iff_stack_orbit",
+     "statement": "IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA": {
@@ -18459,6 +20810,29 @@
   "1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE": {
    "tracker": {
     "class": "Bell-like"
+   },
+   "dm_segmented": {
+    "pr": 38,
+    "commit": "30d3f61",
+    "date": "26 November 2026",
+    "path": "Accelerations/M_1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_HHH0RE.lean",
+    "main": {
+     "commit": "b4d84c3",
+     "merge": "30d3f61",
+     "date": "26 November 2026",
+     "later": true
+    },
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "24 December 2026",
+     "at": "b4d84c3",
+     "theorem": "BusyBeaver.M_1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_HHH0RE.has_segmented_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB": {
@@ -18468,7 +20842,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RB1RA_1LC0RC_HHH0LD_0LE0RF_1RE0RA_0LF1LB.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1RA_1LC0RC_HHH0LD_0LE0RF_1RE0RA_0LF1LB",
+     "theorem": "BusyBeaver.M_1RB1RA_1LC0RC_HHH0LD_0LE0RF_1RE0RA_0LF1LB.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 54,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB1RA_1LC0RC_HHH0LD_0LE0RF_1RE0RA_0LF1LB.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 58,
@@ -18501,7 +20897,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RAHHH_1RB1LF.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RAHHH_1RB1LF",
+     "theorem": "BusyBeaver.M_1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RAHHH_1RB1LF.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 14,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RAHHH_1RB1LF.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 58,
@@ -18525,6 +20943,11 @@
      "date": "4 December 2026",
      "identical": true
     }
+   },
+   "off_465": {
+    "claim": null,
+    "partner": "1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF",
+    "basis": "dropped as a duplicate: busycoq's BB6 branch (verify/Eqv_CarryWaveShort.v) proves it halts exactly when 1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF does, and that machine stays on the list"
    }
   },
   "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE": {
@@ -18795,6 +21218,35 @@
   "1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LBHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LBHHH.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LBHHH.isHalt_iff_stack_orbit",
+     "statement": "IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB": {
@@ -19012,7 +21464,33 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB1RA_1RC1LB_1LD0RA_HHH0LE_1LC0LF_1RE0LB.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1RA_1RC1LB_1LD0RA_HHH0LE_1LC0LF_1RE0LB",
+     "theorem": "BusyBeaver.M_1RB1RA_1RC1LB_1LD0RA_HHH0LE_1LC0LF_1RE0LB.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 30,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB1RA_1RC1LB_1LD0RA_HHH0LE_1LC0LF_1RE0LB.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RA_1RC1LB_1LD0RA_1LB0LE_1LF1LD_---0LD": {
@@ -19096,7 +21574,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RB_1LC0RE_HHH1LD_0RA1LB_1RA1LF_0LE1LE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RB_1LC0RE_HHH1LD_0RA1LB_1RA1LF_0LE1LE",
+     "theorem": "BusyBeaver.M_1RB1RB_1LC0RE_HHH1LD_0RA1LB_1RA1LF_0LE1LE.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 29,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RB_1LC0RE_HHH1LD_0RA1LB_1RA1LF_0LE1LE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RC_0LC1RE_1RA0LD_1LB0RD_0RF---_0RA0RF": {
@@ -19213,7 +21719,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RB1RC_1LC0LE_1RD1RC_1LB0RA_HHH0LF_1RD1LF.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1RC_1LC0LE_1RD1RC_1LB0RA_HHH0LF_1RD1LF",
+     "theorem": "BusyBeaver.M_1RB1RC_1LC0LE_1RD1RC_1LB0RA_HHH0LF_1RD1LF.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 19,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB1RC_1LC0LE_1RD1RC_1LB0RA_HHH0LF_1RD1LF.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 58,
@@ -19434,7 +21962,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RC_1LC1LC_1RE0LD_1LB1RF_HHH1RA_0RD1RD.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RC_1LC1LC_1RE0LD_1LB1RF_HHH1RA_0RD1RD",
+     "theorem": "BusyBeaver.M_1RB1RC_1LC1LC_1RE0LD_1LB1RF_HHH1RA_0RD1RD.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 48,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RC_1LC1LC_1RE0LD_1LB1RF_HHH1RA_0RD1RD.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA": {
@@ -19445,7 +22001,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_HHH1RA.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_HHH1RA",
+     "theorem": "BusyBeaver.M_1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_HHH1RA.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 28,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_HHH1RA.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---": {
@@ -19557,7 +22138,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_HHH0RE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_HHH0RE",
+     "theorem": "BusyBeaver.M_1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_HHH0RE.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 43,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_HHH0RE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE": {
@@ -19568,7 +22177,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_HHH0RE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_HHH0RE",
+     "theorem": "BusyBeaver.M_1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_HHH0RE.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 19,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_HHH0RE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE": {
@@ -19579,7 +22216,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_HHH0RE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_HHH0RE",
+     "theorem": "BusyBeaver.M_1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_HHH0RE.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 40,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_HHH0RE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE": {
@@ -19622,6 +22287,35 @@
   "1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF": {
    "tracker": {
     "class": "Counter Class 2"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1RD_1LCHHH_1RF0LD_0RE1LC_1RA1RF_1RE0LF.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB1RD_1LCHHH_1RF0LD_0RE1LC_1RA1RF_1RE0LF.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB1RD_1LCHHH_1RF0LD_0RE1LC_1RA1RF_1RE0LF.isHalt_iff_stack_orbit",
+     "statement": "IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC": {
@@ -19775,7 +22469,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1REHHH.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1REHHH",
+     "theorem": "BusyBeaver.M_1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1REHHH.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 51,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1REHHH.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 58,
@@ -20467,6 +23183,23 @@
     "kind": "acceleration",
     "path": "Accelerations/M_1RB1RE_1LC0RA_HHH1LD_1LA0LF_0LB0LC_1RB0LB.lean",
     "how": "Transducer"
+   },
+   "dm_stack": {
+    "pr": 108,
+    "commit": "5eb4b21",
+    "date": "14 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RE_1LC0RA_HHH1LD_1LA0LF_0LB0LC_1RB0LB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "24 December 2026",
+     "at": "5eb4b21",
+     "theorem": "BusyBeaver.M_1RB1RE_1LC0RA_HHH1LD_1LA0LF_0LB0LC_1RB0LB.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE": {
@@ -20477,7 +23210,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RE_1LC0RA_0RD1LB_HHH1RC_1LF1RE_0LB0LE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RE_1LC0RA_0RD1LB_HHH1RC_1LF1RE_0LB0LE",
+     "theorem": "BusyBeaver.M_1RB1RE_1LC0RA_0RD1LB_HHH1RC_1LF1RE_0LB0LE.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 16,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RE_1LC0RA_0RD1LB_HHH1RC_1LF1RE_0LB0LE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RE_1LC0RA_1LA0LD_1LB0LF_0RB0LE_0LA---": {
@@ -20611,7 +23369,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_HHH0LE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_HHH0LE",
+     "theorem": "BusyBeaver.M_1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_HHH0LE.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 31,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_HHH0LE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD": {
@@ -20621,7 +23407,33 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_HHH1RD.lean",
-    "how": "Odometer"
+    "how": "Odometer",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_HHH1RD",
+     "theorem": "BusyBeaver.M_1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_HHH1RD.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 13,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/OdometerReduction/M_1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_HHH1RD.lean",
+     "date": "13 December 2026"
+    }
    },
    "prs": [
     {
@@ -20652,6 +23464,11 @@
     "note": "The maintainer adapted the six proofs into one shared development (2,697 lines): common carry rules and a five-gap invariant, with a binary clock for the separate entry checks; its entry checks end with native_check_eq.",
     "head": "00d1ef0",
     "not_rechecked": "its entry checks are native_check_eq; without the native compiler the VM fallback did not finish here"
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 148, merged into the BB6 branch",
+    "pr": 148
    }
   },
   "1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---": {
@@ -20680,6 +23497,11 @@
      "date": "4 December 2026",
      "identical": true
     }
+   },
+   "off_465": {
+    "claim": null,
+    "partner": "1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD",
+    "basis": "dropped as a duplicate: busycoq's BB6 branch (verify/Eqv_R04Short.v) proves it halts exactly when 1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD does, and that machine stays on the list"
    }
   },
   "1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC": {
@@ -20717,7 +23539,30 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_HHH1RA.lean",
-    "how": "Odometer"
+    "how": "Odometer",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_HHH1RA",
+     "theorem": "BusyBeaver.M_1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_HHH1RA.isHalt_iff_acceleration",
+     "theorems": [
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 12,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/OdometerReduction/M_1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_HHH1RA.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF": {
@@ -20728,7 +23573,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RE_1LC1LD_HHH1LA_1LB1LE_0RF0RA_1LD1RF.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RE_1LC1LD_HHH1LA_1LB1LE_0RF0RA_1LD1RF",
+     "theorem": "BusyBeaver.M_1RB1RE_1LC1LD_HHH1LA_1LB1LE_0RF0RA_1LD1RF.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 19,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RE_1LC1LD_HHH1LA_1LB1LE_0RF0RA_1LD1RF.lean",
+     "date": "13 December 2026"
+    }
    },
    "external_proof": {
     "claim": "halts",
@@ -20793,11 +23663,45 @@
      "theorem": "TM1.nonhalt",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 125, merged into the BB6 branch",
+    "pr": 125
    }
   },
   "1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RAHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RAHHH.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RAHHH.isHalt_iff_stack_orbit",
+     "statement": "IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA": {
@@ -21012,7 +23916,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RF_0LC0RF_1RD1LC_HHH0LE_0RC1LF_1RA0LE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RF_0LC0RF_1RD1LC_HHH0LE_0RC1LF_1RA0LE",
+     "theorem": "BusyBeaver.M_1RB1RF_0LC0RF_1RD1LC_HHH0LE_0RC1LF_1RA0LE.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 20,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RF_0LC0RF_1RD1LC_HHH0LE_0RC1LF_1RA0LE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RF_0RC0LB_1LD1RE_1LB1RF_---0RF_1RD0RA": {
@@ -21175,6 +24104,32 @@
       ]
      }
     }
+   },
+   "external_proof": {
+    "claim": "nonhalting",
+    "by": "Eric Marion (github.com/emmarion; proof written by AI agents, Claude and Astra)",
+    "url": "https://github.com/emmarion/bb6-175438",
+    "commit": "0aedd0ad",
+    "date": "2026-12-26",
+    "full": true,
+    "compiled": {
+     "coq": "8.20.1",
+     "date": "2026-12-26",
+     "files": 8766,
+     "cpu_hours": 12.3,
+     "theorems": [
+      "nonhalt",
+      "whole_statement"
+     ],
+     "axioms": [],
+     "own_statement": "holdouts/1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC/coq/OwnFinal.v"
+    },
+    "title": "Proved outside this repository, compiled here: it never halts",
+    "text": "<a href=\"https://github.com/emmarion/bb6-175438\">emmarion/bb6-175438</a> (Eric Marion, 26 December 2026, commit <code>0aedd0ad</code>, <a href=\"https://doi.org/10.5281/zenodo.25651734\">doi:10.5281/zenodo.25651734</a>) proves <code>nonhalt : ~ halts tm c0</code> in Coq, on busycoq's definitions; the proof was written by AI agents under Marion's direction. We rebuilt all of it from source with Coq 8.20.1 on Linux on 26 December 2026: 8,749 files and 17 of busycoq's, about 753,000 lines, about 12 CPU hours, no error, and <code>Print Assumptions</code> reports no axioms. The same holds for a second statement written here with its own table, tape and step function (<code>coq/Own.v</code>, <code>coq/OwnFinal.v</code>). Not checked here: <code>coqchk</code> was not run, and the lemmas were not read one by one.",
+    "standing": {
+     "label": "Decided by an outside Rocq proof: it never halts",
+     "text": "Eric Marion's Coq proof (emmarion/bb6-175438) was rebuilt here from source with Coq 8.20.1, on busycoq's own definitions, with no axioms. It is Marion's proof, not one written in this repository; the ledger below says what this repository checked on its own."
+    }
    }
   },
   "1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB": {
@@ -21185,7 +24140,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RF_1LCHHH_1LE1RD_1RA0RC_0LF0LA_0LD0RB.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RF_1LCHHH_1LE1RD_1RA0RC_0LF0LA_0LD0RB",
+     "theorem": "BusyBeaver.M_1RB1RF_1LCHHH_1LE1RD_1RA0RC_0LF0LA_0LD0RB.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 35,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RF_1LCHHH_1LE1RD_1RA0RC_0LF0LA_0LD0RB.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE": {
@@ -21339,6 +24322,35 @@
   "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE": {
    "tracker": {
     "class": "Unknown"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_HHH1RE.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_HHH1RE.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_HHH1RE.isHalt_iff_stack_orbit_tm (Proof.lean) and isHalt_target_iff_tm",
+     "statement": "IsHalt target_tm ↔ ∃ j, iterGuardedStack stepStack j startState = none, and IsHalt target ↔ IsHalt target_tm",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---": {
@@ -21413,7 +24425,33 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RBHHH.lean",
-    "how": "Odometer"
+    "how": "Odometer",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RBHHH",
+     "theorem": "BusyBeaver.M_1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RBHHH.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 39,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/OdometerReduction/M_1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RBHHH.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA": {
@@ -21501,6 +24539,33 @@
   "1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC": {
    "tracker": {
     "class": "Chaotic Bell Class 2"
+   },
+   "deepmind": {
+    "kind": "reduction",
+    "how": "fixed-arity counter",
+    "pr": 38,
+    "commit": "30d3f61",
+    "date": "26 November 2026",
+    "path": "M_1RB1RF_1LC1LB_1RD1LD_1RE0RA_HHH0LB_0LF0RC.lean",
+    "main": {
+     "commit": "b4d84c3",
+     "merge": "30d3f61",
+     "date": "26 November 2026",
+     "later": true
+    },
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "theorem": "BusyBeaver.M_1RB1RF_1LC1LB_1RD1LD_1RE0RA_HHH0LB_0LF0RC.has_fixed_arity_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 389,
+     "date": "2026-12-24",
+     "table_checked": true
+    }
    }
   },
   "1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD": {
@@ -21510,7 +24575,33 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB1RF_1LC1LF_HHH1LD_1LE0RA_1RE1LB_1RD0LD.lean",
-    "how": "Odometer"
+    "how": "Odometer",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB1RF_1LC1LF_HHH1LD_1LE0RA_1RE1LB_1RD0LD",
+     "theorem": "BusyBeaver.M_1RB1RF_1LC1LF_HHH1LD_1LE0RA_1RE1LB_1RD0LD.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 26,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/OdometerReduction/M_1RB1RF_1LC1LF_HHH1LD_1LE0RA_1RE1LB_1RD0LD.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD": {
@@ -21521,7 +24612,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RF_1LC1LF_0RE1LD_0LB1LD_HHH1RC_1RA0RD.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RF_1LC1LF_0RE1LD_0LB1LD_HHH1RC_1RA0RD",
+     "theorem": "BusyBeaver.M_1RB1RF_1LC1LF_0RE1LD_0LB1LD_HHH1RC_1RA0RD.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 42,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RF_1LC1LF_0RE1LD_0LB1LD_HHH1RC_1RA0RD.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE": {
@@ -21617,6 +24733,11 @@
     "note": "The maintainer adapted the six proofs into one shared development (2,697 lines): common carry rules and a five-gap invariant, with a binary clock for the separate entry checks; its entry checks end with native_check_eq.",
     "head": "00d1ef0",
     "not_rechecked": "its entry checks are native_check_eq; without the native compiler the VM fallback did not finish here"
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 149, merged into the BB6 branch",
+    "pr": 149
    }
   },
   "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---": {
@@ -21742,7 +24863,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RBHHH.lean",
-    "how": "IsSegmentedCryptid"
+    "how": "IsSegmentedCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RBHHH",
+     "theorem": "BusyBeaver.M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RBHHH.has_segmented_reduction",
+     "theorems": [
+      "has_segmented_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 14,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/SegmentedReduction/M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RBHHH.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---": {
@@ -21916,7 +25059,30 @@
      "date": "12 December 2026",
      "identical": true
     },
-    "note": "Alex Gu: the earlier StackReduction file promoted to a full proof (is_not_halt), with the same visit rules and word invariant as busycoq Long56.v; no sorry or native_decide in the file. Not compiled here (no Lean/Mathlib in this container)."
+    "note": "Alex Gu: the earlier StackReduction file promoted to a full proof, with the same visit rules and word invariant as busycoq's Long56.v",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.NonHalt.M_1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LCHHH_0LD0RE",
+     "theorem": "BusyBeaver.M_1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LCHHH_0LD0RE.is_not_halt",
+     "theorems": [
+      "is_not_halt"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 123,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "second": true
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 152, merged into the BB6 branch",
+    "pr": 152
    }
   },
   "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE": {
@@ -21997,7 +25163,30 @@
      "date": "12 December 2026",
      "identical": true
     },
-    "note": "Alex Gu: the earlier StackReduction file promoted to a full proof (is_not_halt), with the same visit rules and word invariant as busycoq Long56.v; no sorry or native_decide in the file. Not compiled here (no Lean/Mathlib in this container)."
+    "note": "Alex Gu: the earlier StackReduction file promoted to a full proof, with the same visit rules and word invariant as busycoq's Long56.v",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.NonHalt.M_1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LCHHH_1RB0RE",
+     "theorem": "BusyBeaver.M_1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LCHHH_1RB0RE.is_not_halt",
+     "theorems": [
+      "is_not_halt"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 162,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "second": true
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 153, merged into the BB6 branch",
+    "pr": 153
    }
   },
   "1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE": {
@@ -22182,5 +25371,14 @@
   "received": "30 November 2026",
   "bb6_head": "df2715b",
   "note": "bbchallenge's newer list of BB(6) holdouts, 515 machines, a strict subset of the 608 of 30 October 2026. 'off_515' on a machine: it is on the 608 list but not on the 515 one; 'claim' is the verdict upstream (null when it was dropped as the duplicate of an equivalent machine), 'basis' says where. All 93 were checked against busycoq's BB6 branch at df2715b. 'pending_pr': the user's list (30 November 2026) of machines still on the 515 list that an open busycoq pull request solves; 'draft' marks a draft pull request."
+ },
+ "upstream_list_465": {
+  "file": "holdouts/BB6_holdouts_465.txt",
+  "count": 465,
+  "previous": 515,
+  "removed": 50,
+  "received": "26 December 2026",
+  "bb6_head": "28c2687",
+  "note": "bbchallenge's list of BB(6) holdouts after the busycoq pull requests accepted up to #160, 465 machines, a strict subset of the 515. 'off_465' on a machine: on the 515 list but not on the 465 one, same fields as 'off_515'. Of the 50, 42 have a proof in busycoq's BB6 branch and 8 are duplicates: BB6 proves each halts exactly when a machine still on the list does. The two marks never stand on one machine."
  }
 }

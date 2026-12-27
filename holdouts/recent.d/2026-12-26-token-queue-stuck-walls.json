@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two token queue machines: what makes walls get stuck",
+ "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB: stuck walls, which make the longest ladders, are a long token that is alone. One wall in front of the tokens 1 3 0 0 0 3 0 0 3 0 0 0 0 0 turns into it. Nearly always the next wall is right behind and takes it in at once. In 58.5 million tokens of the run of state B it happens 241 times, and in 239 of them the next walls were sent only 2 to 4 tokens later. The other two make the ladders of 385 and 11,832 tokens. Computed, not proved; both machines stay open.",
+ "rests": "computed (stuck_walls.py)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

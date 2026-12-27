@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "Stage-layout sweepers: changes of stage with words of any width",
+ "text": "Short words can wrap twice within one unit of the chain, and that was the largest gap in the proofs about changes of stage. Lean now computes the chain after a change of stage for words of any width, in five machines, and proves that the next event comes (<code>stage_short</code>, <code>stage_short0</code>); two cases with empty words are left out, and more in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA--- and 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---. Of the real changes counted, 224 of 400 are now covered for 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE--- (77 before), 233 of 400 for 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB--- (76), 87 of 100 for 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE--- (63), 48 of 100 for 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA--- (38) and 31 of 200 for 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE--- (16). No machine is decided.",
+ "rests": "Lean 4 kernel (standard axioms); the counts: direct runs",
+ "machines": [
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---"
+ ]
+}

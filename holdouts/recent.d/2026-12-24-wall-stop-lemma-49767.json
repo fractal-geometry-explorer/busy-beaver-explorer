@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "The R07 up/down counter halts only if the top of some counter has at most one upper-place 1",
+ "text": "For 1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB, Lean proves that a walk of the closed map that reaches a pair 00 followed by a stretch with no pair 11 and two 1s in upper places stops there (<code>nextS_ne_none_of_stretch</code>). With the reduction of 21 December: if the machine halts from blank tape, some state of the orbit from s<sub>4</sub> has at most one upper-place 1 in every such top stretch (<code>halts_only_if_some_top_open</code>). Along the orbit the count is at least 10 from state 30 on and growing; whether it can fall back is the coin-flip question of WALL.md.",
+ "rests": "Lean 4 kernel (standard axioms)",
+ "machines": [
+  "1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "page",
+ "title": "The one-lemma board and the ranking refreshed: 203 of the 464 open holdouts, 5 new entries",
+ "text": "<a href=\"https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/ONE_LEMMA_AWAY.md\">ONE_LEMMA_AWAY.md</a> now includes the results of 14 to 24 December (merge trains 79 to 136), and its check passes again: the state-C machine 1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB, which busycoq pull request 160 proves halts, has left it. About twenty entries gained the fortnight's proofs and runs, among them the chain overflow, top-run reset, far-end and level rules of the long-P2 machine, the rule-102 end reduction (EndSafe) and the G08 D1 tie, the defect-gas retrace lemmas, the Coq round laws and frozen prefix of the binary-doubler lead, the lone-top level law, the event cover of the two-word sweeper family, the G08 orbit maps, the R03 stall halt, the 3·10^9-phase orbits and the 10^14 block-halving hunts. The hole-wandering pair moved to the orbit tier with its Lean arithmetic machine. New entries: the JumpIff orbit of 1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE, the excursion invariant of 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA, the whole-tape invariant of 1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE--- (every single transfer start is now a theorem), the frozen 01 wall of 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE, and the rebuild orbit of the three up/down counters (parked). The Return436 twin is listed as excluded (GoodPair is false). The ranking (rank.py) is dated 24 December, with its R07, countdown and vampire attacks updated.",
+ "rests": "hand-curated from recent.d and status.json; holdouts/one_lemma_board.py checks every name against the open list",
+ "machines": []
+}

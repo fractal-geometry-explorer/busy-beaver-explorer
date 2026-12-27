@@ -26,6 +26,7 @@ simulating the level below it.** The ladder, from slowest to fastest:
 | runs of blocks | `tools/c/rleaccel.cpp`, `rleaccel_rec.py` (+ `rleaccel_reprobe.py`) | 10^37 (C++, 64-bit counts) to 10^82000 (recursive rules) | sweeps over long runs; counters inside counters |
 | hub cycles | `tools/py/blockjump/` (generic since 6 Dec), `cjump.py` / `cjrun.c` (two binary counters at a hub) | 10^34 to 10^280 | a hub configuration the head keeps returning to |
 | memoised regions | `tools/c/slicememo.cpp`, `regaccel.py`, `tools/py/chain2/` | 10^29 (exact) to 10^163 | one side of the tape is reused in the same contexts again and again |
+| memoised stretches of tape | `tools/tapememo/` (any machine, no set-up) | 10^104 to 10^395 on 47 machines | the tape stays short (counters in counters); try it first, it takes seconds |
 | proved map | `tools/sweep/gmp/` (any Lean-proved map), per-map C (`f10hunt.cpp`, `hunt_fast.c`, `r3orbit.c`) | 10^10 to 10^15 map steps | a `halts_iff` reduces the machine to an orbit of an explicit map |
 
 Techniques inside the engines that transfer:
@@ -123,6 +124,12 @@ The proofs that closed this month all started from a rule statement short enough
   (`Hybrid.verified` turns any decoder into a sound reader by comparing written-out configurations). A folder
   supplies `cfg`, `F` with its soundness, `toF` and a decoder; `halts_iff` and `hrun_orbit` come for free. Used by
   the three Hybrid.lean files of follow-up 1.
+- **The run-length simulator stops exactly when the machine halts** (`tools/lean/TM/RLEIff.lean`, 23 December).
+  `halts_iff_runP`: for every table, every word list and every sound jump rule, the machine halts from a
+  configuration if and only if the simulator of `TM/RLE.lean` (with zero-step moves taken as one step) stops. No
+  hypothesis. This is the table-independent part of a macro-engine halts-iff such as the F07 one for
+  `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`; a folder adds its proved rules as the jump, and the theorem says only as
+  much as those rules do. The proved word rules of that machine do not hold for the other F07 tables.
 - **Safety side conditions by exact pushdown reachability** (the automatic exit-state tool, `NOTES-eng3.md` and
   `scratch/eng3/ctl/` in the same project folder). To show "a local run never exits in states other than C, for every
   tail": keep the tape left of the head **exactly as a stack**, cut the right side to its nearest K cells, and compute
@@ -191,6 +198,9 @@ Record these before retrying them. Each line gives the evidence.
 - **Regular languages over raw cells** (CTL, SAT automata up to 11 states a side, n-gram CPS at every practical width,
   FAR, ARMC 0 of 76 on the benchmark gate, WFAR, one-counter CTL, pdfar, rlepds): no open holdout closed. The
   invariants that do exist need about a hundred states or counter arithmetic.
+  The same holds at the level of sweeps (23 December, `F01_TRANSDUCERS.md`): for three F01 machines the 12-cell
+  windows of the tape at turns stay fixed from 4·10^7 to 10^10 steps, yet "all windows are seen windows" is not closed
+  under the proved sweep and turn tables, because a sweep's outcome depends on run lengths mod 3.
 - **Finite-key abstract graphs for chaotic tails** (rule-102 end layer, `c/absg2.c`). The graph doubles every round
   (293,000 nodes at round 13), while real tails have about 7,000 keys. The invariant has to be a regular language over
   particle skeletons of unbounded length. That is the XOR-word engine now in progress (`rule102-endlayer/xorengine/PLAN.md`).

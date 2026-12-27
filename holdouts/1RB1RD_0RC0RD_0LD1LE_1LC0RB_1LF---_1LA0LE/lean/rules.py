@@ -24,6 +24,18 @@ RULES = [
      "One cycle of the front: two `10` pairs on the right are eaten, one `10` is added on the left and the 0 block grows by two."),
     ("sweep_left", "0^inf (10)^x+6 (00)^n+1 C> 0^inf", "0^inf F> 1 (10)^x+4 1 1 1 0 (10)^n 1 0 0^inf",
      "The sweep back from the right end: the 0 block becomes `10` pairs and a `11` separator appears after the old pairs."),
+    ("reset", "L 1 0 (00)^m+1 D> 1 0 1 1 1 0 R", "L 1 0 D> (10)^m+3 1 1 R",
+     "One pair left before a separator: the zeros behind the front become a new block of pairs, and the block after the separator loses one pair."),
+    ("cross", "L (00)^m D> 1 1 R", "L (00)^m 0 0 D> R",
+     "No pair left before a separator: the front takes the separator into its zeros."),
+    ("end_even", "L 1 0 1 0 (00)^m+1 D> 0^inf", "L 1 0 D> (10)^m+3 0^inf",
+     "No pair left at the right end: the zeros behind the front become a new last block."),
+    ("end_odd", "L 1 0 (00)^m D> 1 0^inf", "L 1 0 (00)^m 0 0 C> 0^inf",
+     "One pair left at the right end: the pass is over."),
+    ("sweep", "L 0 0 0 (10)^x+3 (00)^n+1 C> 0^inf", "L 1 0 D> (10)^x+2 1 1 (10)^n+2 0^inf",
+     "The whole sweep back to the left end, over any three 0s: it ends as a new front of one pair."),
+    ("restart", "L 1 0 (00)^m+1 D> 1 0 1 1 0^inf", "L 1 0 0 (00)^m 1 0 0 0 0 0 C> 0^inf",
+     "One pair left before a separator with nothing behind it: a new run starts, at the event (1, 2), behind 2m + 1 zeros."),
 ]
 
 

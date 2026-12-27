@@ -180,6 +180,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A cell is back to its bit after a list of events or after two copies of it, so the events that enter cell m during the first 3&middot;2<sup>d</sup> sweeps can be built cell by cell (one or two passes each, d the number of cells that needed two). Run through the rest of the word, they give every event that leaves it in that window.</p>
         <p class="where"><code>wfold_run</code>, <code>window_quiet</code>, <code>window_of_check</code>, <code>lean/Window.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The reduction also decides 1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB</h3>
+        <p><a href="../1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB/explainer.html"><code>1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB</code></a> is this table started in another state: its sibling started in E reaches the turn configuration RT [1] [] after five steps, and the reduction here holds from any such state, so that machine halts iff the same map halts from there (<code>halts_iff_from</code>). The windows of the cascade give it as well: no halt of that machine in its first 2&middot;10<sup>37</sup> steps (compiled evaluation).</p>
+        <p class="where"><code>lean/Sibling.lean</code>, <code>lean/SiblingWindow.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -243,6 +248,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The leftmost zone alone</h3>
         <p>The leftmost zone run by itself, one arriving pass at a time, from the real configuration of trigger 200, reproduces the real arrival of trigger 9472 (same new cells, same blocks afterwards). Continued, this model halts in its tick 38,816 after two more arrivals. That is not a prediction for the machine: after trigger 9472 the old zone gets a pass only when the new zone lets one through (32 of them by trigger 5,166,316, fewer than 64 by trigger 3·10<sup>8</sup>; the model needs 29,543), and the block between the two zones is being used up, which the model does not describe.</p>
         <p class="where"><code>c/zone.c</code>; <code>README.md</code></p>
+      </div>
+      <div class="card">
+        <h3>About 0.11 of the arrivals halt, in the zone-alone model</h3>
+        <p>With two blocks of the starting word swapped (24 seeds), the zone-alone model had 22 halts and 175 arrivals at the left end without a halt. Without the swap it follows one orbit and halts after 3 arrivals. Measured on the model, not proved for the machine.</p>
+        <p class="where"><code>c/zone.c</code> of <code>1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA</code> (MUT)</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

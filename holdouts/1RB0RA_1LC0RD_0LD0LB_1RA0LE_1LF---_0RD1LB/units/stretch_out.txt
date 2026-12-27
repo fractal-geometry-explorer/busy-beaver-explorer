@@ -1,0 +1,82 @@
+# feedrow words 0v6 (18v6)20 (0222)3 12
+8192 runs, halts 0, given up 0; smallest gap in a regular part 26
+  26u0 | units as before                       8192 runs, units in front: 3 to 8   e.g. 022202220222000000000000
+
+# feedrow words 0v6 (18v6)40 (0222)3 12
+8192 runs, halts 0, given up 0; smallest gap in a regular part 26
+  26u0 | units as before                       8192 runs, units in front: 3 to 8   e.g. 022202220222000000000000
+
+# feedrow words 0u0 (26u0)20  12
+8192 runs, halts 0, given up 0; smallest gap in a regular part 26
+  26u0 | units as before                       8192 runs, units in front: 1 to 8   e.g. 000000000000
+
+# feedrow words 0u0 (26u0)40  12
+8192 runs, halts 0, given up 0; smallest gap in a regular part 26
+  26u0 | units as before                       8192 runs, units in front: 1 to 8   e.g. 000000000000
+
+# feedrow words 0v6 (22v6 38v6)20 (0222)3 12
+8192 runs, halts 0, given up 0; smallest gap in a regular part 30
+  30u0 46u0 | units as before                  8192 runs, units in front: 3 to 8   e.g. 022202220222000000000000
+
+# feedrow words 0u0 (26u0)90  5 (0222)40
+64 runs, halts 0, given up 0; smallest gap in a regular part 26
+  26u0 | units as before                         64 runs, units in front: 23 to 26   e.g. 000000222022202220222022202220222022202220222022202220222022
+
+# feedrow words 0u0 (26u0)90  5 (0222)60
+64 runs, halts 0, given up 0; smallest gap in a regular part 26
+  26u0 | units as before                         64 runs, units in front: 33 to 36   e.g. 000000222022202220222022202220222022202220222022202220222022
+
+# feedrow words 0u0 (26u0)90  5 (0222)80
+64 runs, halts 0, given up 0; smallest gap in a regular part 26
+  26u0 | units as before                         64 runs, units in front: 43 to 46   e.g. 000000222022202220222022202220222022202220222022202220222022
+
+# feedrow words 0u0 (26u0)90  5 (0222)100
+64 runs, halts 0, given up 0; smallest gap in a regular part 26
+  26u0 | units as before                         64 runs, units in front: 53 to 56   e.g. 000000222022202220222022202220222022202220222022202220222022
+
+# feedrow words 0u0 (26u0)40  6 (0222)110
+128 runs, halts 0, given up 0; smallest gap in a regular part 22
+  22v6 38v6 | units as before                   128 runs, units in front: 1 to 6   e.g. 000000022202220222022202220222022202220222022202220222022202
+
+# feedrow words 0u0 (30u0 46u0)20  6 (0222)110
+128 runs, halts 0, given up 0; smallest gap in a regular part 26
+  26v6 58v6 | units as before                    73 runs, units in front: 1 to 6   e.g. 000000022202220222022202220222022202220222022202220222022202
+  42v6 | units as before                         55 runs, units in front: 1 to 5   e.g. 220000022202220222022202220222022202220222022202220222022202
+
+# feedrow words 0u0 (34u0 66u0)20  6 (0222)110
+128 runs, halts 0, given up 0; smallest gap in a regular part 30
+  30v6 78v6 | units as before                    73 runs, units in front: 1 to 6   e.g. 000000022202220222022202220222022202220222022202220222022202
+  46v6 62v6 | units as before                    55 runs, units in front: 1 to 5   e.g. 220000022202220222022202220222022202220222022202220222022202
+
+# feedrow words 0u0 (50u0)40  6 (0222)110
+128 runs, halts 0, given up 0; smallest gap in a regular part 46
+  46v6 62v6 | units as before                   128 runs, units in front: 1 to 6   e.g. 000000022202220222022202220222022202220222022202220222022202
+
+# stretchlaw.py ./feedrow
+pairs of gaps 289 , exceptions 0 , most units in front 6
+
+# feedrow random 0u0 (26u0)100 400 200 7 R12_0.txt
+200 runs, halts 0, given up 0; smallest gap in a regular part 26
+  26u0 | units as before                        145 runs, units in front: 14 to 23   e.g. -
+  26u0 | units fewer                             55 runs, units in front: 14 to 24   e.g. -
+
+# feedrow random 0u0 (26u0)100 1600 200 7 R12_0.txt
+200 runs, halts 0, given up 0; smallest gap in a regular part 26
+  26u0 | units as before                        112 runs, units in front: 22 to 35   e.g. -
+  26u0 | units fewer                             88 runs, units in front: 21 to 32   e.g. -
+
+# feedrow random 0u0 (26u0)100 6400 200 7 R12_0.txt
+200 runs, halts 0, given up 0; smallest gap in a regular part 26
+  26u0 | units as before                         88 runs, units in front: 30 to 47   e.g. -
+  26u0 | units fewer                            112 runs, units in front: 27 to 48   e.g. -
+
+# the run (fastrows print, one row of 5000 visits to 4.2e12 steps, then one of 200000 to 1e14): repeated gaps, first seen at step, most repeats, rows
+  18v6 1648041551507 4675 27
+  26u0 1689033893367 6529 91
+  22v6 38v6 2790903784981 46 33
+  30u0 46u0 3170550090109 187 37
+  26v6 58v6 3369800913627 182 21
+  34u0 66u0 3884164782607 182 17
+  50u0 37018341804665 12 1
+  46v6 62v6 68986130592059 40 1
+  54u0 70u0 74348047676437 41 5

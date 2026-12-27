@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "negative",
+ "title": "The length rules do not keep themselves true",
+ "text": "Correction for 1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD: we had said that random right sides obeying the length rules never break one by the next new left cell. That was wrong, because the check looked only at part of the tape. Checked in full, with a sixth rule added, 742,243 of 8,886,230 break a rule, though none halts on the way. Small machines with 9 to 367 states, fitted to the reachable right sides, leak too. The rules still held on every reachable tape checked, and the machine stays open.",
+ "rests": "C++ runs from random tapes (c/gaplaw.cpp); the fitted machines were scratch work",
+ "machines": [
+  "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD"
+ ]
+}

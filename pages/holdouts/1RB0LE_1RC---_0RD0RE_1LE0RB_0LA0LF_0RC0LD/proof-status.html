@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its run is a bouncer that works in <em>phases</em>; within a phase it is completely regular, and that part is proved in Lean for every size. The open part is what happens between phases. This page lists what has been established, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 22 November 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open; the machine is a probable cryptid.</b> Lean proves, by the kernel alone, the rule of the main regime for all sizes and that the run from blank tape enters it. Lean also proves (with <code>native_decide</code>, replaying a symbolic class search of 185 shapes) that the machine halts from blank tape if and only if its run reaches one of two shapes with block counts P and Q on an exact line: Q = 3P &minus; 16 in one shape, Q = 3P &minus; 24 in the other (P odd, at least 21). The run from blank tape has not hit either line in about 10<sup>111</sup> steps (accelerated, exact); whether it ever does is not known.</p>
+      <p><b>The question is open; the machine is a probable cryptid.</b> Lean proves, by the kernel alone, the rule of the main regime for all sizes and that the run from blank tape enters it. Lean also proves (with <code>native_decide</code>, replaying a symbolic class search of 185 shapes) that the machine halts from blank tape if and only if its run reaches one of two shapes with block counts P and Q on an exact line: Q = 3P &minus; 16 in one shape, Q = 3P &minus; 24 in the other (P odd, at least 21). The run from blank tape has not hit either line in more than 10<sup>25,144</sup> steps (accelerated, exact); whether it ever does is not known.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -202,6 +202,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD --replay '4b2:c@0' --macro 3944000</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>25,144</sup> steps (the node map with exact step counts)</h3>
+        <p>The node map of the class certificate, run in C++ with exact big integers from the node at step 20,791: 38,253,568 nodes, no halt, block counts of about 12,572 digits. The number of steps of each of the 3,768 pieces is a polynomial of degree at most 2 in its variables, fitted and tested on 9,429 plain step-by-step runs, each of which also ended on the predicted tape. The first 10 nodes (to step 2,309,287,360) agree with the run from blank tape cell for cell and step for step, and all 1,590 nodes that the older accelerated simulator shows (to 10<sup>149</sup> steps) are the same tapes at the same steps.</p>
+        <p class="where"><code>py/closure/stepcost.py</code>, <code>c/deep.cpp</code>, <code>c/blank.c</code>, <code>py/closure/crosscheck.py</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -221,7 +226,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>How close the run comes to the two lines (observed)</h3>
-        <p>In that run A is visited 108 times; the closest to its line is |Q &minus; 3P + 16| = 749, and the residues of P and Q show no obstruction. In that sample B is always visited with Q even, but that is not a law: iterating the certificate&rsquo;s node map exactly (<code>py/closure/nodemap.py</code>) for 10<sup>6</sup> nodes, B is visited with Q odd from node 3,693 on (60 times), confirmed by the accelerated simulator. The closest approaches to the two lines in those 10<sup>6</sup> nodes (counts up to 2,031 digits) are still 749 and 2,999.</p>
+        <p>In that run A is visited 108 times; the closest to its line is |Q &minus; 3P + 16| = 749, and the residues of P and Q show no obstruction. In that sample B is always visited with Q even, but that is not a law: iterating the certificate&rsquo;s node map exactly (<code>py/closure/nodemap.py</code>) for 10<sup>6</sup> nodes, B is visited with Q odd from node 3,693 on (60 times), confirmed by the accelerated simulator. The closest approaches to the two lines in those 10<sup>6</sup> nodes (counts up to 2,031 digits) are still 749 and 2,999. In the longer run of <code>c/deep.cpp</code> the lines are live at 8,077 visits (P and Q odd). The closest approach relative to the size of the counts is a factor 10<sup>&minus;4.3</sup>, about what that many random numbers of the same size would give.</p>
         <p class="where"><code>python3 py/closure/hline.py run 120 py/closure/classes_mod2.json.gz</code>; <code>python3 py/closure/nodemap.py py/closure/classes_mod2.json.gz 1000000</code></p>
       </div>
       <div class="card">
@@ -251,6 +256,8 @@ python3 $D/pvalidate.py $D/classes_mod2.json.gz pieces
 python3 $D/hline.py plain
 python3 $D/hline.py run 120 $D/classes_mod2.json.gz
 python3 $D/nodemap.py $D/classes_mod2.json.gz 1000000
+python3 $D/stepcost.py $D/classes_mod2.json.gz /tmp/m1.txt
+g++ -O2 -march=native -o /tmp/deep holdouts/1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD/c/deep.cpp -lgmpxx -lgmp &amp;&amp; /tmp/deep /tmp/m1.txt 20791 35 300 1e10
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD 1000000000</code></pre>
   </section>
   <footer>

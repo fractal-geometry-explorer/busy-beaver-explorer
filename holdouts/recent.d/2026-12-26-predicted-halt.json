@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "lemma",
+ "title": "A halving bouncer is predicted to halt after about 6·10^54 steps",
+ "text": "1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE: one pass of the run has an exact closed form, proved in Lean for every size, and runs from different starts merge. That makes far-off restarts findable without following the run: the third one, at half-width 2,270,368,501,379,637,189, has the kind of buffer that halts the machine. This is unconfirmed: strong evidence, not a proof. Still missing are proofs that the run has merged by then, that no other restart gets in the way, and that the last restart halts.",
+ "rests": "heuristic",
+ "machines": [
+  "1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE"
+ ]
+}

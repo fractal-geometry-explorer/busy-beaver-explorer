@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD: the control word is a binary counter, not a cycle",
+ "text": "The irregular control word of 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD is a binary counter. Each sweep adds 3^j to it (j = 4, later 3), because the head bounces between it and a small ternary counter across the frozen block of 150 copies of 1101. When the binary counter overflows, the head builds a second, growing ternary counter inside the frozen block and unwinds it again; for widths 5, 14 and 22 a marker runs away through the whole block instead. A jump-ahead run that replays only the overflows agrees with the direct run to 10^11 steps and reaches about 9·10^17 steps without a halt. The machine stays open: the excursion will outgrow the frozen block near counter width 235, about 10^140 steps in.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD"
+ ]
+}

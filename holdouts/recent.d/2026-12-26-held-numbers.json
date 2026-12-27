@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "lemma",
+ "title": "A nested counter: held numbers flow back, but can also shrink",
+ "text": "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB: after a second number is put away, Lean shows that it flows back into the two main numbers in 2,949 of 5,616 cases, for all sizes. In random runs held numbers never get small, but a search for special remainders makes them shrink without a visible limit. So a proof cannot rest on large numbers alone. The machine stays open.",
+ "rests": "native",
+ "machines": [
+  "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB"
+ ]
+}

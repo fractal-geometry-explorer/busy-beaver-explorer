@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "proof",
+ "title": "Binary-counter list: any number of empty counters, and 10^250 trips",
+ "text": "For 1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC the trips that meet several empty counters are proved in Lean: coming back, the head refills and closes them alternately. With the proved rules and closed-form jumps the machine's own run was followed for 10^250 trips without a halt, and it never meets two empty counters on one trip. Of 1,024 other starts of the same shape 100 halt, so the shape alone cannot decide the machine. It stays open.",
+ "rests": "Lean kernel for the rules; the long run is a computation",
+ "machines": [
+  "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC"
+ ]
+}

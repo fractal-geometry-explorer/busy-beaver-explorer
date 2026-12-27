@@ -1,0 +1,23 @@
+{
+ "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---": {
+  "machine": "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---",
+  "theorem": "Family.lean: go_spec, the visit rule at every depth with its exact step count, on the frame-A table, with a perturbed left context",
+  "spec": "visit_170624.py",
+  "fuzz": {
+   "tested": 600,
+   "inside": 66,
+   "inside_ok": 66,
+   "inside_halt": 0,
+   "inside_out": 0,
+   "outside": 448,
+   "outside_agree": 4,
+   "outside_differ": 444,
+   "outside_out": 86,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": [],
+   "costs": 70
+  },
+  "seconds": 77
+ }
+}

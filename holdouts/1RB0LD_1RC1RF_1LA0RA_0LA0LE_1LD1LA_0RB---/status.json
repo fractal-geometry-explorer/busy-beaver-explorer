@@ -94,6 +94,12 @@
    "where": "<code>python3 tools/py/bbtools/regaccel.py 1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB--- 6 3600</code>; <code>holdouts/regaccel.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>327,518</sup> steps (accelerated run, DeepMind's reduction)",
+   "text": "DeepMind's reduction of this machine (google-deepmind/cryptids, Lean; our plain copy is <code>outside/dm_map.lean</code>), compiled and run by <code>tools/outside/run_maps.py</code> from its start, makes 2,621,439 macro steps without a halt, in 200 seconds. The largest number in its state then has 327,521 digits. The tape is as wide as that number up to a factor of 100 (compared in the first 120 states), and the head has visited every written cell, so that is more than 10<sup>327,518</sup> machine steps. The copy is tested, not proved: its first 20 tapes occur, in order, in the direct run. It says nothing about later steps.",
+   "where": "<code>python3 tools/outside/run_maps.py 200 1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Why an exit looks hopeless",
    "text": "If z mod 3 behaves like a fair die, y is a random walk with steps +4, +6, &minus;1 (drift +3). From height y it ever reaches 0 with probability about 0.335<sup>y</sup>; y is 2,999,377 after 10<sup>6</sup> steps and was never below 4. Every exit would still have to halt from <code>C z 0</code>, which only some do (C 92 0 halts after 54,805 steps; C 8 0 does not in 10<sup>6</sup>).",
@@ -140,6 +146,11 @@
  "explainer": {
   "lede": "Nobody knows, but it comes down to a Collatz-like map. The tape is a wall of 0s that the head eats three cells per sweep; when the wall is used up it is rebuilt about 4/3 as long, and a counter y moves by +4, +6 or &minus;1 depending on the wall's length mod 3. Lean proves the machine never halts unless y ever hits 0. In a million rebuilds y has only climbed, to almost three million.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "10<sup>327,518</sup> steps",
+    "text": "No halt in an accelerated run (DeepMind's reduction, run as a program)."
+   },
    {
     "level": "kernel",
     "value": "(3k+r, y) &rarr; (4k+c, y+d)",
@@ -259,6 +270,6 @@
   ]
  },
  "family": "Collatz-like (z -> 4z/3, Antihydra-like counter)",
- "summary": "A wall of 0s is eaten three cells per sweep while a block of 10s grows by two; each wall maps (3k+r, y) to (4k+c, y+d) with (c, d) = (1, +4), (5, +6), (8, &minus;1), a Collatz-like map whose counter y drifts upward; proved in Lean that it never halts unless y ever reaches 0 at a z not divisible by 3.",
+ "summary": "A wall of 0s is eaten three cells per sweep while a block of 10s grows by two; each wall maps (3k+r, y) to (4k+c, y+d) with (c, d) = (1, +4), (5, +6), (8, &minus;1), a Collatz-like map whose counter y drifts upward; proved in Lean that it never halts unless y ever reaches 0 at a z not divisible by 3. Accelerated run: no halt in 1.00e327518 steps.",
  "decision": "open"
 }

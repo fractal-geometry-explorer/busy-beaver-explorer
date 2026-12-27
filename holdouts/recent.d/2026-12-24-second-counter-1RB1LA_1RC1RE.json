@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: the counter rebuilt after the collapse has a stock of 6,291,404 words and lasts at least 4^1144000 trips",
+ "text": "After the collapse at step 4.39·10^15 the zeros are used up by about 8·10^15 steps. What remains is a run of 6,291,404 copies of 10101011 and, on blank tape right of it, a new base-4 counter with the same rule as the first. Every two new digits cost exactly 11 words of that run (digits 14 to 74 without exception), so that run lasts for about 1,144,000 digits, against 10 digits for the first counter. Tests on shortened stocks show no collapse when it is gone: the dead counter on its left wakes up and turns its top block into a new stock, so the whole chain of old counters is eaten first, about 2 million digits in all. A jump simulator follows it to 74 digits and 4.85·10^45 trips without a halt. The machine stays open: a proof needs these steps and the collapse as rules with parameters, and the second collapse is beyond simulation.",
+ "rests": "exact run-length simulation to 3.07·10^19 steps for the timeline; beyond that the counter rule read off the run (2,694 consecutive exact trips agree), not proved",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

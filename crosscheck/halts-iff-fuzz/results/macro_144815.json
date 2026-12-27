@@ -1,0 +1,30 @@
+{
+ "1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB": {
+  "machine": "1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB",
+  "theorem": "Macro.lean: halts_iff (f on P n)",
+  "spec": "macro_144815.py",
+  "orbit": {
+   "matched": 24,
+   "last_k": 23,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "seeking_k": 24
+  },
+  "fuzz": {
+   "tested": 305,
+   "inside": 304,
+   "inside_ok": 298,
+   "inside_halt": 6,
+   "inside_out": 0,
+   "outside": 1,
+   "outside_agree": 0,
+   "outside_differ": 1,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 15
+ }
+}

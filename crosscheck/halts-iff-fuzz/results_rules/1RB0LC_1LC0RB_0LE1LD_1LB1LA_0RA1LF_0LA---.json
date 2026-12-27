@@ -1,0 +1,38 @@
+{
+ "dir": "holdouts/1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Sweeps",
+  "Rules",
+  "Clock",
+  "HaltPred",
+  "PhaseMap"
+ ],
+ "lean_exit": 0,
+ "lemmas": 5,
+ "instances": 60,
+ "confirmed": 60,
+ "exact": 36,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "hypothesis not decidable": 2
+ },
+ "tables": {
+  "1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---": 60
+ },
+ "other_theorems": 112,
+ "skip_detail": [
+  "H74449.chain: a hypothesis is not decidable by evaluation",
+  "H74449.tick_left_end: a hypothesis is not decidable by evaluation"
+ ],
+ "lemma_instances": {
+  "H74449.rule_merge": 12,
+  "H74449.rule_sweep": 12,
+  "H74449.spec._proof_4": 12,
+  "H74449.spec._proof_5": 12,
+  "H74449.sweep_B1": 12
+ }
+}

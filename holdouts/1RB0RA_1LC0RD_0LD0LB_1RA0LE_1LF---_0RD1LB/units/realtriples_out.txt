@@ -1,0 +1,88 @@
+# fastrows 1e14 groups (end of output), then realtriples.py
+groups of whole units with fewer than 14 free cells between neighbours, by size: 1:13250254356 2:8047005 3:136369 4:4293
+81 kinds of groups of 3 or more (m and u or v, free cells):
+41419 0u 8 4v 6 3u
+14628 3v 12 0u 10 0u
+10752 1v 12 0u 10 0u
+8347 0u 4 5u 8 1u
+7201 1u 8 0v 2 6u
+5364 1u 10 1u 10 0u
+4800 3v 6 6u 12 4v
+4783 3v 6 4v 8 0v
+4781 3v 8 0v 8 0v
+4396 1u 12 4v 8 1u
+2655 1u 12 1v 8 0v
+2187 0u 10 0u 12 4u
+1825 1u 12 1u 12 4v
+1627 5u 8 2u 8 1u
+1512 1u 10 1u 8 1u
+1500 4u 4 5u 8 1u
+1314 6u 12 4v 8 1u
+1243 5u 8 1u 12 4u
+1215 5u 12 1u 12 4v
+1188 2v 6 6u 12 4v
+875 3v 2 5v 2 6u
+869 0v 12 0u 10 0u
+817 1u 8 1u 12 4v
+740 6u 12 3v 10 4u 4 4u
+621 3v 2 7u 8 1u
+604 3v 10 6u 10 1u 8 1u
+604 1u 12 4v 10 3v 8 0v
+595 2v 2 6u 12 4v
+595 2u 10 1u 10 0u
+593 6u 12 4v 10 3v 8 0v
+593 5u 8 0v 2 6u
+527 3v 2 6u 12 4v
+515 1u 8 2u 8 1u
+448 1u 12 3v 10 4u 4 4u
+448 0u 8 4v 8 0v
+448 0u 4 3v 6 9v
+436 3v 10 3v 2 6u
+413 3v 10 7u 8 1u
+369 5u 4 1u 12 5v
+369 4v 12 1u 12 1v 8 0v
+357 0u 10 1u 8 1u
+336 4v 10 3v 8 0v
+303 2v 12 0u 4 4u
+303 0v 6 6u 12 4v
+301 2u 12 1u 12 4v
+301 0v 12 0u 4 4u
+292 3v 2 6u 12 4u
+280 0u 12 4u 10 1u 8 1u
+268 0v 6 3u 12 4v
+238 0u 4 3v 2 6u
+235 0v 6 4v 8 0v
+224 1u 12 1u 8 4v
+217 2u 8 0v 2 6u
+191 0v 2 7u 8 1u
+179 4u 12 4u 10 1u 8 1u
+156 3v 6 3v 10 5v 12 0u
+156 3v 10 4u 10 0u
+156 2u 8 1u 12 4v
+156 1u 8 1u 8 4v
+147 2v 10 6u 0 4v
+147 0v 10 7u 8 1u
+147 0u 12 5u 8 0v
+145 0v 2 6u 12 4v
+133 3v 10 6u 12 4v
+112 5u 8 1u 8 4v
+108 3v 10 7u 8 0v 2 6u
+101 5v 6 4v 8 0v
+79 6u 4 4v 10 3v 8 0v
+77 5u 12 1u 8 4v
+77 2v 10 7u 8 1u
+77 1u 8 1u 12 4u
+77 1u 4 4v 10 3v 8 0v
+56 3v 6 6u 8 4v
+56 3u 4 4v 10 3v 8 0v
+56 1u 8 4v 8 1u
+44 4u 4 3v 2 6u
+44 3v 10 3v 10 5v
+44 1u 4 5u 8 1u
+33 0v 10 6u 0 4v
+23 6u 8 4v 8 1u
+14 3v 10 7u 4 1v
+exit 0
+
+groups of exactly three close units: 68 kinds, 136369 moments; 68 kinds (136369 moments) can halt for some rhythm
+the soonest: 3v 10 7u 4 1v (seen 14 times) after 18 trips from the left

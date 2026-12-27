@@ -286,6 +286,16 @@ RUN_PROVED = {
 }
 
 
+# Pairs of the "same tapes" kind whose tie is proved: sentence added to the item (o is the writer).
+TAPE_PROVED = {
+    frozenset(("1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA", "1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---")):
+        lambda o: (". For this pair Lean proves the tie: both follow one table of seven states until it stops, one of the "
+                   "two halts where it stops, and neither halts exactly when it never stops (" +
+                   o.code("neither_halts_A") + ", " + o.code("lean/Link.lean") + " in the folder of " +
+                   o.code("1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA") + ")"),
+}
+
+
 def lean_twin(machine, other, o, slowed=False):
     """What lean/Twin.lean proves about the pair, if one of the two folders has it."""
     for m in (machine, other):
@@ -305,6 +315,10 @@ def lean_twin(machine, other, o, slowed=False):
 # Same-table pairs proved to halt together by a shield left of a fixed cell (tools/lean/TM/Shield.lean).
 F11_SHIELD = "holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean"
 SHIELD_PROVED = {frozenset(("1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE", "1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE"))}
+
+# Same-table pairs proved to halt together by a shield whose cut moves (tools/lean/TM/MovingShield.lean).
+RAY_PAIR = "holdouts/ray-pair/lean/Pair.lean"
+MOVING_PROVED = {frozenset(("1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE", "1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD"))}
 
 
 def paragraphs(machine, rels, steps, o):
@@ -397,6 +411,11 @@ def paragraphs(machine, rels, steps, o):
                      f"the short block that holds the one extra word) answers every visit of the head in the same "
                      f"way in both runs, whatever the rest of the tape does (Lean: {o.code('halts_iff_partner')}, "
                      f"{o.code(F11_SHIELD)}). So these two are one halting question.")
+        elif shared == 0 and any(frozenset((machine, m)) in MOVING_PROVED for m in others):
+            head += (f"These are different runs: in the first {n} steps of each, no configuration of this machine's "
+                     f"run occurs in the other's, even up to a shift of the tape. But the tapes come to agree except "
+                     f"at the left end, and it is proved that the two halt together or not at all (Lean: "
+                     f"{o.code('RayPair.halts_iff')}, {o.code(RAY_PAIR)}). So these two are one halting question.")
         elif shared == 0:
             head += (f"These are different runs: in the first {n} steps of each, no configuration of this machine's "
                      f"run occurs in {'any of the others' if many else 'the other'}, even up to a shift of the "
@@ -414,13 +433,16 @@ def paragraphs(machine, rels, steps, o):
             other = r["machines"][1 - i]
             here, there = r["last"][i], r["last"][1 - i]
             items.append(f"{o.link(other)}{' (in a mirror)' if r['mirror'] else ''}: {fmt(r['matches'])} "
-                         f"configurations, the last at step {fmt(here)} here and step {fmt(there)} there")
+                         f"configurations, the last at step {fmt(here)} here and step {fmt(there)} there" +
+                         TAPE_PROVED.get(frozenset((machine, other)), lambda o: "")(o))
         head = (o.b("Same tapes at another pace (observed, not proved).") +
                 f" Leave the states aside and compare only the tape and the place of the head. Then a large part of "
                 f"the first {n} configurations of this machine are configurations of the machines below, in the "
                 f"same order and up to the end of the run. The steps at which they occur differ, the tables are "
                 f"not renamings of each other, and equal tapes with different states may be continued "
-                f"differently, so this does not tie the halting questions together.")
+                f"differently, so this " +
+                ("alone " if any(frozenset(r["machines"]) in TAPE_PROVED for r, _ in tapes) else "") +
+                f"does not tie the halting questions together.")
         if o.md:
             ps.append(head + "\n\n" + "\n".join("- " + it for it in items))
         else:

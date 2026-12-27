@@ -1,0 +1,54 @@
+{
+ "dir": "holdouts/1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Map",
+  "Orbit"
+ ],
+ "lean_exit": 0,
+ "lemmas": 16,
+ "instances": 192,
+ "confirmed": 192,
+ "exact": 84,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "binder type not filled": 8
+ },
+ "tables": {
+  "1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB": 192
+ },
+ "other_theorems": 128,
+ "skip_detail": [
+  "H52677.Reach.of: a binder of a type the fuzzer does not fill",
+  "H52677.Reach.reaches: a binder of a type the fuzzer does not fill",
+  "H52677.Reaches.of: a binder of a type the fuzzer does not fill",
+  "H52677.Reaches.refl: a binder of a type the fuzzer does not fill",
+  "H52677.Reaches.trans: a binder of a type the fuzzer does not fill",
+  "H52677.halts_pre: a binder of a type the fuzzer does not fill",
+  "H52677.reach_reaches: a binder of a type the fuzzer does not fill",
+  "H52677.reaches_reach: a binder of a type the fuzzer does not fill"
+ ],
+ "halts": 24,
+ "lemma_instances": {
+  "H52677.a_left": 12,
+  "H52677.al": 12,
+  "H52677.blank_start": 12,
+  "H52677.bounce": 12,
+  "H52677.e_right": 12,
+  "H52677.enterD": 12,
+  "H52677.enterF": 12,
+  "H52677.loop": 12,
+  "H52677.round": 12,
+  "H52677.v_big": 12,
+  "H52677.v_halt_nil": 12,
+  "H52677.v_halt_zero": 12,
+  "H52677.v_one": 12,
+  "H52677.v_three": 12,
+  "H52677.v_two": 12,
+  "H52677.z_to_v": 12
+ }
+}

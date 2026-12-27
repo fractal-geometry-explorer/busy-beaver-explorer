@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "What a change of stage leaves behind, for six more stage-layout sweepers",
+ "text": "When a carry runs off the end of the chain, the head comes back through every item and rewrites it. Lean proves this return for any number of wide items: in full for 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE--- and 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---, where an item in phases (a, b) comes out holding a &minus; 1 and b &minus; 1; in full for 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---, where phase 2 leaves a defect in a separator; and for items in the phases 1 and 3 in three more siblings (<code>cwave</code>). In those three, phase 2 leaves another tape and is open. This is one step of the missing lemma that every change of stage leads to another event; no machine is decided.",
+ "rests": "Lean 4 kernel (standard axioms)",
+ "machines": [
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---"
+ ]
+}

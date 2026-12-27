@@ -84,14 +84,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p>It is a counter in disguise. Each time the head reaches the left end, a solid block there has grown by six cells, and the next time takes four times as many steps. The head's excursions in between follow the carry pattern of a counter. A word on the right side of the tape changes a little at each overflow; when it is used up, the left block shrinks and a new epoch starts.</p>
-    <p class="asof">Status as of 16 November 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 2&middot;10<sup>10</sup> steps.</p>
-      <p><b>Where a halt would come from.</b> The machine halts only in state F reading 1, and F is entered only from E reading a 0 (<code>1LF</code>), which is rare: 16 times in the first 10<sup>8</sup> steps, each time at the left end or in the run of 0s just left of the solid block, so F reads a 0.</p>
-      <p><b>What a proof needs.</b> An exact description of one overflow (an induction over the counter's digits) and of the epoch change, showing that E reads a 0 only where the cell to its left is 0.</p>
+      <p><b>The question is open.</b> The exact halting condition is proved in Lean, with a token model that covers every case. No halt in the first 2<sup>99</sup> steps by the kernel alone, in the first 2<sup>1593</sup> with <code>native_decide</code>, and in the first 2<sup>1,746,030</sup> with an exact C program that skips whole stages.</p>
+      <p><b>Where a halt would come from.</b> Each time the digits run out the tape is a list of gaps. Lean proves that a <i>safe</i> list, a condition a 9-state automaton checks, cannot halt before the digits run out again. So a halt needs an unsafe list first. The last one seen is at 2<sup>186</sup> steps; the 21,542 lists after it are all safe.</p>
+      <p><b>What a proof needs.</b> That every later list is safe too. How one list follows from the last is now known, but not a bound on how far the one odd gap made each time can travel. Since stage 64 it has always left at least 38% of the list between itself and the safe place.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -124,6 +124,26 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>step_none_iff</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>Exactly when it halts</h3>
+        <p>The tape is always a list of gaps (0s and then a 1) left of the head and a list of blocks (a 0 and then 1s) right of it. Nine rules on these lists cover every case, each with its exact number of machine steps. The machine halts from blank tape if and only if this token run reaches a frame in which the head, moving left, meets two gaps of exactly 1 in a row.</p>
+        <p class="where"><code>halts_iff</code>, <code>mstep_none_iff</code>, <code>mstep_sound</code>, <code>lean/Tokens.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Exponential jumps</h3>
+        <p>A block <code>1^(2d+1)</code> is a digit d. One trip of the head turns the digits <code>d e</code> into d zeros and e + 1, whatever is on the left, so 2<sup>d</sup> trips merge them into d + e + 1. With 3N ones right of the head, 2<sup>N</sup> trips take the first gap down by 3 and the ones up to 3N + 3; with 3N + 3, they push a gap 2 and take them down to 3N. Proved for all words.</p>
+        <p class="where"><code>lean/Jumps.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A halt needs an unsafe list</h3>
+        <p>A stage starts when the digits are used up: right of the head are n ones and one last even block. The list of gaps on the left is safe if the far gap is 1 mod 6, the others are 2 mod 3 and an automaton with 9 states, which reads the gaps mod 6 from the far end, ends in its absorbing state. From a stage start with a safe list the machine cannot halt before the next stage start, so a halt needs a later stage start whose list is not safe. The proof is a closed set of tapes (automata with 167 and 43 states, 5,999 triples), checked by the kernel.</p>
+        <p class="where"><code>safe</code>, <code>unsafe_of_halt</code>, <code>lean/Safe.lean</code>; <code>lean/SafeCert.lean</code> generated by <code>py/safe.py</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 2<sup>99</sup> steps</h3>
+        <p>The accelerated token simulator, proved to be a run of the machine (<code>go_sound</code>), evaluated by Lean's kernel.</p>
+        <p class="where"><code>runs_kernel</code>, <code>lean/FastRun.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10,000 steps</h3>
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
@@ -137,6 +157,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
       <div class="card">
+        <h3>An unsafe list later than step 2<sup>1456</sup></h3>
+        <p>If the machine halts from blank tape, a stage start later than step 2<sup>1456</sup> has a list of gaps that is not safe.</p>
+        <p class="where"><code>halt_needs_unsafe_native</code>, <code>lean/SafeRun.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 2<sup>1593</sup> steps</h3>
+        <p>The same simulator, evaluated by compiled code.</p>
+        <p class="where"><code>runs_native</code>, <code>lean/FastRun.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
@@ -149,6 +179,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
+      <div class="card">
+        <h3>No halt in the first 2<sup>1,746,030</sup> steps</h3>
+        <p>A program that follows the digits as one binary number, minus 1 for each trip, does a whole stage at a time: 21,556 stages in 90 seconds, at the end 879,460 gaps. The last unsafe list is the one of stage 13, at 2<sup>186</sup> steps. Its first 52 lists are those of the token simulator.</p>
+        <p class="where"><code>c/stage.cpp</code>, <code>py/stages.py</code></p>
+      </div>
+      <div class="card">
+        <h3>How one list of gaps follows from the last</h3>
+        <p>When the digits cannot pay for the next jump, the binary digits left over are read off as the new gaps: two set bits D places apart give a gap 3D &minus; 1. The new list is a far gap 1 or 7, a run of gaps 5, two more gaps, and then the old list up to the place the odd gap reached. Since stage 64 at least 38% of each list was left between that place and the first safe one (13,002 stages).</p>
+        <p class="where"><code>c/stage.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 2<sup>2694</sup> steps</h3>
+        <p>The token simulator with the jumps, with exact step counts. Its rules agree with the raw machine for 40,000 rules (1,120,111 steps), its jumps with the rules on 1,500 random frames (<code>py/tokens.py test</code>), and at step 4.48&middot;10<sup>258</sup> its tape, head and state are those of the independent chain2x run (<code>py/tokens.py chain2x</code>).</p>
+        <p class="where"><code>py/tokens.py run</code></p>
+      </div>
       <div class="card">
         <h3>No halt in the first 10<sup>9</sup> steps</h3>
         <p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 134 cells have been visited and 51 of them hold a 1.</p>
@@ -188,6 +233,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
       <div class="card">
+        <h3>A safe state for the odd gap</h3>
+        <p>The odd gap's way through the list, followed without the digits, halts on the same 371 of 3,000 random lists as the token rules. Whether it can halt depends on the far part of the list only through an automaton with 9 states. In one of them, now proved to be safe, no ending of up to four gaps halts, nor did 3,000 longer random ones. Every real list from the 27th to the 103rd time the digits were used up (2<sup>216</sup> to 2<sup>2371</sup> steps) passes through that state.</p>
+        <p class="where"><code>py/oddgap.py</code></p>
+      </div>
+      <div class="card">
         <h3>A counter</h3>
         <p>Between overflows the head's rightward excursions from its home position have lengths 2, 4, 2, 6, 2, 4, 2, 8, &hellip;, and its leftward excursions grow in the same ruler pattern, the carries of a counter.</p>
         <p class="where">head reversals after step 3&middot;10<sup>7</sup></p>
@@ -202,12 +252,17 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Left of the start, the visited part of the tape stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half). Right of the start it stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half).</p>
         <p class="where"><code>tools/py/bbtools/triage.py</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): too few events</h3>
+        <p>No direct-run table.</p>
+        <p class="where"><code>holdouts/1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. A token model (the digits as gaps of 0s left of the head and blocks on the right, rules proved for all digit words) is the next step; then the overflow law and the epoch change as theorems.</p>
+        <p>Not known. The machine halts exactly when the head, moving left, meets two gaps 1 in a row, and by the theorem above only after a stage start with an unsafe list of gaps. All 21,542 lists after stage 13 are safe. Nothing proved so far shows that every later one is.</p>
       </div>
     </div>
   </section>

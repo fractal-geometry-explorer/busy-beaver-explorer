@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "Engine end of the chain of 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---: the transient adds 0 to 2 rows in 48 of 55 pairs",
+ "text": "For 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---, 112 of 465 logged overflows have the chain whole up to the engine. On the 55 consecutive pairs, the chain predicted by casc, fill to capacity and re-read is exactly the far part of the real next chain in 34 pairs, differs only by a wrapped engine-side level in 16, and differs deeper in 5. The transient adds 0, 1 or 2 rows at the engine in 48 pairs and 6 blocks net over all 55. Every block of the chain is written there, from the digits of the right counter; no rule for that was found. Measured, not proved.",
+ "rests": "computation (py/budget/engine_end.py on the 5.4e279 pre-overflow log)",
+ "machines": [
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---"
+ ]
+}

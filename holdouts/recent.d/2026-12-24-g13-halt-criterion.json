@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "Hole-wandering pair: a halt needs one exact small event",
+ "text": "For 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA and 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB: if the machine halts from blank tape, a first block of exactly 1 cell is split first, and later a sweep crosses an inner block of exactly 4 cells; every other move stays inside the rules. Neither event happened in 10^10 rounds. 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB also has an endless descent: once a sweep crosses a last block of 6 cells it cycles for ever. For 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA the nested rounds are proved always to end. Neither machine is decided.",
+ "rests": "Lean kernel (Cross4.lean, Trap.lean, RoundDeep.lean); the 10^10 rounds are a trusted C++ run",
+ "machines": [
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA",
+  "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB"
+ ]
+}

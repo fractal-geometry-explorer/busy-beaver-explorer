@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA: no halt before the next right-end event",
+ "text": "Proved in Lean: after step 48,737,243 this machine cannot halt before its head goes past the right end of the tape again, whatever its counter does until then. The accelerated run finds no such event before wall visit 10^(8.73*10^146). The same theorem shows that the first counter of 1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---, the same table in the mirror, cannot halt before it collapses. Both machines stay open.",
+ "rests": "Lean (lean/Edge.lean of 1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---); the first 48,737,243 steps by native_decide; the date of the next event is trusted, not proved",
+ "machines": [
+  "1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA",
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

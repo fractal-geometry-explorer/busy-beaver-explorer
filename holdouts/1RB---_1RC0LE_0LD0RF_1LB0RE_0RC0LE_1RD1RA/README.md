@@ -49,6 +49,57 @@ junk word `0110 1101` sits between the head and `left`.
 the left-end visit at event 71,014). Never inside a proved rule. It follows (not as a theorem) that halting is a question about the sweeps of the
 left-end visits.
 
+## One round is one map on a word (25 December 2026)
+
+`lean/Push.lean` proves a short form of the whole run (an instance of `tools/lean/TM/Push.lean`, which covers the 13 open
+machines with the same six table entries up to names and mirror; kernel only). Between rounds the tape is a word y on
+the right of the head, then the cells 0, 0, 1 going away from y with the head on the second in state D, and blank beyond. One round is
+
+    y  ->  V(10 y)
+
+where y is read away from the head and V is one visit: the head starts in state F on the 0 next to the word and comes
+back out over that 0 in state E. The run gets there at step 27 with y = `1101`. **The machine never halts if every
+round's visit ends (`not_halts_of_rounds`), and halts if one of them halts (`halts_of_round`).** This replaces no open
+question: whether the visits always end depends on what comes up from deep in the word.
+
+`tools/py/bbtools/push.py` follows the rounds with many visits at once: 8,000 rounds, more than 10^4758 steps, no halt
+(trusted; `python3 -m bbtools.push check` compares it with the plain machine).
+
+## A halt needs a word that is not whole digits and separators (25 December 2026)
+
+Call the word y of a round *clean* if it is made of the digits `010`, `110`, `100` (0, 1, 2) and the separator `1010`,
+with blank tape behind. `lean/Front.lean` proves (kernel only; written by `tools/py/bbtools/front.py`, general part in
+`tools/lean/TM/Front.lean`):
+
+- **A round that starts from a clean word always ends** (`round_ends`).
+- **If every round leaves a clean word, the machine never halts** (`not_halts_of_clean_rounds`).
+
+A visit adds 1 to a digit, passes one visit on when 2 becomes 0, and two through a separator. The new `10` in front moves
+through 0s and separators unchanged and is used up at the first other digit; that can leave a single cell out of step, and a
+few more visits put it right again. So a halt needs two rare things: a round that ends before that is put right, and a later
+front that runs into the place.
+
+In 8,000 rounds from the start every word was clean (trusted, `bbtools.push run`). From round 7 on, up to round
+1,500, more than nine visits still reach the place where the front stops (in round 1,500 more than 2^750), and cells stay out
+of step only when few are left. What is open is
+whether that holds for ever. It can fail only if the visits run out on the way in, so it depends on long runs of equal digits,
+as in the change-of-era rules of this family; no proof of that is known.
+
+### The rounds as arithmetic
+
+`tools/lean/TM/FrontRun.lean` says what a round leaves, as a program on lists of digits and separators. It carries one
+number, the visits still to be made to the rest of the word: a separator doubles it, a digit divides it by 3. The program
+can stop only where the visits have run out: with none left, the front meets a digit 1, or an extra cell `0` a digit 0 or 1,
+or an extra cell `1` a digit 1. In `lean/Front.lean`, kernel only:
+
+- **If the program never stops, the machine never halts** (`not_halts_of_program`).
+- **The machine is still running after 10^111 steps** (`runs_long`): the kernel runs the first 200 rounds of the program, and
+  every visit takes at least one step.
+
+`python3 -m bbtools.tokens check` compares the program with the machine's visits on random words, stops included (trusted).
+In rounds 101 to 600 at least 10^29 visits were left where the word was back in step (trusted, `bbtools.tokens run`; this is
+the smallest value over the eleven tables). That is evidence, not a proof: nobody knows a bound for all rounds.
+
 ## Files
 
 - `py/events.py` writes `lean/Events.lean` and `c/rules.txt` (`python3 py/events.py lean|cov`); `py/mined.txt`.

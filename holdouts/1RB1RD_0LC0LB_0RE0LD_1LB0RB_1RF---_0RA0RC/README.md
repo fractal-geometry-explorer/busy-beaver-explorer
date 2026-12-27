@@ -1,5 +1,8 @@
 # 1RB1RD_0LC0LB_0RE0LD_1LB0RB_1RF---_0RA0RC
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 63822. One of the six-state holdouts whose halting from blank tape is open. **It runs a base-7 odometer: blocks of the word `010` separated by markers, each marker a digit that cycles through
 seven shapes, every change of shape paid for by the block after it.** The odometer step and its carry are proved in
 Lean for all block lengths; what happens when a block runs out is described from simulation, not yet as a rule.

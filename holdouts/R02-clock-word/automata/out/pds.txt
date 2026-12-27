@@ -1,0 +1,87 @@
+## trippds (mirror of 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF), K = 8, 12
+K=8 initial 3 heads 4764  returns 62  exits 358 | HALT 162  wrong-return 56  return-outside-L1 2  beyond-invalid 348
+  halt: left 1 | A> 11101111 | beyond R1
+  halt: left 0 | A> 11101111 | beyond R1
+K=12 initial 3 heads 23200  returns 298  exits 1680 | HALT 768  wrong-return 266  return-outside-L1 12  beyond-invalid 1668
+  halt: left 1 | A> 111011111010 | beyond R1
+  halt: left 0 | A> 111011111010 | beyond R1
+## trippds (mirror of 1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD), K = 8
+K=8 initial 3 heads 4764  returns 62  exits 358 | HALT 162  wrong-return 56  return-outside-L1 2  beyond-invalid 348
+  halt: left 1 | B> 11101111 | beyond R1
+  halt: left 0 | B> 11101111 | beyond R1
+## rx.py 2000 4
+4 Counter({'ret': 1327, 'exit': 673}) Counter()
+## cross 40 2 15 2000 1 ; cross 40 6 15 2000 1
+nblk<=40 maxd 2 pc 15: ret 1533 exit 467 cap 0 halt 0; max crossing 112; log2 hist: 1:59 2:531 3:294 4:656 5:385 6:66 7:9
+nblk<=40 maxd 6 pc 15: ret 1482 exit 518 cap 0 halt 0; max crossing 815740; log2 hist: 1:59 2:218 3:58 4:65 5:105 6:151 7:230 8:377 9:297 10:201 11:108 12:65 13:34 14:13 15:11 16:3 17:3 19:1 20:1
+## fool, run from blank tape, 1e8 steps, 400 samples, cap 20000
+400 samples, tape 221 cells
+swapped pairs tested 30774, halting within 20000 steps: 768
+state A: 27 samples, 0 conflicting pairs, largest clique found 1  (sample times: 11088)
+state B: 56 samples, 198 conflicting pairs, largest clique found 2  (sample times: 61931 2851904)
+state C: 74 samples, 0 conflicting pairs, largest clique found 1  (sample times: 438268)
+state D: 86 samples, 0 conflicting pairs, largest clique found 1  (sample times: 12219)
+state E: 46 samples, 0 conflicting pairs, largest clique found 1  (sample times: 42785341)
+state F: 111 samples, 570 conflicting pairs, largest clique found 2  (sample times: 16555 55176)
+400 samples, tape 232 cells
+swapped pairs tested 33296, halting within 20000 steps: 726
+state A: 127 samples, 630 conflicting pairs, largest clique found 2  (sample times: 2492 11088)
+state B: 17 samples, 0 conflicting pairs, largest clique found 1  (sample times: 45053)
+state C: 61 samples, 96 conflicting pairs, largest clique found 2  (sample times: 12431 153677)
+state D: 74 samples, 0 conflicting pairs, largest clique found 1  (sample times: 64087008)
+state E: 80 samples, 0 conflicting pairs, largest clique found 1  (sample times: 1111)
+state F: 41 samples, 0 conflicting pairs, largest clique found 1  (sample times: 15716)
+## rows 3000 256 20000 1
+trips: exit 968 ret 2010 halt 0 wrong 22 out 0 cap 0; sampled configs 7972
+rows 20000 cols 256
+full outcome: 11580 distinct rows among 20000 right tapes, 256 columns (cap hits 0)
+halt or not: 20 distinct rows among 20000 right tapes, 256 columns (cap hits 0)
+  first 8 columns: 2 classes
+  first 16 columns: 2 classes
+  first 32 columns: 3 classes
+  first 64 columns: 5 classes
+  first 128 columns: 12 classes
+  first 256 columns: 20 classes
+  first 1250 rows: 11 classes
+  first 2500 rows: 13 classes
+  first 5000 rows: 15 classes
+  first 10000 rows: 17 classes
+  first 20000 rows: 20 classes
+## rows 3000 1024 40000 1
+full outcome: 16190 distinct rows among 20152 right tapes, 1024 columns (cap hits 0)
+halt or not: 68 distinct rows among 20152 right tapes, 1024 columns (cap hits 0)
+## FOOL=1500 rows 3000 1 1 1
+trips: exit 968 ret 2010 halt 0 wrong 22 out 0 cap 0; sampled configs 7972
+halt only state A: 96 samples, 0 conflicting pairs, largest clique found 1
+halt only state B: 208 samples, 1389 conflicting pairs, largest clique found 2
+halt only state C: 271 samples, 5 conflicting pairs, largest clique found 2
+halt only state D: 367 samples, 1 conflicting pairs, largest clique found 2
+halt only state E: 171 samples, 13 conflicting pairs, largest clique found 2
+halt only state F: 387 samples, 8232 conflicting pairs, largest clique found 3
+halt or return outside L1 state A: 96 samples, 1842 conflicting pairs, largest clique found 21
+halt or return outside L1 state B: 208 samples, 9723 conflicting pairs, largest clique found 39
+halt or return outside L1 state C: 271 samples, 16937 conflicting pairs, largest clique found 78
+halt or return outside L1 state D: 367 samples, 17736 conflicting pairs, largest clique found 43
+halt or return outside L1 state E: 171 samples, 8953 conflicting pairs, largest clique found 64
+halt or return outside L1 state F: 387 samples, 29036 conflicting pairs, largest clique found 44
+## FOOL=3000 rows 6000 1 1 2 6
+trips: exit 1939 ret 3994 halt 0 wrong 67 out 0 cap 0; sampled configs 57374
+halt only state A: 167 samples, 0 conflicting pairs, largest clique found 1
+halt only state B: 432 samples, 5524 conflicting pairs, largest clique found 3
+halt only state C: 533 samples, 5 conflicting pairs, largest clique found 2
+halt only state D: 649 samples, 377 conflicting pairs, largest clique found 2
+halt only state E: 354 samples, 318 conflicting pairs, largest clique found 2
+halt only state F: 865 samples, 28877 conflicting pairs, largest clique found 3
+halt or return outside L1 state A: 167 samples, 6761 conflicting pairs, largest clique found 42
+halt or return outside L1 state B: 432 samples, 48125 conflicting pairs, largest clique found 74
+halt or return outside L1 state C: 533 samples, 71819 conflicting pairs, largest clique found 128
+halt or return outside L1 state D: 649 samples, 88163 conflicting pairs, largest clique found 77
+halt or return outside L1 state E: 354 samples, 33425 conflicting pairs, largest clique found 86
+halt or return outside L1 state F: 865 samples, 186201 conflicting pairs, largest clique found 110
+## cegar (word side abstracted) cap 3000
+round 10: 42 classes, 18 experiments, path 112, heads 413, added 1
+round 20: 278 classes, 44 experiments, path 136, heads 2427, added 3
+class limit: 4002 classes after closing 2649; last experiment: u=111101000001 s=D v1=
+## cegar (clock side abstracted) cap 3000
+round 10: 1142 classes, 13 experiments, path 7, heads 145, added 1
+class limit: 4002 classes after closing 3493; last experiment: u= s=D v1=0

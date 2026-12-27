@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC: its binary counter and one turn of its conveyor are now Lean theorems",
+ "text": "For 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC Lean now proves (kernel only) that k runs of 5 count in binary, and that a word of fives of any length under the top run of 6 passes its two visits to the blank end without a halt and comes back as the same word three cells to the right. An exact computation shows why longer words behave the same: only five patterns of arrivals ever reach a run of length 3 or more. Still open: the other blocks, the 19 tops, and what a rebuild does to the runs of 1 the left counter adds.",
+ "rests": "kernel",
+ "machines": [
+  "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC"
+ ]
+}

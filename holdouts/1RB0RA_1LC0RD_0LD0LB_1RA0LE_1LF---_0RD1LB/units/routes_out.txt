@@ -1,0 +1,38 @@
+# Ordinary units = 22 units without 111 and 000. R12_0 from closedset.py. All targets keep 24 letters before the first break.
+# "none" = no way to the target. Every search below is complete unless marked.
+
+# 1. halts of three units (groups4)
+L3 = halts with at most 3 breaks: 26131619 states, 830142 of them on halting paths, 16 halting arrivals; target 195 states after shrink
+L4 = halts with at most 4 breaks, their last three breaks: 11290 states
+
+# 2. pullback: least number of breaks that must come in
+target L3, group of 1: none with 0, 1, 2 or 3 breaks (58729 states)
+target L3, group of 2: 0, 1, 2 breaks none; 3 breaks 64 ways (34954895 states)
+target L4, group of 2: 0 breaks none (40226862 states); 1 break none (197931128); 2 breaks 64 ways (368325903) -> Y1, 7224 states
+target L4, group of 1: 0, 1, 2 breaks none; at most 3: 88 ways (5478107 states)
+target Y1, group of 1: 0, 1 breaks none; at most 2: 88 ways (2820238 states)
+target Y1, group of 2: 0 breaks none (18128013); 1 break 9 ways (101403915) -> Y2, 6855 states
+target Y2 and further back (Z1, Z2, Z3; each is what comes in with 1 break through a group of 1 or 2):
+  step 1: 0 breaks none (870474 and 17047311); 1 break 67 and 36 ways (1841839 and 92640611) -> Z1, 8392 states
+  step 2: 0 breaks none (987470 and 19242160); 1 break 67 and 36 ways (2025657 and 102649028) -> Z2, 9398 states, 200 of 200 sampled words already in Z1
+  step 3: 0 breaks none (1225627 and 23696093); 1 break 67 and 36 ways (2374836 and 121770910) -> Z3, 10571 states, 200 of 200 sampled words already in Z1 or Z2
+target Z3, group of 2: 0 breaks none (32835847); at most 1: 36 ways (160049228); at most 2: 2687 ways (299566655) -> T2, 253166 states
+target Z3, group of 1: at most 2 breaks -> T1, 57016 states
+
+# 3. twogroups: ordinary row, two groups of 2, any rhythm between them
+target L3: none (98445612 states)
+target L4: none in 700077989 states, NOT complete (memory limit)
+
+# 4. feed: a group of 2 behind an ordinary row, no break coming in
+target T1: none (4292323 states; without skipping pairs whose next breaks cannot coincide: none, 169435063 states)
+target T2: none (12953806 states)
+targets "what comes in with at most 4 breaks through 1, 2 or 3 single units in a row before L4": none (957398, 12702871 and 1016 states)
+targets "what comes in with at most 4 breaks through 1 or 2 single units in a row before Y1": none (1303157 and 23954180 states)
+target "what comes in with at most 2 breaks through a group of 2 before Y1" (205217648 states, 2801 ways; 87979 states after shrink): none (3497020 states)
+targets Y1 and Y2: none (17223559 and 16924174 states, breaks not marked)
+control, 12 words the group really sends (up to the third break): found 12 of 12
+control, the same with the letter at the second break changed: found 0 of 12
+
+# most breaks a group sends when an ordinary rhythm comes in
+group of 1: 0
+groups of 2 and 3: no limit (loops with breaks). Plain simulation of 102814 random groups: most make 0 to 3, 39 kept making them (15 to 22 in about 250 letters)

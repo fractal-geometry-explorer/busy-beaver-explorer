@@ -32,8 +32,7 @@ read a 0, which no table pass does. CTL (K = 2..5) and NGramCPS (widths 2-8, -H,
 
 ## For later
 
-The merge catalogue (pairs of digits with a short run between them, proved as rules like `wall_s*`), the C-mode
-passes of a birth as rules, and then a closed-set argument for compound walls.
+Births and groups of three walls in `lean/Groups.lean`, and a bound that keeps four walls apart.
 
 ## Decode (9 December 2026): a counter of ten-state walls
 
@@ -89,22 +88,99 @@ hybrid run is not faster than the existing deep run (blocks of 7, 1.5x10^19 step
 neighbour is 0. None of the proved rules does this, so a halt can only come from an event outside the tables: a
 merge of walls or a birth. A birth is a fixed finite sequence (the left end, the converted walls 0/3/5 in C-mode, the
 right end), seen hundreds of times without a halt. Merges come in finitely many local kinds (two digits and a short
-run), each resolved in a few visits. A halt would need a configuration of walls never seen yet, e.g. three walls
-meeting at once or a merge during a birth.
+run), each resolved in a few visits. In the experiments a halt needs a crowd of walls (next section).
 
-**Open.** A proof of non-halting needs (1) the merge catalogue: every pair (s, s', short run) and its resolution,
-proved like the wall events, and (2) an argument that compound situations stay in that catalogue (no three-wall
-meetings, no merge inside a birth), or a closed set of compound words. The C-mode passes of a birth are not yet
-rules.
+### Crowded walls (25 December 2026)
+
+`c/crowds.c` starts the table from made-up records whose walls stand close together:
+
+| start | lists tried | halt |
+|---|---|---|
+| birth (`Λ = 111111`), 3 walls, gaps 0 or 1 | all 4,000 | 0 (3·10^5 steps each) |
+| birth, 4 touching walls | all 10,000 | 24 |
+| `Λ` = 1101 or 111101111, 4 touching walls | all 10,000 each | 0 (10^5 steps each) |
+| birth, 4 walls, gaps up to 8 | 700,000 random | 70 (gaps add up to 10 at most) |
+| no left end in reach, 26 touching walls | 200,000 random | 16 |
+
+`lean/Sibling.lean` proves one of each kind: `birth_crowd_halts` (walls 8, 2, 5, 0; 3,572 steps) and `crowd_halts` (ten
+touching walls; 6,851 steps). So no argument that treats all wall lists alike can prove non-halting. The run from blank
+tape stays far from this: at its 24 births up to 1.4·10^10 steps four neighbouring walls span at least 75 blocks, and
+the runs keep growing. The same file carries the map over to `1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD`, the same table in a mirror (28 births, at least 104 blocks).
+
+### Do the walls stay apart? A run by jumps to 10^100 visits (25 December 2026)
+
+In sweeps of the proved map each visit to a wall changes the runs beside it by a constant that depends on its digit, so
+any number of sweeps is a sum. `py/jumprun.py` jumps to the next merge or birth and runs that sweep cell by cell, with
+long runs shortened. Not proved, but tested: it agrees with the direct runs of both machines at every stop up to
+4·10^8 steps (2,318 stops here, 3,149 for the twin), and two different shortenings give the same state at every 100th birth.
+
+| | this machine | `1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD` |
+|---|---|---|
+| visits to the growing end | 10^100 | 10^100 |
+| steps, at least | 3.5·10^199 | 2.7·10^199 |
+| births; walls at the end | 1,222; 189 | 1,222; 188 |
+| closest four walls at a birth | 75 blocks (9th) | 81 blocks (7th) |
+| the same after the 100th birth | 34,458 | 78,934 |
+| merges; nearest other wall within 1/10, 1/100, 1/1000 of the longest run nearby | 1,587; 431, 65, 7 | 1,637; 480, 77, 8 |
+
+No halt. The last row falls roughly in proportion to the fraction, so nothing seems to push walls apart: a crowd is
+unlikely, not excluded, and no simple lower bound on the gaps shows up. The oldest runs, at the left end, are the
+shortest (10^4 to 10^7 blocks) and lose about 113 blocks per birth; the next chance of a crowd is there.
+
+### The first 10^100 steps in Lean (25 December 2026)
+
+`lean/Jump.lean` and `lean/JumpRun.lean` prove a jumping run instead of testing one, for both machines.
+
+- `jump_reach` (kernel): `P` sweeps at once, for every `P`, every wall list and any tape beyond it. `J P ws` is the wall
+  list after them, computed as sums over visits. The condition `OkJ P ws` asks for 22 blocks per 100 visits plus 9 in
+  every run, and that no visit gets past the last wall of `ws`.
+- `jump_ok` (kernel): the moves given to the run-length simulator `tools/lean/TM/RLE.lean` are sound. They read the walls
+  off the tape, jump, make one proved sweep when a run is short, and cross whole runs in merges and births. Nothing is
+  shortened: all lengths are the true ones.
+- `H66058.no_halt_far`, `H175040.no_halt_far` (`native_decide`, about 4 minutes each): 10^100 steps from blank tape
+  without a halt, for this machine and for `1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD`. Each run is 17 million moves, about
+  15,000 of them jumps over many sweeps.
+
+The far run above goes further (10^199 steps) and records the gaps, but rests on shortened runs, which are only tested.
+
+### A halt needs four walls close together (25 December 2026)
+
+Call a word between two long runs a *group*: a wall, or several walls close together. Groups act one at a time.
+
+- **Lean** (`lean/Groups.lean`, kernel). `cert` lists 191 words: the ten walls, all pairs with 0 or 1 block between them,
+  and what they turn into. `sweep_groups`: with at least 2 blocks between groups, a sweep gives groups of `cert` again,
+  for any number of groups, any run lengths and any tape beyond them. `halt_needs_crowd`: if the machine halts from such
+  a record, it first reaches one where a single block separates two groups that together are not in `cert` (so at least
+  three walls, `crowd_not_two`) or separates the last group from the rest of the tape, or the head gets past all groups.
+- **Computed** (`c/crowdclosure.cpp`, not proved). The same with births, gaps below 12 blocks and up to three walls:
+  139,200 groups, and 84,453 groups at the left end with up to two walls. None halts. The C-mode sweeps of a birth leave
+  a far group alone until the last one, so a birth acts on it like one ordinary sweep. 100,000 random tapes with three
+  far groups behave as computed one group at a time.
+- **Four walls** (or the left end and three): a few groups halt.
+
+| gaps adding up to at most 16 blocks, each below 12 | groups | can halt |
+|---|---|---|
+| 4 walls | 8,640,000 | 1,314 |
+| left end and 3 walls | 5,184,000 | 386 |
+
+**Open.** A proof of non-halting needs a lower bound on the gaps between walls along the run, strong enough to exclude
+four close walls. Every wall list cannot be safe, since some crowds halt. In Lean, births and groups of three walls are
+still to be added to `Groups.lean`.
 
 ## Reproduce
 
 ```sh
 ./tmrun 1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD 1000000000 records 100000000 | tail -2
 . /etc/profile.d/lean.sh && holdouts/1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/lean/check.sh
+# the first 10^100 steps, with compiled code (about 10 minutes)
+tools/lean/check_native.sh holdouts/1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/lean "Machine.lean Blank.lean Rules.lean Walls.lean Pass.lean Reach.lean Sibling.lean Jump.lean" JumpRun.lean
 # the wall model (run from the machine's folder)
 gcc -O2 -o /tmp/m09dump c/dump.c && /tmp/m09dump 200000000 0 50 > /tmp/dump.txt
 python3 py/verify.py /tmp/dump.txt 50            # model vs direct simulation, 252 checkpoints
+gcc -O2 -o /tmp/crowds c/crowds.c && /tmp/crowds 1 4 0 20000 0 10 12     # crowded walls; usage in the file
+/tmp/m09dump 400000000 0 1 0 > /tmp/d0.txt && python3 py/jumprun.py check /tmp/d0.txt 200    # start state 2, line 18 for the twin
+python3 py/jumprun.py run /tmp/d0.txt 200 100 600                 # to 10^100 visits, about 90 s; add 29 17 for other cuts
+g++ -O2 -o /tmp/cc c/crowdclosure.cpp && /tmp/cc 2 12 40000   # groups of walls, 20 s; 3 12 100000 for three walls, 4 minutes
 python3 py/hybrid.py 199879429 60 /tmp/dump.txt  # C fast passes + symbolic births/merges, checked
 python3 py/rules.py > lean/Walls.lean            # regenerate the rules; py/reach.py 178 104 > lean/Reach.lean
 ```

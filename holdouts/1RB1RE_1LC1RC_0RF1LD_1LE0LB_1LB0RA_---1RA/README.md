@@ -1,5 +1,8 @@
 # 1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_---1RA
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 8805. One of the six-state holdouts whose halting from blank tape is open (group G10). Family: **bouncer over 11110 blocks with travelling defects (chaotic)**.
 
 | state | read 0 | read 1 |

@@ -32,6 +32,13 @@ The machine halts on A reading 1 (A1 undefined). `bbtools.ctl` finds closed tape
 Deciders tried without success: `bbtools.ctl` with windows K = 2..6 (no closed language without halts), `ngramcps`
 with widths 2..6, plain and with `-H 2`, `-H 3`, `-U`.
 
+## The trip rule (25 December 2026)
+
+This is the table of [`1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---`](../1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/README.md) started in state F, in a mirror. The rule for one
+round trip is proved there for every tape (`lean/Trip.lean`): the list of blocks changes only where the trip turns, and
+the trip turns at the same wall until the block in front of it is used up. With it, this start takes 10^61 round trips without a halt
+(`c/trips.cpp`, trusted).
+
 ## For later
 
 - Find the rewrite rules at the left end as maps on the block list (run lengths of `a` and of `1`), as was done

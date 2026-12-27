@@ -94,6 +94,10 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
+      <div class="card proof">
+        <h3>A one-sided word-stack reduction in DeepMind's Lean, compiled here, with a halts-iff map (halting stays open)</h3>
+        <p><a href="https://github.com/google-deepmind/cryptids/blob/3392f63/BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LBHHH.lean">M_1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LBHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/109">google-deepmind/cryptids pull request 109</a> (Tom Zahavy, commit <code>3392f63</code>, 14 December 2026; open, not merged into their main branch) proves <code>HasOneSidedWordStackReduction target</code>: from blank tape the run enters a closed family of configurations in which each half of the tape is a stack of runs of short words, the valid states are fixed by finite local checks and at most one small automaton (48 states or fewer) on one side, that side's stack keeps growing, and a state with no next macro step halts within 64 steps. This turns the question into one about that system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 21 December 2026 at their commit <code>3392f63</code>: the theorem <code>BusyBeaver.M_1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LBHHH.has_one_sided_word_stack_reduction</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. We appended to their file, after DeepMind's own text, a halts-iff map: the theorem <code>BusyBeaver.M_1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LBHHH.isHalt_iff_stack_orbit_tm (Proof.lean) and isHalt_target_iff_tm</code> states <code>IsHalt target_tm ↔ ∃ j, iterGuardedStack stepStack j s₀_587 = none, and IsHalt target ↔ IsHalt target_tm</code>, so the machine halts from blank tape if and only if the orbit of the system's start state under its macro step reaches a state with no next step. Its proof reuses the step and halt soundness proofs inside DeepMind's goal proof (<code>tools/deepmind/onesided-pr109</code>); built with Lean v4.35.0-rc4 on 21 December 2026, it rests only on the axioms propext, Classical.choice, Quot.sound. </p>
+      </div>
       <div class="card label">
         <h3>Community label</h3>
         <p>In the community's BB(6) tracker the machine's class is <b>Chaotic Bell Class 3</b>. These are labels read off the run by others, not results.</p>
@@ -148,6 +152,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB--- 6b 2092600000</code></p>
       </div>
       <div class="card">
+        <h3>Some lists of whole blocks halt</h3>
+        <p>The tape made of the blocks 18, 9, 21, 9 with a right end of the real run halts after 269,385 steps. Among all lists of four blocks of sizes 9 to 21 with that right end, exactly the 13 lists n, 9, 21, 9 halt within 300,000 steps. With all sizes at least 10 a search found no halt, and the real run shows no whole block shorter than 11 in 1.3·10<sup>9</sup> steps.</p>
+        <p class="where"><code>c/block_lists.c</code>, README "Lists of whole blocks that halt"</p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -174,6 +183,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The level map (observed)</h3>
         <p>At each reset the tape is a list of blocks. Loading gives x = 3n<sub>1</sub> + 7; converting turns a block y into 5y &minus; 14 for 2y &minus; 7 of budget, so 13 &rarr; 51 &rarr; 241 &rarr; 1191 &rarr; 5941 &rarr; 29691 exactly; the rest of the budget appends blocks 11 and 21 and then one 13 per 6. A block the budget splits merges with the next at the following pass (646 T108 241 became 4642). The large late resets of 3&middot;10<sup>9</sup> steps match; the first blocks agree at 4 of 9 resets. Not proved, no decision.</p>
         <p class="where"><code>python3 holdouts/1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---/py/levels.py</code></p>
+      </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
+        <p>At 10^9 steps the 19998 visits to the tape ends show 77 different kinds of change (19 of them first seen in the second half); the 10 most common cover only 68%. Changes stay near the ends (only 21% of visits reach the far half; median 3 words changed). The number of words on the tape keeps growing (44 → 1173 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^8 steps. Commonest kinds: L-end visits A→A (4527 times): x0 at N1 → x0 + 1; x1 at N3 → x1 − 1, rewriting 1 to 1001 at N2 | L-end visits A→A (4527 times): x0 at N1 → x0 + 2, rewriting 1001 to 1 at N2 | L-end visits A→A (865 times): x0 at N1 → x0 − 1; x1 at M → x1 + 3, rewriting 1001 to 1 at M.</p>
+        <p class="where"><code>holdouts/1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

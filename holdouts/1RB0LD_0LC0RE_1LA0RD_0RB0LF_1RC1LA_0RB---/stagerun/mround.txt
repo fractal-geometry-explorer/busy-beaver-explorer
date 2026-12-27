@@ -1,0 +1,18 @@
+$ python3 py/mround.py check 480
+up to round 480: A to B by the law 475 times, B to the next A 475 times; not by the law: none
+$ python3 py/mround.py far 2500
+round 500: 335 separators in front, 5846 cells; largest log2(reach) in the last 500 rounds 5 (round 11)
+round 1000: 1260 separators in front, 11739 cells; largest log2(reach) in the last 500 rounds -333 (round 501)
+round 1500: 2384 separators in front, 17632 cells; largest log2(reach) in the last 500 rounds -1258 (round 1002)
+round 2000: 2917 separators in front, 23525 cells; largest log2(reach) in the last 500 rounds -2382 (round 1501)
+round 2500: 3698 separators in front, 29418 cells; largest log2(reach) in the last 500 rounds -2915 (round 2002)
+reach above 6 in rounds [11]
+$ python3 py/mround.py life 28
+164323 sides without extra cell, up to 28 cells: no halt, visits needed / max(1, reach) at most 1.000
+$ python3 py/mround.py free
+z = 0222222222121222 (46 cells)
+10 in front, then 613 visits: 0s21002100[01101001101001001]
+10 in front, then 531 visits: 2sss222222[11101001101001001]
+10 in front, then 74 visits: s1sss21121[111101001101001001]
+10 in front, then 3 visits: s2sss0s01[1110111101001101001001]
+HALT in a visit to the left side

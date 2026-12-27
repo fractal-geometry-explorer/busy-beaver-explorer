@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 3 December 2026.</p>
+    <p class="asof">Status as of 18 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -179,6 +179,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>A wall on which the step halts</h3>
         <p>Write K(k) for the open counter b<sup>k</sup> 1<sup>3</sup> b 1. From <code>1 K(24) K(7) K(1) A&gt; 0 b^N 1</code> the machine halts, for every odd N &ge; 252 (<code>halting_wall</code>): the zone simulator of the reduction answers <code>halt</code> in the third part of the step, whatever N is (<code>stepMap_halting_wall</code>). In the counter-stack model this is a step where two counts fail together: the bottom counter grows from 24 to 36 and takes 12 copies from the middle one, which would become &minus;2, and the top one would become &minus;2 as well. Also <code>1 K(18) K(5) A&gt; 0 b^2 1</code>, a block too small for its wall, halts after 3,263 steps (<code>halting_small</code>). Neither configuration is known to be reachable from blank tape.</p>
         <p class="where"><code>halting_wall</code>, <code>stepMap_halting_wall</code>, <code>halting_small</code>, <code>lean/Halting.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The reduction covers its two same-table siblings</h3>
+        <p><a href="../1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB---/explainer.html"><code>1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB---</code></a> (this table mirrored, started in B) and <a href="../1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---/explainer.html"><code>1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---</code></a> (started in C) reach the step starts (wall 1, 51) and (wall 1, 52) after 11,136 and 10,980 steps. <code>halts_iff_from</code> and <code>not_halts_of_model_from</code> restate this machine's two reductions for any configuration that reaches a step start, so both siblings are questions about the same step map and the same integer model from another seed. The three orbits do not meet in their first 60 steps (they are different questions).</p>
+        <p class="where"><code>lean/Siblings.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
