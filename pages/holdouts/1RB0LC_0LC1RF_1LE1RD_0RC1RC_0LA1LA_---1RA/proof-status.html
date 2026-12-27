@@ -93,7 +93,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Open, and probably never halting.</b> From step 118 the run is the orbit of an explicit map on two numbers, U(a, b) and V(a, b). <b>Lean's kernel proves the machine halts if and only if that orbit meets an event with a and b both even and b &minus; a equal to 4 or &minus;2</b> (<code>halts_iff_coincidence</code>): a Euclid subtraction that leaves exactly b = 1, which always leads to a halt. The whole map is proved, including the odd-a rows the run never meets. Lean checks the orbit for 3,000 passes in the kernel (no halt in 10<sup>500</sup> steps) and 10<sup>5</sup> compiled (10<sup>10000</sup> steps). Lean also proves that no congruence modulo any M &le; 10,000 can exclude the coincidence: the orbit visits its residues. The chance of a halt is about 2/a, and a grows exponentially.</p>
+      <p><b>Open, and probably never halting.</b> From step 118 the run is the orbit of an explicit map on two numbers, U(a, b) and V(a, b). <b>Lean's kernel proves the machine halts if and only if that orbit meets an event with a and b both even and b &minus; a equal to 4 or &minus;2</b> (<code>halts_iff_coincidence</code>): a Euclid subtraction that leaves exactly b = 1, which always leads to a halt. The whole map is proved, including the odd-a rows the run never meets. Lean checks the orbit for 3,000 passes in the kernel (no halt in 10<sup>500</sup> steps) and, with compiled code, until both numbers have 25 million decimal digits (no halt in 10<sup>50,000,000</sup> steps). Lean also proves that no congruence modulo any M &le; 10,000 can exclude the coincidence: the orbit visits its residues. The chance of a halt is about 2/a, and a grows exponentially.</p>
       <p><b>Halting events are rare, and that is proved.</b> Of all events with a even and a + b between N and N + 2<sup>k</sup>, at most a share of 50/(N &minus; 2) halts within k passes (Lean, kernel). For numbers as large as those after 10<sup>6</sup> passes that is at most one in 10<sup>96,500</sup>. Which kind the real event is stays unknown.</p>
     </div>
   </section>
@@ -194,6 +194,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The same orbit check for the first 10<sup>5</sup> passes, by compiled evaluation.</p>
         <p class="where"><code>orbit_100k</code>, <code>no_halt_100k</code>, <code>lean/Orbit.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>50,000,000</sup> steps</h3>
+        <p>The orbit of the proved map from U(4, 3), followed until a and b both have 25 million decimal digits. A pass reads the last digits of the two numbers and compares them, so their last digits and their leading digits decide many passes at once. These are found by halving both ends, with the error of the leading digits carried along and checked at every comparison (proved for any map of this kind, <code>run_sound</code>). The pass after that alone takes more than 10<sup>50,000,000</sup> steps, counted exactly. Compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>no_halt_far</code>, <code>lean/FarRun.lean</code> (<code>lean/check_far.sh</code>); <code>rule</code>, <code>no_halt_of_far</code>, <code>lean/Far.lean</code>; <code>tools/lean/TM/EndsWalk.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-cited">cited</span> Cited axiom: an outside Lean proof, assumed here</h3>
     <div class="cards">
@@ -251,6 +256,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA/lean/check.sh      # about 3 minutes
+holdouts/1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA/lean/check_far.sh     # 10^50,000,000 steps, compiled code, 97 minutes
 python3 holdouts/1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA/py/residues.py hits 100000 10000   # the moduli of no_residue_proof (12 s)
 python3 holdouts/1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA/py/gen_map.py &amp;&amp; python3 holdouts/1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA/py/gen_mapdef.py   # regenerate Cases.lean, Map.lean
 python3 holdouts/1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA/py/gen_halt.py &amp;&amp; python3 holdouts/1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA/py/gen_odd.py &amp;&amp; python3 holdouts/1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA/py/gen_odddef.py &amp;&amp; python3 holdouts/1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA/py/gen_corner.py   # regenerate the Lean case files

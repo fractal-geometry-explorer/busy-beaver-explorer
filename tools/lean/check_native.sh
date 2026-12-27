@@ -57,6 +57,7 @@ if (cd "$DIR" && grep -q "^import TM.History" $MODS); then cc "$HERE" TM/History
 if (cd "$DIR" && grep -q "^import TM.RadixWalk" $MODS); then cc "$HERE" TM/RadixWalk.lean TM_RadixWalk; fi
 if (cd "$DIR" && grep -q "^import TM.FallWalk" $MODS); then for f in MixedWalk FallWalk; do cc "$HERE" "TM/$f.lean" "TM_$f"; done; fi
 if (cd "$DIR" && grep -q "^import TM.LeadWalk" $MODS); then cc "$HERE" TM/LeadWalk.lean TM_LeadWalk; fi
+if (cd "$DIR" && grep -q "^import TM.EndsWalk" $MODS); then for f in LeadWalk EndsWalk; do cc "$HERE" "TM/$f.lean" "TM_$f"; done; fi
 if (cd "$DIR" && grep -q "^import TM.FairShare" $MODS); then cc "$HERE" TM/FairShare.lean TM_FairShare; fi
 if (cd "$DIR" && grep -q "^import TM.Multiplier" $MODS); then cc "$HERE" TM/Multiplier.lean TM_Multiplier; fi
 if (cd "$DIR" && grep -q "^import TM.MultiplierBlocks" $MODS); then cc "$HERE" TM/MultiplierBlocks.lean TM_MultiplierBlocks; fi

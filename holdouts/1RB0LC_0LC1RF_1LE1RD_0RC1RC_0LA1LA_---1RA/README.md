@@ -85,6 +85,7 @@ after the 10⁶ passes iterated. Probviously non-halting.
 | kernel | **halts iff b = 1**: the machine halts exactly when the orbit reaches any event with b = 1 (`halts_iff_b1`; `next_b1` is the a ≡ 2 (mod 4) step). **Halts iff a Euclid coincidence**: exactly when the orbit meets an event with a, b even and b = a + 4 or b = a − 2 (`halts_iff_coincidence`): a pass ends at b = 1 only from b = 1 or from such an event (`next_to_b1`), and such an event always goes to b = 1 (`next_of_coincidence`). Axioms propext, Classical.choice, Quot.sound | `lean/Coincidence.lean` |
 | native | **no congruence proof**: for 1 ≤ M ≤ 10,000, every property of (letter, a mod M, b mod M) that holds along the orbit also holds at a valid coincidence event (`no_residue_proof`); the orbit's first 10⁵ passes meet b − a ≡ 4 or −2 (mod M) for each such M (`sweep_100k`; the last is M = 9,837 at pass 95,434) | `lean/Coincidence.lean` |
 | native | the first 10⁵ passes are not stuck: no halt in the first 10¹⁰⁰⁰⁰ steps (`orbit_100k`, `no_halt_100k`) | `lean/Orbit.lean` |
+| native | **no halt in the first 10^50,000,000 steps**: many passes at once from the last and the leading digits (97 minutes) | `no_halt_far`, `lean/FarRun.lean` |
 | kernel | **no halt in 10^25384 steps** by the kernel alone: 131,072 events of the map from U(4, 3) (`kn` is `next` without the step counts) (about 1.5 minutes) | `long_run`, `lean/LongKernel.lean` |
 | trusted | the whole map, odd a included (now also proved, above): all 7,980 covered starts with a < 60, b < 70 and 300 random starts with 15 ≤ a < 2000 agree with direct simulation, as do 84 starts with odd a < 15 and 30 ≤ b < 3000; the halting events do halt (same grid) | `py/emap.py grid 60 70`, `py/emap.py random 300 1` |
 | trusted | the 38 U/V-events of the blank run up to 8.7·10⁹ steps follow the map | `py/emap.py blank 1.2e10` |
@@ -149,6 +150,7 @@ by direct simulation (and checked against `emap.direct`), run in chunks of 30 by
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA/lean/check.sh   # about 3 min
+holdouts/1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA/lean/check_far.sh   # 10^50,000,000 steps, compiled code, 97 minutes
 cd holdouts/1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA/py
 python3 gen_map.py && python3 gen_mapdef.py   # regenerate lean/Cases.lean, cases.json, Map.lean (a few min)
 python3 gen_halt.py                           # regenerate lean/HaltCases.lean (a few s)
@@ -166,6 +168,17 @@ python3 residues.py near 100000         # record lows of |b − a|/a, sign of b 
 ```
 
 `py/emap.py` uses `../1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/py/g01tools.py` and its C simulator `c/from.c`.
+
+## No halt in 10^50,000,000 steps, in Lean (27 December 2026)
+
+A pass reads a modulo 4 and b modulo 2, and when both are even it compares a and b. So the last digits of the two numbers decide the remainders of the next passes, the leading
+digits decide their comparisons, and the digits between do not matter for a long while. These passes together are one affine map with a power of 2 as denominator.
+
+- `tools/lean/TM/EndsWalk.lean` finds it by halving both ends: half of the last and half of the leading digits give the first passes, these are applied to all digits, and what is then certain gives
+  the rest. The error of the leading digits is carried along and checked at every comparison (`jump_sound`, `run_sound`, kernel, for any map of this kind).
+- `lean/Far.lean`: the map as such a walk (`rule`, by `next_sound` for large numbers). Where a and b are within 7 of each other the walk does not decide; there one pass of `next` is made on the exact numbers.
+- `lean/FarRun.lean` (`native_decide`, compiled code, 97 minutes, `lean/check_far.sh`): the orbit from U(4, 3) until both numbers have 25 million decimal digits; the next pass alone takes more than 10^50,000,000
+  steps, which `next` counts exactly. **No halt in the first 10^50,000,000 steps.** Before: 10^25,384 in Lean and 10^253,351 by a program.
 
 ## How few pairs halt (27 December 2026)
 
