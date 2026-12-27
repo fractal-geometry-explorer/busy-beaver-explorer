@@ -7,7 +7,7 @@ Made by `tools/outside/usage.py`. It covers the machines that are open here and 
 - 83 reductions had long runs here before, 218 were run for the first time on 25 December 2026 (10 to 400 seconds each).
 - 41 machines have a map we proved ourselves, which our analyses use instead.
 - 96 reductions are neither run, nor replaced by a map of ours, nor cited in our own notes; 48 more are cited but not run. For most of them the named rules leave out cases that are only inside the proofs, so they do not make a program.
-- On 50 machines DeepMind's stated reach is more than ten times ours. They do not say how it was reached.
+- On 49 machines DeepMind's stated reach is more than ten times ours. They do not say how it was reached.
 - A gap in steps does not always mean that DeepMind got further. Some of our models run far past the step count in the table, but our notes count those runs in rounds, overflows and the like, or mark them as heuristic. The column "not in the ledger" gives such a run: from `tools/outside/our_depths.json`, checked by hand and counted in the comparison, or else the largest number of rounds found by a text search of the machine's page, which is not counted. Read the page before starting on a machine.
 - A machine that does not cite DeepMind is not a neglected one. The six marked "studied in" have a folder at the top level of the repository, and most of our work on them is there.
 
@@ -188,7 +188,6 @@ Ordered by how much further DeepMind says it got. On the first 5 that is more th
 | `1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC` | yes | short | no | 10^354.0 | - | 10^901.1 |
 | `1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE` | yes | short | no | 10^15.2 | 14,082 turns | 10^549.1 |
 | `1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC` | yes | short | no | 10^18.1 | - | 10^533.9 |
-| `1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---` | yes | short | no | 10^19.5 | - | 10^500.4 |
 | `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---` | yes | deep | no | 10^147.3 | - | 10^573.6 |
 | `1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB` | yes | short | no | 10^15.7 | 15,515 turns | 10^441.9 |
 | `1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---` | no | no | no | 10^13.8 | - | 10^308.6 |
