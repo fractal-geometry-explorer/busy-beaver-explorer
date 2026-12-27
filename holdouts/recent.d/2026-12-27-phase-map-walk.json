@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "A map on lists of blocks followed many steps at once: no halt in 10^50,000,000 steps, proved in Lean",
+ "text": "1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA follows a proved map on a list of blocks. A step only looks at the last binary digit of a block and at whether blocks are small, so all blocks can be written as m n + b with one common number n, and the last digits of n decide many steps together. No halt in the first 10^50,000,000 steps from blank tape; before it was 10^330,000. The machine stays open.",
+ "rests": "Lean with native_decide (no_halt_walk)",
+ "machines": [
+  "1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA"
+ ]
+}

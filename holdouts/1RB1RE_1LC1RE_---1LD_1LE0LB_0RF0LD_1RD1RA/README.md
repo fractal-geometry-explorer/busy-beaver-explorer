@@ -128,6 +128,13 @@ runs that many steps without halting. `no_halt_native` (in `check.sh`): 10^5 map
 halt in its first 10^330000 steps (the proved bound was 10^7). The blocks grow by about 3/2 a round, so the width
 grows exponentially with the number of map steps (10^13207 cells after 10^6 map steps, 10^132173 after 10^7).
 
+## Many map steps at once (Lean, 27 Dec 2026)
+
+A step of `next` only looks at the last binary digit of a block and at whether blocks are small. So all blocks can be kept as m·n + b with one common number n,
+whose binary digits are read from the end (`trS`, `lean/Walk.lean`). `tools/lean/TM/CommonWalk.lean` makes many such steps at once: the last half of the digits
+decides the first half of the steps, and so on down. **`no_halt_walk`** (`lean/WalkRun.lean`, `native_decide`, 14 minutes, `lean/check_walk.sh`): the map reaches a round
+start whose last 1 is more than 10^50,000,000 cells out, so the machine does not halt in its first 10^50,000,000 steps.
+
 ## Does it halt?
 
 The only halt is C reading 0. On the lists above it happens in exactly two ways (all 2,899 lists of up to three
@@ -233,6 +240,7 @@ C (`tools/c/triage.c`): no halt in 1,000,000,000 steps. Python: no halt in 10^40
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check.sh
 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check_long.sh    # 10^330000 steps, about 15 minutes
+holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check_walk.sh    # 10^50,000,000 steps, 14 minutes
 python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/few.py            # stopping starts against the bound of lean/Few.lean
 python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/run.py 1e100 > /tmp/rounds.txt
 python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/rounds.py /tmp/rounds.txt
