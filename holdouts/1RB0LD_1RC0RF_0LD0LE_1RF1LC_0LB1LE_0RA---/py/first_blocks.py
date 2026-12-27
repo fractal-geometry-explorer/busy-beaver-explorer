@@ -65,7 +65,7 @@ def main():
         e = label - here - 1
         if e % 2 == 0:
             print("even width", e, "after", ends, "more first blocks, about 2^%d left-end visits" % (visits.bit_length() - 1))
-            return
+            return blocks, e
         rest = phase(2 * e + 1, [(a, 4 * v) for a, v in blocks[1:]])
         first = 3 * u - (3 * e + 1) // 2
         if first <= 0:

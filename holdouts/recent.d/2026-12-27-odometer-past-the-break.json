@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A look at a visit no run can reach, for two base-4 counters",
+ "text": "1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- follows proved rules for about 2^31,179 visits of its left end, and then its pattern breaks. The newest blocks on its tape take only a few forms at a given distance from the end of an old block, and that distance can be computed at the break. In all 26 forms seen, the machine passes the dangerous moment near visit 2^31,191 without a halt. The same holds for 1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF near visit 2^69,308. The step from the forms to the real run is not proved, and both machines stay open.",
+ "rests": "heuristic",
+ "machines": [
+  "1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---",
+  "1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF"
+ ]
+}

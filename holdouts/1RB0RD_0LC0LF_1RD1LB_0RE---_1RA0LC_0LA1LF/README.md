@@ -199,6 +199,20 @@ So a cycle halts with a chance of about 2%, on this sample.  In 149 of 205 piece
 which starts the next cycle, so the chain of cycles can also end.  That gives very roughly 7% for a halt ever, if later cycles
 behave like these pieces, and if no other cycles start.  Neither is known.
 
+### The run-out near visit 2^69,308 (27 December 2026): no halt
+
+The newest blocks near a far-away visit can be found without the run (the method and its checks are in the
+[README of the third machine with this table](../1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/README.md), *Past the break*).
+
+- After the block with R = 1 mod 6 has come to the front near visit 2^69,304, it is used up near visit 2^69,308, by a run-out of the second kind.
+  When 13 words of it are left (`py/odometer/moment.py`), all 19 old blocks right of it have the same y/8 mod 4^30 (15,002,572 mod 4^12).
+- At that distance mod 4^5 the newest blocks take about 30 forms (1,347 cases, two starts).  All 60 lists collected went through the moment in the exact macro:
+  **none halts**.  They leave one or two irregular blocks, with remainders 2, 3 or 5; the older block with R = 2 is far away and was left out.
+- Remainder 1, the only one that can halt in the visit of its run-out in the small lists above, does not occur.  In the run-out at visit 258,299 it
+  did: there the births fell on odd distances, here on even ones.
+
+So the 2% per cycle above, measured at random visits, is not the risk of this moment.  That the true form is among those tried is very likely, not certain.
+
 ## Status
 
 Open.  The only halt is D reading a 1.
