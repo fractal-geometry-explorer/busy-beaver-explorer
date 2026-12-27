@@ -8,7 +8,7 @@ where to cut the tape, when to read the tape in).
 It is an exact simulator, not a reduced game: it keeps the whole tape and the exact number of steps. The leaps are
 checked by comparison with the machine and argued below. Proved in Lean: the counter left of the seam for every width
 (`lean/Clock.lean`), the rule for a full block of any length (`lean/FullBlock.lean`), and for the third machine the first
-twelve cells right of the seam and the four words after them and the next four words (`lean/Prefix3.lean`, `lean/Digits3.lean`, `lean/Block3.lean`, below).
+twelve cells right of the seam and the four words after them and the next four words (`lean/Prefix3.lean`, `lean/Digits3.lean`, `lean/Block3.lean`, `lean/ZCount.lean`, below).
 
 ## Result (25 December 2026)
 
@@ -186,6 +186,21 @@ In width `k` (`N = 2^k`, at least 7 so that the looks of the width are enough fo
 `R = 0110 0110 0000 0110 1100 0100 1100 01` behind the block (`start7`), and `machine3_of_sched3` says it never halts if
 that tape answers `sched3 (2^k)` for every `k ≥ 7`. The 81 + 1 + 120 visit lemmas and the tables `W3` and `f3` are written by
 `block3.py`. `R` is where the long block of this machine grows; that layer is not proved.
+
+## Blocks of any length and the doubling word, in Lean (27 December 2026)
+
+`lean/ZCount.lean` (kernel only) proves for any length what the third layer did for four digits, and what comes after it:
+
+* `zcount_all`: a block `zblk m v` of `0011 0001 0111` digits counts visits in `E`; `K` of them leave `(v + K) % 3^m`
+  and send `(v + K) / 3^m` visits in `E` on to the tape behind. `zpass_all`: a block of zeros lets every look in `C`
+  through unchanged. Every visit comes back in `B`.
+* `grow`: at the end of the tape such a look adds one digit 0, so a block of zeros there grows by one digit per look.
+* `us_word`: one word `011` turns a look into two visits in `E` and a visit in `E` into one look, and is unchanged; so
+  `n` copies pass on the word `dbls n` of visits, and `(011)^6` multiplies every visit by 8.
+
+Read off the run (not yet in Lean): from width 13 on, the tape behind the third block is `(011)^6`, then one long
+block of these digits running to the end of the tape (2,675 digits at width 12, 17,182 at width 14). So the fourth layer
+is these two pieces. What remains is the wipe of a long block by looks, when its low digits are not all 0.
 
 ## Checks
 
