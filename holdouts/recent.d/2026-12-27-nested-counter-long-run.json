@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A nested counter cannot halt in its first 10^688695 steps",
+ "text": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA--- collapses once near step 4.4·10^15 and builds a new base-4 counter that lives on a stock of 6,291,404 words. Lean now proves that nothing else can happen until that stock is used up. A simulator proved correct in Lean runs from blank tape to the new counter, and a counting argument then gives two more base-4 digits for every 11 words of the stock. So the machine does not halt in the first 10^688695 steps. The best exact run before reached 3·10^19 steps. What the machine does after the stock is gone is still open.",
+ "rests": "Lean kernel for the count (Deep.lean); native_decide for the first 700 million simulator moves (LongRun.lean)",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

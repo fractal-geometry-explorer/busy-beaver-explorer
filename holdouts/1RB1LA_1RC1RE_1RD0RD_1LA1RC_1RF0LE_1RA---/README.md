@@ -1,7 +1,7 @@
 # 1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---
 
 bbchallenge id 60438, a BB(6) holdout (group G06). Family: **nested blocks growing at rates 1 : 4 : 16 : ...**. Open:
-an exact base-4 counter that collapses and is rebuilt (see "Exact growth" below).
+an exact base-4 counter that collapses and is rebuilt (see "Exact growth" below). No halt in the first 10^688695 steps (Lean).
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -111,6 +111,29 @@ No halt in the first 3.07*10^19 steps: `c/msimh.c` with blocks of 24 cells ran f
 gives 4,784,002,132,344,489,172 steps in 280 seconds). With 6-cell blocks the same simulator agrees with `msim.c`
 step for step at 10^13 steps. The run of 6-cell blocks below stopped at 7.7*10^15 because the word `a u` has 8 cells
 and does not fit a 6-cell grid.
+
+## No halt in the first 10^688695 steps (Lean, 27 December 2026)
+
+Theorem `long_run` (`lean/LongRun.lean`): from blank tape the machine makes `10^688695` steps without halting. The proof has two
+parts.
+
+* **A checked fast run.** `lean/Fast.lean` is a simulator on runs of equal 24-cell blocks with a table of the answers already
+  computed. `frun_reach` says that whatever it returns is reached by the machine. 699,995,313 units of fuel (75 seconds of compiled
+  code) take it from blank tape through the first collapse to a checkpoint of the second counter, about step 8*10^15.
+* **The second counter must use up its stock first.** `lean/Deep.lean`, by Lean's kernel. A *trip* is one packet sent from the right
+  end and answered. A row of k levels sends one packet on for every 4^k trips (`Trips.row`). One round of the 18 bottom moves eats
+  11 words of the stock `w^m`, makes two new levels and sends one packet to the counter left of the stock (`round`, `rounds`). So a
+  stock of 11 r + 9 words gives at least 4^(9 + 2 r) steps, if the counter on its left answers r packets (`deep`). The moves of the
+  nine oldest levels, whose markers contain irregular strings, are 47 more generated theorems (`lean/deep_rules.py`).
+
+At the checkpoint the stock has 6,291,404 = 11 * 571,945 + 9 words. `lean/Checkpoint.lean` compares the simulator's tape with the
+tape of `deep` cell by cell and runs the 571,945 packets through the counter on the left, which could take 629,264. This gives
+4^1143899 steps, more than 10^688695.
+
+The count itself is proved by the kernel; the run, the comparison and the 571,945 packets are one `native_decide` (`reach_ok`), so the
+result also trusts Lean's compiler. The end of the stock is not covered: after it the counter on the left becomes the next stock
+(section "The bottom of the second counter"), and the collapse after that is open as before. Check: `lean/check_long.sh` (about
+4 minutes).
 
 ## The second counter (24 December 2026)
 
@@ -632,7 +655,8 @@ string) and the feeding on the run of w.
 ## Status
 
 Open. Lean: `lean/Counter.lean`, `lean/Induct.lean`, `lean/Second.lean`, `lean/Zone.lean`, `lean/Nested.lean` (the counter rule, the bottom moves and the nested counter, see above), `lean/Regular.lean` (the left end that never runs out), `lean/Collapse.lean` (what a collapse does), `lean/Gap.lean` (the way back over a string that stopped it), `lean/Parity.lean` and `lean/Inside.lean` (the parity set at the left edge, no halt away from it), `lean/Front.lean` (what a halt needs), `lean/Edge.lean` and `lean/Return.lean` (no halt before the next visit to the left edge, from any return to the right end), `lean/Collapses.lean` (the first sweep of a collapse is survived), `lean/AnyRow.lean` (any row on the grid is crossed), `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
-`native_decide`), `lean/Rules.lean`. No halt in 3.07*10^19 steps (exact simulation, see above). The only halting
+`native_decide`), `lean/Rules.lean`. No halt in the first 10^688695 steps
+(`lean/LongRun.lean`, `native_decide`). The only halting
 transition is F reading 1: the machine halts exactly when A reads a 0 that is followed by `1 0 1`.
 
 ## For later
@@ -661,6 +685,7 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/lean/check.sh
+holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/lean/check_long.sh   # no halt in 10^688695 steps, about 4 minutes
 gcc -O2 -o rec holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/c/rec.c && ./rec 1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA--- 300000000 R 100000 | awk 'NR%3000==0'
 ```
 
