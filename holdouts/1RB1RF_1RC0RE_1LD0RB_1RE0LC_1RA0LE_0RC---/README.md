@@ -153,6 +153,18 @@ Closed-tape-language searches do not close: `tools/c/ngramcps.c` up to width 16 
 history) ends UNKNOWN or at its limit, and a run-length version of the same idea reaches a halt as soon as block
 sizes are forgotten, as it must, given `lean/Escape.lean`.
 
+## A proved simulator, and what a halt needs (27 December 2026)
+
+This machine has the table of [`1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---`](../1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/README.md#the-whole-run-as-a-game-on-block-lengths-27-december-2026)
+with other names of the states, and starts in another state. The Lean files there cover it too (`lean/Partners.lean`, `lean/PartnersRun.lean`
+in that folder):
+
+- **What a halt needs** (kernel): some visit of the end of the tape at which the cells, read from the head inwards, are made of `01`, `00110` and
+  `001110` up to a `001111`. This is sharper than the theorem below. It is not enough for a halt.
+- **No halt in the first 10^2000 steps** (`native_decide`, about a minute).
+
+**Not proved:** that the run never meets such a `001111`.
+
 ## What a halt needs: four 1s in a row (27 December 2026)
 
 **Proved** (Lean, kernel only, `halt_four_ones` in `lean/FourOnes.lean`; axioms `propext`, `Classical.choice`, `Quot.sound`).

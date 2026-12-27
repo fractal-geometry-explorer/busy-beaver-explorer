@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The tape is a row of blocks (10)<sup>n</sup> separated by <code>S = 01100</code>, with one <em>defect</em> (a single 0 or 1 in place of an S). Every time the head reaches a new cell at the right end (an <em>E-record</em>) one sweep has run left to the defect and back. Lean proves (kernel) the four generic sweep rules, for every block size and every tape left of the defect, and that the run from blank tape reaches such a record. The rare events are proved too, for zones of any length, and so is a way to halt: a cluster of old defects at the left end, which the run has not formed in about 10<sup>1830</sup> steps of a simulator on the block lengths. A Python macro simulator built from symbolic one-sweep runs, checked tape for tape against direct simulation, runs 5.69&middot;10<sup>6</sup> sweeps (2.96&middot;10<sup>13</sup> steps) without a halt. With <code>native_decide</code>: no halt in the first 10<sup>7</sup> steps. Lean also proves that a halt can come only from a tape with <code>111100</code> on it at the right end's last visit, or from one that ends in a single <code>01</code> and has four 1s in a row.</p>
+      <p><b>The question is open.</b> The tape is a row of blocks (10)<sup>n</sup> separated by <code>S = 01100</code>, with one <em>defect</em> (a single 0 or 1 in place of an S). Every time the head reaches a new cell at the right end (an <em>E-record</em>) one sweep has run left to the defect and back. Lean proves (kernel) the four generic sweep rules, for every block size and every tape left of the defect, and that the run from blank tape reaches such a record. The rare events are proved too, for zones of any length, and so is a way to halt: a cluster of old defects at the left end, which the run has not formed in about 10<sup>1830</sup> steps of a simulator on the block lengths. A Python macro simulator built from symbolic one-sweep runs, checked tape for tape against direct simulation, runs 5.69&middot;10<sup>6</sup> sweeps (2.96&middot;10<sup>13</sup> steps) without a halt. Four rules at the defect cover every sweep, and a simulator built on them is proved exact in Lean: no halt in the first 10<sup>3000</sup> steps (<code>native_decide</code>). Lean also proves that a halt can come only after a sweep whose signal meets <code>111100</code> with nothing but blocks, separators and <code>011100</code> between it and the head.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -119,6 +119,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The halting configurations</h3>
         <p>The machine stops exactly when it reads the symbol of a halting transition (F1); the generated statement covers every configuration.</p>
         <p class="where"><code>step_none_iff</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Four rules cover every sweep, and a halt needs one pattern</h3>
+        <p>Read the tape from the head to the left at an E-record. Past blocks <code>01</code>, separators <code>00110</code> and words <code>001110</code> comes one of <code>1</code>, <code>000</code>, <code>0010</code> or <code>001111</code>. From each of the first three the machine reaches the next E-record, by a rule proved for every size and every tape further left. So if the run halts, some E-record of it has <code>001111</code> there. This is needed, not enough: many such tapes go on.</p>
+        <p class="where"><code>prog</code>, <code>halt_needs</code>, <code>lean/HaltNeeds.lean</code></p>
       </div>
       <div class="card">
         <h3>A halt needs four 1s in a row</h3>
@@ -159,14 +164,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
       <div class="card">
-        <h3>No halt in the first 10<sup>7</sup> steps</h3>
-        <p>The same run, evaluated by compiled code.</p>
-        <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
-      </div>
-      <div class="card">
-        <h3>No halt in the first 10<sup>12</sup> steps</h3>
-        <p>A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 10<sup>3000</sup> steps</h3>
+        <p>The simulator on block lengths is proved exact in Lean: the four rules, many sweeps at once inside a block, rows of equal blocks crossed at once (the rules are run on one block of the row with the rest of the tape unknown), and the bursts of blocks 2 at the left end. Compiled code runs it to 10<sup>3000</sup> steps in 2.5 minutes. Lean's kernel alone runs it to 10<sup>60</sup> steps in about a minute.</p>
+        <p class="where"><code>next_ok</code>, <code>runs</code>, <code>lean/Game.lean</code>; <code>no_halt_60</code>, <code>lean/GameRun.lean</code>; <code>no_halt_3000</code>, <code>lean/GameRunBig.lean</code>, <code>lean/check_game.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -237,6 +237,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/lean/check.sh
+holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/lean/check_game.sh      # 10^3000 steps, and 10^2000 for the two partners (5 minutes)
 python3 holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/py/check_events.py 3e8   # the sweep theorems against the real run
 python3 holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/py/gen_gadgets.py      # rewrites lean/Gadgets.lean
 gcc -O2 -o erec holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/c/erec.c &amp;&amp; ./erec 1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE--- 200000000 &gt; e2e8.txt

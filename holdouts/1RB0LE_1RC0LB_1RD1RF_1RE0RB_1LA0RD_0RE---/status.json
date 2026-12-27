@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The tape is a row of blocks (10)<sup>n</sup> separated by <code>S = 01100</code>, with one <em>defect</em> (a single 0 or 1 in place of an S). Every time the head reaches a new cell at the right end (an <em>E-record</em>) one sweep has run left to the defect and back. Lean proves (kernel) the four generic sweep rules, for every block size and every tape left of the defect, and that the run from blank tape reaches such a record. The rare events are proved too, for zones of any length, and so is a way to halt: a cluster of old defects at the left end, which the run has not formed in about 10<sup>1830</sup> steps of a simulator on the block lengths. A Python macro simulator built from symbolic one-sweep runs, checked tape for tape against direct simulation, runs 5.69&middot;10<sup>6</sup> sweeps (2.96&middot;10<sup>13</sup> steps) without a halt. With <code>native_decide</code>: no halt in the first 10<sup>7</sup> steps. Lean also proves that a halt can come only from a tape with <code>111100</code> on it at the right end's last visit, or from one that ends in a single <code>01</code> and has four 1s in a row."
+  "<b>The question is open.</b> The tape is a row of blocks (10)<sup>n</sup> separated by <code>S = 01100</code>, with one <em>defect</em> (a single 0 or 1 in place of an S). Every time the head reaches a new cell at the right end (an <em>E-record</em>) one sweep has run left to the defect and back. Lean proves (kernel) the four generic sweep rules, for every block size and every tape left of the defect, and that the run from blank tape reaches such a record. The rare events are proved too, for zones of any length, and so is a way to halt: a cluster of old defects at the left end, which the run has not formed in about 10<sup>1830</sup> steps of a simulator on the block lengths. A Python macro simulator built from symbolic one-sweep runs, checked tape for tape against direct simulation, runs 5.69&middot;10<sup>6</sup> sweeps (2.96&middot;10<sup>13</sup> steps) without a halt. Four rules at the defect cover every sweep, and a simulator built on them is proved exact in Lean: no halt in the first 10<sup>3000</sup> steps (<code>native_decide</code>). Lean also proves that a halt can come only after a sweep whose signal meets <code>111100</code> with nothing but blocks, separators and <code>011100</code> between it and the head."
  ],
  "halting_odds": {
   "asof": "25 December 2026",
@@ -33,6 +33,12 @@
    "title": "The halting configurations",
    "text": "The machine stops exactly when it reads the symbol of a halting transition (F1); the generated statement covers every configuration.",
    "where": "<code>step_none_iff</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Four rules cover every sweep, and a halt needs one pattern",
+   "text": "Read the tape from the head to the left at an E-record. Past blocks <code>01</code>, separators <code>00110</code> and words <code>001110</code> comes one of <code>1</code>, <code>000</code>, <code>0010</code> or <code>001111</code>. From each of the first three the machine reaches the next E-record, by a rule proved for every size and every tape further left. So if the run halts, some E-record of it has <code>001111</code> there. This is needed, not enough: many such tapes go on.",
+   "where": "<code>prog</code>, <code>halt_needs</code>, <code>lean/HaltNeeds.lean</code>"
   },
   {
    "level": "kernel",
@@ -96,15 +102,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>7</sup> steps",
-   "text": "The same run, evaluated by compiled code.",
-   "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
-  },
-  {
-   "level": "native",
-   "title": "No halt in the first 10<sup>12</sup> steps",
-   "text": "A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+   "title": "No halt in the first 10<sup>3000</sup> steps",
+   "text": "The simulator on block lengths is proved exact in Lean: the four rules, many sweeps at once inside a block, rows of equal blocks crossed at once (the rules are run on one block of the row with the rest of the tape unknown), and the bursts of blocks 2 at the left end. Compiled code runs it to 10<sup>3000</sup> steps in 2.5 minutes. Lean's kernel alone runs it to 10<sup>60</sup> steps in about a minute.",
+   "where": "<code>next_ok</code>, <code>runs</code>, <code>lean/Game.lean</code>; <code>no_halt_60</code>, <code>lean/GameRun.lean</code>; <code>no_halt_3000</code>, <code>lean/GameRunBig.lean</code>, <code>lean/check_game.sh</code>"
   },
   {
    "level": "trusted",
@@ -158,6 +158,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/lean/check.sh",
+  "holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/lean/check_game.sh      # 10^3000 steps, and 10^2000 for the two partners (5 minutes)",
   "python3 holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/py/check_events.py 3e8   # the sweep theorems against the real run",
   "python3 holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/py/gen_gadgets.py      # rewrites lean/Gadgets.lean",
   "gcc -O2 -o erec holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/c/erec.c && ./erec 1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE--- 200000000 > e2e8.txt",

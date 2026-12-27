@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open; heuristically the machine does not halt.</b> The tape is a queue of blocks (01)^k of sizes 4<sup>j</sup> &minus; 2 with single-cell cursors travelling through it; all local rules are proved in Lean. The form of the tape does not exclude a halt: tapes of that form that halt are proved in Lean, among them a whole family (a standing triple of cursor cells with one block of any even size &ge; 12 after it). An exact accelerated simulator (its jumps validated, not proved) runs 10<sup>7500</sup> steps without a halt. In the first 10<sup>5000</sup> steps the dangerous shape (three cursor cells 1 side by side) appeared nine times, never at the moment of a birth; and rerun with a birth forced at each of them, none halts: a halt also needs a single copy of <code>a</code> in front of the triple, where the run has 2 or 14, and a short queue after it. No closed invariant is known. Lean also proves that a halt can come only from a tape with <code>111100</code> on it at the right end's last visit, or from one that ends in a single <code>01</code> and has four 1s in a row.</p>
+      <p><b>The question is open; heuristically the machine does not halt.</b> The tape is a queue of blocks (01)^k of sizes 4<sup>j</sup> &minus; 2 with single-cell cursors travelling through it; all local rules are proved in Lean. The form of the tape does not exclude a halt: tapes of that form that halt are proved in Lean, among them a whole family (a standing triple of cursor cells with one block of any even size &ge; 12 after it). An exact accelerated simulator (its jumps validated, not proved) runs 10<sup>7500</sup> steps without a halt. In the first 10<sup>5000</sup> steps the dangerous shape (three cursor cells 1 side by side) appeared nine times, never at the moment of a birth; and rerun with a birth forced at each of them, none halts: a halt also needs a single copy of <code>a</code> in front of the triple, where the run has 2 or 14, and a short queue after it. No closed invariant is known. Lean also proves that a halt can come only from a tape with <code>111100</code> on it at the right end's last visit, or from one that ends in a single <code>01</code> and has four 1s in a row. Lean also shows no halt in the first 10<sup>2000</sup> steps (<code>native_decide</code>), and that a halt needs one exact pattern in front of the signal.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -121,6 +121,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>step_none_iff</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>Four rules cover every sweep, and a halt needs one pattern</h3>
+        <p>Read the tape from the head to the left at an E-record. Past blocks <code>01</code>, separators <code>00110</code> and words <code>001110</code> comes one of <code>1</code>, <code>000</code>, <code>0010</code> or <code>001111</code>. From each of the first three the machine reaches the next E-record, by a rule proved for every size and every tape further left. So if the run halts, some E-record of it has <code>001111</code> there. This is needed, not enough: many such tapes go on. Stated on the table of 1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---, which this machine is up to the names of the states; Lean proves that change too.</p>
+        <p class="where"><code>halt_needsC</code>, <code>holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/lean/Partners.lean</code></p>
+      </div>
+      <div class="card">
         <h3>A halt needs four 1s in a row</h3>
         <p>Take the visits of the right end: state C on a 1, blank tape to the right. If the run from blank tape halts, then at its last such visit the tape has four 1s in a row, and either they have two 0s right of them (<code>111100</code>, or <code>11110</code> next to the head) or the tape ends in a single <code>01</code>. The proof covers every tape: two closed sets of 7,215 and 6,258 local situations, checked by the kernel.</p>
         <p class="where"><code>halt_four_ones</code>, <code>lean/FourOnes.lean</code>, <code>tools/lean/TM/FourOnes.lean</code>, <code>tools/foursweep/gen_four_ones.py</code></p>
@@ -149,14 +154,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
       <div class="card">
-        <h3>No halt in the first 10<sup>7</sup> steps</h3>
-        <p>The same run, evaluated by compiled code.</p>
-        <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
-      </div>
-      <div class="card">
-        <h3>No halt in the first 10<sup>13</sup> steps</h3>
-        <p>A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 10<sup>2000</sup> steps</h3>
+        <p>This machine is the table of 1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE--- up to the names of the states, started in another state. The simulator on block lengths proved exact there runs this machine too, and Lean proves the change of names. Compiled code, about a minute.</p>
+        <p class="where"><code>no_haltC</code>, <code>holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/lean/PartnersRun.lean</code>, <code>lean/check_game.sh</code> there</p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -248,6 +248,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC---/lean/check.sh
+holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/lean/check_game.sh      # the simulator, which runs this machine too (5 minutes)
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC--- 1000000000
 python3 holdouts/1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC---/py/qsim_check.py direct 1500   # macro rules against the plain machine
 python3 holdouts/1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC---/py/qsim_check.py jumps 3e8     # jumps on against jumps off
