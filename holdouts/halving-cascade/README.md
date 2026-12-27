@@ -556,8 +556,54 @@ For most of the nine, ten times the steps cost about three times the work. `1RB-
 the steps. The bounds rest on Lean's compiler besides the kernel; that the program is exact is proved by the kernel alone. The unproved runs of section 8 and of the machines' own folders go further, to between 10^15 and
 10^18 steps.
 
+## 15. The signal tidies itself (27 December 2026)
+
+Play with it: [`pages/holdouts/halving-cascade/tidy-signal.html`](../../pages/holdouts/halving-cascade/tidy-signal.html).
+
+A head comes to a cut of the tape from the left in one of two phases, `b` or `a` (states of the core), and in the end goes back over it. So a wall (a defect of section 9) learns nothing but a word in these
+two letters, and it hands a word on to its right. Written this way the run is a chain of small automata, and one wall can read the letters of millions of sweeps at once.
+`c/front.cpp` does this exactly, for all nine machines.
+
+**What the walls do to the word (measured).** At the left end of the tape the word is irregular. Behind many walls it is close to the *tidy signal* `bbbaaabbbaaa…`. Read in threes, call a *slip* a three that
+begins with two different letters. Slips in the last sixteenth of the run of `1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC` (at 2^32: the last hundredth), by the number of walls passed:
+
+| walls passed | sweep 2^20 | 2^24 | 2^28 | 2^32 |
+|---|---|---|---|---|
+| 20 | 2,016 | 33,664 | 431,104 | 2,698,538 |
+| 60 | 323 | 3,849 | 56,267 | 379,914 |
+| 100 | 71 | 667 | 10,136 | 69,214 |
+| 200 | | 15 | 395 | 2,370 |
+| 300 | | | 17 | 49 |
+| all single walls (number) | 25 (125) | 21 (223) | 4 (319) | 1 (379) |
+
+About every 19 walls the number halves, while the threes get through. The last line is what reaches the first place where several walls stand close together, and only there can a halt be made. It does not grow although the run gets
+16 times longer from column to column. That would explain why the visits before a halt get rarer (section 8). It is a measurement on one machine up to sweep 4.1 billion, not a theorem, and the numbers in that line are small.
+
+**A tidy signal cannot halt the machine (Lean, kernel).** `lean/Tidy.lean`: if every wall of a row stands in the right phase (`Row`; a finite check for each wall and its ground, `tile`), then one period `bbbaaa` moves the whole row,
+of any number of walls at any distances, four cells to the left, unchanged, and the last wall hands on one period (`row_moves`). At the far end of the tape a fixed block is added in every period, so a row with its far end answers any
+number of periods and the machine does not halt while they last (`tidy`). `lean/TidyNine.lean` (written by `py/tidy.py lean`) gives 16 such walls with their phases and a far end that fits for eight of the nine machines, for example
+`H5380_tidy`. The ninth, `1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC`, takes a detour on its way back and is left out. What is missing for a proof that these machines never halt: that slips stop
+reaching the far end, or do no harm there. A single slip is not harmless in general, it can move a wall relative to its neighbours.
+
+**Threes in any order (complete search, C++).** `front two CLASS K LIMIT` starts from two walls of any of the three commonest kinds, K pairs of cells apart, and follows every word of a class. With words made of threes (`bbb` or `aaa`, in any order), K = 14 or 25, no halt is
+reachable: 514 and 780 situations in all. The same holds with a free last letter in every three (260 and 204). With free letters a halt is reachable after 37 letters (K = 14) and 65 letters (K = 25). For rows of up to ten walls, 3 to 20 pairs
+apart, 3,000 random words of threes gave no halt either; with gaps of 1 to 4 pairs 31 of 3,000 halted. So slips or walls that are already close are needed.
+
+**Looking for a halt (C++, unproved).** `front run` with checkpoints; no halt so far:
+
+| machine | sweeps | steps, about |
+|---|---|---|
+| `1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC` | 2^32.8 | 2·10^20 |
+| `1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF` | 2^32.6 | 1.5·10^20 |
+| `1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---` | 2^32.2 | 9·10^19 |
+| `1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA` | 2^30 | 4·10^18 |
+
+The step counts come from 3.6 steps per sweep squared, measured at sweep 20,000. The runs go on. Checks of the program: on all nine machines the tapes of 16 sweeps up to sweep 9,000 are those of a direct run, for
+`1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC` those of 84 sweeps up to sweep 40,000; and at 10^15 steps the end of its tape is where the older simulator `raysim` has it.
+
 ## Files
 
+* `c/front.cpp`, `lean/Tidy.lean`, `lean/TidyNine.lean`, `py/tidy.py`, `pages/holdouts/halving-cascade/tidy-signal.html`: section 15.
 * `lean/Leaps.lean`, `lean/Edges.lean`, `lean/Leapt1.lean` to `Leapt9.lean`, `lean/check_leapt.sh`, `py/leaps.py`: section 14.
 * `lean/Danger.lean`, `py/shape.py`, `py/broken.py`: section 13.
 * `lean/Made.lean`, `lean/Law.lean`, `py/rule.py`, `c/rows.cpp`: section 12.

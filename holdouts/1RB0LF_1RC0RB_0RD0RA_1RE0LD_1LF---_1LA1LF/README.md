@@ -372,8 +372,14 @@ Started in state C (not A), the table of [`1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1L
 So rules proved for one run can be reused for the other. The two starts differ, and the runs did not meet in 5·10^8 steps, so this does not
 tie the two halting questions. All pairs of this kind: [`two-starts`](../two-starts/README.md).
 
+## The signal tidies itself (27 December 2026)
+
+A wall learns only the word of phases in which the heads arrive, and hands on a word to its right. In the run of `1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC`, which has the same core, every 19 walls or so halve the number of
+irregular places in that word, and it comes close to `bbbaaabbbaaa…`. Lean proves (kernel only) that such a tidy signal moves a row of walls, however many, four cells to the left per period and changes nothing else, so the machine cannot halt while the signal is tidy (`H51276_tidy`, `holdouts/halving-cascade/lean/TidyNine.lean`). What stays open is whether the irregular places that get through can halt it. Details: `holdouts/halving-cascade/README.md`, section 15.
+
 ## Pages
 
+- [`pages/holdouts/halving-cascade/tidy-signal.html`](../../pages/holdouts/halving-cascade/tidy-signal.html)
 - [`pages/holdouts/1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF/explainer.html`](../../pages/holdouts/1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF/explainer.html)
 - [`pages/holdouts/1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF/proof-status.html`](../../pages/holdouts/1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF/proof-status.html)
 

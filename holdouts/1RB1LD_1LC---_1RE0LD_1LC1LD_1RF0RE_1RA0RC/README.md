@@ -123,7 +123,7 @@ of sweeps 30, 107 and 96,715, so over the last 8 doublings of the sweep count th
 come (chance about 0.3 under a steady rate). The run also showed why a hunt is costly: the number of walls grows
 roughly with the sweep count (6,565 at 2·10^14 steps, 34,555 at 1.3·10^15, 107,872 at 3.2·10^15), and each sweep
 crosses most of them, so the simulator fell from 10^14 steps a minute to about 5·10^12. It was stopped there; 10^17
-steps would take weeks. The odds row now reads "probably halts, out of reach" (route `neither`).
+steps would take weeks. This model was later given up: the visits before a halt get rarer with size, so the sum need not diverge (see the last section and `holdouts/halving-cascade/README.md`, sections 8 and 15).
 
 ## What is proved, and where
 
@@ -179,8 +179,14 @@ list of the nine, and the rules for one doubled cell on alternating ground are i
 the machine can halt only after it has come to `c> 0 1 0 0 R`, then `a> 1 1 1 0 0 R`, then `a> 1 0 0 R`, then `c> 0 0 R`,
 with the same tape `R` behind, which contains a 1. This does not decide the machine.
 
+## The signal tidies itself (27 December 2026)
+
+A wall learns only the word of phases in which the heads arrive, and hands on a word to its right. In this run every 19 walls or so halve the number of
+irregular places in that word, and it comes close to `bbbaaabbbaaa…`. Lean proves (kernel only) that such a tidy signal moves a row of walls, however many, four cells to the left per period and changes nothing else, so the machine cannot halt while the signal is tidy (`H5380_tidy`, `holdouts/halving-cascade/lean/TidyNine.lean`). What stays open is whether the irregular places that get through can halt it. A new simulator built on this went to 2^32.8 sweeps, about 2·10^20 steps, without a halt (C++, unproved). Details: `holdouts/halving-cascade/README.md`, section 15.
+
 ## Pages
 
+- [`pages/holdouts/halving-cascade/tidy-signal.html`](../../pages/holdouts/halving-cascade/tidy-signal.html)
 - [`pages/holdouts/1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC/explainer.html`](../../pages/holdouts/1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC/explainer.html)
 - [`pages/holdouts/1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC/proof-status.html`](../../pages/holdouts/1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC/proof-status.html)
 

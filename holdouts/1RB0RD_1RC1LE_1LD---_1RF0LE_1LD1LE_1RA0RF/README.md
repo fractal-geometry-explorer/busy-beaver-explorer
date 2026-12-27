@@ -149,8 +149,14 @@ python3 holdouts/1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF/py/check_raysim.py   
 /tmp/raysim 1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF 1000000000000000 0 sweeps   # 10^15 steps, the walls every 2^j sweeps
 ```
 
+## The signal tidies itself (27 December 2026)
+
+A wall learns only the word of phases in which the heads arrive, and hands on a word to its right. In the run of `1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC`, which has the same core, every 19 walls or so halve the number of
+irregular places in that word, and it comes close to `bbbaaabbbaaa…`. Lean proves (kernel only) that such a tidy signal moves a row of walls, however many, four cells to the left per period and changes nothing else, so the machine cannot halt while the signal is tidy (`H173888_tidy`, `holdouts/halving-cascade/lean/TidyNine.lean`). What stays open is whether the irregular places that get through can halt it. A new simulator built on this went to 2^32.6 sweeps, about 1.5·10^20 steps, without a halt (C++, unproved). Details: `holdouts/halving-cascade/README.md`, section 15.
+
 ## Pages
 
+- [`pages/holdouts/halving-cascade/tidy-signal.html`](../../pages/holdouts/halving-cascade/tidy-signal.html)
 - [`pages/holdouts/1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF/explainer.html`](../../pages/holdouts/1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF/explainer.html)
 - [`pages/holdouts/1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF/proof-status.html`](../../pages/holdouts/1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF/proof-status.html)
 

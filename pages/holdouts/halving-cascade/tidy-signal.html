@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The signal tidies itself / nine BB(6) holdouts with one core</title>
+<meta name="description" content="Send heads into a row of walls and watch: a tidy signal moves the whole row unchanged, a free one makes walls collide. Why a halt of nine six-state holdouts gets rarer and rarer, and what is proved about it.">
+<style>
+:root{--bg:#f7f7f5;--surface:#fff;--sunk:#efefec;--line:#dddcd7;--fg:#1a1a18;--fg2:#4d4c47;--muted:#77756e;
+  --s1:#257de0;--s2:#f47230;--crit:#dc3c3d;--good:#0a7a20;--q1:#9dc8f7;--q2:#519ced;--q3:#2370cd;--q4:#0f4a96;
+  --body:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,"SFMono-Regular",Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#121212;--surface:#191919;--sunk:#232323;--line:#383838;--fg:#efefec;--fg2:#c2c0b8;--muted:#918f87;
+  --s1:#338ced;--s2:#e76624;--crit:#ee6a6a;--good:#4cc764;--q1:#0f4a96;--q2:#2370cd;--q3:#519ced;--q4:#b6d5f8;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--body);padding:0 16px 64px}
+main{max-width:920px;margin:0 auto}
+.col{max-width:68ch}
+h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.12;margin:40px 0 12px;text-wrap:balance}
+h2{font-size:1.4rem;margin:44px 0 8px;line-height:1.2}
+p{margin:.6rem 0}
+.lede{font-size:1.1rem;color:var(--fg2)}
+code{font-family:var(--mono);font-size:.86em;background:var(--sunk);padding:.08em .3em;border-radius:4px;overflow-wrap:anywhere}
+a{color:var(--s1)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+button,select{font:500 .92rem var(--body);color:var(--fg);background:var(--surface);border:1px solid var(--muted);border-radius:8px;padding:.45em .8em;min-height:40px}
+button{cursor:pointer} button.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+label{font-size:.9rem;color:var(--fg2);display:inline-flex;align-items:center;gap:.5em}
+select{max-width:100%;min-width:0} label{max-width:100%}
+canvas{display:block;width:100%;height:auto;margin-top:12px;border:1px solid var(--line);border-radius:6px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.88rem;color:var(--fg2);margin-top:10px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.word{font-family:var(--mono);font-size:.86rem;overflow-wrap:anywhere;line-height:1.5}
+.word b{font-weight:700;color:var(--crit);text-decoration:underline}
+#status{font-weight:600;margin:12px 0 4px;min-height:1.6em}
+#status.halt{color:var(--crit)} #status.ok{color:var(--good)}
+.facts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin:14px 0}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:.95rem}
+.fact h3{margin:0 0 4px;font-size:.98rem}
+.tag{font-size:.78rem;color:var(--muted);display:block;margin-bottom:2px}
+table{border-collapse:collapse;font-size:.88rem;width:100%} th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:right;font-variant-numeric:tabular-nums} th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}
+svg text{fill:var(--fg2);font:12px var(--body)}
+#tip{position:absolute;pointer-events:none;background:var(--fg);color:var(--bg);font-size:.82rem;padding:6px 9px;border-radius:6px;white-space:pre;display:none}
+.chart{position:relative}
+ul.m{padding-left:1.1em;font-family:var(--mono);font-size:.82rem;overflow-wrap:anywhere}
+</style>
+</head>
+<body><main>
+<h1>The signal tidies itself</h1>
+<p class="lede col">Nine open six-state machines share one core: a head that sweeps to and fro over a tape <code>0101…</code> and meets <em>walls</em>, places where two
+neighbouring cells are equal. They can only halt when walls come together in the wrong way. This page shows why that becomes rarer and rarer.</p>
+
+<h2>Send heads into a row of walls</h2>
+<p class="col">Each head comes from the left in one of two phases, <code>a</code> or <code>b</code>, and goes back in the end. So all that a row of walls ever learns is a word of
+these two letters. In the picture each line is the tape after one more head. Try the four signals on the same row.</p>
+<div class="panel">
+  <div class="row">
+    <label>Signal <select id="sig"><option value="tidy">tidy: bbb aaa bbb aaa …</option><option value="slip">tidy, but every 40th letter is missing</option><option value="threes">threes in any order: aaa or bbb</option><option value="free">free: a coin for each letter</option></select></label>
+    <label>Walls <input id="nw" type="range" min="1" max="8" value="4"><span id="nwv">4</span></label>
+    <button id="play" class="primary">Run</button><button id="step">One head</button><button id="new">New row</button>
+  </div>
+  <canvas id="cv" role="img" aria-label="Space-time picture: the tape after each head, one line per head, with the walls marked"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--s1)"></span>wall of 1s (11, 111, …)</span><span><span class="sw" style="background:var(--s2)"></span>wall of 0s (00)</span><span>left strip: the letter sent, <span class="sw" style="background:var(--fg);margin:0 4px 0 2px"></span>b <span class="sw" style="background:var(--line);margin:0 4px 0 6px"></span>a</span></div>
+  <p id="status" aria-live="polite"></p>
+  <p class="word"><span style="color:var(--muted)">in&nbsp; </span><span id="win"></span></p>
+  <p class="word"><span style="color:var(--muted)">out </span><span id="wout"></span></p>
+  <p style="font-size:.88rem;color:var(--fg2)">“Out” is the word that goes on to the right of the last wall. A <b style="color:var(--crit)">red letter</b> is a slip: read as threes (<code>bbb</code>, <code>bba</code>, …), a three begins there
+  with two different letters.</p>
+</div>
+<p class="col">With the tidy signal the whole row slides to the left in step, four cells for six heads, and nothing else happens. With free letters the walls wander at their own
+speeds until two of them meet, and a few such meetings halt the machine: on the row that the page opens with, at head 188.</p>
+
+<h2>Every wall repairs a little</h2>
+<p class="col">In the real runs the signal starts out irregular at the left end, and then passes hundreds of walls one after another. About every 19 walls the number of slips halves, while letters in threes get through.</p>
+<div class="panel chart"><div id="chart"></div><div id="tip"></div>
+<details style="margin-top:8px"><summary>The numbers</summary><div class="scroll" id="tab"></div></details></div>
+<p class="col">Each line stops at the first place where several walls stand close together, the only kind of place where a halt can come from. A later run has more walls in front of that place
+(125 at sweep 2<sup>20</sup>, 379 at sweep 2<sup>32</sup>) but also more sweeps in which something can slip through. In these samples the first effect is slightly stronger: a sixteenth of the run
+let 25 slips through at sweep 2<sup>20</sup>, 21 at 2<sup>24</sup> and 4 at 2<sup>28</sup>. At 2<sup>32</sup> only a hundredth was sampled, with a single slip.</p>
+
+<h2>What this rests on</h2>
+<div class="facts">
+<div class="fact"><span class="tag">◆ proved in Lean, kernel only</span><h3>A tidy signal cannot halt the machine</h3>One period <code>bbbaaa</code> moves any row of walls, however many and at any distances, four cells to the left and leaves it unchanged; the far end grows by one fixed block. So the machine does not halt as long as the signal stays tidy. This holds for walls in the right phases, in eight of the nine machines.</div>
+<div class="fact"><span class="tag">▲ complete search by a program</span><h3>Threes in any order do not halt two walls</h3>Two walls that start 14 or 25 pairs of cells apart never halt the machine when the letters come in threes, in any order. With free letters they can, after 37 and 65 heads.</div>
+<div class="fact"><span class="tag">▲ measured in the runs</span><h3>Slips halve about every 19 walls</h3>Counted in the run of <code>1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC</code> up to sweep 4.1 billion. A pattern in the data, not a theorem.</div>
+<div class="fact"><span class="tag">? open</span><h3>Whether any of the nine halts</h3>A slip can still reach the far end, and nobody has a bound for the number of slips over all time. If they keep getting rarer, the machines run for ever.</div>
+</div>
+<p class="col">More, with the files to check: <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/halving-cascade/README.md">holdouts/halving-cascade</a>, section 15.</p>
+<h2>The nine machines</h2>
+<ul class="m"><li>1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC</li><li>1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF</li><li>1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF</li><li>1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---</li><li>1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE</li><li>1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD</li><li>1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF</li><li>1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA</li><li>1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC (the one that the theorem leaves out)</li></ul>
+</main>
+<script>
+'use strict';
+/* The core: b 0->1Rc 1->0Rb, c 1->0Ra 0->(next cell 1: 1Lf; 0 then 1: halt), a 0->1Rb 1->0Lf, f 0->1La 1->1Lf.
+   send(t, x): one head in state x; t is changed; returns the letters handed on to the right, or 'halt', 'edge'. */
+function send(t, x) {
+  let p = 0, s = x, out = '', n = t.length;
+  for (let k = 0; k < 2e6; k++) {
+    if (p < 0) return s === 'f' ? out : 'edge';
+    if (p >= n) { if (s !== 'a' && s !== 'b') return 'edge'; out += s; p = n - 1; s = 'f'; continue; }
+    const v = t[p];
+    if (s === 'b') { t[p] = 1 - v; p++; s = v ? 'b' : 'c'; }
+    else if (s === 'c') { if (v) { t[p] = 0; p++; s = 'a'; } else if (p + 1 >= n) return 'edge'; else if (t[p + 1]) { t[p] = 1; p--; s = 'f'; } else return p + 2 < n && t[p + 2] ? 'halt' : 'edge'; }
+    else if (s === 'a') { if (v) { t[p] = 0; p--; s = 'f'; } else { t[p] = 1; p++; s = 'b'; } }
+    else { t[p] = 1; p--; s = v ? 'f' : 'a'; }
+  }
+  return 'edge';
+}
+/* walls with the phase of the tidy signal before and behind them, as in lean/TidyNine.lean */
+const TILES = [['01011',0,1],['01011',4,0],['0101001',0,1],['0101001',5,3],['0101011',1,0],['0101011',3,1],['0101101',0,4],['0101101',4,3],['0101101',5,1],['0101111',1,1]];
+const HEADS = 240, LEFT = 168, $ = id => document.getElementById(id);
+let base, tape, rows, letters, outw, state, timer = null, seed = 7919;
+const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+function newRow() {
+  const n = +$('nw').value; let w = '', ph = 0;
+  for (let i = 0; i < n; i++) { let g = 5 + Math.floor(rnd() * 9), c = []; 
+    for (let tries = 0; !c.length; tries++) { c = TILES.filter(t => t[1] === (ph + 3 * (g % 2)) % 6); if (!c.length) g++; if (tries > 3) break; }
+    if (!c.length) { ph = (ph + 3 * (g % 2)) % 6; w += '01'.repeat(g); continue; }
+    ph = (ph + 3 * (g % 2)) % 6; w += '01'.repeat(g); const t = c[Math.floor(rnd() * c.length)]; w += t[0]; ph = t[2]; }
+  base = '01'.repeat(LEFT / 2) + w + '01'.repeat(12); reset();
+}
+function reset() { stop(); tape = Array.from(base, Number); rows = [tape.slice()]; letters = ''; outw = ''; state = 'ready'; coin = 104729; draw(); }
+let coin = 104729; const flip = () => (coin = (coin * 48271) % 2147483647) % 1000 < 500;
+function nextLetter() {
+  const k = letters.length, m = $('sig').value;
+  if (m === 'tidy') return k % 6 < 3 ? 'b' : 'a';
+  if (m === 'slip') return (k + Math.floor(k / 39)) % 6 < 3 ? 'b' : 'a';
+  if (m === 'threes') return k % 3 ? letters[k - 1] : flip() ? 'b' : 'a';
+  return flip() ? 'b' : 'a';
+}
+function one() {
+  if (state === 'halt' || state === 'edge' || letters.length >= HEADS) return false;
+  const x = nextLetter(), r = send(tape, x); letters += x;
+  if (r === 'halt' || r === 'edge') { state = r; draw(); return false; }
+  outw += r; rows.push(tape.slice()); state = 'run'; if (letters.length >= HEADS) { state = 'done'; draw(); return false; } return true;
+}
+function stop() { if (timer) cancelAnimationFrame(timer); timer = null; $('play').textContent = 'Run'; }
+function play() { if (timer) { stop(); return; } if (state !== 'ready' && state !== 'run') reset(); $('play').textContent = 'Pause';
+  const f = () => { let go = true; for (let i = 0; i < 2 && go; i++) go = one(); draw(); if (go) timer = requestAnimationFrame(f); else stop(); }; timer = requestAnimationFrame(f); }
+function slips(w) { const s = new Set(); let ph = 0, a = ''; for (let i = 0; i < w.length; i++) { if (ph === 0) a = w[i]; else if (ph === 1 && w[i] !== a) { s.add(i); ph = 0; a = w[i]; } ph = (ph + 1) % 3; } return s; }
+function word(el, w) { const s = slips(w), from = Math.max(0, w.length - 72); let h = from ? '… ' : ''; for (let i = from; i < w.length; i++) h += s.has(i) ? '<b>' + w[i] + '</b>' : w[i]; el.innerHTML = h || 'nothing yet'; return s.size; }
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function draw() {
+  const cv = $('cv'), W = cv.clientWidth || 600, dpr = window.devicePixelRatio || 1, rh = 1.5, H = Math.round((HEADS + 1) * rh);
+  cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr); g.fillStyle = css('--surface'); g.fillRect(0, 0, W, H);
+  const off = 12, n = base.length, cw = (W - off) / n, c1 = css('--s1'), c0 = css('--s2'), fb = css('--fg'), fa = css('--line'), mw = Math.max(cw, 2);
+  rows.forEach((t, y) => { for (let i = 1; i < n; i++) if (t[i] === t[i - 1]) { g.fillStyle = t[i] ? c1 : c0; g.fillRect(off + i * cw, y * rh, mw, rh + .3); }
+    if (y) { g.fillStyle = letters[y - 1] === 'b' ? fb : fa; g.fillRect(0, y * rh, 8, rh + .3); } });
+  const si = word($('win'), letters), so = word($('wout'), outw), st = $('status'), k = letters.length; st.className = '';
+  const cnt = si + (si === 1 ? ' slip' : ' slips') + ' in, ' + so + ' out';
+  if (state === 'ready') st.textContent = 'Ready: ' + base.length + ' cells.';
+  else if (state === 'halt') { st.textContent = '■ The machine halts at head ' + k + '.'; st.className = 'halt'; }
+  else if (state === 'edge') st.textContent = 'A wall reached the edge of the picture at head ' + k + '. ' + cnt + '.';
+  else if (state === 'done') { st.textContent = '✓ ' + k + ' heads, no halt. ' + cnt + '.'; st.className = 'ok'; }
+  else st.textContent = k + ' heads. ' + cnt + '.';
+}
+$('play').onclick = play; $('step').onclick = () => { stop(); if (state !== 'ready' && state !== 'run') reset(); one(); draw(); };
+$('new').onclick = () => { stop(); newRow(); play(); }; $('sig').onchange = () => { reset(); play(); };
+$('nw').oninput = () => { $('nwv').textContent = $('nw').value; stop(); newRow(); };
+window.addEventListener('resize', () => { draw(); chart(); }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+
+/* slips that come to wall 20, 40, ... in a sample of the run (front.cpp, slips) */
+const DATA = [
+ {n:'2²⁰', s:1048576, win:65536, d:[2016,793,323,118,71,23], end:[125,25]},
+ {n:'2²⁴', s:16777216, win:1048576, d:[33664,10555,3849,1568,667,317,157,61,56,15,18], end:[223,21]},
+ {n:'2²⁸', s:268435456, win:16777216, d:[431104,144660,56267,23080,10136,5061,2536,1293,714,395,256,155,70,23,17], end:[319,4]},
+ {n:'2³²', s:4110942208, win:41109422, d:[2698538,981026,379914,156874,69214,32590,15654,8112,4542,2370,1226,640,397,163,116,49,29,13], end:[379,1]}];
+function chart() {
+  const box = $('chart'), W = Math.max(300, box.clientWidth), H = 330, L = 58, R = 34, T = 30, B = 44, X = w => L + (W - L - R) * w / 400, lo = -2, hi = 5, Y = v => T + (H - T - B) * (hi - Math.log10(v)) / (hi - lo);
+  const col = ['--q1', '--q2', '--q3', '--q4']; let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Slips per million sweeps against the number of walls passed, for four moments of the run">`;
+  s += `<text x="0" y="14" style="font-weight:600">Slips per million sweeps, log scale</text>`;
+  for (let e = lo; e <= hi; e++) s += `<line x1="${L}" x2="${W - R}" y1="${Y(10 ** e)}" y2="${Y(10 ** e)}" stroke="var(--line)"/><text x="${L - 8}" y="${Y(10 ** e) + 4}" text-anchor="end">${e < 0 ? (10 ** e).toFixed(-e) : (10 ** e).toLocaleString('en')}</text>`;
+  for (let w = 0; w <= 400; w += 100) s += `<text x="${X(w)}" y="${H - B + 18}" text-anchor="middle">${w}</text>`;
+  s += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">walls passed</text>`;
+  DATA.forEach((r, k) => { const pts = r.d.map((v, i) => [20 * (i + 1), v]).concat([r.end]).map(([w, v]) => [X(w), Y(v / r.win * 1e6)]);
+    s += `<polyline fill="none" stroke="var(${col[k]})" stroke-width="2" stroke-linejoin="round" points="${pts.map(p => p.map(z => z.toFixed(1)).join()).join(' ')}"/>`; const e = pts[pts.length - 1];
+    s += `<circle cx="${e[0]}" cy="${e[1]}" r="5" fill="var(${col[k]})" stroke="var(--surface)" stroke-width="2"/><text x="${e[0] + 8}" y="${e[1] - 7}">${r.n}</text>`; });
+  s += `<line id="hair" y1="${T}" y2="${H - B}" stroke="var(--muted)" stroke-dasharray="3 3" visibility="hidden"/></svg>`; box.innerHTML = s;
+  box.onpointermove = ev => { const b = box.getBoundingClientRect(), x = ev.clientX - b.left, i = Math.round((x - L) / (W - L - R) * 20), t = $('tip'), h = box.querySelector('#hair'); if (i < 1 || i > 18) { box.onpointerleave(); return; }
+    h.setAttribute('x1', X(20 * i)); h.setAttribute('x2', X(20 * i)); h.setAttribute('visibility', 'visible');
+    t.textContent = 'after ' + 20 * i + ' walls, slips per million sweeps' + DATA.filter(r => r.d[i - 1] !== undefined).map(r => '\n' + 'at ' + r.n + ':  ' + (r.d[i - 1] / r.win * 1e6).toLocaleString('en', {maximumSignificantDigits: 3})).join('');
+    t.style.display = 'block'; t.style.left = Math.min(x + 28, W - t.offsetWidth + 16) + 'px'; t.style.top = ev.clientY - b.top + 28 + 'px'; };
+  box.onpointerleave = () => { $('tip').style.display = 'none'; const h = box.querySelector('#hair'); if (h) h.setAttribute('visibility', 'hidden'); };
+  let h = '<table><thead><tr><th>slips counted after</th>' + DATA.map(r => `<th>at sweep ${r.n}</th>`).join('') + '</tr></thead><tbody>'; for (let i = 0; i < 18; i++) h += `<tr><td>${20 * (i + 1)} walls</td>` + DATA.map(r => `<td>${r.d[i] === undefined ? '' : r.d[i].toLocaleString('en')}</td>`).join('') + '</tr>';
+  h += '<tr><td>all single walls</td>' + DATA.map(r => `<td>${r.end[1]} (${r.end[0]})</td>`).join('') + '</tr><tr><td>sweeps in the sample</td>' + DATA.map(r => `<td>${r.win.toLocaleString('en')}</td>`).join('') + '</tr></tbody></table>'; $('tab').innerHTML = h;
+}
+newRow(); chart(); play();
+</script>
+</body></html>

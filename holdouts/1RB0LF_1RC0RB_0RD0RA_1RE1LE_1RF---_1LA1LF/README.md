@@ -111,8 +111,14 @@ python3 holdouts/1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF/py/rules.py          
 python3 holdouts/1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF/py/observe.py 1e7 B 6  # the tape at the last moments each end grew
 ```
 
+## The signal tidies itself (27 December 2026)
+
+A wall learns only the word of phases in which the heads arrive, and hands on a word to its right. In the run of `1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC`, which has the same core, every 19 walls or so halve the number of
+irregular places in that word, and it comes close to `bbbaaabbbaaa…`. Lean proves (kernel only) that such a tidy signal moves a row of walls, however many, four cells to the left per period and changes nothing else, so the machine cannot halt while the signal is tidy (`H129932_tidy`, `holdouts/halving-cascade/lean/TidyNine.lean`). What stays open is whether the irregular places that get through can halt it. Details: `holdouts/halving-cascade/README.md`, section 15.
+
 ## Pages
 
+- [`pages/holdouts/halving-cascade/tidy-signal.html`](../../pages/holdouts/halving-cascade/tidy-signal.html)
 - [`pages/holdouts/1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF/explainer.html`](../../pages/holdouts/1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF/explainer.html)
 - [`pages/holdouts/1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF/proof-status.html`](../../pages/holdouts/1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF/proof-status.html)
 

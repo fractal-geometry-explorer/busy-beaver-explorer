@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 24 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -190,6 +190,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>If a head turns at the <code>00000</code> of <code>0000&middot;101&middot;00000</code> and then makes the pair that a halt needs, three of the four heads of the halt follow by themselves, for gaps of any length. With a <code>00</code> at the right place further left the fourth comes too and the machine halts. That row keeps the rule of the claim above. In the runs no pair has been made this way so far.</p>
         <p class="where"><code>holdouts/halving-cascade/lean/Danger.lean</code> (<code>three_of_four</code>, <code>nine_halt_from_shape</code>), section 13 of the README there</p>
       </div>
+      <div class="card">
+        <h3>A tidy signal cannot halt the machine</h3>
+        <p>The heads that come to a wall (two equal neighbouring cells) arrive in one of two phases, b or a. If they come in the order bbbaaabbbaaa&hellip;, every period moves a whole row of walls, however many and at any distances, four cells to the left and changes nothing else, and the far end of the tape grows by a fixed block. So the machine does not halt while that order lasts. It holds for walls that stand in the right phase to the signal; the signal of the run is not perfectly tidy.</p>
+        <p class="where"><code>H173888_tidy</code>, <code>holdouts/halving-cascade/lean/TidyNine.lean</code>; <code>Tidy.lean</code>; <a href="../halving-cascade/tidy-signal.html">interactive page</a></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -235,6 +240,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>What the December screens found</h3>
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 1.5&middot;10<sup>9</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
+      <div class="card">
+        <h3>Walls tidy the signal</h3>
+        <p>In the run of a machine with the same core (1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC) the irregular places in the order of the heads halve about every 19 walls. In samples of the same share of the run, 25 of them came through all single walls near sweep 2<sup>20</sup>, 21 near 2<sup>24</sup> and 4 near 2<sup>28</sup>. This is the likely reason why the visits before a halt get rarer. A measurement, not a theorem.</p>
+        <p class="where"><code>holdouts/halving-cascade/c/front.cpp</code> (<code>slips</code>), section 15 of the README there; <a href="../halving-cascade/tidy-signal.html">interactive page</a></p>
+      </div>
+      <div class="card">
+        <h3>No halt in about 1.5&middot;10<sup>20</sup> steps (chain of walls)</h3>
+        <p>A simulator that lets one wall read the letters of millions of sweeps at once went to 6.5&middot;10<sup>9</sup> sweeps without a halt. The step count is an estimate from 3.6 steps per sweep squared.</p>
+        <p class="where"><code>holdouts/halving-cascade/c/front.cpp</code> (<code>run</code>), section 15 of the README there</p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

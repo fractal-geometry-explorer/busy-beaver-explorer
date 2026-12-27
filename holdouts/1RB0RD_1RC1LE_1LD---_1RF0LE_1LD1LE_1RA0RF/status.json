@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 24 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>Open.</b> Decoded on 9 December 2026. Renamed, the table is exactly that of 1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC (decoded the same day), started in that table's state F, so its ray rules hold here: the head is a ray bouncing among walls (two equal neighbouring cells) in alternating tape, and each wall lets it through or turns it back according to the ray's phase (Lean, <code>lean/Rays.lean</code>). The walls form a counter whose first two blocks are S and S/4 cells (S the sweep count; the clusters after them repeat every 8 and 32 sweeps; 18 of 32 sweep classes proved in Lean for all block lengths) and whose high part is irregular. Since 24 December Lean proves that the low part goes round for ever, for every tape beyond it, unless the ray is lost out there; so a halt can only come from the high part. A halt needs a zero run 000 met in phase F, which only follows a turn on 1100; the random model expects about 0.03 halts per doubling of the sweeps, so a halt is plausible but far."
  ],
@@ -189,6 +189,24 @@
    "title": "The visits before a halt get rarer with size, on 1,500 made-up tapes",
    "text": "The tape of the run with its long gaps changed at random was followed for eight machines with the same core. Four of 1,445 tapes halt between 10<sup>8</sup> and 10<sup>12</sup> steps, none of 79 between 10<sup>12</sup> and 10<sup>14</sup>. The second and third of the four visits that a halt needs become about a third rarer with every tenfold of steps. At this pace the chance that this machine ever halts is of the order of 1 in 1,000 or less. An extrapolation, not a proof.",
    "where": "<code>holdouts/halving-cascade/README.md</code>, section 8; <code>tools/c/meetrun.cpp</code>, <code>stages</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A tidy signal cannot halt the machine",
+   "text": "The heads that come to a wall (two equal neighbouring cells) arrive in one of two phases, b or a. If they come in the order bbbaaabbbaaa&hellip;, every period moves a whole row of walls, however many and at any distances, four cells to the left and changes nothing else, and the far end of the tape grows by a fixed block. So the machine does not halt while that order lasts. It holds for walls that stand in the right phase to the signal; the signal of the run is not perfectly tidy.",
+   "where": "<code>H173888_tidy</code>, <code>holdouts/halving-cascade/lean/TidyNine.lean</code>; <code>Tidy.lean</code>; <a href=\"../halving-cascade/tidy-signal.html\">interactive page</a>"
+  },
+  {
+   "level": "trusted",
+   "title": "Walls tidy the signal",
+   "text": "In the run of a machine with the same core (1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC) the irregular places in the order of the heads halve about every 19 walls. In samples of the same share of the run, 25 of them came through all single walls near sweep 2<sup>20</sup>, 21 near 2<sup>24</sup> and 4 near 2<sup>28</sup>. This is the likely reason why the visits before a halt get rarer. A measurement, not a theorem.",
+   "where": "<code>holdouts/halving-cascade/c/front.cpp</code> (<code>slips</code>), section 15 of the README there; <a href=\"../halving-cascade/tidy-signal.html\">interactive page</a>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in about 1.5&middot;10<sup>20</sup> steps (chain of walls)",
+   "text": "A simulator that lets one wall read the letters of millions of sweeps at once went to 6.5&middot;10<sup>9</sup> sweeps without a halt. The step count is an estimate from 3.6 steps per sweep squared.",
+   "where": "<code>holdouts/halving-cascade/c/front.cpp</code> (<code>run</code>), section 15 of the README there"
   },
   {
    "level": "trusted",
