@@ -90,6 +90,43 @@ or 5 (194 times), once 0. The closest call was q - 4x = 32, early on. If q - 4x 
 sum of 1/q is 0.04 for tapes below 2^20, 3·10^-6 from 2^20 to 2^40, and 10^-114 near 2^390. Random lists agree: with numbers up to 2^4, 32 of 573
 starts halted, up to 2^6 12 of 602, up to 2^8 6 of 523, up to 2^10 2 of 545, and none of 2,166 starts with numbers up to 2^13 and more.
 
+## The carries as a map on sizes, and no halt in 10^4000 steps (27 December 2026)
+
+**What is new.** The carries, shallow and deep, are now operations on whole blocks, proved in Lean for every size. So is the law of the deep carries that halt, for a whole family of marks. A run
+of 10^4000 steps without a halt is proved (before: 10^82 in Lean, 6.87·10^934 computed). The machine stays **open**.
+
+[`1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD`](../1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD/README.md) has the same map on two lists (`next` in `lean/StackMap.lean`), only in the mirror and with another first tape.
+The block rules were found there and carry over word for word.
+
+**The block rules** (`lean/Excursion.lean`, kernel). A marked group `1110` in front of a block of groups `110` eats it: each group costs four groups on the other side and gives five (`eat`), or gives
+three when nothing is left there (`walk`, the walker above). A larger marked group loses 3 (`eat3`), and a group `1 0` turns the block behind the head round (`reflect`).
+
+**The map on sizes** (`lean/SizeMap.lean`, kernel). Take a marked group `1110`, a gap of x groups and the next marked group with m ones on one side, and a block of b = 4k + r groups on the other side.
+
+- If k < x, the block b is used up. The gap becomes 5k + 0, 2, 3, 5 groups for r = 0, 1, 2, 3, then a new marked group (6, 6, 3, 3), then the x − k − 1 groups that are left (`stop0` to `stop3`).
+- If b ≥ 4x + 2m/3 + 4 and m is a multiple of 3, the gap and the mark are used up and leave 5x + m + 4 groups on the other side (`pass`).
+
+These two cases are 95% of the operations in a run of 20 million (`py/sizes.py run 40`).
+
+**Which deep carries halt, proved** (`carry_halts`, `carry_halts'`, kernel). Notation of the table above: a tail of q, a gap of x groups, a mark with number m = 3j + 2, and then a long enough gap y. For all j and x:
+
+| x + j | the carry halts at | needs |
+|---|---|---|
+| odd | q − 4x = 2j + 7 | 4y > 5x + 3j + 8 |
+| even | q − 4x = 2j + 8 | 4y > 5x + 3j + 7 |
+
+For j = 0, 1, 2 these are the rows m = 2, 5 and 8 of the table, now for every x. That no other tail length halts is still only computed.
+
+**The long run** (`long_run`, `lean/LongBound.lean`, `check_long.sh`): no halt in the first **10^4000 steps**, 110 million operations by `native_decide` with compiled code. The step count is a lower bound. The
+kernel alone gives 10^9 steps (`short_run`, `lean/LongRun.lean`).
+
+**How close it comes.** In a run of 20 million operations (blocks of up to 2^2959 groups) the last block of the tape was in use 9,995 times, and 5,816 times it was long enough for the gap. The halting tails for the marks 2 and 5 have
+b − 4x = 6 to 9 in these sizes (b = q − 1). The smallest values met were 3, 31, 41, 73, 76, 85, 114 and 141, all with gaps below 300.
+
+    holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/lean/check.sh && holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/lean/check_long.sh     # 30 s and 3 min
+    python3 holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/py/sizes.py check        # 30 s
+    python3 holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/py/sizes.py run 40
+
 ## Status and evidence
 
 Open.
@@ -131,7 +168,7 @@ g++ -O2 -std=c++17 -o stacks holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/
 
 1. A proof needs to exclude one exact tail length at every deep carry. The parities alone do not do it: q - 4x takes the
    values around the bad ones freely in the random lists. No invariant is known.
-2. Prove the shallow carry and the table of halting tails in Lean, from the rules in `lean/StackMap.lean`.
+2. (Done for the marks 3j + 2, 27 December 2026.) Prove the rows of the other marks, and that no other tail length halts.
 
 ## Accelerated run
 

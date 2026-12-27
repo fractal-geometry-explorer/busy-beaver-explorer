@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and the machine almost certainly never halts.</b> The run is a walker and carry machine whose carries apply a 5/4 map to the length of the tail. Lean proves that it is a map on two lists of block lengths, and what the end of that map looks like. Only a deep carry whose tail has one exact length can halt it; there is about one deep carry per doubling of the tape, so the chance shrinks geometrically (an estimate). No halt in the first 6.87&middot;10<sup>934</sup> steps.</p>
+      <p><b>The question is open, and the machine almost certainly never halts.</b> The run is a walker and carry machine whose carries apply a 5/4 map to the length of the tail. Lean proves that it is a map on two lists of block lengths, and what the end of that map looks like. Only a deep carry whose tail has one exact length can halt it; there is about one deep carry per doubling of the tape, so the chance shrinks geometrically (an estimate). No halt in the first 10<sup>4000</sup> steps (Lean).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -135,6 +135,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>With the blocks of 1s on each side of the head written as a list of numbers, 22 rules give the whole run, for all lists. The machine halts from blank tape exactly when the orbit of this map stops (<code>halts_iff_map</code>), which is exactly when the head, moving right, meets a lone 1 with nothing after it (<code>halts_iff_end</code>). The rules were first proved by DeepMind.</p>
         <p class="where"><code>lean/StackMap.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The carries as a map on sizes</h3>
+        <p>One passage of the head past a marked group is one operation on numbers: a block of b = 4k + r groups is used up and leaves 5k + 0, 2, 3 or 5 groups and a new marked group, or the gap x and the mark are used up and leave 5x + m + 4 groups (m the number of ones in the marked group). Proved for all sizes.</p>
+        <p class="where"><code>stop0</code> to <code>stop3</code>, <code>pass</code>, <code>sig_go</code>, <code>lean/SizeMap.lean</code>; <code>lean/Excursion.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Deep carries that halt, for every size</h3>
+        <p>For a mark m = 3j + 2, a gap of x groups and a long enough gap behind the mark, a carry with a tail of q halts for q − 4x = 2j + 7 if x + j is odd, and for q − 4x = 2j + 8 if x + j is even. This covers the marks 2, 5 and 8 of the computed table, for every x. That no other tail halts is only computed.</p>
+        <p class="where"><code>carry_halts</code>, <code>carry_halts'</code>, <code>lean/SizeMap.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -142,6 +152,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>4000</sup> steps</h3>
+        <p>A simulator on sizes of whole blocks, proved in Lean for every start, runs 110 million operations from blank tape (compiled code).</p>
+        <p class="where"><code>long_run</code>, <code>lean/LongBound.lean</code> (<code>lean/check_long.sh</code>)</p>
       </div>
       <div class="card">
         <h3>No halt in the first 10<sup>82</sup> steps (checked accelerated simulator)</h3>
