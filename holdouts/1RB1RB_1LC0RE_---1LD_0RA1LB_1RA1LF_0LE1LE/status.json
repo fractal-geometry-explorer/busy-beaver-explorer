@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 3 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and is now a question about a simple map.</b> Lean proves (kernel only) that the machine halts from blank tape if and only if the orbit of (3, 1, R1) under the round map <code>next</code> reaches a pair with <i>i</i> = <i>j</i> or <i>i</i> + 1 = <i>j</i>. The map has been iterated for 10<sup>6</sup> rounds without that happening; heuristically the chance that it ever happens is negligible (a probviously non-halting cryptid)."
+  "<b>The question is open, and is now a question about a simple map.</b> Lean proves (kernel only) that the machine halts from blank tape if and only if the orbit of (3, 1, R1) under the round map <code>next</code> reaches a pair with <i>i</i> = <i>j</i> or <i>i</i> + 1 = <i>j</i>. The map has been iterated for 10<sup>6</sup> rounds without that happening; heuristically the chance that it ever happens is negligible (a probviously non-halting cryptid). Remainders alone can never prove it: for every modulus Lean gives a round start with the same remainders as the machine's own from which the machine halts."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -23,7 +23,7 @@
   "route": "proof",
   "target": "exact",
   "model": "i - j looks like a random number of the size of i; a round with n-bit numbers hits with chance 2^-n.",
-  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that (Lean, for every modulus: halts_every_modulus), so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
   "basis": "status claim, evaluated after 2*10^7 rounds (about 6.1*10^6 bits)"
  },
  "claims": [
@@ -110,6 +110,12 @@
    "title": "No halt in the first 10<sup>290,076</sup> steps (accelerated run, DeepMind's reduction)",
    "text": "DeepMind's reduction of this machine (google-deepmind/cryptids, Lean; our plain copy is <code>outside/dm_map.lean</code>), compiled and run by <code>tools/outside/run_maps.py</code> from its start, makes 3,145,727 macro steps without a halt, in 200 seconds. The largest number in its state then has 290,079 digits. The tape is as wide as that number up to a factor of 100 (compared in the first 120 states), and the head has visited every written cell, so that is more than 10<sup>290,076</sup> machine steps. The copy is tested, not proved: its first 20 tapes occur, in order, in the direct run. It says nothing about later steps.",
    "where": "<code>python3 tools/outside/run_maps.py 200 1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No modulus can prove that it never halts",
+   "text": "For every m &ge; 1 there is a round start <code>R1(i, j)</code> with i &equiv; 3 and j &equiv; 1 (mod m), the remainders of the machine's own first round start <code>R1(3, 1)</code>, from which the machine halts. So no set of pairs given by remainders alone separates the run from a halt. This says nothing about the run from blank tape itself.",
+   "where": "<code>halts_every_modulus</code>, <code>lean/NoModulus.lean</code>; <code>lean/AnyModulus.lean</code>"
   },
   {
    "level": "open",
@@ -208,6 +214,16 @@
     "html": [
      "<p>The machine halts exactly when the two blocks run out in the same pass: i = j or i + 1 = j. Then the zig-zag finds a blank where it expects the third block and the head reads a 0 in state C, the halting transition. Lean proves both directions: <code>halts_iff : HaltsFromBlank &harr; &exist; n, orb n = none</code>.</p>",
      "<p>Along the orbit the difference i &minus; j behaves like a random number as large as i and j themselves, so with n-bit numbers the chance of hitting one of the two halting values is about 2<sup>&minus;n</sup>. The orbit has been followed for 10<sup>6</sup> rounds, to numbers with tens of thousands of digits, and the closest approach is at round 547,658 the difference i &minus; j still has 167,823 bits, against 167,848 bits for i and j. Ruling out a hit forever is a problem of the Collatz type, and no invariant is known: congruences alone cannot do it, because i = j is excluded only by size.</p>"
+    ]
+   },
+   {
+    "id": "no-modulus",
+    "eyebrow": "27 December 2026",
+    "heading": "Remainders can never settle it",
+    "html": [
+     "<p>A cheap way to prove that two numbers never meet is to look at remainders: if one were always even and the other always odd, that would be the end of it. For this machine no such argument exists, whatever number one divides by. Lean proves that for every modulus m there is a pair with the same remainders as the machine's own start <code>R1(3, 1)</code> whose rounds do end in a halt.</p>",
+     "<p>The proof builds these pairs. It first ignores which count is larger and looks for a list of moves after which the two counts differ by 0 or 1 modulo m. Such a list can then be turned into a real run by choosing much larger starting counts with the same remainders. One pattern of about ten blocks of moves works for every m; only the length of the blocks depends on m. For m up to 40 the resulting runs were also carried out in full, up to 9,299 rounds.</p>",
+     "<p>So a proof would have to follow the sizes of the two counts, not only their remainders, and the sizes look random.</p>"
     ]
    }
   ]

@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD</p>
     <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 3 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and reduced to a map.</b> Lean's kernel proves that the machine halts from blank tape iff the orbit of an explicit map on two counts reaches <code>u = v</code> or <code>u = v + 1</code>, and that the first 10,000 rounds do not; the map iterated for 10<sup>6</sup> rounds does not get there, and a probability argument says it never will.</p>
+      <p><b>The question is open, and reduced to a map.</b> Lean's kernel proves that the machine halts from blank tape iff the orbit of an explicit map on two counts reaches <code>u = v</code> or <code>u = v + 1</code>, and that the first 10,000 rounds do not; the map iterated for 10<sup>6</sup> rounds does not get there, and a probability argument says it never will. Remainders alone can never prove it: for every modulus Lean gives a round start with the same remainders as the machine's own from which the machine halts.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -173,6 +173,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10,000 rounds</h3>
         <p>The map, evaluated by the kernel, does not reach the diagonal in 10,000 rounds; the counts then have about 3,000 bits, far beyond any simulated step count.</p>
         <p class="where"><code>first_rounds</code>, <code>lean/Reduction.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No modulus can prove that it never halts</h3>
+        <p>For every m &ge; 1 there is a round start <code>P u v</code> with u &equiv; 3 and v &equiv; 0 (mod m), the remainders of the machine's own first round start <code>P 3 0</code>, from which the machine halts. So no set of pairs given by remainders alone separates the run from a halt. This says nothing about the run from blank tape itself.</p>
+        <p class="where"><code>halts_every_modulus</code>, <code>lean/NoModulus.lean</code>; <code>lean/AnyModulus.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
