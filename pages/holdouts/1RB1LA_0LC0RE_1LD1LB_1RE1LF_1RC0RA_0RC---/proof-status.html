@@ -246,8 +246,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The odds of a halt shrink as the run goes on</h3>
-        <p>If the right neighbour's run at a dangerous death were spread evenly up to its size, each would halt with chance about 12/&Delta;. Over the pairs seen that sums to 1.6&middot;10<sup>-4</sup> for the exact run, nearly all of it near 10<sup>15</sup> steps (inside the exact no-halt bound), and 2.7&middot;10<sup>-11</sup> for the top part over 10<sup>6</sup> cycles; the gaps grow with the run.</p>
+        <p>If the right neighbour's run at a dangerous death were spread evenly up to its size, each would halt with chance about 12/&Delta;. Over the pairs seen that sums to 1.6&middot;10<sup>-4</sup> for the exact run, nearly all of it near 10<sup>15</sup> steps (inside the exact no-halt bound), and 2.7&middot;10<sup>-11</sup> for the top part over 10<sup>6</sup> cycles; the gaps in the bulk of the tape grow with the run. These sums cover only pairs already seen; see the next claim for what is still to come.</p>
         <p class="where">README, section &ldquo;How births and mergers set K and the drift&rdquo;</p>
+      </div>
+      <div class="card">
+        <h3>The remaining danger sits at the left end of the tape</h3>
+        <p>A halt needs two neighbouring digits to run out with a gap of exactly 2, 6 or 10. Over 1,171 such dangerous gaps in the two runs of this table, to about 10<sup>1100</sup> sweeps, a gap is about as large as sweeps/4<sup>p</sup>, where p digits stand on its right, and spread evenly up to that size. In the bulk of the tape this is huge, but at the left end sizes grow only with the number of overflows. So the remaining chance of a halt is about 10<sup>-7</sup> and falls like one over that number. This is an estimate, not a proof.</p>
+        <p class="where"><code>py/gaps.py</code> of 1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

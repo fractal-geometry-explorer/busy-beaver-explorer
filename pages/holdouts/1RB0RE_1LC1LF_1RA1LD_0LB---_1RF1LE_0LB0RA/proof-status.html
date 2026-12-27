@@ -158,7 +158,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>No halt in the first 10<sup>503</sup> steps</h3>
-        <p>The event engine does stretches of plain sweeps in closed form and every other sweep symbolically. It passed 10<sup>503</sup> sweeps in 45 seconds without a halt; each sweep is at least one step. The closest pair that could have led to a halt had drift 482, at sweep 10,389, New such pairs keep appearing, but every one first seen after sweep 10<sup>10</sup> had a drift above 5&middot;10<sup>11</sup>.</p>
+        <p>The event engine does stretches of plain sweeps in closed form and every other sweep symbolically. It passed 10<sup>503</sup> sweeps in 45 seconds without a halt; each sweep is at least one step. The closest pair that could have led to a halt had drift 482, at sweep 10,389, New such pairs keep appearing, but every one first seen after sweep 10<sup>10</sup> had a drift above 5&middot;10<sup>11</sup>. This holds in the bulk of the tape, not at its left end.</p>
         <p class="where"><code>python3 py/hunt.py run 45 1e5</code></p>
       </div>
       <div class="card">
@@ -197,6 +197,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       <div class="card">
         <h3>A base-4 counter</h3>
         <p>Read off the lists at the left end, block i loses about 4<sup>i</sup> words between two visits. The sweep rules above now give this exactly: each sweep adds one to a base-4 counter.</p>
+      </div>
+      <div class="card">
+        <h3>The remaining danger sits at the left end of the tape</h3>
+        <p>A halt needs two neighbouring digits to run out with a gap of exactly 2, 6 or 10. Over 1,171 such dangerous gaps in the two runs of this table, to about 10<sup>1100</sup> sweeps, a gap is about as large as sweeps/4<sup>p</sup>, where p digits stand on its right, and spread evenly up to that size. In the bulk of the tape this is huge, but at the left end sizes grow only with the number of overflows. So the remaining chance of a halt is about 10<sup>-6</sup> and falls like one over that number. This is an estimate, not a proof.</p>
+        <p class="where"><code>py/gaps.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
