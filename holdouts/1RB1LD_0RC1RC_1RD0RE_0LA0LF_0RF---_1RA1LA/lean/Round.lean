@@ -98,9 +98,9 @@ def mNorm (bot : Bool) (c : SC) : Mv bot c :=
   | _ => ⟨c, OK.of_eq fun _ _ _ => rfl⟩
 
 def mPlain (bot : Bool) (c : SC) : Mv bot c :=
-  let r := RS.runBuf2 trans 100000000 c.ll c.rr c.q 0
+  let r := RS.runBuf2 trans 1000000000000 c.ll c.rr c.q 0
   ⟨⟨r.1, c.L, r.2.1, c.R, r.2.2.1⟩, fun x B _ => ⟨r.2.2.2, by
-    have h := (RS.runBuf_spec trans 100000000 (c.ll, c.rr, c.q) 0).2
+    have h := (RS.runBuf_spec trans 1000000000000 (c.ll, c.rr, c.q) 0).2
     simp only [Nat.sub_zero] at h
     have := bsteps_spec trans _ h (dn x B c.L) (dn x blank c.R)
     simp only [r, RS.runBuf2_eq]

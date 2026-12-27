@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "352 million rounds of a three-halves bouncer, no halt",
+ "text": "In each round 1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA makes its tape 3/2 times longer and rewrites a short zone at the left end, the only place where it could halt. The last digits of the length decide many rounds at once. A program now follows 352,321,160 rounds of the real run, about 10^124,000,000 steps, without a halt; before it was 3,082,551 rounds. In Lean, with each kind of round proved, 37.7 million rounds: no halt in the first 10^13,280,000 steps. The machine stays open.",
+ "rests": "A checked program (c/many_rounds.cpp); Lean with native_decide (no_halt_far)",
+ "machines": [
+  "1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA"
+ ]
+}
