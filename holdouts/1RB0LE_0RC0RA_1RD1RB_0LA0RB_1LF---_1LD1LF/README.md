@@ -36,7 +36,7 @@ end is one long growing run, `... (01)^3 0 (01)^126 (10)^16 1 D>0` at step 2·10
 
 The generated `lean/Blank.lean` (the halting configurations, no halt in 10^4 steps by the kernel and 10^7 by
 `native_decide`); the sweep rule on lists of units (`lean/SweepRule.lean`); that a halt needs the long unit to be used
-up (`lean/Closed.lean`); no halt in the first 9.8·10^10 steps (`lean/Bound.lean`, `native_decide`); that
+up (`lean/Closed.lean`); no halt in the first 10^17 steps (`lean/FarBound.lean`, `native_decide`); that
 the machine follows the chain of units sweep for sweep (`lean/Chain.lean`); and that it follows the chain of groups
 round for round, so that a halt needs the groups to get stuck (`lean/Groups.lean`). See the
 sections of 24 and 27 December below.
@@ -366,7 +366,7 @@ longer rests on anything measured.
 is fed by the units that arrive from the left; see "An exact count for the supply" and "Can the incoming tape
 starve the long unit?".
 
-### No halt in the first 9.8·10^10 steps: proved from the sweep rule (Lean, 27 December 2026)
+### No halt in the first 9.8·10^10 steps: proved from the sweep rule (Lean, 27 December 2026; now 10^17, see the end)
 
 `lean/SweepRule.lean` now also counts steps: `sweep_steps` says that a sweep takes at least as many steps as the cells
 it crosses on its way right through the leading units that end with a boundary (`idist`; the proof threads the exact
@@ -483,3 +483,20 @@ A search, no proof. It is one way to state the two-generation property as a fini
 - Even a score that no search breaks would need a proof for tapes of any depth, since an r can go arbitrarily far.
 
 Check: `lean/check.sh` (includes `Groups.lean`, 5 seconds).
+
+### No halt in the first 10^17 steps: proved from the groups (Lean, 27 December 2026)
+
+`lean/GroupBound.lean` runs the chain of groups fast and counts steps; `lean/FarBound.lean` evaluates 60,100,000 rounds
+with `native_decide`. The sum is 100,557,445,671,708,615, so
+
+    theorem runs_far : ∃ c, steps (10 ^ 17) init = some c
+
+- **The count.** The first sweep of a round crosses every group, so a round takes at least twice as many steps as all units left of
+  the long one are long (`idist_enc`, `round_steps`). The tape grows by about 28 cells per round, so n rounds give about
+  28 n^2 steps. The other sweeps of the round are left out.
+- **The speed.** No letter changes a group behind the last one that holds an `r`. So `frun` keeps the groups up to that
+  one as a list and the rest as a queue, whose total length it carries along. A round takes 1.7 microseconds and the whole
+  run 2 minutes; the queue takes 44 bytes per round, which is what limits the bound. `fsend_ok` and
+  `ffirst_ok` prove that these rounds are the rounds of `Groups.lean`.
+
+Check: `lean/check.sh` (includes `GroupBound.lean`), `lean/check_far.sh` (about 3 minutes, 3 GB).

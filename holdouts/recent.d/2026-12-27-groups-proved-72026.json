@@ -2,9 +2,9 @@
  "date": "2026-12-27",
  "prs": [],
  "kind": "structure",
- "title": "A two-sided bouncer reduced to a short rule on groups, proved in Lean",
- "text": "1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF follows a rule on a list of small groups between which three letters pass, for any number of groups; Lean checks this round for round. The machine can halt only if this rule gets stuck, which needs the long block at the end to run out or a letter to get past every group. The rule has run 20 million rounds in C without that. A search for a score of tapes that would prove it for ever found none on pairs of neighbouring gaps. The machine stays open.",
- "rests": "Lean's kernel (halt_needs_stuck_groups); the search for a score is a measurement",
+ "title": "No halt in 10^17 steps for a two-sided bouncer, from a short rule on groups",
+ "text": "1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF follows a rule on a list of small groups between which three letters pass, for any number of groups; Lean checks this round for round. The machine can halt only if this rule gets stuck, which needs the long block at the end to run out or a letter to get past every group. 60 million rounds of the rule give no halt in the first 10^17 steps (it was 9.8*10^10). A search for a score of tapes that would prove it for ever found none on pairs of neighbouring gaps. The machine stays open.",
+ "rests": "Lean's kernel (halt_needs_stuck_groups), Lean with native_decide (runs_far); the search for a score is a measurement",
  "machines": [
   "1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF"
  ]

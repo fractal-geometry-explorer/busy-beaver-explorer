@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves the halting configurations, that the machine follows a rule on lists of units the chain of units built on it and the chain of groups built on that, that a halt needs the last long unit to be used up first, and no halt in the first 9.8&middot;10<sup>10</sup> steps. What is left is to show that the long unit never runs out."
+  "<b>The question is open.</b> Lean proves the halting configurations, that the machine follows a rule on lists of units, the chain of units built on it and the chain of groups built on that, that a halt needs the last long unit to be used up first, and no halt in the first 10<sup>17</sup> steps. What is left is to show that the long unit never runs out."
  ],
  "halting_odds": {
   "asof": "24 December 2026",
@@ -51,6 +51,12 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>17</sup> steps (from the proved chain of groups)",
+   "text": "60,100,000 rounds of the chain of groups, each counted as at least twice the length of all units left of the long one, which its first sweep crosses, sum to 100,557,445,671,708,615 steps. Every round is a theorem; only the run of the rule is evaluated by compiled code (2 minutes).",
+   "where": "<code>runs_far</code>, <code>lean/FarBound.lean</code> (with <code>runs_of_boundF</code>, <code>lean/GroupBound.lean</code>)"
   },
   {
    "level": "native",
@@ -226,6 +232,11 @@
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine sweeps back and forth and leaves behind, on each side, a long sequence built from a few kinds of block, in an order that never settles into a repeat. Working out the rule behind that order is the open part.",
   "facts": [
+   {
+    "level": "native",
+    "value": "10<sup>17</sup> steps",
+    "text": "No halt, from 60 million rounds of a rule proved in Lean."
+   },
    {
     "level": "trusted",
     "value": "2.89&middot;10<sup>10</sup> steps",
