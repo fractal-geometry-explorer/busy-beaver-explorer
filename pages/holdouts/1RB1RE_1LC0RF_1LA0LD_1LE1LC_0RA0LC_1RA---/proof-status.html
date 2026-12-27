@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The machine is a base-4 counter whose digits carry timers. Lean proves the sweep rule (one increment, any number of carries) for all values, and also that tapes of the same counter shape with short timers halt: so nonhalting cannot follow from the shape of the tape alone, it depends on the timer values the run from blank tape produces. An accelerated simulation that applies the rule in closed form and simulates every irregular sweep exactly reaches 10<sup>2000</sup> steps without a halt (10<sup>7387</sup> with the local version <code>py/accel2.py</code>, and 10<sup>70169</sup> with the lazy-timer version <code>py/accel3.py</code>), never with more than one irregular pattern inside the counter at a time. Lean also proves that a halt needs a sweep outside a 33-rule model of the run on chunk lists (<code>halts_imp_stuck</code>); the model agrees with the accelerated run up to 10<sup>300</sup> steps.</p>
+      <p><b>The question is open.</b> The machine is a base-4 counter whose digits carry timers. Lean proves the sweep rule (one increment, any number of carries) for all values, and also that tapes of the same counter shape with short timers halt: so nonhalting cannot follow from the shape of the tape alone, it depends on the timer values the run from blank tape produces. An accelerated simulation that applies the rule in closed form and simulates every irregular sweep exactly reaches 10<sup>2000</sup> steps without a halt (10<sup>7387</sup> with the local version <code>py/accel2.py</code>, and 10<sup>70169</sup> with the lazy-timer version <code>py/accel3.py</code>), never with more than one irregular pattern inside the counter at a time. Lean also proves that a halt needs a sweep outside a 34-rule model of the run on chunk lists (<code>halts_imp_stuck</code>); the model agrees with the accelerated run up to 10<sup>300</sup> steps.</p>
       <p>Lean proves that this machine halts from blank tape if and only if <a href="../1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/explainer.html"><code>1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD</code></a> does (<code>R04.halts_iff</code>): a joint machine with a third tape symbol for the cells where the two tapes differ runs both, step for step up to a three-step detour, so the two holdouts are one open question.</p>
     </div>
   </section>
@@ -146,9 +146,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>R04.halts_iff</code>, <code>holdouts/R04-pair/lean/Pair.lean</code></p>
       </div>
       <div class="card">
-        <h3>Halting needs a sweep outside the 33-rule model</h3>
-        <p>Read each sweep start as a list of chunks (a word followed by n copies of <code>a = 001</code>). Every sweep of the run is one of 33 rules on chunk lists (14 turn words, the internal overflow turn <code>010</code>, 5 ends, the lead <code>1010</code>, 6 carries across an internal end), each a theorem for every block length and every list of carried digits. <code>sweep_sound</code>: a model step is a positive number of machine steps; the blank tape reaches the model's start in 176 steps; so <code>halts_imp_stuck</code>: if the machine halts from blank tape, the model reaches a chunk list where no rule applies. The model runs 20,000 sweeps without getting stuck (evaluated by compiled code, <code>model_runs</code>).</p>
+        <h3>Halting needs a sweep outside the 34-rule model</h3>
+        <p>Read each sweep start as a list of chunks (a word followed by n copies of <code>a = 001</code>). Every sweep of the run is one of 34 rules on chunk lists (14 turn words, the internal overflow turn <code>010</code>, 5 ends, the lead <code>1010</code>, 7 carries across an internal end), each a theorem for every block length and every list of carried digits. <code>sweep_sound</code>: a model step is a positive number of machine steps; the blank tape reaches the model's start in 176 steps; so <code>halts_imp_stuck</code>: if the machine halts from blank tape, the model reaches a chunk list where no rule applies. The model runs 20,000 sweeps without getting stuck (evaluated by compiled code, <code>model_runs</code>). The 34th rule was added on 27 December 2026: near 10<sup>5140</sup> steps a carry crosses an internal end <code>01</code> and then runs into the end <code>01</code>, which the first 33 rules did not cover. The effect is that of a digit 3: the internal end becomes the digit 0.</p>
         <p class="where"><code>halts_imp_stuck</code>, <code>lean/Model.lean</code>, <code>lean/ModelRules.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Many sweeps at once</h3>
+        <p>A program that keeps the regular digits of the counter as one number: digit i is <code>v / 4^i % 4</code>, its timer is a constant minus <code>v / 4^(i+1)</code>, and one stored limit says how far the count can go before a timer runs out. Between two irregular sweeps it makes any number of sweeps with a few operations; irregular sweeps use the rules of the model. Lean proves that every move of the program is a run of the machine, with a lower bound for its steps (<code>adv_sound</code>, <code>still_running</code>).</p>
+        <p class="where"><code>lean/Fast.lean</code>, <code>lean/FastSound.lean</code>, <code>lean/CostRules.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -159,14 +164,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>15</sup> steps</h3>
-        <p>A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
-      </div>
-      <div class="card">
         <h3>The same tape shape halts with short timers</h3>
         <p><code>C&gt; a^2 0 a^4 01</code> (one digit, block 4) halts at step 309,457 and <code>C&gt; a^43 0101 a^4 0101 a^4 01</code> (digits 3, 3, blocks 4, 4) at step 4,905,443. Both are sweep starts of exactly the counter form; the step counts agree with the accelerated simulator and a plain C simulator. A nonhalting proof must therefore use the timer values of the actual run.</p>
         <p class="where"><code>counter_2_0_halts</code>, <code>counter_43_33_halts</code>, <code>lean/Perturbed.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>100,000</sup> steps</h3>
+        <p>The program runs from blank tape to 3&middot;10<sup>100,000</sup> steps in about seven minutes of compiled code (<code>runs_far</code>). This is further than the Python run to 10<sup>70,169</sup> steps, and it no longer rests on that program. The 34 rules cover every sweep on the way, so the model does not get stuck in this range. It is a bound, not a proof that the machine never halts.</p>
+        <p class="where"><code>lean/Far.lean</code>, <code>lean/check_big.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -203,7 +208,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The model is the run</h3>
-        <p><code>py/model.py check</code> runs the same 33 rules in Python next to <code>py/accel2.py</code> and compares the tape at every simulated sweep: 6,540 sweeps up to 10<sup>300</sup> steps agree. The model also gets stuck on both short-timer halting tapes (after 35 and 128 sweeps: an internal end <code>01</code> meets the end of the tape).</p>
+        <p><code>py/model.py check</code> runs the same rules in Python next to <code>py/accel2.py</code> and compares the tape at every simulated sweep: 6,540 sweeps up to 10<sup>300</sup> steps agree. The model also gets stuck on both short-timer halting tapes (after 339 and 1,464 sweeps, where two fused words meet).</p>
         <p class="where"><code>py/model.py</code></p>
       </div>
     </div>
@@ -234,7 +239,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The only halting transition is F1; normal sweeps never reach it (proved). A halt needs several timers to run out close together, as in the short-timer tapes above; whether the run from blank tape ever produces such a coincidence is an open arithmetic question about its timers. The question can now be put on chunk lists: the run halts only if the 33-rule model (Lean) reaches a list with no rule; that needs two fused words to meet, i.e. two run-out moments within a short window.</p>
+        <p>Not known. The only halting transition is F1; normal sweeps never reach it (proved). A halt needs several timers to run out close together, as in the short-timer tapes above; whether the run from blank tape ever produces such a coincidence is an open arithmetic question about its timers. The question can now be put on chunk lists: the run halts only if the 34-rule model (Lean) reaches a list with no rule; that needs two fused words to meet, i.e. two run-out moments within a short window.</p>
       </div>
     </div>
   </section>
@@ -242,11 +247,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/lean/check.sh
+holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/lean/check_big.sh   # past 10^100000 steps in compiled code (8 minutes, 3 GB)
 python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/accel.py check 3e6
 python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/accel.py run 1e300
 python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/accel3.py compare 1e3000
 python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/accel3.py run 1e8000
-python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/model.py check 1e300    # the 33-rule chunk model against accel2.py
+python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/model.py check 1e300    # the 34-rule chunk model against accel2.py
 python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/gaps.py 3000    # spacing of run-out moments
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA--- 1000000000
 python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/perturb.py random 7 300 150

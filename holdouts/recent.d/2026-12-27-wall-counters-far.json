@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Three 3/2 counters on a wall: no halt in 10^528,000 steps, proved",
+ "text": "These three machines share one table and differ in the start. Lean had already turned them into one recursion on a short list of numbers, and a run of that recursion for 3,000,000 steps was only computed. Lean now does the same run itself, with every check: none of the three halts in its first 10^528,000 steps. Before, the proved bounds were between 10^26,900 and 10^55,100. They stay open.",
+ "rests": "Lean kernel; the long runs use native_decide (compiled evaluation, about nine minutes each)",
+ "machines": [
+  "1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC",
+  "1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB---",
+  "1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---"
+ ]
+}

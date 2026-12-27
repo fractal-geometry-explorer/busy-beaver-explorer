@@ -89,7 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> The machine is a base-4 counter whose digits are defects in a periodic background. Lean proves its rounds for all block lengths; the collisions of digits, which happen because the blocks between them run out at a critical rate, are only described empirically, and a tape of the same shape is proved to halt, so a proof has to follow the block lengths exactly.</p>
-      <p>Lean proves that this machine halts from blank tape if and only if <a href="../1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/explainer.html"><code>1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</code></a> does (<code>R04.halts_iff</code>): a joint machine with a third tape symbol for the cells where the two tapes differ runs both, step for step up to a three-step detour, so the two holdouts are one open question. The deepest run of the other machine, about 10<sup>70169</sup> steps without a halt (trusted Python), is therefore also a run of this one of about 3&middot;10<sup>70168</sup> steps.</p>
+      <p>Lean proves that this machine halts from blank tape if and only if <a href="../1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/explainer.html"><code>1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</code></a> does (<code>R04.halts_iff</code>): a joint machine with a third tape symbol for the cells where the two tapes differ runs both, step for step up to a three-step detour, so the two holdouts are one open question. Lean also proves that the other machine is still running after 3&middot;10<sup>100,000</sup> steps, so this one is still running after 10<sup>100,000</sup> steps (<code>R04.runsX</code>).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -155,14 +155,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>15</sup> steps</h3>
-        <p>A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
-      </div>
-      <div class="card">
         <h3>A tape of the same shape halts</h3>
         <p>From the tape 2<sup>4</sup> r 2<sup>2</sup> END (head in state D at the left end) the machine halts after 234,048 steps. The shape alone does not keep it running.</p>
         <p class="where"><code>ex_halts</code>, <code>lean/Example.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>100,000</sup> steps (through the partner)</h3>
+        <p>Lean proves that a run of <a href="../1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/explainer.html"><code>1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</code></a> of 3 n steps is a run of this machine of at least n steps (<code>R04.runsX</code>, kernel), and that that machine is still running after 3&middot;10<sup>100,000</sup> steps (<code>runs_far</code>, compiled code). The two theorems are checked in two separate builds with the same machine file.</p>
+        <p class="where"><code>../R04-pair/lean/Pair.lean</code>, <code>../1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/lean/Far.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -237,7 +237,8 @@ python3 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/py/rules.py   # re-pr
 python3 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/py/counter.py 1e10   # the counter rule against the C simulator
 holdouts/R04-pair/lean/check.sh    # R04.halts_iff, the pair halts together
 node holdouts/R04-pair/py/check_layers.js    # the explainer&#x27;s four-layer panel: X, Y and J side by side, and the closed language
-python3 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/py/word.py --check   # the word map against the machine on 50,000 random words</code></pre>
+python3 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/py/word.py --check   # the word map against the machine on 50,000 random words
+holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/lean/check_big.sh   # the partner past 3*10^100000 steps (8 minutes, 3 GB)</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/status.json</code>; edit that file and rebuild rather than editing this page.</p>

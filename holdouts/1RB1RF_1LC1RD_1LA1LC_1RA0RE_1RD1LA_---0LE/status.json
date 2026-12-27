@@ -115,6 +115,12 @@
    "where": "<code>in_step_long</code>, <code>holdouts/1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE/lean/EpochLong.lean</code> (<code>lean/check_long.sh</code>)"
   },
   {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>1,430</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel itself runs 4,096 phases of the map, in 16 parts by halving. Unlike the longer run above, this does not trust the compiler.",
+   "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>4,100</sup> steps (checked accelerated simulator)",
    "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>4,100</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
@@ -218,6 +224,11 @@
     "text": "No halt, proved in Lean with the exact epoch map (33,554,432 epochs, compiled evaluation)."
    },
    {
+    "level": "kernel",
+    "value": "10<sup>1,430</sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
+   },
+   {
     "level": "trusted",
     "value": "4.96&middot;10<sup>29,100</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4)."
@@ -312,7 +323,7 @@
    }
   ]
  },
- "summary": "A Collatz-like 3/2 map g -> 3g/2 + c on a gap of zeros at the left end, whose residues mod 4 are written into a slowly growing stack on the right; the sweep rule is proved in Lean, the epoch map is checked; open. Deepest run so far: no halt in 8.72&middot;10<sup>110,443</sup> steps (region-memo accelerator). With free residues a halting tail is reachable (a word of 171 residues).",
+ "summary": "A Collatz-like 3/2 map g -> 3g/2 + c on a gap of zeros at the left end, whose residues mod 4 are written into a slowly growing stack on the right; the sweep rule is proved in Lean, the epoch map is checked; open. Deepest run so far: no halt in 8.72&middot;10<sup>110,443</sup> steps (region-memo accelerator). With free residues a halting tail is reachable (a word of 171 residues). Lean's kernel alone: no halt in the first 10^1430 steps.",
  "family": "Collatz-like 3g/2 map driving a stack",
  "decision": "open"
 }

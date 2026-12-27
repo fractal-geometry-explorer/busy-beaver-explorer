@@ -84,6 +84,7 @@ The next phase is `X' = 6 floor((X-7)/4) + 6 + 2j + z` with tail `T'`.
 * `no_halt_long` (`lean/PhaseLong.lean`, `native_decide`): 2^25 = 33,554,432 phases without a halt, so **no halt in
   the first 10^11,817,000 steps** (`check_long.sh`, 2 minutes, 7 GB). Before: 10^4,290 in Lean and 10^110,012 by an
   unproved simulator. By the kernel alone (`no_halt_256_phases`): 10^90 steps.
+* **No halt in the first 10^1430 steps by Lean's kernel alone (27 December 2026).** The kernel runs 4,096 phases of the map, in 16 parts by halving. About 2 minutes, 4 GB. (`long_run`, `lean/LongKernel.lean`)
 * `halts_of_gap` (`lean/PhaseHalt.lean`, kernel): from `0^inf B> 0 1 0^X 1^8` the machine **does halt**, after 171
   phases, for X = 4515904435599493307212270264942599033139437317347876 + 2^174 H, every H. The gap spells the word
   found by `py/freehalt.py` (next section). `1^8` is the first tail of the real run (there X = 6), so no

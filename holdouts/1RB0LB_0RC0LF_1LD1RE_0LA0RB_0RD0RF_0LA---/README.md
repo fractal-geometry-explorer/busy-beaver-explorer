@@ -360,6 +360,13 @@ steps (`y_e1_detour`) where the reference takes 1. So the tape at every event is
 compared), 2 steps later per use of E1 (498 = 2 · 249 at 2.95·10^8 steps). Here F1 halts after B1 or E1: the machine
 halts if a B1 or an E1 is ever followed by a 1 (in the reference's run, B1 and E1 have always been followed by a 0).
 
+## Some other tapes do make it halt (27 December 2026)
+
+Started at `0^∞ A> 1 0 w 0^∞` with `w` = `10100000001001001001010000101000010010010100001001001`, this machine halts after
+130,851 steps, in round 20 (run step by step). All 1,000 failing tapes of 16 blocks that were tried halt it. So the safe margin of the blank-tape run is not a rule that holds on every
+tape of this kind: a proof has to use the start. How such tapes were found, how old they can get (153 rounds) and what they
+say about the odds: `../1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---/README.md`, "Some other tapes do fail".
+
 ## Status
 
 Open. Lean, kernel only: the halting configurations and 10^4 steps (`lean/Blank.lean`), the sweeps of the run (`lean/Rules.lean`), the increments of both counters and the junk crossings, the reference's 9 theorems plus the E1 detour (`lean/Events.lean`). The pass over the word in deficit form, the count as 2^e − c, and the gap between two rounds over the same digit blocks (`lean/Deficit.lean`). Every junk shape behind a round's last doubler, for every length j: junk exactly when the doubler sends 2^j to 2^(j+1) − 1 visits, harmless exactly at 2^j, so j = 1 (all 113 junk events so far) is always harmless (`lean/JunkShapes.lean`). `native_decide`: 10^7 steps and the first 2,000 rounds. C: no halt in

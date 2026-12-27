@@ -1,0 +1,25 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "Long runs by Lean's kernel alone, for 15 more machines",
+ "text": "Fifteen more open machines with a proved map had their long run only by native_decide, which trusts Lean's compiler. Now Lean's kernel alone runs each map too: no halt in the first 10^27880 steps for 1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE--- and its three partners, 10^17120 for 1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD and its three partners, and 10^229 to 10^4160 for the seven others. All 15 stay open.",
+ "rests": "Lean, kernel (LongKernel.lean in nine machine folders)",
+ "machines": [
+  "1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD",
+  "1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---",
+  "1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---",
+  "1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---",
+  "1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---",
+  "1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA",
+  "1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---",
+  "1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---",
+  "1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD",
+  "1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE",
+  "1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC",
+  "1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA",
+  "1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB",
+  "1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB",
+  "1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB"
+ ]
+}

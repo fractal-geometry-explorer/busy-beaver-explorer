@@ -345,6 +345,48 @@ sends at least 8 visits** (and the analogous `c ≥ 2^(j+1)` for longer tails, w
 It is still a statement about counts that come from the front of the word, so it is not proved here.
 <!-- L16-junk-shapes:end -->
 
+## Some other tapes do fail, so the margin is not a law of the word end (27 December 2026)
+
+The run keeps the count at a junk window at 8 or more, where 4 to 7 would be needed. This section asks whether that is
+a rule that holds on every tape of the same kind after a while. It is not. A *tape* here is a word of blocks `000`,
+`100`, `1010` closed by a last `1`, started at `0^∞ A> 1 0 word 0^∞` as in `lean/WordRun.lean`. "Fails" means that the
+word pass meets `111`, which only a junk event with j ≥ 2 can bring about (see above). The *age* of a tape is the number of
+rounds from the first round that reaches the word's end to the failure. All of this is computed (`c/failtapes.c`), not
+proved.
+
+**Every tape of 16 blocks (43,046,721 tapes).** 1,344,350 of them fail within 25 rounds after their end is reached.
+The numbers fall with the age, from 520,545 at age 2 to 520 at age 14 and 2 at age 18.
+
+**The sisters really halt.** From the word `10100000001001001001010000101000010010010100001001001` the pass meets `11100`
+in round 20 (`py/failtapes_check.py`, exact integers). Run step by step from that tape, `1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---`
+halts after 130,851 steps and `1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---` after 119,784 steps, both in round 20. This machine
+does not halt there: it goes on from `11100`. Of 1,000 failing tapes of 16 blocks (age 12 or more, picked at random), run
+for at most 60,000,000 steps each, all 1,000 halt `1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---`, 875 halt
+`1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---`, and none halts this machine.
+
+**This machine halts from some tapes too, but far more rarely.** A visit to `11100 s` mostly repairs the tape: on
+`1110^∞` it leaves `0000001010^∞`. For a halt the pass has to meet `1111`, or an `11100 s` that halts (no `s` of up to 13 cells
+without two touching `1`s halts, all tried). With `-t`, `c/failtapes.c` makes each visit to `11100` by running the machine itself cell by
+cell. Of the 43,046,721 tapes of 16 blocks, 285 halt this machine within 25 rounds after their end is reached; run step by step
+from the start, all 285 halt. The shortest such tapes have 14 blocks: `101000010010101001010100101010010101001001001001` halts
+it after 4,667 steps, in round 9. Changing these tapes at random (`-t climb`) gave tapes that hold out for up to 55 rounds after their end is reached.
+
+**Tapes can hold out for long before they fail.** `./failtapes climb` changes failing tapes at random and keeps the
+changes that do not lower the age. The oldest tape found (`py/failtape_153.txt`) runs 152 rounds and
+meets `11100` in round 153 (exact integers). So "after so many rounds the window is safe" is false for every number of
+rounds up to about 150, and there is no sign of a largest one.
+
+**What this means for a proof.** An invariant must use something about the start, or about the whole word. A statement
+about the word end alone, or about any tape after a fixed small number of rounds, is false.
+
+**What it means for the odds.** Failing gets rarer with age, and no steady rate shows up. In the best two of four
+searches of 100 s each the share of random tapes that are still to fail falls to about 10^-20 at age 100, that is by
+about a third every round. (The other two searches got stuck and give smaller shares, so these are rough lower estimates.) The
+other direct test starts from the machine's own word after 60 to 299 rounds, with up to 20 digit blocks switched:
+111,840 tapes, each watched for 1,000 rounds after 200 rounds to settle. In these 111,840,000 rounds there
+are 600 junk events, all of the safe shape (one block after a doubler), and no `111`. Both point to a machine that has left the danger
+behind for good, but neither excludes a small steady rate, below about 3 in 10^8 rounds.
+
 ## Events, third round
 
 Here E0 = 1RB, E1 = 0RD and F0 = 0RB (reference `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RB_0RC---`: E0 = 0RD, E1 = 1RB, F0 = 0RC).
@@ -363,12 +405,15 @@ Open. Lean, kernel only: the halting configurations and 10^4 steps (`lean/Blank.
 
 ## Next steps
 
+The wanted bound cannot hold for every tape: some tapes keep the count at 8 or more for over 100 rounds and then fail ("Some other tapes do fail" above). So the bound below has to start from something true of this run, such as the small deficits at its left end.
+
 The junk shapes are now all listed ("Every junk shape, for every length" above): a halt needs a junk event with j ≥ 2 blocks behind the last doubler, and that needs the doubler to send fewer than 2^(j+1) visits where the run brings at least 2^(j+1) (j = 2: at least 8, twice exactly 8 in 400,000 rounds; j ≥ 3: wide margins). Next: prove that lower bound, which is the gap bound below restricted to the tail `D A* B` + j tokens.
 
 A junk event after a digit needs geometry G and a count of 4 to 7 at its first block (see "Junk after a digit needs one count in a narrow window" above); the run keeps that count at 8 or more, with a margin of one visit. Next: a bound on the gap between consecutive rounds' counts along the whole word (`offset2_gap` is the digit step; the doubler step and the changes of phase are missing), together with a lower bound on the last counts of a round; or keep the run going (`c/piperun_driver.py` under the long-run tool).
 
 ## Scripts
 
+- `c/failtapes.c`: tapes from which the word pass meets `111` (`all`, `climb`, `flip`, `age`; 16 blocks take about 40 s on 4 cores); `py/failtapes_check.py WORD [STEPS]`: the same tape with exact integers, and on the three machines step by step.
 - `c/piperun.c` also runs 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD--- (`PIPE_MODE_A=1`, its `lean/Word.lean`) and logs the junk window of `lean/JunkShapes.lean` each round (`NEAR`, `HIST`, `MISC` lines); `c/piperun_driver2.py TARGET SEG THREADS [a]` runs it under the long-run tool with that log in the checkpoint.
 - `py/junkshapes.py MAXLEN`: the junk shapes by brute force on the word pass (checks the table of `lean/JunkShapes.lean`); `c/junkpair.c` (`./junkpair ROUNDS > pair.txt`, 400,000 rounds in about 25 minutes) logs the tail of each round and the next round's count, and `py/junkmargin.py pair.txt` gives the margin per j.
 - `py/events.py` writes `lean/Events.lean` (`--coverage STEPS [SHOW]`: match every event of the run against the rules).

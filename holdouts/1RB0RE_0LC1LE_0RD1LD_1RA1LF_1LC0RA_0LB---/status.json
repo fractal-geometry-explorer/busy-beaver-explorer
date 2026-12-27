@@ -12,19 +12,19 @@
  ],
  "asof": "Status as of 3 December 2026.",
  "verdict": [
-  "<b>The question is open, and Collatz-like.</b> The run is a sequence of phases Z &rarr; (3Z + c)/2 on a run of zeros; Z mod 4 drives a counter in a short word at the fixed left end. Five phase rules, proved in Lean for <em>any</em> tape left of the counter, cover all but 17 of the first 1,000,000 phases, and those 17 cycle ends are proved one by one. Lean's kernel runs the resulting map 100,000 phases from blank tape (no halt in 10<sup>17610</sup> steps); <code>native_decide</code> runs it 1,000,000 phases (10<sup>176092</sup> steps). Whether a halting word ever appears depends on the residues of Z at the cycle ends, and those are the 2-adic digits of the orbit: there is no finite law for them. With free residues halting is reachable (a concrete start with a 64,000-bit Z halts), and with fair coin flips the halting rate per cycle-level step is flat, so the heuristic says it halts, far beyond any computation."
+  "<b>The question is open, and Collatz-like.</b> The run is a sequence of phases Z &rarr; (3Z + c)/2 on a run of zeros; Z mod 4 drives a counter in a short word at the fixed left end. Five phase rules, proved in Lean for <em>any</em> tape left of the counter, cover all but 17 of the first 1,000,000 phases, and those 17 cycle ends are proved one by one. Between the cycle ends a whole block of phases is one multiplication, proved in Lean: the kernel goes through 598,125 phases from blank tape (no halt in 10<sup>105,325</sup> steps), <code>native_decide</code> through 218,230,194 (10<sup>38,428,430</sup> steps), and the same program in C++ through 6,628,522,404 phases (about 10<sup>2,334,000,000</sup> steps, computed). Whether a halting word ever appears depends on the residues of Z at the cycle ends, and those are the 2-adic digits of the orbit: there is no finite law for them. With free residues halting is reachable (a concrete start with a 64,000-bit Z halts), and with fair coin flips the halting rate per cycle-level step is flat, so the heuristic says it halts, far beyond any computation."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "27 December 2026",
   "log10_p_ever": 0,
   "p_ever": "about 1 (about 3.7*10^-4 per cycle-level step; a halt after a number of phases with hundreds of digits)",
-  "p_hunt": "about 10^-9 for 100 times the compute spent",
+  "p_hunt": "about 0.001 for each threefold number of phases (3.5 times the compute)",
   "outlook": "probably-halts-unreachable",
   "route": "neither",
   "target": "word",
   "model": "The residues of Z at the counter's cycle ends are the 2-adic digits of a 3/2-map orbit; with fair coins the prefix word recurs and halts at a flat 3.7*10^-4 per cycle-level step, but the real orbit makes only about two such steps per threefold cycle.",
   "proof": "A finite word state must reach a halting word; the model expects a halt.",
-  "basis": "status claim 'A flat halting rate' (213 of 400 walks halt; 19 cycle-level steps in 20,000 phases). New for p_hunt: phases multiply time by about 9/4, so 100 times the compute is about 6 phases past 10^6; the next cycle end is near phase 1.8*10^6, so the chance a cycle-level step falls in that window is about 6/1.2*10^6, times 3.7*10^-4.",
+  "basis": "status claim 'A flat halting rate' (213 of 400 walks halt; about two cycle-level steps per threefold cycle). For p_hunt: with blocks of phases (py/blockiter.py) a threefold number of phases costs about 3.5 times the time and brings two or three cycle-level steps at 3.7*10^-4 each; 6.6*10^9 phases took 12 minutes.",
   "confidence": "medium"
  },
  "claims": [
@@ -125,6 +125,30 @@
    "where": "<code>python3 py/phaseiter.py 1000000 --every 20000</code>; <code>py/phaseiter.py 1 --check 120 --xcheck 4000 1</code>"
   },
   {
+   "level": "kernel",
+   "title": "Blocks of phases are exact",
+   "text": "While a counter runs, a block of 8&middot;2<sup>i</sup> phases depends only on the low bits of Z and is computed by halving, with one large multiplication per level. Lean proves this equal to going phase by phase, for every Z and every word left of the counter, so a jump of any length is a run of the machine.",
+   "where": "<code>blk_eq</code>, <code>jump_sound</code>, <code>run3_sound</code>, <code>lean/BlockJump.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>105325</sup> steps",
+   "text": "Lean's kernel goes through the first 598,125 phases from blank tape in blocks, with exact integers, in about half a minute.",
+   "where": "<code>blank_blocks_kernel</code>, <code>lean/BlockRun.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>38428430</sup> steps",
+   "text": "The same run through 218,230,194 phases with <code>native_decide</code>, about 90 seconds. Two kinds of cycle end that come after phase 10<sup>6</sup> are proved for it.",
+   "where": "<code>blank_blocks_native</code>, <code>lean/BlockRunNative.lean</code>, <code>lean/check_big.sh</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in 6,628,522,404 phases (about 10<sup>2,334,000,000</sup> steps)",
+   "text": "The same blocks in C++, with the machine itself run at every cycle end. The first 10<sup>6</sup> phases take 0.3 seconds instead of 4.1 hours and give the same cycle ends as the exact phase-by-phase run; the whole run took 12 minutes.",
+   "where": "<code>py/blockiter.py</code>, <code>c/zblocks.cpp</code>"
+  },
+  {
    "level": "trusted",
    "title": "The cycles of the counter",
    "text": "The counter's cycles end at phases 6, 30, 93, 333 (R(11), R(35), R(107), R(323)), 1002 (R(971): a second-level counter moving by 4), 1511, 2234, 6567 (back to a bare R(6569)), 19692, 59119, 88536, 132982, 199715 and 598126; each cycle is about three times as long as the one before. Short prefixes appear in front of the counter and are eaten again, so the levels do not simply nest.",
@@ -212,23 +236,18 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "5.06&middot;10<sup>78,595</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 3, a back symbol)."
-   },
-   {
-    "level": "trusted",
-    "value": "10<sup>352,184</sup> steps",
-    "text": "No halt in 1,000,000 exact phases from blank tape."
+    "value": "10<sup>2,334,000,000</sup> steps",
+    "text": "No halt in 6,628,522,404 phases from blank tape, done in large blocks."
    },
    {
     "level": "native",
-    "value": "10<sup>27,700</sup> steps",
-    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
+    "value": "10<sup>38,428,430</sup> steps",
+    "text": "No halt, proved in Lean (compiled evaluation): 218,230,194 phases."
    },
    {
     "level": "kernel",
-    "value": "10<sup>17,610</sup> steps",
-    "text": "No halt, proved in Lean (kernel): 100,000 phases."
+    "value": "10<sup>105,325</sup> steps",
+    "text": "No halt, proved in Lean (kernel): 598,125 phases."
    },
    {
     "level": "kernel",
@@ -321,6 +340,6 @@
   ]
  },
  "family": "Collatz-like map with a stack",
- "summary": "A run of Z zeros is turned into a wall of 100 words and back each phase, Z -> about 3Z/2; Z mod 4 drives a counter in a short word at the fixed end. Five phase rules, proved in Lean for any word to the left, cover all but 17 of the first 10^6 phases, and those are proved one by one: no halt in 10^17610 steps (kernel) or 10^176092 (native_decide). There is no finite law for Z mod 8 at the cycle ends (they are the 2-adic digits of the orbit); with free residues halting is reachable. Deepest run so far: no halt in 10<sup>352,184</sup> steps.",
+ "summary": "A run of Z zeros is turned into a wall of 100 words and back each phase, Z -> about 3Z/2; Z mod 4 drives a counter in a short word at the fixed end. Five phase rules, proved in Lean for any word to the left, cover all but 17 of the first 10^6 phases, and those are proved one by one: no halt in 10^105325 steps (kernel) or 10^38428430 (native_decide), with blocks of phases done at once. There is no finite law for Z mod 8 at the cycle ends (they are the 2-adic digits of the orbit); with free residues halting is reachable. Deepest run so far: no halt in about 10<sup>2,334,000,000</sup> steps (6.6 billion phases).",
  "decision": "open"
 }

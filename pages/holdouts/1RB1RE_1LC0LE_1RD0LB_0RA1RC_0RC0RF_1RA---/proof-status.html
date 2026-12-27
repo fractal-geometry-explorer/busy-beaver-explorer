@@ -150,6 +150,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>An epoch starts at a counter of x ones above a word P. Three more ones at the start give ten more at the end and the same new word, so 2<sup>d</sup> epochs can be made at once by splitting the counter. Proved for all sizes, together with a lower bound on the steps.</p>
         <p class="where"><code>epoch_shift</code>, <code>iter_shift</code>, <code>leap_spec</code>, <code>trips_time</code>, <code>holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/lean/Epochs.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>17,120</sup> steps, by Lean&rsquo;s kernel alone</h3>
+        <p>Lean&rsquo;s kernel itself runs 16,384 epochs of the counter, by the leaps of <code>Epochs.lean</code>. Unlike the longer run above, this does not trust the compiler.</p>
+        <p class="where"><code>time_kernel116343</code>, <code>holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/lean/LongKernel.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

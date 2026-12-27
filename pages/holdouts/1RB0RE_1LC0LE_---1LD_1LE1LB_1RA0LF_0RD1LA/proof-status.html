@@ -260,6 +260,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
       <div class="card">
+        <h3>A big front seems to keep the machine from halting</h3>
+        <p>Short random lists behind the prefix can halt, almost always from a front <code>6 4 0 0 b</code> with a small b. With a front number of at least 60 and the shapes of the run behind it, none of 270,721 random lists halted. An exhaustive search for a set of lists that the phases do not leave found no halt either, but it does not close: one phase can read through any number of short levels.</p>
+        <p class="where"><code>c/bigfront.cpp</code>, <code>c/closure.cpp</code>, <code>py/walks.py</code></p>
+      </div>
+      <div class="card">
         <h3>Growth 5/3 per phase; a Collatz-like register machine</h3>
         <p>A word is worth 15 ones and a run of B ones is worth B/12 words and 5B/12 ones, so a register grows by about 20/12 = 5/3 per phase; the remainders mod 12 choose the junk word, which is then worked off by the same rules on small numbers (e.g. <code>00 5 &rarr; 4 11 &rarr; 6 00 10 &rarr; 00 20 &rarr; 4 26 &rarr; 6 4</code>, the start of a build).</p>
         <p class="where">README, Decode</p>

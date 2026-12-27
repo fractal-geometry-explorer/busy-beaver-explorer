@@ -330,6 +330,8 @@ only (`leap_spec`). The time needed grows about in step with the number of digit
 > **no halt in the first 10^114,345,000 steps** (`long103424`, `long17454`, `long58362`, `long104936` in
 > `lean/LeapRun.lean`; 2^27 = 134,217,728 phases each).
 
+**No halt in the first 10^27880 steps by Lean's kernel alone (27 December 2026).** The kernel runs 32,768 phases of the counter, by the leaps of `Leap.lean`. About 20 seconds, 3.5 GB. (`time_kernel103424`, `lean/LongKernel.lean`)
+
 That evaluation is `native_decide`, which trusts the compiler (`lean/check_big.sh`, about seven minutes for the four). It
 bounds the halting time and decides nothing: a halt is expected only after about 10^38 phases.
 

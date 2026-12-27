@@ -47,13 +47,15 @@ number of even runs stays odd) but does not exclude it.
 
 ### What a halt needs, exactly
 
-Two facts about the map, the first read off its definition, the second checked by enumeration:
+Two facts about the map, the first proved in Lean, the second checked by enumeration:
 
 - **The map only touches the list up to the run after the first odd run;** everything after it is copied. The last
   run of the orbit is 1 (odd) from the start. It can change only at a visit where the first odd run is the last run
   (then it becomes `W = 1` again, odd) or the last but one (then `W = r_j + r_last + 2` is even if `r_last` is odd).
   So **a halt needs a visit at which every run except the last two is even** (after `r0 += 2`): the cascade must
-  have worked through the whole stack down to its bottom.
+  have worked through the whole stack down to its bottom. **Proved in Lean** (`halt_needs`, `lean/Bottom.lean`): before the
+  machine halts from blank tape there is a visit at which the last run is still the 1 from the start and every run
+  except the last two is even.
 - **One and two visits before a halt** (`py/last_step.py`, all 1,628,875 lists of D with at most 6 runs, each at most
   13, first run up to 22): `visit l` has only even runs exactly when `l = [X, 1]` or
   `l = [X, 4, odd, odd, even, ..., even]`; the only lists of D mapped to `[X, 1]` are `[X-6, 3]`, and none is mapped
@@ -153,6 +155,12 @@ least 1.5 m^2 steps). The parities are 49.989% odd, the longest run of odd epoch
 of the stack passed by the head in one epoch: 1 in 73.4% of the epochs, 2 in 22.2%, 3 in 4.05%, 4 in 0.26%, 5 in
 0.040%, 6 in 2.0e-5, 7 in 3.9e-6, and 8 and 9 once each, the same shares as in the first 100,000 epochs.
 
+**Lean: no halt in 10^506,000 steps** (`lean/Epochs.lean`, `lean/EpochsLong.lean`). The visit map is run on lists with
+counted 1s (`vis_l`: the same map), a whole row of sweeps `[X, 4, 1, 1, ...]` is one move with its exact number of steps
+(`sweeps`: j sweeps from a first run X take j(2X + 32) + 6j(j-1) steps), and the last row alone gives the bound. The kernel
+checks 10^2361 steps in about 20 seconds; compiled code (`native_decide`, about six minutes, `lean/check_long.sh`) 10^506,000.
+The 10,000,000 epochs of `py/adic.py` stay a trusted computation.
+
 **Lean: a parity word is one residue class** (`lean/Adic.lean`, for any stack dynamics `g` and any offsets `c` with
 `c ≡ p mod 2`):
 
@@ -204,14 +212,15 @@ Open (Collatz-like, with an exact reduced map).
   `no_parity_invariant`, `no_residue_invariant` (`lean/NoParityInvariant.lean`; no invariant on the runs mod 2,
   4, 8 or 16 excludes the halt). `word_class` (`lean/Adic.lean`): the counters that follow a parity word of length
   n are one residue class mod 2^n, for any stack dynamics.
-  **native_decide:** `blank_runs_native` (10^7 steps).
+  `halt_needs` (`lean/Bottom.lean`): a halt needs a visit at which every run but the last two is even.
+  `no_halt_kernel` (`lean/Epochs.lean`): no halt in 10^2361 steps.
+  **native_decide:** `no_halt_long` (`lean/EpochsLong.lean`, 10^506,000 steps), `blank_runs_native` (10^7 steps).
 - **Trusted computation:** no halt in 100,000 epochs (about 10^35219 steps; 260,000 epochs, about 10^91568 steps, in a
   longer run) with `py/runstack.py`, an exact simulator checked against direct simulation; **no halt in 10,000,000
   epochs** (more than 10^3,521,825 steps) with `py/adic.py`, checked equal to that simulator for 100,000 epochs; the Python visit map
   against the machine at 5,405 visits; a list with the real stack of step 181,429 and the counter m0 halts
   (`py/halting_twin.py`).
-- **Exact, by hand from the map:** a halt needs a visit at which all runs but the last two are even. **Trusted
-  (enumeration of small lists):** the lists one visit before a halt are `[X, 4, odd, odd, even, ..., even]` (`py/last_step.py`).
+- **Trusted (enumeration of small lists):** the lists one visit before a halt are `[X, 4, odd, odd, even, ..., even]` (`py/last_step.py`).
 - **Heuristic:** the depth the head reaches into the stack falls off geometrically while the stack grows linearly, so
   the probability of ever emptying it is tiny. The real run digs into the stack exactly as often as random 2-adic
   counters do (about 1.7 · 0.68^d for a dig of d runs, `py/dig.py`); extrapolated, the 2-adic counters that could
@@ -254,6 +263,7 @@ holdouts/1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA/lean/check_big.sh      # abou
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA/lean/check.sh
+holdouts/1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA/lean/check_long.sh      # 10^506,000 steps, about six minutes
 cd holdouts/1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA
 python3 py/rules.py | diff - lean/Rules.lean
 python3 py/last_step.py        # lists one visit before a halt (about a minute)

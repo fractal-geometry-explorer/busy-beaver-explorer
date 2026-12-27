@@ -47,16 +47,16 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
-   "level": "native",
-   "title": "No halt in the first 10<sup>10</sup> steps",
-   "text": "A run on blocks of 14 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
-  },
-  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>9</sup> steps",
    "text": "The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 5,420,665 cells have been visited and 5,420,637 of them hold a 1.",
    "where": "<code>holdouts/triage.json</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No halt in the first 400 rounds: more than 10<sup>1516</sup> steps (Coq)",
+   "text": "Each round is checked by computation against <code>Round.round</code>: a certificate lists the steps of the round, a verified checker tests every side condition and computes the next packet, and its soundness is proved once. Coq checks 400 rounds from blank tape and proves that the machine reaches, without halting, a restart whose packet spans more than 10<sup>1516</sup> cells, so it runs more than 10<sup>1516</sup> steps without halting.",
+   "where": "<code>busycoq/parametric/Chain.v</code>, <code>busycoq/parametric/emit_chain.py</code>, <code>busycoq/parametric/check_chain.sh</code>"
   },
   {
    "level": "trusted",

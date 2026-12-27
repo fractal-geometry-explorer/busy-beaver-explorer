@@ -286,6 +286,18 @@ of `stage32.py`. The main block had at least 15 times the blocks taken from it, 
 **What is still open.** That no level ever runs out of blocks, which is a question about parities under a 3/2 map. What the machine does after a level
 runs out is not worked out; it need not halt.
 
+## The stack run far: no halt in 10^200,000 steps (27 December 2026)
+
+`lean/NestFast.lean` runs the proved rules of `Nest.lean`, with whole rows of trips taken as one move. Three trips to a junction take six
+1s from the word in front of the head and give three blocks, for one block of the level behind (`row_top`, `row`). Two trips to the left end take four 1s and
+give two blocks (`row_main`). Both hold for every length of the row. The number of steps is bounded from below by the tape: M ones next to the head cannot be
+written in fewer than M steps (`len_le`).
+
+- `no_halt_kernel`, `no_halt_kernel1`, `no_halt_kernel2`: no halt in the first 10^400 steps of the three holdouts with this table (kernel).
+- `no_halt_long`, `no_halt_long1`, `no_halt_long2` (`NestLong.lean`, `NestLong1.lean`, `NestLong2.lean`; `lean/check_nest_long.sh`): no halt in the
+  first 10^200,000 steps, about 9,758,000 moves each (native_decide, about two minutes each). Before, the proved bounds were 10^36,900, 10^37,300 and 10^22,800, and
+  the longest computed runs had 10^176,000 steps.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

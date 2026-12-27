@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Base-3 counters: no halt in 10^21 steps, proved",
+ "text": "Lean now follows the rounds of 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- and its two relatives as a list of counts instead of step by step. None of the three halts in its first 10^21 steps. Before, Lean had 10^7. The machines stay open.",
+ "rests": "proved in Lean; the first 10^9 steps by the kernel alone, 10^21 with native_decide",
+ "machines": [
+  "1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---",
+  "1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---",
+  "1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB"
+ ]
+}

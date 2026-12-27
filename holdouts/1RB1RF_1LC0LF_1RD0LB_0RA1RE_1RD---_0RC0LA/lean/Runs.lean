@@ -421,6 +421,12 @@ def rst (T : List Grp) (m k : Nat) : List Bool := cells T ++ (repw m Z4 ++ zs k)
 def Sd (l : Nat) (T : List Grp) (m k : Nat) : Prop :=
   l ≤ 11 ∧ (l = 10 → T = []) ∧ (l = 11 → T = [] ∧ m = 0) ∧ (l ≠ 11 → 4 ≤ k)
 
+/-- What a finished reading satisfies, with the number of `0101`'s left at the end. -/
+def Dm {M : Type} [Add M] [Zero M] (st : Aut M) (K : List Grp → Nat → List Bool → Nat → M → Bool) (l : Nat) (w : M) (T : List Grp) (m : Nat)
+    (r : Option (List Grp × List Bool)) : Prop :=
+  ∃ a y p b l' w' T' m' k', r = some (a, y) ∧ pad y = repw p [false, true] ++ false :: (b ++ rst T' m' k') ∧
+    Sd l' T' m' k' ∧ Grow.Good T' ∧ w' + tot st l' T' = w + tot st l T ∧ m' ≤ m ∧ K a p b l' w' = true
+
 /-- What a finished reading satisfies. -/
 def Dn {M : Type} [Add M] [Zero M] (st : Aut M) (K : List Grp → Nat → List Bool → Nat → M → Bool) (l : Nat) (w : M) (T : List Grp)
     (r : Option (List Grp × List Bool)) : Prop :=
@@ -433,9 +439,9 @@ theorem zs_app (b : List Bool) (h : b.all (· == false) = true) (k : Nat) : b ++
   conv => lhs; rw [e]
   exact List.replicate_append_replicate
 
-theorem ck_scan {M : Type} [Add M] [Zero M] (ha : ∀ x y z : M, x + y + z = x + (y + z)) (st : Aut M) (hst : ∀ l t, (st l t).1 < 10) (K : List Grp → Nat → List Bool → Nat → M → Bool) :
+theorem ck_scanM {M : Type} [Add M] [Zero M] (ha : ∀ x y z : M, x + y + z = x + (y + z)) (st : Aut M) (hst : ∀ l t, (st l t).1 < 10) (K : List Grp → Nat → List Bool → Nat → M → Bool) :
     ∀ (n p q : Nat) (acc : List Grp) (b : List Bool) (l : Nat) (w : M) (T : List Grp) (m k : Nat), Grow.Good T → Sd l T m k →
-    ck st K n p q acc b l w = true → Dn st K l w T (scan p q acc (b ++ rst T m k))
+    ck st K n p q acc b l w = true → Dm st K l w T m (scan p q acc (b ++ rst T m k))
   | 0, _, _, _, _, _, _, _, _, _, _, _, h => by simp [ck] at h
   | n + 1, p, q, acc, b, l, w, T, m, k, hG, hS, h => by
     unfold ck at h
@@ -451,19 +457,20 @@ theorem ck_scan {M : Type} [Add M] [Zero M] (ha : ∀ x y z : M, x + y + z = x +
           omega
         have h3 : Grow.Good T := fun x hx => hG x (List.mem_cons_of_mem _ hx)
         have hc := hst l t
-        have := ck_scan ha st hst K n p q acc _ _ _ T m k h3 ⟨by omega, fun e => by omega, fun e => by omega, fun _ => s3 (by omega)⟩
+        have := ck_scanM ha st hst K n p q acc _ _ _ T m k h3 ⟨by omega, fun e => by omega, fun e => by omega, fun _ => s3 (by omega)⟩
           (h1.resolve_left hl t (hG t List.mem_cons_self))
         rw [show b ++ rst (t :: T) m k = b ++ cvw t ++ rst T m k by simp [rst, cells, List.append_assoc]]
-        obtain ⟨a, y, p1, b1, l1, w1, T1, m1, k1, e, e2, S, g, hw, hk⟩ := this
-        exact ⟨a, y, p1, b1, l1, w1, T1, m1, k1, e, e2, S, g, by rw [hw, ha]; rfl, hk⟩
+        obtain ⟨a, y, p1, b1, l1, w1, T1, m1, k1, e, e2, S, g, hw, hm, hk⟩ := this
+        exact ⟨a, y, p1, b1, l1, w1, T1, m1, k1, e, e2, S, g, by rw [hw, ha]; rfl, hm, hk⟩
       | nil =>
         cases m with
         | succ m =>
           have hl : l ≠ 11 := fun e => by cases (s2 e).2
-          have := ck_scan ha st hst K n p q acc _ 10 w [] m k hG ⟨by omega, fun _ => rfl, fun e => (by cases e), fun _ => s3 hl⟩ (h2.resolve_left hl)
+          have := ck_scanM ha st hst K n p q acc _ 10 w [] m k hG ⟨by omega, fun _ => rfl, fun e => (by cases e), fun _ => s3 hl⟩ (h2.resolve_left hl)
           rw [show b ++ rst [] (m + 1) k = b ++ [false, true, false, true] ++ rst [] m k by
             simp [rst, cells, repw_cons, Z4, List.append_assoc]]
-          exact this
+          obtain ⟨a, y, p1, b1, l1, w1, T1, m1, k1, e, e2, S, g, hw, hm, hk⟩ := this
+          exact ⟨a, y, p1, b1, l1, w1, T1, m1, k1, e, e2, S, g, hw, by omega, hk⟩
         | zero =>
           split at h3
           · rename_i hz
@@ -472,12 +479,12 @@ theorem ck_scan {M : Type} [Add M] [Zero M] (ha : ∀ x y z : M, x + y + z = x +
             rw [e, zs, scan_zeros]
             split at h3 <;> rename_i hq
             · exact ⟨_, _, p, [], 11, w, [], 0, 3, by rw [ite_eq_left hq], rfl, ⟨by omega, fun _ => rfl, fun _ => ⟨rfl, rfl⟩, fun h => absurd rfl h⟩,
-                hG, rfl, h3⟩
+                hG, rfl, Nat.le_refl _, h3⟩
             · exact ⟨(p, q) :: acc, [], 0, [], 11, w, [], 0, 3, by rw [ite_eq_right hq], rfl, ⟨by omega, fun _ => rfl, fun _ => ⟨rfl, rfl⟩, fun h => absurd rfl h⟩,
-                hG, rfl, h3⟩
+                hG, rfl, Nat.le_refl _, h3⟩
           · simp only [Bool.and_eq_true, bne_iff_ne, ne_eq] at h3
             have hk := s3 h3.1
-            have := ck_scan ha st hst K n p q acc _ 11 w [] 0 (k - 4) hG ⟨by omega, fun _ => rfl, fun _ => ⟨rfl, rfl⟩, fun h => absurd rfl h⟩ h3.2
+            have := ck_scanM ha st hst K n p q acc _ 11 w [] 0 (k - 4) hG ⟨by omega, fun _ => rfl, fun _ => ⟨rfl, rfl⟩, fun h => absurd rfl h⟩ h3.2
             rw [show b ++ rst [] 0 k = b ++ [false, false, false, false] ++ rst [] 0 (k - 4) by
               rw [List.append_assoc]; congr 1
               show zs k = List.replicate 4 false ++ zs (k - 4)
@@ -485,15 +492,15 @@ theorem ck_scan {M : Type} [Add M] [Zero M] (ha : ∀ x y z : M, x + y + z = x +
             exact this
     · split at h
       · rw [List.cons_append, List.cons_append, scan]
-        exact ck_scan ha st hst K n _ _ _ _ _ _ T m k hG hS h
+        exact ck_scanM ha st hst K n _ _ _ _ _ _ T m k hG hS h
       · simp only [List.cons_append, scan]
-        split at h <;> rename_i hq <;> simp only [hq, ite_true, ite_false] <;> exact ck_scan ha st hst K n _ _ _ _ _ _ T m k hG hS h
+        split at h <;> rename_i hq <;> simp only [hq, ite_true, ite_false] <;> exact ck_scanM ha st hst K n _ _ _ _ _ _ T m k hG hS h
       · simp only [List.cons_append, scan]
         split at h
-        · rename_i hq; simp only [hq, ite_true]; exact ck_scan ha st hst K n _ _ _ _ _ _ T m k hG hS h
+        · rename_i hq; simp only [hq, ite_true]; exact ck_scanM ha st hst K n _ _ _ _ _ _ T m k hG hS h
         · rename_i hq
           simp only [hq, ite_false]
-          split at h <;> rename_i hq1 <;> simp only [hq1, ite_true, ite_false] <;> exact ck_scan ha st hst K n _ _ _ _ _ _ T m k hG hS h
+          split at h <;> rename_i hq1 <;> simp only [hq1, ite_true, ite_false] <;> exact ck_scanM ha st hst K n _ _ _ _ _ _ T m k hG hS h
       · rename_i b _
         simp only [List.cons_append, scan]
         have hS' : Sd l T m (k + 4) := ⟨hS.1, hS.2.1, hS.2.2.1, fun _ => by omega⟩
@@ -501,9 +508,16 @@ theorem ck_scan {M : Type} [Add M] [Zero M] (ha : ∀ x y z : M, x + y + z = x +
           simp only [rst, List.append_assoc, show [false, false, false, false] = zs 4 from rfl]
           simp only [zs, List.replicate_append_replicate]
         split at h <;> rename_i hq <;> simp only [hq, ite_true, ite_false]
-        · exact ⟨_, _, p, b, l, w, T, m, k + 4, rfl, by simp only [pad, List.append_assoc, List.cons_append, hr], hS', hG, rfl, h⟩
-        · exact ⟨_, _, 0, b, l, w, T, m, k + 4, rfl, by simp only [pad, List.append_assoc, List.cons_append, hr]; rfl, hS', hG, rfl, h⟩
+        · exact ⟨_, _, p, b, l, w, T, m, k + 4, rfl, by simp only [pad, List.append_assoc, List.cons_append, hr], hS', hG, rfl, Nat.le_refl _, h⟩
+        · exact ⟨_, _, 0, b, l, w, T, m, k + 4, rfl, by simp only [pad, List.append_assoc, List.cons_append, hr]; rfl, hS', hG, rfl, Nat.le_refl _, h⟩
       · cases h
+
+theorem ck_scan {M : Type} [Add M] [Zero M] (ha : ∀ x y z : M, x + y + z = x + (y + z)) (st : Aut M) (hst : ∀ l t, (st l t).1 < 10) (K : List Grp → Nat → List Bool → Nat → M → Bool) :
+    ∀ (n p q : Nat) (acc : List Grp) (b : List Bool) (l : Nat) (w : M) (T : List Grp) (m k : Nat), Grow.Good T → Sd l T m k →
+    ck st K n p q acc b l w = true → Dn st K l w T (scan p q acc (b ++ rst T m k)) :=
+  fun n p q acc b l w T m k hG hS h => by
+    obtain ⟨a, y, p1, b1, l1, w1, T1, m1, k1, e, e2, S, g, hw, -, hk⟩ := ck_scanM ha st hst K n p q acc b l w T m k hG hS h
+    exact ⟨a, y, p1, b1, l1, w1, T1, m1, k1, e, e2, S, g, hw, hk⟩
 
 /-! ## The table -/
 

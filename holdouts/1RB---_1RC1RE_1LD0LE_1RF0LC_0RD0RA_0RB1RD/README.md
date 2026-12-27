@@ -107,6 +107,8 @@ where the step by step map needs its square. With the time of the trips (`trips_
 > **no halt in the first 10^140,359,000 steps** (`long78977`, `long47099`, `long116343`, `long145615` in
 > `lean/EpochsRun.lean`; 2^27 = 134,217,728 epochs each).
 
+**No halt in the first 10^17120 steps by Lean's kernel alone (27 December 2026).** The kernel runs 16,384 epochs of the counter, by the leaps of `Epochs.lean`. About 10 seconds, 2 GB. (`time_kernel78977`, `lean/LongKernel.lean`)
+
 The maps and their laws are checked by the kernel; the evaluation is `native_decide`, which trusts the compiler
 (`lean/check_big.sh`, about seven minutes for the four). It bounds the halting time and decides nothing.
 

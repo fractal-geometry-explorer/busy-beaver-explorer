@@ -842,6 +842,79 @@ size beyond it, counted in letters. The upper bound is proved in a similar form 
 measured. Now and then a digit does stop inside the far stretch (start A, round 18: `P w^5 f w^6`). The code does not notice, but
 the next round then adds a cluster there. A proved lower bound, together with `tau`, would give the lengths and the size of every round, and so the race between reading the tape and the next overflow.
 
+### How many carries the groups can still take, from below (27 December 2026)
+
+The race of a round is between reading the old tape and the next overflow. `up` bounds from above how many carries the groups can
+still take. The old bound from below, `GroupPot.pot`, loses half at every `3.3`, and the far stretch is full of them. Two new
+bounds lose nothing there (kernel, for any groups of the closed set):
+
+- **`lo`** (`lean/Lower.lean`). A group of size `c` maps the bound `x` of the groups beyond it to `2^c x + b`, with one constant `b` for
+  each of the 84 groups, found by a linear program. A pass lowers `lo` by at most one (`lo_core`), and at an overflow it is at most 0
+  (`lo_ovf`). If the groups at the far end can take 5 carries, those in front of them, whatever they are, can take 2 to their
+  size (`lo_big`). `up` and `lo` differ by at most a constant times 2 to the size (`gap`). On real tapes `lo` itself is just below 0:
+  its constants cost too much in the few groups at the far end.
+- **The far end by table** (`lean/FarCert.lean`). 598 far ends of up to 7 groups, each with its own number of carries. In front of
+  them the constants of `lo` apply. Again a pass lowers the bound by at most one (`low_core`), and it is at most 0 at an overflow
+  (`low_ovf`).
+
+Over 13 rounds of both real starts (words cut to 60 runs of groups) the second bound stays above 0.27 times 2 to the size from round
+4 on, and does not shrink from round to round. In rounds 1 to 3 it is smaller, and in round 2 of start A it dips to -0.015.
+On the made-up tape `a w f w w f w^4 f w^8 f` it still says 94 when the old tape is used up at pass 25, reaches 0 near pass 150, and
+the overflow comes at pass 220.
+
+With it comes a sharper certificate that the old tape is used up in time (`cert`, `cert_el`, `elB_sound`). It feeds
+`never_halt_A_cert` and `never_halt_E_cert`, which ask for a certificate at one pass of each epoch, of either kind. Both were evaluated
+in Lean at 14 passes of ten rounds of each start, with words cut to 40 runs of groups and runs to 60. For start E after nine rounds
+the new one holds and the old one fails; on the word of start A after one round it is the other way round, so both are kept. `py/far_table.py` finds the constants and the table again and compares them with the Lean files.
+
+What reading costs, measured with full rounds behind a fixed far end:
+
+| in the old tape | what is left for the next overflow |
+| --- | --- |
+| a w | nothing lost, however many |
+| a W in a long gap | one carry |
+| the end of a cluster | doubled |
+| the end of a cluster that ends in `3.3` | not doubled |
+
+So long walls are harmless, and the far stretch, which closes up into one wall, costs nothing. A gap costs at most about 2 to the
+size beyond it, and every cluster in between halves that cost against what is left. Only clusters ending in `3.3` work
+against this. `tau` writes none on a tape without a, d and F (all words of up to 6 such tokens tried), so it takes one of these
+three digits near the end of a cluster. The next section proves
+the costs, and bounds how often that happens. A lower bound for the places
+of the digits themselves is not proved either; only the upper one is.
+
+### The cost of reading, token by token, and the clusters that end in `3.3` (27 December 2026)
+
+Both are in the kernel, for every old tape of the usual tokens.
+
+**The cost** (`lean/Cost.lean`). The margin `X` is a lower bound for the carries that are left, in units fixed by a table. A token `t` turns it
+into `2^sl X - co`, where `sl` and `co` depend on `t` and on what stands before it (`sl`, `coT`; four classes). While `X` stays at least 4, the
+old tape is used up before the next overflow (`in_el`). At the end a small amount must be left for the `0101`'s behind the tape.
+
+- A wall `w w w ...` costs nothing, however long (`kp_wall`).
+- A gap costs one for each W after its first two (`kp_gap`).
+- The first W after a cluster doubles the margin, a `3.3` does so if a token other than W follows, and every digit does so too.
+- The other costs are constants, at most 25.
+
+`race_far` is the result for a whole tape: it begins with `a w f w w f` or `g f f`, as in all later rounds, and any `T` may follow. The margin
+starts at 15 or 13. If it lasts along `T`, the race is won. The table comes from an integer program over the 564 ways in which one pass can
+read; the kernel checks it (`tab_ok`).
+
+`py/read_cost.py margin` follows it along the first 120 tokens of rounds 1 to 16 of both starts. In rounds 9 to 16 it never falls below
+where it starts, and it ends between 3.1 and 7.4 times 2 to the number of doublings. The far words change little from round to round, and so does
+the margin on them (`far_margin`). In earlier rounds it fails for some words (start A rounds 2 and 5, start E rounds 4, 6 and 8; rounds 1 of
+A and 2 of E have another far end). The certificate of `lean/FarCert.lean` or that of `lean/ReadCert.lean` covers those that were tried.
+
+**Clusters ending in `3.3`** (`lean/Ends.lean`). `tau` writes the pair P W at most once for each a, d or F of the old tape (`ends_tau`), and never on
+a tape without them. So in the part of the next tape that `tau` writes, at most that many clusters end in `3.3` (`ends_few`). In 12 rounds
+of both starts (words cut to 60 tokens) there was at most one, with up to 6 of these digits in the tape before.
+
+**What is still open.** The race is now a condition on one word: the margin along `T` must last in every round. For that a gap must be shorter
+than the margin in front of it. `run_bound` bounds a gap by a constant times 2 to the size beyond it, and the margin grows by the same powers
+of 2 and once more for every cluster that does not end in `3.3`. So deep in the tape there is room, as long as the good clusters
+outnumber the bad ones. Bad ones are now bounded by the digits, but the good ones are not yet bounded from below: near the far end the gaps close
+and clusters merge.
+
 ### Each epoch start reads only a short window of the old tape (27 December 2026)
 
 At an epoch start the frame is `⟨[], y⟩`: no groups, and the old tape `y` = `00101 010010` followed by the converted

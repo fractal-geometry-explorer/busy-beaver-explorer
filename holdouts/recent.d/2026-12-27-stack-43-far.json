@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Three machines with one table: no halt in 10^103,000 steps, proved",
+ "text": "These three machines share one table and differ in the start. Their tape is a stack of counters that each grow by 4/3, and all the rules of the stack were already proved in Lean. Lean now follows these rules, many trips of the head at a time, until the longest block has more than 10^103,000 cells: none of the three halts in its first 10^103,000 steps. Before, the proved bound was 10^7 for two of them and 10^21,900 for the third. They stay open.",
+ "rests": "Lean; the long runs use native_decide (compiled evaluation, about three minutes each)",
+ "machines": [
+  "1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---",
+  "1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---",
+  "1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---"
+ ]
+}

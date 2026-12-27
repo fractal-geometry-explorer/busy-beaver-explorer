@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "The rebuilds of a binary counter machine are computed directly, for 13 rounds",
+ "text": "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB rebuilds its tape at rare moments, and no rule for what a rebuild writes was known. The method that worked for its Fibonacci sibling now computes it: four rounds agree with the plain run up to step 5.7 billion, and 13 rounds take a second. In round 14 a new counter starts on top of old digits, which the method does not cover, so there is no longer no-halt bound. The machine stays open.",
+ "rests": "exact Python computation (py/rounds.py), compared with a plain C simulation; no Lean",
+ "machines": [
+  "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB"
+ ]
+}

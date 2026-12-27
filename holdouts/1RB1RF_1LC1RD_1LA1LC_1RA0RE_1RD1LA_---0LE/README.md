@@ -87,6 +87,7 @@ No measured table is left in it. From this:
   (step 907) halts.
 * `no_halt_long` (`native_decide`, `lean/check_long.sh`, 3 minutes, 7 GB): 2^25 = 33,554,432 epochs without a halt, so
   **no halt in the first 10^11,817,000 steps**. Before: 10^4,100 in Lean, 10^110,443 by an unproved simulator.
+* **No halt in the first 10^1430 steps by Lean's kernel alone (27 December 2026).** The kernel runs 4,096 phases of the map, in 16 parts by halving. About 2 minutes, 4 GB. (`long_run`, `lean/LongKernel.lean`)
 
 **The twin.** Rename the states of [`1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD`](../1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD/README.md) by A→D, B→A, C→B, D→C.
 The two tables then differ in two entries, A1 (`1RF` here, `0RF` there) and F1 (`0LE` here, `0LC` there). F is entered

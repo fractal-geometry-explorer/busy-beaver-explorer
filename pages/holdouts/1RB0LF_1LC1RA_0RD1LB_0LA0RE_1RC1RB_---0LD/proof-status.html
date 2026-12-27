@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The tape is a row of digits (runs of <code>1 0^5</code>) separated by two kinds of separators; Lean proves (kernel) one phase of the run, the bounce <code>C (n+1) m &rarr; C n (m+2)</code> for all n and m, and that blank tape enters it. The C simulator finds no halt in the first 10<sup>10</sup> steps, and the run-length accelerator with proved cycle rules none in the first 2.37&middot;10<sup>611</sup>. DeepMind's one-sided word-stack reduction is compiled here but decides nothing. The full map on the list of run lengths is proved in Lean (kernel): the machine halts if and only if it first meets one rare coincidence and then halts from there. A small tape that halts after the coincidence is known. On the real run it has not happened up to a tape of about 10<sup>448</sup> cells.</p>
+      <p><b>The question is open.</b> The tape is a row of digits (runs of <code>1 0^5</code>) separated by two kinds of separators; Lean proves (kernel) one phase of the run, the bounce <code>C (n+1) m &rarr; C n (m+2)</code> for all n and m, and that blank tape enters it. The C simulator finds no halt in the first 10<sup>10</sup> steps, and the run-length accelerator with proved cycle rules none in the first 2.37&middot;10<sup>611</sup>. Lean, with compiled code, proves that there is no halt in the first 10<sup>2500</sup> steps. DeepMind's one-sided word-stack reduction is compiled here but decides nothing. The full map on the list of run lengths is proved in Lean (kernel): the machine halts if and only if it first meets one rare coincidence and then halts from there. A small tape that halts after the coincidence is known. On the real run it has not happened up to a tape of more than 10<sup>1250</sup> cells.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -154,9 +154,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>14</sup> steps</h3>
-        <p>A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 10<sup>2500</sup> steps</h3>
+        <p>The proved map on lists is written as a program that does a whole countdown at once, and Lean proves that the machine makes each of its moves. A countdown over t runs takes at least 15t<sup>2</sup> steps. The program, evaluated by compiled code from the tape at step 5,328, meets a countdown over 10<sup>1250</sup> runs, so the tape is then longer than 10<sup>1250</sup> cells. It would have stopped at the rare case, and it did not. The check takes about 7 minutes; a shorter one, to 10<sup>400</sup> steps, takes 8 seconds and is part of <code>lean/check.sh</code>.</p>
+        <p class="where"><code>next_sound</code>, <code>no_halt</code> (<code>lean/MapRun.lean</code>), <code>no_halt_400</code> (<code>lean/MapFar.lean</code>), <code>no_halt_2500</code> (<code>lean/MapFarther.lean</code>, <code>lean/check_far.sh</code>)</p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -207,6 +207,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/lean/check.sh
+holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/lean/check_far.sh    # about 7 minutes: no halt in 10^2500 steps
 /home/user/w/tmrun 1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD 10000000000 at C L 1000000 | python3 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/py/digits.py
 g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD 6 1000000000000000 run.ck 300    # 30 minutes
 python3 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/py/bigrun.py 1500    # 25 minutes, to 2.37e611 steps

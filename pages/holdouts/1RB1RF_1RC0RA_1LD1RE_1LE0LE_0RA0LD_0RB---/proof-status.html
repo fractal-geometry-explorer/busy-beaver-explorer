@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 2 cells) finds no halt in the first 10<sup>15</sup> steps.</p>
+      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>9</sup> steps by the kernel alone and in the first 10<sup>21</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 2 cells) finds no halt in the first 10<sup>15</sup> steps.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -145,6 +145,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>One visit of the head to the right side replaces the word there by its image under a map with nine rules, and a round is one use of that map. If some set of words contains the first round starts and is closed under a round, the machine never halts. No such set is known yet.</p>
         <p class="where"><code>Ev.sound</code>, <code>round</code>, <code>never_halts</code>, <code>lean/RoundRules.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Many rounds at once, as a list of counts, with their steps</h3>
+        <p>One round is a letter that passes through the cells from left to right. Lean proves a program that takes any list of such letters through the next few cells and returns the list handed on, with a count of steps that is never too high; equal letters are taken all at once. If the program comes to the end of the list with the count C, the machine makes at least C steps without a halt. With 320 rounds this gives 10<sup>9</sup> steps, by the kernel alone.</p>
+        <p class="where"><code>go_sound</code>, <code>Stream.pass_zone</code>, <code>run_sound</code>, <code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/lean/ListRun.lean</code>; <code>runsA_kernel</code>, <code>ListBlank.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -154,9 +159,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>12</sup> steps</h3>
-        <p>A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 10<sup>21</sup> steps</h3>
+        <p>The same program with 2,100,000 rounds, evaluated by compiled code. This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>runsA_native</code>, <code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/lean/ListLong.lean</code> (<code>lean/check_big.sh</code>)</p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -227,6 +232,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/marknumber.cpp</code>, <code>shortwords.cpp</code></p>
       </div>
       <div class="card">
+        <h3>All rounds at once, as a stream of counts</h3>
+        <p>Each round can be read as a letter that passes through the cells, so everything that ever arrives at a cell is one stream, and it decides the stream at the next cell. In all runs seen it is a short list of counts (at most 12 for the three real starts, 300,000 steps each, about 964,000 cells) followed by one count repeated for ever. No halt there, nor for 800 random starts with counts up to 3<sup>30</sup>. A rule tying neighbouring counts together was looked for; none tried carries itself from one stream to the next. Not a proof.</p>
+        <p class="where"><code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/letterstreams.cpp</code> (<code>check</code>, <code>run</code>, <code>far</code>, <code>words</code>); README, &ldquo;Rounds as letters that pass through the cells&rdquo;</p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA--- up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -287,6 +297,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/lean/check.sh
+holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/lean/check_big.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- 1000000000
 gcc -O2 -o mrun holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/mrun.c &amp;&amp; ./mrun 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- 2 1000000000000000</code></pre>
   </section>

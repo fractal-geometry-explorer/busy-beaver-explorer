@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> At the visits of the head (state B) to the left end the tape is <code>B&gt;0 0 [10] 1^N S</code>. The measured map is N → (3N + c)/2, c depending on N mod 4 and on the prefix, and the right word S grows when N is odd. Lean proves the fourteen shift rules of the sweeps; the map is measured by simulation, not proved."
+  "<b>The question is open, and now exactly a question about a list of rules.</b> At the visits of the head (state B) to the left end the tape is <code>B&gt;0 0 [10] 1^N S</code>, and N → (3N + c)/2. Lean proves the whole table as a stack of counters of this kind, for all lengths (<code>lean/Nest.lean</code>): the machine can halt only if a level of the stack has no block left when one is needed, or the main block has fewer than 3. Running these rules in Lean shows no halt in the first 10<sup>200,000</sup> steps."
  ],
  "halting_odds": {
   "asof": "24 December 2026",
@@ -150,6 +150,18 @@
   },
   {
    "level": "kernel",
+   "title": "No halt in the first 10<sup>400</sup> steps",
+   "text": "About 20,000 moves of the stack, evaluated by Lean's kernel. A move is one proved rule, or a whole row of trips of the head at once (<code>row</code>, <code>row_main</code>, for every length of the row). At the end M ones stand next to the head, and that takes at least M steps from blank tape.",
+   "where": "<code>no_halt_kernel</code>, <code>far_ok</code>, <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/NestFast.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>200,000</sup> steps (stack of counters)",
+   "text": "The same with 9,754,155 moves, evaluated by compiled code (about two minutes). It says nothing about later steps.",
+   "where": "<code>no_halt_long</code>, <code>far_ok</code>, <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/NestLong.lean</code> (<code>check_nest_long.sh</code>)"
+  },
+  {
+   "level": "kernel",
    "title": "The pattern of the ladder",
    "text": "With A(k) = 10 (111)<sup>k</sup> 11 and B(k) = 10 (111)<sup>k</sup> 11011, for every k: A(k) becomes A(3k/2 + 1) for even k and B((3k + 1)/2) for odd k; B(k) becomes A(3k/2 + 2) for even k and A((9k + 21)/4) for k = 3 mod 4. For k = 1 mod 4 (k at least 5) it becomes a number with a longer tail, whose next step depends on the next binary digits of k.",
    "where": "<code>A_even</code>, <code>A_odd</code>, <code>B_even</code>, <code>B_three</code>, <code>B_one</code>, <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/Nest.lean</code> and <code>Rungs.lean</code>"
@@ -174,11 +186,17 @@
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA--- R B 1 check 1e9",
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA--- R B 1 orbit 448",
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA--- R B 1 bfs 22",
-  "holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/check_big.sh"
+  "holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/check_big.sh",
+  "holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/check_nest_long.sh NestLong.lean      # 10^200,000 steps, about two minutes"
  ],
  "explainer": {
   "lede": "Nobody knows. A block of ones is converted, four cells at a time, into a run of the word 110 and rebuilt half as long again: a Collatz-like map n → about 3n/2, with a one-bit prefix and a small counter on the right that listen to the remainders.",
   "facts": [
+   {
+    "level": "native",
+    "value": "10<sup>200,000</sup> steps",
+    "text": "No halt, proved in Lean by following the machine's stack of 3/2 counters."
+   },
    {
     "level": "trusted",
     "value": "9.07&middot;10<sup>41,345</sup> steps",
@@ -188,11 +206,6 @@
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
     "text": "No halt in the C simulator."
-   },
-   {
-    "level": "native",
-    "value": "10<sup>36,900</sup> steps",
-    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "kernel",

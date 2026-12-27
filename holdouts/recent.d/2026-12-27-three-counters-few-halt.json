@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Few starting lengths halt a three-counter machine",
+ "text": "1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD keeps three counters and starts each round from one block of N ones. Lean now proves that two starting lengths with the same history of moves cannot both halt, and counts the histories. Of the lengths below 2^12,000, fewer than one in 10^1,400 halts within 400 stages.",
+ "rests": "The three-counter map, proved in Lean before (kernel only). It counts lengths and does not decide the machine.",
+ "machines": [
+  "1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD"
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "Stack of numbers: no halt in the first 10^2500 steps",
+ "text": "The tape of 1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD is a stack of numbers, and its full map was already proved in Lean. Lean now also runs that map in compiled code, doing each countdown at once, and proves that the machine does not halt in its first 10^2500 steps. The best computed bound was 2.37*10^611 steps, and the best one proved in Lean was 10^7. The rare case that a halt needs did not come up on the way, to a tape of more than 10^1250 cells. The machine stays open.",
+ "rests": "Lean, with compiled code (native_decide) for the run",
+ "machines": [
+  "1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD"
+ ]
+}

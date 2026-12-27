@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: one rule for all later gaps",
+ "text": "After its collapse the machine erases its old row piece by piece, and each erased piece can leave a new stock for the next counter. The strings of cells next to these gaps are all different. There is now one rule for all of them: a procedure works out from any string whether a stock appears, when, and how long it is, and Lean proves the answer right. It explains all seven stocks seen in the real run. Not known is which strings can still occur, so a later halt is not excluded. The machine stays open.",
+ "rests": "Lean, kernel only (lean/AnyGap.lean, lean/GapPlaces.lean, lean/Behind.lean); two of the places agree with cell by cell runs of small tapes; the strings themselves are read off a computed run of about 60 of 2,386,495 digits",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

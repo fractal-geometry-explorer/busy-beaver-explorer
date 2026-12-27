@@ -150,6 +150,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Up to renaming states, this table and that of <code>1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD</code> differ only in how three steps through F are written. From every tape and every state but F, one machine halts if and only if the other does. So the two holdouts are one table started on blank tape in two states. This does not make their answers equal.</p>
         <p class="where"><code>halts_iff_twin</code>, <code>holdouts/1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE/lean/Twin.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>1,430</sup> steps, by Lean&rsquo;s kernel alone</h3>
+        <p>Lean&rsquo;s kernel itself runs 4,096 phases of the map, in 16 parts by halving. Unlike the longer run above, this does not trust the compiler.</p>
+        <p class="where"><code>long_run</code>, <code>lean/LongKernel.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. It belongs with <a href="../1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA/explainer.html">1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA</a> (it differs only in state F): the tape is blocks of 1s separated by single 0s, and a round turns the first block into <code>1 0</code> pairs which come back as gliders, each moving a hole 3 cells left. In this machine the rounds from an <em>odd</em> first block are the simple ones, and Lean proves them for every length.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The machine is now proved equal to a short map on two lists of numbers (the runs of 1s left and right of the head): it halts from blank tape if and only if that map stops (<code>halts_iff</code> in <code>lean/ListMap.lean</code>). The map has been run for 8.6&middot;10<sup>9</sup> rounds, 2.2&middot;10<sup>30</sup> steps, without a halt, and without the first of the coincidences that a halt needs. From some other tapes of the same shape the map does halt, and from others a single round goes on for ever; both are proved. So the shape of the tape alone cannot decide the machine. A halt is very unlikely, and a proof is the only way to settle it.</p>
+      <p><b>The question is open.</b> The machine is now proved equal to a short map on two lists of numbers (the runs of 1s left and right of the head): it halts from blank tape if and only if that map stops (<code>halts_iff</code> in <code>lean/ListMap.lean</code>). The map has been run for 8.6&middot;10<sup>9</sup> rounds, 2.2&middot;10<sup>30</sup> steps, without a halt, and without the first of the coincidences that a halt needs. That first coincidence is now a theorem (<code>halt_needs</code>), and so is no halt in the first 10<sup>25</sup> steps. From some other tapes of the same shape the map does halt, and from others a single round goes on for ever; both are proved. So the shape of the tape alone cannot decide the machine. A halt is very unlikely, and a proof is the only way to settle it.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -151,6 +151,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>lean/ListMap.lean</code>, <code>lean/ListRules.lean</code> (written by <code>py/list_rules.py</code>)</p>
       </div>
       <div class="card">
+        <h3>What must happen before a halt</h3>
+        <p>Before the machine halts from blank tape, a sweep opens on top of a 1 while the first block is exactly 2, or is 1 with nothing after it. Until then the left list has only entries 0, 1 and 2, no 2 has a 0 on top of it, every block after the first has at least 3 cells, and the map always has a next move.</p>
+        <p class="where"><code>halt_needs</code>, <code>good_next</code>, <code>lean/ListHalt.lean</code></p>
+      </div>
+      <div class="card">
         <h3>Other tapes halt, or never finish a round</h3>
         <p>From the round start 10 8 39 the machine halts (<code>some_tape_halts</code>). From the round start 8 3 one round goes on for ever and the machine never halts (<code>some_tape_never_ends_its_round</code>, <code>endless</code>). Nothing here says that blank tape reaches such a tape.</p>
         <p class="where"><code>lean/ListMap.lean</code></p>
@@ -162,6 +167,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>25</sup> steps</h3>
+        <p>The map on lists with proved step counts: a row of gliders is one move with its exact number of steps, every other move counts as 0. Two thousand million such moves are evaluated by compiled code (about eight minutes); the same theorem gives 10<sup>10</sup> steps in the kernel.</p>
+        <p class="where"><code>no_halt_long</code>, <code>lean/ListLong.lean</code>, <code>lean/ListFast.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -247,6 +257,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE/lean/check.sh
+holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE/lean/check_long.sh      # 10^25 steps, about 8 minutes
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE 1000000000
 python3 holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE/py/rules.py | diff - holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE/lean/Rules.lean
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE 1000000000 at E L 100000 &gt; el.txt &amp;&amp; python3 holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE/py/rounds.py el.txt

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "Whole blocks of phases at once: no halt in 10^38,428,430 steps",
+ "text": "This machine multiplies a run of zeros by about 3/2 in every phase. Lean now proves that a long block of phases can be done with one large multiplication, and with that no halt in the first 10^38,428,430 steps (compiled code; the bound was 10^176,092) or 10^105,325 steps (Lean's kernel; it was 10^17,610). The same program in C++ goes through 6.6 billion phases, about 10^(2.3 billion) steps, in 12 minutes without a halt. The odds do not change: with random bits the machine should halt some day, but far beyond any computation.",
+ "rests": "Lean (kernel; native_decide for the long run); a computed run for the 6.6 billion phases",
+ "machines": [
+  "1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---"
+ ]
+}

@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its run is a bouncer that works in <em>phases</em>; within a phase it is completely regular, and that part is proved in Lean for every size. The open part is what happens between phases. This page lists what has been established, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open; the machine is a probable cryptid.</b> Lean proves, by the kernel alone, the rule of the main regime for all sizes and that the run from blank tape enters it. Lean also proves (with <code>native_decide</code>, replaying a symbolic class search of 185 shapes) that the machine halts from blank tape if and only if its run reaches one of two shapes with block counts P and Q on an exact line: Q = 3P &minus; 16 in one shape, Q = 3P &minus; 24 in the other (P odd, at least 21). The run from blank tape has not hit either line in more than 10<sup>25,144</sup> steps (accelerated, exact); whether it ever does is not known.</p>
+      <p><b>The question is open; the machine is a probable cryptid.</b> Lean proves, by the kernel alone, the rule of the main regime for all sizes and that the run from blank tape enters it. Lean also proves (with <code>native_decide</code>, replaying a symbolic class search of 185 shapes) that the machine halts from blank tape if and only if its run reaches one of two shapes with block counts P and Q on an exact line: Q = 3P &minus; 16 in one shape, Q = 3P &minus; 24 in the other (P odd, at least 21). Lean shows no halt in the first 10<sup>6400</sup> steps (<code>native_decide</code>), and a faster unproved program has not hit either line in more than 10<sup>25,144</sup> steps; whether the run ever does is not known.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -139,9 +139,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
       <div class="card">
-        <h3>No halt in the first 10<sup>7</sup> steps</h3>
-        <p>The same run, evaluated by compiled code.</p>
-        <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+        <h3>No halt in the first 10<sup>6400</sup> steps</h3>
+        <p>In n steps the head writes nothing more than n cells away, so the width of the tape at a node of the orbit is a lower bound for the steps. The first 10,000,000 nodes are followed by compiled code (5 minutes); the last tape has more than 10<sup>6400</sup> cells. The shorter run to 10<sup>190</sup> steps is part of the usual check.</p>
+        <p class="where"><code>time_ge_r</code>, <code>runs_of_wide</code>, <code>lean/Width.lean</code>; <code>no_halt_1e190</code>, <code>lean/WidthRun.lean</code>; <code>no_halt_1e6400</code>, <code>lean/WidthRunBig.lean</code>, <code>lean/check_width.sh</code></p>
       </div>
       <div class="card">
         <h3>Halts if and only if the run hits one of the two lines</h3>

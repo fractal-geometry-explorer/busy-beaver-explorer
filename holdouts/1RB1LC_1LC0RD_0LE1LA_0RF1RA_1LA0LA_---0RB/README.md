@@ -48,6 +48,7 @@ k = min(g, (m-1)/2) events. `py/evmap.py` is the same in Python, plus `validate`
 - Lean (`lean/Far2.lean`, `no_halt_native_far`, native_decide, about 9 minutes, run by `lean/check_far.sh` and not
   by the quick `check.sh`): the same `long_run` argument with 30,000,000 events gives no halt in the first
   10^132533 steps.
+- **No halt in the first 10^586 steps by Lean's kernel alone (27 December 2026).** The kernel runs 131,072 events of the map. About 2 minutes, 3 GB. (`long_run`, `lean/LongKernel.lean`)
 - longrun job `1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB-evmap-far` (registered, not run) continues from the
   checkpoint to 10^1,000,000 (about 4 CPU hours).
 

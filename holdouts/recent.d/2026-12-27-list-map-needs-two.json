@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "A round machine: what must happen before it can halt, and no halt in 10^25 steps",
+ "text": "This machine is a proved map on two lists of numbers. Lean now proves which coincidence must come first if it ever halts: a sweep has to open on a 1 while the first block is exactly 2, or is 1 with nothing after it. Lean also counts the steps of the map, which gives no halt in the first 10^25 steps. The machine stays open.",
+ "rests": "Lean kernel; the long run uses native_decide (compiled evaluation, about eight minutes)",
+ "machines": [
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE"
+ ]
+}

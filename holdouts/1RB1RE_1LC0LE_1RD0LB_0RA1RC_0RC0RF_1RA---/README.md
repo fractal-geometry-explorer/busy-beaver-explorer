@@ -51,6 +51,8 @@ about 9e-14 per event for meeting one. Details in
 over 2^27 epochs of the counter (`long116343` in `holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/lean/EpochsRun.lean`; the
 last evaluation trusts the compiler). See [that README](../1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/README.md).
 
+**No halt in the first 10^17120 steps by Lean's kernel alone (27 December 2026).** The kernel runs 16,384 epochs of the counter, by the leaps of `Epochs.lean`. About 10 seconds, 2 GB. (`time_kernel116343`, `holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/lean/LongKernel.lean`)
+
 ## Symbolic class search (13 November 2026)
 
 The engine with several free counts of `holdouts/1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD/py/closure/` (programs, not Lean), with the tape

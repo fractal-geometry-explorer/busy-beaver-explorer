@@ -56,7 +56,8 @@ and which nests further.
 
 ## Status
 
-**Open.** From blank tape, the first four resets (phases 5, 29, 92, 332) all have Z ≡ 3 (mod 8); the fifth
+**Open.** No halt in the first 10^38,428,430 steps (Lean, `native_decide`) and none in 6,628,522,404 phases, about
+10^2,334,000,000 steps (`py/blockiter.py`); see *Billions of phases* below. Earlier results: From blank tape, the first four resets (phases 5, 29, 92, 332) all have Z ≡ 3 (mod 8); the fifth
 (phase 1001, Z with 178 digits, far past 10^350 steps) has Z ≡ 7 and the word leaves the simple family. No halt in
 the first 1,500 phases (`py/phases.py 1500`), and the exact
 run `py/phaseiter.py` finds none in 1,000,000 phases (about 10^352,184 steps). In Lean, five phase rules hold for any
@@ -70,6 +71,43 @@ not produced so far.
 So the question reduces to the orbit of a Collatz-like map Z -> (3Z + c)/2 with c fixed by Z mod 4 and the word D,
 and to how the nested counters in D evolve under it: whether the residues along the real orbit ever build one of
 the halting words.
+
+## Billions of phases (27 December 2026)
+
+While a counter runs down, Z is odd and a phase is Z -> 3(Z+1)/2 (Z ≡ 1 mod 4) or 3(Z−1)/2 (Z ≡ 3, a tick). With
+Z = 2Y + 1 that is `g`: Y -> (3Y+2)/2 for even Y, (3Y−1)/2 for odd Y. Adding 2^k q to Y adds 3^k q to the result of
+k phases and changes no tick among them, so k phases depend only on the low k bits of Y, and halving k leaves one large
+multiplication per level. Only the cycle ends have to be run one by one.
+
+- **Lean** (`lean/BlockJump.lean`): `blk_eq`, the halving is equal to going phase by phase, for every Y and every
+  number of phases 8·2^i; `jump_sound` and `run3_sound`, a jump of a counter by a block is a run of the machine. Two
+  cycle ends that come after phase 10^6 are proved too (`sp10`, `sp11` in `lean/specials.py`; 11 kinds now).
+  `blank_blocks_kernel` (`lean/BlockRun.lean`): Lean's kernel goes to phase 598,126 in half a minute, **no halt in the
+  first 10^105325 steps** (the bound was 10^17610). `blank_blocks_native` (`lean/BlockRunNative.lean`, run by
+  `lean/check_big.sh`): compiled code goes to phase 218,230,195 in about 90 s, **no halt in the first 10^38428430
+  steps** (the bound was 10^176092).
+- **Run** (`py/blockiter.py`, trusted): the same blocks in C++ with GMP (`c/zblocks.cpp`), the machine itself
+  (`py/phaseiter.py`) at every cycle end. It meets the same cycle ends as `phaseiter.py` in the first 10^6 phases, in
+  0.3 s instead of 4.1 hours, and goes to **phase 6,628,522,405 without a halt** in 12 minutes (with FLINT's FFT, one
+  core); Z then has 3,877,437,046 bits, so the machine has run for about 10^2,334,000,000 steps.
+
+  | phase | word when a new counter starts (gaps) |
+  |---|---|
+  | 1,795,020 | 1 1796084 |
+  | 5,387,789 | 5388257 |
+  | 8,078,326 | 8082387 |
+  | 24,246,610 | 24247163 |
+  | 72,747,146 | 72741491 |
+  | 218,230,195 | 218224475 |
+  | 327,320,227 | 3 327336714 |
+  | 981,996,625 | 1 982010144 |
+  | 1,472,975,314 | 3 1473015216 |
+  | 4,419,038,935 | 1 4419045650 |
+  | 6,628,522,404 | 0 1 6628568475 |
+
+The prefix stays short (at most two gaps here), as in the random walks below. What this does for the odds: a threefold
+number of phases costs about 3.5 times the time and brings two or three more cycle ends, each with a chance of about
+3.7·10^-4 to halt. So each such step is worth about 0.001, and the expected halt stays out of reach.
 
 ## Is there a law for the cycle ends?
 
@@ -156,6 +194,7 @@ This is a heuristic, not a proof in either direction: the machine is open in the
 
 ## Computed (not proved)
 
+- `py/blockiter.py [PHASES] [--ends]`: the run in blocks (section *Billions of phases*); 7·10^7 phases in 7 s.
 - `py/phaseiter.py [PHASES]`: the run from blank tape phase by phase, **exact, no extrapolation**. The start and the
   sweeps of each phase are the Lean rules above (jumped over with their exact step count); the end of each phase,
   where the head works on the word D, is run on the run-length coded tape with the shift rules of
@@ -195,8 +234,8 @@ This is a heuristic, not a proof in either direction: the machine is open in the
 
 - Done (Phase.lean, Orbit.lean): the phase ends for D(a, b), R(a) and the level-1 orbit to phase 1001.
 - Done (Counter, Specials, Orbit2): the other shapes and a Lean phase map; the exact run is a theorem to 10^6 phases.
-- Cycle ends past phase 10^6 will need new prefixes. Each new one is a symbolic run of `specials.py` and one case
-  of `rSpecial`. A law for Z mod 8 at each cycle end does not exist in finite form (see above): the residues are the
+- Cycle ends past phase 327,320,227 will need new prefixes in Lean. Each new one is a symbolic run of `specials.py`
+  and one case of `rSpecial2` (`lean/BlockJump.lean`). A law for Z mod 8 at each cycle end does not exist in finite form (see above): the residues are the
   2-adic digits of the orbit, halting paths exist under free residues, and a concrete Z_0 halts.
 - Describe the second level and the nesting exactly (the experiments suggest each escape adds one level to D), and
   find whether the nested family can reach the halting words that the free-residue search finds.
@@ -205,6 +244,8 @@ This is a heuristic, not a proof in either direction: the machine is open in the
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---/lean/check.sh
+holdouts/1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---/lean/check_big.sh      # the long native runs
+python3 holdouts/1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---/py/blockiter.py 7e7 --ends      # 72,747,147 phases, 7 s
 python3 holdouts/1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---/py/phases.py
 ```
 

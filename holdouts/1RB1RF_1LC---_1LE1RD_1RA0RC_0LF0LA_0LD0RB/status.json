@@ -12,7 +12,8 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and Collatz-like.</b> Each time the head turns at the left end the tape is <code>1<sup>n</sup> (01)<sup>k</sup> 111</code> (or all ones), and the next such state is given by an explicit map on (state, n, k): while n is odd the ones are doubled at the cost of (n+5)/2 pairs <code>01</code>, or the pairs are doubled when that cannot be paid; when n is even the pairs are drained into ones. Lean's kernel proves that this map is what the machine does and that the machine halts if and only if the orbit of D(3, 0) reaches the halting row, a state with n odd and k = 1; along the orbit that means a doubling in state D leaving exactly one pair, D(n, k) with n odd and 2k = n+7. In Lean the map has been followed through more than 375,000 epochs, which gives no halt in the first 10<sup>269,000</sup> steps."
+  "<b>The question is open, and Collatz-like.</b> Each time the head turns at the left end the tape is <code>1<sup>n</sup> (01)<sup>k</sup> 111</code> (or all ones), and the next such state is given by an explicit map on (state, n, k): while n is odd the ones are doubled at the cost of (n+5)/2 pairs <code>01</code>, or the pairs are doubled when that cannot be paid; when n is even the pairs are drained into ones. Lean's kernel proves that this map is what the machine does and that the machine halts if and only if the orbit of D(3, 0) reaches the halting row, a state with n odd and k = 1; along the orbit that means a doubling in state D leaving exactly one pair, D(n, k) with n odd and 2k = n+7. In Lean the map has been followed through more than 375,000 epochs, which gives no halt in the first 10<sup>269,000</sup> steps.",
+  "<b>Halting lengths are rare, and that is proved.</b> Of the odd block lengths below 2<sup>450,000</sup>, about the size reached in the longest run, fewer than one in 10<sup>11,000</sup> halts within 20,000 rounds (Lean, kernel). Which kind the real length is stays unknown."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -23,7 +24,7 @@
   "route": "proof",
   "target": "exact",
   "model": "Each doubling stage ends with a remainder up to n/2; exactly 1 halts: about 2/n per stage.",
-  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard). Lean bounds the number of odd block lengths N with N + 4 < 2^m that halt within R + 1 rounds by (3(m + 3R) + 1)^(R + 1) (few, lean/Few.lean); that the real length is typical is not proved.",
   "basis": "status claim, evaluated after 375,156 epochs (tape length of about 447,000 bits, lean/LeapLong.lean)"
  },
  "claims": [
@@ -116,6 +117,12 @@
    "title": "No halt in 40,000 epochs",
    "text": "The map <code>emap</code> of <code>lean/Map.lean</code>, iterated from D(3, 0) with GMP integers (<code>c/emap.c</code>, drain runs jumped, equal to <code>py/orbit.py</code> on the first 1,500 epochs) for 40,000 epochs (1.95&middot;10<sup>9</sup> jump steps): it never reaches n odd with k = 1; the last epoch value N has 47,748 bits (16 November 2026).",
    "where": "<code>c/emap.c</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Few solid blocks halt: fewer than (3(m + 3R) + 1)<sup>R + 1</sup> below 2<sup>m</sup>",
+   "text": "Of the odd lengths N with N + 4 &lt; 2<sup>m</sup>, fewer than (3(m + 3R) + 1)<sup>R + 1</sup> halt within R + 1 rounds when the machine starts at the left end of 1<sup>N</sup>, in A or in D. A round is a row of doublings and the turn after it. Two lengths with the same history keep their order in k and cannot both reach k = 1. This counts lengths and does not say which kind the real one is.",
+   "where": "<code>few</code>, <code>runs</code>, <code>lt_turn</code>, <code>lean/Few.lean</code>; counts in <code>py/few.py</code>"
   },
   {
    "level": "kernel",
@@ -243,6 +250,18 @@
     "html": [
      "<p>The only halt is state B reading 1; Lean proves the kind of sweep that does it: state D over an even block of ones that ends in <code>0 111</code>. On the map the halt comes from a state with n odd and k = 1, and it can only come from a doubling in D: D(n, k) with 2k = n+7 goes to D(2n+7, 1) and stops. (A doubling in A leaves n even; a failed doubling leaves k even.) For example the tape of 26 ones halts: D(26,0) &rarr; A(29,0) &rarr; D(1,15) &rarr; D(9,12) &rarr; D(25,5) &rarr; A(21,10) &rarr; D(7,20) &rarr; D(21,14) &rarr; D(49,1) &rarr; halt.</p>",
      "<p>From blank tape the map has been followed through 8,598 epochs, more than 10<sup>3,100</sup> steps, and 2k = n+7 never occurred in state D. Each doubling stage leaves a remainder that looks random between 0 and n/2, so the chance of hitting exactly 1 shrinks like 2/n while n grows geometrically: the machine almost certainly never halts. Proving it would mean controlling exact remainders along an exponentially growing orbit, as for the Collatz-like cryptids.</p>"
+    ]
+   },
+   {
+    "id": "few",
+    "eyebrow": "27 December 2026",
+    "heading": "Few block lengths halt",
+    "html": [
+     "<p>The real run has one sequence of solid blocks. One can also start from a block of any odd length N and ask how many lengths lead to a halt.</p>",
+     "<p>Take two lengths that go through the same doublings, failed doublings and drains. The shorter block always has fewer pairs <code>01</code> than the longer one, at every turn. But a halt needs exactly one pair. So two blocks with the same history cannot both halt.</p>",
+     "<p>This turns the question into counting histories. The ones double each time, so a row of doublings is short: below 2<sup>m</sup> there are fewer than m in a row. That leaves few histories compared with the number of lengths.</p>",
+     "<p>Lean adds this up: fewer than (3(m + 3R) + 1)<sup>R + 1</sup> of the odd lengths N with N + 4 &lt; 2<sup>m</sup> halt within R + 1 rounds. For lengths below 2<sup>450,000</sup> and 20,000 rounds that is fewer than one in 10<sup>11,000</sup>.</p>",
+     "<p>A computer count finds only a few: 5 halting lengths among the 8,192 odd ones between 2<sup>14</sup> and 2<sup>15</sup>. This counts lengths. No proof says that the block of the real run is not one of the rare ones.</p>"
     ]
    },
    {

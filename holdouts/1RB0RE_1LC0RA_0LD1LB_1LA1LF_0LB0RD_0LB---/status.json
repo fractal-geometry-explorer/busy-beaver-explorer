@@ -251,6 +251,18 @@
    "where": "<code>lean/Code.lean</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code>, <code>core_code</code>, <code>code_epoch</code>, <code>tau_stretch</code>"
   },
   {
+   "level": "kernel",
+   "title": "What the counter can still take is bounded from below, almost exactly",
+   "text": "A table of 598 far ends and one constant for every other group give a number that falls by at most one with every pass and is at most 0 at an overflow. Unlike the earlier bound it loses nothing at a <code>3.3</code>. A sharper certificate that the old tape is used up in time follows. In rounds 4 to 13 of both starts, with shortened tapes, the bound stays above 0.27 times 2 to the size (by script).",
+   "where": "<code>lean/Lower.lean</code>, <code>lean/FarCert.lean</code>, <code>py/far_table.py</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The race of a round is a condition on one word",
+   "text": "Every token of the old tape has a fixed cost: a long wall is free, a long gap costs one carry per W, and every cluster that does not end in <code>3.3</code> doubles what is left. While the margin lasts along the tape, the tape is used up before the next overflow. A round makes at most one cluster ending in <code>3.3</code> for each of three kinds of digits in the tape before. In rounds 9 to 16 of both starts the margin lasts along the first 120 tokens (by script). Open: that it lasts in every round, which needs enough other clusters in front of every long gap.",
+   "where": "<code>lean/Cost.lean</code>, <code>lean/Ends.lean</code>, <code>py/read_cost.py</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code>"
+  },
+  {
    "level": "trusted",
    "title": "The certificate holds in later epochs, as far as the tape was kept",
    "text": "Both starts were followed for 20 to 28 epochs, with each overflow word cut to its first 60, 100 or 160 tokens. The old tape was used up every time, and in every epoch the certificate holds at some pass up to the cut. It can fail in the last run of W's, which grows without bound only because the tokens behind it were cut off. Cut tapes are not the real ones, so it is still open whether the certificate holds in every real epoch.",

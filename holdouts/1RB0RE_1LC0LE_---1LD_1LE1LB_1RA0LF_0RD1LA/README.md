@@ -117,8 +117,9 @@ where it could happen.
 
 - With `phase`, `phase_short` (`lean/EndTable.lean`, `lean/ShortEnd.lean`) and `drain`/`build` (`lean/Phases.lean`) a phase is a map on lists, also when the far block
   runs out of words once, and `phase_junk`, `phase_far` (`lean/Junk.lean`) do the same for 36 kinds of junk in front of X. `next_home`
-  (`lean/CaseRun.lean`) has 165 kinds without lower limits on the sizes. Next: a finite set of kinds of lists that the phases do not leave. `Cases.tree`
-  computes all successors of a kind, so the question is how to join them into fewer kinds.
+  (`lean/CaseRun.lean`) has 165 kinds without lower limits on the sizes. Next: a set of lists that the phases do not leave. The candidate is "the
+  front number is at least 60 or so, with strings of a finite set behind it" (see "A search for a closed set of lists"); what is missing is a rule for a head that
+  goes through any number of short levels in one phase.
 - Find an invariant grammar of the level lists (the junk words J_r and the three tails) closed under the rules; with
   the edge theorem it would prove non-halting.
 
@@ -391,6 +392,34 @@ that has not been shown. The other 18 are not in the table. These numbers count 
 **Not shown**: the kinds are those of one run, and the leaves of the rows are not compared with the table, so this is no closed system and says nothing about
 halting.
 
+## A search for a closed set of lists (27 December 2026)
+
+If all lists at the starts of the phases lie in a set that a phase cannot leave, the machine never halts. This section is about the search for such a set. All of
+it is computed, nothing here is proved, and no closed set was found.
+
+**Halts exist nearby.** The prefix `0 0 0 6 4 5` alone does not protect the machine. Of 4,000,000 random lists of up to ten entries from 4, 5, 6, 10, 15 and `0 0`, 625 led to a
+halt within six visits, and in 617 of them the last visit started from `6 4 0 0 b` with b ≤ 26 (550 times b = 8). So a small front is the danger. A front
+number of 45 is still too small: `0 0 45 0 0 5^15 10 6^3 0 0 D 6 15 6 0 0 5` halts after nine visits for D = 22, 34, 46, …, with a front `6 4 0 0 8 5` just before it.
+
+**Fixed windows do not close** (up to 12 million states). When a list is described by the neighbours of each entry, the head runs into false halts with windows
+of 3 and the set is still growing with windows of 4 to 8.
+
+**Strings between two big numbers.** In the 20,304 phase starts of the run 143 strings stand between N and the next long row, and new ones keep coming. They grow because a phase
+with `4 4` in front and N ≡ 0 or 6 (mod 12) turns `0 0 y …` into `0 0 10 5^m (y+5) …` without reading on (the residues are shifted by one or two when words stand behind the
+`4 4`). But that phase ends without words in front, and in all the samples the phase after it used up the whole string. So the strings stay short, and their number may be finite.
+
+**A big front seems to be enough.** With a front number N ≥ 60 and the shapes of the run behind it (`c/shape_list.txt`), sizes small or large at random, none of 270,721 lists halted
+(65 million visits, `c/bigfront.cpp`). 200,000 walks through the case splits, with up to 20 sizes set to agree exactly, found one halt, the one with 45 above (`py/walks.py`).
+
+**The exhaustive search** (`c/closure.cpp`) takes this as the condition: N ≥ 150, K ≥ 3 words in front, and behind N any sequence of strings from a set S with
+numbers ≥ 18 between them. It answers every question about sizes in every way and adds the new strings to S. From one string of the run it reaches 13 fronts and 385 strings, and no halt.
+It does not close: when several levels have only a few words, one phase reads through one level after the other, without a bound, and the list on the left of the head grows.
+When the sizes are forgotten already at the first number behind N, a false halt appears.
+The next step is a rule for such a pass through any number of short levels, or a lower bound for the words of the inner levels.
+
+**Checks**: the moves and case splits of the search agree with the rules on lists applied one by one in 61,823 random comparisons (`c/closure_test.cpp`), those of
+`c/runs.h` in 1,135,725 visits, 29 of them halts (`c/runs_test.cpp`), and those of `py/tails.py` in 12,000.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/explainer.html`](../../pages/holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/explainer.html)
@@ -419,6 +448,9 @@ python3 junkruns.py 1000                                               # which j
 python3 caserows.py table | diff - ../lean/CaseTable.lean                # the kinds with case splits, 1 s
 python3 caserows.py check                                              # their rows against the rules on lists, 5 minutes of processor time
 python3 caserows.py runs 6000                                          # how much of the run they cover, 2 minutes
+python3 tails.py 12000                                                 # visits with an unread end against the rules on lists, 35 s
+python3 walks.py 1 60 12 3000                                          # random walks through the case splits, 1 minute
+(cd ../c && g++ -O2 -o /tmp/ct closure_test.cpp && /tmp/ct 60000)      # the moves of the exhaustive search, 6 s; the others have their usage on top
 python3 ends.py                                                        # the tables of Ends.lean, 9 s
 python3 fronts.py 12                                                   # no short front breaks the prefix
 ```

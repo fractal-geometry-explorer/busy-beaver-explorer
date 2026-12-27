@@ -89,6 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open, and Collatz-like.</b> Each time the head turns at the left end the tape is <code>1<sup>n</sup> (01)<sup>k</sup> 111</code> (or all ones), and the next such state is given by an explicit map on (state, n, k): while n is odd the ones are doubled at the cost of (n+5)/2 pairs <code>01</code>, or the pairs are doubled when that cannot be paid; when n is even the pairs are drained into ones. Lean's kernel proves that this map is what the machine does and that the machine halts if and only if the orbit of D(3, 0) reaches the halting row, a state with n odd and k = 1; along the orbit that means a doubling in state D leaving exactly one pair, D(n, k) with n odd and 2k = n+7. In Lean the map has been followed through more than 375,000 epochs, which gives no halt in the first 10<sup>269,000</sup> steps.</p>
+      <p><b>Halting lengths are rare, and that is proved.</b> Of the odd block lengths below 2<sup>450,000</sup>, about the size reached in the longest run, fewer than one in 10<sup>11,000</sup> halts within 20,000 rounds (Lean, kernel). Which kind the real length is stays unknown.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -149,6 +150,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The reduction to the left-end map</h3>
         <p>The machine halts from blank tape if and only if the orbit of D(3, 0) under the left-end map <code>emap</code> reaches its halting row, a state A(n, 1) or D(n, 1) with n odd. The proof chains the doubling loop by induction over <code>qstep</code>, glues the rows into <code>emap</code> on (state, n, k) with an <code>Option</code> result (<code>map_step</code>: every step of the map is a positive run of the machine between left-end states, and <code>none</code> is a halt), and runs the 11 steps from blank tape to D(3, 0). Standard axioms only (the proof uses classical logic).</p>
         <p class="where"><code>halts_iff</code>, <code>halts_iff_state</code>, <code>map_step</code>, <code>lean/Map.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Few solid blocks halt: fewer than (3(m + 3R) + 1)<sup>R + 1</sup> below 2<sup>m</sup></h3>
+        <p>Of the odd lengths N with N + 4 &lt; 2<sup>m</sup>, fewer than (3(m + 3R) + 1)<sup>R + 1</sup> halt within R + 1 rounds when the machine starts at the left end of 1<sup>N</sup>, in A or in D. A round is a row of doublings and the turn after it. Two lengths with the same history keep their order in k and cannot both reach k = 1. This counts lengths and does not say which kind the real one is.</p>
+        <p class="where"><code>few</code>, <code>runs</code>, <code>lt_turn</code>, <code>lean/Few.lean</code>; counts in <code>py/few.py</code></p>
       </div>
       <div class="card">
         <h3>The map in leaps</h3>

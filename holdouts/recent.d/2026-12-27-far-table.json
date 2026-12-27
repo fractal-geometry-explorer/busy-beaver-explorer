@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "proof",
+ "title": "An almost exact lower bound for the counter of counters",
+ "text": "For the four holdouts that follow the table of 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA: Lean now proves how many carries the counter can take at least before its next overflow, almost exactly. In the later rounds followed by script, with shortened tapes, about a quarter to two thirds of 2 to the size is left when the old tape is used up, and this does not shrink. One pattern that could still spoil it is not bounded yet. All four stay open.",
+ "rests": "Lean kernel for the bound; rounds by script",
+ "machines": [
+  "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA",
+  "1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---",
+  "1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC",
+  "1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---"
+ ]
+}

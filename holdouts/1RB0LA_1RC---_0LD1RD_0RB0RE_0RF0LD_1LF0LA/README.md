@@ -328,6 +328,22 @@ counter of `n` digits reaches its maximum it records the distance to a halt: `|d
 What stays open is how each new level starts and fills: no filling may start at `J = 2`, and no odd gap may give `d = 3`. The steady part of every level is proved. No
 invariant of shape can settle the rest, since stacks of the same shape with other gap sizes do halt.
 
+### No halt in the first 400 rounds, proved in Coq (27 December 2026)
+
+`busycoq/parametric/Chain.v` (built by `busycoq/parametric/check_chain.sh` after `check_parametric.sh`, Coq 8.18.0, no
+axioms) turns `Round.round` into a checker that runs by computation. A packet is a run-length list of bits with counts
+in N. A round certificate is the list of `Run` steps (inc, even, odd, overflow, small overflow, tail) and the count `c`
+of the last gap. `chk_round` checks every side condition of `Round.Run` in N and Z, matches the steps with the packet
+(normal forms of the run-length lists; trailing blanks are absorbed) and computes the next packet; `chk_round_sound`
+proves that an accepted certificate gives `RS W -->* RS W'`. `from_blank` starts from blank tape (`ritual` writes the
+first restart with an empty packet), and `good_reach` gives the bound.
+
+`busycoq/parametric/emit_chain.py` writes the certificates from the round model of `py/round_check.py`. With 400 rounds
+(about 6 minutes) Coq proves `reaches`: **from blank tape the machine reaches, without halting, a restart whose packet
+spans more than 10^1516 cells.** The head moves one cell per step, so that is more than 10^1516 steps with no halt.
+The checking time grows about with the cube of the number of rounds (120 rounds 13 s, 400 rounds 6 minutes), and the
+bound only grows when a new level is born (600 rounds give the same 10^1516), so the next step up needs about 3,000 rounds.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/explainer.html`](../../pages/holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/explainer.html)

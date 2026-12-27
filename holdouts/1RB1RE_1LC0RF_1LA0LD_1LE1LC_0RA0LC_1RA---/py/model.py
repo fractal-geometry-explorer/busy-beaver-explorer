@@ -17,6 +17,8 @@ changes things there and runs back.  The rules (families):
   I   carry over an internal 01:    ('', p+2) carryA(ts) (01, y+1) carryB(us) (t, q+c) R
                                       -> (1010, p+2) outA(ts) ('', y+1) outB(us) out_t(q) R
   J   carry over an internal 010101: same with (010101, y+1) -> ('0', y+2)
+  I_end  carry over an internal 01 into the end 01: ('', p+2) carryA(ts) (01, y+1) carryB(us) (01, 0)
+                                      -> ('', p+3) outA(ts) (0, y+2) outB(us) (01, 0)   (first needed near 10^5140 steps)
 
 carryA(ts): (0101, x+1) for (0, x), (01010101, x+1) for (k+1, x); outA: (0, x+2) and (0, 1) (0, x+2).
 carryB(us): (0101, z+1); outB: (0, z+2).  After a rule, `norm` merges a chunk with no copies into the next one
@@ -154,6 +156,8 @@ def sweep(cs):
         if j == len(cs):
             return None
         t, m = cs[j]
+        if w == '01' and t == '01' and m == 0 and j + 1 == len(cs):
+            return std + [('0', y + 2)] + [('0', z + 2) for z in us] + [('01', 0)]
         turns = I_TURNS if w == '01' else J_TURNS
         if t not in turns:
             return None
@@ -274,6 +278,10 @@ def rule_specs():
                           f"([], p + 2) :: carryA ts ++ ({lw(w)}, y + 1) :: carryB us ++ ({lw(t)}, q + {c}) :: rest",
                           f"rotL p ts ++ ({lw(mid[0])}, {lexpr(mid[1])}) :: outB us ++ {lchunks(out, lexpr)}rest",
                           "p q y ts us (blk rest blank)"))
+    specs.append(("I_end", "I", f"{first('')} (001)^p {SA} 0 1 0 0 1 (001)^y {SB} 0 1 0^inf",
+                  "(p y : Nat) (ts : List (Nat × Nat)) (us : List Nat)",
+                  f"([], p + 2) :: carryA ts ++ ({lw('01')}, y + 1) :: carryB us ++ [({lw('01')}, 0)]",
+                  f"stdL p ts ++ ({lw('0')}, y + 2) :: outB us ++ [({lw('01')}, 0)]", "p y ts us"))
     return specs
 
 
@@ -333,7 +341,7 @@ def lean_main():
         trailing = "0 0 0^inf" in repr(fin).split("]^ts")[-1] if "]^ts" in repr(fin) else False
         rot = repr(fin).startswith("0^inf C> 1 0 1 0 0 0 1 0 (010)^p")
         fix = "\n  simp only [cons_false_blank] at h" if trailing else ""
-        rw = "\n  rw [rot_eq]" if rot else ""
+        rw = "\n  rw [rot_eq]" if rot else "\n  rw [rot_eqB]" if name == "I_end" else ""
         glue.append(f"""/-- Rule {name}: one sweep, in the chunk lists of `Model.lean`. -/
 theorem g_{name} {binders} :
     ∃ n, 0 < n ∧ steps n (tape ({IN})) = some (tape ({OUT})) := by
@@ -350,13 +358,15 @@ theorem g_{name} {binders} :
 def lean_file():
     lams, roles, body, glue = lean_main()
     need = {('in', 'ts'): 'lam0', ('out', 'ts'): 'lam1', ('in', 'us'): 'lam4', ('out', 'us'): 'lam5'}
-    rot_name = None
+    rot_name = rot_us = None
     for (which, name, nalts, rep), lname in roles.items():
         if which == 'out' and name == 'ts' and '(010)' in rep:
             rot_name = lname
+        elif which == 'out' and name == 'us' and '(010)' in rep:
+            rot_us = lname
         elif (which, name) in need:
             assert need[(which, name)] == lname, (which, name, rep, lname)
-    assert rot_name is not None
+    assert rot_name is not None and rot_us is not None
     out = []
     out.append(f"""import ModelBase
 
@@ -444,6 +454,23 @@ theorem rot_eq (p : Nat) (ts : List (Nat × Nat)) (X : Tape) :
       app [true, false, true, false, false, false, true, false]
         (rep p [false, true, false] (sq {rn} ts (app [false, true] X))) := by
   rw [← sq_rot, ← rep_rotate p [false, true] A [false, true, false] rfl]; rfl
+
+/-- The same behind an internal end that a carry crosses on its way to the end of the tape. -/
+theorem rot_elB (z : Nat) (X : Tape) : app [false, true] (lam5 z X) = {rot_us} z (app [false, true] X) :=
+  congrArg (app [false, true, false, false, false, true, false])
+    (rep_rotate z [false, true] A [false, true, false] rfl X)
+
+theorem sq_rotB (us : List Nat) (X : Tape) :
+    app [false, true] (sq lam5 us X) = sq {rot_us} us (app [false, true] X) := by
+  induction us with
+  | nil => rfl
+  | cons z us ih => simp only [sq]; rw [rot_elB, ih]
+
+theorem rot_eqB (y : Nat) (us : List Nat) (X : Tape) :
+    app [false] (rep (y + 2) A (sq lam5 us X)) =
+      app [false, false, false, true, false]
+        (rep y [false, true, false] (sq {rot_us} us (app [false, true] X))) := by
+  rw [← sq_rotB, ← rep_rotate y [false, true] A [false, true, false] rfl]; rfl
 """)
     out += body
     out += glue

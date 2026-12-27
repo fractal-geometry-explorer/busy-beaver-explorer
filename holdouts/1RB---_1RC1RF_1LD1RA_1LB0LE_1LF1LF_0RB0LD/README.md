@@ -13,7 +13,7 @@ bbchallenge id 83770.
 
 ## Status
 
-**Open; no halt in about 3·10^70,168 steps** (through the pair, below). The machine runs a base-4 counter whose digits are defects in a periodic background and whose blocks
+**Open; no halt in 10^100000 steps** (Lean, through the pair, below). The machine runs a base-4 counter whose digits are defects in a periodic background and whose blocks
 run out at a critical rate, so digits collide. Lean proves (kernel) the counter's rounds for all block lengths, and
 (native) that a tape of the same shape halts, so a proof must track the block lengths exactly.
 
@@ -162,14 +162,14 @@ collisions and END included, which the counter rules of `lean/Rules.lean` do not
 
 **Odds, a rough estimate.** `py/perturb.py random SEED 700 50` in the folder of the other machine, seeds 101 to 104: of
 2,800 random tapes of the counter shape 135 halt within 10^50 steps, namely 62 below 10^10, then 38, 26, 6 and 3 per
-further factor of 10^10. If the share still to halt falls only like 1/(number of digits), a run past 10^70,168 steps
+further factor of 10^10. If the share still to halt falls only like 1/(number of digits), a run past 10^100000 steps
 has about 10^-6 left. This assumes that the real run behaves like the random tapes, so we say below about 10^-5.
 An invariant that excludes the halting words was not found; tapes of the same shape halt, so it would have to use the
 exact block lengths.
 
 ## Halts together with `1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---` (5 December 2026)
 
-`../R04-pair/lean/Pair.lean`, kernel only: this machine halts from blank tape if and only if `1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---` does (`R04.halts_iff`; X = `1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD`, Y = `1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---`). With Y's states renamed F, A, B, C, D, E to A-F, the two tables differ only in C1 (`1RA` against `0RA`) and E1 (`1LF` against `1LD`). A joint machine on one tape with a third symbol, a *mark* for a cell where X has 1 and Y has 0, runs both: every step of it is one step of X and one or three of Y, and a closed tape language of 134 abstract configurations shows that marks are read only where the two machines agree, so the joint machine can stop only where both halt. The two holdouts are one open question; so Y's run to about 10^70,169 steps without a halt (`py/accel3.py` in Y's folder, trusted) is also a run of this machine of about 3·10^70,168 steps (each step of the joint machine is one step of X and at most three of Y). See [`../R04-pair/README.md`](../R04-pair/README.md).
+`../R04-pair/lean/Pair.lean`, kernel only: this machine halts from blank tape if and only if `1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---` does (`R04.halts_iff`; X = `1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD`, Y = `1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---`). With Y's states renamed F, A, B, C, D, E to A-F, the two tables differ only in C1 (`1RA` against `0RA`) and E1 (`1LF` against `1LD`). A joint machine on one tape with a third symbol, a *mark* for a cell where X has 1 and Y has 0, runs both: every step of it is one step of X and one or three of Y, and a closed tape language of 134 abstract configurations shows that marks are read only where the two machines agree, so the joint machine can stop only where both halt. The two holdouts are one open question; so Y's run past 3·10^100000 steps (`runs_far` in Y's `lean/Far.lean`, compiled code) is a run of this machine past 10^100000 steps (`R04.runsX`: each step of the joint machine is one step of X and at most three of Y). See [`../R04-pair/README.md`](../R04-pair/README.md).
 
 ## Pages
 

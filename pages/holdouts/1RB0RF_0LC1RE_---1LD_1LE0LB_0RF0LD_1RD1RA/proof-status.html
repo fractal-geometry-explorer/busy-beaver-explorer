@@ -83,12 +83,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 7 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and now exactly a question about an explicit map.</b> At every left-end visit the tape is <code>A(a) = E&gt; 0 (10)<sup>a</sup> 1</code> or <code>S(a; c<sub>1</sub>..c<sub>k</sub>) = E&gt; 0 (10)<sup>a</sup> 1 1 0 [0 (10)<sup>c<sub>1</sub></sup>] &hellip; [0 (10)<sup>c<sub>k</sub></sup>] 1</code>, and Lean proves the round for every size (kernel, <code>lean/Orbit.lean</code>): A(a) odd &rarr; A((3a+5)/2), A(a) even &rarr; S(a/2&minus;1; a/2), a push for odd a, and for even a one sweep over the stack in pairs with four ways to end. So the machine halts from blank tape if and only if the orbit of this map from A(103) stops, which happens when a run of pushes a &rarr; (a&minus;3)/2 starts with a + 3 a power of two. The proved map was iterated 6,841,280 rounds on the GMP engine (numbers of 1.87 million bits) without a halt. Whether it ever halts is a Collatz-like question.</p>
+      <p><b>The question is open, and now exactly a question about an explicit map.</b> At every left-end visit the tape is <code>A(a) = E&gt; 0 (10)<sup>a</sup> 1</code> or <code>S(a; c<sub>1</sub>..c<sub>k</sub>) = E&gt; 0 (10)<sup>a</sup> 1 1 0 [0 (10)<sup>c<sub>1</sub></sup>] &hellip; [0 (10)<sup>c<sub>k</sub></sup>] 1</code>, and Lean proves the round for every size (kernel, <code>lean/Orbit.lean</code>): A(a) odd &rarr; A((3a+5)/2), A(a) even &rarr; S(a/2&minus;1; a/2), a push for odd a, and for even a one sweep over the stack in pairs with four ways to end. So the machine halts from blank tape if and only if the orbit of this map from A(103) stops, which happens when a run of pushes a &rarr; (a&minus;3)/2 starts with a + 3 a power of two. The proved map was iterated 6,841,280 rounds on the GMP engine (numbers of 1.87 million bits) without a halt, and Lean itself proves that there is no halt in the first 10<sup>300,000</sup> steps. Whether it ever halts is a Collatz-like question.</p>
+      <p><b>Halting starts are rare, and that is proved.</b> Of the starts A(a) with a below 2<sup>1,000,000</sup>, fewer than one in 10<sup>26,000</sup> halts within 40,000 stages (Lean, kernel). Whether the real start a = 103 is one of the rare ones stays unknown.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -131,6 +132,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>halts_iff</code>, <code>step_rel</code>, <code>sweepF_spec</code>, <code>lean/Orbit.lean</code>; <code>lean/Sweep.lean</code>, <code>lean/Stack.lean</code></p>
       </div>
       <div class="card">
+        <h3>Few starts A(a) halt: fewer than (7(m + R) + 1)<sup>R + 1</sup> below 2<sup>m</sup></h3>
+        <p>Start the stack map at any A(a). Of the a with 2a + 5 &lt; 2<sup>m</sup>, fewer than (7(m + R) + 1)<sup>R + 1</sup> halt, or meet a block too small for the proved rules, within R + 1 stages, where a stage is a row of pushes and the turn after it. Two starts with the same history stay in order, block by block, so they cannot both stop. This counts starts and does not say which kind a = 103 of the real run is.</p>
+        <p class="where"><code>few</code>, <code>runs</code>, <code>lt_turn</code>, <code>lt_stop</code>, <code>lean/Few.lean</code>; <code>tools/lean/TM/History.lean</code>; counts in <code>py/few.py</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>845</sup> steps</h3>
+        <p>10,000 rounds of the stack map, evaluated by Lean's kernel. In the states A(a) and S(a; &hellip;) the tape has a 1 more than a cells from the head, which takes at least a steps from blank tape.</p>
+        <p class="where"><code>no_halt_kernel</code>, <code>len_le</code>, <code>lean/Far.lean</code></p>
+      </div>
+      <div class="card">
         <h3>The odd branch of the map</h3>
         <p>For every i: <code>C(2i+1) &rarr; C(3i+5)</code>, i.e. e &#8614; (3e+7)/2 for odd e, through <code>P(a,b) = 0<sup>&infin;</sup> 111 (0111)<sup>a</sup> 01 E&gt; 0 (01)<sup>b</sup></code>: <code>C(2i+1) &rarr; P(i,2)</code>, <code>P(a+1,b) &rarr; P(a,b+3)</code> in 6b+10 steps, <code>P(0,b) &rarr; C(b+3)</code>.</p>
         <p class="where"><code>odd_step</code>, <code>rounds</code>, <code>enter_pack</code>, <code>finish_P</code>, <code>lean/Macro.lean</code>; rules <code>enter</code>, <code>pack</code>, <code>round</code>, <code>finish</code> in <code>lean/Rules.lean</code></p>
@@ -147,6 +158,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>300,000</sup> steps (stack map)</h3>
+        <p>The same with 3,650,000 rounds, evaluated by compiled code (about nine minutes). It says nothing about later steps.</p>
+        <p class="where"><code>no_halt_long</code>, <code>lean/FarLong.lean</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 10<sup>8,580</sup> steps (checked accelerated simulator)</h3>
@@ -227,6 +243,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check.sh
+python3 holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/few.py
+holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check_long.sh      # 10^300,000 steps, about nine minutes
 python3 holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/stackrules.py &gt; holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/StackRules.lean
 python3 holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/rules.py &gt; holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/Rules.lean
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA 1000000000

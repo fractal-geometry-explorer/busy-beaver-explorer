@@ -84,6 +84,10 @@ the same rules as the main block, so the tape is a stack of counters, and each r
 halts if no level ever runs out of triples `010`. That the ladder goes on forever no longer has to be assumed. The condition holds at the
 30,000 stages computed (`py/nest43.py run`) and is open for all stages.
 
+**No halt in 10^103,000 steps** (27 December 2026, `sister1_no_halt_long` in `lean/NestLong1.lean` of the same folder). The proved rules, with whole rows of
+trips taken at once, are followed until the main block is longer than 10^103,000 cells, which takes at least as many steps. Compiled evaluation
+(`native_decide`, about three minutes, `lean/check_nest_long.sh NestLong1.lean`).
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

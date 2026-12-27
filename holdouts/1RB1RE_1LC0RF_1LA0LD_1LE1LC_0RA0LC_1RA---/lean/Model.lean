@@ -12,7 +12,7 @@ sweeps from the first sweep start of the run from blank tape (step 176, `start`)
 number of steps.  So (`not_halts_of_model`) if the model never gets stuck, the machine never halts; equivalently
 (`halts_imp_stuck`) a halt from blank tape needs the run to reach a sweep start that none of the rules covers.
 `py/model.py check` runs the same model in Python along the exact accelerated run and finds every simulated sweep
-covered up to 10^300 steps (and `model_runs` checks 20,000 sweeps of this Lean function itself).  The rules cover
+covered up to 10^300 steps, and `Far.lean` runs it past 10^100000 steps (and `model_runs` checks 20,000 sweeps of this Lean function itself).  The rules cover
 every tape of the counter form, short timers included; what they do not cover are two irregular separators that
 meet (a turn word the table does not have, or a digit `1` reached by a carry, where the machine halts). -/
 
@@ -84,7 +84,10 @@ def sweepE (p : Nat) (cs : List Chunk) : Option (List Chunk) :=
         | y + 1 =>
           if w = [false, true] then
             match spanB rest with
-            | (us, (t, m) :: rest2) => (iOut t m).map (fun out => rotL p ts ++ ([], y + 1) :: outB us ++ out ++ rest2)
+            | (us, (t, m) :: rest2) =>
+              if t = [false, true] ∧ m = 0 ∧ rest2 = [] then
+                some (stdL p ts ++ ([false], y + 2) :: outB us ++ [([false, true], 0)])
+              else (iOut t m).map (fun out => rotL p ts ++ ([], y + 1) :: outB us ++ out ++ rest2)
             | (_, []) => none
           else if w = [false, true, false, true, false, true] then
             match spanB rest with
@@ -148,6 +151,11 @@ theorem sweepE_sound {p : Nat} {cs cs' : List Chunk} (h : sweepE p cs = some cs'
             rcases r2 with _ | ⟨⟨t, m⟩, rest2⟩
             · cases h
             · simp only at h
+              by_cases he : t = [false, true] ∧ m = 0 ∧ rest2 = []
+              · obtain ⟨rfl, rfl, rfl⟩ := he
+                simp only [and_self, ↓reduceIte, Option.some.injEq] at h; subst h
+                simpa only [List.cons_append, List.append_assoc] using g_I_end p y ts us
+              simp only [he, ↓reduceIte] at h
               cases hi : iOut t m with
               | none => rw [hi] at h; cases h
               | some out =>

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "A 3/2 counter on a stack: no halt in 10^506,000 steps, proved",
+ "text": "This machine is a proved map on lists of numbers, a counter that grows by 3/2 and drives a stack of slower counters. Its long runs were only computed. Lean now runs the map itself: no halt in the first 10^506,000 steps (10^2361 in the kernel). Lean also proves that a halt needs the whole stack used up: at some visit every number except the last two must be even. The machine stays open.",
+ "rests": "Lean kernel; the long run uses native_decide (compiled evaluation, about six minutes)",
+ "machines": [
+  "1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA"
+ ]
+}

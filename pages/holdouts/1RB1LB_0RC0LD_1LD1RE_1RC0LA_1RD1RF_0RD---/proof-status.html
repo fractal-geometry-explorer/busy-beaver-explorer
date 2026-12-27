@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 24 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The tape is a short word at the left and two big blocks of ones; each round trip moves 3 ones out of one block and 4 into the other, so each regime multiplies the count by about 4/3. Lean proves the 35 one-cycle rules used on the run to 10<sup>15</sup> steps; the accelerated run reaches 10<sup>40</sup> steps without a halt.</p>
+      <p><b>The question is open.</b> Lean proves that the machine does not halt in its first 10<sup>103,000</sup> steps. The tape is a short word at the left and two big blocks of ones; each round trip moves 3 ones out of one block and 4 into the other, so each regime multiplies the count by about 4/3. Lean proves the 35 one-cycle rules used on the run to 10<sup>15</sup> steps; the accelerated run reaches 10<sup>40</sup> steps without a halt.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -154,6 +154,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The prefix is a list of blocks, and the head treats a block it goes into by the same rules as the main block, so the tape is a stack of counters. Each of the rules is proved for all lengths. From the stage with prefix 1 and main block 167 (20,026 steps from blank tape) on, the machine never halts if the rules always have an answer, that is, if no level needs a triple when it has none and the main block keeps at least 12 cells. That this holds at every stage is open; it holds at the 30,000 stages computed. The rules are checked by the kernel, the first stage by compiled evaluation.</p>
         <p class="where"><code>rule_ok</code>, <code>not_halts_sister2_rules</code>, <code>holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/lean/Nest.lean</code> and <code>Rungs.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>103,000</sup> steps (stack of counters)</h3>
+        <p>The proved rules of the stack, with whole rows of trips through a block taken at once (9,000,017 moves), are followed until the main block is longer than 10<sup>103,000</sup> cells. A block of n 1s takes about n steps or more to write, so the machine makes that many steps without a halt. No level runs out of triples on the way. Evaluated by compiled code (about three minutes). It says nothing about later steps.</p>
+        <p class="where"><code>sister2_no_halt_long</code>, <code>holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/lean/NestLong2.lean</code>, <code>NestFast.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -214,6 +219,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---/lean/check.sh
 holdouts/1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---/lean/check_big.sh      # 10^30000 steps, about 4 minutes
+holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/lean/check_nest_long.sh NestLong2.lean      # 10^103,000 steps, about three minutes
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD--- 1000000000</code></pre>
   </section>
   <footer>

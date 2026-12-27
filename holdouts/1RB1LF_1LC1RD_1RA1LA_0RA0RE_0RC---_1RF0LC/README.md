@@ -305,6 +305,10 @@ python3 py/pairs.py rho 0 3000
   29,255 bits). `python3 py/modelorbit.py 3000000` runs the same recursion for 3,000,000 steps (30 minutes; N has
   1,754,894 bits, at most 10 items in the wall): the hypothesis holds throughout. Each step takes more than N
   machine steps (`part1`), so this run means no halt in the first 10^528,274 steps.
+- **Proved** (27 December 2026). `lean/ModelFar.lean` runs the model inside Lean with all these checks, and `lean/ModelLong.lean` does it for the
+  same 3,000,000 steps: **no halt in the first 10^528,000 steps**, by compiled evaluation (`native_decide`, about nine minutes,
+  `lean/check_model_long.sh`). The steps are not counted: N copies of 110 reach at least N cells from the head, which takes at least N
+  steps. The kernel alone checks 10,000 steps of the model, 10^1760 steps of the machine (`no_halt_kernel`).
 
 **The 5x bound.** Along those 3,000,000 steps every open counter is at least 5 times the open counter under it
 (the least ratio, exactly 5, is the pair K(2) K(10)), as in the free-parity walls. If that held forever no count
@@ -459,6 +463,7 @@ distribution of k/j_m at the later starts of pairs, set against the bad ranges o
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/lean/check.sh   # about 3 minutes
+holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/lean/check_model_long.sh   # 10^528,000 steps for the three machines, about nine minutes each
 python3 holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/py/zonemap.py check 1500
 python3 holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/py/zonemap.py orbit 20000   # 1 minute; 40000 takes 15
 python3 holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/py/zonemap.py graph 80
@@ -484,7 +489,8 @@ start, reusing `stepMap`, `mstepN` and their lemmas unchanged, so in Lean (kerne
   check its first 20,000 steps.
 
 `python3 py/modelorbit.py 3000000 B` (and `C`): the hypothesis holds for 3,000,000 steps from both seeds (N then
-has 1,754,894 bits; no halt in the first 10^528,275 steps of either sibling). The three orbits are different: they
+has 1,754,894 bits; no halt in the first 10^528,275 steps of either sibling). Since 27 December 2026 these two runs are Lean
+theorems as well, up to 10^528,000 steps (`H22465.no_halt_long`, `H126070.no_halt_long` in `lean/ModelLongB.lean` and `lean/ModelLongC.lean`, compiled evaluation). The three orbits are different: they
 share no (wall, N) in their first 60 steps.
 
 <!-- related machines: written by holdouts/related.py -->

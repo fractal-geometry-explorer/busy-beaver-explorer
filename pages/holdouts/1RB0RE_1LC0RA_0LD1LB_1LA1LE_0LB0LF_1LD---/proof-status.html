@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 9 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -169,6 +169,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The epoch map, and leaps over 2<sup>d</sup> epochs</h3>
         <p>An epoch starts at a counter of x ones above a word P. Three more ones at the start give ten more at the end and the same new word, so 2<sup>d</sup> epochs can be made at once by splitting the counter. Proved for all sizes, together with a lower bound on the steps.</p>
         <p class="where"><code>epoch_shift</code>, <code>iter_shift</code>, <code>leap_spec</code>, <code>trips_time</code>, <code>holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/lean/Epochs.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>17,120</sup> steps, by Lean&rsquo;s kernel alone</h3>
+        <p>Lean&rsquo;s kernel itself runs 16,384 epochs of the counter, by the leaps of <code>Epochs.lean</code>. Unlike the longer run above, this does not trust the compiler.</p>
+        <p class="where"><code>time_kernel145615</code>, <code>holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/lean/LongKernel.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

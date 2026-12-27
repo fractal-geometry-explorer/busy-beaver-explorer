@@ -88,6 +88,7 @@ so a later halt looks very unlikely. No probability model is worked out.
 | kernel | `sweep` (one model step, j rounds at once) is sound for every input; `orbit fuel k 5` is sound; blank → P(5) in 51 steps | `sweep_sound`, `orbit_sound`, `init_P5` |
 | kernel | 80 P-rounds without a halt, > 10¹⁰⁰ steps | `orbit_kernel`, `kernel_bound` |
 | native | 650 P-rounds without a halt, > 10⁹⁷⁰⁰ steps (n has 16,129 bits) | `orbit_native`, `native_bound` |
+| kernel | **no halt in 10^4160 steps** by the kernel alone: 527,022 sweeps (`ks` is `sweep` written for the kernel) (about 2.5 minutes, 2 GB) | `long_run`, `lean/LongKernel.lean` |
 | trusted | the model reproduces all 14 P-events of the real run up to 10¹⁰ steps, steps exact | `py/model.py blank 1e10`, `c/pevents.c` |
 | kernel | (q, r) = (2, 3) loops forever: `E S (p+1) 2 3` → `E S (p+7) 2 3` in 128 steps | `loop_cycle`, `loop_never`, `lean/Loop.lean` |
 | kernel | the reduction: P(n) → P(G(n)), a G(4) in the evaluation is a halt, a G(6) an endless loop; from blank tape, `orbitG f k 5 = .halt` proves a halt and `= .loop` proves non-halting | `round_val`, `round_halt`, `round_loop`, `halts_of_orbitG`, `not_halts_of_orbitG`, `lean/Reduce.lean` |

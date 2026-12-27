@@ -84,6 +84,12 @@
   },
   {
    "level": "kernel",
+   "title": "No halt in the first 10<sup>1,430</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel itself runs 4,096 phases of the map, in 16 parts by halving. Unlike the longer run above, this does not trust the compiler.",
+   "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>"
+  },
+  {
+   "level": "kernel",
    "title": "Some gaps do halt",
    "text": "From a phase start with tail <code>1<sup>8</sup></code>, the first tail of the real run, the machine halts after 171 phases for infinitely many gaps: X = 4515904435599493307212270264942599033139437317347876 + 2<sup>174</sup> H for every H. So a proof that the machine runs forever has to use the gaps of the real run, not the tail alone.",
    "where": "<code>halts_of_gap</code>, <code>lean/PhaseHalt.lean</code>"
@@ -219,6 +225,11 @@
     "text": "No halt, proved in Lean with the exact phase map (33,554,432 phases, compiled evaluation)."
    },
    {
+    "level": "kernel",
+    "value": "10<sup>1,430</sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
+   },
+   {
     "level": "trusted",
     "value": "1.77&middot;10<sup>30,400</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4)."
@@ -317,7 +328,7 @@
    }
   ]
  },
- "summary": "A gap of X zeros is eaten in X/4 rounds; then the tail is edited and the next gap is (3X+d)/2. The map depends only on (X mod 4, tail); 2,009 phases without a halt, and no halting entry seen even for the other residues. Deepest run so far: no halt in 7.40&middot;10<sup>110,012</sup> steps (region-memo accelerator). With free residues a halting tail is reachable (a word of 170 residues), so a proof must use the digits of the 3/2 orbit.",
+ "summary": "A gap of X zeros is eaten in X/4 rounds; then the tail is edited and the next gap is (3X+d)/2. The map depends only on (X mod 4, tail); 2,009 phases without a halt, and no halting entry seen even for the other residues. Deepest run so far: no halt in 7.40&middot;10<sup>110,012</sup> steps (region-memo accelerator). With free residues a halting tail is reachable (a word of 170 residues), so a proof must use the digits of the 3/2 orbit. Lean's kernel alone: no halt in the first 10^1430 steps.",
  "family": "Collatz-like gap map (x3/2) with a growing tail",
  "decision": "open"
 }
