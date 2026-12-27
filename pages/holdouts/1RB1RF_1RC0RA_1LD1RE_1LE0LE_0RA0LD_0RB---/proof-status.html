@@ -140,6 +140,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At a marker turn with any list of digits of value 2 (with seas of any width) before a digit of value 0 or 1, the run comes back to the marker one pair further right with that digit one higher and the passed digits 0: the base-3 increment. The tape outside is arbitrary. Theorems <code>tick_zero</code> and <code>tick_one</code>.</p>
         <p class="where"><code>lean/TickRule.lean</code>, checked by <code>lean/check.sh</code></p>
       </div>
+      <div class="card">
+        <h3>The whole machine as nine rules for one map on words</h3>
+        <p>One visit of the head to the right side replaces the word there by its image under a map with nine rules, and a round is one use of that map. If some set of words contains the first round starts and is closed under a round, the machine never halts. No such set is known yet.</p>
+        <p class="where"><code>Ev.sound</code>, <code>round</code>, <code>never_halts</code>, <code>lean/RoundRules.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

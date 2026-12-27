@@ -586,6 +586,47 @@ g++ -O2 -o roundset holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/roundse
 for a in "3 2 0" "4 1 0" "5 0 0" "6 0 0" "2 4 0" "3 1 1" "4 0 1" "2 3 2"; do ./roundset tight $a; done
 ```
 
+## The machine as one map on words (27 December 2026, sixth pass)
+
+The head enters a word from the left in state A and comes back out in state D. Write e(x) for the word it leaves in place of x (0s follow for
+ever). These nine rules are the whole machine; `Ev.sound` in [`lean/RoundRules.lean`](lean/RoundRules.lean) proves each of them for every tape:
+
+| word | after the visit | word | after the visit |
+|---|---|---|---|
+| `000` x | `001` x | `1000` x | `0101` e(x) |
+| `0011` x | `0010` x | `101` x | `01` e(`1` e(x)) |
+| `01` x | `01` e(x) | `10011` x | `01000` x |
+| `0010` x | `0001` e(x) | `10010` x | `01` e(`001` e(x)) |
+| `11` x | the machine halts | | |
+
+A round starts with a blank left side and the word `1`x on the right. It ends at the next such start, with the word e(`1`x) (theorem `round`).
+The runs from blank tape reach their first round start at step 5 (state A, x = `001`), 13 (state B, x = `01001`) and 0 (state D, x blank):
+`start_A`, `start_B`, `start_D`. So all three machines run forever if there is a set of words that holds these three, and with every x a
+defined e(`1`x) (`never_halts`). The question is now about this map alone. `py/wordmap.py rules` compares the map with the machine on random words:
+48,769 rounds, 12,986 of them halts, no difference.
+
+*The condition in these terms.* The left column says that e adds one in base 3. "g hits are enough for x" means: read x from the left with g hits in hand;
+a pair `01` adds a hit, a digit `0001` divides the number by 3 (rounded down), any other digit or a single `1` is replaced by e of the rest until it is
+`0001`, each time for one hit; and the hits never run out (a top digit `001` is left alone). A round start x should satisfy this with g = 0.
+
+*One round from an all-zero list.* Let Z be a list of `01` and `0001` only, blank or `001` at its end, and v >= 0. Then v hits are enough for
+e(`1` e^v(Z)). (An argument on paper, by induction on Z, and checked for 400 random lists with v = 0..39. Not yet in Lean.) For Z = `0001` Z' and v = 3q the word is `0101` e(`1` e^q(Z')). For
+v = 3q + 1 it is `01000` e^q(Z'), and for v = 3q + 2 it is `01` e(`001` e^(q+1)(Z')). In the last two cases what is needed is that 3q hits are enough for
+e(`001` e^q(Z')). If Z' starts with `01`, followed by Z", this word is `0001` e(`1` e^q(Z")), which is the claim again with q; if Z' starts with `0001`, one goes on to
+the next digit in the same way, with 3p + 2 hits for e(`0` e^p(..)) as the only other form. So a round from an all-zero list ends in a word that satisfies the condition.
+
+*The condition is not closed.* `py/wordmap.py gap` prints an all-zero list whose second round start breaks it; the third satisfies it again.
+About 1 in 2,000 random all-zero lists do this. The reason is one form, e(`00101` x) = `0001` e(`1` x), met when a carry crosses two zeros with no `01` between them: both pairs `01`
+are used up without giving x a hit. No halt followed in 5 million rounds from random all-zero lists, and the three runs from blank tape satisfy the
+condition at each of their first 170 round starts.
+
+*There is room to spare.* After e(`1` e^v(Z)), at most 7 hits were ever needed to make the next round safe, for every v up to 60 and 25,000 random lists Z, against v or more
+that it gets. So the next thing to look for is a looser condition that survives the lost pairs, not a sharper one.
+
+```sh
+python3 holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/wordmap.py rules 20000     # then: zeros 400, orbit 170, gap (seconds each)
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html`](../../pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html)
