@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 9 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open, and Collatz-like.</b> The run is a sequence of phases M &rarr; 8M/3 + c (proved in Lean for the empty tail and the tail [6]); the residue M mod 3 edits a small stack of blocks, and the machine halts exactly when that stack reaches one of a few shapes with two adjacent blocks <code>0 1 1</code>. 30,000 phases from blank tape (far past 10<sup>25000</sup> steps) do not halt. <b>Update, 13 November 2026:</b> a search of all tails of at most 26 cells with the generic class map finds halting classes; the nearest needs 108 prescribed residues mod 3 in a row from the start of the run (observed, not proved). The machine is a cryptid. <b>Update, 21 November 2026:</b> the phase map is proved in Lean for every tail but one shape (two ones left over and a block <code>0 1 1</code> that is not the last block, where all halts lie): if the orbit never meets that shape, the machine does not halt (<code>not_halts_of_covered</code>, kernel). The orbit stays covered for the 30,000 phases computed. <b>Update, 7 December 2026:</b> the orbit met that shape at phase 471,729 without halting; one more proved rule (<code>d_twopush</code>) covers it, and all four orbits of this table then stay covered for 10<sup>6</sup> phases. In the random-residue model a halt has hazard about 10<sup>-38</sup> per phase, so a halt, if any, is far out of reach. <b>Update, 8 December 2026:</b> the last shape is not one rule (the tail runs sub-phases of its own), but every end of a phase stays within four wall pairs of the tail, so one checked local run of the tail region decides it. With that the phase map <code>phiG</code> is defined for every tail, and <code>halts_iff</code> (kernel) says the machine halts if and only if the orbit of <code>phiG</code> reaches <code>halt</code>, provided no local run along it fails. All four orbits of this table run 3&middot;10<sup>8</sup> phases with no halt and no failed local run; the old map would have been undefined first at phase 42,416,675. <b>Update, 9 December 2026:</b> every local run is proved to end, so the halts-iff holds with no condition. And the question cannot be settled by computing the orbit: the orbit is a 3-adic object, and every finite stretch of the orbit of PS(9, []) is also the start of a halting orbit (<code>dense9</code>, kernel; an explicit 171-bit start halts after 108 phases). Non-halting would need a property of all the base-3 digits of the orbit, like the Collatz problem; a halt is expected in the random-residue model (now converged: 1.19&middot;10<sup>-38</sup> per phase, so after about 10<sup>38</sup> phases), and the four orbits match that model in every statistic over 3&middot;10<sup>8</sup> phases."
  ],
@@ -193,6 +193,12 @@
    "added": true
   },
   {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>27,880</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel itself runs 32,768 phases of the counter, by the leaps of <code>Leap.lean</code>. Unlike the longer run above, this does not trust the compiler.",
+   "where": "<code>time_kernel103424</code>, <code>lean/LongKernel.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known, and out of reach either way. The machine halts if and only if the orbit of <code>phiG</code> from PS(9, []) reaches a halt (<code>halts_iff</code>, no condition since 9 December 2026). Every finite stretch of that orbit is shared by a halting orbit (<code>dense9</code>), so computing phases can find a halt but never exclude one: non-halting would need a property of all the base-3 digits of the orbit, a question of the Collatz kind. What remains is exactly whether the residue word (M<sub>n</sub> - 5) mod 3 of the orbit ever drives the tail automaton into a halting tail. In the random-residue model (exact for random 3-adic starts, and matched by the orbit over 3&middot;10<sup>8</sup> phases) a halt comes after about 10<sup>38</sup> phases, far beyond any computation: probably halts, unreachable.",
@@ -223,6 +229,11 @@
     "level": "trusted",
     "value": "9.88&middot;10<sup>89,217</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2)."
+   },
+   {
+    "level": "kernel",
+    "value": "10<sup>27,880</sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
    },
    {
     "level": "native",
@@ -329,6 +340,6 @@
   ]
  },
  "family": "Collatz-like map with a stack",
- "summary": "A block of M ones is turned into a wall and back each phase, M -> about 8M/3; the residue M mod 3 pushes, pops and edits a small stack of blocks beside it, and the machine halts only if that stack ever holds two adjacent blocks of two ones in the right residue; such a stack is reachable through 108 prescribed residues (observed; a cryptid); the machine halts iff the orbit of the phase map does (proved, no condition); 3&middot;10<sup>8</sup> phases have no halt and look random; every finite stretch of the orbit is shared by a halting orbit (proved), so only a halt could ever be found, and the model puts it about 10<sup>38</sup> phases out. Proved in Lean: no halt in the first 10<sup>114,345,000</sup> steps (compiled evaluation).",
+ "summary": "A block of M ones is turned into a wall and back each phase, M -> about 8M/3; the residue M mod 3 pushes, pops and edits a small stack of blocks beside it, and the machine halts only if that stack ever holds two adjacent blocks of two ones in the right residue; such a stack is reachable through 108 prescribed residues (observed; a cryptid); the machine halts iff the orbit of the phase map does (proved, no condition); 3&middot;10<sup>8</sup> phases have no halt and look random; every finite stretch of the orbit is shared by a halting orbit (proved), so only a halt could ever be found, and the model puts it about 10<sup>38</sup> phases out. Proved in Lean: no halt in the first 10<sup>114,345,000</sup> steps (compiled evaluation). Lean's kernel alone: no halt in the first 10^27880 steps.",
  "decision": "open"
 }

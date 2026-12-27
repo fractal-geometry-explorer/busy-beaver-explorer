@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 13 November 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -140,6 +140,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>137</sup> steps</h3>
         <p>The event orbit is evaluated for 29,996 events by Lean's kernel; the right block is then longer than 10<sup>137</sup>, and a machine started on blank tape needs at least that many steps to write it.</p>
         <p class="where"><code>no_halt_kernel</code>, <code>lean/Far.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>586</sup> steps, by Lean&rsquo;s kernel alone</h3>
+        <p>Lean&rsquo;s kernel itself runs 131,072 events of the map. Unlike the longer run above, this does not trust the compiler.</p>
+        <p class="where"><code>long_run</code>, <code>lean/LongKernel.lean</code></p>
       </div>
       <div class="card">
         <h3>The crawl</h3>

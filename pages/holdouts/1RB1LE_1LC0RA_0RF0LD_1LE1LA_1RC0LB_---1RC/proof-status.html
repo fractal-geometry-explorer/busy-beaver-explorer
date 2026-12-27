@@ -159,6 +159,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The run by leaps and levels, evaluated by Lean's kernel.</p>
         <p class="where"><code>short_run</code>, <code>lean/LongRun.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 2&middot;10<sup>229</sup> steps, by Lean&rsquo;s kernel alone</h3>
+        <p>Lean&rsquo;s kernel itself runs 16,385 jumps along the map (<code>kadv</code> is <code>advance</code> written for the kernel). Unlike the longer run above, this does not trust the compiler.</p>
+        <p class="where"><code>long_run</code>, <code>lean/LongKernel.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

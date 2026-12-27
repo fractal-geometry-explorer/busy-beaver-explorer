@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -139,6 +139,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 80 rounds (more than 10<sup>100</sup> steps)</h3>
         <p>The orbit survives 80 P-rounds, evaluated by the kernel; the step count reached is above 10<sup>100</sup>.</p>
         <p class="where"><code>orbit_kernel</code>, <code>no_halt_kernel</code>, <code>kernel_bound</code>, <code>lean/Orbit.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>4,160</sup> steps, by Lean&rsquo;s kernel alone</h3>
+        <p>Lean&rsquo;s kernel itself runs 527,022 sweeps (<code>ks</code> is <code>sweep</code> written for the kernel). Unlike the longer run above, this does not trust the compiler.</p>
+        <p class="where"><code>long_run</code>, <code>lean/LongKernel.lean</code></p>
       </div>
       <div class="card">
         <h3>The rounds as one recursion</h3>

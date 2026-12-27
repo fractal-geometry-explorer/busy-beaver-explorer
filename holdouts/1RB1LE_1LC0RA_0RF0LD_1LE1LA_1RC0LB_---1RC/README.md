@@ -116,6 +116,7 @@ are heuristics.
 - `lean/Levels.lean`: the leaps and the laws of the levels, as above.
 - `lean/LongRun.lean`: a run that uses them, each jump checked against the theorems, and `short_run`: no halt in 2·10^70 steps.
 - `lean/LongBound.lean`: `long_run`, no halt in 2·10^39,000 steps (`native_decide`; not part of `check.sh`, use `lean/check_long.sh`).
+- **No halt in the first 2·10^229 steps by Lean's kernel alone (27 December 2026).** The kernel runs 16,385 jumps along the map (`kadv` is `advance` written for the kernel). About 1 minute, 2 GB. (`long_run`, `lean/LongKernel.lean`)
 
 ## Checked, not proved
 

@@ -46,6 +46,7 @@ closed form.
 | kernel | **halts iff a base-3 digit pass runs out of a** (`halts_iff_digit_phase`, parity invariant; no longer relative to a cited map) | `lean/Parity.lean` |
 | kernel | what s digit steps do depends only on the lowest s base-3 digits, once a ≥ s (`blk_sound`); the turns between passes (`turn_sound`); no halt in 10⁸⁵ steps (`no_halt_kernel`) | `lean/DigitFast.lean` |
 | native | **80,000 turns without a halt: no halt in 10^14,700 steps** (`no_halt_long`) | `lean/DigitLong.lean`, `lean/check_long.sh` |
+| kernel | **no halt in 10^355 steps** by the kernel alone: 2,000 turns of the map, in four parts (about 1 minute, 6 GB) | `long_run`, `lean/LongKernel.lean` |
 | open | whether a pass ever runs out of a: halting | |
 | trusted | the b-map for b < 400 and the exact X/Y relation | `py/bmap.py 400` |
 

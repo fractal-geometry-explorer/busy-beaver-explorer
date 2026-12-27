@@ -99,6 +99,8 @@ stays covered for 30,000 phases (`holdouts/1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1L
 over 2^27 phases of the counter (`long58362` in `holdouts/1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---/lean/LeapRun.lean`;
 the last evaluation trusts the compiler). See [that README](../1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---/README.md).
 
+**No halt in the first 10^27880 steps by Lean's kernel alone (27 December 2026).** The kernel runs 32,768 phases of the counter, by the leaps of `Leap.lean`. About 20 seconds, 3.5 GB. (`time_kernel58362`, `holdouts/1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---/lean/LongKernel.lean`)
+
 ## Pages
 
 - [`pages/holdouts/1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---/explainer.html`](../../pages/holdouts/1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---/explainer.html)

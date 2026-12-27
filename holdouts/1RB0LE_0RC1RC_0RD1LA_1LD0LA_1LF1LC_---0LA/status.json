@@ -60,6 +60,12 @@
    "where": "<code>no_halt_long</code>, <code>lean/DigitLong.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>355</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel itself runs 2,000 turns of the map, in four parts. Unlike the longer run above, this does not trust the compiler.",
+   "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>9</sup> steps",
    "text": "The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 28,387 cells have been visited and 18,408 of them hold a 1.",
@@ -161,6 +167,11 @@
    },
    {
     "level": "kernel",
+    "value": "10<sup>355</sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
+   },
+   {
+    "level": "kernel",
     "value": "halts &hArr; the map stops",
     "text": "The machine is replaced by a map on a few counters; proved by Lean's kernel."
    },
@@ -244,6 +255,6 @@
   ]
  },
  "family": "two counters (10)<sup>a</sup> 1<sup>b</sup>: b is read in base 3 while a pays",
- "summary": "Halts exactly if DeepMind's map stops, now proved here (kernel): b is processed in base-3 digit passes that cost a, and a parity invariant leaves one way to halt, a pass that runs out of a. No halt in the first 10<sup>14,700</sup> steps (Lean, compiled evaluation).",
+ "summary": "Halts exactly if DeepMind's map stops, now proved here (kernel): b is processed in base-3 digit passes that cost a, and a parity invariant leaves one way to halt, a pass that runs out of a. No halt in the first 10<sup>14,700</sup> steps (Lean, compiled evaluation). Lean's kernel alone: no halt in the first 10^355 steps.",
  "decision": "open"
 }

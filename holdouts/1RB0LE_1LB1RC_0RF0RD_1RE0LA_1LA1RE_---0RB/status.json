@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>Open, probably never halting.</b> The tape is always a row of blocks of 1s separated by <code>00</code>, and the machine treats it as a stack. Lean proves that each round from P(n) = <code>E&gt; 00 1^n 01</code> ends at P(G(n)) for one recursive function: G(x) = (3x+7)/2 for odd x, G(x) = x + G(1 + G(x/2 &minus; 2)) for even x &ge; 8, G(2) = 10. The machine halts exactly when the evaluation meets G(4) (an argument with x + 4 a power of 2), and provably never halts if it meets G(6) (x + 4 = 5&middot;2<sup>a</sup>, a proved endless loop) first. Lean checks 1,500 rounds with neither (the run is then at P(g) with g &ge; 2<sup>397,875</sup>); the C hunter has done 6,448 rounds (n has 4,632,977 bits). A random start of d digits halts in its next round with a frequency that falls roughly like d<sup>&minus;2.3</sup>, so a halt later on looks unlikely; nothing proves it."
  ],
@@ -74,6 +74,12 @@
    "title": "No halt in the first 650 rounds (more than 10<sup>9,700</sup> steps)",
    "text": "The same for 650 P-rounds with <code>native_decide</code>; n then has 16,129 bits. Most rounds grow n by about 3/2, but a deep recursion can multiply its size: round 157 took n from 814 to 7,705 bits.",
    "where": "<code>orbit_native</code>, <code>no_halt_native</code>, <code>native_bound</code>, <code>lean/Orbit.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>4,160</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel itself runs 527,022 sweeps (<code>ks</code> is <code>sweep</code> written for the kernel). Unlike the longer run above, this does not trust the compiler.",
+   "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>"
   },
   {
    "level": "kernel",
@@ -166,6 +172,11 @@
     "level": "trusted",
     "value": "2.95&middot;10<sup>7,514</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
+   {
+    "level": "kernel",
+    "value": "10<sup>4,160</sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
    },
    {
     "level": "kernel",
@@ -264,6 +275,6 @@
   ]
  },
  "family": "block stack machine: P(n) &rarr; P(G(n)), G(x) = (3x+7)/2 for odd x, G(x) = x + G(1 + G(x/2 &minus; 2)) for even x; halts iff the recursion meets G(4)",
- "summary": "An exact block model and its reduction, both proved in Lean: P(n) = E&gt; 00 1<sup>n</sup> 01 goes to P(G(n)) with G(x) = (3x+7)/2 for odd x and x + G(1 + G(x/2 &minus; 2)) for even x; the machine halts iff the recursion meets G(4) (x + 4 a power of 2) and provably never halts if it meets G(6) first. No halt or loop in 1,500 rounds (native_decide) and 6,448 rounds (C hunter, n of 4,632,977 bits).",
+ "summary": "An exact block model and its reduction, both proved in Lean: P(n) = E&gt; 00 1<sup>n</sup> 01 goes to P(G(n)) with G(x) = (3x+7)/2 for odd x and x + G(1 + G(x/2 &minus; 2)) for even x; the machine halts iff the recursion meets G(4) (x + 4 a power of 2) and provably never halts if it meets G(6) first. No halt or loop in 1,500 rounds (native_decide) and 6,448 rounds (C hunter, n of 4,632,977 bits). Lean's kernel alone: no halt in the first 10^4160 steps.",
  "decision": "open"
 }
