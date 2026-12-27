@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "A counter's whole cycle in a few operations",
+ "text": "1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE and 1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD run the same counter with timers. Lean now proves that four passes over one layer of the counter are one pass over the next, so a cycle with exponentially many rounds takes a few operations. Result: no halt in the first 10^1264 steps of either machine, and none in 10^4000 steps of the first by a program. A halt needs six timers to run out together at the right moment; in 16,000 cycles not one did. Both machines stay open.",
+ "rests": "Lean kernel for the law, compiled code for 10^1264 steps, a program for the longer run",
+ "machines": [
+  "1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE",
+  "1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD"
+ ]
+}

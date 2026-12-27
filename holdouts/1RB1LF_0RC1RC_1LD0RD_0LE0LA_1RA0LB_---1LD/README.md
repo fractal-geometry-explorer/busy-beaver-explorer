@@ -164,6 +164,13 @@ twin's folder). The open statement for both, "no overflow with a run of 16 or mo
 the residues of the real orbit's timers, not a property of block lists: see the twin's README, section "The open
 statement is a residue coincidence, not a structural lemma (14 December 2026)".
 
+## No halt in the first 10^1264 steps (27 December 2026)
+
+The twin's `lean/FastCycle.lean` computes a whole overflow cycle in a few operations, and `long_run_B` in its `lean/LongBound.lean` proves (compiled code) that the
+twin started in state B does not halt in its first 10^1264 steps. By `sim_steps` in `lean/Twin.lean` this machine takes at least one step for each step of that run, so
+it does not halt in its first 10^1264 steps either. By a program (`py/fastcycle.py run 10000 2`): more than 10^2500 steps. See the
+[twin's page](../1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/README.md), section "A whole cycle in a few operations".
+
 ## Pages
 
 - [`pages/holdouts/1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD/explainer.html`](../../pages/holdouts/1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD/explainer.html)

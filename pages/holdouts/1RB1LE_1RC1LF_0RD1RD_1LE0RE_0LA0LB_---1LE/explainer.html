@@ -192,14 +192,15 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · 14 December 2026</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · 27 December 2026</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
   <div class="col"><p class="lede">Nobody knows. Started on a blank tape, this machine runs a base-4 counter at the left end of its tape; each overflow sends the head to a stack of timers on the right, which run down at rates 9, 24, 96, … This page runs the real machine and explains the counter.</p></div>
   <div class="facts">
+    <div class="fact"><span class="ev c">Computed</span><b>10<sup>4,000</sup> steps</b><span class="small">No halt; the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>9 rules</b><span class="small">Counter rounds and the E-chain, proved for all lengths.</span></div>
-    <div class="fact"><span class="ev c">Computed</span><b>8.56&middot;10<sup>262</sup> steps</b><span class="small">No halt (region-memo accelerator); the deepest run in the ledger below.</span></div>
+    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>1264</sup> steps</b><span class="small">No halt, proved in Lean with compiled code; more than 10<sup>4000</sup> steps by a program.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>twin</b><span class="small">1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD halts exactly when this machine, started in state B, halts.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>bouncer</b><span class="small">The tape 0 (110)<sup>n</sup> 1 never halts, for every n.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>120,000+ lists</b><span class="small">One overflow cycle from each: a list again or the bouncer, never a halt.</span></div>
@@ -220,7 +221,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#shape">The shape of the run</a><a href="#counter">A base-4 counter</a><a href="#timers">Timers that run down</a><a href="#map">From one overflow to the next</a><a href="#timermap">The timer map, and what a run-out does</a><a href="#cycles">Every list comes back</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#shape">The shape of the run</a><a href="#counter">A base-4 counter</a><a href="#timers">Timers that run down</a><a href="#map">From one overflow to the next</a><a href="#timermap">The timer map, and what a run-out does</a><a href="#cycles">Every list comes back</a><a href="#fast">A cycle in a few operations</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -409,10 +410,16 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 </script>
 
 </section>
+<section id="fast">
+  <span class="eyebrow">The long run</span>
+  <h2>A cycle in a few operations</h2>
+<p>From one overflow to the next the counter needs an exponential number of rounds. But the rounds nest: four passes over one layer of the counter are one pass over the layer behind it. Lean proves this for all sizes. So a whole cycle can be computed layer by layer, with about as many operations as there are timers.</p>
+<p>A program followed 16,000 cycles this way, more than 10<sup>4000</sup> steps. A halt needs about six neighbouring timers that run out on the last pass of the same cycle. Not a single one did.</p>
+</section>
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>14 December 2026 The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>27 December 2026 The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -447,6 +454,9 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>lean/SixLaw.lean</code>, <code>lean/Cycle.lean</code>, <code>py/sixlaw_lean.py</code>, <code>py/listmap.py</code>; README, section “Runs of 6 in Lean”</div></div><div><b>The list map handles overflows with runs of 6</b><p><code>overflow_law_runs6</code>: from a left-end visit whose runs are all 2, 4 or 6 the machine reaches the left-end visit with the runs <code>ovfF6 x</code>. The list map <code>stepL</code> uses it, so <code>never_halts_of_listmap</code> and <code>never_halts_B_of_listmap</code> now leave open only an overflow with an even run of 8 or more. Axioms propext and Quot.sound; <code>ovfF6</code> also agrees with the machine on 3,000 random tapes.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/residues.py</code>, <code>c/vcycle.c</code>; README, section “The open statement is a residue coincidence”</div></div><div><b>The open statement is a residue coincidence</b><p>Each cycle lowers the timer at place j by exactly D(j) = 2·4<sup>j</sup>, so its residue mod D(j) is fixed between refills and decides whether its run-out leaves a −1 timer. Overflow vectors of runs 2 and 4 with adjacent timers at residue D − 1 give a run 8 (two timers), 12 (four) or 16 (six) after one cycle of the Lean list map, and the machine halts from the overflow with the run 16 (direct simulation). Perturbed real vectors (2,000, up to 14 cycles each) give 43 overflows with a run 6 in at most 28,000 cycles and no run of 8. The real run's inner timers have stayed at least 2 below residue D − 1 in 40 cycles from either start.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>lean/EightLaw.lean</code>, <code>lean/Cycle.lean</code>, <code>py/eightlaw_lean.py</code>, <code>py/listmap.py</code>; README, section “Runs of 8 to 14 in Lean”</div></div><div><b>The list map handles overflows with runs of 8 to 14</b><p><code>overflow_law_runs8</code>: from a left-end visit whose runs are 2, 4, ..., 14 the machine reaches the left-end visit with the runs <code>y</code> whenever <code>ovfF8 x = some y</code>. Two to five blocks of a single 1 send the sweep back into the part already swept, which always starts (110)<sup>V</sup> 1 0 1; on runs the first run 1 after the leading runs 2 merges with the next run, and with four or five blocks (runs 12 and 14) the merged part's first run is lowered by one and scanned like a round up to its first odd run. If it has none, the machine halts and <code>ovfF8</code> is <code>none</code> (smallest cases [12, 14, 2] and [14, 14, 2]). <code>stepL</code> uses it, so <code>never_halts_of_listmap</code> and <code>never_halts_B_of_listmap</code> now leave open only an overflow with an even run of 16 or more (six adjacent timers running out on the last pass of one cycle) or one of those halting overflows. Axioms propext and Quot.sound; <code>ovfF8</code> also agrees with the machine on 13,000 random tapes.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>layer</code>, <code>jumps_reach</code>, <code>lean/FastCycle.lean</code></div></div><div><b>Four passes over one layer are one pass over the next</b><p>A round of the list map is one pass over the runs. Four passes over 1, 2<sup>m</sup>, z are one pass over z and use up one of the m runs 2, for all sizes. So a whole overflow cycle, with about 2<sup>V</sup> rounds, can be computed with about as many operations as there are timers.</p></div></div>
+    <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>long_run_A</code>, <code>lean/LongBound.lean</code></div></div><div><b>No halt in the first 10<sup>1264</sup> steps</b><p>10,000 overflow cycles, computed with the layer law and evaluated by compiled code in about 90 seconds. The first 7&middot;10<sup>22</sup> steps by the kernel alone.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/fastcycle.py</code></div></div><div><b>No halt in the first 10<sup>4000</sup> steps</b><p>16,000 overflow cycles by a program that agrees with the list map round by round on 1,832 random overflows. No timer ran out on its last pass, and in the deep part two neighbouring timers never came near it together.</p></div></div>
     <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. In Lean the machine never halts if the list map from [1, 2, 1] never meets an overflow with an even run of 16 or more (six adjacent timers of −1) or a halting overflow with a run 12 or 14 (a run 14 right after another run of 10 or more). Runs of 6 are covered since 8 December, runs of 8 to 14 since 14 December. Whether such an overflow ever comes depends on the residues of the real run's timers at their refills: the statement is an orbit question, and the lemma-odds class is V.</p></div></div>
 </section>
 <section id="check">
@@ -454,7 +464,9 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <h2>Commands</h2>
   <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/lean/check.sh
-gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE 1000000000</code></pre>
+gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE 1000000000
+python3 holdouts/1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/py/fastcycle.py check
+holdouts/1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/lean/check_long.sh</code></pre>
 </section>
 <footer class="foot">
   <p>Built by <code>tools/pages/build_explainer.py</code> from <code>holdouts/1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/status.json</code>; edit that file and rebuild rather than editing this page.</p>

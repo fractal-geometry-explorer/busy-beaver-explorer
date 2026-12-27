@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">14 December 2026</p>
+    <p class="asof">27 December 2026</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The counter rounds, the E-chain that leads to the halting transition and the bouncer are proved in Lean for all lengths, and the machine is reduced in Lean to a map on lists of runs: it never halts if that map never reaches an overflow with an even run of 16 or more, nor a rare halting overflow with a run 12 or 14 (runs 8 to 14 proved on 14 December). That statement is a fact about the real orbit, not about block lists in general (14 December): a run 16 needs six adjacent timers whose residues mod their decrements are all at the last-pass value, and that makes lists of runs 2 and 4 halt. No timer of the real run has yet been at that residue.</p>
+      <p><b>The question is open.</b> The counter rounds, the E-chain that leads to the halting transition and the bouncer are proved in Lean for all lengths, and the machine is reduced in Lean to a map on lists of runs: it never halts if that map never reaches an overflow with an even run of 16 or more, nor a rare halting overflow with a run 12 or 14 (runs 8 to 14 proved on 14 December). That statement is a fact about the real orbit, not about block lists in general (14 December): a run 16 needs six adjacent timers whose residues mod their decrements are all at the last-pass value, and that makes lists of runs 2 and 4 halt. No timer of the real run has run out at that residue in 16,000 cycles (27 December), which is more than 10<sup>4000</sup> steps; Lean proves no halt in 10<sup>1264</sup> steps.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -160,6 +160,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p><code>overflow_law_runs8</code>: from a left-end visit whose runs are 2, 4, ..., 14 the machine reaches the left-end visit with the runs <code>y</code> whenever <code>ovfF8 x = some y</code>. Two to five blocks of a single 1 send the sweep back into the part already swept, which always starts (110)<sup>V</sup> 1 0 1; on runs the first run 1 after the leading runs 2 merges with the next run, and with four or five blocks (runs 12 and 14) the merged part's first run is lowered by one and scanned like a round up to its first odd run. If it has none, the machine halts and <code>ovfF8</code> is <code>none</code> (smallest cases [12, 14, 2] and [14, 14, 2]). <code>stepL</code> uses it, so <code>never_halts_of_listmap</code> and <code>never_halts_B_of_listmap</code> now leave open only an overflow with an even run of 16 or more (six adjacent timers running out on the last pass of one cycle) or one of those halting overflows. Axioms propext and Quot.sound; <code>ovfF8</code> also agrees with the machine on 13,000 random tapes.</p>
         <p class="where"><code>lean/EightLaw.lean</code>, <code>lean/Cycle.lean</code>, <code>py/eightlaw_lean.py</code>, <code>py/listmap.py</code>; README, section “Runs of 8 to 14 in Lean”</p>
       </div>
+      <div class="card">
+        <h3>Four passes over one layer are one pass over the next</h3>
+        <p>A round of the list map is one pass over the runs. Four passes over 1, 2<sup>m</sup>, z are one pass over z and use up one of the m runs 2, for all sizes. So a whole overflow cycle, with about 2<sup>V</sup> rounds, can be computed with about as many operations as there are timers.</p>
+        <p class="where"><code>layer</code>, <code>jumps_reach</code>, <code>lean/FastCycle.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -167,6 +172,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>1264</sup> steps</h3>
+        <p>10,000 overflow cycles, computed with the layer law and evaluated by compiled code in about 90 seconds. The first 7&middot;10<sup>22</sup> steps by the kernel alone.</p>
+        <p class="where"><code>long_run_A</code>, <code>lean/LongBound.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -231,6 +241,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Each cycle lowers the timer at place j by exactly D(j) = 2·4<sup>j</sup>, so its residue mod D(j) is fixed between refills and decides whether its run-out leaves a −1 timer. Overflow vectors of runs 2 and 4 with adjacent timers at residue D − 1 give a run 8 (two timers), 12 (four) or 16 (six) after one cycle of the Lean list map, and the machine halts from the overflow with the run 16 (direct simulation). Perturbed real vectors (2,000, up to 14 cycles each) give 43 overflows with a run 6 in at most 28,000 cycles and no run of 8. The real run's inner timers have stayed at least 2 below residue D − 1 in 40 cycles from either start.</p>
         <p class="where"><code>py/residues.py</code>, <code>c/vcycle.c</code>; README, section “The open statement is a residue coincidence”</p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>4000</sup> steps</h3>
+        <p>16,000 overflow cycles by a program that agrees with the list map round by round on 1,832 random overflows. No timer ran out on its last pass, and in the deep part two neighbouring timers never came near it together.</p>
+        <p class="where"><code>py/fastcycle.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -267,7 +282,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/lean/check.sh
-gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE 1000000000</code></pre>
+gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE 1000000000
+python3 holdouts/1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/py/fastcycle.py check
+holdouts/1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/lean/check_long.sh</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/status.json</code>; edit that file and rebuild rather than editing this page.</p>
