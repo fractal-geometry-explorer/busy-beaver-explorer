@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two base-4 counters: the counter itself can halt",
+ "text": "1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF and 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF share one table and count in base 4 with walls between blocks. So far a halt seemed to need a shape never seen. Lean now proves that an ordinary tape of this counter halts, after 9,592,168 steps. It happens when a block of irregular length runs out between two walls, and both real runs carry such blocks. Both machines stay open.",
+ "rests": "native",
+ "machines": [
+  "1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF",
+  "1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF"
+ ]
+}
