@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "negative",
+ "title": "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF: no finite rule found that excludes the halt",
+ "text": "Tapes of the run changed on purpose almost never halt, which suggests a simple reason why the machine does not. A search with two learned automata did not find one: it kept growing from all four starts, and also for the left end of the tape alone, where the difficulty sits. The question stays open.",
+ "rests": "Trusted computation (the counts and the search); nothing is proved",
+ "machines": [
+  "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF"
+ ]
+}
