@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 2 cells) finds no halt in the first 10<sup>15</sup> steps; the jump map in C finds no halt in the first 8.1&middot;10<sup>29</sup> steps, and the pass map in C none in the first 6.5&middot;10<sup>32</sup>, and the closed pass map in C none in the first 3.7&middot;10<sup>41</sup> (1.5&middot;10<sup>14</sup> passes).",
+  "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>, and, with the exact step counts of the frame map and its jumps, in the first 5.2&middot;10<sup>25</sup> steps; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 2 cells) finds no halt in the first 10<sup>15</sup> steps; the jump map in C finds no halt in the first 8.1&middot;10<sup>29</sup> steps, and the pass map in C none in the first 6.5&middot;10<sup>32</sup>, and the closed pass map in C none in the first 3.7&middot;10<sup>41</sup> (1.5&middot;10<sup>14</sup> passes).",
   "<b>What Lean proves.</b> The whole frame map: 8 tape shapes, 78 cases, each proved for all sizes by a symbolic run (<code>next_sound</code>), and the cases where the map is undefined halt (<code>none_halts</code>). So the machine halts from blank tape if and only if the map, iterated from the frame the run reaches after 2 steps, reaches one of those cases (<code>halts_iff</code>). By <code>native_decide</code> the first 10<sup>8</sup> frames (about 4.5&middot;10<sup>11</sup> machine steps) do not. With whole sweeps taken as one jump (<code>lean/Jump.lean</code>), <code>native_decide</code> extends this to 1.5&middot;10<sup>14</sup> frames, and five halting rows are proved: a halt needs a zigzag to start exactly on one of them. <code>lean/Pass.lean</code> proves the whole pass from one zigzag start to the next as one affine map away from those rows, and extends the check to 3.9&middot;10<sup>15</sup> frames. <code>lean/Close.lean</code> closes the pass map: every pass near the boundary is one of 89 more affine cases or a halting row, so <b>the machine halts iff the orbit of <code>y(3, 0, 5)</code> under one total map on three numbers lands on <code>y(a, j, a/3 + 2)</code> or <code>Y(a, j, a/3 + 3)</code> with <code>a &equiv; 1 mod 3</code></b> (<code>halts_iff_row</code>). Whether it ever does is open.",
   "<b>Halting starts are rare, and that is proved.</b> Of the zigzag starts y(a, 0, 5) with a below 2<sup>1,000,000</sup>, fewer than one in 10<sup>14,000</sup> halts within 300,000 passes (Lean, kernel). The blank tape gives a = 3, and the theorem does not decide that one."
  ],
@@ -126,6 +126,18 @@
    "where": "<code>lean/Jump.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The exact step count of every case, sweep and zigzag",
+   "text": "Each of the 78 cases of <code>next</code> takes exactly the number of steps of its pieces (<code>cost</code>, <code>next_cost</code>). A w or W sweep of k steps takes 6k steps, a u or U sweep 4k, and k zigzag rounds from <code>y(a+3k, j, r+1+k)</code> (or Y) take 4k<sup>2</sup> + (4j + 5)k. Following the orbit from blank tape with the jumps of <code>jump</code> and adding up the counts gives a run of the machine of that length (<code>runs_of_go</code>); 10,000 jumps, 816,911,523 steps, are evaluated by the kernel.",
+   "where": "<code>cost</code>, <code>next_cost</code>, <code>w_sweep_c</code>, <code>u_sweep_c</code>, <code>y_zigzag_c</code>, <code>cjump</code>, <code>runs_of_go</code>, <code>no_halt_kernel</code>, <code>lean/Cost.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 5.2&middot;10<sup>25</sup> steps",
+   "text": "4&middot;10<sup>9</sup> jumps of the frame map from blank tape (whole sweeps, whole zigzags and single cases), with their exact step counts added up, evaluated by compiled code: 51,708,478,781,070,741,743,872,231 steps, all without a halt. About 15 minutes; not part of <code>check.sh</code>. <code>c/frun.c</code> prints the same count after the same jumps.",
+   "where": "<code>no_halt_long</code>, <code>lean/Long.lean</code>, <code>lean/check_long.sh</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 8.1&middot;10<sup>29</sup> steps (the jump map)",
    "text": "<code>c/frun.c</code> iterates the jump map with 64-bit sizes and 128-bit step counts (the 78 cases generated from the Lean files by <code>py/gen_c.py</code>; every jump checked case by case by <code>frun check</code> and against the Lean cases by <code>py/check_frun.py</code>): 1.0&middot;10<sup>11</sup> jumps, 1.5&middot;10<sup>20</sup> frames, 8.1&middot;10<sup>29</sup> machine steps, no halt.",
@@ -213,6 +225,8 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/lean/check.sh",
+  "holdouts/1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/lean/check_long.sh   # about 15 minutes after compiling",
+  "gcc -O2 -o frun holdouts/1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/c/frun.c -lm && ./frun run 4000000000 4000000000   # the same step count",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD 1000000000",
   "python3 holdouts/1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/py/framemap.py verify 26",
   "gcc -O2 -o mrun holdouts/1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/c/mrun.c && ./mrun 1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD 2 1000000000000000",
@@ -275,8 +289,8 @@
    },
    {
     "level": "native",
-    "value": "10<sup>7</sup> steps",
-    "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
+    "value": "5.2&middot;10<sup>25</sup> steps",
+    "text": "No halt, proved in Lean: 4&middot;10<sup>9</sup> jumps of the frame map with their exact step counts; the first 8&middot;10<sup>8</sup> by the kernel alone."
    },
    {
     "level": "trusted",

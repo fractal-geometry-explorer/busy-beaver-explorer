@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB0RC_1LC1RE: no halt in 5.2·10^25 steps, proved",
+ "text": "Lean already proved that 1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD halts exactly when its frame map reaches an undefined case, but its proved run was only 10^7 steps (1.5·10^14 frames). Every case of the map and every whole sweep and zigzag now has an exact step count in Lean, and 4,000,000,000 jumps from blank tape add up to 51,708,478,781,070,741,743,872,231 steps with no halt. The machine stays open; trusted runs of the map go much further.",
+ "rests": "Lean, native_decide (compiled evaluation of 4,000,000,000 jumps)",
+ "machines": [
+  "1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD"
+ ]
+}
