@@ -102,6 +102,16 @@ step later.
   - **`halts_iff_H : HaltsFromBlank ↔ ∃ n s, orbitFrom (.z 44) n = some s ∧ InH s`**.
   Axioms: propext, Classical.choice, Quot.sound only.
 - `lean/Orbit.lean`: no halting state in the first 300 resets of the orbit of 44 (kernel), 10,000 (`native_decide`).
+- `lean/ClosedMap.lean` (27 December 2026): **one reset in closed form**, `G t` for t >= 6 (restarts followed):
+  - t even: `G t = 3t/2 + 1 + 2 (t/2 mod 2)`;
+  - t odd: with `e = (t + 11)/2`, `s` least with `e + s + 2 <= 2^(s+3)`, `P = e + s`, `B = 2^(s+2)`: halt if `P = B`;
+    `6B + s - 5 + 2 (s mod 2)` if `P = 2B - 2` (restart); else `P + 2B - 7 + 2 (P mod 2)`.
+
+  The loop of `F` is summed up in `chain_last`; `G_sem`, `G_grows` (t always grows),
+  **`halts_iff_G : HaltsFromBlank ↔ ∃ n, iterG n 44 = none`**, and `even_long`: the reset of an even block takes at least
+  `12 floor((t-4)/4)^2` steps. `py/closed_map.py check 200000` compares `G` with `F`.
+- `lean/ClosedLong.lean` (`lean/check_long.sh`, `native_decide`, 5 minutes): 2,500,000 resets, **no halt in the first
+  10^585,000 steps** (t then has 972,351 bits).
 - `lean/Rules.lean`: the round-1 sweep rules (`rule0`, `rule1`) from `bbtools.cycles`.
 
 ## Status

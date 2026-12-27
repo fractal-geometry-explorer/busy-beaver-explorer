@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "A bouncer's reset map in closed form, checked past 10^585,000 steps",
+ "text": "The tape of 1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA is, again and again, one solid block of ones, and the machine halts only if the length of the block is one of the rare numbers 3, 17, 47, 109, 235, ... Lean now gives the next length by a short formula, where before a loop had to be followed. With it Lean checks 2,500,000 blocks in a row: none has a halting length, so the machine does not halt in its first 10^585,000 steps (10^29,359 before, by a program without proof). It stays open. The chance that a later block hits a halting length is tiny, but nothing excludes it.",
+ "rests": "Lean kernel (ClosedMap); the 2,500,000 resets by Lean native_decide (ClosedLong)",
+ "machines": [
+  "1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA"
+ ]
+}
