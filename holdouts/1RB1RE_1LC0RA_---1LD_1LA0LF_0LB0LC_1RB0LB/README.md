@@ -388,6 +388,26 @@ gcc -O2 -o /tmp/endclose holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/en
 python3 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/endclose.py 2 -1 100 16 9 < /tmp/arrivals.txt   # 4 s (-2: 4 min)
 ```
 
+## Turns with the pieces in front chosen as the head needs them (27 December 2026)
+
+This section drops both the fixed fillers and the stoppers that the earlier turn tests put in front. `c/turnall.c` runs each of the 67 real endings and chooses the pieces in front only when the head needs them. Each time the head is about to move left of the cells written so far, the program puts a new piece there, once for every piece of the set, and goes on with each choice. So the search covers every list of pieces, of any length, with piece sizes bounded (a ≤ 12, k ≤ 7).
+
+**When the turn is over.** On untouched pieces of I0 the leftward sweep always reaches the last cell of the next piece in state D. That held at 6,000 of 6,000 pieces on random tapes. From there the proved rules `left_D`, `enter_block`, `walk4` and `edge_*` carry it left, one piece after another, without ever turning. So a branch is finished, without a halt, when the head reaches the last cell of a newly chosen piece in state D. Unlike the stoppers of `c/turnex.c`, this criterion rests on the Lean rules.
+
+| pieces | depth limit | branches finished clean | halts | branches still going at the limit |
+|---|---|---|---|---|
+| 25 of I0 | 4 pieces | 3,533,975 | 0 | 3,672,500 |
+| the same and (2, 1) | 4 pieces | 4,031,222 | 0 | 4,644,120 |
+| the same, (2, 1) and (8, 1) | 4 pieces | 4,709,583 | 3,942 | 5,008,878 |
+
+The clean branches end after reading 1 piece (225), 2 (15,625), 3 (237,500) or 4 (3,280,625) in the first row. Every list that the turn reads in full within 4 pieces is safe. With (8, 1) allowed, halts come at once, for example `E 15 10` behind `(2, 1) (2, 5) (8, 1) (8, 7)`.
+
+**Why this does not finish yet.** About half of the branches at each depth are still in a cascade: a defect is walking left. With 25 choices per piece their number grows by about 12 times per piece, so the search cannot be run to the end piece by piece. To finish it, the states of a cascade have to be merged. By the rules `odd_3` and `odd_3_k1`, a defect passes a piece the same way whatever its size, and the A sweep that comes back after a bounce reads run lengths only mod 3 (`right_sweep`). So the next step is a cascade search on pieces with their counters cut off, as in `py/bulkinv.py`, instead of on cells.
+
+```sh
+gcc -O2 -o /tmp/turnall holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/turnall.c && /tmp/turnall 12 7 0 4 < /tmp/arrivals.txt   # 30 s
+```
+
 ## First look
 
 Growth class **sqrt/sqrt** (left: sqrt, exponent 0.501; right: sqrt,

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Turns of a pair-list machine against every list in front, to a depth of 4 pieces",
+ "text": "For 1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB a search that chooses the pieces in front only as the head reads them, and stops at a point after which the proved sweep rules apply, finds no halt from the real endings to a depth of 4 pieces; about half the branches are still in a cascade there, which needs a cascade search on pieces to finish.",
+ "rests": "heuristic tests (C), exhaustive to a depth of 4 pieces",
+ "machines": [
+  "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB"
+ ]
+}
