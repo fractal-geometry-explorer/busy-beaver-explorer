@@ -44,6 +44,13 @@ the right end (even).
 * `halts_iff_map`: the machine halts from blank tape iff the orbit of this map stops.
 * `halts_iff_mersenne`: it halts iff the orbit reaches `([2^(k+1) − 1], R)` with R not empty: **one block of length 2^(k+1) alone on the left**.
 
+* `no_halt_long` (`lean/Long.lean`, native): **no halt in the first 4·10^25 steps.** `lean/Cost.lean` (kernel)
+  gives every move its exact step count (`mcost`, `cost_rel`): moving two 1s of a left block of a + 3 ones takes 2a + 11
+  steps, so halving a block of 2q + e + 1 ones takes 2q² + (2e + 9)q (`halveC`), and pouring the right half R back to
+  the left takes 1 + Σ(e + 4) over its blocks (`pourC`). `go` follows the orbit from blank tape and adds up the counts;
+  `runs_of_go` turns the total into a run of the machine. 2·10^9 moves, evaluated with compiled code
+  (`lean/check_long.sh`, about 8 minutes, not part of `check.sh`), take 41,583,223,558,633,825,637,555,658 steps.
+
 The rules in smaller moves are DeepMind's (see [`OUTSIDE.md`](OUTSIDE.md)).
 
 ## How likely is a halt?
@@ -72,7 +79,7 @@ Two halting transitions, C1 and E0. Lean (`lean/LeftEdge.lean`, a closed tape la
 
 ## Status
 
-**Open.** Lean: `lean/LeftEdge.lean` with `lean/EdgeCert.lean` (a closed tape language of windows of 6 cells from `bbtools.ctl`; closure and halting check by `native_decide`, the automaton lemmas by the kernel): every halt from blank tape has exactly `1 1 1 1 1` and then blank tape to the left of the head (`halt_left`). Plus the generated `lean/Blank.lean`.
+**Open.** Lean: `lean/LeftEdge.lean` with `lean/EdgeCert.lean` (a closed tape language of windows of 6 cells from `bbtools.ctl`; closure and halting check by `native_decide`, the automaton lemmas by the kernel): every halt from blank tape has exactly `1 1 1 1 1` and then blank tape to the left of the head (`halt_left`). Plus the generated `lean/Blank.lean`. `lean/Cost.lean` and `lean/Long.lean`: no halt in the first 4·10^25 steps (exact step counts of 2·10^9 moves of the block map; `lean/check_long.sh`, about 8 minutes).
 Deciders tried without success: `bbtools.ctl` with windows K = 2..6 (no closed language without halts), `ngramcps`
 with widths 2..6, plain and with `-H 2`, `-H 3`, `-U`.
 
