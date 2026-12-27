@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "A three-counter map with its rows of doublings at once: no halt in 10^200,000 steps, proved in Lean",
+ "text": "1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD is a proved map on three counters. A round makes about as many doublings as its largest counter has binary digits. They are now made in one step, so Lean can follow the run from blank tape much further: no halt in the first 10^200,000 steps, before it was 10^5,900. The machine stays open.",
+ "rests": "Lean with native_decide (no_halt_leaps)",
+ "machines": [
+  "1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD"
+ ]
+}
