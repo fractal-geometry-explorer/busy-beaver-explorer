@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 3 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and looks hard.</b> The run is a sequence of <em>epochs</em>; each multiplies a counter <i>Y</i> by about 5/2 (<i>Y</i> &rarr; 5&lfloor;<i>Y</i>/2&rfloor; + <i>c</i>, <i>c</i> &isin; {0, 5, 10}) and lets a carry, steered by the parity of <i>Y</i>, rewrite the front of a tail of digits. The machine can halt only if a carry runs through the whole tail. For some parity sequences that happens within ten epochs, so no argument that ignores the parities can work; along the real run the tail has grown to 1,311 digits by epoch 4,000 and no carry has gone deeper than three digits. Lean proves the rounds of an epoch, the epoch itself by induction, and several reset shapes."
+  "<b>The question is open, and looks hard.</b> The run is a sequence of <em>epochs</em>; each multiplies a counter <i>Y</i> by about 5/2 (<i>Y</i> &rarr; 5&lfloor;<i>Y</i>/2&rfloor; + <i>c</i>, <i>c</i> &isin; {0, 5, 10}) and lets a carry, steered by the parity of <i>Y</i>, rewrite the front of a tail of digits. Lean now proves this for every tail, so the machine halts from blank tape exactly if one explicit map of (<i>Y</i>, tail) reaches a halting epoch. The map does not halt in its first 2<sup>24</sup> epochs, which is more than 10<sup>13,352,000</sup> steps. The machine can halt only if a carry runs through the whole tail. With the same first tail, some other counters do halt within ten epochs, so no argument that ignores the value of <i>Y</i> can work."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": -840,
-  "p_ever": "about 10^-840 (rough)",
+  "asof": "27 December 2026",
+  "log10_p_ever": -3500000,
+  "p_ever": "about 10^-3,500,000 (rough)",
   "p_hunt": "negligible",
   "outlook": "negligible",
   "route": "proof",
   "target": "word",
   "model": "A halt needs a reset carry to run through the whole tail of digits; with the parity of Y as a fair coin the carry depth has an exponential tail, while the tail grows by one digit every three epochs.",
   "proof": "A finite word state must reach a halting word; the model expects a halt.",
-  "basis": "new: status claim 'Why it probably never halts' says depth >= 5 occurs a few times in 5,000 epochs, i.e. about 6*10^-4 per epoch, so about 0.23 per digit; across the 1,311 digits present at epoch 4,000 that is 0.23^1311, about 10^-844, and later epochs add less (the tail keeps growing). The per-digit rate is extrapolated from depths 3 to 5 only.",
+  "basis": "0.23 per digit of carry depth (depth >= 5 occurs a few times in 5,000 epochs, i.e. about 6*10^-4 per epoch; extrapolated from depths 3 to 5 only). Lean's 2^24 epochs pass without a halt; the tail then has about 0.33 digits per epoch, 5.5 million digits, so 0.23^5,500,000, about 10^-3,500,000, and later epochs add less.",
   "confidence": "low"
  },
  "claims": [
@@ -77,6 +77,30 @@
    "where": "<code>reset_even</code>, <code>reset_odd3</code>, <code>carry_one</code>, <code>carry_three</code>, <code>lean/Rules.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "Every reset, for every tail",
+   "text": "When the counter runs out the machine stands on the right of a wall of a's, with the tail in front of it. The run that follows is a run on the right of that wall alone. It leaves to the left in state B on a 1, and then comes back in state D with two more a's in the wall, or in state C on <code>11</code>, and then the next epoch starts. It leaves in no other way, for any tail: an invariant with six classes of left words and the next three cells, 72 situations in all, is checked by the kernel.",
+   "where": "<code>safe</code>, <code>exit_b</code>, <code>exit_c</code>, <code>emap_next</code>, <code>lean/Reset.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Halting is a question about one explicit map",
+   "text": "An epoch is a map (Y, T) &rarr; (5&lfloor;Y/2&rfloor; + c, T') in which c and T' depend only on the tail T and on the parity of Y. The machine halts from blank tape if and only if this map, started at Y = 5 with the tail <code>1^5 (01)^8 1^4 01</code>, reaches an epoch that halts. The same holds from every counter Y &ge; 2 and every finite tail.",
+   "where": "<code>halts_iff</code>, <code>halts_iff_iter</code>, <code>lean/Reset.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>13,352,000</sup> steps (2<sup>24</sup> epochs)",
+   "text": "k epochs see only Y mod 2<sup>k</sup> (<code>iter_shift</code>, kernel), so many epochs are made by halving, with the big number touched only a few times. 2<sup>24</sup> = 16,777,216 epochs of the proved map pass without a halt, and the epoch after them takes more than 10<sup>13,352,000</sup> steps. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_long.sh</code>, about two minutes, 4.3 GB). This is a bounded run and says nothing about later steps.",
+   "where": "<code>epoch_long</code>, <code>lean/EpochLong.lean</code>, <code>lean/EpochFast.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Tails and counters that do halt",
+   "text": "A tail that is one block of ones halts within one epoch whenever its length has the parity of Y. With the tail of the real run's own first epoch, every counter 512 + 1024 a halts in its tenth epoch (the real counter is 5). So a proof that the machine runs forever must use the value of Y, not only the tail.",
+   "where": "<code>halts_ones</code>, <code>lean/Reset.lean</code>; <code>halts_T0</code>, <code>lean/EpochFast.lean</code>"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>4,190</sup> steps (checked accelerated simulator)",
    "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>4,190</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
@@ -121,13 +145,15 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Equivalent to: does a reset carry ever run through the whole tail of digits (and then read <code>1 0 0</code> in state D)?",
+   "text": "Equivalent to: does the epoch map, started at Y = 5 with the tail <code>1^5 (01)^8 1^4 01</code>, ever reach a halting epoch? That needs a reset whose run on the right goes through the whole tail.",
    "where": ""
   }
  ],
  "check": [
   ". /etc/profile.d/lean.sh",
   "holdouts/1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD/lean/check.sh",
+  "holdouts/1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD/lean/check_long.sh     # 2^24 epochs of the proved map (native_decide, about 2 minutes, 4.3 GB)",
+  "python3 holdouts/1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD/py/zonemap.py 1500     # the proved map in Python, against epochs.py",
   "python3 holdouts/1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD/py/epochs.py --check 14     # the epoch map against the machine",
   "python3 holdouts/1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD/py/epochs.py 4000           # epochs: k, Y mod 2, digits of Y, tail length, carry depth",
   "holdouts/1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD/lean/check_big.sh"
@@ -136,9 +162,14 @@
   "lede": "Nobody knows, and the reason is a number-theory puzzle in disguise. The machine keeps a counter that grows by a factor of about 5/2 each epoch; whether the counter is odd or even decides how a carry ripples into a tail of digits. It halts only if one carry ever runs all the way through that tail.",
   "facts": [
    {
-    "level": "trusted",
-    "value": "2.91&middot;10<sup>78,053</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2)."
+    "level": "native",
+    "value": "10<sup>13,352,000</sup> steps",
+    "text": "No halt, proved in Lean: 2<sup>24</sup> epochs of the proved map (compiled evaluation)."
+   },
+   {
+    "level": "kernel",
+    "value": "halts &hArr; map halts",
+    "text": "Proved in Lean: the machine halts exactly if one explicit map of counter and tail reaches a halting epoch."
    },
    {
     "level": "trusted",
@@ -149,11 +180,6 @@
     "level": "trusted",
     "value": "4,000 epochs",
     "text": "No halt; counter Y has 1,593 decimal digits, the tail 1,311 digits."
-   },
-   {
-    "level": "native",
-    "value": "10<sup>4,190</sup> steps",
-    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "kernel",
@@ -189,7 +215,7 @@
     "html": [
      "<p>Everything happens left of the start. Write <code>a</code> for the pair <code>01</code>. At the start of an <em>epoch</em> the tape reads</p>",
      "<pre><code>0^inf 1 B&gt; 1 01 0101 1^5 a^Y | 1^(5d1) a^e1 | 1^(5d2) a^e2 | ... | 1^4 a</code></pre>",
-     "<p>a <em>counter</em> of Y a's, then a <em>tail</em> of digits (d, e) = <code>1^(5d) a^e</code> ending in the fixed word <code>1^4 a</code>. From blank tape the first epoch starts at step 494 with Y = 5 and tail (1,8).</p>"
+     "<p>a <em>counter</em> of Y a's, then a <em>tail</em> of digits (d, e) = <code>1^(5d) a^e</code> ending in the fixed word <code>1^4 a</code>. From blank tape the first epoch starts after 495 steps with Y = 5 and tail (1,8).</p>"
     ]
    },
    {
@@ -207,7 +233,8 @@
     "heading": "The reset: halve, and carry",
     "html": [
      "<p>When the counter is empty, one sweep turns the block of 10j+5 ones into a's again: two ones per a, so the new counter is about half the block, <b>Y' = 5&lfloor;Y/2&rfloor; + c</b> with c &isin; {0, 5, 10}. Then the sweep runs on into the tail. It passes a digit only if its block of ones is odd and it has exactly one a; otherwise it turns back and rewrites the digits it passed and the one it stopped at. Which digits it meets first depends on the parity of Y: for even Y the counter's <code>1^5</code> merges with the first digit, for odd Y one digit (1,1) is left in front.</p>",
-     "<table class=\"tbl\"><thead><tr><th>front before the reset</th><th>after</th><th>c</th></tr></thead><tbody><tr><td>(2k+2, e+1)</td><td>(2k+3, e)</td><td>0</td></tr><tr><td>(3, e+3)</td><td>(1,4) (1, e+1)</td><td>5</td></tr><tr><td>(1,1) (1, e+3)</td><td>(2,2) (1, e+1)</td><td>0</td></tr><tr><td>(1,1) (3, e+3)</td><td>(2,7) (1, e+1)</td><td>0</td></tr></tbody></table><p>(proved in Lean for all j, k, e; the full table is computed by <code>py/epochs.py</code>, which runs the reset on the real machine.)</p>"
+     "<table class=\"tbl\"><thead><tr><th>front before the reset</th><th>after</th><th>c</th></tr></thead><tbody><tr><td>(2k+2, e+1)</td><td>(2k+3, e)</td><td>0</td></tr><tr><td>(3, e+3)</td><td>(1,4) (1, e+1)</td><td>5</td></tr><tr><td>(1,1) (1, e+3)</td><td>(2,2) (1, e+1)</td><td>0</td></tr><tr><td>(1,1) (3, e+3)</td><td>(2,7) (1, e+1)</td><td>0</td></tr></tbody></table><p>(proved in Lean for all j, k, e; the full table is computed by <code>py/epochs.py</code>, which runs the reset on the real machine.)</p>",
+     "<p>The table shows examples. Lean also proves the reset for <em>every</em> tail (<code>lean/Reset.lean</code>): once the counter is empty, all that matters is a run of the machine on the right of a wall of a's. That run can leave to the left in two ways only. In state B it comes back with two more a's in the wall; in state C the epoch is over. So c and the new tail depend only on the old tail and on the parity of Y, and the machine halts exactly if this map does.</p>"
     ]
    },
    {
@@ -224,12 +251,13 @@
     "eyebrow": "The open question",
     "heading": "Where it could halt",
     "html": [
-     "<p>The only halting transition is F reading 0, and F is entered only from <code>D&gt; 1 0</code>; the sweep halts exactly when it meets <code>1 0 0</code>, i.e. if it passes every digit of the tail and arrives at the right end out of step. That needs a long run of special parities of Y. If we pick the parities ourselves, we can make the machine halt within ten epochs of the real start; the real parities come from Y &rarr; 5&lfloor;Y/2&rfloor; + c, a sequence of the same kind as Mahler's 3/2 problem, about which nothing is known. Treating them as coin flips, the carry reaches depth 5 a few times in 5,000 epochs and the tail is already 1,311 digits long, so a halt is extremely unlikely, but it is not excluded.</p>"
+     "<p>The only halting transition is F reading 0, and F is entered only from <code>D&gt; 1 0</code>; the sweep halts exactly when it meets <code>1 0 0</code>, i.e. if it passes every digit of the tail and arrives at the right end out of step. That needs a long run of special parities of Y. If we pick the parities ourselves, we can make the machine halt within ten epochs of the real start; the real parities come from Y &rarr; 5&lfloor;Y/2&rfloor; + c, a sequence of the same kind as Mahler's 3/2 problem, about which nothing is known. Treating them as coin flips, the carry reaches depth 5 a few times in 5,000 epochs and the tail is already 1,311 digits long, so a halt is extremely unlikely, but it is not excluded.</p>",
+     "<p>Lean proves two examples of tails that do halt. A tail that is one block of ones halts at once when its length has the parity of Y. And with the real run's own first tail, the counters 512, 1536, 2560, ... halt in their tenth epoch, while the real run starts with 5. The real run has been followed in Lean for 2<sup>24</sup> epochs, more than 10<sup>13,352,000</sup> steps, without a halt.</p>"
     ]
    }
   ]
  },
  "family": "5/2 Collatz-like counter feeding a carry chain",
- "summary": "Epochs: a counter Y of a's is turned into 5Y ones and back into about 5Y/2 a's; the parity of Y (a Mahler-like 5/2 sequence) drives a carry into a growing tail of digits. Halts only if the carry ever runs to the end of the tail; open. Deepest run so far: no halt in 1.49&middot;10<sup>193,089</sup> steps (region-memo accelerator).",
+ "summary": "Epochs: a counter Y of a's is turned into 5Y ones and back into about 5Y/2 a's; the parity of Y (a Mahler-like 5/2 sequence) drives a carry into a growing tail of digits. Lean proves that the machine halts iff one explicit map of (Y, tail) reaches a halting epoch, and that this does not happen in the first 10<sup>13,352,000</sup> steps (2<sup>24</sup> epochs, compiled evaluation). Halts only if the carry ever runs to the end of the tail; open.",
  "decision": "open"
 }

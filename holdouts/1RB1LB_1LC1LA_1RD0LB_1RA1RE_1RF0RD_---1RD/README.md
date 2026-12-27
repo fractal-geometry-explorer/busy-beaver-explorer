@@ -19,7 +19,7 @@ Everything happens left of the start. Write `a = 01`. An **epoch** starts at
     0^inf 1 B> 1 01 0101 1^5 a^Y T          T = 1^(5d1) a^e1 1^(5d2) a^e2 ... 1^4 a
 
 a counter of `Y` a's and a tail `T` of digits `(d, e) = 1^(5d) a^e`, ending in the fixed word `1^4 a`. The first epoch
-starts at step 494 with `Y = 5`, `T = (1,8)`.
+starts after 495 steps with `Y = 5`, `T = (1,8)`.
 
 **Rounds.** Between the left end and the counter there is a block of `X` ones (0 at the start of the epoch) and a
 marker `0101` or `01`. With `c0 j Y R = 0^inf 1 B> 1 01 (1^10)^j 0101 1^5 a^Y R`:
@@ -52,7 +52,33 @@ j, k, e and tapes R; the reset starts at `0^inf 1 B> 1 01 (11)^(5j+7) 1 01 T*`):
 
 Other shapes seen (computed): `(d odd, e)` with even Y -> `(d+2, e-1)`; `(2i+1, e>=2)` -> `(1, 5i-1) (1, e-2)` with
 c = 5; `(odd d, 1) (d2, e2)` passes the carry into the next digit, and so on. `py/epochs.py` computes F by running
-the reset on the machine itself.
+the reset on the machine itself; `py/zonemap.py` computes the whole epoch from the tail alone (next section).
+
+## The reset for every tail, and the reduction (27 December 2026)
+
+`lean/Reset.lean` (kernel). When the counter runs out the tape is `0^inf 110111 (10)^N`, then `D>`, then
+`111 0 1 1^5 (01)^(Y mod 2) T`, with `N = 5 floor(Y/2) + 1` (`to_wall`). The run that follows is a run of the machine on the
+right of the wall `(10)^N` alone (`rrun`), with two exits:
+
+* in state B on a 1: the head crosses the wall, turns at the left end and is back in state D, with two more a's in the
+  wall (`exit_b`);
+* in state C on `11`: the next epoch starts, with the counter at `N - 1` (`exit_c`).
+
+`safe`: there is no other exit, for any tail. The left words fall into six classes, and an invariant of 72 situations
+(class, state, next three cells) is closed. So an epoch is a map
+
+    emap (Y, T) = (5 floor(Y/2) + c, T'),   c and T' depend only on T and on Y mod 2,
+
+and `halts_iff`: the machine halts from blank tape iff `emap` reaches a halt from `(5, 1^5 (01)^8 1^4 01)`.
+`halts_iff_iter` says the same from every Y >= 2 and every finite tail.
+
+* **Far runs.** k epochs see only `Y mod 2^k`: `Y + 2^k a` gives `Y' + 5^k a` and the same tail (`iter_shift`). So
+  `lean/EpochFast.lean` makes epochs by halving. `lean/EpochLong.lean` (native_decide): 2^24 epochs without a halt, and the
+  epoch after them takes at least `30 floor(Y/2)^2 > 10^13,352,000` steps.
+* **Tails that halt.** `halts_ones`: the tail `1^n` halts in one epoch when `n` has the parity of Y. `halts_T0`: with the real
+  run's own first tail, the counters `512 + 1024 a` halt in their tenth epoch. Three more classes halt within 13 epochs:
+  1024 mod 2^11, 622 mod 2^12 and 7058 mod 2^13 (`py/zonemap.py --residues 13`, computed).
+* `py/zonemap.py` is the same map in Python. It equals `py/epochs.py` for 300 epochs.
 
 ## Status
 
@@ -71,8 +97,8 @@ happens only if the sweep passes every digit of the tail and arrives out of step
 
 ## For later
 
-* Prove `F` completely (a finite list of parametric reset shapes plus the merge of `e = 0` digits), and the glue
-  between `epoch` and the reset lemmas (re-bracketing `(1^10)^j 1^5` as `(11)^(5j+2) 1`).
+* What is left is the sequence of parities of Y. The run on the right would have to pass the whole tail (about 7 cells
+  longer after each epoch) for a halt.
 * An invariant on the tail that a carry cannot cross for any parities is impossible (see above); a proof would need
   an argument about the 5/2 sequence.
 
@@ -80,12 +106,15 @@ happens only if the sweep passes every digit of the tail and arrives out of step
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD/lean/check.sh
+holdouts/1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD/lean/check_long.sh     # 2 minutes, 4.3 GB
+python3 holdouts/1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD/py/zonemap.py 1500
 python3 holdouts/1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD/py/epochs.py --check 14
 python3 holdouts/1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD/py/epochs.py 4000
 ```
 
 Lean files: `lean/Machine.lean`, `lean/Blank.lean` (generated), `lean/Rules.lean` (`python3 lean/rules.py >
-lean/Rules.lean`), `lean/Epoch.lean`.
+lean/Rules.lean`), `lean/Epoch.lean`, `lean/Reset.lean`, `lean/EpochFast.lean`, `lean/EpochRun.lean`,
+`lean/EpochLong.lean` (`check_long.sh`).
 
 ## Pages
 
