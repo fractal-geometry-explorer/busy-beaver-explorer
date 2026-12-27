@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 24 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Open.</b> A binary odometer: blocks (011)<sup>n</sup> separated by separators <code>1</code>, <code>01</code>, <code>111</code>, and the first J separators repeat with period 4, 8, 8, 16, 32, 64 and then 2<sup>J</sup> sweeps. The head is a wall that passes or turns back at each separator by nine rules. Lean proves that the low part (six separators) goes round a 64-sweep cycle for ever, whatever the tape beyond, unless at some arrival out there the head never comes back; so what is open is only what happens beyond the low part. No halt in 1.58&middot;10<sup>18</sup> steps.</p>
+      <p><b>Open.</b> A binary odometer: blocks (011)<sup>n</sup> separated by separators <code>1</code>, <code>01</code>, <code>111</code>, and the first J separators repeat with period 4, 8, 8, 16, 32, 64 and then 2<sup>J</sup> sweeps. The head is a wall that passes or turns back at each separator by nine rules. Lean proves that the low part (six separators) goes round a 64-sweep cycle for ever, whatever the tape beyond, unless at some arrival out there the head never comes back; so what is open is only what happens beyond the low part. No halt in the first 1.4&middot;10<sup>27</sup> steps.</p>
       <p><b>A lottery at the right end.</b> One block (after separator 7) drains until two separators merge, which shifts the phase of the long periods, and the right end of the tape is irregular. A halt happens only there, when two separators side by side, one <code>011</code> and <code>1 01</code> stand at the blank end and the wall arrives in the right states. That can happen: a tape of the same form as the run's halts after 18,701 steps (Lean). Of 1,173,000 random tapes 5 halted, about 4&middot;10<sup>&minus;8</sup> per new situation at the right end; the run meets about 150 new ones per factor 10 in steps.</p>
     </div>
   </section>
@@ -208,6 +208,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/walls.cpp</code>, <code>walls run 500000000</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 1.4&middot;10<sup>27</sup> steps (1.7&middot;10<sup>13</sup> sweeps)</h3>
+        <p>The tape is a chain of short words of cells (separators and the short blocks between them) with long blocks in between. Behind a long block a cell word sees only the letters A or D in which the wall arrives (Lean: <code>shield</code>), so each cell word is a finite automaton that reads a word of letters and writes one. The input of T sweeps is one letter to the power T, and every automaton turns a word <code>P U^n R</code> into another word of that form, so whole periods are done at once. The transitions are found by running the machine cell by cell on a window. 17,085,691,588,804 sweeps from blank tape in 26 minutes, without a halt. Sweep k crosses about k blocks in 10 steps each, which gives the step count. The tapes are the same as in the direct run at 16 random sweeps up to sweep 21,000.</p>
+        <p class="where"><code>c/chain.cpp</code>, <code>chain check 21000</code>, <code>chain run 60 1560</code></p>
+      </div>
+      <div class="card">
+        <h3>No shortcut: the letters between the far stages look random</h3>
+        <p>In a stretch of about 2<sup>23</sup> sweeps each separator from the 8th to the 40th passes on about 0.82 letters for each one it gets, and the period doubles with every separator, so the word of one period grows by a factor of about 1.64 per separator. From about the 24th separator on these words have all 4,096 pieces of 12 letters or nearly all, and a general compressor does not get below one bit a letter. So a run of S sweeps costs about S<sup>0.71</sup> letters, and nothing found makes it cheaper. Each doubling of S costs 1.64 times as much as the one before, while the lottery at the right end needs some 10<sup>5</sup> doublings.</p>
+        <p class="where"><code>c/chain.cpp</code> (the words P, U, R at each stage)</p>
+      </div>
+      <div class="card">
         <h3>The low part repeats every 64 sweeps, in the run so far</h3>
         <p>In the run the wall always comes back out of a long block as the same left-going wave. So the low part does not depend on the tape beyond separator 6: that tape cut off, the low part returns to the same state after 64 sweeps (n0 + 64, n2 + 16). The wall goes past separator 6 nineteen times per cycle, in the sweeps numbered 10, 11, 18, 27, 43, 50, 58, 59 mod 64; in sweeps 26 and 42 it only turns at separator 6. That is the measured schedule of ten sweeps. In the first 12,000,000 sweeps the last one off this period is sweep 274, and the block after separator 6 grows in proportion to the sweep number. That it goes on is proved below.</p>
         <p class="where"><code>py/walls.py cycle 6 1024 64</code>; <code>c/walls.cpp</code>, <code>walls clock 12000000</code></p>
@@ -258,7 +268,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/lean/check.sh
-gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA 1000000000</code></pre>
+gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA 1000000000
+g++ -O2 -march=native -std=c++17 -o /tmp/chain holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/c/chain.cpp -lgmpxx -lgmp &amp;&amp; /tmp/chain check 21000      # then: /tmp/chain run 40 600</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/status.json</code>; edit that file and rebuild rather than editing this page.</p>

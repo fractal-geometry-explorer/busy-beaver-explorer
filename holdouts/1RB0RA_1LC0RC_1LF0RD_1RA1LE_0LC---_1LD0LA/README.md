@@ -182,6 +182,27 @@ proved. (An earlier estimate here, 10^-7 per visit, came from one halt and count
 No halt in 1.58·10^18 steps: `walls run 500000000` runs 500,000,000 sweeps from blank tape, 2,805 visits to the
 right end.
 
+## A chain of automata, and why there is no shortcut (27 December 2026)
+
+`shield` says that behind a long block the tape sees only the letters A and D in which the wall arrives. So the tape at the start of a sweep is a
+chain: long blocks, and between them short words of cells (one separator, or several with short blocks between them). Each such word is a finite automaton. It
+reads the letters that come over the block on its left, changes the lengths of the two blocks beside it, and writes letters to its right. A letter that crosses a block of odd
+length is exchanged, which is one more bit of state on each side.
+
+T sweeps are the word "one letter, T times". An automaton turns a word `P U^n R` into a word of the same form (it repeats a state after a few copies of U), so T
+sweeps are one pass over the chain. `c/chain.cpp` does this with exact integers. It picks T so that no long block falls below 6 blocks,
+joins two words when the block between them gets short, and cuts a long run out of a word. The transitions are not written by hand: each is found by running the machine on a window.
+
+- `chain check 21000`: the tapes are those of the direct run at 16 random sweeps up to sweep 21,000.
+- `chain run 60 1560`: **17,085,691,588,804 (about 2^44) sweeps without a halt**, in 26 minutes. Sweep k crosses a first block of about k words, 3 steps a word going right and 7 going
+  left, so this is more than 1.4·10^27 steps. The chain has 114 words by then, and 20,890 different situations at the last one were seen.
+
+**Why this does not reach the lottery.** Each separator passes on about 0.82 letters for each one it gets (measured from the 8th to the 40th), and its
+period is twice that of the one before. So the word of one period gets 1.64 times longer from one separator to the next, and S sweeps cost about
+S^0.71 letters. If the words had a pattern, equal pieces could be done once. They have none that we found: from about the 24th separator on
+nearly all of the 4,096 words of 12 letters occur, and a general compressor does not get below one bit a letter. Ten more doublings of S cost 140 times as much,
+and by the estimate above a halt is some 10^5 doublings away.
+
 ## Halting
 
 The only halting transition is E on 1, and E is entered only from D on 1 (moving left). So a halt is `1 D> 1`: D
