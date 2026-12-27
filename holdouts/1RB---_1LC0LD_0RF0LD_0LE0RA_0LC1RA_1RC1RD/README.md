@@ -3,8 +3,8 @@
 bbchallenge id 70770. Group G01. **Two-level Collatz**: a number n is multiplied by 3/2 or 9/8 per pass, and a
 small counter k in the tail word moves by −2…+1 or is multiplied by 3/2. The map covers every configuration except
 Z_k with n < 12k + 12, the only place a halt can come from. **The map is proved in Lean's kernel** for every tail
-and n outside that region, and the orbit from blank tape is checked in Lean for 10⁵ passes (no halt in 10¹⁶⁰⁰⁰
-steps). **The region is mapped in Lean too** (`lean/ZMap.lean`, `zregion`): from Z_k with n < 12k + 12 the
+and n outside that region, and the orbit from blank tape is checked in Lean for more than 750 million passes (no halt in
+10^149,000,000 steps). **The region is mapped in Lean too** (`lean/ZMap.lean`, `zregion`): from Z_k with n < 12k + 12 the
 machine halts in that pass exactly when k is odd and n = 12k + 9, and otherwise reaches a next E-event with an
 explicit new tail. **The exits are closed for k < 20** (`lean/ExitMap.lean`, native): every one of the 2,502 other
 region starts with k < 20 halts (7 do) or is back at a tail of the map within 12 passes, so the machine halts exactly
@@ -121,6 +121,7 @@ is still pass 28; the smallest n/(12k+12) is above 2<sup>26,782</sup> for passes
 | kernel | **the map**: for every tail T and every n, except Z_k with k = 0 or n < 12k + 12, the machine goes from `Ev n T` to the E-event `next T n` gives, in exactly the number of steps it gives (`next_sound`; axioms propext, Quot.sound) | `lean/Map.lean`, `lean/Cases.lean` |
 | kernel | blank tape reaches `Ev 0 .one` in 18 steps (`init_E`); the first 3,000 passes stay in the proved region, so no halt in the first 10⁴⁵⁰ steps (`orbit_3k`, `no_halt_3k`); pass 37 is at step 20,999,239,576, as direct simulation finds (`orbitT_37`) | `lean/Orbit.lean` |
 | native | the first 10⁵ passes stay in the proved region: no halt in the first 10¹⁶⁰⁰⁰ steps (`orbit_100k`, `no_halt_100k`) | `lean/Orbit.lean` |
+| native | more than 750 million passes, many at once from the low digits of n: no halt in the first 10^149,000,000 steps (`no_halt_far`, 16 minutes) | `lean/Walk.lean`, `lean/FarRun.lean`, `tools/lean/TM/MixedWalk.lean` |
 | kernel | **the region**: for every k and n with n < 12k + 12 (and Z_0 with any n), `Ev n (.Z k)` halts in its pass iff k is odd and n = 12k + 9 (`zregion_halt`), and otherwise reaches an E-event `EvT n' T = E> 0^6 (10)^n' T` (`zregion_ev`); the 190 lemmas `zw_<case>` give n', T and the step count of each family (axioms propext, Classical.choice, Quot.sound) | `lean/ZMap.lean`, `lean/ZRegion0.lean` … `ZRegion5.lean` |
 | kernel | **leaving the map is rare**: among any 8^j values of n in a row from N on, with tail `1`, at most a share 100/N leaves the map within j passes (`rare`; `rare_tail` for the other tails) | `lean/Rare.lean` |
 | native | **the exits for k < 20**: a fate for each of the 2,502 region starts with k < 20 besides n = 2 and the halting line, each checked by the list simulator (`exitTab_ok`); every start halts, returns to the map, or reaches a region start with k ≥ 20 (`exit_reenters`); halting from blank tape is exactly halting of the extended orbit while it avoids region starts with k ≥ 20 (`halts_iff_blank`). Axioms: propext, Classical.choice, Quot.sound, and the native_decide of `exitTab_ok` | `lean/Exits.lean`, `lean/ExitTab.lean` (`py/gen_exits.py 20`), `lean/ExitMap.lean` |
@@ -154,6 +155,7 @@ then writes `lean/Map.lean`, the map `next` as a Lean function and `next_sound` 
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD/lean/check.sh   # about 17 min
+holdouts/1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD/lean/check_far.sh   # 10^149,000,000 steps, about 18 min
 cd holdouts/1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD/py
 python3 gen_map.py && python3 gen_mapdef.py   # regenerate lean/Cases.lean, cases.json, Map.lean (a few min)
 python3 emap.py rule 000101010101     # measured rules of a tail, compared with the map
@@ -216,6 +218,16 @@ bound is far from sharp.
 After the 3·10^7 passes followed above, n has 2,411,287 digits. Among starts of that size at most one in 10^2,411,280 leaves the map
 within the window of j passes. This counts starting numbers. It does not say anything about the one number of the real run, so the
 machine stays open.
+
+## Hundreds of millions of passes in Lean (27 December 2026)
+
+A pass from X_k or Y_k reads n mod 8, one from `1` or Z_k reads n mod 2, and the rest of n is only multiplied. So the passes that use up
+the last 48·2^t binary digits of n can be computed on numbers of that length: half of them first, then the other half on the digits that
+those passes leave, and the high part of n is multiplied in once at the end. `tools/lean/TM/MixedWalk.lean` proves this halving for any map
+of this form (`run_sound`); `rule` in `lean/Walk.lean` proves that the map of `lean/Map.lean` has it, with the bound n ≥ 12k + 12 of the
+Z tails checked for every jump. `no_halt_far` (`lean/FarRun.lean`) makes twelve jumps of each size 48·2^t for t < 22. n then has more than
+74.5 million decimal digits, the bad region was never entered, and the last pass takes at least n² steps, so there is **no halt in the first
+10^149,000,000 steps**. The run before had 3·10^7 passes, with an unproved program.
 
 ## Pages
 

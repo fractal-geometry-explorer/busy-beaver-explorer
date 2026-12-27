@@ -51,6 +51,8 @@ if (cd "$DIR" && grep -q "^import TM.D[iu][ae][lt]" $MODS); then for f in Dialog
 if (cd "$DIR" && grep -q "^import TM.PairBlocks" $MODS); then cc "$HERE" TM/PairBlocks.lean TM_PairBlocks; fi
 if (cd "$DIR" && grep -q "^import TM.ResidueWalk" $MODS); then cc "$HERE" TM/ResidueWalk.lean TM_ResidueWalk; fi
 if (cd "$DIR" && grep -q "^import TM.WordCounter" $MODS); then cc "$HERE" TM/WordCounter.lean TM_WordCounter; fi
+if (cd "$DIR" && grep -q "^import TM.MixedWalk" $MODS); then cc "$HERE" TM/MixedWalk.lean TM_MixedWalk; fi
+if (cd "$DIR" && grep -q "^import TM.FairShare" $MODS); then cc "$HERE" TM/FairShare.lean TM_FairShare; fi
 if (cd "$DIR" && grep -q "^import TM.Multiplier" $MODS); then cc "$HERE" TM/Multiplier.lean TM_Multiplier; fi
 if (cd "$DIR" && grep -q "^import TM.MultiplierBlocks" $MODS); then cc "$HERE" TM/MultiplierBlocks.lean TM_MultiplierBlocks; fi
 if (cd "$DIR" && grep -q "^import TM.Hybrid" $MODS); then cc "$HERE" TM/Hybrid.lean TM_Hybrid; fi

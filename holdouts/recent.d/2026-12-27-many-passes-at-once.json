@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Hundreds of millions of passes at once, proved in Lean",
+ "text": "1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD multiplies a number n by 3/2 or 9/8 in every pass and looks only at its last binary digits. A new Lean library makes many such passes at once from those digits. It follows the run for more than 750 million passes, until n has 74.5 million decimal digits: no halt in the first 10^149,000,000 steps. Before, Lean had 10^16,000 steps. The machine stays open.",
+ "rests": "Lean with native_decide (no_halt_far)",
+ "machines": [
+  "1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD"
+ ]
+}
