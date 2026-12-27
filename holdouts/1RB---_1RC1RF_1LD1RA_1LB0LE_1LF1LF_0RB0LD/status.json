@@ -10,22 +10,22 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 16 November 2026.",
+ "asof": "27 December 2026",
  "verdict": [
   "<b>The question is open.</b> The machine is a base-4 counter whose digits are defects in a periodic background. Lean proves its rounds for all block lengths; the collisions of digits, which happen because the blocks between them run out at a critical rate, are only described empirically, and a tape of the same shape is proved to halt, so a proof has to follow the block lengths exactly.",
   "Lean proves that this machine halts from blank tape if and only if <a href=\"../1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/explainer.html\"><code>1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</code></a> does (<code>R04.halts_iff</code>): a joint machine with a third tape symbol for the cells where the two tapes differ runs both, step for step up to a three-step detour, so the two holdouts are one open question. The deepest run of the other machine, about 10<sup>70169</sup> steps without a halt (trusted Python), is therefore also a run of this one of about 3&middot;10<sup>70168</sup> steps."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "not quantified",
-  "p_hunt": "not estimated",
-  "outlook": "unknown",
+  "asof": "27 December 2026",
+  "log10_p_ever": -5,
+  "p_ever": "below about 10^-5 (rough, from random tapes of the same shape)",
+  "p_hunt": "negligible: the run already covers 10^70169 steps",
+  "outlook": "unlikely",
   "route": "model",
-  "target": "unknown",
-  "model": "A base-4 counter of defects whose blocks are spent at a critical rate; tapes of the same shape halt (about 5% of random ones) when digits drift into END, so a halt depends on the exact block arithmetic at END absorptions, but no per-absorption chance has been worked out.",
-  "proof": "No random model yet.",
-  "basis": "status claims 'A tape of the same shape halts', 'Top-part forecast' (3.3*10^6 overflow cycles without a halt from 1.58*10^90 steps); halts iff 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA--- halts (Lean)",
+  "target": "exact",
+  "model": "A base-4 counter whose blocks are countdown timers; a halt needs several short blocks close together. Similar random tapes halt mostly early, and the real run is far past that stage. The figure assumes that the run behaves like those random tapes.",
+  "proof": "A proof has to follow the block lengths of the real run exactly, since tapes of the same shape halt.",
+  "basis": "2,800 random tapes of the same shape (py/perturb.py random, seeds 101 to 104, in the folder of 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---): 135 halt within 10^50 steps, namely 62 below 10^10, then 38, 26, 6 and 3 per further factor of 10^10. If the share still to halt falls only like 1/(number of digits), a run past 10^70169 steps has about 10^-6 left; a faster fall gives less.",
   "confidence": "low"
  },
  "claims": [
@@ -126,6 +126,18 @@
    "where": "<code>R04.halts_iff</code>, <code>holdouts/R04-pair/lean/Pair.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "One round is an exact map on binary words",
+   "text": "For every binary word, collisions and the end of the tape included, one round of the machine is the map <code>next</code>, and the machine halts from blank tape if and only if the iteration of <code>next</code> from <code>101</code> meets a word that begins with pieces <code>10</code> and <code>010</code> and then <code>011</code>.",
+   "where": "<code>halts_iff_word</code>, <code>stop_iff</code>, <code>lean/Word.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Similar random tapes halt mostly early",
+   "text": "Of 2,800 random tapes of the same shape (run on the partner machine), 135 halt within 10<sup>50</sup> steps, 62 of them within 10<sup>10</sup> and only 3 after 10<sup>40</sup>.",
+   "where": "<code>../1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/perturb.py</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. No halt in 3.16&middot;10<sup>15</sup> steps. Missing: the rules of every collision (the compound defects seen so far form a small set) and of END absorbing a digit, as local rules of the two passes, and an invariant on the block lengths that keeps the digits from wrecking END; the blocks are spent at a critical rate, so the invariant has to be exact. The next absorption of a digit by END (the block before it is at 9 and loses 1 per overflow) is due around 10<sup>16</sup>&ndash;10<sup>17</sup> steps, within reach of <code>py/far.py</code> in a few hours.",
@@ -138,7 +150,8 @@
   "python3 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/py/rules.py   # re-proves the rounds (symtm)",
   "python3 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/py/counter.py 1e10   # the counter rule against the C simulator",
   "holdouts/R04-pair/lean/check.sh    # R04.halts_iff, the pair halts together",
-  "node holdouts/R04-pair/py/check_layers.js    # the explainer's four-layer panel: X, Y and J side by side, and the closed language"
+  "node holdouts/R04-pair/py/check_layers.js    # the explainer's four-layer panel: X, Y and J side by side, and the closed language",
+  "python3 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/py/word.py --check   # the word map against the machine on 50,000 random words"
  ],
  "explainer": {
   "lede": "Nobody knows. The machine counts in base 4 with digits written as defects in a periodic background, and the empty stretches between digits run out at exactly the rate that makes digits collide. It is the same question as for <code>1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</code>: Lean proves the two halt together, because one machine on a tape with a third symbol runs both. This page runs both machines in your browser and shows that machine layer by layer.",
@@ -147,6 +160,11 @@
     "level": "kernel",
     "value": "halts &#8660; partner halts",
     "text": "Proved in Lean (<code>R04.halts_iff</code>): halts from blank tape exactly when <code>1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</code> does; a joint machine with a third symbol runs both (the four layers below)."
+   },
+   {
+    "level": "kernel",
+    "value": "one map on words",
+    "text": "Every round, collisions and end included, is one rule on binary words; the machine halts exactly when the rule stops from <code>101</code>."
    },
    {
     "level": "kernel",
@@ -203,6 +221,17 @@
     ]
    },
    {
+    "id": "word",
+    "heading": "Every round as one rule on a word",
+    "html": [
+     "<p><b>Proved in Lean, kernel only</b> (<code>halts_iff_word</code> in <code>lean/Word.lean</code>). The counter rules leave out the collisions of digits. The rule here covers every round. At the start of a round the head is in state B on the first cell of a binary word, with only 0s on both sides. Going right it reads the word in pieces <code>10</code> and <code>010</code> until it meets <code>11</code> or <code>00</code>, where it turns. On the way back it rewrites each piece, in state E or D:</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>read</th><th>in E</th><th>in D</th></tr></thead><tbody><tr><td><code>010</code></td><td><code>001</code>, stay in E</td><td><code>010</code>, stay in D</td></tr><tr><td><code>10</code></td><td><code>01</code>, go to D</td><td><code>00</code>, go to E</td></tr></tbody></table></div>",
+     "<p>The turn changes <code>11</code> to <code>00</code> and <code>00</code> to <code>01</code> and starts the way back in E. At the left end the head writes <code>1</code> (in E) or <code>01</code> (in D) in front. The rest of the word stays as it was.</p>",
+     "<p>From blank tape the words are <code>101</code>, <code>1000101</code>, <code>010101101</code>, <code>01010010001</code>, <code>0101001001011</code> and so on. <b>The machine halts exactly when a word starts with pieces <code>10</code> and <code>010</code> followed by <code>011</code>.</b> By the link above, the same question decides <code>1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</code>.</p>",
+     "<p>How likely is that? Of 2,800 random tapes of the counter shape, 135 halt within 10<sup>50</sup> steps, but 62 of those within the first 10<sup>10</sup> and only 3 after 10<sup>40</sup>. The real run is past 10<sup>70168</sup> steps. If it behaves like the random tapes, the chance of a halt is below about 10<sup>-5</sup>. This is a rough estimate, not a proof.</p>"
+    ]
+   },
+   {
     "id": "counter",
     "eyebrow": "Macro structure",
     "heading": "A counter written in defects",
@@ -236,6 +265,6 @@
    }
   ]
  },
- "summary": "A base-4 counter written as defects in a 001 background, gaining a digit at the bottom on overflow; its blocks run out at a critical rate, so digits collide and merge (open; no halt in 3·10^15 steps). Deepest run so far: no halt in 3.19&middot;10<sup>314</sup> steps (region-memo accelerator).",
+ "summary": "A base-4 counter written as defects in a 001 background, gaining a digit at the bottom on overflow; its blocks run out at a critical rate, so digits collide and merge (open; no halt in 3·10^15 steps). Deepest run so far: no halt in 3.19&middot;10<sup>314</sup> steps (region-memo accelerator). One round is proved in Lean to be one rule on binary words.",
  "decision": "open"
 }

@@ -10,22 +10,22 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 9 December 2026.",
+ "asof": "27 December 2026",
  "verdict": [
   "<b>The question is open.</b> The machine is a base-4 counter whose digits carry timers. Lean proves the sweep rule (one increment, any number of carries) for all values, and also that tapes of the same counter shape with short timers halt: so nonhalting cannot follow from the shape of the tape alone, it depends on the timer values the run from blank tape produces. An accelerated simulation that applies the rule in closed form and simulates every irregular sweep exactly reaches 10<sup>2000</sup> steps without a halt (10<sup>7387</sup> with the local version <code>py/accel2.py</code>, and 10<sup>70169</sup> with the lazy-timer version <code>py/accel3.py</code>), never with more than one irregular pattern inside the counter at a time. Lean also proves that a halt needs a sweep outside a 33-rule model of the run on chunk lists (<code>halts_imp_stuck</code>); the model agrees with the accelerated run up to 10<sup>300</sup> steps.",
   "Lean proves that this machine halts from blank tape if and only if <a href=\"../1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/explainer.html\"><code>1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD</code></a> does (<code>R04.halts_iff</code>): a joint machine with a third tape symbol for the cells where the two tapes differ runs both, step for step up to a three-step detour, so the two holdouts are one open question."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "not computed (small: a bad window gets rarer as timers grow)",
-  "p_hunt": "unknown",
+  "asof": "27 December 2026",
+  "log10_p_ever": -5,
+  "p_ever": "below about 10^-5 (rough, from random tapes of the same shape)",
+  "p_hunt": "negligible: the run already covers 10^70169 steps",
   "outlook": "unlikely",
   "route": "model",
   "target": "exact",
-  "model": "A base-4 counter whose blocks are countdown timers; a halt needs timers to run out in a bad combination (Lean shows short-timer tapes of the same shape halt). Random timer tapes halt less and less often as timers grow, so the real run, far past that stage, probably survives, but the per-run-out chance of a bad window has not been measured. Proved in Lean to be one question with 1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD.",
-  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
-  "basis": "Status claims 'Many counter tapes with other timers halt' (22 of 300 random tapes within 10^150 steps: 20 at 10^6 to 10^25, one near 10^52, one near 10^89), 'A cryptid-like tail', accelerated run to 10^70169 steps.",
+  "model": "A base-4 counter whose blocks are countdown timers; a halt needs several short blocks close together. Similar random tapes halt mostly early, and the real run is far past that stage. The figure assumes that the run behaves like those random tapes.",
+  "proof": "A proof has to follow the block lengths of the real run exactly, since tapes of the same shape halt.",
+  "basis": "2,800 random tapes of the same shape (py/perturb.py random, seeds 101 to 104, in the folder of 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---): 135 halt within 10^50 steps, namely 62 below 10^10, then 38, 26, 6 and 3 per further factor of 10^10. If the share still to halt falls only like 1/(number of digits), a run past 10^70169 steps has about 10^-6 left; a faster fall gives less.",
   "confidence": "low"
  },
  "claims": [
@@ -287,6 +287,7 @@
      "<p><b>But the shape of the tape does not protect it.</b> Tapes of exactly the counter form, with short timers, halt. Lean checks two by evaluation:</p>",
      "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>tape</th><th>digits</th><th>halts at step</th></tr></thead><tbody><tr><td><code>C&gt; a^2 0 a^4 01</code></td><td>0</td><td>309,457</td></tr><tr><td><code>C&gt; a^43 0101 a^4 0101 a^4 01</code></td><td>3 3</td><td>4,905,443</td></tr></tbody></table></div>",
      "<p>There several timers run out close together: two digits fuse while the blocks below them are short too, the fused patterns run into each other, and the counter collapses until the end <code>01</code> is eaten and B reads a 1 with another 1 after it. Of 300 random tapes with timers in the range the real run uses, 22 halt within 10<sup>150</sup> steps, most of them early (steps of 6 to 25 digits), one near 10<sup>52</sup> and one near 10<sup>89</sup>.</p>",
+     "<p>A larger sample (27 December 2026): of 2,800 random tapes, 135 halt within 10<sup>50</sup> steps, 62 of them within the first 10<sup>10</sup> and only 3 after 10<sup>40</sup>. If the real run behaves like these tapes, the chance that it still halts is below about 10<sup>-5</sup> (rough). The partner machine <code>1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD</code> also has an exact rule for every round, collisions included, on binary words (Lean, <code>H83770.halts_iff_word</code>).</p>",
      "<p>So a proof of nonhalting would need an arithmetic fact about the timers along the run from blank tape: that two of them never run out in the same dangerous window. Nobody has one. The behaviour is that of a cryptid: deterministic, with no visible reason to halt and no proof that it cannot.</p>"
     ]
    }

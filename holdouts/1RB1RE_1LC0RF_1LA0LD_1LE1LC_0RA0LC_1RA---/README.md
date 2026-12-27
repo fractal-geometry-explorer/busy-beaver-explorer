@@ -97,6 +97,11 @@ out in the same short window, and with timers of size about 4^i such windows get
 cryptid: the run from blank tape is past the dangerous early stage, and that it keeps surviving is likely but not
 forced by anything known.
 
+A larger sample (27 December 2026, `py/perturb.py random SEED 700 50`, seeds 101 to 104): 135 of 2,800 random tapes
+halt within 10^50 steps, namely 62 below 10^10, then 38, 26, 6 and 3 per further factor of 10^10. If the real run
+behaves like them, a halt after 10^70,169 steps has a chance below about 10^-5 (rough). Every round of the partner
+machine is an exact rule on binary words, proved in Lean: see `../1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/README.md`.
+
 ## For later
 
 Stopped at (second pass): the counter and timer structure, the sweep rules in Lean, the accelerated run to

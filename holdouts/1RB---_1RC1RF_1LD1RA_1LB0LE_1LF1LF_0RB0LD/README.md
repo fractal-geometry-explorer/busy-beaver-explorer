@@ -13,7 +13,7 @@ bbchallenge id 83770.
 
 ## Status
 
-**Open; no halt in 3.16·10^15 steps.** The machine runs a base-4 counter whose digits are defects in a periodic background and whose blocks
+**Open; no halt in about 3·10^70,168 steps** (through the pair, below). The machine runs a base-4 counter whose digits are defects in a periodic background and whose blocks
 run out at a critical rate, so digits collide. Lean proves (kernel) the counter's rounds for all block lengths, and
 (native) that a tape of the same shape halts, so a proof must track the block lengths exactly.
 
@@ -139,6 +139,33 @@ after 1.57·10^45 rounds. It passed the next absorption by END, the "cheaper fir
 python3 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/py/forecast.py test      # about 7 minutes
 python3 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/py/forecast.py run saved 36 3 3.3e6 900 out.pkl
 ```
+
+## Every round as one rule on a word (27 December 2026)
+
+`lean/Word.lean`, kernel only. At the start of a round B is on the first cell of a binary word `w`, with blank tape on
+both sides. The head reads `w` in pieces `10` and `010` up to the first `11` or `00`, where it turns; `011` halts. The
+turn changes `11` to `00` and `00` to `01`, and the way back starts in E:
+
+| piece | in E | in D |
+|---|---|---|
+| `010` | `001`, stays in E | `010`, stays in D |
+| `10` | `01`, goes to D | `00`, goes to E |
+
+At the left end it writes `1` (E) or `01` (D) in front; the rest of the word is unchanged. This covers every round,
+collisions and END included, which the counter rules of `lean/Rules.lean` do not.
+
+- `pass_good`, `next_run`, `next_halt`: the machine does this for every word.
+- `halts_iff_word`: it halts from blank tape if and only if iterating the map from `101` reaches a word where it stops.
+- `stop_iff`: those are exactly the words that begin with pieces `10`, `010` and then `011`.
+- With `R04.halts_iff` the same question decides `1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---`.
+- `py/word.py --check`: the map equals the machine on 50,000 random words, 361 of them halting.
+
+**Odds, a rough estimate.** `py/perturb.py random SEED 700 50` in the folder of the other machine, seeds 101 to 104: of
+2,800 random tapes of the counter shape 135 halt within 10^50 steps, namely 62 below 10^10, then 38, 26, 6 and 3 per
+further factor of 10^10. If the share still to halt falls only like 1/(number of digits), a run past 10^70,168 steps
+has about 10^-6 left. This assumes that the real run behaves like the random tapes, so we say below about 10^-5.
+An invariant that excludes the halting words was not found; tapes of the same shape halt, so it would have to use the
+exact block lengths.
 
 ## Halts together with `1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---` (5 December 2026)
 
