@@ -48,8 +48,54 @@ happens exactly from `[k, k]`: the second block is exactly as long as the first.
 
 In the orbit k is always odd, and m changes parity at every doubling, so parity does not exclude m = k; neither does
 any residue of k − m modulo 3, 4, 5, 7, 8, 9, 12, 16, 24, 32 or 48 (each residue 0 occurs at the expected rate in
-3·10^6 iterations). The blocks grow exponentially (about 900 bits after 2.4·10^8 iterations), so a hit becomes ever
-less likely: this is a Collatz-like question, a "cryptid" in the bbchallenge sense, as the community tracker says.
+3·10^6 iterations). This is a Collatz-like question, a "cryptid" in the bbchallenge sense, as the community tracker says. The blocks grow
+exponentially, but a hit is not as unlikely as that suggests, because the run keeps coming back to small numbers (next section).
+
+## The levels
+
+In DeepMind's map every round starts at some `A(2, b)`. Write `b = 2^(i+2) − 4 − i + v` with the largest i that fits. The *level* i is
+about the binary logarithm of the tape, and the run passes through the levels one after another. The following is proved for all
+sizes (`lean/Levels.lean`).
+
+- **Leaps.** n doublings at once: `A(a, b)` goes to `A(2^n (a+2) − 2, r)` with r = b + n + (a+2) − 2^n (a+2).
+- **Even level i.** In terms of x = 2^(i+2) − 4 − i − v, a round takes the largest power of two out of x and doubles the rest. As soon as
+  a power of two above 2i + 8 divides x, the level ends in x = 0. The next level then starts with a number that depends on i alone:
+
+      s = 2^(q+3) − i − 3,     q the smallest number with i + q + 8 ≤ 2^(q+3)          (the *normal* start of level i + 1)
+
+- **Odd level I with start s.** If 3s ≤ I, one round leads to the next level, which ends as above. So two levels are one step on small numbers
+  (`two_levels`). Otherwise s goes to 4s + 8 + I again and again while there is room (`odd_run`), and a few rounds with no simple law follow.
+
+So although the counters at level i have about i binary digits, the run forgets nearly all of them: almost every odd level starts with its
+normal number, and whether the machine ever halts is a question about each level by itself. For I between about 1.5·2^k and
+2^(k+1) − 60 the normal start is short and the level is harmless. The other levels are simulated on small numbers.
+
+A start is not the normal one when x stays just below a power of two, about one long level in seven. The run is back at normal starts soon after.
+
+**How far this goes.**
+
+- Lean's kernel: no halt in 2·10^70 steps (`short_run`). With compiled code: no halt in 2·10^39,000 steps (`long_run`, 150 s).
+- A program (`c/levels.cpp`, with `py/levels_far.py`): one unbroken run from level 1,001 to level 2,147,483,588 without a halt. It has
+  520,168,749 long levels; 61,786 did not fit the fast program and were redone exactly. The tape is then longer than 2^(2·10^9) cells, so this is
+  more than 10^(640 million) steps. The levels below 1,001 are covered by `long_run`.
+- The program was compared with DeepMind's map on full numbers at all 1,449 odd levels up to 2,999 (`py/levels.py check`).
+
+**The odds.** A halt at an even level i after T rounds needs 2^T | i + 2, and a − b = 0 at that round. Near misses (a − b < i) are rare. Summed over
+them, 2^T / i is the expected number of halts, if a − b behaves like a random number below i with the right residue:
+
+| levels | near misses | expected halts |
+|---|---|---|
+| 2^17 to 2^18 | 5 | 0.0040 |
+| 2^19 to 2^20 | 15 | 0.0047 |
+| 2^21 to 2^22 | 34 | 0.0038 |
+| 2^23 to 2^24 | 71 | 0.0031 |
+| 2^25 to 2^26 | 138 | 0.0020 |
+| 2^27 to 2^28 | 270 | 0.0019 |
+| 2^29 to 2^30 | 504 | 0.0013 |
+
+For even exponents there are almost none. If the numbers go on falling like this, the chance of a halt beyond the run is somewhat below one percent. An
+earlier version of this page said 10^-300; that treated the counters as random numbers of their full size, which they are not. Both
+are heuristics.
 
 ## What is proved (Lean, kernel; `lean/check.sh` prints ALL CHECKED)
 
@@ -63,6 +109,10 @@ less likely: this is a Collatz-like question, a "cryptid" in the bbchallenge sen
   with doubled counters. Proof: `min(a, b)` rounds by induction (`rounds`, each round moves a `10` from both
   counters, two into the middle), the B cases with a second loop (`zloops`), and 18 rules from `py/dmrules.py`
   (`lean/DMRules.lean`, symbolic runs). Axioms: propext, Classical.choice, Quot.sound.
+
+- `lean/Levels.lean`: the leaps and the laws of the levels, as above.
+- `lean/LongRun.lean`: a run that uses them, each jump checked against the theorems, and `short_run`: no halt in 2·10^70 steps.
+- `lean/LongBound.lean`: `long_run`, no halt in 2·10^39,000 steps (`native_decide`; not part of `check.sh`, use `lean/check_long.sh`).
 
 ## Checked, not proved
 
@@ -82,6 +132,8 @@ less likely: this is a Collatz-like question, a "cryptid" in the bbchallenge sen
 - Halting: whether the orbit of `[1, 1, 1]` ever meets `[k, k]`.
 - The block-list map above is still not a theorem, but DeepMind's map is (`lean/DMMap.lean`), so halting is now
   exactly a question about the orbit of that map: does it reach some A(a, a)?
+- Next step: a law for the rounds at the end of a long odd level. With it, "level I halts" would be a condition on the number I alone for normal
+  starts, and one could look for a reason why it never holds. In the run a halt at an odd level never came close.
 
 ## Reproduce
 
@@ -90,6 +142,9 @@ less likely: this is a Collatz-like question, a "cryptid" in the bbchallenge sen
 python3 holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/py/map.py table
 python3 holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/py/map.py check 4e7
 python3 holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/py/map.py far 3e8
+holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/lean/check_long.sh                                  # 150 s
+python3 holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/py/levels.py check                          # 16 s
+python3 holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/py/levels_far.py 23                         # 10 s; 31 for the long run: 15 minutes, 4 cores
 ./tokrun 1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC 1000000000 a=10,b=110 L     # the tape at left extensions
 python3 holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/py/rules.py > lean/Rules.lean
 ```

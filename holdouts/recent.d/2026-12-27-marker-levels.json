@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "The doubling marker forgets its past",
+ "text": "1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC loses nearly all memory of its run each time the tape has doubled twice, so it can be followed on small numbers. Lean proves this law and no halt in the first 2·10^39,000 steps; a program finds none in more than 10^640,000,000 steps. The estimated chance of a later halt goes up from 10^-300 to somewhat below one percent. The machine stays open.",
+ "rests": "Lean kernel for the laws, compiled code for 10^39,000 steps, a program for the longer run, counted near misses for the odds",
+ "machines": [
+  "1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC"
+ ]
+}

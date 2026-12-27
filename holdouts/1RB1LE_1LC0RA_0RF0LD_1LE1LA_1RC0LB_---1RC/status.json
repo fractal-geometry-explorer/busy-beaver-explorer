@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 7 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and Collatz-like.</b> Write <code>a = 10</code>, <code>b = 110</code>. At the moments the head, in B, extends the tape to the left, the tape is <code>B&gt; 0 0 a^k b a^m 1</code> (two blocks, one marker) or <code>B&gt; 0 0 a^k b a^m b a^n 1</code> (three blocks). The first block doubles, k &rarr; 2k + 3, and takes k + 2 pairs from the second block each time; when the second block is too short the marker runs off the end and the blocks are rebuilt from what is left. All of this is one explicit map on the lists [k, m] and [k, m, n] (eight cases, below). This block-list map is fitted (it agrees with a direct run on 1,053 small lists and at all 214 marker moments of the first 3.7&middot;10<sup>7</sup> steps), but DeepMind's map on the same tapes is proved here (<code>deepmind_halts_iff</code>, kernel), so halting is exactly a question about an explicit orbit. Proved in Lean: blank tape reaches the list [1, 1, 1] at step 72, and a block with no marker halts whatever its length. By the map, a block with no marker is produced exactly from two equal blocks [k, k], so the machine halts if and only if the orbit of [1, 1, 1] ever meets [k, k]. In DeepMind's coordinates: whether the orbit from A(2, 0) reaches some A(a, a). It has not in 3&middot;10<sup>9</sup> iterations (counters of 1,357 and 2,198 bits at the end); no residue pattern excludes it. The community tracker lists this machine as a cryptid (halting reduces to a Collatz-like question), which is what this map shows."
+  "<b>The question is open, and Collatz-like.</b> Write <code>a = 10</code>, <code>b = 110</code>. At the moments the head, in B, extends the tape to the left, the tape is <code>B&gt; 0 0 a^k b a^m 1</code> (two blocks, one marker) or <code>B&gt; 0 0 a^k b a^m b a^n 1</code> (three blocks). The first block doubles, k &rarr; 2k + 3, and takes k + 2 pairs from the second block each time; when the second block is too short the marker runs off the end and the blocks are rebuilt from what is left. All of this is one explicit map on the lists [k, m] and [k, m, n] (eight cases, below). This block-list map is fitted (it agrees with a direct run on 1,053 small lists and at all 214 marker moments of the first 3.7&middot;10<sup>7</sup> steps), but DeepMind's map on the same tapes is proved here (<code>deepmind_halts_iff</code>, kernel), so halting is exactly a question about an explicit orbit. Proved in Lean: blank tape reaches the list [1, 1, 1] at step 72, and a block with no marker halts whatever its length. By the map, a block with no marker is produced exactly from two equal blocks [k, k], so the machine halts if and only if the orbit of [1, 1, 1] ever meets [k, k]. In DeepMind's coordinates: whether the orbit from A(2, 0) reaches some A(a, a). It has not in 3&middot;10<sup>9</sup> iterations (counters of 1,357 and 2,198 bits at the end); no residue pattern excludes it. Since 27 December 2026 the run is also followed level by level on small numbers (proved laws): no halt in 2&middot;10<sup>39,000</sup> steps (Lean, compiled code), and none in more than 10<sup>640,000,000</sup> steps by a program. The community tracker lists this machine as a cryptid (halting reduces to a Collatz-like question), which is what this map shows."
  ],
  "halting_odds": {
-  "asof": "6 December 2026",
-  "log10_p_ever": -300,
-  "p_ever": "about 10^-300 (on the fitted map)",
-  "p_hunt": "negligible",
-  "outlook": "negligible",
+  "asof": "27 December 2026",
+  "log10_p_ever": -2.5,
+  "p_ever": "somewhat below 1 percent",
+  "p_hunt": "about 0.001 for four times the compute",
+  "outlook": "unlikely",
   "route": "proof",
   "target": "exact",
-  "model": "Each two-block resolution [k, m] with m <= k+1 halts iff m = k: chance 1/(k+2) at a resolution.",
-  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
-  "basis": "new: hazard summed along the fitted map (py/hazard.py): 0.42 in the first 3*10^6 iterations, k at resolutions reaches about 1,000 bits by 3*10^8; the map is fitted, not proved"
+  "model": "At an even level i a halt after T rounds needs 2^T | i + 2; over near misses (a - b < i) the chance of a = b is taken as 2^T / i.",
+  "proof": "Almost every odd level starts with a number that depends on the level alone, so the question is one on small numbers; a law for the last rounds of a long odd level is missing.",
+  "basis": "near misses counted for the levels up to 2^30 (c/levels.cpp hunt): 0.0047 expected halts for levels 2^19 to 2^20, falling to 0.0013 for 2^29 to 2^30; the run itself has no halt up to level 2,147,483,588. Replaces 10^-300, which treated the counters as random numbers of full size"
  },
  "claims": [
   {
@@ -102,7 +102,7 @@
   {
    "level": "heuristic",
    "title": "No residue pattern excludes a halt",
-   "text": "In the orbit k is always odd and m changes parity at each doubling, so m = k is not excluded by parity; and k &minus; m &equiv; 0 occurs at the expected rate modulo each of 3, 4, 5, 7, 8, 9, 12, 16, 24, 32, 48 (3&middot;10<sup>6</sup> iterations). The chance of an exact hit shrinks as the blocks grow, so a halt looks very unlikely, but that is the usual heuristic for Collatz-like maps, not a proof.",
+   "text": "In the orbit k is always odd and m changes parity at each doubling, so m = k is not excluded by parity; and k &minus; m &equiv; 0 occurs at the expected rate modulo each of 3, 4, 5, 7, 8, 9, 12, 16, 24, 32, 48 (3&middot;10<sup>6</sup> iterations). This is a count, not a proof. For the odds of a halt see the claim on the levels.",
    "where": "this page"
   },
   {
@@ -116,6 +116,36 @@
    "title": "DeepMind's map: no A(a, a) in 3&middot;10<sup>9</sup> iterations",
    "text": "The proved map <code>DM.next</code>, transcribed case for case in Python with exact integers, iterated 3&middot;10<sup>9</sup> times from A(2, 0) without reaching any A(a, a) (so without a halt); at the end the two counters have 1,357 and 2,198 bits. 1,102 seconds.",
    "where": "a direct transcription of <code>DM.next</code> (<code>lean/DMMap.lean</code>), 7 December 2026"
+  },
+  {
+   "level": "kernel",
+   "title": "The laws of the levels",
+   "text": "A round of the map starts at A(2, b); the level i is about the binary logarithm of b. Proved for all sizes: n doublings are one step; an even level ends, once a power of two above 2i + 8 divides its number, in a state that depends on i alone; an odd level with a start s, 3s &le; I, takes one round. So two levels are then one step on small numbers.",
+   "where": "<code>leapA</code>, <code>even_level</code>, <code>even_exit</code>, <code>odd_run</code>, <code>two_levels</code>, <code>lean/Levels.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No halt in the first 2&middot;10<sup>70</sup> steps",
+   "text": "The run by leaps and levels, evaluated by Lean's kernel.",
+   "where": "<code>short_run</code>, <code>lean/LongRun.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 2&middot;10<sup>39,000</sup> steps",
+   "text": "The same run, evaluated by compiled code in 150 seconds.",
+   "where": "<code>long_run</code>, <code>lean/LongBound.lean</code>, <code>lean/check_long.sh</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt up to level 2,147,483,588: more than 10<sup>640,000,000</sup> steps",
+   "text": "One unbroken run on small numbers from level 1,001 (the levels before are covered in Lean): 520,168,749 long levels, of which 61,786 were redone with exact fractions. The method agrees with DeepMind's map on full numbers at all 1,449 odd levels up to 2,999.",
+   "where": "<code>py/levels_far.py 31</code>, <code>c/levels.cpp</code>, <code>py/levels.py check</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The chance of a later halt is somewhat below one percent",
+   "text": "A halt at an even level i after T rounds needs 2<sup>T</sup> | i + 2. Summing 2<sup>T</sup>/i over the near misses gives 0.0047 expected halts for the levels from 2<sup>19</sup> to 2<sup>20</sup>, falling to 0.0013 for 2<sup>29</sup> to 2<sup>30</sup>, and almost none in the octaves that start at an even power of two. The older estimate of 10<sup>-300</sup> on this page treated the counters as random numbers of their full size and was wrong: the run keeps coming back to small numbers.",
+   "where": "<code>c/levels.cpp</code>, mode <code>hunt</code>"
   },
   {
    "level": "open",
@@ -133,12 +163,12 @@
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC 1000000000"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
+  "lede": "Nobody knows. Started on a blank tape, this Turing machine does not stop in the first 2&middot;10<sup>39,000</sup> steps (proved in Lean with compiled code). This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
    {
     "level": "trusted",
-    "value": "10<sup>354</sup> steps",
-    "text": "No halt in an accelerated run (DeepMind's reduction, run as a program)."
+    "value": "10<sup>640,000,000</sup> steps",
+    "text": "No halt in a run on small numbers, one level (doubling of the tape) at a time."
    },
    {
     "level": "trusted",
@@ -147,8 +177,8 @@
    },
    {
     "level": "native",
-    "value": "10<sup>7</sup> steps",
-    "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
+    "value": "2&middot;10<sup>39,000</sup> steps",
+    "text": "No halt, proved in Lean with compiled code; the first 2&middot;10<sup>70</sup> by the kernel alone."
    },
    {
     "level": "heuristic",
@@ -197,6 +227,16 @@
     ]
    },
    {
+    "id": "levels",
+    "eyebrow": "The long run",
+    "heading": "A machine that forgets",
+    "html": [
+     "<p>Call the binary logarithm of the tape length the <em>level</em>. The run goes through the levels one after another, and at an even level it nearly always loses all memory of where it came from: the next level then starts with a number that depends only on which level it is. That part is proved in Lean.</p>",
+     "<p>So each odd level can be tried by itself, on numbers of about the size of the level and not of the tape. A program went through all levels up to 2,147,483,588 in 15 minutes. The tape then has more than 2<sup>2,000,000,000</sup> cells.</p>",
+     "<p>It also changes the odds. Two equal blocks are not a coincidence between two numbers with billions of digits, but one between numbers of the size of the level. Counting near misses, the chance that the machine halts later on is somewhat below one percent.</p>"
+    ]
+   },
+   {
     "id": "shape",
     "eyebrow": "First look",
     "heading": "The shape of the run",
@@ -210,7 +250,7 @@
    }
   ]
  },
- "summary": "A block of pairs 10 cut by markers 110. Each pass doubles the first block (k -> 2k+3) at the cost of the second; when the second is too short the marker runs off and the blocks are rebuilt. The whole run is the orbit of an explicit map on lists of two or three block sizes (fitted, checked against the machine, not proved), and it halts iff the orbit meets two equal blocks [k, k]: no hit in 3*10^8 iterations. Open, Collatz-like (a cryptid). Accelerated run: no halt in 1.00e354 steps.",
+ "summary": "A block of pairs 10 cut by markers 110. Each pass doubles the first block (k -> 2k+3) at the cost of the second; when the second is too short the marker runs off and the blocks are rebuilt. The whole run is the orbit of an explicit map on lists of two or three block sizes (fitted, checked against the machine, not proved), and it halts iff the orbit meets two equal blocks [k, k]: no hit in 3*10^8 iterations. Open, Collatz-like (a cryptid). The run forgets most of its digits at each doubling of the tape, so it can be followed on small numbers: no halt in 2*10^39000 steps (Lean, native) and none in more than 10^640000000 steps (program).",
  "family": "doubling marker in a growing block (Collatz-like map on block sizes)",
  "decision": "open"
 }
