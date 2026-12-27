@@ -155,6 +155,12 @@ running XOR, the letter images at the front of the right end are moved into the 
 end (never more than 71 cells here) is run cell by cell. `lean/BoundRun.lean` runs it for 10^6 round trips with compiled
 code (`lean/check_big.sh`, about 11 minutes); the lower bound on the steps that it adds up is 4,919,420,735,426, about
 half the true count.
+## 10^18 steps (27 December 2026, `lean/ParityRun.lean`, `lean/ParityFar.lean`)
+
+Lean proves that the first 10^18 steps have no halt: `blank_runs_1e18` in `lean/ParityFar.lean` (`lean/check_far.sh`, compiled code,
+about 5 minutes), and `blank_runs_1e13` in `lean/ParityRun.lean`, which `lean/check.sh` checks. From step 18,809 on, `2^k` round trips are made at once:
+the letters, as a number, are divided by `1 + z^(2^k)` over GF(2), and the bits that the zone at the right end gets in that time come from a recursion over halves
+(`tools/lean/TM/ParitySweep.lean`, explained in the README of [`1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---`](../1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/README.md)). It is a bound, not a step towards an answer.
 
 <!-- related machines: written by holdouts/related.py -->
 

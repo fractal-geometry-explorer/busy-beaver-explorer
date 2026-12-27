@@ -591,6 +591,29 @@ python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/ca_check.py 200000
 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/lean/check_big.sh   # BoundRun.lean, compiled code, about 11 minutes
 ```
 
+## 10^18 steps (27 December 2026, `lean/ParityRun.lean`, `lean/ParityFar.lean`)
+
+Lean proves that the first 10^18 steps have no halt: `blank_runs_1e18` in `lean/ParityFar.lean` (`lean/check_far.sh`, compiled code,
+about 5 minutes), and `blank_runs_1e13` in `lean/ParityRun.lean`, which `lean/check.sh` checks. The five other machines with these tapes have the
+same theorem from the same library file, `tools/lean/TM/ParitySweep.lean`. The C++ run to 3·10^21 steps above goes further, but is trusted, not proved.
+
+**The rule.** From step 17,233 on, the tape at the start of a round trip is: fixed left end, a row of 4-cell letters, zone. Write the
+letters as a number `u`, the one nearest to the fixed end in the lowest bit, with a 1 below them for the fixed end itself. One
+round trip makes the letters `u / (1 + z)` over GF(2), their running XOR, and gives the last bit of it to the zone. The zone
+changes, appends 0 or more letters, and never takes one away.
+
+**Many round trips at once.** `2^k` round trips make `u / (1 + z^(2^k))`, plus the appended letters: `log n` shifts and XORs. The bits
+that the zone gets meanwhile depend only on the top `2^k` bits of that quotient, by a recursion (`rec_ok`): with `J = 2^(k-1)` and
+the top bits cut into halves `lo` and `hi`, the first `J` round trips are the same problem for `lo XOR hi`; the letters appended in
+them go on top of `hi`, and dividing that by `1 + z^J` gives the bits for the other `J`.
+
+**The zones.** The moves of the zone are in a table. A search builds it (all zones within 26 round trips of the first, then those that
+the run asks for), and Lean checks each move by running the machine on the zone alone. A missing or wrong move would make the run
+fail; it did not.
+
+**What this does not do.** It is a bound, not a step towards an answer. The right end can halt (see above), after 93 bits that the
+bulk has not delivered in 4.5·10^8 round trips.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

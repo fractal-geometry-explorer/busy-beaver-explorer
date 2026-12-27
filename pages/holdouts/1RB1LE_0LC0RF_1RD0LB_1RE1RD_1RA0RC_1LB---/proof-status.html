@@ -171,6 +171,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
       <div class="card">
+        <h3>No halt in the first 10<sup>18</sup> steps</h3>
+        <p>From step 17,233 on, the tape at the start of a round trip is a fixed left end, a row of 4-cell letters, and a short zone at the right end. One round trip replaces the letters by their running XOR and gives the last bit of it to the zone, which changes and appends letters, and never takes one away. So 2<sup>k</sup> round trips take a few shifts and XORs of large numbers, and the bits that the zone gets in that time come from a recursion over halves. All of this is proved for any number of letters. The zone's moves are in a table, each move checked by running the machine. About 450 million round trips are enough for 10<sup>18</sup> steps. Evaluated by compiled code (<code>native_decide</code>). It says nothing about later steps.</p>
+        <p class="where"><code>rec_ok</code>, <code>big_ok</code>, <code>go_ok</code>, <code>tools/lean/TM/ParitySweep.lean</code>; <code>rule</code>, <code>start_ok</code>, <code>blank_runs_1e13</code>, <code>lean/ParityRun.lean</code>; <code>blank_runs_1e18</code>, <code>lean/ParityFar.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
@@ -310,8 +315,8 @@ python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endlaws.py check 3
 python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endlaws.py cover 100000   # the laws alone on the tails reached from the start
 python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/fuses.py stats 300000   # particles, 1_0 births and fuses on all six machines
 python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endrules.py write   # rewrites the EndRules.lean / EndMirror.lean files of all six machines
-python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endreduce.py | diff - holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/lean/EndReduce.lean   # EndReduce.lean is current; &#x27;write&#x27; writes all four
-python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endreduce.py check 300   # the checkpoints of EndReduce.lean against the runs of the trio
+python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endreduce.py | diff - holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/lean/EndReduce.lean   # EndReduce.lean is current; &#x27;write&#x27; writes all three
+python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endreduce.py | diff - holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/lean/EndReduce.lean   # EndReduce.lean is current; &#x27;write&#x27; writes all three
 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/lean/check_big.sh   # BoundRun.lean: 10^6 whole round trips, compiled code, about 11 minutes</code></pre>
   </section>
   <footer>

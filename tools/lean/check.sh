@@ -226,6 +226,9 @@ build "$HERE" TM/MeetFind.lean
 # TM.FuelRun (a machine that burns fuel cannot halt before the fuel is gone) is imported directly too.
 echo "== tools/lean/TM/FuelRun.lean"
 build "$HERE" TM/FuelRun.lean
+# TM.ParitySweep (round trips that take running parities, 2^k of them at once) is imported directly too.
+echo "== tools/lean/TM/ParitySweep.lean"
+build "$HERE" TM/ParitySweep.lean
 # TM.FairShare (over q^k starts in a row all remainder sequences are equally frequent) is imported directly too.
 echo "== tools/lean/TM/FairShare.lean"
 build "$HERE" TM/FairShare.lean
