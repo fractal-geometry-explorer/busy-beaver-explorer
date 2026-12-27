@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 10 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and reduced to an orbit without any hypothesis.</b> The run is a sequence of <em>rounds</em>; a round takes <code>D&gt; 0 0 111 0 1^n T</code> to <code>D&gt; 0 0 111 0 1^n' T'</code> with <i>n</i>' = 4⌊(<i>n</i>−1)/3⌋ + <i>d</i>, where (<i>d</i>, <i>T</i>') is computed from the tail <i>T</i> and (<i>n</i>−1) mod 3 alone. Lean proves, with no hypothesis, that the machine halts from blank tape exactly when the orbit of this round map from (11, empty tail) reaches a halting round. The map has been iterated for 2<sup>32</sup> &asymp; 4.3·10<sup>9</sup> rounds without a halt. A random-model estimate puts the chance of a halt near 10<sup>-15</sup> per round: halting is expected eventually but only after an astronomically long run."
+  "<b>The question is open, and reduced to an orbit without any hypothesis.</b> The run is a sequence of <em>rounds</em>; a round takes <code>D&gt; 0 0 111 0 1^n T</code> to <code>D&gt; 0 0 111 0 1^n' T'</code> with <i>n</i>' = 4⌊(<i>n</i>−1)/3⌋ + <i>d</i>, where (<i>d</i>, <i>T</i>') is computed from the tail <i>T</i> and (<i>n</i>−1) mod 3 alone. Lean proves, with no hypothesis, that the machine halts from blank tape exactly when the orbit of this round map from (11, empty tail) reaches a halting round. The map has been iterated for 2<sup>32</sup> &asymp; 4.3·10<sup>9</sup> rounds without a halt; Lean has checked the first 2<sup>28</sup> of them, which gives no halt in the first 10<sup>67,075,000</sup> steps. A random-model estimate puts the chance of a halt near 10<sup>-15</sup> per round: halting is expected eventually but only after an astronomically long run."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -112,6 +112,30 @@
    "where": "<code>first_rounds</code>, <code>orbit_10</code>, <code>lean/Reduction.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "Many rounds depend only on n mod 3<sup>k</sup>",
+   "text": "If k rounds take (n, T) to (n', T'), they take (n + 3<sup>k</sup>h, T) to (n' + 4<sup>k</sup>h, T'), for every n &ge; 7, every tail and every h. So 16&middot;2<sup>t</sup> rounds can be done by halving, on reduced lengths only (<code>fast</code>), and the program that does so is proved to agree with the round map. The sweeps of a round take at least 5⌊(n&minus;1)/3⌋<sup>2</sup> steps, which turns a number of rounds into a number of steps.",
+   "where": "<code>iterF_shift</code>, <code>fast_sound</code>, <code>round_long</code>, <code>no_halt_of_fast</code>, <code>lean/OrbitFast.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 2<sup>28</sup> rounds, or 10<sup>67,075,000</sup> steps",
+   "text": "The proved program passes the first 2<sup>28</sup> = 268,435,456 rounds without a halt, and the next round is still running at step 10<sup>67,075,000</sup>. Evaluated by <code>native_decide</code> with compiled code loaded. This is a bounded run and says nothing about later steps.",
+   "where": "<code>orbit_long</code>, <code>lean/OrbitLong.lean</code> (<code>lean/check_long.sh</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "An empty tail has 35 safe rounds ahead of it",
+   "text": "From the empty tail no starting length n &ge; 7 halts in the next 35 rounds. The empty tail comes back in about 39% of the rounds, and each time a halt is at least 36 rounds away. Proved from a table of the 653 tails within 35 rounds of the empty one.",
+   "where": "<code>no_halt_35</code>, <code>orbit_safe_35</code>, <code>lean/HaltDistance.lean</code> (<code>lean/check_distance.sh</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "Infinitely many lengths with empty tail halt",
+   "text": "The starts with an empty tail and n = 93,815,654,904,456,251 + 3<sup>36</sup>a ones halt in the 36th round, for every a. So 35 cannot be improved, and no argument from the round map alone can show that the machine runs forever: it has to use which lengths the orbit from blank tape meets.",
+   "where": "<code>halts_36</code>, <code>lean/HaltDistance.lean</code> (<code>lean/check_distance.sh</code>)"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>40,500</sup> steps (checked accelerated simulator)",
    "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>40,500</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
@@ -169,7 +193,10 @@
   "python3 holdouts/1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD/py/roundmap.py check 22",
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD R A 0 check 1e9",
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD R A 0 orbit 200",
-  "holdouts/1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD/lean/check_big.sh"
+  "holdouts/1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD/lean/check_big.sh",
+  "holdouts/1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD/lean/check_distance.sh",
+  "holdouts/1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD/lean/check_long.sh",
+  "python3 holdouts/1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD/py/halt_distance.py levels"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine runs in rounds: a block of ones is eaten three at a time and comes back 4/3 as long, while a short tail at the right end acts as a tiny stack driven by the block's length mod 3. Some tail shapes halt; the run has not produced one in 10<sup>6</sup> rounds.",
@@ -263,6 +290,6 @@
    }
   ]
  },
- "summary": "A 4/3 growth map on one block of ones (n -> 4·floor((n-1)/3) + const) with a stack-like 'tail' at the right end; Lean proves the round map for every tail (computed by a simulator that never looks at n) and the reduction to its orbit; some tails halt, the orbit has not met one in 2 million rounds. Deepest run so far: no halt in 5.44&middot;10<sup>175,236</sup> steps (region-memo accelerator).",
+ "summary": "A 4/3 growth map on one block of ones (n -> 4·floor((n-1)/3) + const) with a stack-like 'tail' at the right end; Lean proves the round map for every tail (computed by a simulator that never looks at n) and the reduction to its orbit; some tails halt, the orbit has not met one in 2<sup>32</sup> rounds. Lean: no halt in the first 10<sup>67,075,000</sup> steps, and never within 35 rounds of an empty tail.",
  "decision": "open"
 }

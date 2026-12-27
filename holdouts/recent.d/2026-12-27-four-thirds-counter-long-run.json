@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "A 4/3 counter checked past 10^67,075,000 steps",
+ "text": "In 1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD a block of ones grows by a third every round, and the machine can only halt when a short pattern beside it takes one of a few rare shapes. Lean now proves that many rounds at once depend only on the last base-3 digits of the block length, and uses this to check the first 268 million rounds: no halt in the first 10^67,075,000 steps (10^40,500 before in Lean). It also shows that whenever the pattern is empty, a halt is at least 36 rounds away, and that some block lengths do halt after exactly 36. So the machine stays open: the answer depends on which lengths the real run meets.",
+ "rests": "Lean kernel (OrbitFast, HaltDistance); the 268 million rounds by Lean native_decide (OrbitLong)",
+ "machines": [
+  "1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD"
+ ]
+}
