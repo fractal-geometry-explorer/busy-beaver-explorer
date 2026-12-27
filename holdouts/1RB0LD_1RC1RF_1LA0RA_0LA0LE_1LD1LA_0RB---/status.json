@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and reduced in Lean to a Collatz-like orbit.</b> The machine follows (Lean, kernel) the map (3k, y) &rarr; (4k+1, y+4), (3k+1, y) &rarr; (4k+5, y+6), (3k+2, y) &rarr; (4k+8, y&minus;1) on its walls, and never halts as long as that orbit, started at (0, 0), never reaches y = 0 with z not a multiple of 3 (<code>not_halts_of_orbit</code>). With <code>native_decide</code>: the first 10,000 macro steps stay inside the rules, so no halt in the first 10<sup>2400</sup> steps. In Python the orbit ran 10<sup>6</sup> macro steps (z has 124,940 digits) and y only grew, to 2,999,377; it never came below 4. The counter y behaves like a random walk with drift +3 per step, so an exit looks hopeless, but proving that is a Collatz-type problem, like bbchallenge's Antihydra."
+  "<b>The question is open, and Lean reduces it to a Collatz-like orbit.</b> The machine follows the map (3k, y) &rarr; (4k+1, y+4), (3k+1, y) &rarr; (4k+5, y+6), (3k+2, y) &rarr; (4k+8, y&minus;1) on its walls, and never halts as long as that orbit, started at (0, 0), never reaches y = 0 with z not a multiple of 3 (<code>not_halts_of_orbit</code>, kernel). What happens after such an exit is now proved too, so the machine halts exactly if an explicit map stops (<code>deepmind_halts_iff</code>, kernel). The orbit stays inside the rules for its first 2<sup>29</sup> steps, so there is no halt in the first 10<sup>134,151,000</sup> machine steps (compiled evaluation). The counter y behaves like a random walk with drift +3 per step, so an exit looks hopeless, but proving that is a Collatz-type problem, like bbchallenge's Antihydra."
  ],
  "halting_odds": {
-  "asof": "6 December 2026",
-  "log10_p_ever": -1420000,
-  "p_ever": "about 10^-1,420,000",
+  "asof": "27 December 2026",
+  "log10_p_ever": -765000000,
+  "p_ever": "about 10^-765,000,000",
   "p_hunt": "negligible",
   "outlook": "negligible",
   "route": "proof",
   "target": "walk",
   "model": "y is a walk with steps +4, +6, -1 (drift +3); from height y it ever reaches 0 with chance 0.335^y.",
   "proof": "An upward-drifting counter must return to 0 (Antihydra-type); a proof needs the parity sequence of a 3/2 map, which no known method controls.",
-  "basis": "status claim, at y = 2,999,377 after 10^6 macro steps (the map is proved in one direction only)"
+  "basis": "no exit in 2^29 macro steps (Lean, native_decide); y grows by 3 per step on average, so it is then about 1.6*10^9, and 0.335^y is about 10^-765,000,000"
  },
  "claims": [
   {
@@ -56,6 +56,18 @@
    "title": "Non-halting reduced to the orbit",
    "text": "If the orbit of (0, 0) under <code>next</code> never leaves the rules, the machine never halts from blank tape; and the orbit can leave them only at y = 0 with z not a multiple of 3.",
    "where": "<code>not_halts_of_orbit</code>, <code>orb_exit</code>, <code>lean/Reduce.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Halts if and only if DeepMind's map stops",
+   "text": "The machine halts from blank tape if and only if the orbit of DeepMind's map <code>DM.next</code> from <code>DM.start</code> stops. This covers what happens after y runs out: the tape then has one of ten other shapes, and the map says exactly which lengths halt, which lead back to a wall and which run forever. It used to be a cited axiom from google-deepmind/cryptids. It is now proved on this repository's machine semantics: each clause of the map is a symbolic rule (<code>lean/DMRules.lean</code>), with the tapes taken from the mirrored machine 1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB (<code>py/dmrules.py</code>).",
+   "where": "<code>deepmind_halts_iff</code>, <code>lean/DMMap.lean</code>, <code>lean/DMRules.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>134,151,000</sup> steps (2<sup>29</sup> macro steps)",
+   "text": "k macro steps see only z mod 3<sup>k</sup> and y (<code>go_shift</code>, kernel), so many of them are made by halving. 2<sup>29</sup> = 536,870,912 steps of the proved map from (0, 0) stay inside the rules, and the next one takes more than 10<sup>134,151,000</sup> machine steps. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_long.sh</code>, about 5 minutes, 1 GB). This is a bounded run and says nothing about later steps.",
+   "where": "<code>orbit_long</code>, <code>lean/OrbitLong.lean</code>, <code>lean/OrbitFast.lean</code>"
   },
   {
    "level": "native",
@@ -112,12 +124,6 @@
    "where": "<code>tools/py/bbtools/triage.py</code>"
   },
   {
-   "level": "cited",
-   "title": "Available in Lean here as a cited axiom: DeepMind's halts-iff map",
-   "text": "<code>deepmind_halts_iff</code> states on this repository's definitions what DeepMind's compiled theorem proves: the machine halts from blank tape if and only if the orbit of their map <code>next</code> from <code>start</code> reaches <code>none</code>. The map is copied from their file unchanged, and running the copy and theirs for 120 steps gives the same states. It is an axiom: nothing in this repository proves it, and the translation from DeepMind's definitions (Mathlib's Turing machines) to ours is not checked by Lean. <code>#print axioms</code> names it in every theorem that uses it.",
-   "where": "<code>deepmind_halts_iff</code>, <code>DM.next</code>, <code>lean/DeepMindMap.lean</code> (from <code>tools/deepmind/axioms.py</code>)"
-  },
-  {
    "level": "trusted",
    "title": "What the December screens found",
    "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 10<sup>37,969</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). It finds 4 one-cycle Collatz rules (each checked against direct runs, no mismatch), which take a 30 s run from 10<sup>23,543</sup> to 10<sup>24,998</sup> steps (<code>collatz-rules.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: 98% of the 81 gaps between defects of its own tape are multiples of 2 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).",
@@ -126,7 +132,7 @@
   {
    "level": "open",
    "title": "Does the orbit ever exit?",
-   "text": "Not known: whether the orbit of (0, 0) ever has y = 0 with z not a multiple of 3 is a Collatz-type question about the digits of z in base 3, like Antihydra. <b>Next step (5 December 2026).</b> This is an Antihydra-type question, reduced in Lean to the orbit of an explicit map on (z, y), and it sits with the parked Collatz-like cryptids of family R15. The useful work left is a deeper exact run of the map with big integers (the region-memo accelerator stands at 10<sup>177,252</sup> steps) and a record of the drift of y, which makes a halt ever less likely as y grows. Its same-table relative 1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB is worth comparing map for map.",
+   "text": "Not known: whether the orbit of (0, 0) ever has y = 0 with z not a multiple of 3 is a Collatz-type question about the digits of z in base 3, like Antihydra. After such an exit the proved map still has to reach one of its three halting cases. The machine never halts if the orbit has no exit.",
    "where": ""
   },
   {
@@ -139,32 +145,28 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/lean/check.sh",
+  "holdouts/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/lean/check_long.sh     # 2^29 steps of the proved map (native_decide, about 5 minutes, 1 GB)",
   "python3 holdouts/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/py/gen_rules.py      # rewrites lean/Rules.lean",
   "python3 holdouts/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/py/check.py 1e9",
   "python3 holdouts/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/py/orbit.py 1e6"
  ],
  "explainer": {
-  "lede": "Nobody knows, but it comes down to a Collatz-like map. The tape is a wall of 0s that the head eats three cells per sweep; when the wall is used up it is rebuilt about 4/3 as long, and a counter y moves by +4, +6 or &minus;1 depending on the wall's length mod 3. Lean proves the machine never halts unless y ever hits 0. In a million rebuilds y has only climbed, to almost three million.",
+  "lede": "Nobody knows, but it comes down to a Collatz-like map. The tape is a wall of 0s that the head eats three cells per sweep; when the wall is used up it is rebuilt about 4/3 as long, and a counter y moves by +4, +6 or &minus;1 depending on the wall's length mod 3. Lean proves the machine never halts unless y ever hits 0. In 537 million rebuilds that has not happened.",
   "facts": [
    {
-    "level": "trusted",
-    "value": "10<sup>327,518</sup> steps",
-    "text": "No halt in an accelerated run (DeepMind's reduction, run as a program)."
+    "level": "native",
+    "value": "10<sup>134,151,000</sup> steps",
+    "text": "No halt, proved in Lean: 2<sup>29</sup> steps of the proved map (compiled evaluation)."
+   },
+   {
+    "level": "kernel",
+    "value": "halts &hArr; map stops",
+    "text": "Proved in Lean, including what happens after y runs out."
    },
    {
     "level": "kernel",
     "value": "(3k+r, y) &rarr; (4k+c, y+d)",
     "text": "The machine follows this map; it halts only if y reaches 0 (Lean, kernel)."
-   },
-   {
-    "level": "native",
-    "value": "10<sup>2400</sup> steps",
-    "text": "No halt, proved in Lean by running 10,000 macro steps."
-   },
-   {
-    "level": "trusted",
-    "value": "10<sup>6</sup> macro steps",
-    "text": "No exit; y grew to 2,999,377 (Python)."
    }
   ],
   "presets": [
@@ -181,7 +183,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (5 December 2026).</b> This is an Antihydra-type question, reduced in Lean to the orbit of an explicit map on (z, y), and it sits with the parked Collatz-like cryptids of family R15. The useful work left is a deeper exact run of the map with big integers (the region-memo accelerator stands at 10<sup>177,252</sup> steps) and a record of the drift of y, which makes a halt ever less likely as y grows. Its same-table relative 1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB is worth comparing map for map.</p>"
+     "<p>What is left is the orbit itself: a statement about the base-3 digits of a number that is multiplied by 4/3 again and again. A longer run only makes a halt less likely.</p>"
     ]
    },
    {
@@ -244,7 +246,8 @@
     "heading": "Where it could halt",
     "html": [
      "<p>The machine halts on F reading a 1. Inside the walls that never happens. It could only happen after the map breaks down: a wall with y = 0 (no 10s left on the right) and z not a multiple of 3. Then the head uses up the final <code>0 1</code> and the tape takes another shape; from such a configuration the machine sometimes halts (from <code>C 92 0</code> after 54,805 steps) and sometimes not (from <code>C 8 0</code>, no halt in 10<sup>6</sup> steps).</p>",
-     "<p>Lean proves (<code>not_halts_of_orbit</code>, <code>orb_exit</code>): <b>if the orbit of (0, 0) never reaches y = 0 with z not divisible by 3, the machine never halts.</b> y can only go down one step at a time, by the digit 2, so it would need a run of about y more 2s than 0s and 1s. If the digits are like dice, the chance of ever getting from height y down to 0 is about 0.335<sup>y</sup>: after a million steps, about 10<sup>&minus;1,400,000</sup>. Turning &ldquo;like dice&rdquo; into a proof is the open Collatz-type problem.</p>"
+     "<p>Lean proves (<code>not_halts_of_orbit</code>, <code>orb_exit</code>): <b>if the orbit of (0, 0) never reaches y = 0 with z not divisible by 3, the machine never halts.</b> y can only go down one step at a time, by the digit 2, so it would need a run of about y more 2s than 0s and 1s. If the digits are like dice, the chance of ever getting from height y down to 0 is about 0.335<sup>y</sup>: after a million steps, about 10<sup>&minus;1,400,000</sup>. Turning &ldquo;like dice&rdquo; into a proof is the open Collatz-type problem.</p>",
+     "<p>What the machine does after an exit is proved as well (<code>deepmind_halts_iff</code>). The tape then holds a block of 10s, a gap of m 0s and a short ending, and the gap is eaten three cells at a time as before. Depending on m mod 3 the ending changes, a wall returns, or the head runs away to the left forever. Three of the cases halt.</p>"
     ]
    },
    {
@@ -253,7 +256,7 @@
     "heading": "What is proved",
     "html": [
      "<p><b>Lean, kernel</b>: the sweep and the six ways a wall ends, for all values (<code>lean/Rules.lean</code>, written by <code>bbtools.symtm</code>, and <code>lean/Macro.lean</code>); the map <code>next</code> with its step count and that the machine follows it (<code>next_sound</code>); the first wall after 7 steps; and the reduction <code>not_halts_of_orbit</code> (<code>lean/Reduce.lean</code>).</p>",
-     "<p><b>Lean, native_decide</b> (<code>lean/OrbitRun.lean</code>): the first 10,000 macro steps stay inside the rules, more than 10<sup>2400</sup> machine steps.</p>",
+     "<p><b>Lean, kernel</b>: the machine halts exactly if an explicit map stops (<code>lean/DMMap.lean</code>), and k steps of the wall map depend only on z mod 3<sup>k</sup> and y (<code>lean/OrbitFast.lean</code>).</p><p><b>Lean, native_decide</b> (<code>lean/OrbitLong.lean</code>): the first 2<sup>29</sup> macro steps stay inside the rules, more than 10<sup>134,151,000</sup> machine steps.</p>",
      "<p><b>Computed</b>: the map checked against the machine at every wall of the first 10<sup>9</sup> steps (<code>py/check.py</code>); 10<sup>6</sup> macro steps of the orbit (<code>py/orbit.py</code>).</p>",
      "<p><b>Open</b>: whether the orbit ever exits.</p>"
     ]
@@ -270,6 +273,6 @@
   ]
  },
  "family": "Collatz-like (z -> 4z/3, Antihydra-like counter)",
- "summary": "A wall of 0s is eaten three cells per sweep while a block of 10s grows by two; each wall maps (3k+r, y) to (4k+c, y+d) with (c, d) = (1, +4), (5, +6), (8, &minus;1), a Collatz-like map whose counter y drifts upward; proved in Lean that it never halts unless y ever reaches 0 at a z not divisible by 3. Accelerated run: no halt in 1.00e327518 steps.",
+ "summary": "A wall of 0s is eaten three cells per sweep while a block of 10s grows by two; each wall maps (3k+r, y) to (4k+c, y+d) with (c, d) = (1, +4), (5, +6), (8, &minus;1), a Collatz-like map whose counter y drifts upward; proved in Lean that it never halts unless y ever reaches 0 at a z not divisible by 3. It halts exactly if an explicit map stops (Lean, kernel). No halt in the first 10<sup>134,151,000</sup> steps (Lean, compiled evaluation).",
  "decision": "open"
 }

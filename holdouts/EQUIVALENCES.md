@@ -742,3 +742,36 @@ A screen of all pairs of the 608 holdouts, under every renaming and mirror, foun
 still follow the same rules, from different starts. None had an exception in 10^8 steps, and six pairs are proved in Lean, four of them new. The runs of a
 pair did not meet in 5·10^8 steps, so no two open questions become one. No open machine is paired with a decided one. The
 list and the proofs are in [`two-starts`](two-starts/README.md).
+
+## Two tables in step: three pairs of open machines (27 December 2026)
+
+All 448 machines that were open on 27 December were screened for pairs whose tapes at the ends of the tape are equal,
+or differ by one inserted word, at any time in the run (tapes of 300 to 430 cells, 164 machines gave none of that
+length). Most of the hits are pairs recorded above. Six machines, in three pairs, were not listed here. They have only two tables between
+them, W (`1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF`, `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF`, `1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF`) and H (`1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`, `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE`, `1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC`), each started in three states, and
+the starts go in pairs: `1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF` with `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`; `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF` with `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE`; `1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF` with `1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC`.
+
+**What is proved** ([`StepPairs.lean`](1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/StepPairs.lean), no hypothesis). In all three pairs the two runs
+come again and again to a position where the tapes are the same except for one extra cell next to a head. There are 11
+kinds of position, and from each the next is a few steps away, whatever stands farther out, unless the cells next to
+the heads show one of three events:
+
+| event | table W | table H | what follows |
+|---|---|---|---|
+| 0 | C on `0 1` | C on `0 0 1` | W halts within two steps |
+| 1 | F on `0` | D on `1 0` | H halts within two steps |
+| 2 | F on `1` | F on `1 1` | both go on and can part |
+
+(States of W as in `1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF`, states of H as in `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`.) So in each pair either neither machine halts, or the two are
+in step until an event comes up (`PairI.in_step`, `PairJ.in_step`, `PairK.in_step`).
+
+**What is not.** This is not one halting question. Started at event 0 on made-up tapes, H halted within 4,000 steps in
+675 of 1,200 cases; started at event 1, W halted in 533 of 1,200; from event 2, one halted without the other in 608. The three real pairs were followed with the proved list
+to 1.2·10<sup>10</sup> steps of W (1.44·10<sup>10</sup> of H) and show no event
+(`1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/engine/steppairs.cpp`).
+
+A proof that an event never comes up would settle both machines of a pair. A list of cells next to the head cannot
+give it: with 9 cells known on both sides, or 12 on one side and 5 on the other, the events stay possible.
+
+One more hit was not followed: `1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---` with
+`1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC` (tapes that differ by one inserted word).

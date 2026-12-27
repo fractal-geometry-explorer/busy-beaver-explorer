@@ -257,21 +257,55 @@ remainder mod 4, again at every single move, as short as L itself half of the ti
 | 14 | 0 halt | |
 | 16 | 0 halt (also 0 of 1,500 over 2,000 trips) | 0 halt |
 
-So a finite description of the tape (exact below 16, remainder mod 4 above) probably suffices for a proof. The remainders
-alone do not (section "Do nearby tapes halt? Yes").
+These are random choices. With the worst choices a halt is reachable from blank tape for L = 8, 12 and 16, so this
+description does not suffice for a proof: see "Remainders of long lengths are not enough" below.
 
 **What has to be remembered** (`c/places.cpp`). Give each run of the list a *place*: the state of one fixed 39-state automaton
 that has read the remainders mod 4 of the runs before it, and the next K runs. Collect the places seen in 160,000 trips from
 random long tapes, then build random lists using only places that were seen. With K = 1, 19 of 36,835 such lists halt,
 with K = 2, 3 of 36,353, and with K = 3 none of 39,200.
 
-**The closed set is not found.** `c/both_sides.cpp` looks for it: the nearest run on each side of the head is kept, the runs beyond only
-as the state of an automaton, and an automaton state is opened again in every way it was ever reached. Such a set is closed
-whatever the automata are, so one without a halt would settle this machine. A halt in the set yields a new test that splits a
-state, and the search starts again. In four settings it learned 30 to 39 tests; the sets then passed 50 to 260 million
-configurations, every finished one still contained a halt of a tape that the real run never shows, and the last ran out of memory. A variant with the exact list to the
-right of the head passed 58 million cases without a halt, still growing, when memory ran out. Neither outcome says anything
-about halting. The next idea is to keep less on the right: the places above do not depend on what follows to the right.
+**The search for a closed set.** `c/both_sides.cpp` looks for a set of tapes that is closed under the machine and has no
+halt: the nearest run on each side of the head is kept, the runs beyond only as the state of an automaton, and a halt in
+the set yields a new test that splits a state. Later versions, not kept here, learned several thousand tests and passed 90 million
+cases in a round. None closed. The next section says why.
+
+## Remainders of long lengths are not enough (27 December 2026)
+
+`c/reach.cpp` lists all tapes that can be reached from blank tape when a run of T or more cells is known only by its
+remainder mod M, as long as the tape has at most R runs (counted at trip starts and wherever a run has a choice). At every move such a run may have any length of at least T with
+that remainder, so it can also become short at any moment. Nothing is merged and nothing is random.
+
+| T | M | R | result |
+|---|---|---|---|
+| 8 | 4 | 10 | 53,588 tapes, no halt |
+| 8 | 4 | 11 | **halt** |
+| 12 | 4 | 12 | 1,664,855 tapes, no halt |
+| 12 | 4 | 13 | **halt** |
+| 16 | 4 | 14 | 59,058,309 tapes, no halt |
+| 16 | 4 | 15 | **halt** |
+| 20 | 4 | 17 | out of memory, not decided |
+| 8 | 8 | 12 | **halt** |
+| 12 | 12 | 14 | **halt** |
+
+For the first four halts the program wrote down a way there (2,168, 8,079, 49,687 and, for M = 8, 40,339 tapes), and
+`py/way_check.py` checked every step of it with the plain simulator `py/rsim.py`. The row M = 12 rests on `c/reach.cpp` alone.
+From the start states of the three companion machines the count for T = 8 is the same up to 4 tapes, with the same 13 halts.
+
+**What this rules out.** A set of tapes that contains the blank tape, is closed under the machine, and sees a length of T or
+more only through its remainder mod M contains a halting tape, for the pairs (T, M) in bold and for every smaller T and
+every divisor of M. A finite automaton sees every length in this way for some T and M. So no automaton with T and M in this
+range proves that the machine never halts. The number of runs needed grows by 2 when T grows by 4, which
+suggests that a halt is reachable for every T, and that no finite automaton works at all. That is a guess from three values.
+
+It does not say that the machine halts. The real run has one fixed length at a time, and these ways change lengths about
+once every few moves.
+
+**What a proof has to know instead.** The last trip of the way for T = 8 starts from the runs `10 9 2 11 10 2`, for T = 12 from
+`14 13 2 11 14 2`, for T = 16 from `18 17 2 19 11 11 18 2`. In all three an x-run is down to 2 cells, so a transfer starts,
+and the moved run (9, 13, 17) is as short as "long" allows. It runs out before the tail is saturated. A longer tail needs
+more shuttles, so every fixed T is beaten by enough runs. An invariant has to compare the moved run with the number of
+runs behind it, as point 4(c) above says. That needs counting, not only remainders.
 
 ## Halting
 
@@ -299,7 +333,7 @@ condition Q.
   the inner moved runs behind it over a long run (`py/monitor.py` has the per-level numbers).
 * The closed-language search with a sharper abstraction (keep the phase of the far tape, e.g. the last state that
   crossed each run): real tapes with every long run cut to 8 to 11 cells never halted in the test above, so a
-  regular invariant with "long" meaning 8 or more is not excluded. (December: 8 is too short, 14 or 16 looks right, see above.)
+  regular invariant with "long" meaning 8 or more is not excluded. (December: it is excluded for 8, 12 and 16, see above.)
 
 Working notes with every step and number: `/mnt/project-files/g09-ternary/notes.md` (outside the repository).
 

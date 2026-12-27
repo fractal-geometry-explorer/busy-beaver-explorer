@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 3 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE</p>
   <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
@@ -238,7 +238,7 @@ D<sub>1-p</sub>(b-a-3, 3a+2p+5)    if  b ≥ a+3.</pre>
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#tape">Two blocks of ones and a flag</a><a href="#round">A three-block bouncer</a><a href="#rules">Exact tapes, exact step counts</a><a href="#orbit">The first rounds from blank tape</a><a href="#halt">Why it would halt, and why it probably never does</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#tape">Two blocks of ones and a flag</a><a href="#round">A three-block bouncer</a><a href="#rules">Exact tapes, exact step counts</a><a href="#orbit">The first rounds from blank tape</a><a href="#halt">Why it would halt, and why it probably never does</a><a href="#no-modulus">Remainders can never settle it</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -350,10 +350,17 @@ R2(i, j) = &hellip;0 1<sup>2i</sup> 0 1<sup>2j</sup> 0 11 0 11 B&gt; 0&hellip;</
 <p>The machine halts exactly when the two blocks run out in the same pass: i = j or i + 1 = j. Then the zig-zag finds a blank where it expects the third block and the head reads a 0 in state C, the halting transition. Lean proves both directions: <code>halts_iff : HaltsFromBlank &harr; &exist; n, orb n = none</code>.</p>
 <p>Along the orbit the difference i &minus; j behaves like a random number as large as i and j themselves, so with n-bit numbers the chance of hitting one of the two halting values is about 2<sup>&minus;n</sup>. The orbit has been followed for 10<sup>6</sup> rounds, to numbers with tens of thousands of digits, and the closest approach is at round 547,658 the difference i &minus; j still has 167,823 bits, against 167,848 bits for i and j. Ruling out a hit forever is a problem of the Collatz type, and no invariant is known: congruences alone cannot do it, because i = j is excluded only by size.</p>
 </section>
+<section id="no-modulus">
+  <span class="eyebrow">27 December 2026</span>
+  <h2>Remainders can never settle it</h2>
+<p>A cheap way to prove that two numbers never meet is to look at remainders: if one were always even and the other always odd, that would be the end of it. For this machine no such argument exists, whatever number one divides by. Lean proves that for every modulus m there is a pair with the same remainders as the machine's own start <code>R1(3, 1)</code> whose rounds do end in a halt.</p>
+<p>The proof builds these pairs. It first ignores which count is larger and looks for a list of moves after which the two counts differ by 0 or 1 modulo m. Such a list can then be turned into a real run by choosing much larger starting counts with the same remainders. One pattern of about ten blocks of moves works for every m; only the length of the blocks depends on m. For m up to 40 the resulting runs were also carried out in full, up to 9,299 rounds.</p>
+<p>So a proof would have to follow the sizes of the two counts, not only their remainders, and the sizes look random.</p>
+</section>
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 3 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -376,6 +383,7 @@ R2(i, j) = &hellip;0 1<sup>2i</sup> 0 1<sup>2j</sup> 0 11 0 11 B&gt; 0&hellip;</
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>tools/c/redmaps.c</code></div></div><div><b>No halt in 2&middot;10<sup>7</sup> rounds</b><p><code>next</code> of <code>lean/Round.lean</code> from (3, 1, false), iterated with GMP integers (<code>tools/c/redmaps.c rb</code>, equal to <code>py/orbit.py</code> on the first 30,000 rounds) for 2&middot;10<sup>7</sup> rounds: the orbit never reaches i = j or i + 1 = j; the numbers then have about 6.1&middot;10<sup>6</sup> bits, and after round 1,000 i − j had at most 26 bits fewer than i and j (16 November 2026).</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>python3 tools/py/bbtools/regaccel.py 1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE 2 3600</code>; <code>holdouts/regaccel.json</code></div></div><div><b>No halt in the first 1.86&times;10<sup>100539</sup> steps (region-memo accelerator)</b><p>The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran with blocks of 2 cells, from blank tape for 3600 seconds and reached step 1.86&times;10<sup>100539</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 49 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>python3 tools/outside/run_maps.py 200 1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE</code></div></div><div><b>No halt in the first 10<sup>290,076</sup> steps (accelerated run, DeepMind's reduction)</b><p>DeepMind's reduction of this machine (google-deepmind/cryptids, Lean; our plain copy is <code>outside/dm_map.lean</code>), compiled and run by <code>tools/outside/run_maps.py</code> from its start, makes 3,145,727 macro steps without a halt, in 200 seconds. The largest number in its state then has 290,079 digits. The tape is as wide as that number up to a factor of 100 (compared in the first 120 states), and the head has visited every written cell, so that is more than 10<sup>290,076</sup> machine steps. The copy is tested, not proved: its first 20 tapes occur, in order, in the direct run. It says nothing about later steps.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>halts_every_modulus</code>, <code>lean/NoModulus.lean</code>; <code>lean/AnyModulus.lean</code></div></div><div><b>No modulus can prove that it never halts</b><p>For every m &ge; 1 there is a round start <code>R1(i, j)</code> with i &equiv; 3 and j &equiv; 1 (mod m), the remainders of the machine's own first round start <code>R1(3, 1)</code>, from which the machine halts. So no set of pairs given by remainders alone separates the run from a halt. This says nothing about the run from blank tape itself.</p></div></div>
     <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does the orbit ever reach i = j or i + 1 = j?</b><p>Not known: a Collatz-type question about a piecewise affine map mixing subtraction and multiplication by 3.</p></div></div>
 </section>
 <section id="check">

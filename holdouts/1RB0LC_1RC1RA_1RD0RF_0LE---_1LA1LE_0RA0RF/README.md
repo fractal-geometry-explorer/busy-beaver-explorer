@@ -145,6 +145,17 @@ and D, gives the holdouts 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF, 1RB1RE_1RC0
 Details: [`coq/README.md`](coq/README.md). The method can only ever prove a halt; it cannot show that the machine
 runs forever.
 
+## In step with a machine of another table (27 December 2026)
+
+This machine and [`1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/README.md) have different tables, and their runs from blank tape stay in step: again and again the two
+tapes are the same except for one extra cell next to one of the heads. Lean proves (`PairI.in_step`, [`StepPairs.lean`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/StepPairs.lean)) that
+11 such positions follow one another for ever, whatever stands farther out on the tape, unless the cells next to the
+heads show one of three events: the first makes one machine halt, the second the other, and after the third they can
+part. So neither machine can halt before one of the three comes up. The two real runs show none of them in
+1.2·10<sup>10</sup> steps. This does not say that both halt or neither does: on made-up tapes, at an event where one of
+them halts, the other often runs on. The same holds for two more pairs of machines with these two tables; see
+[EQUIVALENCES.md](../EQUIVALENCES.md#two-tables-in-step-three-pairs-of-open-machines-27-december-2026).
+
 ## Pages
 
 - [`pages/holdouts/1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF/explainer.html`](../../pages/holdouts/1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF/explainer.html)

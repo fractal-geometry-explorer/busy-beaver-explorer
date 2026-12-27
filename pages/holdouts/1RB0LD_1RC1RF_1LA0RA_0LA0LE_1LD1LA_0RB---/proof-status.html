@@ -73,11 +73,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 .stand b { font-family: var(--font-display); font-size: 0.9rem; }
 .stand.here { border-left-color: var(--kernel); } .stand.here b { color: var(--kernel); }
 .stand.merged, .stand.pr { border-left-color: var(--native); } .stand.cryptid { border-left-color: var(--comp); } .stand.open { border-left-color: var(--open); }
-
-:root { --cited: #0E6E78; --cited-bg: #DFF2F4; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --cited: #6FD0D8; --cited-bg: #11302F; } }
-:root[data-theme="dark"] { --cited: #6FD0D8; --cited-bg: #11302F; }
-.t-cited { color: var(--cited); background: var(--cited-bg); }
 </style>
 </head>
 <body>
@@ -88,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---</p>
     <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and reduced in Lean to a Collatz-like orbit.</b> The machine follows (Lean, kernel) the map (3k, y) &rarr; (4k+1, y+4), (3k+1, y) &rarr; (4k+5, y+6), (3k+2, y) &rarr; (4k+8, y&minus;1) on its walls, and never halts as long as that orbit, started at (0, 0), never reaches y = 0 with z not a multiple of 3 (<code>not_halts_of_orbit</code>). With <code>native_decide</code>: the first 10,000 macro steps stay inside the rules, so no halt in the first 10<sup>2400</sup> steps. In Python the orbit ran 10<sup>6</sup> macro steps (z has 124,940 digits) and y only grew, to 2,999,377; it never came below 4. The counter y behaves like a random walk with drift +3 per step, so an exit looks hopeless, but proving that is a Collatz-type problem, like bbchallenge's Antihydra.</p>
+      <p><b>The question is open, and Lean reduces it to a Collatz-like orbit.</b> The machine follows the map (3k, y) &rarr; (4k+1, y+4), (3k+1, y) &rarr; (4k+5, y+6), (3k+2, y) &rarr; (4k+8, y&minus;1) on its walls, and never halts as long as that orbit, started at (0, 0), never reaches y = 0 with z not a multiple of 3 (<code>not_halts_of_orbit</code>, kernel). What happens after such an exit is now proved too, so the machine halts exactly if an explicit map stops (<code>deepmind_halts_iff</code>, kernel). The orbit stays inside the rules for its first 2<sup>29</sup> steps, so there is no halt in the first 10<sup>134,151,000</sup> machine steps (compiled evaluation). The counter y behaves like a random walk with drift +3 per step, so an exit looks hopeless, but proving that is a Collatz-type problem, like bbchallenge's Antihydra.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -118,7 +113,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="legend" aria-label="Legend">
       <span><span class="tag t-kernel">kernel</span> checked by Lean's kernel alone</span>
       <span><span class="tag t-native">native</span> evaluated by compiled code</span>
-      <span><span class="tag t-cited">cited</span> an axiom here; proved in DeepMind's Lean, compiled here</span>
       <span><span class="tag t-comp">trusted</span> C or Python in the repository, exhaustive</span>
       <span><span class="tag t-heur">heuristic</span> sampling, extrapolation, patterns</span>
       <span><span class="tag t-open">open</span> not known</span>
@@ -151,6 +145,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>not_halts_of_orbit</code>, <code>orb_exit</code>, <code>lean/Reduce.lean</code></p>
       </div>
       <div class="card">
+        <h3>Halts if and only if DeepMind's map stops</h3>
+        <p>The machine halts from blank tape if and only if the orbit of DeepMind's map <code>DM.next</code> from <code>DM.start</code> stops. This covers what happens after y runs out: the tape then has one of ten other shapes, and the map says exactly which lengths halt, which lead back to a wall and which run forever. It used to be a cited axiom from google-deepmind/cryptids. It is now proved on this repository's machine semantics: each clause of the map is a symbolic rule (<code>lean/DMRules.lean</code>), with the tapes taken from the mirrored machine 1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB (<code>py/dmrules.py</code>).</p>
+        <p class="where"><code>deepmind_halts_iff</code>, <code>lean/DMMap.lean</code>, <code>lean/DMRules.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10,000 steps</h3>
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
@@ -158,6 +157,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
+      <div class="card">
+        <h3>No halt in the first 10<sup>134,151,000</sup> steps (2<sup>29</sup> macro steps)</h3>
+        <p>k macro steps see only z mod 3<sup>k</sup> and y (<code>go_shift</code>, kernel), so many of them are made by halving. 2<sup>29</sup> = 536,870,912 steps of the proved map from (0, 0) stay inside the rules, and the next one takes more than 10<sup>134,151,000</sup> machine steps. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_long.sh</code>, about 5 minutes, 1 GB). This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>orbit_long</code>, <code>lean/OrbitLong.lean</code>, <code>lean/OrbitFast.lean</code></p>
+      </div>
       <div class="card">
         <h3>No halt in the first 10<sup>2400</sup> steps</h3>
         <p>The orbit with its step counts, evaluated by compiled code for 10,000 macro steps (proved to be a run of the machine, <code>orbT_sound</code>, kernel): it stays inside the rules and takes more than 10<sup>2400</sup> steps.</p>
@@ -167,14 +171,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
-      </div>
-    </div>
-    <h3><span class="tag t-cited">cited</span> Cited axiom: an outside Lean proof, assumed here</h3>
-    <div class="cards">
-      <div class="card">
-        <h3>Available in Lean here as a cited axiom: DeepMind's halts-iff map</h3>
-        <p><code>deepmind_halts_iff</code> states on this repository's definitions what DeepMind's compiled theorem proves: the machine halts from blank tape if and only if the orbit of their map <code>next</code> from <code>start</code> reaches <code>none</code>. The map is copied from their file unchanged, and running the copy and theirs for 120 steps gives the same states. It is an axiom: nothing in this repository proves it, and the translation from DeepMind's definitions (Mathlib's Turing machines) to ours is not checked by Lean. <code>#print axioms</code> names it in every theorem that uses it.</p>
-        <p class="where"><code>deepmind_halts_iff</code>, <code>DM.next</code>, <code>lean/DeepMindMap.lean</code> (from <code>tools/deepmind/axioms.py</code>)</p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -227,7 +223,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does the orbit ever exit?</h3>
-        <p>Not known: whether the orbit of (0, 0) ever has y = 0 with z not a multiple of 3 is a Collatz-type question about the digits of z in base 3, like Antihydra. <b>Next step (5 December 2026).</b> This is an Antihydra-type question, reduced in Lean to the orbit of an explicit map on (z, y), and it sits with the parked Collatz-like cryptids of family R15. The useful work left is a deeper exact run of the map with big integers (the region-memo accelerator stands at 10<sup>177,252</sup> steps) and a record of the drift of y, which makes a halt ever less likely as y grows. Its same-table relative 1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB is worth comparing map for map.</p>
+        <p>Not known: whether the orbit of (0, 0) ever has y = 0 with z not a multiple of 3 is a Collatz-type question about the digits of z in base 3, like Antihydra. After such an exit the proved map still has to reach one of its three halting cases. The machine never halts if the orbit has no exit.</p>
       </div>
     </div>
   </section>
@@ -235,6 +231,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/lean/check.sh
+holdouts/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/lean/check_long.sh     # 2^29 steps of the proved map (native_decide, about 5 minutes, 1 GB)
 python3 holdouts/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/py/gen_rules.py      # rewrites lean/Rules.lean
 python3 holdouts/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/py/check.py 1e9
 python3 holdouts/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/py/orbit.py 1e6</code></pre>

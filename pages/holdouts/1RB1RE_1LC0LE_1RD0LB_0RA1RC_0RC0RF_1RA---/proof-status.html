@@ -192,6 +192,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/edge_words.cpp</code>, <code>c/edge_set.cpp</code>, <code>c/edge_set.txt</code></p>
       </div>
       <div class="card">
+        <h3>One trip of an excursion is a move on a list of blocks</h3>
+        <p>Between two moments at the left edge, four of the six cases change the list of block lengths in one fixed way. In a fifth the first block only grows, by an amount set by the blocks behind it. For all lists of up to 5 blocks of size at most 6 behind a first block of 3 to 8, the only halts need three empty blocks in a row, which no reached tape has shown. Whether that can happen is open.</p>
+        <p class="where"><code>py/block_moves.py</code></p>
+      </div>
+      <div class="card">
         <h3>Certificate searches that fail</h3>
         <p>No closed tape language was found by: windows around the head (K up to 8, n-gram CPS up to width 7); &ldquo;any tape beyond the last k cells on the left, right tape exact&rdquo; (pushdown reachability, k up to 10); direct FAR with a last-k-cells automaton on either side (k up to 8, <code>py/far.py</code>); run-length blocks with capped counts on the left and an exact right tape. Each abstraction reaches a halt. The reason found: inside an excursion the pair that state B meets on the left is tied to the shape of the right tape across an alternating stretch of unbounded length (with right tape <code>01 01 0001</code> B meets <code>10</code> or <code>11</code>, never <code>01</code>), and the set of reachable configurations from all tapes does not look regular (the number of left-tape classes keeps growing with the length).</p>
         <p class="where"><code>README.md</code>, <code>py/far.py</code>; the other programs were exploratory and are not kept</p>

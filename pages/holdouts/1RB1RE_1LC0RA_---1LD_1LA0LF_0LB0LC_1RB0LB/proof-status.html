@@ -248,6 +248,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>With the ending and its last 2 pieces carried, and every list of 2 small pieces (625 fronts) in front instead of random fillers, the successor search from the run's states closes after 7 rounds at 10,088 states, with no halt and no ending in state E with a = 3 or 7. The 15 states of the closed sets that have an (8, 1) in plain reach of an E ending with a = 3 mod 4 were each run against every front of 3 pieces (15,625 each): no halt.</p>
         <p class="where"><code>c/endclose.c</code>, <code>py/endclose.py</code> in <code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/</code></p>
       </div>
+      <div class="card">
+        <h3>Turns with the pieces in front chosen as needed</h3>
+        <p>From each of the 67 real endings the pieces in front are chosen only when the head needs them (every list of any length, a &le; 12, k &le; 7), and a branch ends when the head reaches an untouched piece in state D, after which the proved sweep rules carry it left without turning. To a depth of 4 pieces: 3,533,975 branches end clean, none halt, 3,672,500 are still in a cascade at the limit. With (8, 1) allowed, 3,942 halt.</p>
+        <p class="where"><code>c/turnall.c</code> in <code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

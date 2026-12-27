@@ -134,11 +134,32 @@ more, and longer bodies are taken to act the same. With 40 units more, the searc
   repeated 2s are merged. So there is no finite list of cases yet, and a halt that needs a longer read is not excluded.
 - **Aimed search.** 820,000 rounds from zones of the D = 85 automaton, aimed at long reads: no halt.
 
+## Halting zones against reachable zones (27 December 2026)
+
+`c/halting_zones.cpp` walks at random among zones whose next round halts. From eight starting zones it collected 146,064 different ones, and it marks how
+much of each the automaton of `c/zone_stack.cpp` can build, read from the right end. No zone that halts is known to be reachable.
+
+- **Short halting zones.** The shortest found has 68 cells: blocks 3 8 3 11 2 2 12 2 2 6 2 3, n = 6 mod 8. (Up to 41 cells there is none, see above; in
+  between is not searched completely.)
+- **Longer reads, mostly 2s.** Halting zones contain long runs of 2s, so `./zone_stack 55 1700 4 out 1 4 6` counts a 2 as 1 and a block x as 4 + x/6
+  and allows weight 55. It is complete: 553,653 nodes, 3,500,765 rounds, reads up to about 260 cells, no halt (25 rounds were given up at the
+  program's size limits).
+- **Near misses.** For 18 2 8 2^13 3 2^5 3 2 2 11 3 (n = 1 mod 8, halts) the machine can build everything but the first two blocks. For 24 collected
+  zones only a longer run of 2s is missing, for example a run of 28 in front of 3 2^6 5 3 2 2 2 3, where the automaton for D = 125 has runs up to 15.
+- **No rule about short endings.** The machine can build endings of 93 and 122 cells that halt behind other left parts. The ending
+  3 2^5 3 2 2 11 3 is reachable, and 276 of 7,040 tested left parts in front of it halt; none of those reachable up to 139 cells does. So a proof that the
+  machine never halts cannot look at the last 122 cells only.
+- **Long runs of 2s are harmless where they were seen.** The machine builds runs of 14 or more 2s in front of 812 endings of up to 60 cells.
+  With random blocks to the left and runs of 8 to 57, about 260,000 test rounds met no halt.
+- **Bias modulo 4.** In front of 3 2 2 11 3 the run of 2s after a block 8 has length 5, 9, 17, 29 (1 mod 4, or 0), while the halting zones of that family need
+  2 mod 4. For other blocks there are exceptions, so this is a strong tendency and not a rule.
+
 ## For later
 
 Stopped at: the round map is computed (see above) but not proved, and no reachable halting zone is known. Next steps:
 
-1. Search for a halt among reads longer than 125 cells, inside the automaton of `c/zone_stack.cpp`.
+1. Work backwards from the near misses: which reachable zones, with a longer read, would give the missing two or three blocks.
+   Growing D further costs about 1.7 times more for every 10 cells.
 2. Look for a property that every string readable from the right end has and every halting one lacks.
 3. Prove the round map: the zone visits are finite runs with the body as a repeat, to be chained with `lean/Phase.lean`.
 

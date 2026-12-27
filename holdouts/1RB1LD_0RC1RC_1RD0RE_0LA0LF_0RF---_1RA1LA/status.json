@@ -25,8 +25,8 @@
   "route": "decode",
   "target": "unknown",
   "model": "Each round maps (zone, length mod 8) to the next zone. With the remainder drawn at random the zone returns to a few short shapes again and again, and zones with k blocks other than 11 get about five times rarer for each extra block (one round in a million has 13). No halt in 23,303,853 random rounds, so the chance of a halt is below about 1.3*10^-7 per round (95%).",
-  "proof": "Rules on 4 or 5 neighbouring blocks, as learned from sampled zones, allow zones that halt. A round that starts with an empty zone halts for every length 1 mod 4 (proved). A proof needs a property of the whole zone. Followed as a stack, no reachable zone halts as long as no round reads more than 125 cells of it, but the strings read keep getting more varied, so this does not close.",
-  "basis": "c/round_map.cpp (real run and random rounds), c/zone_search.cpp (aimed search), c/local_rule.cpp (local rules), README 'Whole rounds in one step', c/zone_stack.cpp (all reachable zones, README 'The zone is a stack')",
+  "proof": "Rules on 4 or 5 neighbouring blocks, as learned from sampled zones, allow zones that halt. A round that starts with an empty zone halts for every length 1 mod 4 (proved). A proof needs a property of the whole zone. Followed as a stack, no reachable zone halts as long as no round reads more than 125 cells of it, but the strings read keep getting more varied, so this does not close. A rule about the last 122 cells of the zone cannot be enough: the machine builds such endings, and they halt behind other left parts.",
+  "basis": "c/round_map.cpp (real run and random rounds), c/zone_search.cpp (aimed search), c/local_rule.cpp (local rules), README 'Whole rounds in one step', c/zone_stack.cpp (all reachable zones, README 'The zone is a stack'), c/halting_zones.cpp (halting zones compared with reachable ones)",
   "confidence": "low"
  },
  "claims": [
@@ -167,6 +167,12 @@
    "title": "No halt before a round reads more than 125 cells of the zone",
    "text": "A round takes some blocks off the right end of the zone and puts others on; it does not read further left. So the zone is a stack, and all zones reachable from blank tape, for every sequence of remainders modulo 8, can be followed at once. With at most 125 cells read per round the search ends after 6,752,477 rounds (1,178,126 nodes) and none of them halts. It takes for granted that a longer body acts like the short one simulated; bodies 40 units longer gave the same result for 60 cells. Zones that need a longer read are not covered, so the question stays open.",
    "where": "<code>c/zone_stack.cpp</code> (<code>./zone_stack 125 1720</code>, 22 minutes on 4 cores)"
+  },
+  {
+   "level": "heuristic",
+   "title": "Halting zones come close to what the machine can build",
+   "text": "A random walk among zones that halt in the next round collected 146,064 of them; the shortest has 68 cells. None is known to be reachable, but some are close: for one with 27 blocks the machine can build the last 25, and 24 others lack only a longer run of <code>11</code> blocks. A second complete search, which counts such blocks as short and so allows reads up to about 260 cells, met no halt in 3,500,765 rounds (25 rounds were given up at size limits). The machine can build endings of up to 122 cells that halt behind other left parts, so no rule about the last 122 cells alone can prove that it never halts.",
+   "where": "<code>c/halting_zones.cpp</code>, <code>c/zone_stack.cpp</code> (<code>./zone_stack 55 1700 4 out 1 4 6</code>); README, &ldquo;Halting zones against reachable zones&rdquo;"
   },
   {
    "level": "open",

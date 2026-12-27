@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "No modulus can settle two subtract-and-triple machines",
+ "text": "1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD and 1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE halt only if two growing counts come within one of each other. Lean now shows, for every modulus at once, that remainders cannot rule this out: some pair with the same remainders as the machine's own start does lead to a halt. Before, only some small moduli had been tried. A proof would have to follow the sizes of the counts. Both machines stay open, and a halt from blank tape is very unlikely.",
+ "rests": "Lean kernel (AnyModulus.lean, NoModulus.lean)",
+ "machines": [
+  "1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD",
+  "1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE"
+ ]
+}

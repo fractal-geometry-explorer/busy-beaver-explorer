@@ -69,8 +69,8 @@
   {
    "level": "kernel",
    "title": "The outer sweep pair",
-   "text": "With the head in C on the leftmost cell and the tape <code>11010 w (10)<sup>k+2</sup> 1</code>, one round trip gives <code>11010 c w (10)<sup>k+1</sup> 1</code>, in 24·#c(w) + 4·#a(w) + 4k + 41 steps. Proved for every w with up to four blocks of c's: <code>w = c<sup>n</sup></code>, <code>c<sup>n</sup> a<sup>x+1</sup> c<sup>m</sup></code>, and so on, for all exponents.",
-   "where": "<code>sweep0</code>, <code>sweep1</code>, <code>sweep2</code>, <code>sweep3</code>, <code>lean/Rules.lean</code>"
+   "text": "With the head in C on the leftmost cell and the tape <code>11010 w (10)<sup>k+2</sup> 1</code>, one round trip gives <code>11010 c w (10)<sup>k+1</sup> 1</code>, in 24·#c(w) + 4·#a(w) + 4k + 41 steps. Proved for every w with up to four blocks of c's: <code>w = c<sup>n</sup></code>, <code>c<sup>n</sup> a<sup>x+1</sup> c<sup>m</sup></code>, and so on, for all exponents. <b>27 December 2026:</b> now proved for <b>every</b> word w over c and a (<code>sweep</code> in <code>lean/Sweep.lean</code>, kernel, axioms propext and Quot.sound only), by induction over the tokens: each token is crossed by its own rule in both passes, and the leftward pass leaves the word moved by three cells (<code>010·c = 0101101·010</code>, <code>010·a = 01·010</code>). The same file as for the sibling 1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---; E0 is never read.",
+   "where": "<code>sweep0</code>, <code>sweep1</code>, <code>sweep2</code>, <code>sweep3</code>, <code>lean/Rules.lean</code>, <code>sweep</code> in <code>lean/Sweep.lean</code>"
   },
   {
    "level": "kernel",

@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "proof",
+ "title": "A wider far-end invariant for the shared counter's later epochs",
+ "text": "For the four holdouts that follow the table of 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA: in later epochs the counter's far end overflows with a group 3.3 deep inside, which the earlier far-end proof did not allow. Lean now proves the invariant with 3.3, 2.4 and 3.6 allowed deep and 18 far shapes; every overflow from it still has slot 2.5 or 2.6. All four stay open.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA",
+  "1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---",
+  "1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC",
+  "1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---"
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "Two siblings of 1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---: the outer sweep pair for every word",
+ "text": "The Lean proof of the sweep pair for every word carries over unchanged to the two tables that differ only in E0, which the sweep never reads: 1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB--- and 1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB--- (lean/Sweep.lean in each, kernel). Both stay open.",
+ "rests": "lean",
+ "machines": [
+  "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB---",
+  "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---"
+ ]
+}

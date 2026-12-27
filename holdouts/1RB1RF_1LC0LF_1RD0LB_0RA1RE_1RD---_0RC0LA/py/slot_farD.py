@@ -5,11 +5,15 @@ pre = u ++ takeWhile fw, turn at dropWhile fw:
  - E-turn at fw[0] (P = p+1): fw' = [(P, g.1+2/3)] ++ rest, and the (2,1)s of MRs(g,P) go to the body
  - all of fw passes: E with P = 1 at the end: MRs(fw last, 1)
  - overflow (all pass but a leftmost 1.q, q%3=1): record the slot (the group just nearer than it).
-fw' longer than K: its nearest groups move to the body and must lie in D. usage: farD.py K SEEDS(far-first lines)"""
+fw' longer than K: its nearest groups move to the body and must lie in D. usage: farD.py K SEEDS(far-first lines) [--with33]
+With --with33 the deep set also holds 3.3, 2.4 and 3.6 (lean/FarEnd2.lean): `slot_farD.py 6 slot_farD2_seeds.txt --with33`
+gives the 18 far shapes of RF2 in slot_farD_K6.txt."""
 import sys, collections
 K = int(sys.argv[1]) if __name__ == '__main__' else 0
 D = {(2,1),(2,2),(2,3),(2,5),(3,4),(3,5),(3,7),(4,3)}
 DP = [(2,2),(2,3),(2,5),(3,5),(4,3)]
+if '--with33' in sys.argv:
+    D |= {(3,3),(2,4),(3,6)}; DP += [(3,3),(3,6)]
 def isPass(g): return g[0] >= 1 and g[1] >= 2 and g[1] % 3 != 1
 def Rs(g):
     p, q = g

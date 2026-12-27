@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 15 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> This machine is the table of DeepMind's busycoq PR 93 (a halting proof for 1RB1RD_1LC0RE_1LD1LC_1RA0LB_0RD0RF_0RD---) with that table's halt moved: it goes on where PR 93's machine halts, and it halts only at a three-step detour when a 1 sits next to it. Lean proves 44 of PR 93's macro rules for it; PR 93's engine runs it 7,889,000 fast steps, to a tape of about 2<sup>2764</sup> cells, without a halt (trusted computation). Every unbatched step of that engine through 30.4 million fast steps falls into nine shapes, and only one comes near the halt: the event where PR 93's machine halts, one blank cell short every time.",
   "Lean proves no halt in the first 10<sup>7</sup> steps (the first 10,000 by the kernel alone), 8 shift rules of the sweeps, the detour, the 44 engine rules, and that a halt needs the head to meet <code>0 0 0 1</code> moving right."
@@ -106,6 +106,12 @@
    "title": "The only way into the halt",
    "text": "The four steps before any halt are forced: C reads 1, so B read 0 with a 1 beyond; B came from A0 (E1 would leave a 0 under C); A came from E0; and E came from A1 or F0, moving right (D0 writes a 1 beside it). So a halt needs E, moving right, to read <code>0 0 0 1</code>.",
    "where": "<code>pre_halt</code>, <code>pre_halt_from</code>, <code>lean/HaltRoute.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "In step with a machine of another table until one of three events",
+   "text": "This machine and 1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE have different tables. Their runs from blank tape come, for ever, to positions where the two tapes are the same except for one extra cell next to one of the heads (11 kinds of position, 50 with two more cells on each side), whatever stands farther out, unless the cells next to the heads show one of three events. At the first event one machine halts, at the second the other, after the third they can part. So either neither machine halts, or one of the events comes up first. No hypothesis; axioms <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>. This is not a proof that the two halt together, and the question of each stays open. Observed, not proved: no event in the first 1.2&middot;10<sup>10</sup> steps of the pair.",
+   "where": "<code>StepPairs.PairJ.in_step</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/StepPairs.lean</code>"
   },
   {
    "level": "trusted",

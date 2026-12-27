@@ -57,6 +57,17 @@ with one assumption, that its accelerated engine stops (*proved*, Coq 8.18.0). T
 simulation through 3·10^9 steps, ran 14,971,979 fast steps without stopping, on a tape of more than 2^4487 cells: no
 halt in the first 10^7768 steps (*computed*). Details: [`coq/README.md`](coq/README.md).
 
+## In step with a machine of another table (27 December 2026)
+
+This machine and [`1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC`](../1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC/README.md) have different tables, and their runs from blank tape stay in step: again and again the two
+tapes are the same except for one extra cell next to one of the heads. Lean proves (`PairK.in_step`, [`StepPairs.lean`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/StepPairs.lean)) that
+11 such positions follow one another for ever, whatever stands farther out on the tape, unless the cells next to the
+heads show one of three events: the first makes one machine halt, the second the other, and after the third they can
+part. So neither machine can halt before one of the three comes up. The two real runs show none of them in
+1.2·10<sup>10</sup> steps. This does not say that both halt or neither does: on made-up tapes, at an event where one of
+them halts, the other often runs on. The same holds for two more pairs of machines with these two tables; see
+[EQUIVALENCES.md](../EQUIVALENCES.md#two-tables-in-step-three-pairs-of-open-machines-27-december-2026).
+
 ## Pages
 
 - [`pages/holdouts/1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF/explainer.html`](../../pages/holdouts/1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF/explainer.html)

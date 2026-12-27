@@ -199,6 +199,47 @@ counterexamples (on either side of the head, also with the 60-state set as the t
 classes; and a search that merges classes and learns from each false halt closed neither with few classes nor with
 40,000. (These programs were exploratory and are not kept.)
 
+### Trips as moves on block lists
+
+Write an edge word as its state and its list of blocks `[N, c1, c2, ...]`. A trip is then a move on the list, mostly a
+very short one (`py/block_moves.py` checks all lists of up to 5 blocks of size at most 6 behind a first block of 3 to 8):
+
+    state   cell   next edge word
+    B       0      C, same list
+    B       1      E, same list
+    C       1      B, first block one larger
+    E       0      C, [2, N-2, c1, c2, ...]
+    E       1      the excursion ends, or the list comes back changed, always one or more blocks shorter
+    C       0      the same, and here the result also depends on N
+
+In the trip from E into a cell 1 the first block plays no part: it grows by an amount that depends on the blocks behind
+it, and what happens to those does not depend on N. With a block `d >= 4` after the blocks shown (the first block is left out):
+
+    0, d         ->  d-1          N+2        5, 2, d      ->  3, d-1       N+6        2, 2, 2, d   ->  1, 3, d-1    N+4
+    3, d         ->  d-2          N+6        5, 5, d      ->  7, d-2       N+6        6, 2, 1, d   ->  d-1          N+12
+    2, 0, d      ->  1, d-2       N+4        5, 7, 5, d   ->  7, 7, d-2    N+6        1, 1, 3, d   ->  d-2          N+9
+
+The only halts in this range start from C into a cell 0 with `4, 0, 0, 0, d` behind the first block, so with three empty
+blocks in a row. All reached tapes seen keep empty blocks apart. So the question is whether a trip can ever lead there.
+
+**What a closed set has to say.** Because `E` into 0 puts a new block `N-2` in front, a list is safe only if N is large
+enough for the blocks behind it, and that need passes from block to block. In direct runs an empty block came only
+behind a first block of at least 8, `3, 0` behind at least 10, and `2, 0` never. Descriptions of the
+need that were tried (exploratory programs, not kept; each set was tested exactly, all of its tapes at once, with the
+right tape reduced to a learned automaton and the left tape kept as an exact stack):
+
+* the nearest 3 to 6 blocks, also with a run of equal blocks written once: every one has a concrete exception. Blocks 7
+  and pairs `1, c` let information through over any distance;
+* the largest closed set with a bounded need, built up by a fixed-point iteration: with the need capped at 12 or
+  less nothing is left; with 13 to 17 the values for short lists settle and every tape reached in a direct run
+  (2.6 million) stays inside, but the automaton grows past 250 states and still has exceptions;
+* the reached tapes themselves: running trips backwards decides whether a given list is reached with a given N (it
+  agreed with a direct run). The smallest automata that keep all reached tapes and drop all exceptions
+  found so far had 13 states at first and 60 to 130 after nearly 300 exact checks, with one or two new exceptions each time.
+
+So there is still no closed set, and the growth suggests that no small automaton is one. An induction over the
+block list, with the need as a number instead of a state, looks more promising.
+
 ## Certificate searches that fail
 
 A regular (finite-automaton) certificate would be a set of pairs (language of the tape left of the head, language
@@ -260,6 +301,7 @@ gcc -O2 -o /tmp/excursion_tree $M/c/excursion_tree.c
 python3 $M/py/far.py 6                          # no last-k-cells FAR certificate
 g++ -O2 -std=c++17 -o /tmp/edge_words $M/c/edge_words.cpp && /tmp/edge_words 52 22 /tmp/edge_set.txt   # half a minute, 1 GB
 cmp /tmp/edge_set.txt $M/c/edge_set.txt
+python3 $M/py/block_moves.py                    # trips as moves on block lists, a few seconds
 g++ -O2 -std=c++17 -o /tmp/edge_set $M/c/edge_set.cpp && /tmp/edge_set $M/c/edge_set.txt all 58    # half a minute
 ```
 

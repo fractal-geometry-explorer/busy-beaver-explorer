@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF: the tape as two lists of numbers",
+ "text": "With each side of the tape written as the list of its run lengths, the machine is a map of ten rules, proved in Lean for lists of any length, for this machine and the three others with its table. A halt needs a turn in front of an empty run first, which none of the four runs makes in 2·10^10 rules. The question stays open.",
+ "rests": "Lean kernel (the map and what a halt needs); trusted computation (the counts)",
+ "machines": [
+  "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF",
+  "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF",
+  "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF",
+  "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF"
+ ]
+}

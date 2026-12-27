@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Eleven rules for a sister of the ten-rule machine",
+ "text": "Eleven short rules, proved in Lean, describe the whole run, and a halt means meeting one local pattern. At its stops the tape uses only 7 states of a learned 485-state automaton that predicts halts, and no test tape that did so halted. The question stays open.",
+ "rests": "Rules: Lean kernel. The seven states: measured to 10^10 steps.",
+ "machines": [
+  "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF"
+ ]
+}

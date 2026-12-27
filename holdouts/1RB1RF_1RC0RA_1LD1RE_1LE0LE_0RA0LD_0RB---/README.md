@@ -645,6 +645,65 @@ up to about 5 in the first run. What the proof still has to carry along is the r
 python3 holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/wordmap.py rules 20000     # then: zeros 400, orbit 170, gap, loose 4000, cut 1500 (up to a minute each)
 ```
 
+## A number carried with every mark (27 December 2026, seventh pass)
+
+Behind a pair or a digit, a round acts on the rest of the word in a simple way: some hits e, then at most one event. With m = `000`, n = `001`, `!` = a single
+`1`, s = `01`, and a, b, c = `0001`, `0011`, `0010` the events are R(x) = e(`1`x), D(x) = e(`001`x), F(x) = e(`0`x). They pass through a word like this
+(compared with the map in 321,360 rounds, no difference):
+
+| next token | R | D | F |
+|---|---|---|---|
+| s x | s R(e(x)) | a R(x) | D(x) |
+| a x | s s R(x) | a D(x) | n s x |
+| b x | s m x | a s R(x) | b `!` x |
+| c x | s D(e(x)) | a s F(x) | b `0` x |
+
+So D and F at a pair lose a hit, and new marks (m, b`!`, b`0`, n) are made only at the places where an event stops. The machine halts only by R at a `!`, that is by D(b`!`x), F(s b`!`x)
+or R(a`!`x).
+
+*The statement.* [`c/marknumber.cpp`](c/marknumber.cpp) reads a word from the left and keeps the fewest hits that can come before each kind of event. It
+also works out how many pairs must still arrive in front of a place before the number behind it is safe. A round start is accepted if that number is 0 for the whole word.
+If the hits can run out at a mark that is not finished, the word that the event leaves is examined in the same way, two events deep.
+
+| tested on | number | result |
+|---|---|---|
+| round starts from random all-zero lists | 1,395,636 | all accepted |
+| the first 170 round starts of each of the three runs from blank tape | 510 | all accepted |
+| random words that are accepted | 322,053 | none halts in the next round, 13 are no longer accepted after it |
+
+The looser condition of the sixth pass still let in words that halt at once; none was found here. It is not a proof either: the set is not closed, because of those 13.
+
+*What is argued, on paper only.* When every mark in the word is finished, that is, when it is read as pairs and digits, one hit and each of the three events pass
+the statement on, for each of the tokens in the table. The case that is open is an event that reaches a mark before it is finished: R(m x) = s s e(x), D(m x) = a e(`00`x), and the same for n, `!` and b`0`.
+Looking further ahead does not close it: with four events instead of two, 12 of the 13 exceptions remain. In the one exception
+followed by hand the lost word asks for a safe D at m in front of `0011`, a D that the bounds do not exclude; that word itself ran for 300 more rounds. So the statement gives
+too much away there: it keeps the fewest hits before each kind of event, but not which event comes. A proof needs a rule for this case that does not look ahead.
+
+```sh
+g++ -O2 -o marknumber holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/marknumber.cpp && ./marknumber 1 50 words && ./marknumber 1 50 lists
+```
+
+### All short words, and the exact carry
+
+Within one round the carry can be followed exactly: with d = 0, 1, 2 for the digits a, b, c, h hits and then an event at a digit leave (h + d) / 3 hits, rounded down, for the rest
+(one more for R if 2 is left over), and the remainder says which event follows. [`c/shortwords.cpp`](c/shortwords.cpp) uses this and tests every short word instead of random ones.
+
+*How many pairs a word needs* (`pairs 13 150`). For each of the 2,047 words t of up to 13 cells that do not start with a pair, (`01`)^k t was run for 12 rounds, k = 0..150. For 935 of them the
+largest k that halts is at most 16. The other 1,112 halt for at least 147 of the 151 values of k. Nothing lies between. Digits alone are safe for every k up to three digits. With four digits the largest k that halts goes up to 11 (c b b b),
+with five up to 47 (c b a b b), and only a few k halt for each word (at most 6 of 301).
+
+*A condition without look ahead* (`test 15 16`). At each place it asks for a number: a pair pays 2, a digit d costs 3d and multiplies what is needed behind it by 3; a mark is fine if the number behind it is small against the hits
+that it gets in this round, and if these do not finish it, that number must be 0. All 30,000 round starts tested from all-zero lists satisfy it. Of the 50,160 words with up to 15 cells behind a
+first run of 1 to 16 pairs, 17,293 satisfy it: none of these halts in the next round, 28 lose it. The shortest are s c z c, s s c c a and s z z s z `!`.
+
+*What is missing.* In the all-zero lists tested, the only event that had to be allowed at an unfinished mark is R at m or n; forbidding D and F there cost no round start. Fitting the 18 constants of the condition by a random search removed every exception up to
+14 cells, but at 16 cells at least 22 of about 18,000 words were still lost. So no choice of constants tried closes the set. The words lost end in a single b or a single mark deep in the counter: after an event at an
+unfinished mark the number behind it grows by one, and the condition has no price for that which is right at every depth. The three machines stay open.
+
+```sh
+g++ -O2 -o shortwords holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/shortwords.cpp && ./shortwords test 15 16 && ./shortwords pairs 13 150
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html`](../../pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html)

@@ -104,6 +104,25 @@ So it halts exactly when a sweep puts D on the `0` before the `11` of a wall in 
 bounce contexts up to 16 cells after the crossed run (`P` or `M` on the left) finds 60 halting ones, all ending in
 `1011`, and none of them occurs at a sample point of the run.
 
+## Never halts if every sample point is a proved sweep (Lean)
+
+`lean/Never.lean` (kernel-checked, axioms `propext` and `Quot.sound` only) states the reduction:
+`never_halts_of_cov`: if every sample point `⟨blank, R, D⟩` with `R 0 = true` of the run from blank tape at or after
+step 5,477 has `Cov R`, the machine never halts. `Cov` lists the starts of the proved sweeps: the first run
+`(1000)^(x+1)`, any carried walls `10011 (1000)^g`, then one of the bounce words `100110`, `100101000`, `1001010011`,
+`10010100101000`, `11`, `101000`, an overflow (`1001` then blank tape, `1001000`, `10010101000`), a single `0` after
+at least one block, or the tape `10011000…` left by an overflow. `next` turns each case into the next sample point
+after at least one step (the sweep theorems now give `Reach1`, a run of one step or more), and the start, the sample
+point at step 5,477, is computed by the kernel. `c/cov.c` checks the hypothesis directly on the run, with no help from
+`py/bounces.py`: `cov 100000000000 5477` (6 minutes) finds all 254,191 sample points from step 5,477 up to 10^11 steps `Cov`.
+
+How the walls collide, as the run shows it (steps 1,950,777 to 1,992,118 are an example): when the gap in front of
+a wall closes, the wall on its left keeps counting while touching it (`1001100 1001`, `100110 1001`, `10011 1001`,
+`10010 1001100`), and when it reaches `10010` the two merge into `100`, that is `1001` followed by `000`. The next
+carry that reaches it is an overflow inside the tape (`sweep_overflow_000`): a new wall is born at the left end and the
+merged wall goes on as an ordinary `1001`. The merger word `1001010` is the other wall at which a carry
+overflows inside the tape (`sweep_overflow_010`).
+
 What is left for a proof is the arithmetic of the counter: which walls meet when a gap between them closes, and
 that every merger word the run makes is one of those the theorems cover.
 
@@ -139,6 +158,7 @@ python3 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---/py/walls.py 1RB0RC_1L
 python3 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---/py/wallrun.py check 3e8   # about 2 s
 python3 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---/py/wallrun.py run 300      # about 4 minutes
 python3 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---/py/bounces.py 10000000000  # 35 s
+gcc -O2 -o /tmp/cov holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---/c/cov.c && /tmp/cov 100000000000 5477  # 6 minutes
 ```
 
 <!-- related machines: written by holdouts/related.py -->

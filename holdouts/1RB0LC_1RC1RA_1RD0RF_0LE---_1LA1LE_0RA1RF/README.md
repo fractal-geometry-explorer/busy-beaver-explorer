@@ -49,6 +49,13 @@ The only halt is D reading a 1, and D is entered only from C reading a 0: `C> 0 
 The round-trip rule on the row of regions (which region feeds which, and the rebuild when one runs out), then an
 invariant from it that keeps D off a 1. The doubling runs of `10` suggest the digits of a binary-like counter.
 
+## Eleven rules (27 December 2026)
+
+This is the table of `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF` started in state B (in a mirror). Eleven rules proved
+there for every tape describe that table, and a halt means meeting one local pattern. The run of this machine was
+followed there for 5·10<sup>9</sup> steps. See
+[that machine's section](../1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF/README.md#eleven-rules-and-what-a-halt-seems-to-need-27-december-2026).
+
 ## Check
 
 ```sh

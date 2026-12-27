@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---: the outer sweep pair proved for every word",
+ "text": "The round trip 11010 w (10)^(k+2) 1 -> 11010 c w (10)^(k+1) 1 was proved in Lean only for words with up to four blocks of c's. It is now proved for every word w over c = 1101010 and a = 10 (lean/Sweep.lean, kernel), by induction over the tokens: each token crosses by its own rule in both passes, and the leftward pass leaves the word moved by three cells. The inner phases are still only observed; the machine stays open.",
+ "rests": "lean",
+ "machines": [
+  "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---"
+ ]
+}

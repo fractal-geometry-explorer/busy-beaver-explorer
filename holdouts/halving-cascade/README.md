@@ -376,8 +376,62 @@ g++ -O3 -march=native -std=c++17 -o meetrun tools/c/meetrun.cpp
 
 For the two machines marked "mirror image" in section 7, give the mirrored table (L and R exchanged).
 
+## 9. The rules of a whole row of defects, in Lean (27 December 2026)
+
+Section 7 has the rules for one doubled cell and one sweep. `lean/Defects.lean` (kernel only) has them for a whole row: alternating ground with defects in it, any
+number of them, gaps of any length. As long as no two defects touch, four kinds are enough: `11`, `00`, `1111`, and `0000`, which only occurs behind a head going
+right.
+
+| the head comes | to `11` | to `00` | to `1111` | to `0000` |
+|---|---|---|---|---|
+| from the left, in `c` (on 1) or `b` (on 0) | turns back; `00` one cell further right (`turn_11`) | turns back; `1111` (`turn_00`) | turns back; `11` two cells further right (`turn_1111`) | does not occur |
+| from the left, in `b` (on 1) or `a` (on 0) | passes; `00` (`pass_11`) | passes; `11` (`pass_00`) | passes; `0000` (`pass_1111`) | does not occur |
+| from the right | passes; `11` one cell further left (`back_11`) | turns to the right; `11` one cell further left (`back_00`) | does not occur | turns to the right; `00` two cells further left (`back_0000`) |
+
+* **No such move halts, and the kinds stay the same four** (`gas_moves`). So **a halt needs two touching defects, or an end of the row**: a machine with the core that halts
+  from such a row first comes to one or the other (`halt_needs_touch`, for every table with `IsCore`, so for all nine).
+* This does not decide the machines. Defects do touch in the runs, again and again, nearly always without harm; and at the end of the tape the nine tables differ.
+  Section 5 says what a touching pair must do to halt: the chain of four visits.
+
+**Long runs in Lean.** `lean/Ground.lean` keeps a tape as such a row, with runs of any length, so touching defects and the ends are covered too, and
+runs any machine on it, crossing a gap of any length at once. It is proved to be the machine's own run, step count included (`move_sound`, `makes_sound`). With it Lean checks (`native_decide`)
+that eight of the nine make 10^12 steps from blank tape without a halt, and `1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC` 10^8 (its way back to the left has a detour, which is not jumped). The checked
+runs so far had 10^7 steps. `lean/Deep.lean`, `lean/check_deep.sh`, about 4 minutes.
+
+## 10. Which touching defects can halt (27 December 2026)
+
+Section 9 stops where two defects touch. `py/touching.py` follows every touching pair through every order of heads. A head from the left comes in the turning phase (T) or
+the passing phase (P); after a head has left to the right it comes back from the right. There are only 16 cases before the two part, become one harmless piece or vanish:
+
+| on the ground | head from the left, T | from the left, P | from the right |
+|---|---|---|---|
+| `1111 00` | `11 00` | parted | |
+| **`11 00`** | **`000`** | `11 0000` | `111` |
+| **`000`** | **halt** | `11111` | vanishes |
+| `00 11` | `11111` | parted | `11 00` |
+| `00 1111` | `1111111` | parted | |
+| `0000 11` | | | parted |
+| `11 0000` | | | `11 00` |
+| `111` | vanishes | `000` | `111` |
+| `11111` | `111` | `00000` | |
+| `1111111` | `11111` | `0000000` | |
+| `00000`, `0000000` | | | two 0s fewer |
+
+**One pair can halt, and only in one way.** A halt needs `000` right of the head, that comes only from `11 00` there, that only from `1111 00`, and that only from two `00` one cell
+apart, `00 1 00`. So four heads in a row must come to this pair in the turning phase. One head in the passing phase at the second, third or fourth visit saves the machine. These are
+the four visits of section 5; new is that every other touching pair is harmless, and why.
+
+**In Lean, kernel only** (`lean/Touching.lean`, for all nine machines): the rules of these cases for every row around them and gaps of any length. From a row with at most two defects at
+one place the core goes to such a row (`two_moves`). So a halt needs a head in the turning phase at `00 1 00` (`Twin`), or three defects at one place (`Crowd`), or an end of the
+row (`Edge`): `halt_needs_twin`. `twin1` to `twin4` are the four visits, `twin2_pass` to `twin4_pass` the ways out.
+
+**Three defects at one place** are not covered by the table. By section 7 the four visits are needed there as well, but other visits can come between them. On 30,000 random short tapes the core halted from 2,877
+in which the four visits all came during the run; in 2,865 they were four heads in a row, in 12 something else came between.
+
 ## Files
 
+* `lean/Touching.lean`, `py/touching.py`: section 10.
+* `lean/Defects.lean`, `lean/Ground.lean`, `lean/Rhythms.lean`, `lean/Deep.lean`, `py/deep.py`, `lean/check_deep.sh`: section 9.
 * `c/cascade.c`: plain simulator with three outputs (defect lists per sweep, depth per sweep, wall entries).
 * `c/chain.c`: logs the stages S1, S2, S3 of the halt chain (section 5); `py/chain-4e10-Y.txt`, `py/chain-4e10-Z.txt`
   are its outputs to 4·10^10 steps (about 7 minutes each).

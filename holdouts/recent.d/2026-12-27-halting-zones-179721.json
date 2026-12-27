@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Near misses: tapes that halt and the tapes the machine builds",
+ "text": "For 1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA 146,064 left parts that make it halt in the next round were collected and compared with what the machine can build. None is known to be reachable, but one with 27 blocks lacks only its first two. A second complete search with reads up to about 260 cells met no halt in 3,500,765 rounds. The machine builds endings of up to 122 cells that halt behind other left parts, so a proof that it never halts must look further left than that. The machine stays open.",
+ "rests": "programs (halting_zones.cpp, zone_stack.cpp); that longer bodies act like the short ones simulated is checked, not proved",
+ "machines": [
+  "1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA"
+ ]
+}

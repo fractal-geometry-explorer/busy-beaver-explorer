@@ -241,6 +241,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A round takes some blocks off the right end of the zone and puts others on; it does not read further left. So the zone is a stack, and all zones reachable from blank tape, for every sequence of remainders modulo 8, can be followed at once. With at most 125 cells read per round the search ends after 6,752,477 rounds (1,178,126 nodes) and none of them halts. It takes for granted that a longer body acts like the short one simulated; bodies 40 units longer gave the same result for 60 cells. Zones that need a longer read are not covered, so the question stays open.</p>
         <p class="where"><code>c/zone_stack.cpp</code> (<code>./zone_stack 125 1720</code>, 22 minutes on 4 cores)</p>
       </div>
+      <div class="card">
+        <h3>Halting zones come close to what the machine can build</h3>
+        <p>A random walk among zones that halt in the next round collected 146,064 of them; the shortest has 68 cells. None is known to be reachable, but some are close: for one with 27 blocks the machine can build the last 25, and 24 others lack only a longer run of <code>11</code> blocks. A second complete search, which counts such blocks as short and so allows reads up to about 260 cells, met no halt in 3,500,765 rounds (25 rounds were given up at size limits). The machine can build endings of up to 122 cells that halt behind other left parts, so no rule about the last 122 cells alone can prove that it never halts.</p>
+        <p class="where"><code>c/halting_zones.cpp</code>, <code>c/zone_stack.cpp</code> (<code>./zone_stack 55 1700 4 out 1 4 6</code>); README, &ldquo;Halting zones against reachable zones&rdquo;</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

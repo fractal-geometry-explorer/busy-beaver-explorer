@@ -66,6 +66,17 @@ the rules only at y = 0, z % 3 ≠ 0).
 a run of the machine by `orbT_sound`, kernel) stay inside the rules and take more than 10^2400 steps; hence
 `orb_some_10000` and `blank_runs_orbit` (no halt in the first 10^2400 steps). `lean/Axioms.lean` prints the axioms.
 
+**Lean, kernel only** (`lean/DMRules.lean`, `lean/DMMap.lean`, 27 December 2026): **`deepmind_halts_iff`**, the machine halts
+from blank tape iff the orbit of DeepMind's map `DM.next` stops. It was a cited axiom before. The map also covers what happens
+after an exit: the tape is then `E> 1 0 (10)^j 1 0 0 1 0^m` with one of six endings, or one of a few fixed families, and three
+clauses halt. `py/dmrules.py` writes the two files. It takes the tapes from `py/dmspec.json` of the mirrored machine
+`1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB` and checks that the two tables agree; `tools/deepmind/dmproof.py` finds the runs.
+
+**Lean, far run** (27 December 2026): `go_shift` (`lean/OrbitFast.lean`, kernel), k macro steps from (z, y) depend only on
+z mod 3^k and y, and `z + 3^k a` ends at `z' + 4^k a`. So `fast` makes the steps by halving. `orbit_long`
+(`lean/OrbitLong.lean`, `native_decide`): 2^29 macro steps stay inside the rules, and the next one passes machine step
+10^134,151,000. `no_halt_kernel` gives 10^500 steps by the kernel alone.
+
 **Computed (trusted)**: `py/check.py 1e9` runs the machine 10^9 steps and finds every wall exactly at the step and
 with the whole tape the map predicts, and no other wall. `py/orbit.py 1e6`: 10^6 macro steps, no exit; at the end
 y = 2,999,377 and z has 124,940 decimal digits; after the first step y never fell below 4; the residues of z mod 3
@@ -80,6 +91,8 @@ halts, but a proof needs control of the base-3 digits of an orbit multiplied by 
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/lean/check.sh
+holdouts/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/lean/check_long.sh     # about 5 minutes, 1 GB
+python3 holdouts/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/py/dmrules.py     # rewrites lean/DMRules.lean and lean/DMMap.lean
 python3 holdouts/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/py/gen_rules.py     # rewrites lean/Rules.lean
 python3 holdouts/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/py/check.py 1e9     # about 7 minutes
 python3 holdouts/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/py/orbit.py 1e6     # about 45 seconds
@@ -92,10 +105,8 @@ python3 holdouts/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/py/orbit.py 1e6     #
 
 ## For later
 
-The structure is closed and the reduction is proved; what is left is the orbit itself. Possible next steps: run the
-orbit further with a base-3 representation (each step is a multiplication by 4/3 with a small carry, so z mod 3^j for
-the next j steps depends only on the last j digits); and analyse what the exit configurations `C z 0` (z = 4k + 8)
-do, to turn `not_halts_of_orbit` into an exact "halts iff" statement.
+The structure is closed, the exits are proved and the orbit has been run far. What is left is a statement about the base-3
+digits of the orbit of z -> 4z/3.
 
 <!-- related machines: written by holdouts/related.py -->
 

@@ -507,6 +507,25 @@ three episodes read every old digit after about pass 60, except one old d follow
 the densely packed far end of the old counter (its walls and fused digits; this part grows from one epoch to the
 next), and step 3, the race showing that the potential outlasts the old tape.
 
+### The far end in later epochs (27 December 2026)
+
+The deep set D and the 14 far shapes of `RF` were read off the run to 3·10^9 steps, which ends early in start A's
+third epoch. Later the far end of the counter changes: followed carry by carry (the far part behind a run of W's,
+blank old tape), the far ends of start A's fourth epoch and start E's third pass through about 120 shapes, digesting
+their inner groups (`3.2`, `4.8`, `6.8`) like a smaller epoch start, and overflow with `3.3` deep in the counter; the
+real start E run already has such a `3.3` at its third overflow. Runs on through these overflows (3,000,000 passes)
+do not halt.
+
+`lean/FarEnd2.lean` (kernel) repeats the invariant with the deep set `Dset2` = D + `3.3`, `2.4`, `3.6` (`3.3` forces
+the other two: `Rs 3.3 = 2.4`, `MRs 3.3 3 = 3.6`) and 18 far shapes `RF2`, the closure of `RF` and of four far parts
+seen at later overflows (`py/slot_farD.py 6 py/slot_farD2_seeds.txt --with33`, kept in `py/slot_RF2.txt`). Since 2.4,
+3.3 and 3.6 also begin far shapes, the checks ask for some split of the tape into deep groups and a far shape
+(`splitOK`) instead of skipping deep groups. The near windows `R` are unchanged, a deep `2.4` is a new C-turn
+(`pass_deep2`), and as before: `inv_step2` keeps the invariant pass after pass, `inv_overflow2` gives slot 2.5 or 2.6
+at every overflow from it, `inv_iter2` chains them. The four far ends followed carry by carry enter this invariant
+(start A's fourth epoch after 5,224 of its 7,272 carries) and stay in it until they overflow. Not shown: that the
+real run's excursions lead back into it.
+
 ## Does it halt?
 
 The only halt is E reading 1, and E is entered only from D reading 1 (D1 = 1RE): the machine stops exactly when the
@@ -547,6 +566,8 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
 - `py/slot_nearwin.py` (seeds `py/slot_nearwin_seeds.txt`), `py/slot_deepclose.py`: the deep body stays in D.
 - `lean/NearEnd.lean`, `py/slot_leanwin.py` (seeds `py/slot_leanwin_seeds.txt`): the near-end invariant `near_inv` and the list `R`.
 - `lean/FarEnd.lean`, `py/slot_farcanon.py` (seeds `py/slot_farcanon_seeds.txt`, closure `py/slot_RF.txt`), `py/slot_farD.py`, `py/slot_invcheck.py` (uses `py/slot_R.txt`, `py/slot_RF.txt`): the far part, `step_inv`, and `inv_step` / `inv_overflow` / `inv_iter` (any deep part, 14 December).
+- `lean/FarEnd2.lean`, `py/slot_farD.py --with33` (seeds `py/slot_farD2_seeds.txt`, closure `py/slot_RF2.txt`): the same
+  invariant with 3.3, 2.4 and 3.6 allowed deep (`inv_step2`, `inv_overflow2`, `inv_iter2`).
 - `py/excursion_moves.py`, `py/excursion_families.txt`, `py/excursion_lean.py`, `py/excursion_fam_lean.py`: the end-move
   catalogue and the generators of `lean/ExcursionRaw.lean` and `lean/ExcursionFam.lean`; `lean/Excursion.lean`,
   `lean/XPass.lean`: the extended pass (`xpass_sound`); `py/xpass.py`: its Python twin, checked against the macro model.

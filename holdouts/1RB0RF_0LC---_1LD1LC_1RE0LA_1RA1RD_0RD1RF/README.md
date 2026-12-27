@@ -88,7 +88,7 @@ In the twin the clean zone is nearly used up by 2·10^12 steps; see its README f
 
 ## Status
 
-Open. Proved in Lean, kernel only: the halting configurations (`step_none_iff`, `lean/Blank.lean`), no halt in 10,000 steps, the 9 sweep rules (`lean/Rules.lean`), and that every halt from blank tape passes through the pattern above (`halt_needs_pattern`, `lean/Halt.lean`). With `native_decide`: no halt in 10,000,000 steps, and in 8·10^15 steps by the checked accelerated simulator (`lean/RSimLong.lean`). C: no halt in 1,000,000,000 steps. Trusted (tools in `py/closure/`, not verified): the accelerated simulator agrees with the plain one at 20 checkpoints; one tail cycle proved as a rule by a symbolic run; no halt in the accelerated run (3·10^13 steps).
+Open. Proved in Lean, kernel only: the halting configurations (`step_none_iff`, `lean/Blank.lean`), no halt in 10,000 steps, the 9 sweep rules (`lean/Rules.lean`), and that every halt from blank tape passes through the pattern above (`halt_needs_pattern`, `lean/Halt.lean`), and the list rules (`halts_iff_runs`, `halt_needs_cut`, `lean/Runs.lean`; `lean/Starts.lean`). With `native_decide`: no halt in 10,000,000 steps, and in 8·10^15 steps by the checked accelerated simulator (`lean/RSimLong.lean`). C: no halt in 1,000,000,000 steps. Trusted (tools in `py/closure/`, not verified): the accelerated simulator agrees with the plain one at 20 checkpoints; one tail cycle proved as a rule by a symbolic run; no halt in the accelerated run (3·10^13 steps).
 
 ## For later
 
@@ -101,6 +101,51 @@ List the phases (which word, which blocks, what a visit does to the counts) and 
 - `py/closure/accel.py`: accelerated simulator (shift rules, cycle rules proved by symbolic runs).
 - `py/closure/screen.py rules MAXSTEPS SECONDS | cycle ['CFG'] | checkpoints AT MAXSTEPS N`: the accelerated run and its rules, a tail cycle proved from a configuration, the comparison with `c/at.c`.
 - `c/at.c`: plain simulator that prints the tape at given step counts.
+- `c/cuts.c`: the run of the list rules, counting cuts; `c/windows.cpp`: the search for a closed set of windows.
+
+## The tape as two lists of run lengths (27 December 2026)
+
+**Result: ten rules and one halting case on two lists of numbers are the whole machine, proved in Lean for lists of any length, and a halt needs one particular event first. Whether that event happens is open.**
+
+Read outwards from the head, each side of the tape is the list of the lengths of its runs of 1s between neighbouring 0s: `11 0 0 1 0 0 0 ...` is `2, 0, 1`. Two 0s side by side are a run of length 0, and beyond its end a list is all 0. With `l` the left list, `r` the right list (nearest run first) and the head in mode A, D, E (on the first cell of `r`) or C (on the 0 between the lists), `lean/Runs.lean` proves:
+
+| mode | when | next |
+|---|---|---|
+| C | `l = 0, m, ..` | D, `l = m+2, ..` |
+| C | `l = 1, m, ..`, `r = a, ..` | C, `l = ..`, `r = m+1, a+1, ..` |
+| C | `l = n+2, ..` | C, `l = n, ..`, `r = 1, r` |
+| D | `l = p, ..`, `r = 0, ..` | E, `l = p+1, ..`, `r = ..` |
+| D | `l = 0, k, ..`, `r = a+1, ..` | C, `l = ..`, `r = k+1, a, ..` (the turn) |
+| D | `l = p+1, ..`, `r = a+1, ..` | D, `l = 0, 0, p, ..`, `r = a, ..` |
+| E | `l = p, ..`, `r = 0, ..` | A, `l = p+1, ..`, `r = ..` |
+| E | `l = p, ..`, `r = a+1, ..` | D, `l = p+1, ..`, `r = a, ..` |
+| A | `r = a+1, ..` | D, `l = 0, a, l`, `r = ..` |
+| A | `l = p, ..`, `r = 0, 0, ..` | C, `l = ..`, `r = p+1, ..` |
+| A | `r = 0, b+1, ..` | **halt** |
+
+(Rows with an empty list read 0s; the E and A rows with `r = 0` go on past the end of the tape.) `halts_iff_runs`: the machine halts from blank tape if and only if these rules stop from two empty lists. `lean/Starts.lean` gives the same for the three holdouts with this table, which start from the empty lists in modes E, D and C.
+
+**What a halt needs.** A halt needs two neighbouring runs of length 0 inside the right list. Only one rule can make such a pair, the turn with `a = 0`, a *cut*, when the run behind it is 0 already. `halt_needs_cut`: if the machine halts, then earlier there was a cut in front of a run of length 0 that is not the end of the tape. This happens well before the halt itself, so it is a warning sign. It is necessary, not known to be sufficient.
+
+**Measured** (`c/cuts.c`, 2·10<sup>10</sup> rules, about 6·10<sup>10</sup> machine steps, from each of the four starts): no such cut. The run behind a cut inside the tape had length 1, 2 or 3 every time, and the next one was 2 in all but 169 of about 830,000 cuts.
+
+| start | machine | cuts before `2 2` | before `1 2` or `3 2` | before `2 1`, `2 3` or `3 3` | at the end of the tape |
+|---|---|---|---|---|---|
+| A | this one | 188,230 | 9,904 | 28 | 7,152 |
+| C | `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF` | 226,465 | 1,664 | 27 | 1,133 |
+| D | `1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF` | 229,888 | 5,962 | 42 | 3,904 |
+| E | `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF` | 161,531 | 12,640 | 72 | 8,252 |
+
+**Not a proof.** Sets of windows on the lists do not exclude the halt (`c/windows.cpp`): with 2 to 8 runs seen on each side, and longer runs reduced to a residue, every size tried reached the halt or grew past 6 million windows.
+
+The token rules of DeepMind ([`OUTSIDE.md`](OUTSIDE.md)) and the eleven rules of the section below describe the same table in other words; the list rules, the four starts and `halt_needs_cut` were proved here independently.
+
+## Eleven rules (27 December 2026)
+
+This is the table of `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF` started in state D (in a mirror). Eleven rules proved
+there for every tape describe that table, and a halt means meeting one local pattern. The run of this machine was
+followed there for 5·10<sup>9</sup> steps. See
+[that machine's section](../1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF/README.md#eleven-rules-and-what-a-halt-seems-to-need-27-december-2026).
 
 ## Pages
 

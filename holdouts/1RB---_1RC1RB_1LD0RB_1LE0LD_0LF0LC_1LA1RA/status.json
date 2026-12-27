@@ -174,6 +174,24 @@
    "where": "<code>H144929_chain</code>, <code>holdouts/halving-cascade/lean/NineChain.lean</code>; <code>Core.chain</code> in <code>Chain.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "What the head does to a row of defects, and a halt needs two that touch",
+   "text": "On alternating ground with defects in it, any number of them and gaps of any length, four kinds of defect are enough as long as no two touch: <code>11</code>, <code>00</code>, <code>1111</code> and <code>0000</code>. Nine rules say what the head does to each, and none of them halts. So if this machine halts from such a row, the head has first come to two touching defects or to an end of the row. Defects do touch in the run, nearly always without harm, so this does not decide the machine.",
+   "where": "<code>gas_moves</code>, <code>halt_needs_touch</code>, <code>holdouts/halving-cascade/lean/Defects.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Of all touching pairs of defects only 00&middot;1&middot;00 can halt",
+   "text": "A computation follows every touching pair of defects through every order of heads: 16 cases. All but one path end with the two apart, gone or in one harmless piece. The machine halts only if two <code>00</code> stand one cell apart and four heads in a row turn back there. Lean proves the rules for every row and all gap lengths, and that a halt needs this pair with a turning head, or three defects at one place, or an end of the tape. Whether the run ever sends four such heads is open.",
+   "where": "<code>two_moves</code>, <code>halt_needs_twin</code>, <code>twin1</code> to <code>twin4</code>, <code>holdouts/halving-cascade/lean/Touching.lean</code>; <code>py/touching.py</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>12</sup> steps (Lean)",
+   "text": "The tape is kept as a row of defects and gap lengths, and a gap is crossed at once. Lean proves that this is the machine's own run, with its exact number of steps, and evaluates it from blank tape by compiled code.",
+   "where": "<code>H144929_runs</code>, <code>holdouts/halving-cascade/lean/Deep.lean</code>; <code>Ground.lean</code>"
+  },
+  {
    "level": "heuristic",
    "title": "The visits before a halt get rarer with size, on 1,500 made-up tapes",
    "text": "The tape of the run with its long gaps changed at random was followed for eight machines with the same core. Four of 1,445 tapes halt between 10<sup>8</sup> and 10<sup>12</sup> steps, none of 79 between 10<sup>12</sup> and 10<sup>14</sup>. The second and third of the four visits that a halt needs become about a third rarer with every tenfold of steps. At this pace the chance that this machine ever halts is of the order of 1 in 1,000 or less. An extrapolation, not a proof.",

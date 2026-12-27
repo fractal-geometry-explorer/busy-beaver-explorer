@@ -198,6 +198,12 @@
   },
   {
    "level": "trusted",
+   "title": "A number carried with every mark",
+   "text": "A condition on the start of a round that keeps, for every mark, the hits it can still count on and the number behind it. All 1.4 million round starts from random all-zero lists satisfy it, and so do the first 170 of each of the three runs of this table. Of 322,053 random words that satisfy it, none halts in the next round, but 13 no longer satisfy it afterwards, so it is not a closed set. Open case: a carry that reaches a mark before the mark is finished. A simpler condition that follows the carry of the current round exactly and does not look ahead holds at 30,000 further round starts; of the 17,293 short words that satisfy it, 28 lose it after one round. Not a proof.",
+   "where": "<code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/marknumber.cpp</code>, <code>shortwords.cpp</code>"
+  },
+  {
+   "level": "trusted",
    "title": "Related holdouts",
    "text": "The same table as 1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA--- up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.",
    "where": "<code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)"

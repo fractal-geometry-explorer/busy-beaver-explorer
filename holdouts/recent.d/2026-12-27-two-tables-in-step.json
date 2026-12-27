@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Six open machines run in step, two by two",
+ "text": "The six machines have two tables, each started in three states. In each pair the two different tables keep coming back to the same tape, up to one cell next to the head. Lean proves that this goes on for ever, and that neither machine halts, unless one of three small patterns shows up next to the heads. No pattern shows up in the first 1.2·10^10 steps. It is not a proof that the two machines of a pair halt together: where one halts, the other can go on. All six stay open.",
+ "rests": "checked by Lean's kernel; the 1.2·10^10 steps are a computation",
+ "machines": [
+  "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF",
+  "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA",
+  "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF",
+  "1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE",
+  "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF",
+  "1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC"
+ ]
+}

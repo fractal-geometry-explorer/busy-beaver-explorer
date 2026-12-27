@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "What a 4/3 Collatz machine does when its counter runs out is proved, and it runs 10^134,151,000 steps",
+ "text": "Lean now proves that this holdout halts exactly if an explicit map stops, including everything that can happen after its counter runs out. This was a result cited from DeepMind before. The map's first 537 million steps keep the counter positive, so the machine does not halt in its first 10^134,151,000 steps.",
+ "rests": "native",
+ "machines": [
+  "1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---"
+ ]
+}

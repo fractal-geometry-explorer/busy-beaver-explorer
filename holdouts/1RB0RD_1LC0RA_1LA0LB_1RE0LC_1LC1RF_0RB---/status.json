@@ -11,9 +11,9 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "It is one of a pair, <code>1RB0RD_1LC0RA_1LA0LB_1RE0LC_1L?1RF_0RB---</code>, that differ only in E0 (here <code>1LC</code>, there <code>1LD</code>). The outer sweeps never read E0, so the two machines share them; the inner phases differ."
  ],
- "asof": "Status as of 26 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The outer sweeps are proved in Lean, but the inner phases, which decide how the blocks grow, are only observed; no invariant that would exclude a halt is known.",
+  "<b>The question is open.</b> The outer sweeps are proved in Lean (for every word, since 27 December 2026), but the inner phases, which decide how the blocks grow, are only observed; no invariant that would exclude a halt is known.",
   "<b>Where a halt would have to come from.</b> The machine halts only in F reading a 1. F is entered only from E reading a 1, and E only from D reading a 0; so a halt needs the head in D on <code>0 1 1</code> (and as D is entered only from A reading a 1, the head in A on <code>1 0 1 1</code>). F is entered constantly (in the regular sweeps), 343,472,060 times in 2·10<sup>10</sup> steps, and always reads a 0: the cell after <code>…0011</code> is always the start of <code>0101…</code>."
  ],
  "halting_odds": {
@@ -63,8 +63,8 @@
   {
    "level": "kernel",
    "title": "The outer sweep pair",
-   "text": "With the head in C on the leftmost cell and the tape <code>11010 w (10)<sup>k+2</sup> 1</code>, one round trip gives <code>11010 c w (10)<sup>k+1</sup> 1</code>, in 24·#c(w) + 4·#a(w) + 4k + 41 steps. Proved for every w with up to four blocks of c's: <code>w = c<sup>n</sup></code>, <code>c<sup>n</sup> a<sup>x+1</sup> c<sup>m</sup></code>, and so on, for all exponents.",
-   "where": "<code>sweep0</code>, <code>sweep1</code>, <code>sweep2</code>, <code>sweep3</code>, <code>lean/Rules.lean</code>"
+   "text": "With the head in C on the leftmost cell and the tape <code>11010 w (10)<sup>k+2</sup> 1</code>, one round trip gives <code>11010 c w (10)<sup>k+1</sup> 1</code>, in 24·#c(w) + 4·#a(w) + 4k + 41 steps. Proved for <b>every</b> word w over c and a (27 December 2026, <code>sweep</code> in <code>lean/Sweep.lean</code>, kernel, axioms propext and Quot.sound only): each token is crossed by its own rule in both passes, and the token shifted by the leftward pass is the token moved by three cells (<code>010·c = 0101101·010</code>, <code>010·a = 01·010</code>). Before, it was proved for w with up to four blocks of c's (<code>sweep0</code> to <code>sweep3</code>).",
+   "where": "<code>sweep0</code>, <code>sweep1</code>, <code>sweep2</code>, <code>sweep3</code>, <code>lean/Rules.lean</code>, <code>sweep</code> in <code>lean/Sweep.lean</code>"
   },
   {
    "level": "kernel",

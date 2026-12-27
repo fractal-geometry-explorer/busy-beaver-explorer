@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A ternary counter that remainders cannot settle",
+ "text": "If runs of 16 or more cells of this machine are known only by their remainder mod 4, a halt can be reached from blank tape, in a tape of 15 runs. The same holds for 8 and 12 with 11 and 13 runs. So finite automata of this kind cannot prove that it never halts. A proof has to compare the length of a run with the number of runs behind it. Whether the machine halts is open.",
+ "rests": "trusted",
+ "machines": [
+  "1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---"
+ ]
+}

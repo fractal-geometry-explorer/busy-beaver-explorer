@@ -123,6 +123,33 @@ multiplier 3 on one coordinate), or a proof that a halting pair has no predecess
 Backward search from the halting pairs (the map is injective on each piece, so preimages are easy to list) is the
 natural next experiment.
 
+## No modulus can prove it (27 December 2026)
+
+Earlier tests found, for some small moduli m, that remainders modulo m do not exclude a halt. Now this is proved for
+**every** m >= 1 (Lean, kernel: `halts_every_modulus`, `lean/NoModulus.lean`): there is a round start `R1(i, j)` with i = 3 and j = 1 (mod m)
+from which the machine halts. The machine's own first round start is `R1(3, 1)`. So a set of pairs that is
+given by remainders, contains the start and is kept by the rounds always contains a pair that halts, and no proof can
+rest on remainders alone. The run from blank tape itself stays open.
+
+How it works (`lean/AnyModulus.lean`):
+
+- **Remainders are enough for a real orbit** (`lift`). Take the two moves S (i, j) = (i - j - 1, 3j + 2) for j < i and B (i, j) = (j - i - 2, 3i + 3) for i + 2 <= j
+  (the constants are 1 or 2 larger in the other family) and forget the order tests. After any word of moves the
+  difference of the counts is linear in the start, with coprime coefficients. So if some word brings the
+  difference to 0 or 1 modulo m, a start with the same remainders does it exactly. Moving that start far out along
+  one positive direction makes all the order tests true.
+- **Long runs of S have a simple effect** (`power`). For a suitable A, which is a multiple of m, S^A changes nothing
+  modulo the part of m prime to 3, and modulo the power of 3 in m it sends the counts to a fixed line. S^(A-1),
+  S^(A-2), ... then act like negative powers of S.
+- **One word scheme serves all m** (`chk`): `S^(A-1) B S^(A-2) B B B S^(A-3) B S^(A-1) B S^A`. Along it the counts are fixed fractions
+  that do not depend on m, and at the end the difference is 0 or 1. A finite computation checks this.
+
+`../1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/py/any_modulus.py` builds the pairs for m = 1 to 40 and runs each to its halt (up to 9,299 rounds). The same scheme idea covers
+[`1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD`](../1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/README.md), whose map is this one with the two blocks exchanged and another start.
+
+What is left for a proof is the order of the counts along the actual orbit. The halting pairs found here are far from the
+machine's own pairs in size; whether remainders together with the order could help is not settled by this.
+
 ## Long orbit run (16 November 2026)
 
 `tools/c/redmaps.c rb` iterates `next` of `lean/Round.lean` from (3, 1, false) with GMP integers, case by case as in the

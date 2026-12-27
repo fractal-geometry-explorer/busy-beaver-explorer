@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 22 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Sweeps back and forth, each sweep rewriting the whole tape into its other form (011 to 100, 10 to 11, a period-12 word to its partner); a period-3 zone at the left end, then a few huge blocks of longer words (12, 15, 30 cells) that are built up and eaten in turn, and a short tail on the right; a halt needs a rightward sweep to meet 0001. Lean proves the sweep rules over the background words and the only local pattern that leads to a halt, and no halt in the first 8&middot;10<sup>15</sup> steps (<code>native_decide</code>, with rsim's jumps checked in Lean); no halt in 10<sup>9</sup> steps of the plain simulator, none in 3&middot;10<sup>13</sup> steps of an accelerated one, nor in 1.8&middot;10<sup>17</sup> steps of another (neither verified)."
+  "<b>The question is open.</b> Sweeps back and forth, each sweep rewriting the whole tape into its other form (011 to 100, 10 to 11, a period-12 word to its partner); a period-3 zone at the left end, then a few huge blocks of longer words (12, 15, 30 cells) that are built up and eaten in turn, and a short tail on the right; a halt needs a rightward sweep to meet 0001. With each side of the tape written as the list of its run lengths, the machine is a map of ten rules, and it halts exactly when that map stops (Lean, <code>halts_iff_runs</code>). Lean also proves the sweep rules over the background words and the only local pattern that leads to a halt, and no halt in the first 8&middot;10<sup>15</sup> steps (<code>native_decide</code>, with rsim's jumps checked in Lean); no halt in 10<sup>9</sup> steps of the plain simulator, none in 3&middot;10<sup>13</sup> steps of an accelerated one, nor in 1.8&middot;10<sup>17</sup> steps of another (neither verified)."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -124,6 +124,24 @@
    "title": "Blocks and phases; why the closed-set recipe does not apply yet",
    "text": "At arrivals at the left end the tape is <code>0 (011)^a 101101 (101011010110)^B junk (U)^C tail</code> with B, C huge and U a word of 15, 21, 24 or 30 cells: the shape of the solved machines of this group. But there are phases with three big blocks, conversions of the whole left block, phases with a row of blocks <code>(10)^k</code>, k doubling from block to block (their number grows like the logarithm of the tape), the clean zone <code>(011)^a</code> is a third counter that shrinks at conversions, and the tails do not always cycle. Observed in plain runs to 6&middot;10<sup>10</sup> steps and accelerated runs beyond.",
    "where": "<code>README.md</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The machine is a map on two lists of run lengths",
+   "text": "Each side of the tape is the list of the lengths of its runs of 1s. On such lists, of any length, the machine is a map of ten rules in four modes, with one halting case, and it halts from blank tape if and only if the map, started from two empty lists, stops. The same holds for the three holdouts with this table, which start in the other three modes.",
+   "where": "<code>halts_iff_runs</code>, <code>halts_iff_from</code>, <code>lean/Runs.lean</code>; <code>lean/Starts.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A halt needs a cut in front of an empty run",
+   "text": "Only one rule can put two empty runs side by side inside the tape: a rightward sweep turning at a run of length 1 whose next run is empty. If the machine halts, that happened earlier. It is a necessary condition; it is not known to be sufficient.",
+   "where": "<code>halt_needs_cut</code>, <code>lean/Runs.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No such cut in 2&middot;10<sup>10</sup> rules",
+   "text": "From each of the four starts, 2&middot;10<sup>10</sup> rules (about 6&middot;10<sup>10</sup> machine steps) make no cut in front of an empty run. The next run had length 1, 2 or 3 at every cut inside the tape. Closed sets of windows on the lists do not explain this: every size tried reaches the halt or grows too big.",
+   "where": "<code>c/cuts.c</code>, <code>c/windows.cpp</code>"
   },
   {
    "level": "open",
