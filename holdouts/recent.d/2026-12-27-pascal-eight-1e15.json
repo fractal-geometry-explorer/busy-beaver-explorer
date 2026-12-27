@@ -1,0 +1,18 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Eight holdouts with one list program: no halt in the first 10^15 steps, proved in Lean",
+ "text": "Eight open machines run the same program on lists, a bounce that writes the next row of Pascal's triangle mod 2, from seven different starts. A fast version of that program, proved in Lean, makes thousands of bounces at once: the far part of a row changes only by a shift and one XOR. With it Lean shows that none of the eight halts in its first 10^15 steps; before, the proved bound was 10^9 steps. One of them, 1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE, leaves the program once and is back at step 26,845,278, which Lean now proves too. All eight stay open.",
+ "rests": "Lean with native_decide (blank_runs_1e15 in each folder)",
+ "machines": [
+  "1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF",
+  "1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---",
+  "1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB",
+  "1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF",
+  "1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD",
+  "1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA",
+  "1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD",
+  "1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE"
+ ]
+}

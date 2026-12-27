@@ -60,6 +60,12 @@
    "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>15</sup> steps",
+   "text": "A program on two numbers, the zone and the frozen word as bit rows, that takes many list steps at once: away from the head a bounce multiplies the row by 1 + z<sup>2</sup> mod 2, so 2<sup>k</sup> bounces change a far part by a shift and one XOR. Lean proves for every state that such a jump is what the machine does, and counts the steps. The engine is the one of <a href=\"../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/explainer.html\">1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</a>. This machine is the slowed copy of that table, started in state B. The run is made for the watched twin, whose table halts at a break, from step 27, list state <code>EO [b, a, b, a] none 1</code>; so no break comes in those steps, and this machine then makes at least as many. Evaluated by compiled code. It says nothing about later steps.",
+   "where": "<code>blank_runs_1e15</code>, <code>lean/LongRun15.lean</code>; <code>blank_runs_1e12</code>, <code>runs_of_far</code>, <code>runs_of_watchedB</code>, <code>lean/LongRun.lean</code>; <code>nx_ok</code>, <code>far_steps</code>, <code>lean/Far.lean</code> of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF; checked by <code>holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/py/far_check.py</code>"
+  },
+  {
    "level": "kernel",
    "title": "The passes, for every length",
    "text": "Going left, <code>(11)^n C&gt; 1</code> becomes <code>C&gt; 1 (01)^n</code> in 2n steps; going right, <code>D&gt; (0101)^n</code> becomes <code>(1110)^n D&gt;</code> and <code>E&gt; (0101)^n</code> becomes <code>(1011)^n E&gt;</code> in 4n steps, and E crosses <code>1^n</code> unchanged; each for every n and every tape around.",
@@ -159,6 +165,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD/lean/check.sh",
+  "python3 holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/py/far_check.py 1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD long   # 10^15 steps, 15 to 25 minutes (without long: 10^12 steps)",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD 1000000000",
   "python3 holdouts/1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD/py/route.py        # rewrites lean/Route.lean"
  ],

@@ -167,6 +167,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
         <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>15</sup> steps</h3>
+        <p>A program on two numbers, the zone and the frozen word as bit rows, that takes many list steps at once: away from the head a bounce multiplies the row by 1 + z<sup>2</sup> mod 2, so 2<sup>k</sup> bounces change a far part by a shift and one XOR. Lean proves for every state that such a jump is what the machine does, and counts the steps. The engine is the one of <a href="../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/explainer.html">1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</a>. This machine is the slowed copy of that table, in a mirror and started in state C. The run is made for the watched twin, whose table halts at a break, from the list state <code>EO [b, a, b, a] none 0</code>; so no break comes in those steps, and this machine then makes at least as many. Evaluated by compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>blank_runs_1e15</code>, <code>lean/LongRun15.lean</code>; <code>blank_runs_1e12</code>, <code>runs_of_far</code>, <code>runs_of_watchedL</code>, <code>lean/LongRun.lean</code>; <code>nx_ok</code>, <code>far_steps</code>, <code>lean/Far.lean</code> of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF; checked by <code>holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/py/far_check.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -242,6 +247,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD/lean/check.sh
+python3 holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/py/far_check.py 1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD long   # 10^15 steps, 15 to 25 minutes (without long: 10^12 steps)
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD 1000000000
 python3 holdouts/1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD/py/rules.py      # rewrites lean/Rules.lean
 python3 holdouts/1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD/py/analyse.py image   # the defect picture

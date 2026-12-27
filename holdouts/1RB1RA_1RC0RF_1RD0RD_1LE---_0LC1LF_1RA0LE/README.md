@@ -93,14 +93,16 @@ up to the first *break*; only for start A is it proved, `NoBreak.lean`, that the
 fails after 5,127 list states. This machine is the slow twin started in F, so it follows that run step for step
 (1.5 times slower) up to the twin's halt, which is a *break* here: `Twin.lean`'s `break_one`, the twin halts on
 `B> 1` and this machine writes 0 and goes on. The last matched list state is at step 26,440,057. At step 26,845,278
-the tape is again a right turn of list shape, `EO W none 0` with `W` 3,979 letters long (`c/restart_eo.txt`, nearest
+the tape is again a right turn of list shape, `EO W none 0` with `W` 3,978 letters long (`c/restart_eo.txt`, nearest
 letter first), and from there every one of the next 28,672 list states occurs in the run, in order, up to step
 10^9. So this holdout is (observed) the Pascal list program from that start.
 `START=@c/restart_eo.txt ./startlist lr` ran it 5,351,133 list steps without a failure of `astep` (zone up to
 3,359,151 letters; E reads the last 1 at list steps 0, 4,007, 4,012 (during a crossing, the only blank-end crossing
 turn without a witness, list step 4,012), 10,900, 23,130, 44,518, 82,164, ..., 2,543,250, 4,466,525, a factor of
-about 1.75 apart; 3,053 crossing turns with blank end in all, all early). Not proved: that the restart is exact
-(no Lean), and that no later break of the twin relation occurs.
+about 1.75 apart; 3,053 crossing turns with blank end in all, all early). The restart is proved since 27 December
+(`start`, `lean/NoBreakF.lean`, by `native_decide`), and so is this: if the list program never fails from there, no break of
+the twin relation occurs and this machine never halts (`not_halts_of_arun`).  The near-end model below expects a failure
+at a zone of about 10^15.3 letters, so that hypothesis is probably false; it gives bounds, not a decision.
 
 **Long run.** `/mnt/project-files/jobs/1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE-pascal-list-1e8` (registered with `longrun.py`, 10^8 list steps, not run yet, seeded with the 5,351,133-step state).
 
@@ -128,6 +130,19 @@ cd holdouts/1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE
 g++ -O2 -fopenmp -o nearend ../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/c/nearend.cpp
 g++ -O3 -march=native -fopenmp -o jump ../1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/jump.cpp
 python3 py/nearend_twins.py recorded ./nearend        # seconds; `cycles ./nearend` 3 minutes, `events ./nearend ./jump` 7 minutes
+```
+
+## No halt in the first 10^15 steps, in Lean (27 December 2026)
+
+`lean/LongRun15.lean` (`blank_runs_1e15`, by `native_decide`), with the jumping engine for the list program that is
+explained in the README of `1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF`.
+This machine is the slowed copy of that table, started in state F. The table itself halts there; this machine goes on, and at step 26,845,278 it is at a list state again (`start`, `lean/NoBreakF.lean`). The run is made from that state for the watched twin, whose table halts at a break, so no break comes in the 10^15 steps after it, and this machine then makes at least as many.
+`lean/LongRun.lean` holds the link (`runs_of_far`) and a shorter run of 10^12 steps.  The engine files are kept once, in
+that folder, and copied for this machine's table when they are checked:
+
+```sh
+python3 holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/py/far_check.py 1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE
+python3 holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/py/far_check.py 1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE long
 ```
 
 ## Pages

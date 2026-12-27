@@ -192,13 +192,13 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA--- / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 23 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
   <div class="col"><p class="lede">Nobody knows yet. The machine keeps rewriting a long list of blocks of 1s whose lengths look like the results of coin flips, and each round makes the list about 1.75 times longer. What a round does to the list has not been worked out.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>9</sup> steps</b><span class="small">No halt, proved in Lean; the deepest Lean bound in the ledger below.</span></div>
+    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>15</sup> steps</b><span class="small">No halt, proved in Lean; the deepest Lean bound in the ledger below.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>1.15&middot;10<sup>10</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 4).</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>mirror</b><span class="small">The Pascal machine's table read in a mirror, started in state C.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>Pascal mod 2</b><span class="small">Each bounce writes the next row of Pascal's triangle mod 2.</span></div>
@@ -371,7 +371,7 @@ blocks  2,665  1,336  716  315   160  88   47   22</pre>
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 23 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -385,6 +385,7 @@ blocks  2,665  1,336  716  315   160  88   47   22</pre>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10,000 steps</b><p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10<sup>7</sup> steps</b><p>The same run, evaluated by compiled code.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></div></div><div><b>No halt in the first 10<sup>9</sup> steps</b><p>A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p></div></div>
+    <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>blank_runs_1e15</code>, <code>lean/LongRun15.lean</code>; <code>blank_runs_1e12</code>, <code>runs_of_far</code>, <code>lean/LongRun.lean</code>; <code>nx_ok</code>, <code>far_steps</code>, <code>lean/Far.lean</code> of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF; checked by <code>holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/py/far_check.py</code></div></div><div><b>No halt in the first 10<sup>15</sup> steps</b><p>A program on two numbers, the zone and the frozen word as bit rows, that takes many list steps at once: away from the head a bounce multiplies the row by 1 + z<sup>2</sup> mod 2, so 2<sup>k</sup> bounces change a far part by a shift and one XOR. Lean proves for every state that such a jump is what the machine does, and counts the steps. The engine is the one of <a href="../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/explainer.html">1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</a>. This machine is that table in a mirror, started in state C; its list program starts at step 26 from <code>EO [b, a, b, a] none 1</code>. Evaluated by compiled code. It says nothing about later steps.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/triage.json</code></div></div><div><b>No halt in the first 10<sup>9</sup> steps</b><p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 65,183 cells have been visited and 49,646 of them hold a 1.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA--- 4 1984200000</code></div></div><div><b>No halt in the first 1.15&middot;10<sup>10</sup> steps (accelerated run, blocks of 4)</b><p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,984,200,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.15&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>tools/py/bbtools/triage.py</code></div></div><div><b>Growth shape: exp/sqrt</b><p>Left of the start, the visited part of the tape grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a <em>counter</em> or of a Collatz-like map whose values are written on the tape (fitted exponent 0.085). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.506).</p></div></div>
@@ -408,6 +409,7 @@ blocks  2,665  1,336  716  315   160  88   47   22</pre>
   <h2>Commands</h2>
   <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---/lean/check.sh
+python3 holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/py/far_check.py 1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA--- long   # 10^15 steps, 15 to 25 minutes (without long: 10^12 steps)
 python3 holdouts/1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB/py/mirror_run.py run C 40000     # the list machine, about 15 minutes
 gcc -O2 -o sim holdouts/1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---/c/sim.c &amp;&amp; ./sim 1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA--- 1000000000 1
 python3 holdouts/1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---/py/route.py        # rewrites lean/Route.lean</code></pre>

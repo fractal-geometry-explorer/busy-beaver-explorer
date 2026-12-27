@@ -126,6 +126,19 @@ with period 17 epochs. It is the cycle of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA
 program does not fail in it (400 epochs). So the model predicts that this machine never halts. Not a proof: that the traces of the
 far part near the head die out within an epoch is observed, and so is that this run follows the list program.
 
+## No halt in the first 10^15 steps, in Lean (27 December 2026)
+
+`lean/LongRun15.lean` (`blank_runs_1e15`, by `native_decide`), with the jumping engine for the list program that is
+explained in the README of `1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF`.
+This machine is the slowed copy of that table, started in state B. The run is made for the watched twin, whose table halts at a break, from step 27, list state `EO [b, a, b, a] none 1`; so no break comes in those steps, and this machine then makes at least as many.
+`lean/LongRun.lean` holds the link (`runs_of_far`) and a shorter run of 10^12 steps.  The engine files are kept once, in
+that folder, and copied for this machine's table when they are checked:
+
+```sh
+python3 holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/py/far_check.py 1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD
+python3 holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/py/far_check.py 1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD long
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD/explainer.html`](../../pages/holdouts/1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD/explainer.html)

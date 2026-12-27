@@ -143,6 +143,19 @@ up to the first *break*; only for start A is it proved, `NoBreak.lean`, that the
 
 This machine is the twin table started in A; its right turns are the list states of the Pascal A orbit (observed). If that list program never fails, the Pascal partner never halts; this machine could still halt at a break, which is ruled out in Lean only for start A (`NoBreak.lean`).
 
+## No halt in the first 10^15 steps, in Lean (27 December 2026)
+
+`lean/LongRun15.lean` (`blank_runs_1e15`, by `native_decide`), with the jumping engine for the list program that is
+explained in the README of `1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF`.
+This machine is a slowed copy of that one as long as no break comes. The run is made for the watched twin, whose table halts at a break, so the 10^15 steps also show that no break comes in them, and this machine then makes at least as many steps.
+`lean/LongRun.lean` holds the link (`runs_of_far`) and a shorter run of 10^12 steps.  The engine files are kept once, in
+that folder, and copied for this machine's table when they are checked:
+
+```sh
+python3 holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/py/far_check.py 1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF
+python3 holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/py/far_check.py 1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF long
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF/explainer.html`](../../pages/holdouts/1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF/explainer.html)
