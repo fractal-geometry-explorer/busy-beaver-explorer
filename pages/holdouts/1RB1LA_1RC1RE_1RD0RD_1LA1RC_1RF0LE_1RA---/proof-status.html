@@ -151,6 +151,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>right_ends_ok</code>, <code>right_end_rounds</code>, <code>lean/RightEnds.lean</code>; <code>lifeA</code>, <code>lifeB</code>, <code>life_gap</code>, <code>any_stock2</code>, <code>lean/StockLife.lean</code>; README section 'Which strings can occur, and what they lead to'</p>
       </div>
       <div class="card">
+        <h3>The second new stock takes nothing from the first one</h3>
+        <p>A counter with L digits lets exactly (v + j) / 4<sup>L</sup> of j packets through, where v is the number that it shows. In the real run 35 digits stand between the first and the second new stock. So more than 10<sup>21</sup> packets have to cross the second stock before one reaches the first. It is proved that the second stock can make 2&middot;10<sup>21</sup> new digits while the first stock and all that stands left of it stay exactly as they are. The old row has 2,386,495 digits, so by a rough count it needs less than one in 100 million of that. Not proved: that what happens further right always reaches the second stock as ordinary packets.</p>
+        <p class="where"><code>count_through</code>, <code>shield</code>, <code>second_takes_nothing</code>, <code>rounds_in_gap</code>, <code>lean/Shield.lean</code>; the tape was read off the computed run and is compared again by <code>py/after/between.py</code>; README section 'What the old row can take from the first new stock'</p>
+      </div>
+      <div class="card">
         <h3>Two kinds of rounds, over any tape on the left</h3>
         <p>A stock is eaten in rounds. The first kind uses 11 words, adds 2 digits and sends one packet across the stock. The second kind uses 27 words, adds 4 digits and sends 5 packets across. A stock like the first one leads to the second kind if it ends with 12 or 17 words left, otherwise to the first. Both hold for any stock length and any tape on the left that answers the packets.</p>
         <p class="where"><code>roundsA</code>, <code>roundsB</code>, <code>enter12_ok</code>, <code>enter17_ok</code>, <code>far_any</code>, <code>lean/AnyStock.lean</code></p>

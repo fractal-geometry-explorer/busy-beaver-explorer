@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: the first new stock is shielded by the second",
+ "text": "After its collapse the machine lives on new stocks, and it can only come back to the dangerous left edge when they are used up. Between the first and the second new stock stands a counter with 35 digits. Lean proves that more than 10^21 packets must cross the second stock before one reaches the first, and that the second stock can make 2*10^21 new digits meanwhile. The old row has 2,386,495 digits, so by a rough count it takes nothing from the first stock. Not proved is that the second stock gets only ordinary packets from the right. The machine stays open.",
+ "rests": "Lean, kernel only (lean/Shield.lean); the tape between the two stocks is read off a computed run (py/after/between.py)",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}
