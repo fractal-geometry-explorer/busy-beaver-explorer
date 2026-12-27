@@ -175,8 +175,8 @@
   {
    "level": "trusted",
    "title": "One inequality that almost carries itself",
-   "text": "At the start of a round, let V be the number the base-3 counter shows and S the length of the main block plus the gaps between digits, weighted by place value. None of 9.7 million random tapes with V at most S halts, and only 263 of the 113 million later tapes of the same kind break the inequality, all within three rounds of the start. The lowest V/S found that halts is 1.21. If tapes with V at most S never halt, neither does this machine. Of 8.5 million tapes with a completely random right end, those that halt all do so within 8 rounds. Not a proof.",
-   "where": "<code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/ratio.cpp</code>"
+   "text": "At the start of a round, let V be the number the base-3 counter shows and S the length of the main block plus the gaps between digits, weighted by place value. None of 9.7 million random tapes with V at most S halts, and only 263 of the 113 million later tapes of the same kind break the inequality, all within three rounds of the start. The lowest V/S found that halts is 1.21. If tapes with V at most S never halt, neither does this machine. Of 8.5 million tapes with a completely random right end, those that halt all do so within 8 rounds. A set of tapes built on this inequality passed a stronger test: all 32 million random members came back to the set without halting. Not a proof.",
+   "where": "<code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/ratio.cpp</code>, <code>junk.cpp</code>, <code>turnset.cpp</code>"
   },
   {
    "level": "trusted",

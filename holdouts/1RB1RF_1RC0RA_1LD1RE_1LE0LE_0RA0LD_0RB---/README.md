@@ -470,11 +470,7 @@ skipped cell in the wrong place: allowed behind a tail that starts with `0c |`, 
 a condition for a finite automaton. The set is not closed as it stands: 15 to 25% of the drawn tapes give a tape outside it one round
 later, mostly by a small amount below a bound, since the smallest values seen are not the true minima.
 
-*What a proof needs.* (1) The rules for a low digit that runs out when the next gap is 0 or 1. With a next gap of 2 or
-more they are one rule per value; for 0 and 1 the carry runs into the next digit and there are many cases. (2) The inequality for tapes
-with skipped cells: V bounded by the seas left of the marker, each divided by 3 for every digit between. A tick adds one to both sides, an
-absorbed digit and a wall divide V by 3. (3) The automaton for the skipped cells, and that it together with (2) never lets a carry read `11`.
-None of the three is done.
+The next section turns this into one set of tapes.
 
 ```sh
 g++ -O2 -o ratio holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/ratio.cpp
@@ -486,6 +482,38 @@ g++ -O2 -o junk holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/junk.cpp
 ```
 
 (The runs stop after a set time, so a repeat gives slightly different totals.)
+
+## A set of tapes that every member comes back to (27 December 2026, third pass)
+
+Computed, not proved; if it is proved, all three machines never halt. [`c/turnset.cpp`](c/turnset.cpp) defines the set and tests it.
+
+Take the tape whenever E reads a 0 and the cells right of the head are `1` and a clean digit list (seas, digits 0, 1, 2, top digit 2). The set asks
+for three things:
+
+- *Shape.* Left of the head stand seas `(10)^k`, k at least 1, with breaks between them: walls `11`, and the marks `0`, `1`, `011`. A mark comes only
+  behind the first sea or behind a wall. The left side ends in `1`, `11` or `111`. (A few limits on small seas are in the program.)
+- *Parity.* Left of every mark, the number of pairs `10` plus the number of walls is even.
+- *Inequality.* Let D be the sum of the seas from the head back to the first mark, each divided by 3 for every wall between it and the head.
+  For every digit that is not 0, the number the counter shows up to that digit is at most D + 1, D or 0, by the ending `1`, `111` or `11`.
+
+What was tested:
+
+- 32,000,000 random tapes of the set (up to 5 seas of up to 300 pairs on the left, up to 7 digits on the right, two thirds of them filled up
+  to the bound): every one is in the set again without halting, 99.7% of them at the very next digit list and the rest later (at most 543
+  digit lists).
+- The first 400,000 steps of the three starts A, B and D: all 5,164 tapes with a digit list are in the set.
+- 1,076,130 different tapes with a digit list from runs that start with all digits 0: 959 are not in the set.
+- The conditions matter. In earlier versions of the same test, 0 to 2 of 1.5 million tapes halted without the parity rule, and 2 of 36 million with
+  a D that also counts seas beyond the first mark.
+
+To never halt it is enough that every tape of the set comes back to the set, so the set need not be closed step by step. *What is missing*
+is the proof of that return for all lengths. The returns at the next digit list look like local rules of the kind in `lean/TickRule.lean`; the long
+ones run through many digit lists and need an induction.
+
+```sh
+g++ -O2 -o turnset holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/turnset.cpp
+./turnset 1 8000000 6; ./turnset 2 8000000 20; ./turnset 3 8000000 60; ./turnset 4 8000000 300    # up to 10 minutes each
+```
 
 ## Pages
 
