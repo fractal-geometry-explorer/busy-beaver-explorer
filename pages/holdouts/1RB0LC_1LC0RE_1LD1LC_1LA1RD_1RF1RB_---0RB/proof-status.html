@@ -200,7 +200,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>No halt before size 2<sup>120</sup>: 3&middot;2<sup>118</sup> eras, about 10<sup>108</sup> steps</h3>
-        <p><code>c/classes.cpp</code> follows every two-block tape [2B + D, B] with D from &minus;5 to 21, W = 0 mod 4 and B &lt; 2<sup>120</sup> to the next two-block tape, by residue classes of B (affine lists, split where a parity depends on the class variable). Every trip ends in a two-block tape with D again in this range, after at most 47 eras, with at most five blocks and no block running out. Only D = 0, 8 and 16 branch; the other 24 values take one to three eras. The run therefore goes from two-block tape to two-block tape up to W = 3&middot;2<sup>120</sup>, era 3&middot;2<sup>118</sup> &asymp; 10<sup>36</sup>; the step count uses steps &asymp; eras<sup>3</sup>, measured on the first 10<sup>10</sup> eras.</p>
+        <p><code>c/classes.cpp</code> follows every two-block tape [2B + D, B] with D from &minus;5 to 21, W = 0 mod 4 and B &lt; 2<sup>120</sup> to the next two-block tape, by residue classes of B (affine lists, split where a parity depends on the class variable). Every trip ends in a two-block tape with D again in this range, after at most 171 eras, with at most five blocks and no block running out. Only D = 0, 8 and 16 branch; the other 24 values take one to three eras. The run therefore goes from two-block tape to two-block tape up to W = 3&middot;2<sup>120</sup>, era 3&middot;2<sup>118</sup> &asymp; 10<sup>36</sup>; the step count uses steps &asymp; eras<sup>3</sup>, measured on the first 10<sup>10</sup> eras.</p>
         <p class="where"><code>g++ -O2 -fopenmp -o classes holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB/c/classes.cpp && ./classes 120</code> (30 s on 4 cores; 100 takes 3 s)</p>
       </div>
     </div>
@@ -227,8 +227,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The map contains a copy of itself, and longer tapes are possible in principle</h3>
-        <p>If the first block is exactly 4 the map acts on the other blocks as the whole map does, with the first of them shifted by 3: next([4, r+3, &hellip;]) = [4, r'+3, &hellip;] where [r', &hellip;] = next([r, &hellip;]). A tape whose first block is 4 + 2<sup>s</sup>&middot;odd copies this for s eras, so its trip replays the run of the machine itself from a small size, with one block more. That is why the tape gets longer only at enormous sizes: of 800 tapes built to descend for 250 to 1,400 eras most reach six blocks, none seven.</p>
-        <p class="where"><code>python3 holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB/py/deep.py</code></p>
+        <p>If the first block is exactly 4 the map acts on the other blocks as the whole map does, with the first of them shifted by 3: next([4, r+3, &hellip;]) = [4, r'+3, &hellip;] where [r', &hellip;] = next([r, &hellip;]). A tape whose first block is 4 + 2<sup>s</sup>&middot;odd copies this for s eras, so its trip replays the run of the machine itself from a small size, with one block more. That is why the tape gets longer only at enormous sizes: of 800 tapes built to descend for 250 to 1,400 eras most reach six blocks, none seven. A search over symbolic states (one representative per class mod 2<sup>m</sup>, m up to 11) finds four and five blocks within 4 free binary digits of the starting size and six blocks only after 258; seven were not reached. The number of states doubles with each digit of precision, so their list for a given total length stays short on average (about 60).</p>
+        <p class="where"><code>python3 holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB/py/deep.py</code>, <code>py/states.py 7</code></p>
       </div>
       <div class="card">
         <h3>Draft rule table (batch decode pass, 2026-12-21): mostly</h3>

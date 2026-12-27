@@ -149,7 +149,7 @@ The number of blocks changes by +1 (j = n-1, an **end pass**), 0 (j = n-2) or -1
 bounded, so nothing is claimed there. This is a computer-checked argument on paper, not a Lean proof.
 
 **The sizes covered.** `c/classes.cpp K` follows every [2B + D, B], D in [-5, 21], W = 0 mod 4, B < 2^K, to the next two-block
-list by residue classes of B. K = 120 (30 s, 4 cores): all return, D again in [-5, 21], at most 47 eras, at most five blocks. Only D = 0, 8,
+list by residue classes of B. K = 120 (30 s, 4 cores): all return, D again in [-5, 21], at most 171 eras, at most five blocks. Only D = 0, 8,
 16 branch. Tapes with B < 2^25 that lose a block are skipped there (B <= 6 only) and belong to the start of the run, which is run directly.
 
 **Self-similarity.** Let T([r, ...]) = [4, r + 3, ...]. Then next(T(R)) = T(next(R)). A list [4 + 2^s·odd, ...] follows such a copy for s
@@ -159,3 +159,15 @@ hundreds of eras; `py/deep.py` builds such tapes (250 to 1,400 eras): most reach
 
 **What is missing.** A bound on the number of blocks (the copy T suggests an induction on the size, but after a descent the
 list has a new first block and is no longer a copy), or a bound for the last block that works for every n.
+
+**Can the tape reach seven blocks?** (follow-up, 27 December.) Not ruled out. What was found:
+
+- `py/states.py m` follows trips symbolically, one representative per class mod 2^m. It closes: 512 states for m = 5, 2,020 for m = 7,
+  31,418 for m = 11, doubling with each digit. Four and five blocks come within 4 free digits of the starting size, six only after 258,
+  seven not at all. One representative per class is not a proof.
+- After a descent the new list again follows a small copy: its total is a small integer (four times the number of eras in
+  the trip so far, plus a constant) modulo a power of two that grows with the digits used. If the copy has two blocks it is one of the
+  two-block tapes above. If it has three or more, its inner blocks are fractions rather than small integers, and
+  nothing proved here limits them. This is the step where an induction on the size breaks.
+- The number of classes of starting tapes still open at 2^K grows like 2^(K/6), so checking classes cannot reach the sizes (about 2^260)
+  where six blocks first appear.
