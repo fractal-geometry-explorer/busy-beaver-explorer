@@ -118,6 +118,27 @@ word `wE = (0, [0]4 [1]1)` at step 71) and `never_halts_C_of_wIter` for `1RB1LC_
 words `py/word_twin.py` iterates the map 200,000 visits (2.8·10^10 and 2.6·10^10 steps), always defined; the start E run
 needs the `ret_pt` case at its 17th visit.
 
+
+### The parity law (27 December 2026; observed)
+
+On the words the machine reaches, the gap after wall `i` has the parity of the two walls around it,
+`g_i = s_i + s_(i+1) (mod 2)`, and the lowest gap `a0` is always even. A place where this fails is a *defect*. Under the
+law, the gap in front of a pair returned in normal mode is odd, so at least 1, and the map is defined there. That is
+exactly the place where a halt has to start. `py/parity_law.py` follows the map for 200,000 visits from each of the three
+starts of the table (A, and E and C of `lean/Kin.lean`):
+
+| start | words with no defect | front gaps at pairs | even ones | defect episodes | episodes with a pair inside |
+|---|---|---|---|---|---|
+| A | 198,684 | 23 values, from 15 to 54,465 | 0 | 43 | 3 |
+| E | 196,526 | 23 values, from 9 to 25,377 | 0 | 45 | 5 |
+| C | 1,302 (one lasting defect near the high end) | 30 values, from 1 to 50,845 | 0 | 11 | 1 |
+
+Defects come in short episodes, mostly 7, 15, 31, ..., 2^k - 1 visits long: a pair or an overflow creates one, and it
+heals when the carry of the counter reaches it. From random defect-free words the law is not kept (even front gaps
+come up, and 36 of 400 such words reach an undefined word within 3,000 visits), so it is a property of the reachable
+words, not of the map. A proof of non-halting along these lines needs to describe the defect episodes: where a pair or
+an overflow puts a defect, and that no pair returns in normal mode next to it before it heals.
+
 ## Status
 
 Open. Decoded: a binary counter of domain walls (above). Halting needs three walls `00` in a row, which needs the
@@ -129,7 +150,7 @@ all parameters, the crossing rules, the halting configurations, no halt in 10^4 
 
 Done (27 December): every visit is in Lean, and the machine never halts if the word map `wstep` is defined for
 ever (`lean/Visit.lean`), and the same for the two relatives with this table (`lean/Kin.lean`). Next: the converse
-(the undefined words halt). A non-halting proof needs an invariant on the gaps at the moment a `000` pair forms; the gaps
+(the undefined words halt), and the defect episodes of the parity law above. A non-halting proof needs an invariant on the gaps at the moment a `000` pair forms; the gaps
 there look like frozen arithmetic of the early run, not like random numbers, so a proof is not hopeless.
 
 ## Reproduce

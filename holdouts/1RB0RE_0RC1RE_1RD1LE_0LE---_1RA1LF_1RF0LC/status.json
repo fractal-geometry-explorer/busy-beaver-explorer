@@ -108,6 +108,12 @@
   },
   {
    "level": "trusted",
+   "title": "The parity law: the halt spot is always an odd gap",
+   "text": "On the words the machine reaches, the gap after wall <i>i</i> has the parity of the walls around it, <i>g<sub>i</sub></i> &equiv; <i>s<sub>i</sub></i> + <i>s</i><sub><i>i</i>+1</sub> (mod 2), and the lowest gap is always even, except in short defect episodes (mostly 2<sup><i>k</i></sup>&minus;1 visits long) after a pair or an overflow. Under the law the gap in front of a pair returned in normal mode, where a halt would have to start, is odd and so at least 1. In 200,000 visits from each of the three starts of this table (A here, E and C for the two relatives), all 76 such gaps are odd. The law does not hold from arbitrary words, so it is a property of the run, not yet proved.",
+   "where": "<code>py/parity_law.py</code>"
+  },
+  {
+   "level": "trusted",
    "title": "The whole word model is exact to 3&middot;10<sup>8</sup> steps",
    "text": "The visit rules, with three more for the rare events (a <code>000</code> pair <code>a [0] 0 [0] b</code> becomes <code>(a-1) [1] 2 [0] b</code> and switches the return to D-mode, or vanishes into <code>a+b</code> when met in D-mode; overflow at the right end appends <code>[1] 1</code>; a D-mode return adds a new lowest digit, <code>a0 &rarr; 0 [0] (a0+1)</code>) and the step counts (<code>6S+16</code>, <code>+19</code>, <code>+3</code>, <code>+7</code>), reproduce the direct simulation at every one of the 23,920 visits up to 3&middot;10<sup>8</sup> steps: same word, same step. The rare rules are checked on the events that occur there (31, 1 and 49 of them), not proved for all gaps.",
    "where": "<code>c/word.c</code> (direct), <code>c/wsim.c</code> (rules)"
