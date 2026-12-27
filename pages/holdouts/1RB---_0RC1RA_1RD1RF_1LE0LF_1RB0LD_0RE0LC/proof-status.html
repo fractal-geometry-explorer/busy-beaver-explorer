@@ -156,6 +156,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>run_dig</code>, <code>ep_a</code>, <code>ep_d</code>, <code>ep_w</code>, <code>lean/Clock.lean</code></p>
       </div>
       <div class="card">
+        <h3>The far-end invariant, widened for later epochs</h3>
+        <p>In later epochs (start A's fourth, start E's third) the far end of the counter overflows with a group 3.3 deep in the counter, outside the deep set of the earlier far-end proof. Lean repeats that proof with 3.3, 2.4 and 3.6 allowed deep and 18 far shapes (the closure of the earlier 14 and of the far parts seen at later overflows): the invariant is kept pass after pass, and every overflow from it has slot 2.5 or 2.6. The far ends followed carry by carry enter it and stay in it until they overflow. Not shown: that the excursions lead back into it.</p>
+        <p class="where"><code>inv_step2</code>, <code>inv_overflow2</code>, <code>inv_iter2</code>, <code>lean/FarEnd2.lean</code></p>
+      </div>
+      <div class="card">
         <h3>The twin tie is the same question as the two machines</h3>
         <p>The step-for-step tie with 1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA--- holds under the condition NoBreak (no break of the locked runs). Lean proves that NoBreak holds exactly when neither machine halts (<code>noBreak_iff_not_halts_both</code>): both breaks of this pair are halting reads (A reading 1 for 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC, F reading 1 after C read 1 for 1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---). So the tie is not a reduction: proving NoBreak means proving both machines never halt, and a halt of one does not carry over to the other. Lean also proves NoBreak holds exactly when the 7-state machine 1RB---_0RC1RA_1RD1RG_1LE0LF_1RB0LD_0RE0LC_0RE--- (this table with F split: G is F entered from C reading 1) never halts (<code>noBreak_iff_det</code>).</p>
         <p class="where"><code>holdouts/1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC/lean/Detector.lean</code></p>
