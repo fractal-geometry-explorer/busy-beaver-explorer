@@ -100,11 +100,13 @@ theorem arith24 {x t b n : Nat} (hx : x = 30903154382632612361920641803529 * t +
 theorem lowAB : lowB = lowA + 4707406586232337380377781 ∧ lowA ≤ 10 ^ 30 := by decide
 
 /-- The numbers of the next width. -/
-theorem arith25 {x b n v : Nat} (hb : b + 8 = 324 * (2 * x / 2187) + 9) (hn : n = 8 * b - 40722828117) (hx : 10 ^ 40 ≤ x)
+theorem arith25 {x b n v c : Nat} (hb : b + 8 = 324 * (2 * x / 2187) + 9) (hn : n = 8 * b - c) (hc : c % 54 = 33) (hc' : c ≤ 10 ^ 12)
+    (hx : 10 ^ 40 ≤ x)
     (hv : lowA + v ≤ 5 * x) : n % 54 = 29 ∧ 1200 ≤ n ∧ lowB + v + (1072 + (n - 18) / 54 * 216) ≤ 16 * x := by
   have h := lowAB
   rw [show (10 : Nat) ^ 30 = 1000000000000000000000000000000 by decide] at h
   rw [show (10 : Nat) ^ 40 = 10000000000000000000000000000000000000000 by decide] at hx
+  rw [show (10 : Nat) ^ 12 = 1000000000000 by decide] at hc'
   generalize lowA = p at *
   generalize lowB = q at *
   refine ⟨by omega, by omega, by omega⟩
@@ -118,9 +120,10 @@ theorem app_U6 (X : Tape) : app U6 X = us 6 X := rfl
 theorem arith_div {x r : Nat} (h : x % 2187 = r) : x = 2187 * (x / 2187) + r := by omega
 
 /-- Widths 64,543,873,024 and 025 (`k` is 64,543,873,023): the second one makes `(011)^6` of the word and of the top digit of the long block. -/
-theorem pass24 {M k t : Nat} {R : Tape} (h : Pre (M + 1) k [w23] R)
+theorem pass24 {M k t c2 : Nat} {R : Tape} (h : Pre (M + 1) k [w23] R)
     (hx : 2 ^ k = 30903154382632612361920641803529 * t + 2928506532815204846497811788064)
-    (h1 : wc (M + 1) (shown (M + 1) k) = (40722721870, 0)) (h2 : wc M (shown M (k + 1)) = (40722828117, 1))
+    (h1 : wc (M + 1) (shown (M + 1) k) = (40722721870, 0)) (h2 : wc M (shown M (k + 1)) = (c2, 1))
+    (hc : c2 % 54 = 33) (hc' : c2 ≤ 10 ^ 12)
     (q1 : Fr (3 ^ (M + 1)) (2 ^ k) 10) (q2 : Fr (3 ^ (M + 1)) (2 ^ (k + 1)) 20) (q3 : Fr (3 ^ M) (2 ^ (k + 1)) 60)
     (q4 : Fr (3 ^ M) (2 ^ (k + 2)) 121) (hbig : 10 ^ 40 ≤ 2 ^ k) (hk : k + 200 ≤ 2 ^ k / 32) :
     ∃ R', Open M (k + 2) (fun D z => 2 ^ k ≤ 16 * D ∧ D ≤ 2 ^ (k + 1) + 4 ∧ z ≤ 4 * 2 ^ (k + 2)) R' ∧
@@ -134,14 +137,15 @@ theorem pass24 {M k t : Nat} {R : Tape} (h : Pre (M + 1) k [w23] R)
   have x1 := arith_div a0
   have x2 := arith_div (show 2 ^ (k + 1) % 2187 = 25 by rw [e2, Nat.mul_mod, a0])
   obtain ⟨b1, u1, u2, u3, v1⟩ := nums x1 (by decide) (by decide +kernel : ev 1106 = (4, 171, 109)) h1 q1 q2 (by omega)
-  obtain ⟨b2, u4, u5, u6, v2⟩ := nums x2 (by decide) (by decide +kernel : ev 25 = (1, 9, 2)) h2 q3 q4 (by omega)
+  obtain ⟨b2, u4, u5, u6, v2⟩ := nums x2 (by decide) (by decide +kernel : ev 25 = (1, 9, 2)) h2 q3 q4 (by
+    have := Nat.le_trans (by decide : 1000 * 10 ^ 12 + 100000 ≤ 10 ^ 40) hbig; omega)
   obtain ⟨n1, en1⟩ : ∃ n1, n1 = 8 * b1 - 40722721870 := ⟨_, rfl⟩
-  obtain ⟨n2, en2⟩ : ∃ n2, n2 = 8 * b2 - 40722828117 := ⟨_, rfl⟩
+  obtain ⟨n2, en2⟩ : ∃ n2, n2 = 8 * b2 - c2 := ⟨_, rfl⟩
   obtain ⟨r1, r2, r3⟩ := arith24 hx u1 en1
   clear hx x1 x2
   rw [e2] at u4
   have bd : lowA + 3 ^ 63 * (128 * t + 12) ≤ 5 * 2 ^ k := by rw [← r3]; omega
-  obtain ⟨r4, r5, r6⟩ := arith25 u4 en2 hbig bd
+  obtain ⟨r4, r5, r6⟩ := arith25 u4 en2 hc hc' hbig bd
   rw [← en1] at v1
   rw [← en2] at v2
   generalize 128 * t + 12 = T at *

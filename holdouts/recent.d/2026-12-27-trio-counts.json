@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "Fewer assumed numbers in the trio proof, and every remainder tried at the other two fillings",
+ "text": "The Lean proof that 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC passes its first filling now assumes 14 computed numbers, 13 of them only as remainders modulo 54; before it was 15 pairs of whole numbers. They cannot all be dropped, because on a model of the tape some other values would halt the machine. For 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE and 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD the same search tried every remainder at their fillings and found no halt, but a short block forms in 1 to 3% of the cases, and its fate is not known. All three stay open.",
+ "rests": "Lean, given 14 numbers computed by pow3 (C++); the search is a model in Python",
+ "machines": [
+  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC",
+  "1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE",
+  "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD"
+ ]
+}

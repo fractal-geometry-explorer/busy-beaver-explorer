@@ -313,8 +313,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>From blank tape, no halt in the first 2^(2^64,543,873,018) steps</h3>
-        <p>The run from blank tape comes to a tape of the closed list, whatever the state of the counter that broke, and goes on to width 2<sup>64,543,873,018</sup>, for which the second long block (at least 2<sup>64,543,873,019</sup> digits) has room. Lean proves this from one hypothesis: 15 statements about numbers, each saying how many visits clear a block of 4&middot;10<sup>10</sup> digits. Those 15 were computed by a C++ program with all digits of 2<sup>64,543,872,940</sup>, not by Lean, so the claim rests on that program.</p>
-        <p class="where"><code>blank_reaches_list</code>, <code>blank_runs</code>, <code>WipeFacts</code>, <code>tools/trio/lean/Passage.lean</code>; <code>tools/trio/wipes15.py</code></p>
+        <p>The run from blank tape comes to a tape of the closed list, whatever the state of the counter that broke, and goes on to width 2<sup>64,543,873,018</sup>, for which the second long block (at least 2<sup>64,543,873,019</sup> digits) has room. Lean proves this from one hypothesis: 14 statements about how many visits clear a block of 4&middot;10<sup>10</sup> digits, 13 of them only modulo 54. Those 14 were computed by a C++ program with all digits of 2<sup>64,543,872,940</sup>, not by Lean, so the claim rests on that program. They cannot simply be dropped: on a model of the tape, some other values would halt the machine.</p>
+        <p class="where"><code>blank_reaches_list</code>, <code>blank_runs</code>, <code>Counts</code>, <code>tools/trio/lean/Passage.lean</code>, <code>Lead.lean</code>; <code>tools/trio/wipes.py</code>, <code>values.py</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>
