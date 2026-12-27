@@ -12,20 +12,20 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and Collatz-like.</b> Each time the head turns at the left end the tape is <code>1<sup>n</sup> (01)<sup>k</sup> 111</code> (or all ones), and the next such state is given by an explicit map on (state, n, k): while n is odd the ones are doubled at the cost of (n+5)/2 pairs <code>01</code>, or the pairs are doubled when that cannot be paid; when n is even the pairs are drained into ones. Lean's kernel proves that this map is what the machine does and that the machine halts if and only if the orbit of D(3, 0) reaches the halting row, a state with n odd and k = 1; along the orbit that means a doubling in state D leaving exactly one pair, D(n, k) with n odd and 2k = n+7. In Lean the map has been followed through more than 375,000 epochs, which gives no halt in the first 10<sup>269,000</sup> steps.",
+  "<b>The question is open, and Collatz-like.</b> Each time the head turns at the left end the tape is <code>1<sup>n</sup> (01)<sup>k</sup> 111</code> (or all ones), and the next such state is given by an explicit map on (state, n, k): while n is odd the ones are doubled at the cost of (n+5)/2 pairs <code>01</code>, or the pairs are doubled when that cannot be paid; when n is even the pairs are drained into ones. Lean's kernel proves that this map is what the machine does and that the machine halts if and only if the orbit of D(3, 0) reaches the halting row, a state with n odd and k = 1; along the orbit that means a doubling in state D leaving exactly one pair, D(n, k) with n odd and 2k = n+7. In Lean the map has been followed through more than 375,000 epochs, which gives no halt in the first 10<sup>50,000,000</sup> steps.",
   "<b>Halting lengths are rare, and that is proved.</b> Of the odd block lengths below 2<sup>450,000</sup>, about the size reached in the longest run, fewer than one in 10<sup>11,000</sup> halts within 20,000 rounds (Lean, kernel). Which kind the real length is stays unknown."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
-  "log10_p_ever": -134000,
-  "p_ever": "about 10^-134,000",
+  "log10_p_ever": -25000000,
+  "p_ever": "about 10^-25,000,000 (heuristic)",
   "p_hunt": "negligible",
   "outlook": "negligible",
   "route": "proof",
   "target": "exact",
   "model": "Each doubling stage ends with a remainder up to n/2; exactly 1 halts: about 2/n per stage.",
   "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard). Lean bounds the number of odd block lengths N with N + 4 < 2^m that halt within R + 1 rounds by (3(m + 3R) + 1)^(R + 1) (few, lean/Few.lean); that the real length is typical is not proved.",
-  "basis": "status claim, evaluated after 375,156 epochs (tape length of about 447,000 bits, lean/LeapLong.lean)"
+  "basis": "the same model at the size reached in lean/WalkRun.lean (block length of about 83,000,000 bits)"
  },
  "claims": [
   {
@@ -132,6 +132,12 @@
   },
   {
    "level": "native",
+   "title": "No halt in the first 10<sup>50,000,000</sup> steps",
+   "text": "The proved left-end map, many epochs at once. With h = (n + 7)/2 and W = h + k its steps for odd n are linear and lose no digits, and the parity of W flips at every step, so only the leading digits decide which way the map goes; they decide many steps together. Draining j pairs takes at least 6j<sup>2</sup> steps (proved), which gives the time. Compiled code, 18 minutes. It says nothing about later steps.",
+   "where": "<code>no_halt_walk</code>, <code>lean/WalkRun.lean</code> (<code>lean/check_walk.sh</code>); <code>no_halt_of_far</code>, <code>lean/Walk.lean</code>; <code>tools/lean/TM/ScaleWalk.lean</code>"
+  },
+  {
+   "level": "native",
    "title": "No halt in the first 10<sup>269,000</sup> steps",
    "text": "7,000,003 leaps from D(3, 0), which is more than 375,000 epochs, do not halt; the tape then has a length of about 447,000 bits, and since draining j pairs takes at least 6j<sup>2</sup> steps (proved), the drain that follows is still running at step 10<sup>269,000</sup>. Evaluated by <code>native_decide</code> with compiled code loaded. This is a bounded run and says nothing about later steps.",
    "where": "<code>leap_long</code>, <code>lean/LeapLong.lean</code> (<code>lean/check_long.sh</code>)"
@@ -170,11 +176,17 @@
   "python3 holdouts/1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/py/leftcheck.py",
   "python3 holdouts/1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/py/orbit.py 60",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB 1000000000",
-  "holdouts/1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/lean/check_long.sh"
+  "holdouts/1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/lean/check_long.sh",
+  "holdouts/1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/lean/check_walk.sh      # no halt in 10^50,000,000 steps (compiled, 18 minutes)"
  ],
  "explainer": {
   "lede": "Nobody knows yet, and it looks like a Collatz problem. The tape is a block of ones followed by a block of 01s, and the machine keeps trading one for the other: doubling the ones, paying in 01s, then draining the 01s back into ones. It stops only if a doubling leaves exactly one 01. In 8,598 epochs (more than 10<sup>3,100</sup> steps) that has not happened.",
   "facts": [
+   {
+    "level": "native",
+    "value": "10<sup>50,000,000</sup> steps",
+    "text": "No halt, proved in Lean: the proved left-end map, many epochs at once (compiled evaluation)."
+   },
    {
     "level": "trusted",
     "value": "5.95&middot;10<sup>1,050</sup> steps",
@@ -275,6 +287,6 @@
    }
   ]
  },
- "summary": "At the left end the tape is 1^n (01)^k 111; the next left-end state is an explicit map on (state, n, k): doubling n at the cost of (n+5)/2 pairs, draining pairs into ones. Lean proves the map and that it halts iff the orbit of D(3,0) reaches n odd, k = 1 (a doubling in D leaving one pair, 2k = n+7). Lean: no halt in the first 10<sup>269,000</sup> steps (375,000 epochs). Lean's kernel alone: no halt in the first 10^5082 steps.",
+ "summary": "At the left end the tape is 1^n (01)^k 111; the next left-end state is an explicit map on (state, n, k): doubling n at the cost of (n+5)/2 pairs, draining pairs into ones. Lean proves the map and that it halts iff the orbit of D(3,0) reaches n odd, k = 1 (a doubling in D leaving one pair, 2k = n+7). Lean: no halt in the first 10<sup>50,000,000</sup> steps (many epochs at once). Lean's kernel alone: no halt in the first 10^5082 steps.",
  "decision": "open"
 }

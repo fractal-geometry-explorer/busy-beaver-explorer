@@ -12,20 +12,20 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and Collatz-like.</b> The run follows a map on (x, m, s), and Lean proves it: the machine halts from blank tape if and only if the map's orbit from (7, 1, 0) reaches the halting case. That happens exactly when, during a chain of doubling steps, x lands on one particular value; Lean has followed the map through more than 615,000 rounds without such a landing, which gives no halt in the first 10<sup>216,000</sup> steps, but nothing rules it out in general.",
+  "<b>The question is open, and Collatz-like.</b> The run follows a map on (x, m, s), and Lean proves it: the machine halts from blank tape if and only if the map's orbit from (7, 1, 0) reaches the halting case. That happens exactly when, during a chain of doubling steps, x lands on one particular value; Lean has followed the map many rounds at a time without such a landing, which gives no halt in the first 10<sup>50,000,000</sup> steps, but nothing rules it out in general.",
   "<b>Halting starts are rare, and that is proved.</b> Of the starts K(x, 1, 0) with x below 2<sup>1,000,000</sup>, fewer than one in 10<sup>39,900</sup> halts within 40,000 stages (Lean, kernel). Whether the real start x = 7 is one of the rare ones stays unknown."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
-  "log10_p_ever": -108000,
-  "p_ever": "about 10^-108,000",
+  "log10_p_ever": -25000000,
+  "p_ever": "about 10^-25,000,000 (heuristic)",
   "p_hunt": "negligible",
   "outlook": "negligible",
   "route": "proof",
   "target": "exact",
   "model": "Each doubling chain ending at h = (m+5)/2 halts with chance about 1/h; x gains about 0.58 bits per round.",
   "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard). Lean bounds the number of starts K(x, 1, 0) with 2x + 3 < 2^m that halt within R + 1 stages by (3(m + 3R) + 1)^(R + 1) (few, lean/Few.lean); that the start x = 7 is typical is not proved.",
-  "basis": "status claim 'Why a halt looks very unlikely' (about 1/h per chain), evaluated after 615,798 rounds (x of about 359,000 bits, lean/LeapLong.lean)"
+  "basis": "status claim 'Why a halt looks very unlikely' (about 1/h per chain), at the size reached in lean/WalkRun.lean (x of about 83,000,000 bits)"
  },
  "claims": [
   {
@@ -128,6 +128,12 @@
   },
   {
    "level": "native",
+   "title": "No halt in the first 10<sup>50,000,000</sup> steps",
+   "text": "The proved sample map, many rounds at once. With g = (m + 7)/2 and V = x + g its steps for odd m are linear and lose no digits, and the parity of V flips at every step, so only the leading digits decide which way the map goes; they decide many steps together. A B phase over x pairs takes at least 6x<sup>2</sup> &minus; 2x steps (proved), which gives the time. Compiled code, 19 minutes. It says nothing about later steps.",
+   "where": "<code>no_halt_walk</code>, <code>lean/WalkRun.lean</code> (<code>lean/check_walk.sh</code>); <code>no_halt_of_far</code>, <code>lean/Walk.lean</code>; <code>tools/lean/TM/ScaleWalk.lean</code>"
+  },
+  {
+   "level": "native",
    "title": "No halt in the first 10<sup>216,000</sup> steps",
    "text": "5,000,009 leaps from (7, 1, 0), which is more than 615,000 rounds, do not halt; x then has a length of about 359,000 bits, and since a B phase over x pairs takes at least 6x<sup>2</sup> &minus; 2x steps (proved), the B phase that follows is still running at step 10<sup>216,000</sup>. Evaluated by <code>native_decide</code> with compiled code loaded. This is a bounded run and says nothing about later steps.",
    "where": "<code>leap_long</code>, <code>lean/LeapLong.lean</code> (<code>lean/check_long.sh</code>)"
@@ -197,11 +203,17 @@
   "holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/lean/check_big.sh",
   "python3 tools/py/tame_witnesses.py check 1 3 5 1000",
   "holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/lean/check_long.sh",
+  "holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/lean/check_walk.sh      # no halt in 10^50,000,000 steps (compiled, 19 minutes)",
   "python3 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/py/few.py"
  ],
  "explainer": {
   "lede": "Nobody knows, and the answer may be as hard as a Collatz question. The run is a simple map on two numbers, and it stops exactly when one of them lands on a value just below a power of two.",
   "facts": [
+   {
+    "level": "native",
+    "value": "10<sup>50,000,000</sup> steps",
+    "text": "No halt, proved in Lean: the proved sample map, many rounds at once (compiled evaluation)."
+   },
    {
     "level": "trusted",
     "value": "1.75&middot;10<sup>22,434</sup> steps",
@@ -330,6 +342,6 @@
   ]
  },
  "family": "Collatz-like map on two counters (halts iff an orbit hits a near-power of 2)",
- "summary": "A six-case map on two counters, (10)^x and 1^m, proved in Lean to describe the run exactly; the machine halts iff a doubling chain of the map lands on x = (m+7)(2^(k+1)-1)/2 - k - 1, a Collatz-like condition (proved in Lean); Lean: no halt in the first 10<sup>216,000</sup> steps (615,000 rounds). Lean's kernel alone: no halt in the first 10^5659 steps.",
+ "summary": "A six-case map on two counters, (10)^x and 1^m, proved in Lean to describe the run exactly; the machine halts iff a doubling chain of the map lands on x = (m+7)(2^(k+1)-1)/2 - k - 1, a Collatz-like condition (proved in Lean); Lean: no halt in the first 10<sup>50,000,000</sup> steps (many rounds at once). Lean's kernel alone: no halt in the first 10^5659 steps.",
  "decision": "open"
 }

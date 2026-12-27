@@ -172,6 +172,11 @@ iteration itself is Python).
 **no halt in the first 10^269,000 steps**. The leaps give the same epoch values as `py/orbit.py` (first 13 compared) and
 the same bit length after 40,000 epochs as `c/emap.c`.
 
+**Many epochs at once: no halt in the first 10^50,000,000 steps (27 December 2026, `lean/Walk.lean`, `lean/WalkRun.lean`).** With h = (n + 7)/2 and
+W = h + k the steps of the map with n odd are linear and lose no digits: a doubling takes (h, W) to (2h, W + 1), a failed one to (2h - W + 3, W + 3).
+The parity of W flips at every step, so no step has to read a last digit, and the leading digits of h, W and of a power of two decide which way the map
+goes. `tools/lean/TM/ScaleWalk.lean` makes many such steps at once. `native_decide` with compiled code, 18 minutes (`lean/check_walk.sh`).
+
 **No halt in the first 10^5082 steps by Lean's kernel alone (27 December 2026).** The kernel runs 131,074 leaps of the map from (D, 3, 0) (`kleap` is `leap` written for the kernel). About 1.5 minutes, 2 GB. (`long_run`, `lean/LongKernel.lean`)
 
 ## Few solid blocks lead to a halt (27 December 2026)
@@ -227,6 +232,7 @@ python3 holdouts/1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/py/epoch.py scan 1 30
 python3 holdouts/1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/py/leftcheck.py
 python3 holdouts/1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/py/leftcheck.py rules    # the rule table and its step counts against direct simulation
 python3 holdouts/1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/py/orbit.py 60
+holdouts/1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/lean/check_walk.sh    # 10^50,000,000 steps, 18 minutes
 python3 holdouts/1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/py/few.py    # halting lengths against the bound of lean/Few.lean, 6 s
 ```
 
