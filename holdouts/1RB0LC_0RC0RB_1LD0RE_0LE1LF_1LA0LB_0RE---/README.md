@@ -139,8 +139,16 @@ Started in state C (not A), this machine's table follows the run of [`1RB0LD_0LB
 
 Started in state B (not A), the table of [`1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---`](../1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---/README.md) follows this machine's run in the mirror, except for a few extra steps where the tables differ. This is proved in Lean (kernel, `../two-starts/lean/WallsB.lean`).
 
-So rules proved for one run can be reused for the other. The two starts differ, and the runs did not meet in 5·10^8 steps, so this does not
-tie the two halting questions. All pairs of this kind: [`two-starts`](../two-starts/README.md).
+So rules proved for one run can be reused for the other. The runs did not meet in 5·10^8 steps, but the runs of the first pair stay in step: see
+the next section. All pairs of this kind: [`two-starts`](../two-starts/README.md).
+
+## One question with 1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF, on a condition (27 December 2026)
+
+[`1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF`](../1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF/README.md) and this machine follow one table from two starts. From the fourth return to the left end on, the
+two tapes differ only in the word `(10)^16`, which is inserted in the first block of the run of `1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF`.
+Lean proves (`halt_together`, `../two-starts/lean/WallsATwin.lean`, kernel) that the two machines halt together if every round keeps that word
+inside the first block. The condition is not proved. It fails only if a round uses up the first block. The two tapes still match in this way at every return to the
+2,500th (about 10^904 steps), where the first block never falls below 10. See [EQUIVALENCES.md](../EQUIVALENCES.md).
 
 ## Pages
 

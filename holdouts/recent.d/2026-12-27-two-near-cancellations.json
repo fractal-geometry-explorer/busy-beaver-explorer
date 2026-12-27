@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Three marker counters need two rare coincidences at once to halt",
+ "text": "For 1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---, 1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB--- and 1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE--- no halting tape was known and the odds were marked unknown. Now there are tapes that halt, one after 1,292,284 steps. They show that a halt needs two neighbouring blocks to nearly cancel at the same time; in their 40 relatives one is enough. The real runs are followed to about 10^857 steps and more without a halt, and never come near. All three stay open and very probably never halt.",
+ "rests": "trusted computation; the odds are a heuristic",
+ "machines": [
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---",
+  "1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB---",
+  "1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---"
+ ]
+}

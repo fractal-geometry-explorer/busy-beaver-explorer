@@ -508,6 +508,42 @@ python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/gen_younglist.py h
 . /etc/profile.d/lean.sh && holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/lean/check.sh
 ```
 
+## The run as a list of gaps, to 10^75 steps (27 December 2026)
+
+`tools/c/meetrun.cpp` keeps the tape as a list of irregular spots and the lengths of the alternating background between them. What the head does at a spot
+depends only on the spot, the side and the state, so it is run once and remembered; and when the head repeats a cycle, all gaps change by fixed
+amounts, so many cycles are done at once. After the first steps almost every spot is a plain `00`: the tape is a list of odd gaps.
+
+**No halt in the first 10^75 steps.** The run uses 352 kinds of meeting in all, the last new one before 10^58 steps, and ends with 5,323 spots. Checked: the
+whole tape equals that of a plain simulator after 10^9 steps, and the list equals that of the same program without cycle jumps after 6·10^14 steps.
+
+**The shape of the list does not prevent a halt.** The table is that of `1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---`, where a list of gaps separated by `00` is proved to halt
+(`lean/HaltingList.lean` there). So a proof for this machine cannot rest on which spots occur; it must use the lengths of the gaps.
+
+This changes the plan of the sections above: the statement "no pass in state A reaches `1 1` from the left" is false for tapes that look like the run's own, so an induction over nested
+zones needs a condition on the lengths, not only on the zones.
+
+**How likely is a halt?** The tape of the run at step 10^10, with every gap above 40 cells changed at random by an even number (each to between half and one and a
+half times its length), was followed for ten tenfolds of steps, 1,300 to 1,500 tapes for each of the three machines:
+
+| machine | tapes | halts |
+|---|---|---|
+| `1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---` | 1,500 | 9 |
+| `1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB` | 1,500 | 1 |
+| `1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---` | 1,300 | 6 |
+
+That is one halt in about 2,700 tenfolds of steps. Every halt within 10^9 steps was repeated on a plain simulator. From step 10^25 (first and third machine together)
+5 of 1,500 tapes halt within the next ten tenfolds, so the chance per tenfold there is about 0.03%, the same as before: it does not fall with the size.
+If the gaps of the real run behave like random ones, a halt would come after some thousands of tenfolds of steps, far beyond any run. That is
+an extrapolation, not a proof, and the gaps of the real run are not random: the run itself made about 65 tenfolds without a halt.
+
+```sh
+g++ -O3 -march=native -std=c++17 -o meetrun tools/c/meetrun.cpp
+./meetrun 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA--- check 1e9          # against a plain simulator
+./meetrun 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA--- run 1e75          # about a minute or two
+./meetrun 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA--- tapes 1e10 1e20 1500 21 2
+```
+
 ## For later
 
 Record the turning points of the passes and the defect positions; the t^0.6 growth suggests passes of geometrically distributed length.

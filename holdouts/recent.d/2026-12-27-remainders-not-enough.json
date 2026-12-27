@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "computation",
+ "title": "Two holdouts: remainders of the counters cannot prove that they run forever",
+ "text": "Take the right end of the tape of 1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF or its twin 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF from the real run, and change its long counters again and again, each time by multiples of 12. A chain of 27 such changes for the first and 25 for the twin ends in a tape that halts; for the first machine there are also chains with multiples of 32 and 35. So no invariant that knows the counters only by such remainders can prove that these machines run forever. From the blank tape both stay open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF",
+  "1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF"
+ ]
+}

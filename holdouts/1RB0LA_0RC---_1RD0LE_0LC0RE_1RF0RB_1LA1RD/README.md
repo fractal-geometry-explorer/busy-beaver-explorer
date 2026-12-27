@@ -37,7 +37,7 @@ increment rule of this base-3/2 numeration is not decoded yet.
 
 ## Status
 
-Open. Exact accelerated run (`py/rounds.py`): no halt in the first 10^4809 steps. Lean, kernel only: the halting configurations and 10^4 steps (`lean/Blank.lean`), the sweeps of the run
+Open. Exact accelerated run (`py/rounds.py`): no halt in the first 10^4809 steps. Lean, kernel: the machine never halts if every round word is a row of tokens with at most one defect (`never_halts_of_shape`, `lean/Safe.lean`), checked for the first 2,000 rounds. Lean, kernel only: the halting configurations and 10^4 steps (`lean/Blank.lean`), the sweeps of the run
 (`lean/Rules.lean`). `native_decide`: 10^7 steps. C: no halt in 10^11 steps.
 
 ## Next steps
@@ -46,6 +46,28 @@ Read consecutive events at cell 108 (state E) as words `1^d 0` and find the rewr
 the carry of a base-3/2 counter: three units in, two out). 
 Find the digit values of `10`/`110`/`1110` and the carry rule of the right counter, and what a left-end visit does to
 it; then state the Collatz-like map, if that is what it is.
+
+## Eighth round (27 December 2026): never halts, if one defect is all there is
+
+`lean/Ports.lean`, `lean/PortsGen.lean` (written by `py/portgen.py`), `lean/Safe.lean`; all kernel, axioms `propext`
+and `Quot.sound` only.
+
+- **Ports of every length.** The six port families `1011(011)^m010`, `1011(011)^m011000`, `1011(011)^m0110010` and
+  `111(011)^m010`, `111(011)^m011000`, `111(011)^m0110010`, for every m and any word behind them, plus the short cases
+  `1011000`, `111000`, `1110010` in `Letters.lean`. Each leaves doublers and digits (for example
+  `1011(011)^m010 -> 1010 110 (010)^m`) and makes one or two nested calls.
+- **One defect is harmless** (`main`). Any number of calls on a row of tokens (`1010`, `100`, `010`, `110`) followed by
+  blank tape, with one defect `10`, `0` or `1` anywhere in it, returns. The proof is an induction along the row: every
+  case is either a re-reading of the same cells, or `0` taking a call by becoming `1`, or a port in front of a run of
+  `110`; gears in front of a safe tape keep it safe (`gears`), and a port only needs its nested calls plus what the
+  tokens it leaves pass on (`safe_port`).
+- **Conditional theorem** (`never_halts_of_shape`). If every round word is such a row (tokens, at most one defect,
+  tokens, blank tape: `Shape`), the machine never halts from blank tape.
+
+What is not proved is the hypothesis: that the round map keeps the shape. `python3 py/shapeall.py 2000` checks it for
+rounds 0 to 1,999 (40 s): every word reads with at most one defect. Random words of the shape can lose it (an extra
+`1` appears when a `0` gets exactly one call, about 2% of random words in one round), so the real run must avoid that,
+which is the 3/2-counter question left open.
 
 ## Seventh round (27 December 2026): the defect and its rules
 
@@ -174,7 +196,7 @@ Scripts: `python3 py/rounds.py check` (rounds 0 to 14 against a plain simulation
 
 ## Scripts
 
-`py/rules.py` writes `lean/Rules.lean`; `py/letters.py` writes `lean/Letters.lean`; `py/shape.py` checks the shape of the round words; `py/counter.py` reads the digit zone as a counter; `py/defect.py` checks the defect rules. C tools of the batch: `../1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE/c/`.
+`py/rules.py` writes `lean/Rules.lean`; `py/letters.py` writes `lean/Letters.lean`; `py/shape.py` checks the shape of the round words; `py/counter.py` reads the digit zone as a counter; `py/defect.py` checks the defect rules; `py/portgen.py` writes `lean/PortsGen.lean`; `py/shapeall.py` checks the hypothesis of the conditional theorem. C tools of the batch: `../1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE/c/`.
 
 
 ## First look

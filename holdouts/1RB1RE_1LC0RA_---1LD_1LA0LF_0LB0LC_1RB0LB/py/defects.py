@@ -6,7 +6,8 @@ program explores every list and every starting state of the sweep at a piece bou
 pieces (as bulkinv does), and reports every piece outside I0 with a even that the sweep can finish, and the largest
 number of them on one list.
 
-  python3 py/defects.py            the table of the README section "How the turns make (8, 1)"
+  python3 py/defects.py            the tables of the README sections "How the turns make (8, 1)" and "What one turn
+                                   leaves": one bad piece, then two (in either order, anywhere in the list)
   python3 py/defects.py validate   compare with left_sweep / right_sweep of py/pairmap.py on random lists
 
 Counters cut off as in bulkinv, but a exact below 16 (then ('B', parity)); k exact below 7 (then ('B',)).
@@ -18,7 +19,7 @@ import bulkinv as B
 B.CAPA = 16          # a exact below 16 here, so that (8, 1) and (12, 4) are told apart
 
 DEFECTS = [(2, 1), (6, 1), (8, 1), (10, 1), (12, 1), (2, 2), (4, 2), (6, 2), (8, 2), (12, 2), (2, 4), (4, 4), (6, 4),
-           (8, 4), (12, 4)]
+           (8, 4), (10, 4), (12, 4), (16, 4), (20, 4), (24, 4)]
 
 
 def defect_cells(x, k, e):
@@ -27,19 +28,22 @@ def defect_cells(x, k, e):
     return cells + [1] * (2 * k + 1 + 2 * e) + [0]
 
 
-def build(x, k):
-    """generator over (state, flag): flag 0 before the bad piece, 1 after it"""
+def build(seq):
+    """generator over (state, flag): flag i after the first i bad pieces of seq"""
     g2 = collections.defaultdict(list)
+    m = len(seq)
     for s, outs in list(B.gen.items()):
-        for f in (0, 1):
+        for f in range(m + 1):
             g2[(s, f)] += [(c, (t, f)) for c, t in outs]
-    entry = ("P0", 0) if x % 4 == 0 else ("P2", 0)
-    for e in (0, 1):
-        cells = defect_cells(x, k, e)
-        names = [(f"D{e}.{i}", 1) for i in range(len(cells))]
-        g2[entry].append((cells[0], names[1] if len(cells) > 1 else (f"P{2 if e else 0}", 1)))
-        for i in range(1, len(cells)):
-            g2[names[i]].append((cells[i], names[i + 1] if i + 1 < len(cells) else (f"P{2 if e else 0}", 1)))
+    for f, (x, k) in enumerate(seq):
+        entry = ("P0", f) if x % 4 == 0 else ("P2", f)
+        for e in (0, 1):
+            cells = defect_cells(x, k, e)
+            names = [(f"D{f}.{e}.{i}", f + 1) for i in range(len(cells))]
+            end = (f"P{2 if e else 0}", f + 1)
+            g2[entry].append((cells[0], names[1] if len(cells) > 1 else end))
+            for i in range(1, len(cells)):
+                g2[names[i]].append((cells[i], names[i + 1] if i + 1 < len(cells) else end))
     return g2
 
 
@@ -49,8 +53,8 @@ def is_bad(fin):
     return not a_odd and not B.ok_piece(a, k)
 
 
-def check(x, k):
-    g2 = build(x, k)
+def check(*seq):
+    g2 = build(list(seq))
     avals = list(range(B.CAPA)) + [('B', 0), ('B', 1)]
     kvals = list(range(B.CAPK)) + [('B',)]
     init = [((g, 0), buf, a, kk, 0, 0) for g in ("P0", "P2") for buf in [(), (0,), (1,)] for a in avals for kk in kvals]
@@ -70,7 +74,7 @@ def check(x, k):
             if fin is not None:
                 if idx >= 2 and is_bad(fin):
                     kinds[fin] += 1
-                    nnb = min(nb + 1, 3)
+                    nnb = min(nb + 1, 4)
                 ni = min(idx + 1, 2)
             most = max(most, nnb)
             st = (g3, nbuf, na, nk, ni, nnb)
@@ -89,8 +93,15 @@ def show(v):
 def main():
     print("bad piece | product states | pieces outside I0 (a even) that one round can finish | most on one list")
     for x, k in DEFECTS:
-        n, kinds, most = check(x, k)
+        n, kinds, most = check((x, k))
         print(f"({x}, {k}) | {n} | {', '.join(map(show, kinds)) or 'none'} | {most}")
+    print()
+    print("two bad pieces, in this order | product states | bad pieces one round can finish | most on one list")
+    pairs = [(2, 1), (8, 1), (6, 4), (12, 4)]
+    for d1 in pairs:
+        for d2 in pairs:
+            n, kinds, most = check(d1, d2)
+            print(f"{show(d1)} then {show(d2)} | {n} | {', '.join(map(show, kinds)) or 'none'} | {most}")
 
 
 def validate(trials=2000, seed=5):
@@ -99,7 +110,7 @@ def validate(trials=2000, seed=5):
     rnd = random.Random(seed)
     bad_seen = collections.defaultdict(collections.Counter)
     for x, k in DEFECTS:
-        _, kinds, _ = check(x, k)
+        _, kinds, _ = check((x, k))
         absk = set(kinds)
         for _ in range(trials):
             pcs = []

@@ -111,8 +111,14 @@
   {
    "level": "trusted",
    "title": "Redrawn counters hardly ever halt",
-   "text": "The right end alone is a map on a short list of numbers. Counter lengths in the lists of this run and its twin were redrawn at random 8&middot;10<sup>6</sup> times while the map ran on, and 4,000 late lists of this run were made with a slow counter about to run out: no halt. A search that favours rare words did find a halt among the lists of the twin; none is known for this machine's.",
+   "text": "The right end alone is a map on a short list of numbers. Counter lengths in the lists of this run and its twin were redrawn at random 8&middot;10<sup>6</sup> times while the map ran on, and 4,000 late lists of this run were made with a slow counter about to run out: no halt. A search that follows rare words does find halts (next claim).",
    "where": "<code>../1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/c/rightend.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The run's own lists can halt with other counter lengths, remainders kept",
+   "text": "Start at the list of the run from blank tape after 300 rounds; 25 times, play some rounds and change the lengths of runs of at least 12 zeros by multiples of 12. The last list halts, and so does the machine itself, after 22,152,276 steps, on the tape of the run with that list as its right end. Every move was played by the rules proved in Lean, without shortcuts. So no invariant that knows the long counters only modulo 12 can prove that this machine runs forever.",
+   "where": "<code>../1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/py/redraws.py</code>, <code>chains.json</code>"
   },
   {
    "level": "kernel",
@@ -202,7 +208,7 @@
     "html": [
      "<p>Most counters in the row keep growing. One of them, deep in the row, only falls: it starts at 2,520 and loses a little more than 1 in each stretch. After 1,937 stretches it is gone, and the row changes its shape. A new slow counter takes its place, and this one starts at about 41,900,000,000,000,000,000,000,000,000. If it falls at the same speed, the next change of shape is about 3&middot;10<sup>28</sup> stretches away. The simulation covered 100,000.</p>",
      "<p>So the long run has seen this kind of moment only once. To learn more, we made up 120 rows in which the slow counter is about to run out, and also tried 55,845 short rows, every one of its kind with small counters. None of them halts. Two thirds of random tapes do halt, so the rows the machine makes are special. What keeps them safe is not known.</p>",
-     "<p>A later test went further. The counters of this machine and its twin were given new random lengths 8 million times, and 4,000 more rows were made with a slow counter about to run out. None of them halts. Still, a search that favours rare rows found one halt for the twin, with nothing changed but counter lengths. So these rows are not safe by their shape alone.</p>"
+     "<p>A later test went further. The counters of this machine and its twin were given new random lengths 8 million times, and 4,000 more rows were made with a slow counter about to run out. None of them halts. But a search that always follows the strangest rows does find halts, even when every change of a counter is a multiple of 12. So these rows are not safe by their shape, nor by the remainders of their counters.</p>"
     ]
    },
    {

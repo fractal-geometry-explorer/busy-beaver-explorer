@@ -140,6 +140,12 @@
    "where": "sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 9.6&middot;10<sup>14</sup> steps",
+   "text": "This table, mirrored, is that of 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE started in state C. Lean proves there, for every tape, that ten short rules cover the whole run and that it halts exactly when the head coming back to the left meets <code>1000</code> (in that machine's direction). An exact simulator built on them, equal to a direct simulation cell for cell at every stop it looked at up to 10<sup>8</sup> steps from this start, finds no halt in 9.6&middot;10<sup>14</sup> steps. The pattern of blocks a halt seems to need is absent at all 24,819 stops in 3&middot;10<sup>9</sup> steps. A proof that it never forms might settle all three machines.",
+   "where": "<code>holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE/c/segments.cpp</code> and <code>pattern.cpp</code>, <code>lean/TenRules.lean</code> in the same folder"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. Missing: the rule for the irregular region between phases; see Next steps in the README.",

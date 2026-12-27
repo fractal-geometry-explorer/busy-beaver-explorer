@@ -82,6 +82,27 @@ Open. Lean, all by the kernel:
 Computed: no halt in 2.4·10^14 steps (`py/accel.py`, checked against C up to 10^10); the round ends to 4.8·10^13
 steps (`py/rounds.py`). Trusted: no halt in 10^9 steps (`tools/c/triage.c`).
 
+## What a halt needs: two near-cancellations at once (27 December 2026)
+
+The program and the full scan are in the folder of [`1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---`](../1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---/README.md), whose table this is, renamed and mirrored, with another start.
+
+Written as in the family of forty (frame A), a tape at the left end is a list of blocks `[b1, b2, ...]`, that is `0 (10)^b1 1 (10)^b2 1 ...`. The detour E1 -> F0 -> D1
+does what the core's E1 = 0LB does if the cell to the right of E is 0, and halts if it is 1. So the run is the run of the five-state table `1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA0LB_------`,
+stopped when E reads a 1 with another 1 on its right. `py/detour.py` puts this table into the family's exact block-list map. All results here are trusted computation, not proofs.
+
+- **Check.** The left-end lists agree with a step-by-step run (`c/leftend.c`) of all three starts to 10^10 steps.
+- **What halts.** Take one visit: from A on the 0 in front of the list until the head leaves to the left. If `b1` is odd, `b2 = 0` and more blocks follow, it halted in all 4,000 lists tried. If no block after the first is 0, it never halted (more than 50,000 lists).
+- **Halting tapes exist.** `[6, 14, 64, 324]`, all blocks even as in the real run, halts at step 1,292,284 (run step by step). The earlier note that no halting tape is known no longer holds.
+- **One near-cancellation is not enough.** Call `d_i = b(i+1) - 5 b(i)` the drift; rounds without a merge keep it. With one small drift in a real list, none of 8,000 pairs halts (`data/danger.json`).
+  In the 40 machines of the family one small drift is enough.
+- **Two neighbouring ones can be.** Of 7,749 combinations (`a` for every even residue mod 18, first drift within 20 of 0, second within 40) exactly 10 halt (`data/double.json`):
+  first drift from -8 to 0 and second from -10 to 4. The same ten halt with nothing behind them, confirmed step by step.
+- **The real run.** No halt in the first 2,500 returns to the left end (about 10^857 steps). From there the first 150 blocks were followed to return 10^49.1, with no halt; the smallest new drift made on the way is 684,386
+  (`data/front.json`).
+
+**Odds (heuristic).** If merges make drifts spread evenly over their size, the chance that one later drift falls within 10 of 0 is about 4e-07; a halt needs two neighbours to do so at the same time, about the square of that: below about 10^-12.
+This takes the two drifts as independent, which is not checked. A proof would have to exclude the double cancellation. A simple closed set of tapes cannot do it from the shape alone: lists of even blocks do reach a halt.
+
 ## For later
 
 Where this stopped: the counter is proved pass by pass; the round ends follow the radix-5 decrements above.
@@ -124,6 +145,7 @@ A run-length simulator in Lean (`tools/lean/TM/RLE.lean`), proved to agree with 
 ## Check
 
 ```sh
+python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---/py/detour.py check 3e6      # a few seconds; also: events, danger, double, front
 . /etc/profile.d/lean.sh && holdouts/1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---/lean/check.sh
 python3 holdouts/1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---/py/accel.py 1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE--- 4 A 1.1e10 --hash 1e7 1e9 1e10
 gcc -O2 -I tools/c -o tapehash holdouts/1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---/c/tapehash.c && ./tapehash 1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE--- 10000636 1000004885 10000047652

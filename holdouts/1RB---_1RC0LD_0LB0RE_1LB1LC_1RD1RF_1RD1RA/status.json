@@ -81,9 +81,9 @@
   },
   {
    "level": "kernel",
-   "title": "The run through loop 3, proved",
-   "text": "Lean proves that from blank tape the machine reaches the start of loop 3 at step 501,539,030, <code>B&gt;0 0 (10)^10 0 10 110 (10)^1232 0 10 (110)^274 1</code>, and then the end of loop 3, 616 turns later, without halting. The proof is a generated chain of 1,162 links that covers the two transitions between loops: 2 stretches of the main loop, 339 runs of repeated eat and unwind rounds, and 829 single sweeps proved symbolically on the concrete tape. The links are glued by comparing cells, which the kernel checks by evaluation.",
-   "where": "<code>lean/RunLoop3.lean</code> (<code>through_loop3</code>), <code>lean/RunLib.lean</code>, <code>py/run_chain.py</code>, <code>lean/check_run.sh</code>"
+   "title": "The run through loop 4, proved",
+   "text": "Lean proves that from blank tape the machine reaches the start of loop 4 at step 8,435,832,377, <code>B&gt;0 0 (10)^10 0 10 110 (10)^3842 0 10 (110)^854 1</code>, and then the end of loop 4, 1,921 turns later, without halting. On the way it passes the start of loop 3 at step 501,539,030. The proof is a generated chain of 1,361 links that covers the three transitions between loops: stretches of the main loop, runs of repeated eat and unwind rounds, and single sweeps proved symbolically on the concrete tape. The links are glued by comparing cells, which the kernel checks by evaluation.",
+   "where": "<code>lean/RunLoops.lean</code> (<code>through_loop4</code>, <code>through_loop3</code>), <code>lean/RunLib.lean</code>, <code>py/run_chain.py</code>, <code>lean/check_run.sh</code>"
   },
   {
    "level": "trusted",

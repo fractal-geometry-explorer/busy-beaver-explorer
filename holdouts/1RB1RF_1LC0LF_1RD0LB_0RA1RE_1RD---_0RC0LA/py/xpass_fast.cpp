@@ -3,6 +3,9 @@
 //   g++ -O2 -o xpass_fast xpass_fast.cpp && ./xpass_fast A|E PASSES [-dump K] [-tok] [-at T1,T2,...]
 //   ./xpass_fast -frames < FILE   (token moves; each line `CAP Y M p q n ...` is a frame with M runs of groups p.q^n,
 //   farthest first, and old tape Y (`-` if blank); prints how many passes until the next overflow, or >CAP)
+//   ./xpass_fast A|E -chain E0 E1   (token moves; the race at an epoch start: from pass E0 to E1, at every pass that opens
+//   more of the old tape, the run with the old tape cut where it is now opened must not overflow before the real run
+//   opens more; prints the number of such links, the failures and the smallest ratio of the two times)
 // With -tok the end moves are those of `spass` (lean/Scan.lean): four token rules instead of the list of families.
 // Prints the overflows, the step count (estimate: 4.74 steps per cell of the carried groups, good to 1%), the last frame
 // and how often each end move was used; exit code 1 and the word UNDEFINED at a move that is not in the list.
@@ -21,12 +24,12 @@ static vector<Run> gs;                                  // back = nearest the he
 struct Old { bool lit; string s; Run g; };
 static vector<Old> old_;                                // back = front of the old tape
 static string buf; static size_t at = 0;                // the opened front: buf[at..]
-static double est = 0; static ll npass = 0, novf = 0;
+static double est = 0; static ll npass = 0, novf = 0, POPS = 0;
 static const string Z6 = "010010";
 static string cvw(int p, ll q) { string s; for (int i = 0; i < p; i++) s += "01"; if (q % 3) s += "0"; for (ll i = 0; i < q / 3; i++) s += Z6; if (q % 3) s += "010"; return s; }
 static bool open_(size_t n) {                           // at least n cells opened, if there are that many
   while (buf.size() - at < n && !old_.empty()) {
-    Old &o = old_.back();
+    Old &o = old_.back(); POPS++;
     if (o.lit) { buf += o.s; old_.pop_back(); }
     else { buf += cvw(o.g.p, o.g.q); if (--o.g.n == 0) old_.pop_back(); }
   }
@@ -160,7 +163,33 @@ static void frames() {
     printf("%s%lld\n", r == 2 ? "" : r == 0 ? "U" : ">", k); fflush(stdout);
   }
 }
+static int chain(char S, ll e0, ll e1) {
+  TOK = true;
+  if (S == 'A') { gs = {{1, 3, 1}, {6, 8, 1}, {2, 3, 1}, {5, 1, 1}, {6, 1, 1}}; buf = "010101"; } else { gs = {{1, 3, 1}, {5, 1, 2}}; buf = ""; }
+  while (npass < e0) if (!pass()) { puts("UNDEFINED before E0"); return 1; }
+  double minr = 1e18, minr3 = 1e18; ll links = 0, fails = 0, undef = 0;
+  while (npass < e1 && !old_.empty()) {
+    auto g0 = gs; auto b0 = buf; auto a0 = at; ll n0 = npass, v0 = novf; auto u0 = used;
+    ll p0 = POPS, p = 0;                                 // the real run, until a pass opens more of the old tape
+    while (true) { QUIET = true; int r = pass(); QUIET = false; p++; if (r != 1) { printf("real run undefined or overflow at %lld\n", npass); return 1; } if (POPS != p0) break; }
+    auto g1 = gs; auto o1 = old_; auto b1 = buf; auto a1 = at; ll n1 = npass, v1 = novf; auto u1 = used;
+    gs = g0; old_.clear(); buf = b0.substr(a0); at = 0; npass = n0; novf = v0; used = u0;   // the cut run
+    QUIET = true; ll cap = max(20 * p, (ll)200), k = 0; int r = 1;
+    while (k < cap) { r = pass(); k++; if (r != 1) break; }
+    QUIET = false;
+    if (r == 0) undef++;
+    else { double ratio = (double)k / p;
+      if (r == 2 && k <= p) { fails++; printf("FAIL at pass %lld: next opening after %lld passes, cut run overflows after %lld\n", n0, p, k); }
+      if (ratio < minr) minr = ratio; if (n0 - e0 >= 3 && ratio < minr3) minr3 = ratio; }
+    links++;
+    gs = g1; old_ = o1; buf = b1; at = a1; npass = n1; novf = v1; used = u1;
+  }
+  printf("links %lld fails %lld undefined %lld; smallest ratio %.2f, after the first 3 passes %.2f; ended at pass %lld%s\n",
+         links, fails, undef, minr, minr3, npass, old_.empty() ? " (old tape used up)" : "");
+  return fails || undef ? 1 : 0;
+}
 int main(int argc, char **argv) {
+  if (argc > 4 && !strcmp(argv[2], "-chain")) return chain(argv[1][0], atoll(argv[3]), atoll(argv[4]));
   if (argc > 1 && !strcmp(argv[1], "-frames")) { frames(); return 0; }
   ll N = atof(argv[2]), dump = 0; vector<ll> ats;
   for (int i = 3; i < argc; i++) { if (!strcmp(argv[i], "-tok")) TOK = true; if (!strcmp(argv[i], "-dump") && i + 1 < argc) dump = atoll(argv[i + 1]);

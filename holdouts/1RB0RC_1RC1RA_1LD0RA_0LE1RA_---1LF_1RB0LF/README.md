@@ -187,20 +187,30 @@ often a 0 marks a 0, by the number next on the left, in 200,000 redraws each (`s
 | the two runs | 9 | 781,898 | 3 | 23,312 | 29,886,622 | 4,823 | 1,322 | 0 |
 | random lists (`any`) | 16 | 767,562 | 3 | 23,121 | 29,880,722 | 4,823 | 1,376 | 0 |
 
-**The run's own lists can halt when only counter lengths change.** `py/redraws.py` holds a chain that starts at the list of this machine's
-run from blank tape after 300 rounds. Twenty times it plays some rounds and then changes the lengths of runs of 0 that are 6 or longer, to
-other lengths of 6 or more; nothing else is touched. The last list,
+**The runs' own lists can halt when only counter lengths change, even when remainders are kept.** `py/chains.json` holds five chains. Each starts at
+the list of a run from blank tape after 300 rounds; again and again it plays some rounds and then changes the lengths of some runs of 0, and
+nothing else. The last list halts.
 
-    6 0^26 2 4 6 4 0^13 2^2 6' 2 0 2 0^2 6 4 0^14 4 0 end
+| run | changed lengths | changes by multiples of | number of changes | last list halts in round | the machine itself halts after |
+|---|---|---|---|---|---|
+| this machine | 6 or more | 1 | 20 | 384 | 20,112,001 steps |
+| this machine | 12 or more | 12 | 27 | 430 | 23,565,343 steps |
+| the twin | 12 or more | 12 | 25 | 413 | 22,152,276 steps |
+| this machine | 32 or more | 32 | 37 | 1,045 | 90,684,804 steps |
+| this machine | 35 or more | 35 | 22 | 1,743 | 212,472,760 steps |
 
-halts in round 384. The checker plays every move by the rules of `lean/Game.lean`, without shortcuts, and runs the machine itself on the tape of the run
-with that list as its right end: it halts after 20,112,001 steps.
+`py/redraws.py` plays every move of these chains by the rules of `lean/Game.lean`, without shortcuts, checks every change, and in the end runs the
+machine itself on the tape of the run with the last list as its right end (last column).
 
-So **no proof that the machine runs forever can treat counters of 6 or more as interchangeable**: any set of lists that holds the run, is closed under
-the rules and does not look at those lengths holds a halt. Sets that keep the lengths modulo a small number are not excluded by
-this chain. Such halts are very rare. `rare` kept one list for each of 121,869 different words met between counters and redrew the counters of
-each 20 times: 2 of 2,437,380 lists halted. Both, and the chain above, come from the same stretch of the same run, so they count as one find.
-The same search with changes that keep every length modulo 12 (lengths of 12 or more) gave no halt in 1,090,272 lists over 68,142 words, too few to tell.
+So **no proof that the machine runs forever can rest on a set of lists that knows the long counters only by their remainder** modulo a divisor of
+12, 32 or 35 (so every modulus from 1 to 8 is out): a set that holds the run and is closed under the rules would hold the last list
+of a chain too. A finite automaton that reads the list sees a long run of 0 in just this way, by a remainder, so this also explains why the searches for
+closed sets failed. Other moduli were not reached: 60, 64 and 210 gave nothing in about 600,000 tries each, where counters take
+long to run out and few new words turned up.
+
+These halts are rare unless one looks for them. Random redraws gave none in 8 million. `rare`, which kept one list for each of 121,869 words met between
+counters and redrew the counters of each 20 times, gave 2 in 2,437,380 lists. `search` always goes on from lists with words not met before; it finds
+dozens a minute (12 at a time: 26 halts in 509,000 tries; 32: 26 in 1,026,000; 35: 183 in 1,115,000).
 
 ## A tape made of the words 00 and 101 can halt
 
@@ -270,8 +280,8 @@ known exactly, and no halt occurs in 9.1·10^35 steps, nor in 10^33,726 rounds o
 
 ## Notes for later
 
-- An invariant has to use the counter lengths (`py/redraws.py`). Test whether lengths modulo 2, 3 or 6 are enough: look for a chain
-  like the one there whose changes keep every length modulo 6 or 12 (none in 1.1 million lists so far).
+- An invariant has to know more about the long counters than remainders (`py/redraws.py`), for example how they compare with each other. Find
+  out whether every modulus fails: a family of chains for all moduli would rule out every finite automaton.
 - Prove in Lean that the middle is always crossed in the same way, so that the short list alone decides the halt.
 - Use the game (`lean/Game.lean`): show that `0 2 0'` and `0 1 0'` never come up. Counters `(101)^c` are
   c - 1 zeros in a row in the list, so the epoch rules become statements about lists of numbers.
@@ -295,7 +305,8 @@ g++ -O3 -fopenmp -o /tmp/rightend holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1R
 /tmp/rightend check "2 0' 0^9 2 4 0^29 6 4 0^2 2 0 2 0 1 0 end" 20000000             # jumps = plain play, 10 s
 /tmp/rightend follow "2 0' 0^9 2 4 0^29 6 4 0^2 2 0 2 0 1 0 end" 1400000 20000         # past the slow counter, 35 minutes
 /tmp/rightend shorten 1000 200 40 5 "2 0' 0^9 2 4 0^29 6 4 0^2 2 0 2 0 1 0 end" "4^2 0^13 2 4 0^19 6 4 0^22 2 0 1 6^2 0 end"      # 1 minute
-python3 holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/py/redraws.py                # the chain to a halt, 3 s
+python3 holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/py/redraws.py                # the five chains, 25 s
+/tmp/rightend search 60 12 12 4 5 "2 0' 0^9 2 4 0^29 6 4 0^2 2 0 2 0 1 0 end"              # finds chains, changes by multiples of 12
 /tmp/rightend rare 200 60 40 1 12 "2 0' 0^9 2 4 0^29 6 4 0^2 2 0 2 0 1 0 end"              # 20 s; the numbers above: rare 3000 80 30 2 20, both lists
 /tmp/tailkinds 1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF 80 4000 5000 300000 6 1 40 11       # 13 kinds, none, 40 s
 /tmp/tailkinds 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF 100 6000 5000 300000 6 0 60 3      # 18 kinds, none, 60 s

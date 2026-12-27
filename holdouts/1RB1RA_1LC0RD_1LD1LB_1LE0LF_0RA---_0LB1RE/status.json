@@ -8,25 +8,25 @@
  "home": "../index.html",
  "source": "holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE/status.json",
  "intro": [
-  "Nobody knows whether this six-state machine halts from blank tape. This page records what is established about it, sorted by what each result rests on. Only a first analysis has been done: the macro rules are not yet known.",
+  "Nobody knows whether this six-state machine halts from blank tape. This page records what is established about it, sorted by what each result rests on. Ten short rules, proved in Lean, describe the whole run; what is missing is a proof that a certain pattern of blocks never forms.",
   "Left of the start, the tape is blocks of an odd number of 1s separated by double 0s, and the head reaches the left end in state C; right of the start it is a long stretch of words <code>1</code> and <code>1 1</code> separated by single 0s, mostly <code>(1 0)^n</code>, which grows like a power of the step count."
  ],
- "asof": "Status as of 22 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> No halt in the first 10<sup>12</sup> steps (C simulator); the macro configuration and its rules are not yet known, so there is no map to analyse and no heuristic for halting beyond the localisation of the halt below. DeepMind's PR 93 engine does not carry over: with two states renamed the table is the T4 table with one transition changed, and that change sends the head right where the engine's rules return left (Lean proves the changed rules).",
+  "<b>The question is open.</b> No halt in the first 4.8&middot;10<sup>13</sup> steps (exact accelerated simulator; 10<sup>12</sup> by direct simulation). Lean proves that ten short rules cover the whole run and that the machine halts exactly when the head, coming back to the left, meets <code>1000</code>. In tests a halt needs one particular pattern of blocks to the right of a leftover <code>00</code>, and that pattern has never been present when the head stopped at the right end. A proof that it never forms would show that the machine never halts. DeepMind's PR 93 engine does not carry over: with two states renamed the table is the T4 table with one transition changed, and that change sends the head right where the engine's rules return left (Lean proves the changed rules).",
   "<b>Round 6, the proved neighbour.</b> The machine proved in busycoq is this table mirrored and started in state D; in this machine's terms it is the run from the tape <code>1 A&gt;0</code> (one extra 1) instead of blank tape. Its proof is a closed tape language that exists once its own run has settled (after 10<sup>6</sup> steps, not before 10<sup>5</sup>). The same search from this machine's run after 10<sup>8</sup>, 10<sup>9</sup>, 10<sup>10</sup> and 10<sup>11</sup> steps does not close, so those configurations are not covered by the neighbour's proof. No transfer; the question stays open."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "27 December 2026",
   "log10_p_ever": null,
   "p_ever": "no model yet",
   "p_hunt": "unknown",
   "outlook": "unknown",
-  "route": "decode",
+  "route": "proof",
   "target": "unknown",
-  "model": "About 8% of right-end visits (those that turn at a leftover 100 and build new walls) have no rule, so there is no complete map. The halting route (C reading 0 with 0 on its left inside the tape) was never approached in 10^10 steps.",
-  "proof": "No random model yet.",
-  "basis": "status claims 'The halting route is never approached inside the tape' and 'Does it halt'",
+  "model": "The run is known exactly (ten rules, Lean). No random model: a halt needs a pattern of blocks right of a leftover 00 that was absent at all 31,475 stops in 6*10^9 steps, and that random tapes without it almost never grow (8 of 6,864,510 stops, none of the 8 halting).",
+  "proof": "Look for a closed set of tapes: the pattern is absent, plus a matching condition on the runs right of the head. Searches with the last few pieces on each side and lengths mod 8 still reach a halt, so the set needs one more condition.",
+  "basis": "status claims 'Ten rules cover the whole run' (Lean) and 'The pattern a halt needs'",
   "confidence": "low"
  },
  "claims": [
@@ -41,6 +41,12 @@
    "title": "Where a halt can come from",
    "text": "If the machine halts on its third step from a configuration, that configuration is one of: C with 1 two left, 0 left, 0 under the head. So a run can reach a halt only through one of these patterns, and a proof that the machine never halts only has to rule them out. The proof splits on the state and the five cells around the head.",
    "where": "<code>halt_route</code>, <code>lean/Route.lean</code> (written by <code>py/route.py</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "Ten rules cover the whole run",
+   "text": "Write <code>A&gt;r</code> for the head in A on the first cell of <code>r</code>, and <code>l&lt;B</code> for the head in B on the last cell of <code>l</code>. From either form the machine is back in one of the two within 8 steps, by one of ten rules: <code>A&gt;1 &rarr; 1A&gt;</code>, <code>A&gt;00 &rarr; &lt;B11</code>, <code>A&gt;010 &rarr; 101A&gt;</code>, <code>A&gt;011 &rarr; 01A&gt;0</code>, <code>1&lt;B0 &rarr; 01A&gt;</code>, <code>1&lt;B1 &rarr; &lt;B00</code>, <code>10&lt;B &rarr; &lt;B11</code>, <code>0100&lt;B &rarr; &lt;B0011</code>, <code>1100&lt;B &rarr; 10A&gt;11</code>, <code>0000&lt;B &rarr; 0A&gt;111</code>. The one remaining case, <code>1000&lt;B</code>, halts, and a run from either form (so the run from blank tape) halts exactly when it meets it. This includes the visits that turn at a leftover <code>100</code>. It holds for every tape, so also for the two holdouts that are this table started in B and in C.",
+   "where": "<code>next_form</code>, <code>halts_iff</code>, <code>blank_halts_iff</code>, <code>lean/TenRules.lean</code>"
   },
   {
    "level": "kernel",
@@ -71,6 +77,12 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 4.8&middot;10<sup>13</sup> steps",
+   "text": "<code>c/segments.cpp</code> applies the ten rules to whole pieces and groups of pieces at once and jumps over stretches in which every count changes by a fixed amount. Its tape equals that of a direct simulation, cell for cell, at all 22,195 stops it looked at up to 5&middot;10<sup>9</sup> steps (76 jumps). In a run of 27 minutes it found no halt up to 4.86&middot;10<sup>13</sup> steps (2,083,811 stops at the right end), up to 2.3&middot;10<sup>15</sup> from start B and up to 9.6&middot;10<sup>14</sup> from start C.",
+   "where": "<code>./segments run A 4.8e13</code>, <code>./segments check A 5e9</code>"
   },
   {
    "level": "trusted",
@@ -165,8 +177,20 @@
   {
    "level": "heuristic",
    "title": "Turning at a leftover 100 makes new walls",
-   "text": "In the other leftover-100 visits (336 of 460 in two windows) the sweep turns at the 100. On the way back, in state A, it leaves every second block it passes as a run of 1s and turns the rest back into S-blocks; symbolic runs with every count a variable show the alternation through four blocks. These runs are the new walls. How the A run continues at the right end is not yet worked out.",
+   "text": "In the other leftover-100 visits (336 of 460 in two windows) the sweep turns at the 100. On the way back, in state A, it leaves every second block it passes as a run of 1s and turns the rest back into S-blocks; symbolic runs with every count a variable show the alternation through four blocks. These runs are the new walls. The ten rules now give these visits exactly, for every tape, including how the A run goes on at the right end.",
    "where": "symbolic runs with <code>tools/py/bbtools/symtm.py</code>; README section <i>Round by round</i>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The pattern a halt needs",
+   "text": "At rest, cut the tape between equal neighbours into maximal alternating pieces and list their lengths (a block <code>S_k</code> is an odd piece of length 2k+3, a wall is a row of 1s, a leftover <code>00</code> is two neighbouring even pieces). The pattern, right of a leftover <code>00</code>: the piece just after it, any number of pieces of length 1 mod 4, then a piece of length 3 mod 4 followed by a piece of length 1, or a piece of length 2 mod 4 that ends in another <code>00</code>. A piece of length 1 straight after the first piece also counts. Of 20,000 random tapes without the pattern none halts within 200,000 steps; of 20,000 with it 3,992 do. The run from blank tape has the pattern at none of its 31,475 stops in 6&middot;10<sup>9</sup> steps, start B at none of 20,200 and start C at none of 24,819 in 3&middot;10<sup>9</sup>.",
+   "where": "<code>c/pattern.cpp</code>: <code>./pattern random 7 20000 200000</code>, <code>./pattern run A 6000000000</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Tapes without the pattern almost always stay without it",
+   "text": "From 60,000 random tapes without the pattern, followed for 300,000 steps each, the pattern was absent at one stop and present at the next only 8 times in 6,864,510, and none of those 8 tapes halted in 6 million further steps. So &ldquo;the pattern is absent&rdquo; is not quite a closed set as it stands. Searches for one that keep the last 1 to 3 pieces on each side, with lengths mod 8 and a flag for how far the pattern has formed, still reach <code>1000&lt;B</code> through tapes that do not occur; the condition that links the two sides of the head is still missing.",
+   "where": "<code>./pattern carry 11 60000 300000</code>; README section <i>Ten rules and the pattern a halt needs</i>"
   },
   {
    "level": "trusted",
@@ -195,7 +219,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Visits at walls, at the right-end gadget, and those that pass a leftover <code>100</code> by merging blocks have rules. The visits that turn at a leftover <code>100</code> and build new walls (about 8% of visits) do not yet have one, so there is no complete map. The proof of the neighbouring start (state D) does not cover this run at any of the four times tested.",
+   "text": "Not known. The run is described exactly by ten rules, and a halt means meeting <code>1000&lt;B</code>. What is missing is a proof that the pattern of blocks a halt needs never forms: a set of tapes that holds the start, is closed under the ten rules, and has no <code>1000&lt;B</code> in it. The proof of the neighbouring start (state D) does not cover this run at any of the four times tested.",
    "where": ""
   },
   {
@@ -216,15 +240,17 @@
   "python3 holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE/py/route.py        # rewrites lean/Route.lean",
   "python3 holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE/py/visit_rules.py   # rewrites lean/VisitRules.lean",
   "gcc -O2 -o route_census holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE/c/route_census.c && ./route_census 10000000000",
-  "g++ -O2 -std=c++17 -o mm2 holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE/c/mm2.cpp && ./mm2 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE 15 11"
+  "g++ -O2 -std=c++17 -o mm2 holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE/c/mm2.cpp && ./mm2 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE 15 11",
+  "g++ -O2 -std=c++17 -o segments holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE/c/segments.cpp && ./segments check A 1e9 && ./segments run A 1e12",
+  "g++ -O2 -std=c++17 -o pattern holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE/c/pattern.cpp && ./pattern random 7 20000 200000 && ./pattern run A 1000000000"
  ],
  "explainer": {
-  "lede": "This machine keeps a stack of walls (runs of 1s) between lists of blocks; each visit of the head wears the rightmost wall down by three, and leftover pieces of worn-out walls build new ones. Every round at a wall is proved in Lean for all block lists. It has run 10<sup>12</sup> steps without halting.",
+  "lede": "This machine keeps a stack of walls (runs of 1s) between lists of blocks; each visit of the head wears the rightmost wall down by three, and leftover pieces of worn-out walls build new ones. Every round at a wall is proved in Lean for all block lists. Ten short rules cover the whole run, and it has gone 4.8&middot;10<sup>13</sup> steps without halting.",
   "facts": [
    {
     "level": "trusted",
-    "value": "10<sup>12</sup> steps",
-    "text": "No halt in the C simulator; 451,383 ones on the tape at the end."
+    "value": "4.8&middot;10<sup>13</sup> steps",
+    "text": "No halt in the exact accelerated simulator; 10<sup>12</sup> steps by direct simulation."
    },
    {
     "level": "native",
@@ -279,6 +305,16 @@
     "html": [
      "<p>At rest the tape right of the left-end digits is a list of blocks <code>1 (01)^(n+1)</code>, with a few <i>walls</i> (runs of 1s) in between. Each long visit sweeps left from the right end, turns every block it passes into <code>1 (11)^n 00</code>, stops at the rightmost wall, uses up three of its 1s, and on the way back turns the blocks back as they were. The right end grows: either a small gadget alternates long and short visits and the last block gains 3 per round, or every visit is long and the last block gains 1. Lean proves these rounds for every list of blocks, and k rounds in a row.</p>",
      "<p>Checked visit by visit, the rule predicts 3,607 of 4,145 visits in three windows cell for cell. The rest meet a leftover <code>100</code>, left behind when a wall whose length is divisible by 3 runs out. Sometimes the sweep passes the <code>100</code>, and the blocks around it merge into one bigger block (proved, and exact on every such visit tested). Otherwise the sweep turns at the <code>100</code>, and on its way back it leaves every second block as a run of 1s: those are the new walls, with lengths like 15, 27 and 34. A halt needs the sweep to meet three 0s in a row, and at rest the only <code>00</code>s are these leftover <code>100</code>s.</p>"
+    ]
+   },
+   {
+    "id": "tenrules",
+    "eyebrow": "27 December 2026",
+    "heading": "Ten rules, and the pattern a halt needs",
+    "html": [
+     "<p>The whole run can be told with ten short rules, proved in Lean for every tape. They cover the visits that turn at a leftover <code>100</code>, which had no rule before. Only one case is left over: the head comes back to the left and meets <code>1000</code>. There the machine halts, and it halts nowhere else.</p>",
+     "<p>Which tapes lead there? Testing thousands of random tapes gave one pattern. Just right of a leftover <code>00</code> there must be a block, then blocks whose length leaves 1 when divided by 4, then a block whose length leaves 3, then a 1 that belongs to a wall. Tapes with the pattern halt about one time in five. None of 20,000 without it halted.</p>",
+     "<p>In this machine's run the pattern has not been there at any stop so far. A proof that it can never form would settle the machine, and probably the two holdouts that are the same table from other starts. That proof is not done: on random tapes the pattern does appear out of nothing about once in a million stops, so the condition has to be made a little sharper first.</p>"
     ]
    },
    {

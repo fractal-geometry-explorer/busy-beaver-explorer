@@ -10,22 +10,23 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 20 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The machine runs a base-5 counter written as markers between blocks; Lean proves its regular sweeps for all block lengths, and an exact fast simulator finds no halt in 10<sup>16</sup> steps. No tape is known on which it halts, and nothing here shows that the run never reaches one.",
+  "<b>The question is open.</b> The machine runs a base-5 counter written as markers between blocks; Lean proves its regular sweeps for all block lengths, and an exact fast simulator finds no halt in 10<sup>16</sup> steps. Tapes of the same shape that halt are known, but they need two rare coincidences side by side, and the run has stayed far from even one.",
   "<b>Proved bound.</b> Lean shows no halt in the first 10<sup>100</sup> steps: a run-length simulator, proved correct, that jumps over whole visits by the proved visit rule (<code>native_decide</code>)."
  ],
  "halting_odds": {
-  "asof": "7 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "unknown; locally blocked: one unit from a halting arm 40,014 times in 10^9 macro steps, never on it",
-  "p_hunt": "not estimated: deeper runs repeat the same blocked approach, and a halt would need a rare event the near misses do not see",
-  "outlook": "unknown",
+  "asof": "27 December 2026",
+  "log10_p_ever": -15,
+  "p_ever": "below about 10^-15 (heuristic): no halt in the first 10^904 steps, and the drifts made later in the first 150 blocks are all at least 557,182,948",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
   "route": "proof",
-  "target": "blocked",
-  "model": "Distance of each state to the map's halting arms (literals and guards relaxed). Closest: stepMacro arm `.mCL, (_ + 2) :: _, _ => none`; the slots (≥2) it needs held (1) 40,014 times. A halt needs a value that never appears there, so it can only come from a rare event the near misses do not measure (or an invariant excludes it).",
-  "proof": "The halting arm's neighbours occur all the time and the arm never: a local invariant on the list heads (a parity or a bound) is the natural lemma, and a proof must also handle the rare events that could break it.",
-  "basis": "new: DeepMind's computable segmented step map run natively to 1,000,000,000 macro steps with near-miss logging (jobs/dm-stepmaps-nearmiss, tools/deepmind/stepmap-nearmiss/summary.json, entry m020)"
+  "target": "receding",
+  "model": "A halt needs two neighbouring drifts b(i+1) - 5*b(i) within about 10 of 0 when a block runs out (10 of 7,749 combinations halt; one small drift alone never did). A merge makes a new drift from its neighbours' drifts; if it is spread evenly over their size, one falls that near with the chance summed in data/front.json, and two neighbours with about its square.",
+  "proof": "A proof needs an arithmetic reason that two neighbouring drifts never nearly cancel together. Even blocks alone do not protect the machine: even lists that halt are known.",
+  "basis": "holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---/py/detour.py, 27 December 2026; replaces the distance to the halting arms of the step map, which measured the shape of the map and not the drifts",
+  "confidence": "medium"
  },
  "claims": [
   {
@@ -122,15 +123,30 @@
    "where": "<code>python3 tools/py/bbtools/regaccel.py 1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB--- 4 3600</code>; <code>holdouts/regaccel.json</code>"
   },
   {
+   "level": "trusted",
+   "tag": "detour-front",
+   "title": "No halt in 2,500 returns to the left end, nor later in the first blocks",
+   "text": "The family's exact map, extended to this table and checked against a step-by-step run to 10<sup>10</sup> steps, finds no halt in the first 2,500 returns of the head to the left end (about 10<sup>904</sup> steps). From there only the first 150 blocks were followed, to return number 10<sup>49.4</sup>: no halt there either. The smallest new drift b(i+1) &minus; 5&middot;b(i) made on the way is 557,182,948.",
+   "where": "<code>holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---/py/detour.py</code>, <code>holdouts/1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB---/data/front.json</code>"
+  },
+  {
+   "level": "trusted",
+   "tag": "detour-front",
+   "title": "Tapes that halt, and what they have in common",
+   "text": "Written as a list of blocks, the tape [6, 14, 64, 324] halts at step 1,292,284 (frame A, run step by step). A halt needs two neighbouring drifts near 0 at the same time: with one, none of 8,000 pairs halts; with two, exactly 10 of 7,749 combinations do, all with the first drift from &minus;8 to 0 and the second from &minus;10 to 4. In the 40 related machines one near-cancellation is enough.",
+   "where": "<code>holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---/data/double.json</code>, <code>danger.json</code>, <code>c/leftend.c</code>"
+  },
+  {
    "level": "heuristic",
-   "title": "No halting configuration known",
-   "text": "None of 2,000 random short tapes of the same shape halts within 20,000 steps, and no merge of separated markers halts. Here F is entered on the detour of every regular C1 step and has read a 0 every time; nothing here shows a tape on which it would read a 1, nor that none is ever reached.",
-   "where": "<code>clusters.py</code>"
+   "tag": "detour-front",
+   "title": "A later halt has a chance below about 10<sup>-15</sup>",
+   "text": "If merges make drifts spread evenly over their size, one later drift comes within 10 of 0 with a chance of about 2e-08. A halt needs two neighbours to do so together, about the square of that. This treats the two as independent.",
+   "where": "README, section of 27 December 2026"
   },
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Only if two merges ever meet; a question about the long-run arithmetic of the counter.",
+   "text": "Not known. It halts only if two neighbouring drifts nearly cancel at the same time, a question about the long-run arithmetic of the counter.",
    "where": ""
   },
   {
@@ -145,7 +161,8 @@
   "holdouts/1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB---/lean/check.sh",
   "python3 holdouts/1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB---/py/check.py",
   "python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---/py/far.py 1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB--- 1e16",
-  "holdouts/1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB---/lean/check_big.sh          # 10^100 steps, about 25 s"
+  "holdouts/1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB---/lean/check_big.sh          # 10^100 steps, about 25 s",
+  "python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---/py/detour.py check 3e6"
  ],
  "explainer": {
   "lede": "Nobody knows. The machine counts in base 5 with markers that drift along the tape and now and then collide; nothing it has done so far comes close to halting.",
@@ -240,6 +257,6 @@
    }
   ]
  },
- "summary": "Marker counter (class I): a base-5 counter of markers between 0010-blocks, whose markers drift and merge; it halts only if its C1 detour through F ever reads a 1. Deepest run so far: no halt in 5.79&middot;10<sup>241</sup> steps (region-memo accelerator).",
+ "summary": "Marker counter (class I): a base-5 counter of markers between 0010-blocks, whose markers drift and merge; it halts only if its C1 detour through F ever reads a 1. Deepest run so far: no halt in 5.79&middot;10<sup>241</sup> steps (region-memo accelerator). Two near-cancellations at once would halt it; none in about 10<sup>904</sup> steps.",
  "decision": "open"
 }

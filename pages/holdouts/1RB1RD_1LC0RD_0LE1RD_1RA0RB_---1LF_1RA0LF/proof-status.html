@@ -185,8 +185,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Redrawn counters hardly ever halt</h3>
-        <p>The right end alone is a map on a short list of numbers. Counter lengths in the lists of this run and its twin were redrawn at random 8&middot;10<sup>6</sup> times while the map ran on, and 4,000 late lists of this run were made with a slow counter about to run out: no halt. A search that favours rare words did find a halt among the lists of the twin; none is known for this machine's.</p>
+        <p>The right end alone is a map on a short list of numbers. Counter lengths in the lists of this run and its twin were redrawn at random 8&middot;10<sup>6</sup> times while the map ran on, and 4,000 late lists of this run were made with a slow counter about to run out: no halt. A search that follows rare words does find halts (next claim).</p>
         <p class="where"><code>../1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/c/rightend.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>The run's own lists can halt with other counter lengths, remainders kept</h3>
+        <p>Start at the list of the run from blank tape after 300 rounds; 25 times, play some rounds and change the lengths of runs of at least 12 zeros by multiples of 12. The last list halts, and so does the machine itself, after 22,152,276 steps, on the tape of the run with that list as its right end. Every move was played by the rules proved in Lean, without shortcuts. So no invariant that knows the long counters only modulo 12 can prove that this machine runs forever.</p>
+        <p class="where"><code>../1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/py/redraws.py</code>, <code>chains.json</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

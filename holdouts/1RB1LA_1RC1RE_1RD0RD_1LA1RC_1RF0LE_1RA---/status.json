@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 24 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Right of the start the tape is a row of blocks <code>u^n</code> (u = <code>101011</code>) separated by short markers. The markers are the digits of a base-4 counter that grows by one each trip of the head, and a block gains a word when the marker on its left goes from 1 to 2 or from 3 to 0, so each block is four times the one before it plus a digit (blocks of 4<sup>j</sup> &minus; 1 words whenever all markers show 3). But the counter is not a bouncer: its lowest carry feeds on a finite stock of cells on the left, and at step 4.39&middot;10<sup>15</sup> the whole row collapses into zeros and the machine builds a new counter. No halt in 3.07&middot;10<sup>19</sup> steps (exact simulation). The new counter obeys the same rule and lives on a stock of 6,291,404 words, which lasts for about 1,144,000 digits (about 4<sup>1144000</sup> trips). Tests on shortened stocks show that the dead counters left of it are then eaten block by block as further stock, so the next collapse comes only after about 2 million digits. The rules for those steps are seen but not proved, and the collapse itself is not decoded."
+  "<b>The question is open.</b> Right of the start the tape is a row of blocks <code>u^n</code> (u = <code>101011</code>) separated by short markers. The markers are the digits of a base-4 counter that grows by one each trip of the head, and a block gains a word when the marker on its left goes from 1 to 2 or from 3 to 0, so each block is four times the one before it plus a digit (blocks of 4<sup>j</sup> &minus; 1 words whenever all markers show 3). But the counter is not a bouncer: its lowest carry feeds on a finite stock of cells on the left, and at step 4.39&middot;10<sup>15</sup> the whole row collapses into zeros and the machine builds a new counter. The new counter obeys the same rule and lives on a stock of 6,291,404 words, which lasts for about 1,144,000 digits. Lean proves that the machine does not halt before that stock is used up: no halt in the first 10<sup>688695</sup> steps. Tests on shortened stocks show that the dead counters left of it are then eaten block by block as further stock, so the next collapse comes only after about 2 million digits. The rules for those steps are seen but not proved, and the collapse itself is not decoded."
  ],
  "halting_odds": {
   "asof": "24 December 2026",
@@ -24,7 +24,7 @@
   "target": "unknown",
   "model": "An exact base-4 counter on blocks of 101011 that lives on a finite stock of cells; when the stock is used up the row collapses and is rebuilt (first at step 4.39*10^15). The rule for a collapse and the length of the next stock are not worked out, so there is nothing to randomize yet.",
   "proof": "No random model yet.",
-  "basis": "status claims 'The blocks are a base-4 counter', 'The row collapses at step 4.39*10^15' and 'Does it halt from blank tape?'; no halt to 3.07*10^19 steps (exact run-length simulation)",
+  "basis": "status claims 'The blocks are a base-4 counter', 'The row collapses at step 4.39*10^15' and 'Does it halt from blank tape?'; no halt to 10^688695 steps (Lean, native_decide)",
   "confidence": "low"
  },
  "claims": [
@@ -45,6 +45,12 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>688695</sup> steps",
+   "text": "A simulator proved correct in Lean runs from blank tape through the first collapse to a checkpoint of the second counter near step 8&middot;10<sup>15</sup>. From there Lean's kernel proves that the counter must first use up its stock of 6,291,404 words: every 11 words give two more base-4 digits, so at least 4<sup>1143899</sup> more steps pass, more than 10<sup>688695</sup>. The run, the comparison of its tape with the counter's tape, and the check that the older counter on the left takes the 571,945 packets it gets are one evaluation by compiled code (75 seconds). What happens when the stock is gone is not covered.",
+   "where": "<code>long_run</code>, <code>lean/LongRun.lean</code>; <code>deep</code>, <code>lean/Deep.lean</code>; <code>frun_reach</code>, <code>lean/Fast.lean</code>; <code>lean/check_long.sh</code>; README section 'No halt in the first 10^688695 steps'"
   },
   {
    "level": "trusted",
@@ -121,7 +127,7 @@
   {
    "level": "kernel",
    "title": "The 18 bottom moves of the second counter",
-   "text": "Between its stock (a run of <code>w = 10101011</code>) and its lowest marker the second counter has a short string, the bottom. A carry that reaches the bottom is answered in one of 18 ways, in a fixed round that uses 11 words of the stock and makes two new markers and one inert string. Each move is a Lean theorem for every stock length and every block length (<code>bottom_1</code> to <code>bottom_18</code>, generated from a symbolic run). In the first move the packet crosses the whole stock and steps the marker of the block on its left (proved for all four digits of that marker; at digit 3 it goes on to the left and comes back). Also proved: the packet passes the five irregular inert strings of the oldest levels like any other. 32 theorems. Not covered: levels 10 and 12 (the top) of the second counter, that the run stays in this round, and the end of the stock.",
+   "text": "Between its stock (a run of <code>w = 10101011</code>) and its lowest marker the second counter has a short string, the bottom. A carry that reaches the bottom is answered in one of 18 ways, in a fixed round that uses 11 words of the stock and makes two new markers and one inert string. Each move is a Lean theorem for every stock length and every block length (<code>bottom_1</code> to <code>bottom_18</code>, generated from a symbolic run). In the first move the packet crosses the whole stock and steps the marker of the block on its left (proved for all four digits of that marker; at digit 3 it goes on to the left and comes back). Also proved: the packet passes the five irregular inert strings of the oldest levels like any other. 32 theorems. That the run stays in this round until the stock is used up is the claim of 10<sup>688695</sup> steps above. Not covered: the end of the stock.",
    "where": "<code>lean/Zone.lean</code>, <code>lean/zone_rules.py</code>; README section 'The bottom of the second counter'"
   },
   {
@@ -133,7 +139,7 @@
   {
    "level": "kernel",
    "title": "One nested counter, and how a used-up stock is replaced",
-   "text": "The tape left of the head is a list of levels, inert strings and stocks. <code>nested_step</code> is the rule for one packet on every such list: a carry goes through levels, inert strings and whole stocks into the counter on the left and comes back. <code>conv_run</code> is the step at the end of a stock, any number of times: three words u of the block on the left become one swept word w, and the counter there gets one ordinary packet. Not covered: 13 of the 51 levels and stocks of the start tape of the second counter, the first and the last move of the conversion, and visits to the blank left end.",
+   "text": "The tape left of the head is a list of levels, inert strings and stocks. <code>nested_step</code> is the rule for one packet on every such list: a carry goes through levels, inert strings and whole stocks into the counter on the left and comes back. <code>conv_run</code> is the step at the end of a stock, any number of times: three words u of the block on the left become one swept word w, and the counter there gets one ordinary packet. The nine oldest levels right of the stock have irregular strings; their moves are in <code>lean/Deep.lean</code>. Not covered: some levels far left of the stock, the first and the last move of the conversion, and visits to the blank left end.",
    "where": "<code>lean/Nested.lean</code>, <code>lean/nested_rules.py</code>; checked against the machine by <code>py/nested.py</code>; README section 'One nested counter'"
   },
   {
@@ -293,9 +299,7 @@
     "id": "next",
     "eyebrow": "Next",
     "heading": "What to try next",
-    "html": [
-     "<p>Not known. The only halting transition is F reading 1; the machine halts exactly when A reads a 0 followed by 1 0 1. <b>Next step (24 December 2026).</b> Decode the rebuild that follows a collapse: a counter of the same kind eating through runs of zeros and leaving runs of the 8-cell word 10101011 behind. Then find what fixes the length of the next stock (64, 762 and 223646 words so far). The counter rule itself (four reflections of a packet at a marker and one pass through it) is ready to be proved with symtm. 1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA has the same table (<code>holdouts/related.json</code>), so it probably runs the same counter.</p>"
-    ]
+    "html": "<p>The machine cannot halt before the second counter has used up its stock (Lean, more than 10<sup>688695</sup> steps). A halt can only follow a visit of the head to the left edge of the tape, which comes with a collapse. So the open question is whether every collapse is survived. Two ways lead to a proof that it never halts: show that every collapse, starting from the left ends this run can have, rebuilds a counter; or show that the run reaches the one kind of left end that is proved to last forever (<code>regular_never_halts</code>). Both need the end of a stock as a rule for all sizes: the step that turns the block on the left into the next stock is proved, its first and last moves are not.</p>"
    },
    {
     "id": "shape",
@@ -323,9 +327,13 @@
     "id": "halt",
     "eyebrow": "The open question",
     "heading": "What the markers do",
-    "html": [
-     "<p>The markers cycle through a few shapes and seem to act as base-4 digits, each moving the next block on. The only halting transition is F reading 1. Working out the markers would turn the run into a counter whose behaviour could be followed much further, or proved.</p>"
-    ]
+    "html": "<p>The markers are base-4 digits. Every trip of the head to the right end and back adds one to the digit next to it; a digit that goes from 3 to 0 carries to the next one on the left. The only halting transition is F reading 1. While a counter runs, no halt is possible, so what matters is what happens when the counter has used up the cells it feeds on.</p>"
+   },
+   {
+    "id": "stock",
+    "eyebrow": "Proved in Lean",
+    "heading": "How long the second counter lasts",
+    "html": "<p>After the first collapse the machine builds a second counter. It feeds on a <em>stock</em>, a long run of the word w = <code>10101011</code> on its left. Below, each box is one digit, the newest on the left. When all digits show 3, the next carry reaches the stock and is answered by one of 18 moves in a fixed order. One round of 18 moves eats 11 words and adds two digits, and once per round the older counter left of the stock gets one carry.</p>\n<div class=\"controls\"><label class=\"small\">Stock: <select id=\"skN\"><option value=\"6291404\">6,291,404 words (the real run)</option><option value=\"42\">42 words</option><option value=\"20\">20 words</option></select></label> <button type=\"button\" class=\"primary\" data-sk=\"1\">Next carry to the stock</button> <button type=\"button\" data-sk=\"18\">One round</button> <button type=\"button\" data-sk=\"1800\">100 rounds</button> <button type=\"button\" data-sk=\"1e9\">Until the stock is used up</button> <button type=\"button\" data-sk=\"0\">Start over</button></div>\n<div id=\"skOut\" aria-live=\"polite\" style=\"margin-top:10px\"></div>\n<script>\n(function () {\n  // words of the stock eaten by each bottom move, and the moves that add a digit (lean/Deep.lean, theorem round)\n  var EAT = [1, 3, 0, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 2, 0], ADD = { 13: 1, 15: 1 };\n  var START = [3, 0, 1, 1, 0, 2, 0, 2, 3, 0], s, sel = document.getElementById(\"skN\"), out = document.getElementById(\"skOut\");\n  function lsum(a, b) { if (a < b) { var t = a; a = b; b = t; } return a + Math.log10(1 + Math.pow(10, b - a)); }\n  function start() { s = { d: START.slice(), lev: START.length, b: 17, m: +sel.value, trips: -Infinity, sent: 0, end: false }; }\n  function carry() {\n    if (s.b === 0 && s.m < 20) { s.end = true; return; }\n    var need;\n    if (s.d) { var k = 1; for (var i = 0, w = Math.pow(4, s.d.length - 1); i < s.d.length; i++, w /= 4) k += (3 - s.d[i]) * w; need = Math.log10(k); s.d = null; }\n    else need = s.lev * Math.log10(4);\n    s.trips = lsum(s.trips, need);\n    if (s.b === 0) s.sent++;\n    s.m -= EAT[s.b]; if (ADD[s.b]) { s.lev++; }\n    s.b = (s.b + 1) % 18;\n  }\n  function fmt(x) { return Math.round(x).toLocaleString(\"en-US\"); }\n  function show() {\n    var n = Math.min(s.lev, 24), h = \"\";\n    for (var i = 0; i < n; i++) h += '<span style=\"display:inline-block;min-width:1.7em;text-align:center;border:1px solid var(--line);border-radius:4px;margin:1px;padding:2px 0\">' + (s.d ? s.d[i] : 0) + \"</span>\";\n    if (s.lev > n) h += \" &hellip; \";\n    var t = s.trips === -Infinity ? \"0\" : s.trips < 9 ? fmt(Math.pow(10, s.trips)) : \"about 10<sup>\" + fmt(Math.floor(s.trips)) + \"</sup>\";\n    out.innerHTML = '<div style=\"font-family:var(--mono)\">' + h + \"</div><p><b>\" + fmt(s.lev) + \"</b> digits, <b>\" + fmt(s.m) + \"</b> words of the stock left, <b>\" + t +\n      \"</b> trips of the head from the checkpoint on, <b>\" + fmt(s.sent) + \"</b> carries sent to the older counter on the left.\" +\n      (s.end ? \" The next round would need more words than are left. The theorem stops here; what follows is not proved.\" : \"\") + \"</p>\";\n  }\n  document.querySelectorAll(\"[data-sk]\").forEach(function (b) {\n    b.addEventListener(\"click\", function () { var k = +b.getAttribute(\"data-sk\"); if (!k) start(); for (var i = 0; i < k && !s.end; i++) carry(); show(); });\n  });\n  sel.addEventListener(\"change\", function () { start(); show(); });\n  start(); show();\n})();\n</script>\n<p>The real stock allows 571,945 rounds. The older counter can take 629,264 carries, so it does not run out first. Lean checks the run from blank tape up to this counter and then proves the count: no halt in the first 10<sup>688695</sup> steps (<code>long_run</code>).</p>"
    },
    {
     "id": "draft-rules",
@@ -350,6 +358,6 @@
   ]
  },
  "family": "nested blocks growing at rates 1 : 4 : 16 : ...",
- "summary": "An exact base-4 counter on a finite stock of cells. It collapses at step 4.39*10^15 and is rebuilt as a counter that feeds on a chain of stocks and dead counters worth about 2 million digits. No halt in 3.07*10^19 steps; open.",
+ "summary": "An exact base-4 counter on a finite stock of cells. It collapses at step 4.39*10^15 and is rebuilt as a counter that feeds on a chain of stocks and dead counters worth about 2 million digits. No halt in the first 10^688695 steps (Lean); open.",
  "decision": "open"
 }

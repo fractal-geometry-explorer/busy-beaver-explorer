@@ -124,5 +124,5 @@ Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
 ## Used here
 
 - DeepMind's map ran here for 176,160,767 macro steps (200 seconds, 25 December 2026), no halt. The largest number in its state then had 4,969 digits (`tools/outside/runs.json`).
-- Deepest run in our ledger: 10^29,360 steps (trusted).
+- Deepest run in our ledger: 10^585,000 steps (native).
 - We have our own proved map: `lean/Reset.lean` (state z(t) | rs(d), halts when the set H: d+s+a+3 = 2^s·(a+3)).

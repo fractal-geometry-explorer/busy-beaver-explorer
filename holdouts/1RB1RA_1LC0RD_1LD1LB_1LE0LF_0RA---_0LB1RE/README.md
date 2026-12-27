@@ -1,6 +1,6 @@
 # 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE
 
-bbchallenge id 56722. One of the six-state holdouts whose halting from blank tape is open. Family: Counter on the left feeding a growing region on the right (exp/power; structure not yet found).
+bbchallenge id 56722. One of the six-state holdouts whose halting from blank tape is open. Family: Counter on the left feeding a growing region on the right (exp/power; ten rules known, see below).
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -11,7 +11,7 @@ bbchallenge id 56722. One of the six-state holdouts whose halting from blank tap
 | E | 0RA | --- |
 | F | 0LB | 1RE |
 
-**Verdict.** **The question is open.** No halt in the first 10^12 steps (C simulator); the macro configuration and its rules are not yet known, so there is no map to analyse and no heuristic for halting beyond the localisation of the halt below.
+**Verdict.** **The question is open.** No halt in the first 4.8·10^13 steps (exact accelerated simulator; 10^12 by direct simulation). Ten short rules, proved in Lean, cover the whole run, and the machine halts exactly when the head coming back to the left meets `1000`. What is missing is a proof that the pattern of blocks this needs never forms.
 
 ## What it does
 
@@ -27,6 +27,7 @@ the turning point jumps far left and a new phase starts.
 
 **Proved in Lean, kernel only:**
 
+- **Ten rules cover the whole run.** From `A>` or `<B` the machine is back in one of the two within 8 steps, for every tape, unless it is at `1000<B`; a run from either form halts exactly when it meets `1000<B`. (`next_form`, `halts_iff`, `blank_halts_iff`, `lean/TenRules.lean`; see [ten rules](#ten-rules-and-the-pattern-a-halt-needs-27-december-2026))
 - **The halting configurations.** The machine stops exactly when it reads the symbol of a halting transition (E1); the generated statement covers every configuration. (`step_none_iff`, `lean/Blank.lean`)
 - **PR 93's macro rules on this machine.** 8 of the rules of DeepMind's busycoq PR 93 engine as they hold here, for every count, including the changed collision, collisionD and collide (`lean/EngineRules.lean`; see [PR 93's engine on this table](#pr-93s-engine-on-this-table-22-november-2026)).
 - **No halt in the first 10,000 steps.** The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel. (`blank_runs_kernel`, `lean/Blank.lean`)
@@ -57,7 +58,7 @@ the turning point jumps far left and a new phase starts.
 
 **Open:**
 
-- **Does it halt from blank tape?.** Not known. The macro configuration family has not been found; the right-end phases are understood only in part (the eat visit above).
+- **Does it halt from blank tape?** Not known. A proof needs a set of tapes that holds the start, is closed under the ten rules and has no `1000<B` in it.
 
 ## The proved neighbour (round 6)
 
@@ -201,6 +202,62 @@ So the digit list behaves like a stack of walls. Rounds wear the top wall down; 
 Next steps: the reflection case as a rule for any number of blocks (an induction over the alternation, as in
 RoundRules.lean), its right-end continuation, and the merges that meet a second 100.
 
+## Ten rules and the pattern a halt needs (27 December 2026)
+
+**The rules** (`lean/TenRules.lean`, every tape, kernel only). Write `A>r` for the head in A on the first cell of `r`,
+and `l<B r` for the head in B on the last cell of `l`:
+
+| `A>` | becomes | steps | `<B` | becomes | steps |
+|---|---|---|---|---|---|
+| `A>1` | `1A>` | 1 | `1<B0` | `01A>` | 4 |
+| `A>00` | `<B11` | 3 | `1<B1` | `<B00` | 3 |
+| `A>010` | `101A>` | 5 | `10<B` | `<B11` | 2 |
+| `A>011` | `01A>0` | 8 | `0100<B` | `<B0011` | 4 |
+| | | | `1100<B` | `10A>11` | 5 |
+| | | | `0000<B` | `0A>111` | 4 |
+
+The only case left is `1000<B`, which halts. So the run is a run of these rules, and a halt means meeting `1000<B`.
+The visits that turn at a leftover `100`, the ones without a rule in the section above, are covered too. The rules
+hold for every tape, so also for the two holdouts that are this table started in B and in C.
+
+**An exact simulator** (`c/segments.cpp`). It keeps the tape left of the head as a list of maximal alternating pieces
+with counts, groups of pieces that repeat, and runs of 1s right of the head, and jumps over stretches where every
+count changes by a fixed amount. `./segments check` compares it with a direct simulation cell for cell: equal at all
+22,195 stops it looked at from start A up to 5·10^9 steps, and up to 10^8 steps from B (2,855 stops) and C (3,542).
+A run of 27 minutes per start: no halt up to 4.86·10^13 steps from A, 2.3·10^15 from B, 9.6·10^14 from C.
+
+**The pattern.** At rest (head in A on the blank right end) cut the tape between equal neighbours into maximal
+alternating pieces and list the lengths. A block `S_k` is an odd piece of length 2k+3, a wall is a row of 1s, a
+leftover `00` sits between two even pieces. For example `3 4 4 3 1` is the tape `101 1010 0101 101 1`, which halts. The pattern, right of a
+leftover `00`: the piece just after it, then any number of pieces of length 1 mod 4, then
+
+- a piece of length 3 mod 4 followed by a piece of length 1, or
+- a piece of length 2 mod 4 that ends in another `00`;
+
+a piece of length 1 straight after the first piece also counts. `c/pattern.cpp` measures it by direct simulation:
+
+| test | result |
+|---|---|
+| 20,000 random tapes without the pattern, 200,000 steps each | 0 halt |
+| 20,000 random tapes with it | 3,992 halt |
+| stops of the run from A in 6·10^9 steps | pattern present at 0 of 31,475 |
+| the same from B and from C in 3·10^9 steps | 0 of 20,200 and 0 of 24,819 |
+| pairs of stops from 60,000 random tapes without it | it appears at 8 of 6,864,510; none of the 8 tapes halts within 6·10^6 more steps |
+
+**What a proof still needs.** A set of tapes that contains the start, is closed under the ten rules and has no
+`1000<B` in it. "The pattern is absent" is almost such a set, but not quite (the last row). Tried so far, all
+reaching `1000<B` through tapes that never occur:
+
+- sets given by the 1 to 4 nearest pieces left of the head and runs right of it, with lengths up to a cap;
+- the same with lengths mod 8 and a flag on each piece for how far the pattern has formed (up to 3 pieces and 3 runs,
+  10.9 million configurations);
+- two automata, one for each side, learnt from which pairs of sides halt: they grow without settling (thousands of
+  states), because most right-hand sides they try never occur.
+
+The false halts all use right-hand sides where a run of two 1s and one 0 is followed by `1 0`, `11 00` or
+`11 0`. In the run these come only from a turn at a leftover `00` with a particular piece after it, so the missing
+condition should link the piece after the leftover `00` on the left with the runs on the right.
+
 ## Reproduce
 
 From the repository root:
@@ -218,6 +275,8 @@ gcc -O2 -o vdump holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE/c/vdump.c &&
 python3 holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE/py/round_check.py vd.txt   # 2,326 of 2,492 visits exact
 gcc -O2 -o route_census holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE/c/route_census.c && ./route_census 10000000000
 g++ -O2 -std=c++17 -o mm2 holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE/c/mm2.cpp && ./mm2 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE 15 12
+g++ -O2 -std=c++17 -o segments holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE/c/segments.cpp && ./segments check A 1e9 && ./segments run A 1e12
+g++ -O2 -std=c++17 -o pattern holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE/c/pattern.cpp && ./pattern random 7 20000 200000 && ./pattern run A 6000000000
 g++ -O2 -std=c++17 -o cpslru holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE/c/cpslru.cpp
 ./cpslru 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE 1000001 300000 D - 8,2,6,0          # the neighbour's start: CLOSED
 ./cpslru 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE 1000000001 300000 A - 8,2,6,0 8,1,6,0   # this machine: toobig

@@ -275,7 +275,7 @@ The previous section found that every halt needs an (8, 1) close to an ending in
 | (8, 1) | (2, 1), (8, 1), (12, 4) | 1 |
 | (6, 1), (10, 1), (12, 1) | (2, 1), (8, 1), (8, 4), (12, 4) | 1 |
 | (2, 2), (6, 2), (8, 2), (12, 2) | (2, 1), (6, 4) | 1 |
-| (4, 2), and (a, 4) for a = 2, 4, 6, 8, 12 | none | 0 |
+| (4, 2), and (a, 4) for a = 2, 4, 6, 8, 10, 12, 16, 20, 24 | none | 0 |
 
 So a bad piece never splits in two. A piece with k = 4 is always gone after one round. A bad piece survives only as (2, 1) or (8, 1), and the only way to an (8, 1) is through a (2, 1) or (8, 1), or through (6, 1), (10, 1) or (12, 1), which the run does not make. `python3 py/defects.py validate` compares the table with `left_sweep` and `right_sweep` on 2,000 random lists for each bad piece, and finds no bad piece outside the table. On the machine itself (`c/heal.c`, one (2, 1) among 99 good pieces, 2,000 tapes), one round leaves nothing in 69%, a (2, 1) in 17% and an (8, 1) in 13%.
 
@@ -293,6 +293,41 @@ So the (8, 1) are almost all second forms of the (2, 1) that the turns leave nea
 ```sh
 python3 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/defects.py && python3 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/defects.py validate   # 10 s
 gcc -O2 -o /tmp/origin81 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/origin81.c && /tmp/origin81 10000000000   # 1 min
+```
+
+## What one turn leaves (27 December 2026)
+
+This section asks which bad pieces a turn leaves, and whether they can pile up. `c/turnleave.c` runs one full round of the machine:
+- it starts from each of the 67 real endings, in its real state;
+- in front of the ending it puts every list of L small pieces, after 10 fixed pieces in I0;
+- the round is the turn at the right end, the leftward sweep, the turn at the left end and the rightward sweep;
+- after the round it reads the pieces again.
+
+| L pieces in front of the ending | rounds | halts | rounds with no bad piece left | bad pieces left | most on one tape | deepest |
+|---|---|---|---|---|---|---|
+| 3 of I0 (a ≤ 12, k ≤ 7) | 1,046,875 | 0 | 1,010,803 | (2, 1) 31,330, (8, 1) 3,762, (6, 4) 3,958, (4, 4) 147, (10, 4) 102, (12, 4) 85 | 3 | 11 |
+| 3 of the same and (2, 1) | 1,177,592 | 0 | 1,089,446 | (2, 1) 67,553, (8, 1) 20,426, (6, 4) 6,054, (12, 4) 415, (4, 4) 313, (10, 4) 171 | 4 | 12 |
+| 4 of I0 (a ≤ 12, k ≤ 7) | 26,171,875 | 0 | 25,263,490 | (2, 1) 788,684, (8, 1) 97,981, (6, 4) 97,511, (4, 4) 3,437, (10, 4) 2,493, (12, 4) 1,832 | 4 | 14 |
+
+Every bad piece a turn leaves in these tests belongs to one family: (2, 1), (8, 1), or a piece (a, 4). Starting from good pieces, a turn can make an (8, 1) directly. In the run that happened only once in 34 times (previous section).
+
+**The family is closed, and the bad pieces do not multiply (exhaustive).** `py/defects.py` now also takes two bad pieces from {(2, 1), (8, 1), (6, 4), (12, 4)}, in either order, anywhere in a list of pieces in I0:
+- one round finishes at most two bad pieces, and only pieces of the family;
+- a pair with a piece (a, 4) gives at most one;
+- two pieces (a, 4) give none, and a single (a, 4) gives none for a = 2, 4, 6, 8, 10, 12, 16, 20 and 24.
+
+So inside the bulk the number of bad pieces never grows, the pieces (a, 4) die in one round, and only (2, 1) and (8, 1) can last. On the machine a (2, 1) is gone after one round in 69% of cases.
+
+**Where this leaves a proof.** Taken together with the earlier sections, the picture is:
+1. The bulk keeps I0, the left end adds nothing bad, and each turn adds at most a few bad pieces of the family near the end.
+2. Inside the bulk these never multiply, and they die out.
+3. A halt needs one of them in its (8, 1) form, close to an ending in state E.
+
+All of this is exhaustive only on bounded abstractions and short lists, and the turn is tested from the endings seen in the run, not from a proved list of endings. The step still missing is to replace "the endings seen in the run" with a closed set of endings that the round map provably keeps. That set would be the endings together with the few pieces in front of them, with at most a few pieces of the family among them. Then it would remain to show that no ending in the set has an (8, 1) within reach.
+
+```sh
+gcc -O2 -o /tmp/turnleave holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/turnleave.c && /tmp/turnleave 3 12 7 0 < /tmp/arrivals.txt   # 40 s (L = 4: 20 min)
+python3 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/defects.py   # 3 s
 ```
 
 ## First look

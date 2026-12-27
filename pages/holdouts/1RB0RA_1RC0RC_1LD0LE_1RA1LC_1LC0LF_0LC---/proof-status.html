@@ -242,6 +242,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/onestep.py</code>, README "One round is enough"</p>
       </div>
       <div class="card">
+        <h3>After 12 rounds the weight is bounded, whatever the length</h3>
+        <p>A piece of a round word on which no token gained in 12 rounds weighs at most 64·2<sup>−m</sup>, m being the lowest height of its path. This is a complete search over a finite automaton (2.2 million states at the last step). Every gain lifts what follows by 3, so for every word the weight in front of a cell 12 rounds later is at most 85·2<sup>−m</sup>, m being the lowest height of the old path in front of it, behind the leading Vs. The next round is defined if the weight is below 16/13, so this part of the word is safe once its path stays at height 7. Two things are missing for a proof that the machine never halts: that the path stays up, and the same for the end of the word, which grows out of the last fall.</p>
+        <p class="where"><code>c/weight12.cpp</code>, README "Proved: after 12 rounds the weight is bounded"</p>
+      </div>
+      <div class="card">
         <h3>A word that breaks down after three rounds</h3>
         <p>The conjecture that no round word breaks down after three or more rounds is false: a word of 29 tokens does, after three. The machine does not halt there within 2·10<sup>10</sup> steps, it only leaves the form of a round word. No word was found that breaks down after four rounds, so a four-round version still stands, but without a margin: a word of 977 tokens gets 0.963 of the way after four rounds (short words stop at 45/64). After five rounds no word found gets past one half, which makes the five-round version the better target. Of all 17 million repeating patterns of 20 tokens, 49 still lose anything in round five and none in round six; up to 20 tokens a copy never loses more in round five than a quarter of what it lost in an earlier round. The reason seems to be a dichotomy: within seven rounds every one of these patterns either gains (which makes later losses eight times smaller) or turns into plain VKVKVK…, which loses nothing.</p>
         <p class="where"><code>c/late_death.cpp</code>, README "A word that dies after three rounds" and "Long words use up the margin"</p>
@@ -271,7 +276,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>After six rounds little weight is left</h3>
-        <p>Weights that look only at the neighbours of a token cannot shrink by 5% in every single round: ten repeated stretches rule it out, checked in exact arithmetic. Over several rounds the weight does collapse. For stretches of the word that start and end at the same level, the largest weight found on their cells was 27 after three rounds, 4.7 after five and 2.0 after six, in units of 2<sup>−level</sup>, for up to 160 letters (300 for six rounds). After six rounds it no longer seems to grow with the length. If that is true for every length, non-halting comes down to a lower bound for the height of the word's path. Not proved.</p>
+        <p>Weights that look only at the neighbours of a token cannot shrink by 5% in every single round: ten repeated stretches rule it out, checked in exact arithmetic. Over several rounds the weight does collapse. For stretches of the word that start and end at the same level, the largest weight found on their cells was 27 after three rounds, 4.7 after five and 2.0 after six, in units of 2<sup>−level</sup>, for up to 160 letters (300 for six rounds). After six rounds it no longer seems to grow with the length. For 12 rounds and a larger constant this is proved, see the next claim.</p>
         <p class="where"><code>py/sixrounds.py</code>, README "Not one round, but six"</p>
       </div>
     </div>

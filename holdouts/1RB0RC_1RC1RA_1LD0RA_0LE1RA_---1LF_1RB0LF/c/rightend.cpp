@@ -19,6 +19,9 @@
 //                                                 ("any" for X: a random list of eight numbers 0, 2, 4, 6)
 //   ./rightend rare    RUNS TIMES HI SEED V "X"   as shorten, but keep one list for every word met between two counters, then
 //                                                 give the counters of each of these lists new lengths V times
+//   ./rightend search  SECONDS MOD LOW SPREAD SEED "X" ...   look for a halt when only runs of at least LOW zeros change, by
+//                                                 multiples of MOD; goes on from the lists with words not met before
+//                                                 (py/redraws.py checks the chains found this way)
 //   ./rightend runout  RUNS STAGES SEED "X"       X may contain 0^s (length 100..399) and 0^b (10^6..2*10^6), drawn anew
 //                                                 for each run
 // X is written like  "2 0' 0^9 2 4 0^29 end"; 0' has one mark.  Lists of the two runs from blank tape after 300 rounds:
@@ -26,7 +29,6 @@
 //   1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF:  "4^2 0^13 2 4 0^19 6 4 0^22 2 0 1 6^2 0 end"
 #include <bits/stdc++.h>
 #include <gmpxx.h>
-#include <chrono>
 using namespace std;
 typedef __int128 I128;
 const long END = 1L << 60;                    // the blank right of the last segment: a segment with j infinite
@@ -203,6 +205,63 @@ int main(int argc, char** argv) {
     for (auto& p : DANGER) printf("  lists with%s: %ld, last at stage %ld\n", p.c_str(), seen[p], last[p]);
     return 0;
   }
+  if (mode == "search") {
+    struct Node { vector<Run<I128>> list, from; long parent; int rounds; };   // `from` played for `rounds` rounds is `list`
+    double seconds = atof(argv[2]); long MOD = atol(argv[3]), LOW = atol(argv[4]), SPREAD = atol(argv[5]), seed = atol(argv[6]);
+    const size_t MOST = 4000000;
+    deque<Node> nodes; unordered_set<size_t> words; long tries = 0, halts = 0; size_t shortest = 1 << 30; string chain;
+    for (int i = 7; i < argc; i++) { RightEnd<I128> m; m.load(argv[i]); nodes.push_back({m.R, {}, -1, 0}); }
+    auto T = chrono::steady_clock::now();
+    auto elapsed = [&] { return chrono::duration<double>(chrono::steady_clock::now() - T).count(); };
+    auto text = [](const vector<Run<I128>>& R) { RightEnd<I128> m; m.R = R; return m.show(); };
+    #pragma omp parallel
+    {
+      static atomic<int> number{0}; mt19937_64 g(seed * 1000 + number++);
+      while (elapsed() < seconds) {
+        vector<pair<long, vector<Run<I128>>>> batch; vector<pair<size_t, Node>> fresh; vector<pair<long, string>> found;
+        #pragma omp critical
+        for (int q = 0; q < 32; q++) {        // half of them among the newest lists
+          size_t recent = min<size_t>(nodes.size(), 20000);
+          size_t i = g() % 2 ? g() % nodes.size() : nodes.size() - 1 - g() % recent;
+          batch.push_back({long(i), nodes[i].list});
+        }
+        for (auto& b : batch) {
+          RightEnd<I128> m; m.R = b.second;
+          for (auto& x : m.R) if (x.j == 0 && !x.marks && x.n >= LOW) x.n = LOW + long((x.n - LOW) % MOD) + MOD * long(g() % SPREAD);
+          auto from = m.R; unordered_set<size_t> mine;
+          for (int played = 1; m.stages < 8 && played < 600 + 12 * (MOD + LOW); played++) {
+            if (!m.round()) { found.push_back({b.first, "new lengths " + text(from) + "\nhalt in round " + str(m.rounds)}); break; }
+            if (played % 5 == 1) {
+              const size_t START = 1469598103934665603ull; size_t h = START; bool any = false;
+              auto word = [&] { if (any && mine.insert(h).second) fresh.push_back({h, {m.R, from, b.first, played}}); any = true; h = START; };
+              for (size_t i = m.R.size(); i-- > 0;) {
+                auto& x = m.R[i];
+                if (x.j == 0 && !x.marks && x.n >= 6) word();
+                else h = (h ^ size_t(x.j * 7 + x.marks + long(x.n) * 1000003)) * 1099511628211ull;
+              }
+              word();
+            }
+            if (played % 10 == 0) m.jump();
+          }
+        }
+        #pragma omp critical
+        {
+          tries += batch.size();
+          for (auto& f : fresh) if (nodes.size() < MOST && words.insert(f.first).second) nodes.push_back(move(f.second));
+          for (auto& f : found) {
+            halts++; vector<long> path; for (long i = f.first; i >= 0; i = nodes[i].parent) path.push_back(i);
+            if (path.size() >= shortest) continue;
+            shortest = path.size(); chain = "start " + text(nodes[path.back()].list) + "\n";
+            for (size_t k = path.size() - 1; k-- > 0;)
+              chain += "new lengths " + text(nodes[path[k]].from) + "\nplay " + to_string(nodes[path[k]].rounds) + " rounds\n";
+            chain += f.second + "\n";
+          }
+        }
+      }
+    }
+    printf("search: tries %ld, words %zu, halts %ld\n%s", tries, words.size(), halts, chain.c_str());
+    return 0;
+  }
   if (mode == "rare") {                       // every rare word gets the same weight
     long runs = atol(argv[2]), len = atol(argv[3]), seed = atol(argv[5]), V = atol(argv[6]), halts = 0;
     double hi = atof(argv[4]); vector<string> starts(argv + 7, argv + argc); vector<string> examples;
@@ -256,7 +315,7 @@ int main(int argc, char** argv) {
     for (auto& s : examples) printf("  halts from %s\n", s.c_str());
     return 0;
   }
-  if (mode != "random" && mode != "shorten" && mode != "runout") { puts("modes: check follow random shorten rare runout"); return 1; }
+  if (mode != "random" && mode != "shorten" && mode != "runout") { puts("modes: check follow random shorten rare search runout"); return 1; }
 
   long runs = atol(argv[2]), len = atol(argv[3]), halts = 0, stages = 0, seen = 0, dead = 0; vector<string> examples;
   I128 limit = 1; for (int i = 0; i < 36; i++) limit *= 10;

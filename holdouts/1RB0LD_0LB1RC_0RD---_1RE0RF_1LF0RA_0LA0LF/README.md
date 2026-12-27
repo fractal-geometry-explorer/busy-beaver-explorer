@@ -148,8 +148,8 @@ The family plan groups this machine with the nested block counter, 40 holdouts t
 
 Started in state C (not A), the table of [`1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---`](../1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---/README.md) follows this machine's run in the mirror, except for a few extra steps where the tables differ. This is proved in Lean (kernel, `../two-starts/lean/WallsA.lean`).
 
-So rules proved for one run can be reused for the other. The two starts differ, and the runs did not meet in 5·10^8 steps, so this does not
-tie the two halting questions. All pairs of this kind: [`two-starts`](../two-starts/README.md).
+So rules proved for one run can be reused for the other. The runs did not meet in 5·10^8 steps, but the two runs stay in step: see
+the next section. All pairs of this kind: [`two-starts`](../two-starts/README.md).
 
 ## No halt in about 10^904 steps, and the odds (27 December 2026)
 
@@ -167,6 +167,14 @@ other table's run; this machine takes a few more now and then).
   The older reading, "one unit from a halting arm 40,060 times", measured the shape of the map and not the drifts.
 
 What is missing for a proof is the same as for the family: an arithmetic reason why new drifts never nearly cancel.
+
+## One question with 1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---, on a condition (27 December 2026)
+
+[`1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---`](../1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---/README.md) and this machine follow one table from two starts. From the fourth return to the left end on, the
+two tapes differ only in the word `(10)^16`, which is inserted in the first block of the run of `1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF`.
+Lean proves (`halt_together`, `../two-starts/lean/WallsATwin.lean`, kernel) that the two machines halt together if every round keeps that word
+inside the first block. The condition is not proved. It fails only if a round uses up the first block. The two tapes still match in this way at every return to the
+2,500th (about 10^904 steps), where the first block never falls below 10. See [EQUIVALENCES.md](../EQUIVALENCES.md).
 
 ## Reproduce
 

@@ -16,17 +16,17 @@
   "Lean proves no halt in the first 10<sup>7</sup> steps (the first 10,000 by the kernel alone), 12 shift rules of the sweeps, and one whole cycle between two visits of the left end, for any bulk without a merger (the right end as hypotheses, discharged for one right-end shape); the rest of the description below is observation of the run, marked as such."
  ],
  "halting_odds": {
-  "asof": "14 December 2026",
+  "asof": "27 December 2026",
   "log10_p_ever": null,
-  "p_ever": "small, not quantified: every event kind met is a Lean lemma that cannot halt",
+  "p_ever": "likely, but only after thousands of tenfolds of steps, if the gaps behave like random ones; not known otherwise",
   "p_hunt": "negligible",
-  "outlook": "unlikely",
+  "outlook": "probably-halts-unreachable",
   "route": "proof",
-  "target": "regular",
-  "model": "Deterministic nested zones: separators drift by -2, +2 per cycle, mergers make walls that act as moving left ends with their own zones, and walls are born and die by proved rules. A halt needs F reading 1 (a pass in A reaching 1 1 from the left), which none of the proved cycles, births or deaths allows; no arithmetic coin, the open cases are induction over nested zones.",
-  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
-  "basis": "Claims 'One whole cycle, left end included', 'One whole cycle of a zone behind a wall', the birth and death lemmas (with bad_edge, young3 and young of 14 December), and 'Census of walls in the blank-tape run' (107 walls to 2*10^10 steps, 101 die in proved ways, 1 in a covered merge at the edge, 5 alive).",
-  "confidence": "medium"
+  "target": "unknown",
+  "model": "The tape is a list of gaps between irregular spots. A halt needs several spots to meet at one place at the same time. Tapes with the gaps of the run changed at random halt about once in some thousands of tenfolds of steps, and the rate does not fall with the size.",
+  "proof": "Not by shape: a list of the same shape as the run's own is proved to halt. A proof needs a condition on the lengths of the gaps.",
+  "basis": "16 halts in 4,300 made-up tapes from step 10^10 and 5 in 1,500 from step 10^25, each followed for ten tenfolds of steps; the run itself to 10^75 steps.",
+  "confidence": "low"
  },
  "claims": [
   {
@@ -282,10 +282,22 @@
    "where": "<code>c/wall_anchors.c</code>, <code>py/wall_census.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>75</sup> steps (list of gaps, cycles jumped)",
+   "text": "The tape is kept as a list of irregular spots and the gaps between them; each kind of meeting of the head with a spot is run once and remembered, and repeated cycles are done many at a time. 352 kinds of meeting in all, the last new one before 10<sup>58</sup> steps. The whole tape equals that of a plain simulator after 10<sup>9</sup> steps, and the list equals that of the same program without jumps after 6&middot;10<sup>14</sup> steps. A bounded run says nothing about later steps.",
+   "where": "<code>tools/c/meetrun.cpp</code>, <code>./meetrun 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA--- run 1e75</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Made-up tapes close to the real one halt now and then",
+   "text": "With the long gaps of the run at step 10<sup>10</sup> changed at random, 16 of 4,300 tapes of the three machines with this table halt within the next ten tenfolds of steps; from step 10<sup>25</sup>, 5 of 1,500. That is one halt in about 2,700 tenfolds of steps, at both sizes.",
+   "where": "README.md, <code>./meetrun 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA--- tapes 1e10 1e20 1500 21 2</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. F reading 1 halts; in the 5-cell closed language with <code>0101x</code>/<code>01001</code> on the left and <code>10…</code> on the right. <b>Next step (7 December 2026).</b> One whole cycle is proved for a zone bounded by the left end and for a zone behind a wall (any first block), the birth of a wall from a pair with first block 0, 1 or 2, one cycle of a pair with first block 3, 4 or 5 (it comes back 2 less), both deaths (counter runs out, first block runs out) of a wall born from first block 0, 1 or 2, including every short case the blank-tape run shows to 2·10<sup>10</sup> steps except a counter running out with first block 1. Still to do in Lean: that case, short neighbouring blocks, gluing birth, wall cycles and death into one statement about the enclosing zone, walls born inside wall zones, and then the induction over nested zones showing that no pass in state A reaches a <code>1 1</code> from the left. The same plan applies to the table-mates 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- and 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB.",
-   "where": ""
+   "text": "Not known. The tape is a list of gaps, and a list can halt when several spots meet at the same time. <b>Next step (27 December 2026).</b> A proof must use the lengths of the gaps; what keeps the real lengths away from the halting meetings, if anything does, is not known. The lemmas on walls and zones stay valid, but the plan to show that no pass in state A ever reaches <code>1 1</code> from the left cannot work from the zones alone: tapes that look like the run's own do reach it and halt.",
+   "where": "README.md, The run as a list of gaps"
   },
   {
    "level": "trusted",

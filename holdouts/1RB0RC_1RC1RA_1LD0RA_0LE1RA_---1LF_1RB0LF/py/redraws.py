@@ -1,39 +1,21 @@
-"""A halt from the blank-tape run of 1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF when only counter lengths are changed.
+"""Halts from the blank-tape runs of 1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF and its twin
+1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF when only counter lengths are changed.
 
-The right end of the tape is a short list of numbers (README, "The right end alone").  CHAIN starts at the list of the run
-from blank tape after 300 rounds.  Each step plays the given number of rounds and then changes the lengths of runs of 0
-that are 6 or longer, to other lengths of 6 or more; nothing else is touched.  The last list halts.  So a property of
-the lists that does not look at the counter lengths cannot prove that the machine runs forever.
+The right end of the tape is a short list of numbers (README, "The right end alone").  Each chain in chains.json starts at
+the list of a run from blank tape after 300 rounds.  Each step [n, list] plays n rounds and then changes the lengths of some
+runs of 0 to the ones in `list`: only runs of at least `smallest_changed` zeros, by multiples of `modulus`, and the new
+lengths are at least `smallest_changed` too.  Nothing else is touched.  The last list halts.  So a set of lists that knows
+these lengths only modulo `modulus` cannot prove that the machine runs forever.
 
     python3 redraws.py        plays every step with the rules of lean/Game.lean one move at a time (no shortcuts), finds
-                              the starting list in the run from blank tape, and runs the machine itself on the last list
+                              the starting list in the run from blank tape, and runs the machine itself with the last
+                              list as the right end of the tape
 """
-import re
+import json
+import os
 from itertools import groupby
+from multiprocessing import Pool
 
-CHAIN = [
-    (0, "2 0' 0^9 2 4 0^29 6 4 0^2 2 0 2 0 1 0 end"),
-    (599, "2 0' 0^10 2 4 0^3 4 0^4 2 4 0^11 2 4 0^12 2 4 0^12 2 0 2 0 1 0 end"),
-    (599, "6 4 0^13 2 4 0^6 2 4 0^9 4 0 end"),
-    (599, "6 0^11 2 4 0^15 2 4 0^7 4 0^7 2 4 0^21 2 4 0 6 2^2 0 end"),
-    (599, "6 4 0^12 2 4 0^5 2 4 0^5 4 0^9 2 4 0^9 2 4 6 4 0^7 4 0 1 0 end"),
-    (599, "2 0' 2 4 0^24 4 0^4 2 4 0^21 6 4 0^9 4 0 1 0 end"),
-    (599, "6 0^10 2^2 0^19 2 4 0^19 2 4 0^11 2 4^2 0^3 2 6 0^2 6 4^2 0 end"),
-    (599, "6 4 0^20 2 4 0^6 2 4 0^16 4 0^8 2 4 0^3 2 6 4 0^5 4 0 end"),
-    (599, "6 4 2 4 0 2 4 0 4 0^21 2 4 0^12 2 6 4^3 0 2 0 end"),
-    (599, "4 2 0^28 2 4 0^3 4 2 4 0^14 2 4 0^15 2 4 0^12 4 8 0 end"),
-    (599, "2 0' 0^15 2 4 0^5 2^2 0^13 2 4 0^14 4 6 4 0^17 2 6 0 end"),
-    (599, "6 4 0^16 2 4 0^10 4 0^26 2 4 0^10 2 4 0^11 2 0^27 2 6 4 0^22 4 0 end"),
-    (599, "6 0^7 2 4 0^15 2 0^6 2 4 0^11 2 4 0^24 4 0 end"),
-    (599, "4 0^5 2 4 0^8 2 4 0^8 4 0^19 2 4 0^7 2 4 0 2 0 end"),
-    (599, "4 0^15 4 0^31 2 4 0^8 2 4 0^25 6 2^2 0 end"),
-    (599, "4^2 0^29 2 4 0^9 4 0^25 2 4 0^16 6 2^2 0 end"),
-    (599, "6 4 0^19 2 4 0^21 2 4 0^21 4 0^16 2 4 6 4 0^3 4 0 1 0 end"),
-    (599, "2 0' 0^13 2 4 0^16 4 0^13 6 4 0^7 4 0 1 0 end"),
-    (599, "4 0^7 2 4 0^18 4 0^28 2 4 0^20 4 2 4 0^2 2^2 4 6 4 0^7 4 0 end"),
-    (599, "4^2 0^7 2 4 0^8 4 0^10 2 4 0 2 4 0^13 6^2 0^2 6 4 0^11 4 0 end"),
-    (351, "6 0^26 2 4 6 4 0^13 2^2 6' 2 0 2 0^2 6 4 0^14 4 0 end"),
-]
 END = 10**9
 TM = "1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF"
 
@@ -127,25 +109,24 @@ def one_round(X, middle=60):
         assert L or t < 0, "middle too short"
 
 
-def shape(X):
-    """the list with every run of 6 or more zeros replaced by one sign"""
-    out = []
-    for x, g in groupby(X):
-        n = len(list(g))
-        out.append("counter" if x == (0, 0) and n >= 6 else (x, n))
-    return out
+def allowed(X, Y, modulus, low):
+    """is Y the list X with allowed changes of lengths?"""
+    x, y = ([(a, len(list(g))) for a, g in groupby(Z)] for Z in (X, Y))
+    return len(x) == len(y) and all(
+        a == b and (m == n or a == (0, 0) and min(m, n) >= low and (m - n) % modulus == 0)
+        for (a, m), (b, n) in zip(x, y))
 
 
-def from_blank(target, moves=3 * 10**6):
+def from_blank(target, first, moves=3 * 10**6):
     """the position of the run from blank tape where its right end is this list"""
-    L, R, t, B = [], [(END, 0), (1, 0)], 1, True
+    L, R, t, B = [], [(END, 0), (first, 0)], 1, True
     for n in range(moves):
         t, B = move(L, R, t, B)
         if t == 11 and 3 < len(L) < 8 and back(L, R, t, B) and L[-1] == 14 and strip8(R) == target:
             return n + 1, L, R
 
 
-def machine(L, t, R, limit=10**8):
+def machine(L, t, R, limit=10**9):
     """run the machine itself, state B, on the tape of a position (Pos.cfg in lean/Game.lean)"""
     rule = {}
     for s, r in zip("ABCDEF", TM.split("_")):
@@ -166,21 +147,30 @@ def machine(L, t, R, limit=10**8):
         at += d
 
 
-if __name__ == "__main__":
-    X = parse(CHAIN[0][1])
-    moves, L, R = from_blank(X)
-    print("the run from blank tape has the first list after", moves, "moves of the game")
+def check(c):
+    X = parse(c["first"])
+    # from blank tape this machine starts from the segments `1 end`, the twin (state B of this table) from `0 end`
+    moves, L, R = from_blank(X, 1 if c["start_state"] == "A" else 0)
     left_part = R[len(X):]                       # the middle and the front segment
-    for rounds, s in CHAIN[1:]:
+    for rounds, s in c["changes"]:
         for _ in range(rounds):
             X = one_round(X)
         Y = parse(s)
-        assert shape(X) == shape(Y), (show(X), s)
+        assert allowed(X, Y, c["modulus"], c["smallest_changed"]), (show(X), s)
         X = Y
     last, n = X, 0
     while X is not None:
         X = one_round(X)
         n += 1
-    print(f"{len(CHAIN) - 1} changes of lengths checked; the last list halts in round {n}")
-    print("the machine itself, on the tape of the run with the last list as its right end, halts after",
-          machine(L, 11, last[::-1] + left_part), "steps")
+    assert n == c["halts_in_round"]
+    steps = machine(L, 11, last[::-1] + left_part)
+    return (f"{'this machine' if c['start_state'] == 'A' else 'the twin'}, multiples of {c['modulus']}, runs of "
+            f"{c['smallest_changed']} or more: first list after {moves:,} moves, {len(c['changes'])} changes, "
+            f"halt in round {n}; the machine itself halts after {steps:,} steps")
+
+
+if __name__ == "__main__":
+    chains = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "chains.json")))
+    with Pool() as pool:
+        for line in pool.imap(check, chains):
+            print(line, flush=True)
