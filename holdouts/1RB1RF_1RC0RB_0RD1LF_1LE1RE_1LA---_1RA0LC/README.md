@@ -77,8 +77,8 @@ Rules for one frame, found with the simulator `c/rounds.cpp`, used in it, and pr
   - 2 <= p <= r - 1, separator 0 or nothing below: `L 0 a^p | a^r R` -> `L | a^(2p) s a^(r-p) R`, s = 1 for p even, 0 for p odd.
   - 2 <= p <= r - 1, separator 1^(2k+1): `L 1^(2k+1) a^p | a^r R` -> `L | a^(2p-1+k) s a^(r-p+1) R`, s = 0 for p even, 1 for p odd.
 
-Not covered: a right run used up first with two or more runs behind it, separators of an even number of ones,
-very short runs, and runs that nearly match.
+Not covered by these: a right run used up first with two or more runs behind it, separators of an even number of ones, very
+short runs, and runs that nearly match. The next section covers the first of these, for any number of runs.
 
 Together with `match_halts` the last rule gives `halt_before`: `a^(2p-1) 1 a^p D> 0 a^r R` with p >= 3 odd, r >= p and
 only blank further left halts. So a halt is prepared when a run is one pair shorter than twice its neighbour.
@@ -88,6 +88,40 @@ whole chain from a^11 counts as one). `./rounds ends 0 4500 20000` follows 4,500
 frames: 10 halt, 539 run for ever, 3,951 are open; many of them run together (4 different halts, 16 different endless
 runs), and all 4 halts are the match of `match_halts`. From blank tape, `./rounds run 3600 26045991512` passes 26,045,991,512 frames,
 26,012,398,766 of them (99.87%) by a proved rule, up to 53,738,104,949 pairs on the tape, without an end.
+
+### The whole run as a program on short lists of numbers (27 December 2026)
+
+Between two inner cycles the tape is `L a^p (11)^m C> 1 0 0 a^r R`. Each cycle takes two pairs from both runs and adds four to m.
+Then one of the runs has 0 or 1 pair left, and the separators next to it decide. The missing case turned out to be simple: when the
+right run is used up, the run of s pairs behind it joins the ones, and the cycles go on in the run after that (u pairs):
+
+| left in the right run | separators | pairs used on the left | m grows by | right run then |
+|---|---|---|---|---|
+| 0 | 0, 0 | 3 | s + 6 | u - 2 |
+| 0 | 0, 1 | 2 | s + 4 | u - 1 |
+| 1 | 0, 0 | 1 | s + 5 | u - 2 |
+| 1 | 0, 1 | 2 | s + 7 | u - 3 |
+| 1 | 1, 0 | 4 | s + 8 | u - 2 |
+| 1 | 1, 1 | 3 | s + 6 | u - 1 |
+
+With 0 left and a first separator 1 the run behind goes to the left side and all further runs are carried over.
+`py/gen_go.py` proves these pieces (`lean/GoRules.lean`), for every length and any tape further out.
+
+`lean/GoRun.lean` is the run as a program on these numbers, and `lean/GoProof.lean` proves that it follows the machine. A tape
+that no rule covers is handed to the verified run-length simulator of `tools/lean/TM/RLE.lean` until the next frame. That happens
+46 times in 2,113,619,106 frames. `lean/LongBound.lean` runs the program: **no halt in the first 10^27 steps** (`lean/check_long.sh`,
+compiled code, about 7 minutes). The steps are counted from below, so the true number is larger.
+
+Near misses on the way: at frame 2,455,453 the tape is `a^3896547 D> 0 a^3896545` with nothing else. With one pair fewer on the
+left it would run for ever (`match_odd_never`).
+
+### Jumping over equal rounds (27 December 2026)
+
+The run comes back again and again to `a^p D> 0 a^11` with nothing else, so it is a map on one number p. `py/jump.py`
+runs it with p + e in place of p and jumps over rounds that all change p by the same amount. At p near 10^12 one jump makes
+88,763,079 rounds of +234 each. But such stretches end when p has changed by a few percent, and in between the rounds are irregular
+for a long time, so the jumps do not carry the run much further than the plain program. Starts near 10^12, 10^30 and 10^60 gave
+neither a halt nor an endless run in 50 seconds each.
 
 ## Status
 
@@ -109,9 +143,8 @@ Open.
 
 ## Later
 
-1. Prove the rules for a right run that is used up first with two or more runs behind it.
-2. Use the rules to jump over many chains at once, and follow the run much further.
-3. Look for a relation between neighbouring runs in the run from blank tape that forces or excludes a match.
+1. Look for a relation between neighbouring runs in the run from blank tape that forces or excludes a match.
+2. Estimate from the map on p how likely a match is when p grows.
 
 ## Pages
 
@@ -124,6 +157,9 @@ Open.
 . /etc/profile.d/lean.sh && holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/lean/check.sh
 python3 holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/py/gen_rules.py > holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/lean/Rules.lean   # regenerate the pieces
 python3 holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/py/gen_ends.py > holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/lean/EndRules.lean
+python3 holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/py/gen_go.py > holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/lean/GoRules.lean
+holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/lean/check_long.sh    # 10^27 steps, about 7 minutes, needs leanc beside lean
+python3 holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/py/jump.py 163 60 1    # the map on p with jumps
 g++ -O2 -std=c++17 -o rounds holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/c/rounds.cpp && ./rounds check 1000000000
 python3 holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/py/chains.py 1000000000   # the chain rule on the run, ~30 s
 python3 holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/py/ends.py 1000000000     # how far back each transition reads
