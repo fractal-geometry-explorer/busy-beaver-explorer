@@ -118,7 +118,8 @@ row of words. S = `001010000` is `00 101 00 00`, so counters `(101)^c` and most 
 
 The conjecture "no row of 00 and 101 halts" is open; the family is not closed under the machine (words such as `1011010`
 appear by themselves), and with both extra words rows can halt:
-`00 00 1011010 101001011 00 101 1011010` does (no row of at most 6 of the four words does within 3*10^5 steps).
+`101001011 1011010 101001011 00 101 1011010` is the only one among the 5,460 rows of at most 6 of the four words
+(10^6 steps).
 
 **Few kinds of tape ends** (`c/tailkinds.cpp`). Cut the tape of the run anywhere right of the head. Call two right ends
 the same kind if no sampled context (left part, state, a few cells) halts within N steps with one and not with the other.
