@@ -13,7 +13,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The exact halting condition is proved in Lean, with a token model that covers every case. No halt in the first 2<sup>99</sup> steps by the kernel alone, in the first 2<sup>1593</sup> with <code>native_decide</code>, and in the first 2<sup>1,746,030</sup> with an exact C program that skips whole stages.",
+  "<b>The question is open.</b> The exact halting condition is proved in Lean, with a token model that covers every case. No halt in the first 2<sup>99</sup> steps by the kernel alone, in the first 2<sup>100000</sup> with <code>native_decide</code>, and in the first 2<sup>1,746,030</sup> with an exact C program that skips whole stages.",
   "<b>Where a halt would come from.</b> Each time the digits run out the tape is a list of gaps. Lean proves that a <i>safe</i> list, a condition a 9-state automaton checks, cannot halt before the digits run out again. So a halt needs an unsafe list first. The last one seen is at 2<sup>186</sup> steps; the 21,542 lists after it are all safe.",
   "<b>What a proof needs.</b> That every later list is safe too. How one list follows from the last is now known, but not a bound on how far the one odd gap made each time can travel. Since stage 64 it has always left at least 38% of the list between itself and the safe place. The general form of the lists is not enough for this: with five runs of the real list of stage 50 made a little longer, the machine halts."
  ],
@@ -84,6 +84,18 @@
    "title": "No halt in the first 2<sup>1593</sup> steps",
    "text": "The same simulator, evaluated by compiled code.",
    "where": "<code>runs_native</code>, <code>lean/FastRun.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The digits as one binary number",
+   "text": "Read the digits right of the head as a number T of W bits: one trip of the head is T &minus; 1. Every rule of the simulator that works on (gaps, ones, W, T), with one subtraction for up to 2<sup>W</sup> trips, is a run of the machine.",
+   "where": "<code>trips_word</code>, <code>cstep_sound</code>, <code>runs_of_far</code>, <code>lean/Binary.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 2<sup>100000</sup> steps",
+   "text": "That simulator from blank tape, evaluated by compiled code in 3 minutes. The shorter run to 2<sup>20000</sup> steps is part of the usual check.",
+   "where": "<code>runs_binary_big</code>, <code>lean/BinaryRunBig.lean</code>; <code>runs_binary</code>, <code>lean/BinaryRun.lean</code>"
   },
   {
    "level": "trusted",
@@ -203,6 +215,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---/lean/check.sh",
+  "holdouts/1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---/lean/check_big.sh      # no halt in 2^100000 steps, 3 minutes",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB--- 1000000000",
   "cd holdouts/1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB--- && g++ -O2 -std=c++17 -o oddgap c/oddgap.cpp && ./oddgap walk 12000 && ./oddgap change 50 | python3 py/changed_list.py"
  ],
@@ -226,7 +239,7 @@
    },
    {
     "level": "native",
-    "value": "2<sup>1593</sup> steps",
+    "value": "2<sup>100000</sup> steps",
     "text": "No halt, proved in Lean; the first 2<sup>99</sup> by the kernel alone."
    },
    {
@@ -357,6 +370,6 @@
   ]
  },
  "family": "base-4 counter with epochs",
- "summary": "A counter in epochs with a complete token model proved in Lean: it halts exactly when the head, moving left, meets two gaps 1 in a row. Digits 1^(2d+1) merge in 2^d trips, which gives exponential jumps. No halt in 2^99 steps (kernel), 2^1593 (native), 2^2694 (Python).",
+ "summary": "A counter in epochs with a complete token model proved in Lean: it halts exactly when the head, moving left, meets two gaps 1 in a row. Digits 1^(2d+1) merge in 2^d trips, which gives exponential jumps. No halt in 2^99 steps (kernel), 2^100000 (native), 2^2694 (Python).",
  "decision": "open"
 }

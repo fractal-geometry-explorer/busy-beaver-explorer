@@ -16,7 +16,8 @@ bbchallenge id 70273. One of the six-state holdouts whose halting from blank tap
 Open. Lean (`lean/`): a token model that covers every case (`Tokens.lean`): **the machine halts if and only if the token
 run reaches a frame in which the head, moving left, meets two gaps 1 in a row** (`halts_iff`, `mstep_none_iff`); the laws
 that let it jump exponentially far (`Jumps.lean`); a checked simulator built on them, with no halt in 2^99 steps by the
-kernel and in 2^1593 steps by `native_decide` (`FastRun.lean`); and **a halt needs an unsafe list of gaps**: from a stage
+kernel and in 2^1593 steps by `native_decide` (`FastRun.lean`); a faster one that keeps the digits as one binary number, with
+**no halt in 2^100000 steps** by `native_decide` (`Binary.lean`, `BinaryRunBig.lean`); and **a halt needs an unsafe list of gaps**: from a stage
 start with a safe list the machine cannot halt before the next stage start (`safe`, `unsafe_of_halt` in `Safe.lean`; "Stages"
 below). C (`c/stage.cpp`): no halt in 2^1,746,030 steps, and every list after stage 13 (2^186 steps) is safe. The overflow
 and epoch laws below are measured, not proved.
@@ -39,7 +40,9 @@ the halting pattern. Each time the digits are used up (99 times in 2^2160 steps)
 near end; in the run it moves one gap further out at a time and has always disappeared long before the far end, where the last
 gap is 1 or 7 at those times.
 
-**Stages** (`c/stage.cpp`; checked against `py/tokens.py` on the first 52 lists, 2^2,329 steps, not proved in Lean). A stage
+**Stages** (`c/stage.cpp`; checked against `py/tokens.py` on the first 52 lists, 2^2,329 steps).
+Its single rules on the number T below are proved in Lean (`cstep_sound` in `lean/Binary.lean`); the law from one list to the
+next is not. A stage
 starts when the digits are used up: right of the head are n ones and one last block `1^(2+2W)`. The next trip turns that block
 into W digits 0. Read the digits as a binary number T of W bits: a digit d is a 1 followed by d zeros, and the digit next to
 the head is the lowest. Then one trip is T - 1, and T starts at 2^W - 1. So
@@ -148,7 +151,8 @@ stage 13, at 2^186 steps.
 
 Token simulator (`py/tokens.py run`): 2^2160 steps in 50 seconds, 2^2694 steps in the longest run; at step 4.48·10^258 its
 tape, head and state are those of the independent chain2x run below (`py/tokens.py chain2x`). The same method checked in
-Lean: 2^1593 steps. C cell by cell (`tools/c/tmrun.c`): 2·10^10 steps (the overflows to n = 86 and the epoch change at
+Lean: 2^1593 steps, and with the digits as one binary number 2^100000 steps (`lean/check_big.sh`, 3 minutes; the first
+2^20000 are part of `check.sh`). C cell by cell (`tools/c/tmrun.c`): 2·10^10 steps (the overflows to n = 86 and the epoch change at
 7.84·10^9).
 
 ## Open questions
@@ -188,6 +192,7 @@ start, 8 right), 51 ones.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---/lean/check.sh
+holdouts/1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---/lean/check_big.sh      # 2^100000 steps, 3 minutes
 cd holdouts/1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---
 g++ -O2 -o stage c/stage.cpp && ./stage run 60
 diff <(python3 py/stages.py 40) <(./stage lists 40)   # the token simulator gives the same lists
