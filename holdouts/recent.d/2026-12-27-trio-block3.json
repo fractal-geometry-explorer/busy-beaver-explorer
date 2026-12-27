@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "proof",
+ "title": "The third layer: a base-3 counter that passes on the same kind of question",
+ "text": "For 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC, Lean proves for every width from 7 on what the next four words do: they count E visits in base 3 and are wiped by looks, and pass on to the tape behind an explicit word of looks and E visits of the same kind. The machine never halts if that tape answers this word in every width. The machine stays open.",
+ "rests": "kernel proof; the tape behind the third block is not proved",
+ "machines": [
+  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"
+ ]
+}

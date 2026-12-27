@@ -8,7 +8,7 @@ where to cut the tape, when to read the tape in).
 It is an exact simulator, not a reduced game: it keeps the whole tape and the exact number of steps. The leaps are
 checked by comparison with the machine and argued below. Proved in Lean: the counter left of the seam for every width
 (`lean/Clock.lean`), the rule for a full block of any length (`lean/FullBlock.lean`), and for the third machine the first
-twelve cells right of the seam and the four words after them (`lean/Prefix3.lean`, `lean/Digits3.lean`, below).
+twelve cells right of the seam and the four words after them and the next four words (`lean/Prefix3.lean`, `lean/Digits3.lean`, `lean/Block3.lean`, below).
 
 ## Result (25 December 2026)
 
@@ -168,7 +168,24 @@ the word `sched N`: `2N / 27` looks in `C`, then `W (2N % 27)`, then `2 (2N - f 
 blank tape the machine reaches width 3 after 1,998 steps with `Z = 0011 0001 0001` (`start3''`), and
 `machine3_of_sched` says it never halts if that tape answers `sched (2^k)` for every `k ≥ 3`. The 54 visit lemmas and
 the tables `W` and `f` are written by `digits3.py` (a symbolic run of each case with `Z` left open, checked by `rfl`).
-What the tape `Z` behind the block does is the third layer; it is not proved.
+What the tape `Z` behind the block does is the third layer, below.
+
+## The third layer of the third machine, in Lean (27 December 2026)
+
+`lean/Block3.lean` (kernel only) peels off four more words, for every width and whatever tape `R` stands behind them.
+From width 7 on they are a block `zb v` of four base-3 digits `0011 0001 0111` showing `v < 81`. It is asked with looks in
+`C` and visits in `E` and answers in the same kind, each back in `B`, so the tape behind gets a task of the same form:
+
+* An `E` visit adds 1 to `v`; at the overflow from 80 one `E` goes on into `R` (`zinc`, `zinc80`).
+* Looks wipe the block: from `zb u` it is `zb 0` after `f3 u` looks (at most 8), sending the visits `W3 u` (all in `E`, at most
+  five) into `R`; from `zb 0` every look goes on into `R` unchanged (`zpassC`, `zwipe`).
+
+In width `k` (`N = 2^k`, at least 7 so that the looks of the width are enough for any wipe) the block starts at
+`vst N = bE (N/2) % 81`, what the last width counted, and `R` sees `sched3 N`: `W3 (vst N)`, the remaining looks, and
+`bE N / 81` visits in `E` (`width3`). From blank tape the machine reaches width 7 after 48,182 steps with
+`R = 0110 0110 0000 0110 1100 0100 1100 01` behind the block (`start7`), and `machine3_of_sched3` says it never halts if
+that tape answers `sched3 (2^k)` for every `k ≥ 7`. The 81 + 1 + 120 visit lemmas and the tables `W3` and `f3` are written by
+`block3.py`. `R` is where the long block of this machine grows; that layer is not proved.
 
 ## Checks
 

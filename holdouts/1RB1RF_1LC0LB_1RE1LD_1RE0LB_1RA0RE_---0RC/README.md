@@ -633,7 +633,13 @@ of the `3 * 2^k` visits in `E`, two of each three go on in `F`. So the machine n
 digits and a top digit, for every width: `E` visits count in it and pass on one look in `C` per 27, `F` visits wipe it within
 six visits and then each go on as two visits in `E`. So the machine never halts if the tape behind, `0011 0001 0001`
 after 1,998 steps, answers an explicit word `sched (2^k)` of looks and `E` visits in every width, each coming back in `B`
-(`machine3_of_sched`). That third layer is open.
+(`machine3_of_sched`).
+
+[`Block3.lean`](../../tools/trio/lean/Block3.lean) (kernel only) peels off the next four words, four base-3 digits
+`0011 0001 0111`, for every width from 7 on: `E` visits count in them and pass on one `E` per 81, looks wipe them within
+eight looks and then go on unchanged. So the machine never halts if the tape behind, `0110 0110 0000 0110 1100 0100 1100 01`
+after 48,182 steps, answers an explicit word `sched3 (2^k)` in every width (`machine3_of_sched3`). That fourth layer, where
+the long block grows, is open.
 
 ## Pages
 

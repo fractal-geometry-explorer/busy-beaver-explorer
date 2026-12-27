@@ -275,6 +275,12 @@
    "where": "<code>machine3_of_sched</code>, <code>tools/trio/lean/Digits3.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "Four more words: a base-3 counter that asks the tape behind it the same kind of question",
+   "text": "From width 7 on, the next four words are four base-3 digits. Visits in E count in them and pass on one E per 81; looks in C wipe them within eight looks and then go on unchanged, for every width and whatever stands behind. So the machine never halts if the tape behind them (0110 0110 0000 0110 1100 0100 1100 01 after 48,182 steps) answers an explicit word of looks and E visits in every width.",
+   "where": "<code>machine3_of_sched3</code>, <code>tools/trio/lean/Block3.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "Related holdouts",
    "text": "The same table as 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.",

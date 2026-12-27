@@ -185,6 +185,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From width 3 on, the next four words are three base-3 digits and a top digit. Visits in E count in them and pass on one look in C per 27; visits in F wipe them within six visits and then each go on as two visits in E, for every width and whatever stands behind. So the machine never halts if the tape behind them (0011 0001 0001 after 1,998 steps) answers an explicit word of looks and E visits in every width, each coming back in B.</p>
         <p class="where"><code>machine3_of_sched</code>, <code>tools/trio/lean/Digits3.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Four more words: a base-3 counter that asks the tape behind it the same kind of question</h3>
+        <p>From width 7 on, the next four words are four base-3 digits. Visits in E count in them and pass on one E per 81; looks in C wipe them within eight looks and then go on unchanged, for every width and whatever stands behind. So the machine never halts if the tape behind them (0110 0110 0000 0110 1100 0100 1100 01 after 48,182 steps) answers an explicit word of looks and E visits in every width.</p>
+        <p class="where"><code>machine3_of_sched3</code>, <code>tools/trio/lean/Block3.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
