@@ -60,6 +60,7 @@ Automata tried (none closes):
 - `py/charge_life.py`: the token rules as arithmetic (`check N`) and the charge tracker (`run N`), section "The charge life cycle".
 - `py/charge_closure.py`: the closed set over charge skeletons, `python3 py/charge_closure.py 8 2 10 2000`.
 - `lean/Tokens.lean`: the token machine, `good_step`, `good_no_halt` and the charge table (`ch_*`).
+- `lean/Replay.lean`, `lean/Law.lean`, `lean/Long.lean`, `lean/Leg*.lean`, `lean/check_long.sh`, `c/legs.c`, `py/legs.py`: section "The block rules are the machine, in Lean".
 - `c/plant.c`: the token machine in C with scar planting, `./plant 1.3e11 2e8 dump.txt` (about 25 minutes); `py/plant_tapes.py dump.txt` turns the planted configurations that reached Danger into tapes and `c/tmfrom.c` runs them on the machine, `./tmfrom 20000000000 < tapes.txt` (section "Planted scars").
 - `py/race_counters.py` and `c/race.c`: the two-counter record of scar lives, the search for a linear potential, and the scan of every real stop at a defect (section "The race as two counters"; commands in the file headers).
 - `c/hunt.c` and `py/hunt_verify.py`: the same scan with checkpoints, `LR_CKPT=dir ./hunt 1e15`, and the checkpoint check (section "The long run").
@@ -148,8 +149,7 @@ checked against the tape in 15 runs by `py/start_tapes.py`. Every earlier count 
 **Lean** (`lean/Tokens.lean`, kernel, no library): the token machine as a function `Tok.step`; `good_step`: from a
 configuration with closed blocks even, gaps even, c odd at S and g odd at D, one step gives such a configuration again
 or starts from the shape `Danger` (S at a defect (k >= 2, 0) whose next chain is a lone 1 followed by a finite gap);
-`good_no_halt`: such a configuration does not halt at the next step. So, given the token replay (checked, not
-proved), **the machine can only halt after reaching Danger**; the whole parity law is the statement "Danger never
+`good_no_halt`: such a configuration does not halt at the next step. So, given the token replay (proved since 27 December, `lean/Replay.lean`), **the machine can only halt after reaching Danger**; the whole parity law is the statement "Danger never
 happens".
 
 **Charges.** Call a token *charged* when its length is in the irregular class: a closed block 0 mod 4 (including the
@@ -214,7 +214,7 @@ stands at a defect (k >= 2, 0) followed by a chain (k2 >= 3, z2 finite), it copi
 scar closes or Danger. `./plant 1.3e11 2e8 dump.txt` (about 25 minutes):
 
 - The real run to 1.3·10^11 macro steps, **2,014,990,151,678 steps**: no Danger, no halt (token rules, which were
-  checked against the tape to 3·10^8 steps). No scar is born after step 5,052,416,949.
+  proved in Lean since 27 December, `lean/Replay.lean`). No scar is born after step 5,052,416,949.
 - 1,043 planted scars: 1,014 closed, **11 reached Danger**, 18 still open after 2·10^8 macro steps. Danger came
   13 to 5,181 macro steps after planting when a third charge sat next to the birth (usually an even defect chain),
   and 41,623 to 33,971,805 macro steps after planting when a charge had to travel to a long-lived scar. Where no
@@ -289,8 +289,7 @@ the 18 pairs were. This is a count, not a rate estimate: one event is too few fo
 `c/hunt.c` is the scan of `c/race.c` with checkpoints; `LR_CKPT=dir ./hunt 1e15` logs every stop at a defect, every
 visit to a scar, Danger and a halt, and `py/hunt_verify.py` checks a checkpoint (shape, block and gap parities).
 **No Danger and no halt up to step 1,000,000,000,000,025** (64,516,133,226,686 stops, 2 to 10·10^9 steps per second; the run
-stopped there on 25 December, at its target). This is a run of the token machine, so it rests on the token rules (checked against the
-tape to 3·10^8 steps). It answers three questions asked on 23 December.
+stopped there on 25 December, at its target). This is a run of the token machine, whose rules are proved in Lean since 27 December (`lean/Replay.lean`). It answers three questions asked on 23 December.
 
 - **Do scars keep being born? Yes, five so far**, at steps 137,524, 72,148,456, 5,052,416,949, 4,136,645,775,715 (gap 6)
   and 31,292,405,146,860 (gap 2). All closed with no charge beside them.
@@ -381,6 +380,19 @@ Started in state F (not A), the table of [`1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1R
 
 So rules proved for one run can be reused for the other. The two starts differ, and the runs did not meet in 5·10^8 steps, so this does not
 tie the two halting questions. All pairs of this kind: [`two-starts`](../two-starts/README.md).
+
+## The block rules are the machine, in Lean (27 December 2026)
+
+Until now the token machine was tied to the Turing machine by a check over 3·10^8 steps. Now it is proved (kernel only).
+
+- `lean/Replay.lean`: the token machine again, in a form that compiles to fast code (`next`: one move and its number of steps). `next_sound`: from every configuration of blocks, gaps and chains for which there is a move, the Turing
+  machine makes exactly that move in exactly that number of steps. The step counts are those of the table in "The charge life cycle".
+- `lean/Law.lean`: `no_halt_without_danger`. If the run from blank tape never comes to the shape *danger* (C on a chain of two or more ones that touches a lone 1 with a gap behind it), the machine never halts. This is the parity law of
+  `lean/Tokens.lean`, now a statement about the machine itself. The converse is not proved: in the simulations nearly every danger leads to a halt.
+- `lean/Long.lean`: **no halt within 1,115,995,988,860 steps** (before: 10^9). Nine legs of 8·10^9 moves each (`lean/Leg1.lean` to `lean/Leg9.lean`), evaluated by compiled code (`native_decide`), about 15 steps a move. `c/legs.c` and `py/legs.py` write the legs;
+  the C program only suggests where each leg ends, Lean computes every leg itself. Check: `lean/check_long.sh` (about an hour of processor time, two legs at once).
+
+So the C runs of the token machine, up to 10^15 steps, now rest on the C code alone and no longer on the token rules.
 
 ## Pages
 

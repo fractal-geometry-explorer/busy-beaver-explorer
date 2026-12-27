@@ -1,6 +1,6 @@
 /-
-  Token machine of 1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE (abstract level; the link to the Turing machine is
-  checked by simulation, `python3 py/charge_life.py check 3e8`, not proved here).
+  Token machine of 1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE (abstract level; `Replay.lean` proves the
+  same moves for the Turing machine).
 
   A configuration: kind D (state D reading 0) or S (C reading a 1 after a right move); L = closed blocks of 1s,
   nearest first (single-0 separators; missing blocks count as 0); c = open block left of the head; g = head gap
