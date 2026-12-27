@@ -17,16 +17,16 @@
   "<b>Where a halt would come from.</b> Only D reading a 1 halts, and D is entered only from C reading a 0; so <code>C&gt;0 1</code> halts (<code>halt_C</code>). In the run D always reads a 0."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "not estimated",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "A hierarchical counter of periodic regions (q-run, s-run, runs of 10) that is rebuilt from time to time; the halt needs C to read 0 then D to read 1 (D always reads 0 in the run), but the round-trip rule on the regions is not written, so there is nothing to randomize.",
-  "proof": "No random model yet.",
-  "basis": "status claims 'The halting situation', 'Growth and rebuilding' and the open item (next step: the exact rule of one round trip on the regions)",
+  "asof": "27 December 2026",
+  "log10_p_ever": -20.0,
+  "p_ever": "below about 10^-20 (heuristic, extrapolated)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "receding",
+  "model": "The run is a map of ten rules on two lists of run lengths. From random starting lists it halts early or not at all: of 4,000,000 starts with up to 8 runs a side, 7.4% halt, 937 of them between 316 and 1,000 rules and 8 later (none between 3,200 and 15,000 rules). Longer random lists take longer to settle, and then the rate falls in the same way. The rate falls by a factor of about 100 each time the age grows by a factor of 3; each blank-tape run has passed 10^10 rules, so the figure is an extrapolation over seven powers of ten, taken with a wide margin.",
+  "proof": "A proof needs a description of the settled tapes that the ten rules keep. Sets of 5 or 8 neighbouring run lengths taken from the real runs do not close.",
+  "basis": "c/odds.cpp in the folder of 1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF, 27 December 2026; none of 1,500 random starts halted between 316 and 10^8 rules",
   "confidence": "medium"
  },
  "claims": [
@@ -102,6 +102,13 @@
    "title": "DeepMind's PR 93 engine does not carry over",
    "text": "This is the table of 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF started in state B: up to renaming, DeepMind's busycoq PR 93 table T3 with E1 changed. Four of PR 93's 18 basic rules change (Lean proves the changed forms in that machine's folder), and the change breaks the engine for every start.",
    "where": "<code>holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF/README.md</code>"
+  },
+  {
+   "level": "heuristic",
+   "tag": "ODDS",
+   "title": "A halt gets much rarer with age",
+   "text": "From 4,000,000 random short starting tapes this table halts early or not at all: 7.4% halt, 8 of them after 1,000 rules and none after 3,200 (of the list rules, up to 15,000 rules followed); none of 1,500 tapes followed for 10<sup>8</sup> rules halted late. This machine has run far longer. Disorder is what kills: with 8 neighbouring run lengths changed at random, about 1 tape in 10 of the run from blank tape halts, however long the tape is, but the rules have never built such a place by themselves. A measurement, not a proof.",
+   "where": "<code>holdouts/1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF/c/odds.cpp</code>"
   },
   {
    "level": "open",

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A counter that almost never catches up",
+ "text": "1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD can only halt if a small counter catches up with a number that grows by 9/8 or 3/2 in every pass. Lean now proves that this is rare: among any 8^j starting numbers in a row from N on, at most a share of 100/N lets the counter catch up within j passes. For numbers as large as the one after 30 million passes that is at most one in 10^2,411,280.",
+ "rests": "The map of the machine, proved in Lean before, and exactly equal remainders over blocks of starting numbers (kernel only). It counts starting numbers and does not decide the machine.",
+ "machines": [
+  "1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD"
+ ]
+}

@@ -56,6 +56,38 @@ there for every tape describe that table, and a halt means meeting one local pat
 followed there for 5·10<sup>9</sup> steps. See
 [that machine's section](../1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF/README.md#eleven-rules-and-what-a-halt-seems-to-need-27-december-2026).
 
+## How likely a halt is (27 December 2026)
+
+**Result (computed, not proved): a halt gets much rarer with age. A run of this table that has not halted after a few
+thousand rules has, as far as can be measured, settled for good.** The four machines with this table are far beyond that
+age. All numbers use the ten list rules proved in the folder of
+[`1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF`](../1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF/README.md#the-tape-as-two-lists-of-run-lengths-27-december-2026).
+
+Random starting tapes in all four modes (`c/odds.cpp`, `starts`), and how many of those still running halt at each age:
+
+| age in rules | up to 8 runs a side, 4,000,000 tapes | up to 40 runs a side, 100,000 tapes |
+|---|---|---|
+| 10 to 32 | 55,544 (1.4%) | 1,332 (1.3%) |
+| 32 to 100 | 184,305 (4.7%) | 7,585 (7.7%) |
+| 100 to 316 | 53,512 (1.4%) | 15,439 (17%) |
+| 316 to 1,000 | 937 (0.025%) | 12,610 (17%) |
+| 1,000 to 3,160 | 8 (0.0002%) | 1,970 (3%) |
+| 3,160 to 10,000 | 0 | 53 (0.09%) |
+| later | 0, up to 15,000 rules | 0, up to 100,000 rules |
+
+Of 20,000 short tapes followed for 3·10^6 rules and 1,500 followed for 10^8, none halted after rule 1,000. A longer random
+tape takes longer to settle, and then the rate falls in the same way.
+
+**The danger does not come from short tapes, it comes from disorder.** Take a tape of this machine's run and change a few
+neighbouring runs (`changes D`). With 8 runs changed about 1 tape in 10 halts, and that share is the same on a tape of 56
+runs (8.0%), 416 runs (9.3%) and 4,128 runs (10.6%). With one run changed it is 0.6% or less. So what protects the real run is that its
+rules never build such a disordered place: its tapes are 20 to 120 periodic pieces, however long they get.
+
+**No proof came out of it.** Random tapes put together only from pieces of 5 neighbouring runs seen in the four real runs did not halt (0 of
+1,000, 3·10^6 rules each), but they make new pieces, and after one or two rounds of adding those some tapes halt; with 8 neighbours the same happens. The
+real runs themselves still make new pieces of 5 at a steady rate, one or two thousand for each factor 3 in age (lengths from
+12 up taken modulo 12). An invariant has to describe the settled tapes in a longer-range way.
+
 ## Check
 
 ```sh
@@ -64,6 +96,7 @@ holdouts/1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF/lean/check_big.sh   # 2·10^1
 python3 holdouts/1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF/py/route.py        # rewrites lean/Route.lean
 python3 holdouts/1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF/py/rules.py        # rewrites lean/Rules.lean
 python3 holdouts/1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF/py/turns.py 1.2e7 L  # the tape at the left-end turns
+g++ -O3 -march=native -fopenmp -o odds holdouts/1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF/c/odds.cpp && ./odds starts 4000000 1.5e4 8 && ./odds changes D   # 2 minutes
 ```
 
 ## Start B of a PR 93 neighbour table (22 November 2026)

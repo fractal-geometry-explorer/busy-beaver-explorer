@@ -107,6 +107,27 @@ then has more than 891,286,000 bits and the counter is above 715,000,000, so the
 The deepest run known before was computed, not proved: 10^294,824 steps.
 `lean/check.sh` does the same for 2^20 rounds (`million_rounds`). A bounded run says nothing about later rounds.
 
+## How rarely the counter runs out (27 December 2026)
+
+**Lean (`rare`, `lean/Rare.lean`, kernel).** Fix the counter k ≥ 1. For every j and every N ≥ 2: of any 3^j numbers m in a row
+from N on, **at most a share (1/2)^k halts within j machine steps**. The general theorem is `tools/lean/TM/WalkShare.lean`, shared by the five
+open machines of this kind.
+
+**Why.** The number m moves the counter −1 when 3 divides m and +1 otherwise. Over 3^j numbers in a row these remainders are exact dice for j rounds. Take a factor x
+such that the average of x^(step) over one throw is at most 1. Then x^height cannot grow on average, so at most a share x^height ever comes
+down to 0. Here the height is the counter k, and the best x is exactly 1/2, the root of 2x² + 1 = 3x.
+
+**It is nearly exact.** The walk goes down by one at a time, so the long-run share is the best x to the power of the height. Counting
+agrees ([`py/rare_count.py`](../1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/py/rare_count.py) in the folder of Antihydra, for all five machines):
+
+| height | share after 10 rounds, all 59,049 starts followed | after 200 rounds, from fair dice | proved bound |
+|---|---|---|---|
+| 1 | 0.4700 | 0.50000 | 0.50000 |
+| 2 | 0.2164 | 0.25000 | 0.25000 |
+| 5 | 0.0128 | 0.03125 | 0.03125 |
+
+After the long run proved above the counter is about 7.15·10⁸. For a counter that high the share is below one in 10^215,000,000. This counts starting numbers. It does not say which kind the one number of the real run is, so the machine stays open.
+
 ## Pages
 
 - [`pages/holdouts/1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC/explainer.html`](../../pages/holdouts/1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC/explainer.html)

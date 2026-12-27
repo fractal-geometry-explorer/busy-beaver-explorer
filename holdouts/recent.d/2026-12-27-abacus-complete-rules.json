@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "An abacus machine: exact halting condition, and a halt is no longer expected",
+ "text": "1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF is now a proved rule list on block sizes with no exceptions: it halts exactly when that list stops. A halt needs small blocks side by side, and the run has not had them since its first few hundred visits of the left end; the closest approach keeps widening. The page used to call a halt likely. It stays open.",
+ "rests": "Lean kernel; the outlook is a measurement",
+ "machines": [
+  "1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF"
+ ]
+}

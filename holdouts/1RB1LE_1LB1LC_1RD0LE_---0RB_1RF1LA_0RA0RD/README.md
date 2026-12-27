@@ -97,6 +97,19 @@ n = 1.4·10^9 is of order 10^-4: probviously non-halting.
 
 **Open:** whether it halts.
 
+## A wide tape takes long to write (Lean, 27 Dec 2026)
+
+`lean/Width.lean`: a 1 in cell i of either side takes at least i steps from blank tape (`TM.PowSieve.time_ge`). `J` is
+DeepMind's `next` with a whole even sweep `F_even d (2j+k) b c` to `F_even (d+j) k (b+3j) c` (`sweep`) and a whole run
+of odd hub states `E true (2j+3) b c` to `E true 3 (b+6j) c` (`odd_run`) in one step; `reach` says every state `J`
+reaches is the configuration of a step of the run from blank tape, and `E_last` puts the last 1 of a hub state
+`lastE` cells right of the head. `runs_of_reachW`: if `J` reaches such a state (within 100 steps after `k`), the
+machine runs that many steps without halting. `no_halt_native` (in `check.sh`): 10^5 steps of `J`, 10^2700 steps.
+**`no_halt_long`** (`lean/Long.lean`, `native_decide`, `lean/check_long.sh`, compiled code, about 20 minutes):
+1.2·10^7 steps of `J` reach a hub state whose last 1 is more than 10^320000 cells out, so the machine does not halt in
+its first 10^320000 steps (the proved bound was 10^7). Without the two jumps the width grows only linearly; with them
+it has 27,488 digits after 10^6 steps of `J` and 82,264 after 3·10^6.
+
 ## For later
 
 - Derive the even map in closed form (the nested block rules mod 4 suggest a recursion on the 2-adic digits of n).
@@ -118,6 +131,7 @@ holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD/lean/check_big.sh      # abou
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD/lean/check.sh
+holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD/lean/check_long.sh    # 10^320000 steps, about 20 minutes
 cd holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD && python3 py/gen_rules.py | diff - lean/Rules.lean
 gcc -O2 -o /tmp/rle_test c/rle_test.c && /tmp/rle_test 1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD 300000
 gcc -O2 -o /tmp/orbit c/orbit.c && /tmp/orbit 30000000000

@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Antihydra and four relatives: how often the counter runs out",
+ "text": "Five open machines, Antihydra (1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA) among them, are safe as long as a counter has not run out, and the remainders of a growing number move that counter. Lean now proves for how many starting numbers it can run out: each unit of the counter cuts the share by a fixed factor, 34/55 for Antihydra and 1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA, 1/2 for 1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC, and 0.335 for 1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB and 1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---. Counting shows that these factors are the true ones up to 0.0002.",
+ "rests": "The maps of the five machines, proved in Lean before, exactly equal remainders over blocks of starting numbers, and a weight that cannot grow on average (kernel only). It counts starting numbers and decides none of the five.",
+ "machines": [
+  "1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA",
+  "1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA",
+  "1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC",
+  "1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB",
+  "1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---"
+ ]
+}

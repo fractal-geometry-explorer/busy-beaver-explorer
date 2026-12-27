@@ -19,6 +19,10 @@ proves (`lean/Wave.lean`, `halts_iff`) that it halts exactly when a digit iterat
 carry wave leaves the tape carrying 2^t - 2. This is the mirror image of the proved reduction of
 [`1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF`](../1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF/README.md).
 
+**No halt in the first 10^32 steps** (native, 27 December 2026, section "Steps and the memoized run in Lean"): the
+memoized run of the wave map, written and proved in Lean, counts at least 1.386·10^32 steps in its first 1.02·10^15
+cycles.
+
 ## What it does
 
 At every moment the head, in state A, is at the left end of the tape (12,927 times in the first 10^9 steps), the tape
@@ -91,8 +95,8 @@ a halt exactly when the other halts. The cycles around the wave (two waves of va
 here, one of value x + 61 behind four fixed digits there) and the starting digits differ, so this does not make the
 two halting problems equivalent.
 
-Next steps: the step count of each cycle (to turn cycles into steps); a memo with shared nodes (C++), to push
-`py/fast.py` past its 14th exit.
+Next steps: a memo with shared nodes, to push past the 14th exit (the step count of each cycle is now in Lean, section
+"Steps and the memoized run in Lean").
 
 ## Deep run and halting odds (7 December 2026)
 
@@ -120,11 +124,53 @@ about 3.5 bits per exit, **about 4·10^-17 from here on** (heuristic; the mirror
 reached 29 exits). The question is Collatz-like as for the mirror: a proof would have to keep the values that leave
 the tape away from 2^t - 2.
 
+## Steps and the memoized run in Lean (27 December 2026)
+
+Three files on top of `lean/Wave.lean` turn the cycle count into steps and jump over cycles the way `py/fast.py` does.
+Everything except the final evaluation is checked by the kernel with the standard axioms.
+
+* `lean/Steps.lean`: every piece of a cycle with a lower bound on its steps (`RGe c c' n`: `c` reaches `c'` in at least
+  `n` steps). Only the zigzags are counted: `k` zigzags in a digit cost at least `2k(n + k)` steps (`zig` costs
+  `2j + 11`), so a wave with `n` ones in a digit costs at least `zc n = 2⌊n/2⌋(⌊n/2⌋ + n mod 2)` there. `nextC` is
+  `next` with the cost of the cycle (60 for its start plus the two waves), and `nextC_ge` proves it.
+* `lean/Digits.lean`: the wave in digit form, as in `py/model.py` (`fw c D`: a wave arriving with carry `c` at the first
+  digit; odd value `a`: the digit becomes `a/2 + 4` and the next gains `a/2 + 1`; even: the digit becomes `a/2 + 1` and
+  the wave goes on with carry `a/2 - 1`). `nextC_eq`: a cycle is the wave with carry 4 followed by the wave with
+  carry 0, with the same cost.
+* `lean/Fast.lean`: the memoized run. `wv c L` is a wave on the lowest digits `L` only; it stops inside them (passing
+  an amount on to the next digit) or passes them with a carry. A record (`PR`) says that `n` waves on `L` all stop
+  inside `L` except the last, which passes; `PR_full` turns it into `n` waves of the whole list whatever the higher
+  digits are. `exM` builds the record of `low ++ [d]` from records of `low` and keeps them in a hash map; `memo_ok`
+  proves that the map only ever holds true records (it is cleared when it holds 4,000,000). `evM` jumps from one wave
+  that passes all digits to the next, and `steps_ne_of_evM` turns a finished run into a step bound from blank tape.
+
+`lean/BoundFast.lean` (`no_halt_far : steps (10^32) init ≠ none`) runs `evM` over the first 14 waves that pass all
+digits with `native_decide`: 2,034,818,867,038,832 waves (1.02·10^15 cycles, the same exits as `py/fast.py`) and at least
+138,625,723,615,921,862,694,583,727,978,298 steps. It takes about 6 minutes with compiled code loaded and about 7 GB
+of memory:
+
+```sh
+. /etc/profile.d/lean.sh && holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD/lean/check_big.sh
+```
+
+| exits | waves | steps (lower bound) |
+|---|---|---|
+| 8 | 23,406,667 | 1.32·10^16 |
+| 10 | 28,235,347,469 | 1.89·10^22 |
+| 12 | 1,607,378,266,344 | about 10^25 |
+| 13 | 211,947,042,051,147 | 1.73·10^30 |
+| 14 | 2,034,818,867,038,832 | 1.39·10^32 |
+
+The bound only counts the zigzags, so the true step counts are somewhat larger. The 15th exit is beyond the reach of the
+memo (`py/fast.py` found none in 25 more minutes).
+
 ## Results
 
 - `tools/c/tmrun.c` as above: the block-list shape at every left-end visit in state A (trusted).
 - Lean (`lean/Wave.lean`): `halts_iff`, halting is equivalent to the digit iteration reaching `none` (kernel).
 - Lean (`lean/Blank.lean`): no halt in 10^7 steps; C (`tools/c/triage.c`): none in 10^9.
+- Lean (`lean/BoundFast.lean`, `no_halt_far`): no halt in 10^32 steps (native; the step counts and the memoized run in
+  `lean/Steps.lean`, `lean/Digits.lean`, `lean/Fast.lean` are kernel).
 
 ## First look
 

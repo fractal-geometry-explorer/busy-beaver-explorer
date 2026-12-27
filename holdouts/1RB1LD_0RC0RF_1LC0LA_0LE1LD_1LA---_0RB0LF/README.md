@@ -153,27 +153,79 @@ doublings since have none (a chance of about 1 in 70 if the rate held), so the s
 rarer, slowly, while those below 100 are not. Reading the
 counts as a power law (about 20·(x/100)^2.3 states with second block ≤ x per doubling) gives of the order of
 0.01 halting lists per doubling. That is a guess from a fit, not a bound, but it is not a sum that converges:
-**the machine looks more likely to halt than not, and far beyond any run**: an even chance of a halt needs
-something like 2^70 events or more, and the ones on the tape grow by 2.9 per event.
+the machine looked more likely to halt than not. **This estimate is withdrawn (27 December 2026)**: the fit does not
+reach down to the blocks a halt needs, and those become rarer and rarer. See "The complete rule list" below.
 
-**Not done.** The step count of an event (so the run is stated in events, not steps); the exact rules outside
-the domain other than the halt at 5 (only the table above). After a later value 3 with a block after it, the
+**Not done here** (the rules outside the domain are done since 27 December, see "The complete rule list"). The step count
+of an event (so the run is stated in events, not steps); the exact rules outside the domain other than the halt at 5. After a later value 3 with a block after it, the
 machine starts a left-end visit of its own on the blocks to the right, the finished blocks staying behind `000`;
 the same rules hold there until that inner first block is down to 2, and what happens then is not decoded. A
 later value 2 merges two blocks.
 
+## The complete rule list (27 December 2026)
+
+The event map leaves out the lists with small blocks, which are the ones that can halt. Followed in smaller pieces the
+tape needs no exceptions. Left of the head is a list of finished blocks with any gaps between them, right of it a list
+of blocks with single 0s between them, and the head is in one of three phases: D on the 0 before a block, F or C on the
+first cell of a run of m ones. Write `g` for the zeros just left of the head.
+
+| phase | case | what happens |
+|---|---|---|
+| D | no finished block, or g ≥ 2 | one 1 is written g − 2 cells from the finished blocks (touching for g = 2: that block grows); F on the rest of the block, 3 zeros behind |
+| D | g = 1 | the way back: the nearest finished block gets one more and goes to the right side; D on the 0 beyond it |
+| D | **g = 0, a finished block right behind** | **halts** |
+| F | m ≥ 1 | C on the other m − 1 ones, one more zero behind |
+| F | m = 0 | the next block loses its first 1: F on the rest, two more zeros behind (at the right end: C on blank tape) |
+| C | m = 0 | all zeros behind become ones and join the next block; the nearest finished block loses its last 1; back to D beyond it (if it was a single 1, a new 1 is written one cell further left instead, and C goes on) |
+| C | m ≥ 2, or a single 0 behind | the last of the m ones becomes a 0, the next block gets 2; back to D |
+| C | m = 1, more zeros behind | that 1 moves one cell left; C on the next block, which gets 2 |
+
+`lean/Complete.lean` (kernel) has the list as `next`, proves every rule for all sizes and all tapes (`next_sound`), and:
+
+- **`halts_iff`: the machine halts from blank tape exactly when the rule list, started from the blocks 7 and 2, stops.**
+- `next_none_iff`: it stops only in the case g = 0, that is, when D stands on a 0 with a block directly on each side.
+
+`py/complete.py check` compares the rules with the machine on random tapes (162,587 rules, 2,921 halts, no mismatch).
+
+**A halt needs small blocks, and the run has left them far behind.** Until the first block is used up (it is cut by
+3 at each visit, down to a 2, which vanishes), the first two blocks x, y change by themselves. The second value turns
+bad (0, 1, 2, 3 or 5) on the way from only 53 pairs with x < 2,000, y < 200 (`complete.py pairs`): x is 1, 4, 7, 16, 43 or 124 and y is
+at most 79. The other way to a bad value is a row of tiny blocks further right. So look at each moment when a first block has vanished and the
+new first block has at most 124 ones: how small is the second block? On the run from blank tape (`c/halt_rate.cpp`, `halt_rate real 32`,
+2 minutes):
+
+| visits | smallest second block | at most 79 | at most 640 |
+|---|---|---|---|
+| up to 2^8 | 6 | 15 | 40 |
+| 2^8 to 2^12 | 97 | 0 | 42 |
+| 2^12 to 2^16 | 263 | 0 | 6 |
+| 2^16 to 2^20 | 455 | 0 | 1 |
+| 2^20 to 2^24 | 593 | 0 | 1 |
+| 2^24 to 2^28 | 4,369 | 0 | 0 |
+| 2^28 to 2^32 | 17,023 | 0 | 0 |
+
+The reason is that a first block x takes about log<sub>3</sub> x visits to be used up, and on each of them the second
+block takes in two thirds of what the first one passes on. Starting from large blocks both cannot end small.
+
+Random starts say the same (`halt_rate 8 14 4e8 1`; four random blocks, run until the ones on the tape have doubled):
+the share of runs that halt is 0.9% for about 2^8 ones, 0.17% for 2^9, 0.03% for 2^10, and for 2^11 and 2^12 293 of 8,416,523 and 31 of
+5,637,476. None of 70,615 halted for 2^14. Different starts often run into the same list later on, so these are not independent samples.
+
+The steady near misses in the table of the section above are real, but they are moments when the first block is already 1, 4 or 7 and the
+second is 20 to 100. For a halt the second has to be at most 5, and that does not get more likely with time.
+None of this paragraph is a proof: rows of tiny blocks can be written down that halt.
+
 ## Status
 
-Open; the event map above suggests a halt, far beyond any run. Kernel: the halting configurations, no halt in 10^4 steps (10^7 native), the travelling-0 rule `c_shift`,
+Open; a halt now looks very unlikely (see "The complete rule list"). Kernel: the halting configurations, no halt in 10^4 steps (10^7 native), the travelling-0 rule `c_shift`,
 the deal `deal` and j deals at once (`Deal.lean`, `deals`), **the event map** (`EventMap.lean`: `visit_sound`,
 `start`, `not_halts_of_run`) and the halt at a later value 5 (`visitHalts_sound`, `halts_of_reach`). Halting needs E to read a 1. CTL (K = 2..5) and
 NGramCPS (widths 2-8, -H, -U) fail.
 
 ## For later
 
-The event map and the halt at a later value 5 are proved. Left: the other rows of the table (a later value 3,
-2 or 1) as Lean rules, so that "the machine halts iff the map reaches a list of the table" becomes a theorem. A
-halt hunt by iteration is hopeless at the measured rate (each event is already one step of the map, and the
+The event map and the halt at a later value 5 are proved, and the complete rule list covers every other case. Left: a
+proof that two small blocks never meet at the left end again. A halt hunt by iteration is hopeless at the measured rate (each event is already one step of the map, and the
 blocks' base-3 digits are used up one visit at a time); a way to jump over whole cascades of the first block
 would be needed.
 

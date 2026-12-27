@@ -3,7 +3,7 @@
  "prs": [],
  "kind": "analysis",
  "title": "Why the old tape keeps being used up in time",
- "text": "For the four holdouts that follow the table of 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA: reading any old tape of the usual tokens is a finite graph, and it writes at least twice as many digits as it reads when the digits stand apart. So the certificate has growing room deep in the tape, and only the first dozen tokens are close. All four stay open.",
+ "text": "For the four holdouts that follow the table of 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA: reading any old tape of the usual tokens is a finite graph, and it writes at least twice as many digits as it reads when the digits stand apart. Later epochs do not keep their digits that far apart, so this does not settle them. All four stay open.",
  "rests": "script",
  "machines": [
   "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA",

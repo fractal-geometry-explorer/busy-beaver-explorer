@@ -1,0 +1,21 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "Eleven sweepers: only one way to halt is left",
+ "text": "Eleven holdouts follow one map on words of digits. Lean now proves that a halt needs a round whose front, the part that is out of step, gets through almost the whole last block of digits. A slow loss of visits, which was the open point before, is ruled out. In 1,500 rounds the front never passed more than a few digits of that block, which then has more than 1,800. All eleven stay open: no proof is known that the digits never line up.",
+ "rests": "Lean, kernel only",
+ "machines": [
+  "1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA",
+  "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA",
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---",
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---"
+ ]
+}

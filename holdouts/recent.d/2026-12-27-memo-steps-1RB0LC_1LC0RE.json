@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "A proved Hashlife run: no halt in 10^32 steps",
+ "text": "Lean already reduced 1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD to a map on lists of digits. Now every cycle of the map also carries a lower bound on its steps, and a Hashlife-style run of the map, which builds the effect of the lowest digits from that of fewer digits and keeps it in a hash map, is proved correct. Run over its first 1.02*10^15 cycles it shows that the machine does not halt in the first 10^32 steps; the best earlier bound, from a simulator, was 1.44*10^18 steps. The machine stays open.",
+ "rests": "Lean, kernel for the reduction, the step counts and the memoized run; the final run is evaluated with native_decide",
+ "machines": [
+  "1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD"
+ ]
+}

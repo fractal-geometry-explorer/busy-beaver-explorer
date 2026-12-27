@@ -1,0 +1,619 @@
+import Machine
+
+/-!
+# The round map, from the table of the machine
+
+The tape is two binary counters around `1 0 B>`.
+
+* `Lw len k`: the left counter, `len` digits, lowest digit next to the head; read from the head outwards a digit 1 is
+  `0 1` and a digit 0 is `1 1`; beyond the digits one more `1`, then blank tape.  It counts down.  The map below keeps
+  its deficit `D = 2^len - 1 - k` instead of `k`, a much smaller number.
+* `Ew w c T`: `w + 1` digits, lowest first, each digit in one cell and two 0s between two digits, then `T`.
+  It counts up.  `rc m` is the counter `m` on blank tape.
+* `gp p c i m`: a counter of `i + 1` digits in front of a gap (one 0 longer if `p`), a digit 1 and the counter `m`.
+* `BC len k r`: the head in state B between the two, `r` the right side.
+
+`cyc` is one count (left minus one, right plus one), `turn` what happens when the left counter is 0, and `r1`, `r2`,
+`r34` and `r5` what happens when a right counter in front of a gap is full.  `Z L v` is the configuration with the left counter at 0
+and `v` on the right; `rnd` computes the next such configuration, and `rnd_spec` proves it, with a bound on the number
+of steps.
+
+This is one round of the counter model of busycoq's `Eqv_SOC23PairsShort.v` (and of `coq/SOC23Model.v` in the folder of
+1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---), with X = v + 1.  Here it is proved from the table, with step counts.
+-/
+
+namespace H114206
+
+namespace RoundMap
+
+open TM
+
+/-- `a` reaches `b` in at least `n` steps. -/
+def ReachN (n : Nat) (a b : Config) : Prop := ∃ t, n ≤ t ∧ steps t a = some b
+
+theorem ReachN.trans' {m n : Nat} {a b c : Config} (h1 : ReachN m a b) (h2 : ReachN n b c) : ReachN (m + n) a c := by
+  obtain ⟨t1, l1, h1⟩ := h1
+  obtain ⟨t2, l2, h2⟩ := h2
+  exact ⟨t1 + t2, by omega, TM.steps_seq trans h1 h2⟩
+
+theorem ReachN.mono {m n : Nat} {a b : Config} (h : ReachN m a b) (hn : n ≤ m) : ReachN n a b := by
+  obtain ⟨t, l, h⟩ := h
+  exact ⟨t, by omega, h⟩
+
+theorem reachN_of {t n : Nat} {a b : Config} (h : steps t a = some b) (hn : n ≤ t) : ReachN n a b := ⟨t, hn, h⟩
+
+theorem pow_succ' (w : Nat) : 2 ^ (w + 1) = 2 * 2 ^ w := by rw [Nat.pow_succ, Nat.mul_comm]
+
+/-! ## Moves of the head through a block -/
+
+theorem rep_three (b : Bool) (n : Nat) (s : Tape) : rep n [b, b, b] s = rep (3 * n) [b] s := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [rep_succ, ih, show 3 * (n + 1) = 3 * n + 1 + 1 + 1 by omega]; rfl
+
+theorem rep_two (b : Bool) (n : Nat) (s : Tape) : rep n [b, b] s = rep (2 * n) [b] s := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [rep_succ, ih, show 2 * (n + 1) = 2 * n + 1 + 1 by omega]; rfl
+
+theorem rep_one_cons (b : Bool) (n : Nat) (s : Tape) : rep n [b] (cons b s) = cons b (rep n [b] s) :=
+  rep_app_comm n [b] s
+
+/-- Two 0s. -/
+def z2 (T : Tape) : Tape := cons false (cons false T)
+
+theorem A_left (n : Nat) (L R : Tape) :
+    steps n ⟨rep n [true] L, cons true R, .A⟩ = some ⟨L, cons true (rep n [true] R), .A⟩ :=
+  TM.steps_congr trans (Nat.mul_one n)
+    (cross_l trans (u := [true]) (w := [true]) (v := [true]) (s := 1) (fun _ _ => rfl) n L R)
+
+theorem C_left (n : Nat) (L R : Tape) :
+    steps n ⟨rep n [true] L, cons true R, .C⟩ = some ⟨L, cons true (rep n [false] R), .C⟩ :=
+  TM.steps_congr trans (Nat.mul_one n)
+    (cross_l trans (u := [true]) (w := [true]) (v := [false]) (s := 1) (fun _ _ => rfl) n L R)
+
+theorem B_pairs (n : Nat) (L R : Tape) :
+    steps (n * 2) ⟨L, rep (2 * n) [true] R, .B⟩ = some ⟨rep n [false, true] L, R, .B⟩ := by
+  rw [← rep_two]
+  exact cross_r trans (u := []) (w := [true, true]) (v := [false, true]) (s := 2) (fun _ _ => rfl) n L R
+
+theorem B_ones (n : Nat) (L R : Tape) :
+    steps (n * 3) ⟨L, rep n [true, false, false] R, .B⟩ = some ⟨rep (3 * n) [true] L, R, .B⟩ := by
+  rw [← rep_three]
+  exact cross_r trans (u := []) (w := [true, false, false]) (v := [true, true, true]) (s := 3) (fun _ _ => rfl) n L R
+
+/-- B crosses `t` digits 1, turns at a 0 and comes back to the `1` left of the head's `0`. -/
+theorem into (t : Nat) (Y r : Tape) :
+    steps (6 * t + 2) ⟨cons false (cons true Y), rep t [true, false, false] (cons false r), .B⟩
+      = some ⟨Y, cons true (cons true (rep (3 * t) [false] (cons true r))), .A⟩ := by
+  refine TM.steps_congr trans (a := t * 3 + (3 * t + 2)) (by omega) (TM.steps_seq trans (B_ones t _ _) ?_)
+  cases t with
+  | zero => rfl
+  | succ t =>
+    rw [show 3 * (t + 1) = 3 * t + 2 + 1 by omega]
+    refine TM.steps_congr trans (a := 1 + ((3 * t + 2) + 2)) (by omega)
+      (TM.steps_seq trans (c' := ⟨rep (3 * t + 2) [true] (cons false (cons true Y)), cons true (cons true r), .C⟩) rfl ?_)
+    refine TM.steps_seq trans (C_left (3 * t + 2) _ _) ?_
+    rfl
+
+/-- One count: the left counter loses 1, the right one gains 1. -/
+theorem cyc (a t : Nat) (l r : Tape) :
+    steps (4 * a + 6 * t + 6)
+      ⟨cons false (cons true (rep a [true, true] (cons false (cons true l)))),
+        rep t [true, false, false] (cons false r), .B⟩
+      = some ⟨cons false (cons true (rep a [false, true] (cons true (cons true l)))),
+        rep t [false, false, false] (cons true r), .B⟩ := by
+  refine TM.steps_congr trans (a := (6 * t + 2) + (2 * a + (2 + (a + 1) * 2))) (by omega)
+    (TM.steps_seq trans (into t _ _) ?_)
+  rw [rep_two, rep_three]
+  refine TM.steps_seq trans (A_left (2 * a) _ _) ?_
+  refine TM.steps_seq trans (c' := ⟨cons true (cons true l), rep (2 * (a + 1)) [true] (rep (3 * t) [false] (cons true r)), .B⟩)
+    ?_ (B_pairs (a + 1) _ _)
+  rw [show 2 * (a + 1) = 2 * a + 1 + 1 by omega, rep_succ, rep_succ, rep_one_cons]
+  rfl
+
+/-- The left counter is 0: it is refilled, and the right counter, plus one, gets a digit 1 in front. -/
+theorem turn (L t : Nat) (r : Tape) :
+    steps (4 * L + 6 * t + 7) ⟨cons false (cons true (rep L [true, true] (cons true blank))),
+        rep t [true, false, false] (cons false r), .B⟩
+      = some ⟨cons false (cons true (rep L [false, true] (cons true blank))),
+        cons true (rep t [false, false, false] (cons true r)), .B⟩ := by
+  refine TM.steps_congr trans (a := (6 * t + 2) + ((2 * L + 1) + (2 + (L + 1) * 2))) (by omega)
+    (TM.steps_seq trans (into t _ _) ?_)
+  rw [rep_two, rep_three, show rep (2 * L) [true] (cons true blank) = rep (2 * L + 1) [true] blank from rep_one_cons _ _ _]
+  refine TM.steps_seq trans (A_left (2 * L + 1) _ _) ?_
+  refine TM.steps_seq trans (c' := ⟨cons true blank, rep (2 * (L + 1)) [true] (cons true (rep (3 * t) [false] (cons true r))), .B⟩)
+    ?_ (B_pairs (L + 1) _ _)
+  rw [show 2 * (L + 1) = 2 * L + 1 + 1 by omega, rep_one_cons, rep_one_cons]
+  rfl
+
+/-- A full right counter in front of a gap of two 0s. -/
+theorem ov (h : Nat) (l r : Tape) :
+    steps (6 * h + 6) ⟨cons false (cons true l), rep h [true, false, false] (cons true (cons true (z2 r))), .B⟩
+      = some ⟨cons true (cons true l), rep (3 * h + 3) [true] (cons false r), .B⟩ := by
+  refine TM.steps_congr trans (a := h * 3 + (4 + (3 * h + 2))) (by omega) (TM.steps_seq trans (B_ones h _ _) ?_)
+  refine TM.steps_seq trans (c' := ⟨rep (3 * h) [true] (cons false (cons true l)),
+    cons true (cons true (cons true (cons false r))), .A⟩) rfl ?_
+  refine TM.steps_seq trans (A_left (3 * h) _ _) ?_
+  rw [rep_add]
+  show some (⟨cons true (cons true l), cons true (rep (3 * h) [true] (cons true (cons true (cons false r)))), .B⟩ : Config) = _
+  rw [← rep_one_cons]
+  rfl
+
+theorem r1 (a : Nat) (l r : Tape) :
+    steps (18 * a + 8) ⟨cons false (cons true l), rep (2 * a) [true, false, false] (cons true (cons true (z2 r))), .B⟩
+      = some ⟨cons false (cons true (rep (3 * a) [false, true] (cons true (cons true l)))), cons true (cons false r), .B⟩ := by
+  refine TM.steps_congr trans (a := (6 * (2 * a) + 6) + (3 * a + 1) * 2) (by omega)
+    (TM.steps_seq trans (ov (2 * a) _ _) ?_)
+  rw [show 3 * (2 * a) + 3 = 2 * (3 * a + 1) + 1 by omega, rep_add]
+  exact B_pairs (3 * a + 1) _ _
+
+theorem r2 (a : Nat) (l r : Tape) :
+    steps (18 * a + 18) ⟨cons false (cons true l), rep (2 * a + 1) [true, false, false] (cons true (cons true (z2 r))), .B⟩
+      = some ⟨cons false (cons true (rep (3 * a + 2) [false, true] (cons true (cons true l)))), cons false r, .B⟩ := by
+  refine TM.steps_congr trans (a := (6 * (2 * a + 1) + 6) + (3 * a + 3) * 2) (by omega)
+    (TM.steps_seq trans (ov (2 * a + 1) _ _) ?_)
+  rw [show 3 * (2 * a + 1) + 3 = 2 * (3 * a + 3) by omega]
+  exact B_pairs (3 * a + 3) _ _
+
+/-- A full right counter in front of a gap of three 0s: the head passes the gap. -/
+theorem past (h : Nat) (l r : Tape) :
+    steps (3 * h + 9) ⟨cons false (cons true l),
+        rep h [true, false, false] (cons true (cons false (cons true (z2 r)))), .B⟩
+      = some ⟨cons false (cons true (rep (3 * h + 3) [true] (cons false (cons true l)))), r, .B⟩ := by
+  refine TM.steps_congr trans (a := h * 3 + 9) (by omega) (TM.steps_seq trans (B_ones h _ _) ?_)
+  rw [show 3 * h + 3 = 3 * h + 1 + 1 + 1 by omega]
+  rfl
+
+theorem r5 (a : Nat) (l r : Tape) :
+    steps (6 * a + 12) ⟨cons false (cons true l),
+        rep (2 * a + 1) [true, false, false] (cons true (cons false (cons true (z2 r)))), .B⟩
+      = some ⟨cons false (cons true (rep (3 * a + 3) [true, true] (cons false (cons true l)))), r, .B⟩ := by
+  rw [rep_two, show 2 * (3 * a + 3) = 3 * (2 * a + 1) + 3 by omega]
+  exact TM.steps_congr trans (by omega) (past (2 * a + 1) l r)
+
+/-- As `past`, with an even number of digits: the head comes back once more, after `t` digits 1 of the next counter. -/
+theorem r34 (a t : Nat) (l r : Tape) :
+    steps (18 * a + 6 * t + 20) ⟨cons false (cons true l),
+        rep (2 * a) [true, false, false] (cons true (cons false (cons true (z2 (rep t [true, false, false] (cons false r)))))), .B⟩
+      = some ⟨cons false (cons true (rep (3 * a + 1) [false, true] (cons true (cons true l)))),
+        cons true (rep t [false, false, false] (cons true r)), .B⟩ := by
+  refine TM.steps_congr trans (a := (3 * (2 * a) + 9) + ((6 * t + 2) + ((3 * (2 * a) + 3) + (2 + (3 * a + 2) * 2)))) (by omega)
+    (TM.steps_seq trans (past (2 * a) _ _) (TM.steps_seq trans (into t _ _) ?_))
+  rw [rep_three]
+  refine TM.steps_seq trans (A_left (3 * (2 * a) + 3) _ _) ?_
+  refine TM.steps_seq trans (c' := ⟨cons true (cons true l), rep (2 * (3 * a + 2)) [true]
+    (cons true (rep (3 * t) [false] (cons true r))), .B⟩) ?_ (B_pairs (3 * a + 2) _ _)
+  rw [show 2 * (3 * a + 2) = (3 * (2 * a) + 3) + 1 by omega, rep_one_cons, rep_one_cons]
+  rfl
+
+/-! ## The counters as numbers -/
+
+def Lw : Nat → Nat → Tape
+  | 0, _ => cons true blank
+  | n + 1, k => cons (k % 2 == 0) (cons true (Lw n (k / 2)))
+
+def Ew : Nat → Nat → Tape → Tape
+  | 0, c, T => cons (c % 2 == 1) T
+  | w + 1, c, T => cons (c % 2 == 1) (z2 (Ew w (c / 2) T))
+
+def rc (m : Nat) : Tape := Ew m m blank
+
+def BC (len k : Nat) (r : Tape) : Config := ⟨cons false (cons true (Lw len k)), r, .B⟩
+
+/-- The left counter at 0, `v` on the right. -/
+def Z (L v : Nat) : Config := BC L 0 (rc v)
+
+theorem Lw_dec : ∀ (len k : Nat), k + 1 < 2 ^ len → ∃ a l,
+    Lw len (k + 1) = rep a [true, true] (cons false (cons true l)) ∧
+      Lw len k = rep a [false, true] (cons true (cons true l))
+  | 0, k, h => by simp at h
+  | len + 1, k, h => by
+    rw [pow_succ'] at h
+    rcases Nat.mod_two_eq_zero_or_one k with hk | hk
+    · refine ⟨0, Lw len (k / 2), ?_, ?_⟩
+      · simp [Lw, show (k + 1) % 2 = 1 by omega, show (k + 1) / 2 = k / 2 by omega]
+      · simp [Lw, hk]
+    · obtain ⟨a, l, h1, h2⟩ := Lw_dec len (k / 2) (by omega)
+      refine ⟨a + 1, l, ?_, ?_⟩
+      · simp only [Lw, show (k + 1) % 2 = 0 by omega, show (k + 1) / 2 = k / 2 + 1 by omega, h1]; rfl
+      · simp only [Lw, hk, h2]; rfl
+
+theorem Lw_zero : ∀ len : Nat, Lw len 0 = rep len [true, true] (cons true blank)
+  | 0 => rfl
+  | len + 1 => by simp only [Lw, Nat.zero_div, Lw_zero len]; rfl
+
+/-- `s` digits 1 below the digits of `k`. -/
+theorem Lw_ones (len k : Nat) : ∀ s : Nat, Lw (len + s) ((k + 1) * 2 ^ s - 1) = rep s [false, true] (Lw len k)
+  | 0 => by simp
+  | s + 1 => by
+    have hp : 0 < (k + 1) * 2 ^ s := Nat.mul_pos (by omega) (Nat.two_pow_pos s)
+    have e : (k + 1) * 2 ^ (s + 1) = 2 * ((k + 1) * 2 ^ s) := by rw [pow_succ', Nat.mul_left_comm]
+    rw [show len + (s + 1) = (len + s) + 1 by omega, e]
+    simp only [Lw, show (2 * ((k + 1) * 2 ^ s) - 1) % 2 = 1 by omega,
+      show (2 * ((k + 1) * 2 ^ s) - 1) / 2 = (k + 1) * 2 ^ s - 1 by omega, Lw_ones len k s]
+    rfl
+
+theorem Lw_full (len : Nat) : Lw len (2 ^ len - 1) = rep len [false, true] (cons true blank) := by
+  have := Lw_ones 0 0 len
+  rwa [Nat.zero_add, Nat.zero_add, Nat.one_mul] at this
+
+theorem le_push {len D : Nat} (s : Nat) (h : D < 2 ^ len) : (2 * D + 1) * 2 ^ s + 2 ^ s ≤ 2 ^ (len + 1 + s) := by
+  have := Nat.mul_le_mul_right (2 ^ s) (show 2 * D + 1 + 1 ≤ 2 ^ (len + 1) by rw [pow_succ']; omega)
+  rwa [← Nat.pow_add, Nat.add_mul _ 1, Nat.one_mul] at this
+
+/-- `s` digits 1, a digit 0, the digits of `2^len - 1 - D`. -/
+theorem Lw_push (len D s : Nat) (h : D < 2 ^ len) :
+    Lw (len + 1 + s) (2 ^ (len + 1 + s) - 1 - (2 * D + 1) * 2 ^ s)
+      = rep s [false, true] (cons true (cons true (Lw len (2 ^ len - 1 - D)))) := by
+  have e : 2 ^ (len + 1 + s) - 1 - (2 * D + 1) * 2 ^ s = (2 * (2 ^ len - 1 - D) + 1) * 2 ^ s - 1 := by
+    rw [show 2 * (2 ^ len - 1 - D) + 1 = 2 ^ (len + 1) - (2 * D + 1) by rw [pow_succ']; omega, Nat.sub_mul, ← Nat.pow_add]
+    omega
+  rw [e, Lw_ones]
+  simp only [Lw, show 2 * (2 ^ len - 1 - D) % 2 = 0 by omega, show 2 * (2 ^ len - 1 - D) / 2 = 2 ^ len - 1 - D by omega]
+  rfl
+
+theorem Lw_zeros (len k : Nat) : ∀ s : Nat, Lw (len + s) (k * 2 ^ s) = rep s [true, true] (Lw len k)
+  | 0 => by simp
+  | s + 1 => by
+    rw [← Nat.add_assoc, pow_succ', Nat.mul_left_comm]
+    simp only [Lw, Nat.mul_mod_right, Nat.mul_div_right _ (show 0 < 2 by omega), Lw_zeros len k s]
+    rfl
+
+/-- `s` digits 0, a digit 1, the digits of `2^len - 1 - D`. -/
+theorem Lw_pushz (len D s : Nat) (h : D < 2 ^ len) :
+    Lw (len + 1 + s) (2 ^ (len + 1 + s) - (2 * D + 1) * 2 ^ s)
+      = rep s [true, true] (cons false (cons true (Lw len (2 ^ len - 1 - D)))) := by
+  have e : 2 ^ (len + 1 + s) - (2 * D + 1) * 2 ^ s = (2 * (2 ^ len - 1 - D) + 1) * 2 ^ s := by
+    rw [show 2 * (2 ^ len - 1 - D) + 1 = 2 ^ (len + 1) - (2 * D + 1) by rw [pow_succ']; omega, Nat.sub_mul, ← Nat.pow_add]
+  rw [e, Lw_zeros]
+  simp only [Lw, show (2 * (2 ^ len - 1 - D) + 1) % 2 = 1 by omega,
+    show (2 * (2 ^ len - 1 - D) + 1) / 2 = 2 ^ len - 1 - D by omega]
+  rfl
+
+theorem Ew_inc : ∀ (w c : Nat) (T : Tape), c + 1 < 2 ^ (w + 1) → ∃ t z,
+    Ew w c T = rep t [true, false, false] (cons false z) ∧
+      Ew w (c + 1) T = rep t [false, false, false] (cons true z)
+  | 0, c, T, h => by
+    obtain rfl : c = 0 := by simp at h; omega
+    exact ⟨0, T, rfl, rfl⟩
+  | w + 1, c, T, h => by
+    rw [pow_succ'] at h
+    rcases Nat.mod_two_eq_zero_or_one c with hc | hc
+    · refine ⟨0, z2 (Ew w (c / 2) T), ?_, ?_⟩
+      · simp [Ew, hc]
+      · simp [Ew, show (c + 1) % 2 = 1 by omega, show (c + 1) / 2 = c / 2 by omega]
+    · obtain ⟨t, z, h1, h2⟩ := Ew_inc w (c / 2) T (by omega)
+      refine ⟨t + 1, z, ?_, ?_⟩
+      · simp only [Ew, hc, h1]; rfl
+      · simp only [Ew, show (c + 1) % 2 = 0 by omega, show (c + 1) / 2 = c / 2 + 1 by omega, h2]; rfl
+
+theorem Ew_full (T : Tape) : ∀ w : Nat,
+    Ew w (2 ^ (w + 1) - 1) T = rep w [true, false, false] (cons true T)
+  | 0 => rfl
+  | w + 1 => by
+    have h := pow_succ' (w + 1)
+    have h2 := Nat.two_pow_pos (w + 1)
+    simp only [Ew, show (2 ^ (w + 1 + 1) - 1) % 2 = 1 by omega,
+      show (2 ^ (w + 1 + 1) - 1) / 2 = 2 ^ (w + 1) - 1 by omega, Ew_full T w]
+    rfl
+
+theorem z2_blank : z2 blank = blank := by unfold z2; simp only [cons_false_blank]
+
+theorem Ew_pad1 : ∀ (w m : Nat), m < 2 ^ (w + 1) → Ew (w + 1) m blank = Ew w m blank
+  | 0, m, h => by
+    have : m / 2 = 0 := by simp at h; omega
+    simp only [Ew, this]
+    show cons _ (z2 (cons false blank)) = _
+    rw [cons_false_blank, z2_blank]
+  | w + 1, m, h => by
+    rw [pow_succ'] at h
+    rw [Ew, Ew_pad1 w (m / 2) (by omega)]; rfl
+
+theorem Ew_pad (w m : Nat) (h : m < 2 ^ (w + 1)) : ∀ j : Nat, Ew (w + j) m blank = Ew w m blank
+  | 0 => rfl
+  | j + 1 => by
+    have : 2 ^ (w + 1) ≤ 2 ^ (w + j + 1) := Nat.pow_le_pow_right (by omega) (by omega)
+    rw [← Nat.add_assoc, Ew_pad1 _ _ (by omega), Ew_pad w m h j]
+
+theorem lt_two_pow_succ (m : Nat) : m < 2 ^ (m + 1) :=
+  Nat.lt_trans Nat.lt_two_pow_self (by rw [pow_succ']; have := Nat.two_pow_pos m; omega)
+
+/-- `rc m` in any width that holds `m`. -/
+theorem rc_eq (w m : Nat) (h : m < 2 ^ (w + 1)) : rc m = Ew w m blank := by
+  unfold rc
+  rcases Nat.le_total w m with hw | hw
+  · have := Ew_pad w m h (m - w); rwa [show w + (m - w) = m by omega] at this
+  · have := Ew_pad m m (lt_two_pow_succ m) (w - m); rw [show m + (w - m) = w by omega] at this; exact this.symm
+
+theorem rc_step (m : Nat) : rc m = cons (m % 2 == 1) (z2 (rc (m / 2))) := by
+  have h := lt_two_pow_succ m
+  rw [rc_eq (m + 1) m (by rw [pow_succ']; omega), rc_eq m (m / 2) (by omega)]; rfl
+
+/-- A counter of `i + 1` digits, a gap (one 0 longer if `p`), a digit 1, the counter `m`. -/
+def gp (p : Bool) (c i m : Nat) : Tape :=
+  Ew i c (bif p then cons false (cons true (z2 (rc m))) else cons true (z2 (rc m)))
+
+theorem rot0 (i : Nat) (T : Tape) : cons false (rep i [false, false, false] T) = rep i [false, false, false] (cons false T) :=
+  rep_rotate i [false] [false, false, false] [false, false, false] rfl T
+
+theorem Ew_zero (T : Tape) : ∀ i : Nat, Ew i 0 T = cons false (rep i [false, false, false] T)
+  | 0 => rfl
+  | i + 1 => by simp only [Ew, Nat.zero_div, Ew_zero T i]; rfl
+
+theorem Ew_one (T : Tape) : ∀ i : Nat, Ew i 1 T = cons true (rep i [false, false, false] T)
+  | 0 => rfl
+  | i + 1 => by simp only [Ew, show 1 / 2 = 0 from rfl, Ew_zero]; rfl
+
+theorem rc_even (m : Nat) : ∀ i : Nat, rc ((2 * m + 1) * 2 ^ i) = rep i [false, false, false] (cons true (z2 (rc m)))
+  | 0 => by
+    rw [Nat.pow_zero, Nat.mul_one, rc_step, show (2 * m + 1) % 2 = 1 by omega, show (2 * m + 1) / 2 = m by omega]; rfl
+  | i + 1 => by
+    rw [pow_succ', Nat.mul_left_comm, rc_step, Nat.mul_mod_right, Nat.mul_div_right _ (by omega), rc_even m i]; rfl
+
+theorem rc_ones (m : Nat) : ∀ i : Nat, rc ((2 * m + 1) * 2 ^ i - 1) = rep i [true, false, false] (cons false (z2 (rc m)))
+  | 0 => by
+    rw [Nat.pow_zero, Nat.mul_one, Nat.add_sub_cancel, rc_step, Nat.mul_mod_right, Nat.mul_div_right _ (by omega)]; rfl
+  | i + 1 => by
+    have hp : 0 < (2 * m + 1) * 2 ^ i := Nat.mul_pos (by omega) (Nat.two_pow_pos i)
+    rw [pow_succ', Nat.mul_left_comm, rc_step, show (2 * ((2 * m + 1) * 2 ^ i) - 1) % 2 = 1 by omega,
+      show (2 * ((2 * m + 1) * 2 ^ i) - 1) / 2 = (2 * m + 1) * 2 ^ i - 1 by omega, rc_ones m i]; rfl
+
+theorem gp0_one (i m : Nat) : cons true (rc ((2 * m + 1) * 2 ^ i)) = gp false 1 i m := by
+  rw [rc_even]; exact (Ew_one _ i).symm
+
+theorem gp0_zero (i m : Nat) : cons false (rc ((2 * m + 1) * 2 ^ i)) = gp false 0 i m := by
+  rw [rc_even]; exact (Ew_zero _ i).symm
+
+theorem gp1_one (i m : Nat) : cons true (cons false (rc ((2 * m + 1) * 2 ^ i))) = gp true 1 i m := by
+  rw [rc_even, rot0]; exact (Ew_one _ i).symm
+
+/-! ## Runs of counts -/
+
+theorem count1 (len k w c : Nat) (T : Tape) (hk : k + 1 < 2 ^ len) (hc : c + 1 < 2 ^ (w + 1)) :
+    ReachN 1 (BC len (k + 1) (Ew w c T)) (BC len k (Ew w (c + 1) T)) := by
+  obtain ⟨a, l, h1, h2⟩ := Lw_dec len k hk
+  obtain ⟨t, z, h3, h4⟩ := Ew_inc w c T hc
+  unfold BC
+  rw [h1, h2, h3, h4]
+  exact reachN_of (cyc a t l z) (by omega)
+
+theorem counts (len k w c : Nat) (T : Tape) : ∀ n : Nat, k + n < 2 ^ len → c + n < 2 ^ (w + 1) →
+    ReachN n (BC len (k + n) (Ew w c T)) (BC len k (Ew w (c + n) T))
+  | 0, _, _ => ⟨0, by omega, rfl⟩
+  | n + 1, hk, hc => by
+    have h1 := counts len (k + 1) w c T n (by omega) (by omega)
+    have h2 := count1 len k w (c + n) T (by omega) (by omega)
+    rw [show k + 1 + n = k + (n + 1) by omega] at h1
+    exact h1.trans' h2
+
+theorem fill (len D i m : Nat) (p : Bool) (c : Nat) (hc : c ≤ 1) (h : D + (2 ^ (i + 1) - 1 - c) < 2 ^ len) :
+    ReachN 0 (BC len (2 ^ len - 1 - D) (gp p c i m)) (BC len (2 ^ len - 1 - (D + (2 ^ (i + 1) - 1 - c)))
+      (rep i [true, false, false] (cons true
+        (bif p then cons false (cons true (z2 (rc m))) else cons true (z2 (rc m)))))) := by
+  have hp := pow_succ' i
+  have hp2 := Nat.two_pow_pos i
+  have h1 := counts len (2 ^ len - 1 - (D + (2 ^ (i + 1) - 1 - c))) i c
+    (bif p then cons false (cons true (z2 (rc m))) else cons true (z2 (rc m))) (2 ^ (i + 1) - 1 - c) (by omega) (by omega)
+  rw [show 2 ^ len - 1 - (D + (2 ^ (i + 1) - 1 - c)) + (2 ^ (i + 1) - 1 - c) = 2 ^ len - 1 - D by omega,
+    show c + (2 ^ (i + 1) - 1 - c) = 2 ^ (i + 1) - 1 by omega, Ew_full] at h1
+  exact h1.mono (Nat.zero_le _)
+
+/-- With a counter on blank tape at the right, the left counter goes down to 0. -/
+theorem toZ (len k v : Nat) (h : k < 2 ^ len) : ReachN k (BC len k (rc v)) (Z len (v + k)) := by
+  have hv := lt_two_pow_succ (v + k)
+  have := counts len 0 (v + k) v blank k (by omega) hv
+  rw [Nat.zero_add, ← rc_eq (v + k) v (by omega)] at this
+  exact this
+
+/-! ## The round map on numbers -/
+
+/-- `force x f = f x`; Lean's kernel evaluates `x` to a numeral before it goes on. -/
+def force {α : Type} (x : Nat) (f : Nat → α) : α :=
+  match x with
+  | 0 => f 0
+  | n + 1 => f (Nat.succ n)
+
+theorem force_eq {α : Type} (x : Nat) (f : Nat → α) : force x f = f x := by cases x <;> rfl
+
+/-- `i` plus the number of digits 0 at the end of `m > 0`, if that is below `2^j`.  (The kernel's own arithmetic has no
+fast `Nat.log2`.) -/
+def tz : Nat → Nat → Nat → Nat
+  | 0, i, _ => i
+  | j + 1, i, m => bif m % 2 ^ 2 ^ j == 0 then force (i + 2 ^ j) fun i => force (m / 2 ^ 2 ^ j) fun m => tz j i m
+    else tz j i m
+
+/-- The number of digits 0 at the end of `m`, if there are less than `2^20`; most runs are short. -/
+def tz0 (m : Nat) : Nat := bif m % 2 ^ 32 == 0 then tz 20 0 m else tz 5 0 m
+
+attribute [irreducible] tz0
+
+/-- `K i m'` for `m = (2 m' + 1) 2^i`.  The runs of equal digits are long, so they are taken off at once; the result of
+`tz0` is checked here and not proved. -/
+def split {α : Type} (K : Nat → Nat → Option α) (m : Nat) : Option α :=
+  force m fun m => force (tz0 m) fun i => force (m / 2 ^ (i + 1)) fun m' =>
+    bif (2 * m' + 1) * 2 ^ i == m then K i m' else none
+
+theorem split_spec {α : Type} (K : Nat → Nat → Option α) {r : α} {m : Nat} (h : split K m = some r) :
+    ∃ i m', K i m' = some r ∧ m = (2 * m' + 1) * 2 ^ i ∧ 2 * m' + 1 ≤ m := by
+  simp only [split, force_eq] at h
+  generalize tz0 m = i at h
+  cases hb : (2 * (m / 2 ^ (i + 1)) + 1) * 2 ^ i == m with
+  | false => rw [hb] at h; cases h
+  | true =>
+    rw [hb] at h
+    have e := eq_of_beq hb
+    exact ⟨i, _, h, e.symm, Nat.le_trans (Nat.le_mul_of_pos_right _ (Nat.two_pow_pos i)) (Nat.le_of_eq e)⟩
+
+/-- The counter `gp p c i m` on the right, the left counter at `2^len - 1 - D`: the next `Z L v`, or `none` (the left
+counter is too small, which on the orbit is the corner `v = 2^L - 1` where the machine halts, by the Coq proof; or the
+fuel is spent). -/
+def go : Nat → Nat → Nat → Bool → Nat → Nat → Nat → Option (Nat × Nat)
+  | 0, _, _, _, _, _, _ => none
+  | f + 1, len, D, p, c, i, m =>
+    force (D + (2 ^ (i + 1) - 1 - c)) fun D =>
+    bif Nat.blt D (2 ^ len) then
+      bif p then
+        bif i % 2 == 0 then
+          force (len + 1 + (3 * (i / 2) + 1)) fun len => force ((2 * D + 1) * 2 ^ (3 * (i / 2) + 1)) fun D =>
+            split (go f len D false 1) (m + 1)
+        else
+          force (len + 1 + (3 * (i / 2) + 3)) fun len =>
+            force (m + (2 ^ len - (2 * D + 1) * 2 ^ (3 * (i / 2) + 3))) fun v => some (len, v)
+      else
+        bif i % 2 == 0 then
+          force (len + 1 + 3 * (i / 2)) fun len => force ((2 * D + 1) * 2 ^ (3 * (i / 2))) fun D =>
+            bif m == 0 then force (1 + (2 ^ len - 1 - D)) fun v => some (len, v)
+            else split (go f len D true 1) m
+        else
+          force (len + 1 + (3 * (i / 2) + 2)) fun len => force ((2 * D + 1) * 2 ^ (3 * (i / 2) + 2)) fun D =>
+            bif m == 0 then force (2 ^ len - 1 - D) fun v => some (len, v)
+            else split (go f len D false 0) m
+    else none
+
+theorem go_spec : ∀ (f len D : Nat) (p : Bool) (c i m : Nat) {L' v' : Nat}, c ≤ 1 → D < 2 ^ len →
+    go f len D p c i m = some (L', v') → ReachN (v' - m) (BC len (2 ^ len - 1 - D) (gp p c i m)) (Z L' v')
+  | 0, _, _, _, _, _, _, _, _, _, _, h => by cases h
+  | f + 1, len, D, p, c, i, m, L', v', hc, hD, h => by
+    simp only [go, force_eq] at h
+    cases hb : Nat.blt (D + (2 ^ (i + 1) - 1 - c)) (2 ^ len) with
+    | false => rw [hb] at h; cases h
+    | true =>
+      rw [hb, Bool.cond_true] at h
+      have hD' : D + (2 ^ (i + 1) - 1 - c) < 2 ^ len := Nat.le_of_ble_eq_true hb
+      have h1 := fill len D i m p c hc hD'
+      generalize D + (2 ^ (i + 1) - 1 - c) = D at *
+      have hlt : ∀ s, (2 * D + 1) * 2 ^ s < 2 ^ (len + 1 + s) := fun s => by
+        have := le_push s hD'; have := Nat.two_pow_pos s; omega
+      rcases Nat.mod_two_eq_zero_or_one i with hi | hi
+      · have ei : 2 * (i / 2) = i := by omega
+        rw [hi, BEq.rfl, Bool.cond_true] at h
+        cases p with
+        | true =>
+          rw [Bool.cond_true] at h
+          obtain ⟨i', m', h2, h3, h4⟩ := split_spec _ h
+          have h5 := r34 (i / 2) i' (Lw len (2 ^ len - 1 - D)) (z2 (rc m'))
+          rw [← rc_ones, ← h3, Nat.add_sub_cancel, ei, ← Lw_push _ _ _ hD', ← Ew_one] at h5
+          have h6 := go_spec f _ _ false 1 i' m' (by omega) (hlt _) h2
+          exact ((h1.trans' (reachN_of (n := 0) h5 (by omega))).trans' h6).mono (by omega)
+        | false =>
+          rw [Bool.cond_false] at h
+          have h5 := r1 (i / 2) (Lw len (2 ^ len - 1 - D)) (rc m)
+          rw [ei, ← Lw_push _ _ _ hD'] at h5
+          have h5 := h1.trans' (reachN_of (n := 1) h5 (by omega))
+          have hs := hlt (3 * (i / 2))
+          cases hm : m == 0 with
+          | true =>
+            rw [hm] at h
+            cases h
+            obtain rfl := eq_of_beq hm
+            have e : cons true (cons false (rc 0)) = rc 1 := by
+              rw [rc_step 1]
+              show cons true (cons false (cons false blank)) = cons true (cons false (cons false (cons false blank)))
+              simp only [cons_false_blank]
+            rw [e] at h5
+            exact (h5.trans' (toZ _ _ 1 (by omega))).mono (by omega)
+          | false =>
+            rw [hm, Bool.cond_false] at h
+            obtain ⟨i', m', h2, h3, h4⟩ := split_spec _ h
+            have h6 := go_spec f _ _ true 1 i' m' (by omega) hs h2
+            rw [← gp1_one, ← h3] at h6
+            exact (h5.trans' h6).mono (by omega)
+      · have ei : 2 * (i / 2) + 1 = i := by omega
+        rw [hi, show ((1 : Nat) == 0) = false from rfl, Bool.cond_false] at h
+        cases p with
+        | true =>
+          rw [Bool.cond_true] at h
+          cases h
+          have h5 := r5 (i / 2) (Lw len (2 ^ len - 1 - D)) (rc m)
+          rw [ei, ← Lw_pushz _ _ _ hD'] at h5
+          have hs := hlt (3 * (i / 2) + 3)
+          have := Nat.mul_pos (show 0 < 2 * D + 1 by omega) (Nat.two_pow_pos (3 * (i / 2) + 3))
+          exact ((h1.trans' (reachN_of (n := 0) h5 (by omega))).trans' (toZ _ _ m (by omega))).mono (by omega)
+        | false =>
+          rw [Bool.cond_false, Bool.cond_false] at h
+          have h5 := r2 (i / 2) (Lw len (2 ^ len - 1 - D)) (rc m)
+          rw [ei, ← Lw_push _ _ _ hD'] at h5
+          have h5 := h1.trans' (reachN_of (n := 1) h5 (by omega))
+          have hs := hlt (3 * (i / 2) + 2)
+          cases hm : m == 0 with
+          | true =>
+            rw [hm] at h
+            cases h
+            obtain rfl := eq_of_beq hm
+            have e : cons false (rc 0) = rc 0 := by
+              show cons false (cons false blank) = cons false blank
+              simp only [cons_false_blank]
+            rw [e] at h5
+            have h6 := toZ (len + 1 + (3 * (i / 2) + 2)) _ 0 (show 2 ^ (len + 1 + (3 * (i / 2) + 2)) - 1
+              - (2 * D + 1) * 2 ^ (3 * (i / 2) + 2) < _ by omega)
+            rw [Nat.zero_add] at h6
+            exact (h5.trans' h6).mono (by omega)
+          | false =>
+            rw [hm, Bool.cond_false] at h
+            obtain ⟨i', m', h2, h3, h4⟩ := split_spec _ h
+            have h6 := go_spec f _ _ false 0 i' m' (by omega) hs h2
+            rw [← gp0_zero, ← h3] at h6
+            exact (h5.trans' h6).mono (by omega)
+
+/-- One round: the next configuration `Z L v`. -/
+def rnd (L v : Nat) : Option (Nat × Nat) := split (go 1000000 L 0 false 1) (v + 1)
+
+theorem rnd_spec {L v L' v' : Nat} (h : rnd L v = some (L', v')) : ReachN (v' - v + 1) (Z L v) (Z L' v') := by
+  unfold rnd at h
+  obtain ⟨i, m, h1, h2, h3⟩ := split_spec _ h
+  have h4 := go_spec _ _ _ _ _ i m (by omega) (Nat.two_pow_pos L) h1
+  refine (ReachN.trans' (m := 1) ?_ h4).mono (by omega)
+  refine reachN_of (t := 4 * L + 6 * i + 7) ?_ (by omega)
+  have h5 := turn L i (z2 (rc m))
+  rw [← rc_ones, ← h2, Nat.add_sub_cancel, ← Lw_zero, ← Lw_full, ← Ew_one] at h5
+  exact h5
+
+/-- The rounds from `Z L m`, one by one. -/
+def orbit (L m : Nat) : Nat → Option (Nat × Nat)
+  | 0 => some (L, m)
+  | n + 1 => match orbit L m n with
+    | none => none
+    | some s => rnd s.1 s.2
+
+theorem orbit_spec (L m : Nat) : ∀ (n : Nat) {s : Nat × Nat}, orbit L m n = some s → ReachN n (Z L m) (Z s.1 s.2)
+  | 0, s, h => by
+    obtain rfl := Option.some.inj h
+    exact ⟨0, by omega, rfl⟩
+  | n + 1, s, h => by
+    unfold orbit at h
+    split at h
+    · cases h
+    · rename_i s1 hs
+      exact ((orbit_spec L m n hs).trans' (rnd_spec h)).mono (by omega)
+
+/-- **If the rounds from a reached `Z L m` never stop, the machine never halts.** -/
+theorem not_halts_of_orbit {L m : Nat} (h0 : ReachN 0 init (Z L m)) (h : ∀ n, orbit L m n ≠ none) :
+    ¬ HaltsFromBlank := by
+  rintro ⟨n, c', hn, hstep⟩
+  obtain ⟨s, hs⟩ := Option.ne_none_iff_exists'.mp (h (n + 1))
+  obtain ⟨t, ht, hr⟩ := h0.trans' (orbit_spec L m (n + 1) hs)
+  have := TM.steps_halt trans hn hstep (t - n - 1)
+  rw [show n + (t - n - 1 + 1) = t by omega, show TM.steps trans t init = _ from hr] at this
+  cases this
+
+/-- `2^j` rounds. -/
+def rounds : Nat → Nat × Nat → Option (Nat × Nat)
+  | 0, s => rnd s.1 s.2
+  | j + 1, s => match rounds j s with
+    | none => none
+    | some s' => rounds j s'
+
+theorem rounds_spec : ∀ (j : Nat) {s s' : Nat × Nat}, rounds j s = some s' →
+    ReachN (s'.2 - s.2) (Z s.1 s.2) (Z s'.1 s'.2)
+  | 0, _, _, h => (rnd_spec h).mono (by omega)
+  | j + 1, s, s', h => by
+    unfold rounds at h
+    split at h
+    · cases h
+    · rename_i s1 hs
+      exact ((rounds_spec j hs).trans' (rounds_spec j h)).mono (by omega)
+
+end RoundMap
+
+end H114206

@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 26 November 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open; the event map, now proved in Lean, suggests a halt far beyond any run.</b> The tape is a list of blocks of 1s. At each visit to the left end the first block is divided by 3: remainder 1 passes two thirds on and deals the next block too, remainders 0 and 2 end the visit. Lean's kernel checks that this map is what the machine does (<code>visit_sound</code>), and that the machine halts when the dealing meets a block of value 5, for instance from the lists that begin 4, 3 or 7, 1. Run for 1.8&middot;10<sup>13</sup> events the map never gets there, but it keeps coming close at a steady rate, 15 to 20 times per doubling of the run with a second block below 100, so a halt looks more likely than not, at a time no run can reach.</p>
+      <p><b>The question is open; a halt now looks very unlikely.</b> The tape is a list of blocks of 1s, and the machine is a short list of rules on their sizes. Lean's kernel checks that the machine halts from blank tape exactly when that rule list, started from the blocks 7 and 2, stops, and that it stops only when the head, in state D, stands on a 0 with a block directly on each side. That needs small blocks side by side at the left end. Followed for 1.8&middot;10<sup>13</sup> visits of the left end the run does not halt, and since the first few hundred visits the blocks there have never again been small enough together: the closest approach gets wider as the tape grows. An earlier version of this page called a halt likely; that came from a fit that does not hold for blocks this small.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -145,6 +145,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>If the dealing meets a block of value 5 after the first block, the head comes back in state E onto a 1 and the machine halts. This covers the lists that begin 4, 3 or 7, 1 or 1, 5, and 4, 2, 3. So if the map from the list 7, 2 ever reaches such a list, the machine halts from blank tape.</p>
         <p class="where"><code>C_five_halts</code>, <code>visitHalts_sound</code>, <code>halts_of_reach</code> in <code>lean/EventMap.lean</code></p>
       </div>
+      <div class="card">
+        <h3>It halts exactly when the complete rule list stops</h3>
+        <p>A list of rules on the block sizes covers every tape the run can meet, small blocks included. Each rule is proved for all sizes. The machine halts from blank tape if and only if the rule list, started from the blocks 7 and 2, stops; and it stops only when state D stands on a 0 with a block directly on each side.</p>
+        <p class="where"><code>halts_iff</code>, <code>next_sound</code>, <code>next_none_iff</code> in <code>lean/Complete.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -200,16 +205,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where">README, "What it does"</p>
       </div>
       <div class="card">
-        <h3>Near misses come at a steady rate</h3>
-        <p>Among the states whose first block is 1, 4 or 7, each doubling of the event count from 2<sup>13</sup> to 2<sup>38</sup> brings about 100 with a second block at most 200, about 20 at most 100 and about 2 at most 50; the smallest in the last ten doublings is 28. A power-law fit gives of the order of 0.01 halting lists per doubling, a sum that does not converge. So a halt looks more likely than not, but only after something like 2<sup>70</sup> events or more.</p>
-        <p class="where"><code>c/passrun.c</code>; README, section "The event map"</p>
+        <h3>The blocks a halt needs have not come back since the first 2<sup>8</sup> visits</h3>
+        <p>A halt needs a first block of at most 124 ones with a second of at most 79 (53 pairs), or a row of tiny blocks further right. At the moments when a new first block has at most 124 ones, the smallest second block is 6 in the first 2<sup>8</sup> visits, 97 up to 2<sup>12</sup>, 263 up to 2<sup>16</sup>, 4,369 between 2<sup>24</sup> and 2<sup>28</sup>, and 17,023 between 2<sup>28</sup> and 2<sup>32</sup>. Random starts halt less and less often as the tape grows: 0.9% at about 2<sup>8</sup> ones, 0.03% at 2<sup>10</sup>, 31 in 5.6 million at 2<sup>12</sup>. This replaces a power-law fit that predicted a halt.</p>
+        <p class="where"><code>c/halt_rate.cpp</code>, <code>py/complete.py pairs</code>; README, section "The complete rule list"</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. By the event map a halt needs two small blocks side by side at the left end; the run comes near at a steady rate and has not got there in 1.8&middot;10<sup>13</sup> events. The map and the halt at a later value 5 are proved in Lean; what the machine does at a later value 1, 2 or 3 is known only from runs.</p>
+        <p>Not known. The machine halts exactly when a proved rule list stops, which needs small blocks side by side; the run has moved ever further from that. What is missing is a proof that they never meet again.</p>
       </div>
     </div>
   </section>
@@ -217,6 +222,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF/lean/check.sh
+python3 holdouts/1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF/py/complete.py check
+g++ -O2 -o halt_rate holdouts/1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF/c/halt_rate.cpp &amp;&amp; ./halt_rate real 28    # 10 seconds
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF 1000000000
 g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF 6 1000000000000000 run.ck 300    # 30 minutes</code></pre>
   </section>

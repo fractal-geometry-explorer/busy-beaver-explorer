@@ -11,9 +11,9 @@
   "Nobody knows whether this six-state machine halts from blank tape. This page records what is established about it, sorted by what each result rests on.",
   "The tape is a few long blocks of 1s separated by single 0s. The head keeps returning to the right end in state B with a single block on the tape, <code>Y(n) = 0^&infin; 1^n 0 B&gt;0 0^&infin;</code>. From one such visit to the next, n follows a Collatz-like map: odd n go to 3n &minus; 7, even n go through a nested computation on two blocks whose outcome is piecewise linear on residue classes modulo powers of 2, and which halts for a sparse set of even n."
  ],
- "asof": "Status as of 21 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The run from blank tape has been followed exactly, on a run-length simulator tested against the plain one, to step 1.88&middot;10<sup>18</sup> and through the visits Y(n) for n = 2, 5, 8, 14, 39, 110, 232, 357, 1064, 1614, 4539, 13610, 23544, 67275, 201818, 576606, 1243308, 1864956, 2797428, 4196136, 8162799, 24488390, 37736994, 129867393, 389602172, 584403252, 876604872, 1397089014 without a halt.",
+  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>320,000</sup> steps (<code>no_halt_long</code>, <code>native_decide</code>: DeepMind's proved map makes the tape that wide, and a wide tape takes as many steps to write). The run from blank tape has been followed exactly, on a run-length simulator tested against the plain one, to step 1.88&middot;10<sup>18</sup> and through the visits Y(n) for n = 2, 5, 8, 14, 39, 110, 232, 357, 1064, 1614, 4539, 13610, 23544, 67275, 201818, 576606, 1243308, 1864956, 2797428, 4196136, 8162799, 24488390, 37736994, 129867393, 389602172, 584403252, 876604872, 1397089014 without a halt.",
   "<b>Why it is hard.</b> An even n halts with a probability that falls slowly with n (13% of even n below 64, 1% around 2,000, 0.1% around 100,000), so the run has survived real risks; along the orbit the chance of a future halt is small (heuristically of order 10<sup>&minus;4</sup>), but the map is a Collatz-like map with infinitely many residue classes and no proof method is known."
  ],
  "halting_odds": {
@@ -126,6 +126,12 @@
    "where": "<code>deepmind_halts_iff</code>, <code>step_enc</code>, <code>lean/DMMap.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>320,000</sup> steps",
+   "text": "A 1 in cell i of either side of the tape takes at least i steps from blank tape (<code>TM.PowSieve.time_ge</code>). <code>J</code> is DeepMind's map with a whole even sweep (<code>sweep</code>) and a whole run of odd hub states <code>E true (2j+3) b c</code> to <code>E true 3 (b+6j) c</code> (<code>odd_run</code>) in one step; every state it reaches is the configuration of some step of the run from blank tape (<code>reach</code>), and at a hub state the last 1 of the tape is <code>lastE</code> cells right of the head (<code>E_last</code>). With compiled code (<code>lean/check_long.sh</code>, about 20 minutes) 1.2&middot;10<sup>7</sup> steps of <code>J</code> reach a hub state whose last 1 is more than 10<sup>320,000</sup> cells out, so the machine does not halt in its first 10<sup>320,000</sup> steps; 10<sup>5</sup> steps already give 10<sup>2,700</sup> (<code>no_halt_native</code>, in <code>check.sh</code>).",
+   "where": "<code>no_halt_long</code>, <code>lean/Long.lean</code>; <code>sweep</code>, <code>odd_run</code>, <code>E_last</code>, <code>reach</code>, <code>runs_of_reachW</code>, <code>no_halt_native</code>, <code>lean/Width.lean</code>"
+  },
+  {
    "level": "kernel",
    "title": "Only one halting case can occur",
    "text": "DeepMind's map stops in six cases. The states of the orbit satisfy an invariant that rules out five of them, so the machine halts from blank tape if and only if the orbit reaches a state E true 1 b c, the tape 0<sup>&infin;</sup> E&gt; 0 0 1 0 1<sup>b</sup> 0 1<sup>c</sup> 0<sup>&infin;</sup>. The invariant was found by an SMT search and simplified by hand.",
@@ -160,6 +166,7 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD/lean/check.sh",
   "holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD/lean/check_big.sh      # 10^40000 steps, about 4 minutes",
+  "holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD/lean/check_long.sh      # 1.2·10^7 steps of the jumped map: no halt in 10^320000 steps (compiled, about 20 minutes)",
   "cd holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD && python3 py/gen_rules.py | diff - lean/Rules.lean",
   "gcc -O2 -o rle_test c/rle_test.c && ./rle_test 1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD 300000",
   "gcc -O2 -o orbit c/orbit.c && ./orbit 30000000000",
@@ -168,6 +175,11 @@
  "explainer": {
   "lede": "This machine writes a few long blocks of 1s and keeps coming back to a tape with a single block. The block's length follows a Collatz-like map: three times plus a little for odd lengths, and a nested, 2-adic computation for even ones, which sometimes halts. The run has dodged every halt so far.",
   "facts": [
+   {
+    "level": "native",
+    "value": "10<sup>320,000</sup> steps",
+    "text": "No halt, proved in Lean: DeepMind's proved map makes the tape that wide, and writing it takes that many steps."
+   },
    {
     "level": "trusted",
     "value": "8.10&middot;10<sup>18,467</sup> steps",
@@ -256,6 +268,6 @@
   ]
  },
  "family": "Collatz-like map on block lengths (piecewise linear on 2-adic classes)",
- "summary": "Blocks of 1s; the visits Y(n) = 0^inf 1^n 0 B>0 follow n -> 3n - 7 for odd n and a 2-adic piecewise-linear map for even n that halts on a sparse set (10, 12, 34, 48, 3*4^k, ...); followed to n = 1,397,089,014 (step 1.24e18) and on to step 1.88e18, no halt; probviously non-halting. Accelerated run: no halt in 8.10e18467 steps.",
+ "summary": "Blocks of 1s; the visits Y(n) = 0^inf 1^n 0 B>0 follow n -> 3n - 7 for odd n and a 2-adic piecewise-linear map for even n that halts on a sparse set (10, 12, 34, 48, 3*4^k, ...); followed to n = 1,397,089,014 (step 1.24e18) and on to step 1.88e18, no halt; probviously non-halting. Accelerated run: no halt in 8.10e18467 steps. Lean: no halt in 10^320000 steps (tape width on DeepMind's map).",
  "decision": "open"
 }

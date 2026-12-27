@@ -15,16 +15,16 @@
   "<b>The question is open.</b> The tape is an irregular list of runs with one long periodic block in it, <code>(001111111001)^3766</code> at the left end at step 882,788,555 (and its translation <code>(011011101011)^2687</code> at the right end), which grows steadily while the rest stays irregular. Measured, not proved. Halting needs E on a 1, entered only from D on a 0; E has always found a 0. DeepMind's PR 93 engine does not carry over: the table is PR 93's T3 with one transition changed, and that change breaks the engine's batched calls (Lean proves the changed rules). No halt in 10<sup>12</sup> steps (direct C simulation), nor in 1.05&middot;10<sup>33</sup> steps (accelerated simulator with chain-phase macro steps, counter skips and period skips); an exact engine with no jumps and proved rules reaches 2&middot;10<sup>17</sup> (halving-chain engine, 22 November 2026)."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "An irregular list with a steadily growing periodic block and an aperiodic left-end counter that is not understood; a halt needs E on a 1 (D on a 0 with a 1 to its left), which has never come close, and no random element is identified.",
-  "proof": "No random model yet.",
-  "basis": "digest verdict and claims 'A left-end counter', 'Never one step from a halt'; exact engine to 2*10^17 steps, accelerated simulator to 1.05*10^33",
+  "asof": "27 December 2026",
+  "log10_p_ever": -20.0,
+  "p_ever": "below about 10^-20 (heuristic, extrapolated)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "receding",
+  "model": "The run is a map of ten rules on two lists of run lengths. From random starting lists it halts early or not at all: of 4,000,000 starts with up to 8 runs a side, 7.4% halt, 937 of them between 316 and 1,000 rules and 8 later (none between 3,200 and 15,000 rules). Longer random lists take longer to settle, and then the rate falls in the same way. The rate falls by a factor of about 100 each time the age grows by a factor of 3; each blank-tape run has passed 10^10 rules, so the figure is an extrapolation over seven powers of ten, taken with a wide margin.",
+  "proof": "A proof needs a description of the settled tapes that the ten rules keep. Sets of 5 or 8 neighbouring run lengths taken from the real runs do not close.",
+  "basis": "c/odds.cpp in the folder of 1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF, 27 December 2026; none of 1,500 random starts halted between 316 and 10^8 rules",
   "confidence": "medium"
  },
  "claims": [
@@ -147,6 +147,13 @@
    "title": "A simple condition on the tape goes with not halting",
    "text": "Read the tape at the stops at the right end as a list of alternating pieces. A learned automaton with 485 states predicts whether the run from a list halts (wrong on 1,146 of 80,000 random lists). The real runs from all four starting states use only 7 of its states (10<sup>10</sup> steps from A, 5&middot;10<sup>9</sup> from B, C and D). Of 35,529 random lists that stay in these seven, none halted within 20,000 steps; of 44,471 others, 15,806 did. The seven states are left now and then (26 times in 5.2 million stops), so this is not a proof.",
    "where": "<code>c/rest_automaton.cpp</code>, <code>data/rest_automaton.txt</code>"
+  },
+  {
+   "level": "heuristic",
+   "tag": "ODDS",
+   "title": "A halt gets much rarer with age",
+   "text": "From 4,000,000 random short starting tapes this table halts early or not at all: 7.4% halt, 8 of them after 1,000 rules and none after 3,200 (of the list rules, up to 15,000 rules followed); none of 1,500 tapes followed for 10<sup>8</sup> rules halted late. This machine has run far longer. Disorder is what kills: with 8 neighbouring run lengths changed at random, about 1 tape in 10 of the run from blank tape halts, however long the tape is, but the rules have never built such a place by themselves. A measurement, not a proof.",
+   "where": "<code>holdouts/1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF/c/odds.cpp</code>"
   },
   {
    "level": "open",

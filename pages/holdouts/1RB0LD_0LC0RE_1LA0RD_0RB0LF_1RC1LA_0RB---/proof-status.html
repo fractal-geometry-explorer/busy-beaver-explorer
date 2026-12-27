@@ -90,6 +90,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> No halt in 30,000,000,000 steps of the C simulator; Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>) and the laws of the outer parts of the tape for every size.</p>
+      <p><b>There is only one way to halt left.</b> Lean proves that a halt needs a round whose front, the part that is out of step, gets through almost the whole last block of digits. After 1,500 rounds the block has more than 1,800 digits, and the front has never passed more than a few of them where it came closest.</p>
       <p><b>Followed much further.</b> The middle is the stage layout of the family; the stage law, now proved in Lean for this table, follows the run through 365 stages, about 10<sup>280</sup> events, with no halt (inside a stage every event is a case of the proved law; the changes of stage were run cell by cell).</p>
       <p><b>Where a halt would come from.</b> Only F1 halts and F is entered only from D reading 1 (<code>0LF</code>), millions of times (3,571,420 in 10<sup>8</sup> steps), always with a 0 left of D. The rare transition is E1 (66 times in 10<sup>8</sup> steps), the counterpart of the rare D1 events of its relative.</p>
       <p><b>What is missing.</b> One condition (<code>OpenEnds</code>, proved to imply non-halting): every event of the run at which neither one of seven proved rules applies, nor the left tape is free of 14 short words, is followed by another event. No such event occurs in the first 5·10<sup>9</sup> steps, nor at the 297 changes of stage in the first 60 stages. What is needed is an invariant showing that the words never appear on the left, whatever the right side passes over; one regular pattern for each side is not enough (a tape of that kind halts); it would suffice to show, along with a pattern for the right side, that the extra cell a rare event leaves on the left is always gone before the next rare event (<code>c/mrare.cpp</code>). Also an invariant explaining why D never reads 1 next to a 1.</p>
@@ -193,6 +194,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>If this machine halts, some round of the program on digits and separators stops. In the last block of digits it can stop only after some 0s, a middle piece (nothing, or a digit 1, any 0s and 2s, and a digit 1) and then only 2s. If the block has d digits and ends in 2, fewer than 3<sup>d - 2</sup> visits may arrive.</p>
         <p class="where"><code>stop_of_halts</code>, <code>stop_shape</code>, <code>stop_few</code>, <code>lean/Front.lean</code>; the general part is <code>tools/lean/TM/FrontStop.lean</code></p>
       </div>
+      <div class="card">
+        <h3>A halt needs a front that almost reaches the end of the word</h3>
+        <p>Call the part of a round that is out of step with the digits its <em>front</em>. If this machine halts, then in some round r from 200 on the front comes to a place with g tokens left, 3<sup>g</sup> &lt; 250 (r + 1)<sup>2</sup>: it gets through the whole last block of digits but about 2 log<sub>3</sub> r + 5 of them. So visits cannot run low there by a slow loss.</p>
+        <p class="where"><code>halt_near_end</code>, <code>lean/End.lean</code>; the general part is <code>tools/lean/TM/FrontEnd.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -273,6 +279,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Hostile digits in the last block do not stop it</h3>
         <p>Before most rounds, all but the last few digits of the last block were overwritten with random strings of the kind a stop needs. In 106,740 rounds nothing stopped, so the last block's digits do not seem to decide the question. With the earlier blocks overwritten as well there was no stop in 51,450 rounds, though sibling machines did stop.</p>
         <p class="where"><code>tools/py/bbtools/token_weights.py</code>, README</p>
+      </div>
+      <div class="card">
+        <h3>The front has never come close to that</h3>
+        <p>In rounds 200 to 1,500 the closest was round 203: 222 of the 228 digits of the last block were left, and a halt needs 14 or fewer. After 1,500 rounds the block has 1,857 digits. That the front never gets that far is the open point.</p>
+        <p class="where"><code>cd tools/py &amp;&amp; python3 -m bbtools.front_end near 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- 1500</code> (seconds)</p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

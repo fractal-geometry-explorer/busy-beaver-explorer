@@ -12,7 +12,8 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and reduced to an Antihydra-like map.</b> Lean's kernel proves that the machine halts from blank tape iff the orbit of an explicit map (<code>n ↦ 3n/2 + 2</code>, counter <code>+2</code>, for even <code>n</code>; <code>n ↦ (3n+7)/2</code>, counter <code>−1</code>, for odd <code>n</code>) drives the counter below zero, and that the first 10,000 rounds do not. Compiled evaluation in Lean takes this to 2<sup>29</sup> rounds, more than 10<sup>189,076,000</sup> steps, where the counter is above 268 million. A random-walk model gives a chance of about 10<sup>&minus;56,000,000</sup> that it ever comes back below zero."
+  "<b>The question is open, and reduced to an Antihydra-like map.</b> Lean's kernel proves that the machine halts from blank tape iff the orbit of an explicit map (<code>n ↦ 3n/2 + 2</code>, counter <code>+2</code>, for even <code>n</code>; <code>n ↦ (3n+7)/2</code>, counter <code>−1</code>, for odd <code>n</code>) drives the counter below zero, and that the first 10,000 rounds do not. Compiled evaluation in Lean takes this to 2<sup>29</sup> rounds, more than 10<sup>189,076,000</sup> steps, where the counter is above 268 million. A random-walk model gives a chance of about 10<sup>&minus;56,000,000</sup> that it ever comes back below zero.",
+  "<b>Running out is rare, and that is proved.</b> Counted over all starting numbers with the counter at m, at most a share (34/55)<sup>m+2</sup> halts (Lean, kernel; within k steps for any 2<sup>k</sup> numbers in a row). That is below 10<sup>&minus;55,900,000</sup> for a counter as high as the present one, above 268,000,000. Which kind the real number is stays unknown."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -23,7 +24,7 @@
   "route": "proof",
   "target": "walk",
   "model": "The counter walks +2 / -1 by parity (drift +1/2); it falls from m with chance phi^-(m+2).",
-  "proof": "An upward-drifting counter must return to 0 (Antihydra-type); a proof needs the parity sequence of a 3/2 map, which no known method controls.",
+  "proof": "An upward-drifting counter must return to 0 (Antihydra-type); a proof needs the parity sequence of a 3/2 map, which no known method controls. The chance in the model is now a theorem about starting numbers (rare, lean/Rare.lean); that the real number is typical is not proved.",
   "basis": "the counter is at least 268,000,000 after 2^29 rounds (lean/RoundsLong.lean, native_decide)"
  },
  "claims": [
@@ -112,6 +113,12 @@
    "where": "<code>python3 tools/py/bbtools/rleaccel_rec.py 1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA 2b --macro 560000</code>"
   },
   {
+   "level": "kernel",
+   "title": "The counter runs out for at most a share (34/55)<sup>m+2</sup> of all starting numbers",
+   "text": "With the counter at m: of any 2<sup>k</sup> starting numbers in a row, at most a share (34/55)<sup>m+2</sup> halts within k machine steps, for every k. Counting shows that the long-run share is within 0.0002 of this bound for small counters. This counts starting numbers and does not say which kind the real one is.",
+   "where": "<code>rare</code>, <code>lean/Rare.lean</code>; <code>tools/lean/TM/WalkShare.lean</code>; counts in <code>holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/py/rare_count.py</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Why it is expected never to halt",
    "text": "If the parities of <code>n</code> behave like coin flips, the counter is a random walk with steps +2 and −1 (drift +1/2), which falls from <code>m</code> to −2 with chance <code>φ<sup>−(m+2)</sup></code>, φ the golden ratio: about 10<sup>−11</sup> from the counter's value after 100 rounds, and about 10<sup>−56,000,000</sup> from its value after 2<sup>29</sup>.",
@@ -148,6 +155,11 @@
     "level": "native",
     "value": "m &gt; 268,000,000",
     "text": "The counter after 2<sup>29</sup> rounds."
+   },
+   {
+    "level": "kernel",
+    "value": "(34/55)<sup>m+2</sup>",
+    "text": "At most this share of all starting numbers ever lets the counter run out. Proved in Lean; the true share is nearly the same."
    },
    {
     "level": "heuristic",
@@ -203,6 +215,17 @@
     "html": [
      "<p>The counter goes up by 2 for each even <code>n</code> and down by 1 for each odd one; the machine halts iff it ever falls below zero. Its lowest values were 1, at rounds 1 and 4; after 10<sup>5</sup> rounds it is 50,008 (49,997 odd rounds, 50,003 even ones). After 2<sup>29</sup> rounds it is above 268 million; Lean checks this by making many rounds at once, since k rounds depend only on the last k binary digits of <code>n</code>.</p>",
      "<p>If the parities behave like fair coin flips, the counter drifts upward by one half a round, and the chance of ever coming back down from <code>m</code> is <code>φ<sup>−(m+2)</sup></code> with φ the golden ratio: about 10<sup>−11</sup> already from round 100, and about 10<sup>−56,000,000</sup> from round 2<sup>29</sup>. This is Antihydra's situation: everyone expects it to run forever, and nobody can prove that the parities of a 3/2-map are balanced enough.</p>"
+    ]
+   },
+   {
+    "id": "rare",
+    "eyebrow": "27 December 2026",
+    "heading": "How rarely the counter runs out",
+    "html": [
+     "<p>The machine cannot halt as long as its counter has not run out. In each round the remainder of the big number decides whether the counter goes up, or down by one. One can ask for how many starting numbers the counter ever runs out.</p>",
+     "<p>Over many starting numbers in a row the remainders behave exactly like fair dice. Lean uses this for a bound: each further unit of the counter multiplies the share of bad starting numbers by at most 0.61818. With the counter at m, at most a share (34/55)<sup>m+2</sup> halts.</p>",
+     "<p>This is nearly the exact answer. For a counter one step above the end, counting gives 0.61803, one over the golden ratio, and the proof gives 0.61818.</p>",
+     "<p>The share is below 10<sup>&minus;55,900,000</sup> for a counter as high as the present one, above 268,000,000. This counts starting numbers. No proof says that the number of the real machine is not one of the rare ones.</p>"
     ]
    },
    {

@@ -166,6 +166,25 @@ first few hundred steps. A proof that it never halts would have to bound the hei
   features of a stop (lengths, sums, alternating and weighted sums, counts by remainder mod 4, squares, products). None is conserved
   along the run from blank tape. This covers those features only.
 
+### Uniform tapes halt, and this one never gets near
+
+The row of blocks 3 of `threes_halt` can come out of a single trip. `lean/OneBlock.lean` (kernel): from first block 5 with the other
+blocks 1, 4k + 4, the next stop has first block 6 and the blocks 3, ..., 3, 2 (k times 3), so **the machine halts, for every k
+and every stack** (`next_one_block`, `one_block_halts`). In letters, one long block is a word of cs, and the trip turns it into a word of ss, whose blocks
+3 the stack then takes in one after the other.
+
+So a natural way to a halt is a tape that is uniform almost from end to end. `c/uniform.c` measures how close the run comes: over 243,000 trips the
+longest single block or row of blocks 3 had 128 cells, on a tape of 881,566 cells (looked at every 97th trip after the
+first 2,000). It grew like the longest run of equal coin tosses, not like the tape: 64 cells after 1,000 trips, 88 after 9,000, 100 after 81,000.
+This is a measurement; it is not proved that a halt must come this way.
+
+### A proved run of 10^12 steps
+
+`lean/Far.lean` gives every step of the list program its exact number of machine steps (`nextT_sound`, for every stack and every list).
+`lean/ListFar.lean` then runs the list program for 2,240,000 stops with compiled code: **no halt within the first 10^12 steps**
+(`runs_1e12`, `native_decide`; before this, Lean had 10^7). The count agrees with `c/listprog.c`, whose own run of 1.01·10^13 steps stays the longest
+one, but rests on a C program.
+
 ## Open, and next steps
 
 Open. The machine is now two rules on lists of numbers, proved in Lean with an exact halting condition. A halt is not to be expected.
@@ -186,6 +205,10 @@ happens before the blocks run out.
 | `lean/Sweep.lean`, `py/ca.py` | the four macro rules of the round trip, both modes (kernel), generated |
 | `lean/Bulk.lean` | the round trip on any list of blocks is a running XOR, in both modes (kernel) |
 | `lean/ListProg.lean` | the whole machine as a list program, for every tape, and `halts_iff` (kernel) |
+| `lean/OneBlock.lean` | one long block turns into a row of blocks 3 and halts (kernel) |
+| `lean/Far.lean` | the list program with exact step counts (kernel) |
+| `lean/ListFar.lean`, `lean/check_far.sh` | no halt within 10^12 steps (compiled code, about 40 minutes) |
+| `c/uniform.c` | the longest uniform stretch of the tape along the run |
 | `c/listprog.c` | the list program with exact step counts: against the machine, or alone for a long run |
 | `py/invariants.py` | the search for a conserved quantity of the list program |
 | `py/listprog.py` | the list program against the machine on random tapes; how often small tapes halt |
@@ -212,6 +235,7 @@ of: A with 0 under the head, 1 right, 0 two right.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/lean/check.sh
+holdouts/1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/lean/check_far.sh      # the run of 10^12 steps, about 40 minutes
 cd holdouts/1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/c
 gcc -O2 -o longrun longrun.c && ./longrun 1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD 100000000000      # about 20 minutes
 gcc -O2 -o runhist runhist.c && ./runhist 1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD 10000000000

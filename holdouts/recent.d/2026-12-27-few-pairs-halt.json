@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "About three or four halting pairs of every size",
+ "text": "1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE halts exactly when a map on two numbers, p and r, reaches r = p + 1. Lean now counts how many pairs do that: of all pairs with p + r from N on, at most a share of 10/N halts within the steps that the block of sizes allows. For numbers as large as those after 30 million map steps that is at most one in 10^1,966,900. A count by computer finds about three or four halting pairs of every size.",
+ "rests": "The map of the machine, proved in Lean before, and a count of points on lines (kernel only). It counts pairs and does not decide the machine.",
+ "machines": [
+  "1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE"
+ ]
+}

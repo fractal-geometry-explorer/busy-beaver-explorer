@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "The timing of a base-4 counter, mostly proved",
+ "text": "The tape of this machine is a row of blocks that shrink at fixed speeds. When a block is used up, the blocks to its right shrink 4 or 16 times more slowly from then on. This was measured before. It is now proved in Lean for about nine in ten of these changes, with exact lengths and for tapes of any size. A halt needs one exact pair of lengths at the left end of the tape. Tests show why that is rare, but nobody has shown that it never happens. The machine stays open.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA"
+ ]
+}

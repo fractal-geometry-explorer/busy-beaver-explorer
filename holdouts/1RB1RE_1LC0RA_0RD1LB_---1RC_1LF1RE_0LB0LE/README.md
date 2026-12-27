@@ -113,6 +113,37 @@ run), about 50 minutes on one core: the orbit never reaches r = p + 1. At step 3
 
     gcc -O2 -o redmaps tools/c/redmaps.c -l:libgmp.so.10 && ./redmaps re0 30000000 1000000 re0.ck
 
+## How few pairs halt (27 December 2026)
+
+**Lean (`count`, `rare`, `lean/Rare.lean`, kernel).** Call p + r the size of a pair. For every N and k: of all pairs with sizes in
+[N, N + 2^k), more than N·2^k of them (`pairs`), **at most 10·2^k halt within k steps of the map**, a share below 10/N. All the others make at least k
+machine steps without a halt (`runs`). For any block of M sizes, fewer than 4M + 2^k pairs meet r = p + 1 within k steps without a
+pair (p, p) before, and as many meet a pair (p, p) first (`count`).
+
+**Why.**
+
+* Fix a sequence of doublings and resets that leads from a start to a pair (q, q + 1). The starts with these moves lie on one line
+  b·r = a·p + c, with a and b odd and without a common factor (`Line`). The line of no moves has (a, b) = (1, 1). A
+  doubling in front turns (a, b) into (2a + b, b), a reset into (a, a + 4b).
+* The points of such a line have sizes that are a + b apart. So each sequence of moves takes at most one start out of a + b sizes in a
+  row (`line_count`).
+* The sum of 1/(a + b) over all sequences of moves, of any length, is finite and below 4 (`pot_step`, with a potential made of
+  1/(a + b), 1/(a + 2b) and 1/(a + 3b)).
+
+The bound is close to the truth. The sum is about 3.46 (`py/count_pairs.py sum`, extrapolated), and counting the halting pairs of
+each size, each followed until it is 2^20 times larger, gives
+
+| sizes p + r | halting pairs per size |
+|---|---|
+| 64 to 79 | 3.12 |
+| 256 to 319 | 3.77 |
+| 1024 to 1279 | 3.47 |
+| 2048 to 2559 | 3.41 |
+
+So about three or four pairs of each size halt, no matter how large the size is. The sizes on the real orbit only grow. After the 3·10^7 map steps above, p and r
+have about 6,534,020 bits. Among pairs of that size at most one in 10^1,966,900 halts within the next 6.5 million map steps. This counts pairs. It
+does not say anything about the one pair of the real run, so the machine stays open.
+
 ## Pages
 
 - [`pages/holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/explainer.html`](../../pages/holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/explainer.html)
@@ -125,5 +156,6 @@ run), about 50 minutes on one core: the orbit never reaches r = p + 1. At step 3
 PYTHONPATH=tools/py python3 holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/py/gen_rules.py | diff - holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/lean/Rules.lean
 gcc -O2 -o samples holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/c/samples.c && ./samples 1000000000 | python3 holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/py/check_map.py
 python3 holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/py/exact.py     # the rule table and its step counts against direct simulation
+python3 holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/py/count_pairs.py bound   # halting pairs against the proved bound; also: all, sum (under a minute)
 python3 holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/py/orbit.py 3000000 500000     # about 25 minutes
 ```

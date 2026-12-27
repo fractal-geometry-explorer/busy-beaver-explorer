@@ -89,6 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> The engine is decoded and proved in Lean for every size and every layout. At an event the tape is a base-3 counter N, then a binary counter Z, then a chain of binary words; N and Z get 1 per event, and every word is a counter that, when it wraps, sends 3 to the next word (so a carry is multiplied by 3 at every separator, and an empty word passes 3 times what it got). This chain law covers every layout the run has shown (the plain cascade, the X layer and all later eras are special cases) and is proved in <code>lean/Layers.lean</code> for any number of words of any widths. Inside a layout the whole right side is one number that grows by 1 per event, so an era change happens only when a carry runs off the last word. Using this, a simulator that jumps from one era change to the next and runs each change cell by cell has followed the run through 510 changes of era, 2.4·10<sup>297</sup> events (so at least that many steps), with no halt. At an era change N becomes ⌊N/3<sup>d</sup>⌋ + 1, where d &gt; 0 is fixed by N's lowest digits and whether d = 0 is decided by the state in which the head gets back to the left end; a closed form for that state and for the new words is the open part. C never runs out of digits: instead the chain keeps gaining words.</p>
+      <p><b>There is only one way to halt left.</b> Lean proves that a halt needs a round whose front, the part that is out of step, gets through almost the whole last block of digits. After 1,500 rounds the block has more than 1,800 digits, and the front has never passed more than a few of them where it came closest.</p>
       <p><b>What a change of era hands on (December 2026).</b> The kind of each change (whether N loses digits) is the output of a 23-rule finite transducer run right to left over the words (their type, emptiness and phases), checked without error on 990 changes of each E1 = 0RA machine; the new words are a − 1 or 3 − a of each word's phase, shifted by half a digit in one of the two modes, for 98.5 % of the words. Every entry into F met at a change of era reads a 0: it ends a sweep down a U at the separator <code>01</code> in front of it. The sibling with F0 = 1LB, which halts, writes a 1 into that separator.</p>
     </div>
   </section>
@@ -230,6 +231,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>If this machine halts, some round of the program on digits and separators stops. In the last block of digits it can stop only after some 0s, a middle piece (nothing, or the digits 1 2) and then only 2s. If the block has d digits and ends in 2, fewer than 3<sup>d - 2</sup> visits may arrive.</p>
         <p class="where"><code>stop_of_halts</code>, <code>stop_shape</code>, <code>stop_few</code>, <code>lean/Front.lean</code>; the general part is <code>tools/lean/TM/FrontStop.lean</code></p>
       </div>
+      <div class="card">
+        <h3>A halt needs a front that almost reaches the end of the word</h3>
+        <p>Call the part of a round that is out of step with the digits its <em>front</em>. If this machine halts, then in some round r from 200 on the front comes to a place with g tokens left, 3<sup>g</sup> &lt; 250 (r + 1)<sup>2</sup>: it gets through the whole last block of digits but about 2 log<sub>3</sub> r + 5 of them. So visits cannot run low there by a slow loss.</p>
+        <p class="where"><code>halt_near_end</code>, <code>lean/End.lean</code>; the general part is <code>tools/lean/TM/FrontEnd.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -350,6 +356,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Hostile digits in the last block do not stop it</h3>
         <p>Before most rounds, all but the last few digits of the last block were overwritten with random strings of the kind a stop needs. In 143,820 rounds nothing stopped, so the last block's digits do not seem to decide the question. With the earlier blocks overwritten as well there was 1 stop in 64,925 rounds.</p>
         <p class="where"><code>tools/py/bbtools/token_weights.py</code>, README</p>
+      </div>
+      <div class="card">
+        <h3>The front has never come close to that</h3>
+        <p>In rounds 200 to 1,500 the closest was round 202: 224 of the 230 digits of the last block were left, and a halt needs 14 or fewer. After 1,500 rounds the block has 1,838 digits. That the front never gets that far is the open point.</p>
+        <p class="where"><code>cd tools/py &amp;&amp; python3 -m bbtools.front_end near 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB--- 1500</code> (seconds)</p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>

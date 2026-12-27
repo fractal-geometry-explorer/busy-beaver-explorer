@@ -91,6 +91,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="verdict">
       <p><b>The question is open, and is now a question about numbers.</b> Lean proves (<code>halts_iff</code>, kernel) that the machine halts from blank tape if and only if the orbit of (2, 7) under the map <i>(p, a) ↦ (p + 2, 3k + 4)</i> for <i>a = 2k + 1</i>, <i>(p − 1, 3k + 2)</i> for <i>a = 2k</i> ever meets an even <i>a</i> with <i>p = 0</i>.</p>
       <p><b>Why nobody expects a halt.</b> The parity of <i>a</i> behaves like a fair coin, so <i>p</i> is a random walk with steps +2 and −1 and an upward drift of ½ per step. A run checked in Lean shows that <i>p</i> is above 2,147,000,000 after 4,294,967,296 steps of the walk, and that the machine makes more than 10<sup>2,266,641,874</sup> steps without a halt; a walk of that kind started at height <i>p</i> ever reaches −1 with probability about 0.618<sup><i>p</i>+1</sup>. Deciding it would need control of the parity sequence of <i>⌊3x/2⌋</i> iterates, a famously hard problem (Mahler's 3/2 problem is of this kind).</p>
+      <p><b>Running out is rare, and that is proved.</b> Counted over all starting numbers with the counter at p, at most a share (34/55)<sup>p+1</sup> halts (Lean, kernel; within k steps for any 2<sup>k</sup> numbers in a row). That is below 10<sup>&minus;448,000,000</sup> for a counter as high as the present one, about 2.147&middot;10<sup>9</sup>. Which kind the real number is stays unknown.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -145,6 +146,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Many rounds at once, and rounds that are safe</h3>
         <p>A run of s rounds sees only the last s base-2 digits of the growing number, and adding 2<sup>s</sup>b to the number adds 3<sup>s</sup>b to the result; so long runs can be done by halving. A round takes at most 1 off the counter and only a counter of 0 can halt, so a counter above C is good for C more rounds, during which the number keeps growing. A round takes at least about the square of the number in steps.</p>
         <p class="where"><code>go_shift</code>, <code>fast_sound</code>, <code>go_safe</code>, <code>far_sound</code>, <code>tools/lean/TM/ResidueWalk.lean</code>; <code>orbit_go</code>, <code>round_time</code>, <code>far_steps</code>, <code>lean/Walk.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The counter runs out for at most a share (34/55)<sup>p+1</sup> of all starting numbers</h3>
+        <p>With the counter at p: of any 2<sup>k</sup> starting numbers in a row, at most a share (34/55)<sup>p+1</sup> halts within k machine steps, for every k. Counting shows that the long-run share is within 0.0002 of this bound for small counters. This counts starting numbers and does not say which kind the real one is.</p>
+        <p class="where"><code>rare</code>, <code>lean/Rare.lean</code>; <code>tools/lean/TM/WalkShare.lean</code>; counts in <code>holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/py/rare_count.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

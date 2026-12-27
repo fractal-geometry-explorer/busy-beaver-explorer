@@ -195,6 +195,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At the left-end turns the q-run grows from 3 copies (561,704 steps) to 111 (4,263,440) while the s-run shrinks from 50 copies to 7; by 4.7&middot;10<sup>6</sup> both are gone. Then q starts again (10 copies at 5.19&middot;10<sup>6</sup>), an s-run of 36 copies reappears at 5.9&middot;10<sup>6</sup> and stays at 35 or 36 up to 1.2&middot;10<sup>7</sup> steps while q grows to 109 and the region of <code>101110110110</code> further right shrinks.</p>
         <p class="where"><code>py/turns.py 1.2e7 L</code></p>
       </div>
+      <div class="card">
+        <h3>A halt gets much rarer with age</h3>
+        <p>From 4,000,000 random short starting tapes this table halts early or not at all: 7.4% halt, 8 of them after 1,000 rules and none after 3,200 (of the list rules, up to 15,000 rules followed); none of 1,500 tapes followed for 10<sup>8</sup> rules halted late. This machine has run far longer. Disorder is what kills: with 8 neighbouring run lengths changed at random, about 1 tape in 10 of the run from blank tape halts, however long the tape is, but the rules have never built such a place by themselves. A measurement, not a proof.</p>
+        <p class="where"><code>holdouts/1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF/c/odds.cpp</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

@@ -14,7 +14,8 @@
  "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open, and is now a question about numbers.</b> Lean proves (<code>halts_iff</code>, kernel) that the machine halts from blank tape if and only if the orbit of (2, 7) under the map <i>(p, a) ↦ (p + 2, 3k + 4)</i> for <i>a = 2k + 1</i>, <i>(p − 1, 3k + 2)</i> for <i>a = 2k</i> ever meets an even <i>a</i> with <i>p = 0</i>.",
-  "<b>Why nobody expects a halt.</b> The parity of <i>a</i> behaves like a fair coin, so <i>p</i> is a random walk with steps +2 and −1 and an upward drift of ½ per step. A run checked in Lean shows that <i>p</i> is above 2,147,000,000 after 4,294,967,296 steps of the walk, and that the machine makes more than 10<sup>2,266,641,874</sup> steps without a halt; a walk of that kind started at height <i>p</i> ever reaches −1 with probability about 0.618<sup><i>p</i>+1</sup>. Deciding it would need control of the parity sequence of <i>⌊3x/2⌋</i> iterates, a famously hard problem (Mahler's 3/2 problem is of this kind)."
+  "<b>Why nobody expects a halt.</b> The parity of <i>a</i> behaves like a fair coin, so <i>p</i> is a random walk with steps +2 and −1 and an upward drift of ½ per step. A run checked in Lean shows that <i>p</i> is above 2,147,000,000 after 4,294,967,296 steps of the walk, and that the machine makes more than 10<sup>2,266,641,874</sup> steps without a halt; a walk of that kind started at height <i>p</i> ever reaches −1 with probability about 0.618<sup><i>p</i>+1</sup>. Deciding it would need control of the parity sequence of <i>⌊3x/2⌋</i> iterates, a famously hard problem (Mahler's 3/2 problem is of this kind).",
+  "<b>Running out is rare, and that is proved.</b> Counted over all starting numbers with the counter at p, at most a share (34/55)<sup>p+1</sup> halts (Lean, kernel; within k steps for any 2<sup>k</sup> numbers in a row). That is below 10<sup>&minus;448,000,000</sup> for a counter as high as the present one, about 2.147&middot;10<sup>9</sup>. Which kind the real number is stays unknown."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -25,7 +26,7 @@
   "route": "proof",
   "target": "walk",
   "model": "p walks +2 / -1 by the parity of floor(3x/2) iterates; from p it reaches -1 with chance 0.618^(p+1).",
-  "proof": "An upward-drifting counter must return to 0 (Antihydra-type); a proof needs the parity sequence of a 3/2 map, which no known method controls.",
+  "proof": "An upward-drifting counter must return to 0 (Antihydra-type); a proof needs the parity sequence of a 3/2 map, which no known method controls. The chance in the model is now a theorem about starting numbers (rare, lean/Rare.lean); that the real number is typical is not proved.",
   "basis": "Lean run: p above 2,147,000,000 after 4,294,967,296 steps"
  },
  "claims": [
@@ -102,6 +103,12 @@
    "where": "<code>python3 tools/py/bbtools/rleaccel_rec.py 1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA 1b --macro 500000</code>"
   },
   {
+   "level": "kernel",
+   "title": "The counter runs out for at most a share (34/55)<sup>p+1</sup> of all starting numbers",
+   "text": "With the counter at p: of any 2<sup>k</sup> starting numbers in a row, at most a share (34/55)<sup>p+1</sup> halts within k machine steps, for every k. Counting shows that the long-run share is within 0.0002 of this bound for small counters. This counts starting numbers and does not say which kind the real one is.",
+   "where": "<code>rare</code>, <code>lean/Rare.lean</code>; <code>tools/lean/TM/WalkShare.lean</code>; counts in <code>holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/py/rare_count.py</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Why a halt is not expected",
    "text": "With x = a + 5 the map is x ↦ ⌊3x/2⌋, and p goes up 2 when x is even and down 1 when x is odd. If the parities are independent fair coins (they look so: no bias is known), p is a random walk with drift +½ per step; from height p it ever reaches −1 with probability φ<sup>−(p+1)</sup>, φ = (1+√5)/2, and p is already about 500,000. This is the bbchallenge community's reading too (Antihydra is listed as a cryptid, probviously non-halting).",
@@ -141,6 +148,11 @@
     "text": "Proved in Lean for the whole run, both directions."
    },
    {
+    "level": "kernel",
+    "value": "(34/55)<sup>p+1</sup>",
+    "text": "At most this share of all starting numbers ever lets the counter run out. Proved in Lean; the true share is nearly the same."
+   },
+   {
     "level": "heuristic",
     "value": "≈ 0.618<sup>2,147,000,000</sup>",
     "text": "The chance a fair ±walk like this ever comes back down."
@@ -172,6 +184,17 @@
     "html": [
      "<div class=\"col\"><p>Set <i>x = a + 5</i>. Then each step is just <b><i>x</i> ↦ ⌊3<i>x</i>/2⌋</b>, and the counter <i>p</i> goes <b>up 2</b> when <i>x</i> is even and <b>down 1</b> when <i>x</i> is odd. The machine halts if and only if <i>p</i> would go below 0. Lean checks this equivalence for the whole infinite run (<code>halts_iff</code>).</p><p>Nobody can predict the parity of ⌊3x/2⌋ iterates: they look like fair coin flips. If they are, <i>p</i> is a random walk with drift +½ per step, and once it is high it almost surely never returns. After a million steps <i>p</i> is near 500,000, and the chance of a walk like that ever coming back to −1 is about 0.618<sup>500,000</sup>. That is why the community calls Antihydra <em>probviously</em> non-halting, and why proving it is out of reach: it is a problem of the same kind as Mahler's 3/2 problem, open since 1968.</p></div>",
      "<div class=\"col\" style=\"margin-top:1rem\">\n<p><b>Try the walk.</b> Start from the machine's own values or your own, and step it. The machine halts exactly when this says <i>halt</i>.</p>\n<p><label>p <input id=\"ahp\" type=\"number\" value=\"2\" min=\"0\" style=\"width:6em\"></label> <label>a <input id=\"aha\" type=\"text\" value=\"7\" style=\"width:10em\"></label>\n<button type=\"button\" id=\"ah1\">1 step</button> <button type=\"button\" id=\"ah100\">100 steps</button> <button type=\"button\" id=\"ahr\">reset</button></p>\n<pre id=\"ahout\" style=\"background:var(--sunk);padding:.6em;border-radius:6px;max-height:16em;overflow:auto;font:12px var(--mono);white-space:pre-wrap\"></pre>\n</div>\n<script>\n(function(){\n var P=document.getElementById('ahp'),A=document.getElementById('aha'),O=document.getElementById('ahout'),n=0;\n function fmt(a){var s=a.toString();return s.length>40?s.slice(0,12)+'…('+s.length+' digits)…'+s.slice(-6):s;}\n function one(){var p=BigInt(P.value||0),a=BigInt(A.value||0);\n  if(a%2n==1n){var k=a/2n;p+=2n;a=3n*k+4n;O.textContent+=(++n)+': a odd  → p='+p+', a='+fmt(a)+'\\n';}\n  else if(p==0n){O.textContent+=(++n)+': a even and p = 0 → the machine halts\\n';return false;}\n  else{var k=a/2n;p-=1n;a=3n*k+2n;O.textContent+=(++n)+': a even → p='+p+', a='+fmt(a)+'\\n';}\n  P.value=p.toString();A.value=a.toString();O.scrollTop=O.scrollHeight;return true;}\n document.getElementById('ah1').onclick=function(){one();};\n document.getElementById('ah100').onclick=function(){for(var i=0;i<100&&one();i++);};\n document.getElementById('ahr').onclick=function(){P.value='2';A.value='7';O.textContent='';n=0;};\n})();\n</script>"
+    ]
+   },
+   {
+    "id": "rare",
+    "eyebrow": "27 December 2026",
+    "heading": "How rarely the counter runs out",
+    "html": [
+     "<p>The machine cannot halt as long as its counter has not run out. In each round the remainder of the big number decides whether the counter goes up, or down by one. One can ask for how many starting numbers the counter ever runs out.</p>",
+     "<p>Over many starting numbers in a row the remainders behave exactly like fair dice. Lean uses this for a bound: each further unit of the counter multiplies the share of bad starting numbers by at most 0.61818. With the counter at p, at most a share (34/55)<sup>p+1</sup> halts.</p>",
+     "<p>This is nearly the exact answer. For a counter one step above the end, counting gives 0.61803, one over the golden ratio, and the proof gives 0.61818.</p>",
+     "<p>The share is below 10<sup>&minus;448,000,000</sup> for a counter as high as the present one, about 2.147&middot;10<sup>9</sup>. This counts starting numbers. No proof says that the number of the real machine is not one of the rare ones.</p>"
     ]
    },
    {

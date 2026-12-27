@@ -83,12 +83,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE</p>
     <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 3 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open, and reduced to a map on pairs of numbers.</b> Lean proves (kernel, no <code>native_decide</code>) that the machine halts from blank tape if and only if the orbit of (2, 1) under the map <i>f</i> below reaches a pair with r = p + 1. Iterating the map 3,000,000 times, the orbit never does; by then p and r have about 650,000 binary digits, so the machine has run for more than 2<sup>650000</sup> steps. A probability argument says a hit becomes ever less likely (the chance at each decision is about 1/p), so the machine is expected never to halt, but no proof is known.</p>
+      <p><b>Halting pairs are rare, and that is proved.</b> Of all pairs with p + r between N and N + 2<sup>k</sup>, at most a share of 10/N halts within k steps of the map (Lean, kernel). For numbers as large as those after 3&middot;10<sup>7</sup> map steps that is at most one in 10<sup>1,966,900</sup>. Which kind the real pair is stays unknown.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -143,6 +144,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Halts if and only if the orbit hits r = p + 1</h3>
         <p>From blank tape the machine reaches W 2 0 1 in 27 steps; so it halts if and only if the orbit of (2, 1) under the map reaches a pair (p, p+1).</p>
         <p class="where"><code>blank_27</code>, <code>halts_iff_orbit</code>, <code>lean/Map.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Very few pairs halt: a share below 10/N</h3>
+        <p>Of all pairs (p, r) with N &le; p + r &lt; N + 2<sup>k</sup>, more than N&middot;2<sup>k</sup> of them, at most 10&middot;2<sup>k</sup> halt within k steps of the map, for all N and k. The starts with the same moves up to the halt lie on one line, and the sum of 1/(a + b) over all these lines is below 4. This counts pairs and does not say which kind the real one is.</p>
+        <p class="where"><code>rare</code>, <code>count</code>, <code>pairs</code>, <code>lean/Rare.lean</code>; counts in <code>py/count_pairs.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

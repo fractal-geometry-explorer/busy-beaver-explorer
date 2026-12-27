@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "analysis",
+ "title": "Four machines with one table: a halt gets much rarer with age",
+ "text": "The four open machines with the table of 1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF had no estimate of their odds. Started from 4,000,000 random short tapes, the table halts early or not at all: only 8 of the 3.7 million runs that lasted 1,000 rules halted later. Changing 8 neighbouring numbers on a tape of the real run makes about 1 in 10 halt, however long the tape is, so an ordered tape matters and not a long one. All four stay open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF",
+  "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF",
+  "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF",
+  "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF"
+ ]
+}
