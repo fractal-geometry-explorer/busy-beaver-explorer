@@ -73,19 +73,20 @@ def rule : Sk → Option Sk
 
 /-! ## The passes of the head -/
 
-/-- `c` runs to `c'` in at least one step. -/
-def Adv (c c' : Config) : Prop := ∃ t, 0 < t ∧ steps t c = some c'
+/-- `c` runs to `c'` in at least one step, and in at least `n`. -/
+def Adv (n : Nat) (c c' : Config) : Prop := ∃ t, 0 < t ∧ n ≤ t ∧ steps t c = some c'
 
 /-- Leftwards over an even number of 1s. -/
 theorem pass_l (j : Nat) (L R : Tape) :
-    ∃ t, steps t (LC (rep (2 * j) [true] L) R) = some (LC L (rep j [true, false] R)) := by
+    steps (2 * j) (LC (rep (2 * j) [true] L) R) = some (LC L (rep j [true, false] R)) := by
   induction j generalizing R with
-  | zero => exact ⟨0, rfl⟩
+  | zero => rfl
   | succ j ih =>
-    obtain ⟨t, h⟩ := ih (app [true, false] R)
+    have h := ih (app [true, false] R)
     rw [rep_app_comm] at h
-    exact ⟨2 + t, steps_seq trans (show steps 2 (LC (rep (2 * (j + 1)) [true] L) R) =
-      some (LC (rep (2 * j) [true] L) (app [true, false] R)) from rfl) h⟩
+    rw [show 2 * (j + 1) = 2 + 2 * j by omega]
+    refine steps_seq trans ?_ h
+    rw [show 2 + 2 * j = 2 * (j + 1) by omega]; rfl
 
 /-- Rightwards over `(10)^j 0`, which becomes 1s. -/
 theorem pass_r (j : Nat) (L R : Tape) :
@@ -103,27 +104,35 @@ theorem rep_ones (a b : Nat) (X : Tape) : rep a [true] (rep b [true] X) = rep (a
 theorem rep_c (a : Nat) (X : Tape) : rep a [true] (cons true X) = rep (a + 1) [true] X := rep_app_comm a [true] X
 
 theorem adv_l {j : Nat} {L R : Tape} {n : Nat} {c : Config} (hn : 0 < n)
-    (h : steps n (LC L (rep j [true, false] R)) = some c) : Adv (LC (rep (2 * j) [true] L) R) c := by
-  obtain ⟨t, h1⟩ := pass_l j L R
-  exact ⟨t + n, by omega, steps_seq trans h1 h⟩
+    (h : steps n (LC L (rep j [true, false] R)) = some c) : Adv (2 * j + 1) (LC (rep (2 * j) [true] L) R) c :=
+  ⟨2 * j + n, by omega, by omega, steps_seq trans (pass_l j L R) h⟩
+
+theorem adv_le {j : Nat} {c c' : Config} (h : Adv (2 * j + 1) c c') {n : Nat} (hn : n ≤ 2 * j + 1 := by omega) : Adv n c c' := by
+  obtain ⟨t, h0, h1, h2⟩ := h
+  exact ⟨t, h0, by omega, h2⟩
 
 /-! ## The rules -/
 
+/-- A lower bound for the steps of a rule: the head goes over the first run of 1s. -/
+def cost : Sk → Nat
+  | .B _ _ => 1
+  | .C S _ => hd S
+
 /-- **Every rule, for all lists.** -/
-theorem rule_some {s s' : Sk} (h : rule s = some s') : Adv s.cfg s'.cfg := by
+theorem rule_some {s s' : Sk} (h : rule s = some s') : Adv (cost s) s.cfg s'.cfg := by
   cases s with
   | B S V =>
     simp only [rule] at h
-    show Adv ⟨lt S, rt V, .B⟩ _
+    show Adv 1 ⟨lt S, rt V, .B⟩ _
     split at h
     · next _ h0 =>
-      cases h; rw [rt_eq V, h0]; exact ⟨1, by decide, rfl⟩
+      cases h; rw [rt_eq V, h0]; exact ⟨1, by decide, by decide, rfl⟩
     · cases h
     · next k m hk hm =>
-      cases h; rw [rt_eq V, hk, lt_eq S, hm]; exact ⟨4, by decide, rfl⟩
+      cases h; rw [rt_eq V, hk, lt_eq S, hm]; exact ⟨4, by decide, by decide, rfl⟩
   | C S V =>
     simp only [rule] at h
-    show Adv (LC (lt S) (cons false (rt V))) _
+    show Adv (hd S) (LC (lt S) (cons false (rt V))) _
     rw [lt_eq S, lt_eq S.tail]
     generalize hr : hd S = r at h ⊢
     generalize S.tail.tail = T at h ⊢
@@ -133,11 +142,11 @@ theorem rule_some {s s' : Sk} (h : rule s = some s') : Adv s.cfg s'.cfg := by
       split at h
       · next h2 =>
         cases h; rw [h2, lt_eq T]
-        exact adv_l (n := 2) (by decide) rfl
+        exact adv_le <| adv_l (n := 2) (by decide) rfl
       · next m h2 =>
         cases h; rw [h2]
         obtain ⟨t, h1⟩ := pass_r j (cons true (cons true (rep m [true] (cons false (lt T))))) (rt V)
-        refine adv_l (n := 3 + t) (by omega) (steps_seq trans rfl (h1.trans ?_))
+        refine adv_le <| adv_l (n := 3 + t) (by omega) (steps_seq trans rfl (h1.trans ?_))
         show some _ = some (Cfg.mk _ _ _)
         rw [rep_c, rep_c, rep_ones, show 2 * j + 1 + 1 + 1 + m = 2 * j + m + 3 by omega]
         rfl
@@ -148,13 +157,13 @@ theorem rule_some {s s' : Sk} (h : rule s = some s') : Adv s.cfg s'.cfg := by
       · next h2 =>
         cases h; rw [h2, lt_eq T]
         obtain ⟨t, h1⟩ := pass_r (j + 1) (cons true (rep (hd T) [true] (cons false (lt T.tail)))) (rt V)
-        refine adv_l (n := 3 + t) (by omega) (steps_seq trans rfl (h1.trans ?_))
+        refine adv_le <| adv_l (n := 3 + t) (by omega) (steps_seq trans rfl (h1.trans ?_))
         show some _ = some (Cfg.mk _ _ _)
         rw [rep_c, rep_ones, show 2 * (j + 1) + 1 + 1 + hd T = hd T + (2 * j + 1) + 3 by omega]
         rfl
-      · next h2 => cases h; rw [h2]; exact adv_l (n := 4) (by decide) rfl
+      · next h2 => cases h; rw [h2]; exact adv_le <| adv_l (n := 4) (by decide) rfl
       · cases h
-      · next m h2 => cases h; rw [h2]; exact adv_l (n := 7) (by decide) rfl
+      · next m h2 => cases h; rw [h2]; exact adv_le <| adv_l (n := 7) (by decide) rfl
 
 /-- **Where there is no rule, the machine halts.** -/
 theorem rule_none {s : Sk} (h : rule s = none) : Halts trans s.cfg := by
@@ -180,8 +189,8 @@ theorem rule_none {s : Sk} (h : rule s = none) : Halts trans s.cfg := by
       · cases h
       · next h2 =>
         rw [h2]
-        obtain ⟨t, h1⟩ := pass_l j (cons true (cons false (rep 2 [true] (cons false (lt S.tail.tail))))) (cons false (rt V))
-        exact ⟨t + 4, _, steps_seq trans h1 rfl, rfl⟩
+        have h1 := pass_l j (cons true (cons false (rep 2 [true] (cons false (lt S.tail.tail))))) (cons false (rt V))
+        exact ⟨2 * j + 4, _, steps_seq trans h1 rfl, rfl⟩
       · cases h
 
 /-- `n` rules in a row. -/
@@ -205,7 +214,7 @@ theorem halts_iff (s : Sk) : Halts trans s.cfg ↔ ∃ n, rules n s = none := by
         | none => simp [rules, hr] at hs
         | some s' =>
           obtain ⟨m, hm, c, hc⟩ := ih s' (by simpa [rules, hr] using hs)
-          obtain ⟨t, ht, h1⟩ := rule_some hr
+          obtain ⟨t, ht, _, h1⟩ := rule_some hr
           exact ⟨t + m, by omega, c, steps_seq trans h1 hc⟩
     refine not_halts_of_forall trans (fun n => ?_) hh
     obtain ⟨m, hm, c, hc⟩ := key n s (hn n)
@@ -218,7 +227,7 @@ theorem halts_iff (s : Sk) : Halts trans s.cfg ↔ ∃ n, rules n s = none := by
       cases hr : rule s with
       | none => exact rule_none hr
       | some s' =>
-        obtain ⟨t, _, h1⟩ := rule_some hr
+        obtain ⟨t, _, _, h1⟩ := rule_some hr
         exact (halts_iff_of_steps' trans h1).mpr (ih s' (by simpa [rules, hr] using h))
 
 /-! ## The two holdouts with this table -/

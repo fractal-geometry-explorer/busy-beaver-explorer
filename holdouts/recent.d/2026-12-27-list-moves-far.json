@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "Two list machines: no halt within 10^16,670 steps",
+ "text": "For the open machines 1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE and 1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA, which share one table, Lean had proved exact rules on two lists of numbers. Now it also proves five moves that make many of these rules at once, and with ten million of them that neither halts within 10^16,670 steps from blank tape (10^16,818 for the second). The Lean bound was 10^7 steps before. Both stay open.",
+ "rests": "Lean; the moves are proved by the kernel, the long run uses compiled code (native_decide)",
+ "machines": [
+  "1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE",
+  "1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA"
+ ]
+}

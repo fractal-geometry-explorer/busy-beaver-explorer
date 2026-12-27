@@ -66,6 +66,31 @@ DeepMind's file on this table (see `OUTSIDE.md`) proves an equivalent rewriting 
 over whole runs. The rules here were found and proved separately. The earlier token view (a = 10, x = 1000) is worked out in
 [`F10-clusters`](../F10-clusters/README.md); an x there is a 1 followed by a 0 in V.
 
+## Many rules at once, and a far run in Lean (27 December 2026)
+
+`lean/Leap.lean` keeps the first list in runs of equal entries and the second in runs of entries k or of pairs 0, k, and makes many rules at once. Five moves are enough for both holdouts.
+Each is proved for all lists, with a lower bound for the steps of the machine (`move_sound`, kernel only):
+
+| move | what it does |
+|---|---|
+| `plain` | the first k > 0 is used up in one go; then the head goes left, over a whole run of single 1s in one go |
+| `eat` | an even run r with c single 1s behind it, and c pairs 0, 1 on the right: r becomes r + 6c |
+| `grow` | an odd run r with nothing behind it, and c pairs 0, 1: r becomes r + 6c |
+| `levels` | at the end 4, …, 4, 3 of the second list all levels are pushed and all but the first are taken back |
+| `triple` | from S = [4], V = [k, 1, 0, 1, 0, 1, …]: k + 1 is multiplied by 3 and k pairs are used, j times at once (`triples`) |
+
+They are the moves of `py/lists.py`, which were only checked against the plain rules. Now the far run is a theorem:
+
+| | within how many steps there is no halt | |
+|---|---|---|
+| this machine | 2^68 (more than 10^20) | `blank_kernel`, kernel only |
+| | **2^55,380 (more than 10^16,670)** | `blank_native`, `lean/Far.lean`, compiled evaluation |
+| `1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA` | 2^68 | `sister_kernel` |
+| | **2^55,870 (more than 10^16,818)** | `sister_native` |
+
+These are 10,000 moves by the kernel and ten million by compiled code (`lean/check_far.sh`, about 4 minutes). The Lean bound was 10^7 steps before. The number of digits grows in proportion to the number of moves, about
+1.7 digits for 1,000 moves. Whether the rules ever run out is still open.
+
 ## What it does (older view)
 
 Words: `a = 10`, `x = 1000`, `y = a^4 0 = 101010100`. Every time the head stands at the left end in state E,
@@ -104,7 +129,7 @@ The map that was asked for here is found (section "The table as rules on two lis
 ## Status
 
 Open. Lean: the halting configurations (`step_none_iff`), no halt in 10,000 steps by the kernel and in 10,000,000
-by `native_decide` (`lean/Blank.lean`); the rules `ra` and `ri` for all values (`lean/Rules.lean`); the exact rules on two lists and the halting condition (`lean/Lists.lean`). C
+by `native_decide` (`lean/Blank.lean`); the rules `ra` and `ri` for all values (`lean/Rules.lean`); the exact rules on two lists and the halting condition (`lean/Lists.lean`); no halt within 2^55,380 steps (`lean/Leap.lean`, `lean/Far.lean`). C
 (`tools/c/triage.c`): no halt in 1,000,000,000 steps.
 
 ## Pages

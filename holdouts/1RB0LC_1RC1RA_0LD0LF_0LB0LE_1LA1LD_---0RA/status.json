@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>Open, and probably never halting.</b> The table is decoded: the tape is two lists of numbers, runs of 1s left of the head and runs of <code>10</code> from the head on, and Lean's kernel proves exact rules for them. <b>The machine halts exactly when these rules run out</b>, which happens when a pass over an odd run meets a run of exactly two 1s. Followed with big numbers, the rules do not run out in more than 10<sup>8,725</sup> steps."
+  "<b>Open, and probably never halting.</b> The table is decoded: the tape is two lists of numbers, runs of 1s left of the head and runs of <code>10</code> from the head on, and Lean's kernel proves exact rules for them. <b>The machine halts exactly when these rules run out</b>, which happens when a pass over an odd run meets a run of exactly two 1s. Lean proves that they do not run out in the first 10<sup>16,818</sup> steps."
  ],
  "halting_odds": {
   "asof": "25 December 2026",
@@ -39,6 +39,18 @@
    "title": "The exact halting condition",
    "text": "This machine halts from blank tape if and only if the rules run out from the lists S = [2], V = []. They run out when a pass over an odd run meets a run of exactly two 1s, or at a run of <code>10</code> right of an empty run.",
    "where": "<code>halts_sister_iff</code>, <code>holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Lists.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>16,818</sup> steps (Lean)",
+   "text": "A program makes many of the exact rules at once, with big numbers. Lean's kernel proves that each of its moves follows the machine and never counts too many steps; ten million moves from blank tape are evaluated by compiled code. That is more than 2<sup>55,870</sup> steps.",
+   "where": "<code>sister_native</code>, <code>holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Far.lean</code>; <code>Leap.lean</code>, <code>move_sound</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>20</sup> steps",
+   "text": "The same program, 10,000 moves evaluated by the kernel itself: more than 2<sup>68</sup> steps, without trust in a compiler.",
+   "where": "<code>sister_kernel</code>, <code>holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Leap.lean</code>"
   },
   {
    "level": "trusted",
@@ -279,7 +291,7 @@
    }
   ]
  },
- "summary": "Two lists of numbers, runs of 1s left of the head and runs of 10 from the head on, with exact rules proved in Lean. The machine halts exactly when a pass over an odd run meets a run of exactly two 1s. No halt in more than 10^8,725 steps by the rules; a halt seems to need an exact equality between numbers with thousands of binary digits.",
+ "summary": "Two lists of numbers, runs of 1s left of the head and runs of 10 from the head on, with exact rules proved in Lean. The machine halts exactly when a pass over an odd run meets a run of exactly two 1s. No halt in more than 10^16,818 steps (Lean); a halt seems to need an exact equality between numbers with thousands of binary digits.",
  "family": "bouncer with a wandering solid block",
  "decision": "open"
 }
