@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Seven shift rules of the sweeps over the left zone are proved in Lean for all sizes (<code>lean/Rules.lean</code>). The phase structure is read off simulation. The number of long blocks follows a map M = 6q + r to 8q + c, found first for the machine with the same table; the small tail at the right end changes from phase to phase. At the visits in state F the last block is even and the others are odd, and among the 1,243,523 lists of at most 72 cells only five halt, none of which can come from another list. A proof for all lengths would settle this machine as never halting."
  ],
@@ -141,6 +141,12 @@
    "title": "A class of tapes that a round trip keeps, and no halt seen from inside it",
    "text": "At the visits to the left end (head in C on a 0, blanks to its left) the tape is a list of blocks of 1s separated by single 0s. In this run and in the run of the twin 1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB, from step 37 to step 10<sup>9</sup>, all blocks but the last have odd length and all inner ones are at least 5 long. All 81,224 small lists of this kind return to the class after a round trip (one trivial exception, a single block of 14) or halt during it; among 400,000 random ones followed for 30 round trips, every halt came in the first or second. If the lists that survive two round trips are closed under the round trip, neither machine halts. This is a conjecture supported by tests, not a proof.",
    "where": "<code>c/visit_class.cpp</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Behind many fives, only the rest of the list counts",
+   "text": "One visit from n blocks of five followed by any list X was compared for eight values of n in a row, for 650,000 random lists X and n of at least 16. None halted. The result was always the same up to the number of fives, for all n of the same parity, and a visit that keeps the fives used up at most 9 of them. So a visit looks like a map on X alone. Random tests, not a proof.",
+   "where": "<code>c/fives.cpp</code>, README section \"Behind many fives\""
   },
   {
    "level": "trusted",

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "evidence",
+ "title": "A simpler rule for two open machines, but no proof yet",
+ "text": "Two open machines share one table and spend most of their time in front of a long row of blocks of five. One trip from the left end now looks like a fixed rule on whatever follows that row: the number of fives does not matter, only whether it is even or odd. No trip halted in 650,000 random tests. A proof that the rule always gives a result is still missing, and several automatic searches for one did not finish.",
+ "rests": "C runs: 650,000 random lists, each with eight numbers of fives in a row.",
+ "machines": [
+  "1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA",
+  "1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB"
+ ]
+}
