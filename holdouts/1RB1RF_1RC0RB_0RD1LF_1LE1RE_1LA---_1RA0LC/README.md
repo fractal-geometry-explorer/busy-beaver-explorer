@@ -83,11 +83,25 @@ short runs, and runs that nearly match. The next section covers the first of the
 Together with `match_halts` the last rule gives `halt_before`: `a^(2p-1) 1 a^p D> 0 a^r R` with p >= 3 odd, r >= p and
 only blank further left halts. So a halt is prepared when a run is one pair shorter than twice its neighbour.
 
-`./rounds check` compares the frames with the plain machine cell for cell: up to frame 2,007, in 3*10^9 steps (a
-whole chain from a^11 counts as one). `./rounds ends 0 4500 20000` follows 4,500 random tapes `a^x 0 a^y D> 0 a^11` (300 <= x, y < 2300) for 20,000
+`./rounds check` compares the frames with the plain machine cell for cell: up to frame 2,007, in 3*10^9 steps. `./rounds ends 0 4500 20000` follows 4,500 random tapes `a^x 0 a^y D> 0 a^11` (300 <= x, y < 2300) for 20,000
 frames: 10 halt, 539 run for ever, 3,951 are open; many of them run together (4 different halts, 16 different endless
-runs), and all 4 halts are the match of `match_halts`. From blank tape, `./rounds run 3600 26045991512` passes 26,045,991,512 frames,
-26,012,398,766 of them (99.87%) by a proved rule, up to 53,738,104,949 pairs on the tape, without an end.
+runs), and all 4 halts are the match of `match_halts`. From blank tape an earlier version of `./rounds run` passed
+26,045,991,512 frames, up to 53,738,104,949 pairs on the tape, without an end. The present one uses all rules of the next section:
+in 768,540,672 frames only 51 need the simulator's own steps.
+
+Longer runs match far less often. `./rounds odds P N 10 SEED` follows N tapes `a^p D> 0 a^11` with P <= p < 2P until they are ten
+times as long:
+
+| P | tapes | halt | run for ever | ended |
+|---|---|---|---|---|
+| 100 | 2,000 | 36 | 258 | 15% |
+| 1,000 | 2,000 | 11 | 260 | 14% |
+| 10^4 | 40,000 | 0 | 131 | 0.3% |
+| 10^5 | 18,000 | 2 | 0 | 0.01% |
+| 10^6 | 800 | 0 | 0 | 0 |
+
+Many starts run together (3, 4 and at most 5 different ends in the first three rows), so the first rates are rough. The run from blank tape is past
+5*10^10 pairs, so on this evidence it will probably never end, and if it does, a loop is about as likely as a halt or more.
 
 ### The whole run as a program on short lists of numbers (27 December 2026)
 
@@ -144,7 +158,6 @@ Open.
 ## Later
 
 1. Look for a relation between neighbouring runs in the run from blank tape that forces or excludes a match.
-2. Estimate from the map on p how likely a match is when p grows.
 
 ## Pages
 
