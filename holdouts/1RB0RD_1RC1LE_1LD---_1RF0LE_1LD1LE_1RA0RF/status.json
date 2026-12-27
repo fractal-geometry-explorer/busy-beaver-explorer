@@ -210,8 +210,8 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in about 1.5&middot;10<sup>20</sup> steps (chain of walls)",
-   "text": "A simulator that lets one wall read the letters of millions of sweeps at once went to 6.5&middot;10<sup>9</sup> sweeps without a halt. The step count is an estimate from 3.6 steps per sweep squared.",
+   "title": "No halt in about 5&middot;10<sup>20</sup> steps (chain of walls)",
+   "text": "A simulator that lets one wall read the letters of millions of sweeps at once went to 1.18&middot;10<sup>10</sup> sweeps without a halt. The step count is an estimate from 3.6 steps per sweep squared.",
    "where": "<code>holdouts/halving-cascade/c/front.cpp</code> (<code>run</code>), section 15 of the README there"
   },
   {

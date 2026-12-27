@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Open.</b> Decoded on 9 December 2026: the head is a ray bouncing among walls (two equal neighbouring cells) in alternating tape; each wall lets it through or turns it back according to the ray's phase. The walls form a counter whose low levels are exactly periodic (2, 8, 32 sweeps) and whose high part is chaotic. Since 24 December Lean proves that the low part goes round for ever, for every tape beyond it, unless the ray is lost out there; so a halt can only come from the high part. A halt needs a zero run 000 met in the wrong phase, which can only follow a turn on 1100. The visits before a halt get rarer as the run goes on, because the walls tidy the signal that reaches the far end, so a halt is unlikely. No halt in 7.5&middot;10<sup>9</sup> sweeps, about 2&middot;10<sup>20</sup> steps (unproved program).</p>
+      <p><b>Open.</b> Decoded on 9 December 2026: the head is a ray bouncing among walls (two equal neighbouring cells) in alternating tape; each wall lets it through or turns it back according to the ray's phase. The walls form a counter whose low levels are exactly periodic (2, 8, 32 sweeps) and whose high part is chaotic. Since 24 December Lean proves that the low part goes round for ever, for every tape beyond it, unless the ray is lost out there; so a halt can only come from the high part. A halt needs a zero run 000 met in the wrong phase, which can only follow a turn on 1100. The visits before a halt get rarer as the run goes on, because the walls tidy the signal that reaches the far end, so a halt is unlikely. No halt in 2.3&middot;10<sup>10</sup> sweeps, about 2&middot;10<sup>21</sup> steps (unproved program).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -247,8 +247,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/halving-cascade/c/front.cpp</code> (<code>slips</code>), section 15 of the README there; <a href="../halving-cascade/tidy-signal.html">interactive page</a></p>
       </div>
       <div class="card">
-        <h3>No halt in about 2&middot;10<sup>20</sup> steps (chain of walls)</h3>
-        <p>A simulator that lets one wall read the letters of millions of sweeps at once went to 7.5&middot;10<sup>9</sup> sweeps without a halt. The step count is an estimate from 3.6 steps per sweep squared.</p>
+        <h3>No halt in about 2&middot;10<sup>21</sup> steps (chain of walls)</h3>
+        <p>A simulator that lets one wall read the letters of millions of sweeps at once went to 2.3&middot;10<sup>10</sup> sweeps without a halt. The step count is an estimate from 3.6 steps per sweep squared.</p>
         <p class="where"><code>holdouts/halving-cascade/c/front.cpp</code> (<code>run</code>), section 15 of the README there</p>
       </div>
       <div class="card">
