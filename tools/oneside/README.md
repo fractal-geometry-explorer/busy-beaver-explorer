@@ -13,7 +13,8 @@ every halting tape again with a separate plain simulator.
 - **1,204 of the 1,216 sides have a halting tape** (`halting_tapes.txt`, all confirmed by `check.py`). For 1,154 of them at most 17 cells of the free side are read. Half need at most 4, the longest needs 840.
 - **12 sides, of 12 different machines, have none so far.** `oneside.cpp` followed every free tape for 17 to 28 cells, or up to 1.5 million different cases, and then ran long random tapes, which left 19 sides. The guided search
   found a halting tape for 7 of those, with 29 to 237 free cells. This is a measurement, not a proof: two of the seven tapes came up only in a second or fourth run, so more runs may find more.
-- Of the 12 machines, 4 are known never to halt and 8 are open. That is no sign that the other 8 never halt.
+- Of the 12 machines, 4 are known never to halt and 8 are open. That is no sign that the other 8 never halt. The 8 are only 5 different tables: `1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD`, `1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---`, `1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---` and
+  `1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---` are one table started in different states (`lean/Twins.lean` in the folder of the first).
 
 | machine | blank side | status | no automaton proof with up to |
 |---|---|---|---|

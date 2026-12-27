@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "evidence",
+ "title": "What makes a right side safe",
+ "text": "Cut the right side of this machine at every 00 into stretches. In our tests every stretch that ends in 01 is safe, and a right side made only of safe stretches never led to a halt. In random runs almost all right sides look like that. It is not a proof yet: a few exceptions arise, and whether they are safe depends on cells far away.",
+ "rests": "complete tests up to 17 cells and random runs (c/stretches.cpp)",
+ "machines": [
+  "1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC"
+ ]
+}
