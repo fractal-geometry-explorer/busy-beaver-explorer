@@ -65,4 +65,4 @@ init_reaches_nontrivial
 ## Used here
 
 - No runnable outside map, so no simulation here uses one.
-- Deepest run in our ledger: 10^301,751 steps (trusted).
+- Deepest run in our ledger: 10^114,345,000 steps (native).
