@@ -140,6 +140,23 @@ proved. It uses no rule of this folder. The bound in Lean was 10<sup>7</sup> bef
 holdouts/1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC/lean/check_big.sh      # about 3 minutes
 ```
 
+## The twin's exact rules hold here too (27 December 2026)
+
+[`1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA`](../1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/README.md) has this table in a mirror. Its folder has fourteen exact rules on two lists of block sizes,
+rules for whole phases, and a fast run with proved jumps. [`Twin.lean`](../1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/lean/Twin.lean) there carries them over to this machine:
+
+- `same`, `start`: this table is that one with the names A→D, B→E, C→A, D→B, E→C, F→F and left and right exchanged, and two steps from blank tape give the lists `[1]` and `[1]`.
+- `halts_iff`: this machine halts exactly when the fourteen rules, started from these lists, reach C with a left list that is empty or starts with 0.
+- `twin_home`, `this_home`: after 59 rules this machine stands on the fixed front `0 0 0 6 4 5` of the phases with `0 0 5` behind it. The other machine comes to the same front after 78 rules, with `0 0 10` behind it.
+  So the phase rules, proved for any list behind the front, hold for both, and the two machines ask one question: does the front ever break, from `0 0 5` or from `0 0 10`?
+- `runs_kernel`: no halt in 10^6 steps, by the kernel alone. `runs_long` ([`TwinLong.lean`](../1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/lean/TwinLong.lean)): **no halt in 10^20000 steps**, by `native_decide` (about 5 minutes). The bound was 10^5000 before.
+
+A closed set of lists for one machine that also contains the start of the other would settle both. The search for one is described in the other folder. The machine stays open.
+
+```sh
+holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/lean/check_twin.sh
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC/explainer.html`](../../pages/holdouts/1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC/explainer.html)
