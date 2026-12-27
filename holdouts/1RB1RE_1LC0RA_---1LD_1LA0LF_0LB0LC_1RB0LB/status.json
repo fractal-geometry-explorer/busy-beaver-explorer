@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 24 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The round trip is an explicit map on a list of pieces <code>1^a 00 (10)^k</code> with every a even: the leftward sweep reads a mod 4 and the rightward sweep reads run lengths mod 3; the local rules are proved in Lean. Random tapes of the same form can halt, at the left end or inside the tape near the right end, so this form alone does not exclude a halt. No halt in 10<sup>13</sup> steps."
  ],
@@ -123,6 +123,12 @@
    "title": "Two ways to halt on tapes of the same form",
    "text": "A halt needs a block of ones of length 3 mod 4 with two 0s on its left, and odd blocks exist only in the turn at the right end. In 10<sup>10</sup> steps from blank tape this never happened; the deepest of 1,735 cascades changed 14 pieces of about 4,000. Random tapes of the same form do halt: at the left end (642 of 1,296 two-piece tapes), and rarely inside the tape near the right end. All 18 inside halts found came within two turns of the random start, none in 9.8 million later turns. One entry of a defect is stopped by the first piece with a = 0 mod 4 other than (4, 1), on lists without (2, 1) and (6, 1); these stoppers are 39% of the real tape, but one turn can get through several (up to 5 in synthetic runs). Corrected on 24 December 2026: an earlier version said a halt must cross the whole list.",
    "where": "<code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/PAIR_LIST_MAP.md</code>, <code>c/evencheck.c</code>, <code>c/synth.c</code>, <code>c/turns.c</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "What keeps the turns from halting",
+   "text": "At every arrival at the right end the end of the tape is 1<sup>a</sup> 00 (10)<sup>j</sup> 1 with a odd, and in state E with a = 3 mod 4 a is at least 11. More than 20 pieces from the right end every piece with k = 1 is (4, 1), and k = 0, 2, 4 never occur (23 million pieces in 10<sup>10</sup> steps); the only other pieces (a, 1), 507 times (2, 1) and 33 times (8, 1), are within 17 pieces of the end. Real arrivals followed by made-up pieces halt now and then, but never in 2.3 million turns when the made-up pieces have no (a, 1) other than (2, 1) and (4, 1); with (8, 1) allowed, 37 halts, each through an (8, 1). So an inside halt needs a cascade to reach a piece (a, 1) with a other than 2 or 4.",
+   "where": "<code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/arrivals.c</code>, <code>c/bulklaw.c</code>, <code>c/turnmix.c</code>; README, &ldquo;What keeps the turns from halting&rdquo;"
   },
   {
    "level": "open",

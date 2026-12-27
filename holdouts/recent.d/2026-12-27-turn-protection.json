@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "measurement",
+ "title": "What keeps the turns of a pair-list machine from halting",
+ "text": "For 1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB a halt inside the tape needs a cascade from the right end to reach a piece (a, 1) with a other than 2 or 4. Deep in the tape every such piece is (4, 1) (23 million pieces in 10^10 steps); (8, 1) is made only near the end, 33 times, and was never reached. Synthetic turns from real arrivals never halt without one.",
+ "rests": "trusted computation (C), synthetic tests",
+ "machines": [
+  "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB"
+ ]
+}

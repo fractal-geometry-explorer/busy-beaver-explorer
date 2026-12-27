@@ -83,6 +83,61 @@ Open. Lean, kernel only: the halting configurations, no halt in 10,000 steps (`l
 - One entry of a defect (first step in Lean: `odd_1`, `odd_3`, `odd_3_k1`) is stopped by the first piece with `a = 0 mod 4` other than `(4, 1)`, on lists without `(2, 1)` and `(6, 1)`. Such stoppers are 39% of the real tape, but one turn can get through several.
 - Random tapes of the same form can halt, at the left end or (rarely) inside the tape near the right end, so the class is not closed. All 18 inside halts found came within two turns of the random start, none in 9.8 million later turns. An earlier version of this page said a halt must cross the whole list and gave odds below 10^-1000; both are withdrawn.
 
+## What keeps the turns from halting (27 December 2026)
+
+Computed, not proved: `c/arrivals.c`, `c/bulklaw.c` and `c/turnmix.c`, all runs to 10^10 steps. This follows
+"What is open" in [PAIR_LIST_MAP.md](PAIR_LIST_MAP.md): which endings, and which pieces behind them, keep a turn at the
+right end from halting inside the tape.
+
+**The arrivals.** When the head first reaches a new cell on the right after a leftward sweep, the end of the tape is
+always `1^a 00 (10)^j 1 S>`: a last piece with `a` odd, and S = B or E (all 11,464 arrivals between a tape of 1,000 cells
+and 10^10 steps). In state B, a = 1 mod 4 (1, 5, 9, 13, 17, 21; 5,631 arrivals). In state E, a = 1 mod 4 (4,037) or
+a = 3 mod 4 (1,796), but then a is at least 11: a = 3 and a = 7 never come in state E. Only 67 pairs (a, j) occur.
+
+**The bulk keeps small pieces in a thin set.** At every completed rightward sweep (10,425 of them after step 10^8),
+among the 23,145,505 pieces more than 20 places from the right end, these are the only values of `a` with small `k`:
+
+| k | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| a | none | 4 | none | 2, 4, 6, 8, 12 | none | 6, 8, 10, 12, 14, 16, 20 | 4, 6, 8, 10, 12, 16 |
+
+In particular every piece with k = 1 is `(4, 1)`. Near the end there are exceptions: `(2, 1)` 507 times and
+`(8, 1)` 33 times, all within 17 pieces of the right end, so the bulk sweeps take them out again. This is not a property
+of the sweep rules alone: applied to random lists that have no `(a, 1)` other than `(4, 1)`, the two sweeps
+(`left_sweep`, `right_sweep` of `py/pairmap.py`) give `(2, 1)` again, from pieces with k = 2. So it is a property of the
+lists that the run makes.
+
+**That is what stops the inside halts.** `c/turnmix.c` takes each real arrival with its last M real pieces, puts 30
+made-up pieces in front of them, and runs the machine until the turn is over (the head back in the made-up part on a
+leftward sweep) or it halts:
+
+| made-up pieces (a even 2 to 20, k 1 to 12) | M | turns | halts |
+|---|---|---|---|
+| uniform | 0 | 229,280 | 15 |
+| uniform | 2 | 2,292,800 | 19 |
+| uniform | 4 | 2,292,800 | 3 |
+| uniform | 8 | 2,292,800 | 0 |
+| uniform, but no (a, 1) other than (4, 1) | 0 | 2,292,800 | 0 |
+| the same, with (2, 1) allowed | 0 | 2,292,800 | 0 |
+| the same, with (2, 1) and (8, 1) allowed | 0 | 2,292,800 | 37 |
+| drawn from the pieces of the arrivals (the run's own mix) | 0 | 2,292,800 | 0 |
+
+All 37 halts in the seventh row have an `(8, 1)` in front of the end; all halts come from arrivals in state E with
+a = 3 mod 4 (a = 11 to 23). So in these tests a turn halts inside the tape only by reaching a piece `(a, 1)` with a other than 2
+or 4, and the arrival alone, or even its last 4 real pieces, protects nothing: the turn reaches further, less
+often for each piece (as the cascades in PAIR_LIST_MAP.md, about 0.55 per piece).
+
+**What a proof would need**, in this picture: (1) an invariant of the bulk that contains the thin set above (at least
+"k = 1 only as (4, 1)", which needs more than the pieces one by one); (2) that the `(8, 1)` made near the end are never
+reached by a cascade from an arrival with a = 3 mod 4 before the bulk removes them. In the run, 33 `(8, 1)` were made in
+10,425 turns, at depths 4 to 17, and none was reached that way.
+
+```sh
+gcc -O2 -o /tmp/arrivals holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/arrivals.c && /tmp/arrivals 10000000000 1000000 > /tmp/arrivals.txt  # 1 min
+gcc -O2 -o /tmp/bulklaw holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/bulklaw.c && /tmp/bulklaw 10000000000 100000000 20 8               # 1 min
+gcc -O2 -o /tmp/turnmix holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/turnmix.c && /tmp/turnmix 2 0 200 7 < /tmp/arrivals.txt          # 30 s a row
+```
+
 ## First look
 
 Growth class **sqrt/sqrt** (left: sqrt, exponent 0.501; right: sqrt,
