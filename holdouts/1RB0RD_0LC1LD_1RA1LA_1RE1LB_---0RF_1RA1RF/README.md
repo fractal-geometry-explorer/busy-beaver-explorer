@@ -40,7 +40,7 @@ situations, 234 of them exits. In the run all 69 turns occur, and no other situa
 
 ## Status
 
-Open. Lean (`lean/Blank.lean`): the halting configurations, no halt in 10^4 steps (kernel) and 10^7 (`native_decide`). C: no halt in 10^9 steps. Lean (`lean/Rules.lean`, kernel): the shift rules `shiftA` (A over `(1010)^n` leaves `(0101)^n`) and `shiftF` (F over `(0101)^n` leaves `(1010)^n`), for every n and any surrounding tapes. The sweep map is observed, not proved.
+Open. Lean: no halt in 10^13 steps (`lean/LongRun.lean`, `native_decide`). C++: no halt in 1.5·10^15 steps (`c/runmap.cpp`). A halt looks very unlikely: see the last section. `lean/Blank.lean` has the halting configurations. Lean (`lean/Rules.lean`, kernel): the shift rules `shiftA` (A over `(1010)^n` leaves `(0101)^n`) and `shiftF` (F over `(0101)^n` leaves `(1010)^n`), for every n and any surrounding tapes. The sweep map is observed, not proved.
 
 ## Later
 
@@ -117,7 +117,8 @@ Read with the table:
 ## What protects the block at the right end (24 December 2026, night)
 
 `py/budget.py` follows the block between two visits of the right wall (tape ending `N 1 5`). In 1e8 steps there
-are 3,079 visits, and between two of them the block **gains exactly 4 cells and loses 1, 2, 3 or 4**, never more:
+are 3,079 visits, and between two of them the block **gains exactly 4 cells and loses 1, 2, 3 or 4**, never more
+(in longer runs up to 7, see the last section):
 
 | cells lost, in order | visits | N changes by |
 |---|---|---|
@@ -174,7 +175,7 @@ before the gap at the end of a visit. The parity of the runs near the block is t
 
 ## A left part described by cell patterns is not enough either (24 December 2026, later)
 
-- **The bound of four is exact on the real run as far as measured:** `py/budget.py 1e9` gives 21,383 visits, each
+- **The bound of four is exact on the real run for 10^9 steps** (it fails at 2.09·10^9, see the last section): `py/budget.py 1e9` gives 21,383 visits, each
   gaining 4 cells and losing 1 (163 visits), 2 (9,016), 3 (163) or 4 (12,041). The block is 18,737 at the end.
 - **What the real left part never contains** (1,015 visits in 3e7 steps, runs clipped at 9): half of all runs are
   single 1s; two long runs are almost never neighbours (the pairs 4 8, 5 9, 6 8, 6 9, 7 8, 7 9, 8 8, 8 9, 9 8
@@ -358,3 +359,33 @@ Computed, not proved; the machine stays open.
 
       g++ -O3 -march=native -o worst_left_part c/worst_left_part.cpp && ./worst_left_part 80 3e4 55 1500 8     # 1 minute
       python3 py/window_prices.py 8                                                                         # seconds, needs scipy
+
+## The run on lists of numbers, to 10^13 steps in Lean (27 December 2026)
+
+`lean/RunMap.lean` is the table of moves as a program on two lists: the lengths of the runs of 1s left and right of the head, a
+stretch of single 1s as one entry. A visit to the block of N ones then costs a few moves, not N. `next_spec`
+(`lean/RunMapProof.lean`) proves that each move is a run of the machine, and `no_halt_1e13` (`lean/LongRun.lean`, `native_decide`,
+about 9 minutes with `lean/check_long.sh`) that there is **no halt in the first 10^13 steps**. The kernel alone checks 10^6 steps.
+`c/runmap.cpp` is the same program with exact step counts, about 8·10^7 moves a second: no halt in 1.5·10^15 steps.
+
+## A visit can take more than four cells (27 December 2026)
+
+This corrects the bound of four above. In 41,468,800 visits (1.5·10^15 steps) the block, which gains 4 cells a visit, lost
+
+| cells | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|
+| visits | 326,517 | 17,393,325 | 326,449 | 23,419,442 | 43 | 3,023 | 1 |
+
+The first loss of 6 is visit 35,310, at step 2.09·10^9; the earlier counts stopped at 10^9. The block grows by 0.87 cells a visit
+and has 3.6·10^7 cells.
+
+**How likely is a halt?** `./runmap losses K ...` makes one visit on left parts of 150 runs drawn from the real tape, each run by the
+K runs next to it. For K = 1, 1,500,000 visits took 5, 6, 7, 8, 9, 10, 11, 12 and 14 cells 346, 269, 76, 27, 13, 4, 2, 1 and 1 times.
+For K = 2 and 3, 5,000,000 visits took at most 8 cells (6 times). So each further cell is about 2 to 4 times rarer, and if that goes
+on, the block is never used up: below 10^-1,000,000. It is a statement about typical tapes. Rows of `111101011` do take any number
+of cells, so a proof must show that the machine does not build them.
+
+    g++ -O2 -march=native -o runmap holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/c/runmap.cpp
+    ./runmap check 30000000; ./runmap run 60; ./runmap losses 1 200000 20000 7 150
+
+Next: what stands left of the block before the visits that take 6 cells, and how the machine builds it.

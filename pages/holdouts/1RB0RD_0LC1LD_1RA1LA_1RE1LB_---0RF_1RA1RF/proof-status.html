@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. This page describes what its run looks like at the level of words and counters, what a halt would need, and what is still missing. The description comes from simulation (first look, about an hour of study); nothing beyond the bounded runs is proved.</p>
-    <p class="asof">Status as of 26 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps, the C simulator none in 1.5&middot;10<sup>11</sup>. The macro structure described below is observed in the simulation, not proved. Lean proves that it can halt only after the regular stretch at the right end of the tape has run out: the block at the right end has to be used up.</p>
+      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>13</sup> steps, and a C++ program finds none in 1.5&middot;10<sup>15</sup>. Both follow the machine on runs of 1s with moves that Lean proves. Lean also proves that it can halt only after the regular stretch at the right end of the tape has run out: the block at the right end has to be used up. That block has 36 million cells by now, and a visit has never taken more than 7 from it.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -173,6 +173,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/FlatRun.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>13</sup> steps</h3>
+        <p>The run as a program on two lists of numbers, the lengths of the runs of 1s on each side of the head; a stretch of single 1s is one entry. The long block at the right end then costs one move and not its length. Lean proves that every move of the program is a run of the machine, for all lengths, and that the counted steps are at most the machine's steps. Compiled code runs the program (about 9 minutes). The kernel alone checks 10<sup>6</sup> steps this way (<code>no_halt_1e6</code>).</p>
+        <p class="where"><code>no_halt_1e13</code>, <code>lean/LongRun.lean</code>; <code>next_spec</code>, <code>go_blank</code>, <code>lean/RunMapProof.lean</code>; program <code>lean/RunMap.lean</code></p>
+      </div>
+      <div class="card">
         <h3>A halt needs the regular stretch at the right end to run out first</h3>
         <p>If the machine halts from blank tape, then at some time after step 300,000 the head has at most 15 written cells to its right and the situation is not one of 69 listed turns, each of which has 6 cells of the regular stretch (period 1) next to the head. So the statement that a halt needs the block of 1s at the right end to be used up, argued by hand until now, is a theorem. The certificate is a closed set of 13,523 situations given by two small automata, checked by compiled code. In the run no other situation that close to the end occurs from step 12,044 to step 3&middot;10<sup>9</sup> (direct count).</p>
         <p class="where"><code>halts_needs_short_end</code>, <code>lean/WallProof.lean</code> (written by <code>tools/py/dfapair_exit.py</code>)</p>
@@ -189,6 +194,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 1.5&middot;10<sup>11</sup> steps</h3>
         <p>The C simulator <code>tools/c/tmrun.c</code> runs 150,000,000,000 steps from blank tape without a halt (12 minutes, 4 December 2026); the tape then holds 1,274,245 ones. The run-length accelerator <code>tools/c/rleaccel.cpp</code> does not help here: its probe (2 s per setting, block sizes 1 to 6 with and without the back symbol) reaches only 10<sup>7.35</sup> steps at best, because the swept word is irregular. DeepMind's stack reduction (<code>M_1RB0RD_0LC1LD_1RA1LA_1RE1LB_HHH0RF_1RA1RF.lean</code>, modes BR, FL, AR, FL_0 over runs of 1s separated by single 0s) moves one block per step and has no era rules either.</p>
         <p class="where"><code>gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF 150000000000</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 1.5&middot;10<sup>15</sup> steps</h3>
+        <p>The same program in C++ with exact step counts: 1.114&middot;10<sup>11</sup> moves in 25 minutes. It agrees with the plain machine, tape for tape, on the first 3&middot;10<sup>7</sup> steps.</p>
+        <p class="where"><code>./runmap run 1500</code>, <code>./runmap check 30000000</code>, <code>c/runmap.cpp</code></p>
       </div>
       <div class="card">
         <h3>Regular-language deciders tried (F11)</h3>
@@ -242,8 +252,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>README.md</code>, <code>py/runsim.py zeros</code>, <code>py/runsim.py wall</code></p>
       </div>
       <div class="card">
-        <h3>The block gains 4 per wall visit and loses at most 4</h3>
-        <p>Between two wall visits the block gains exactly 4 cells and loses 1 to 4: one pass and one to three bounces, or one D gap. 21,383 visits in 10<sup>9</sup> steps, no exception (<code>py/budget.py</code>); the block length at a visit never went down. That three bounces are the most is measured, not proved. A closure test with an arbitrary left part without <code>00</code> (<code>py/closure.py</code>) does not close, for a real reason: on small tapes of that kind one visit can cost up to 9 cells (<code>py/visit_loss.py</code>; 32 of 6,800 tapes, all with the runs 5 2 1 before the gap). The real run never has that pattern at the end of a visit (3,061 visits), so the bound rests on the shape of the left part. Random left parts built from the real 16-cell patterns and the real endings still lose 5 to 8 cells in 0.1% of visits (<code>py/random_left.py</code>), so the protection is of longer range than a pattern language of that size.</p>
+        <h3>The block gains 4 per wall visit and loses at most 7 so far</h3>
+        <p>Between two wall visits the block gains exactly 4 cells and loses 1, 2, 3 or 4 almost always. <b>Correction (27 December 2026):</b> 4 is not the most. In 41,468,800 visits (1.5&middot;10<sup>15</sup> steps) it lost 5 cells 43 times, 6 cells 3,023 times and 7 cells once, and never more; the first loss of 6 is visit 35,310 at step 2.09&middot;10<sup>9</sup>, just after the 10<sup>9</sup> steps looked at before. So the block does get shorter now and then, by up to 3 cells, but it grows by 0.87 cells a visit on average. Between two wall visits the block gains exactly 4 cells and loses 1 to 4: one pass and one to three bounces, or one D gap. 21,383 visits in 10<sup>9</sup> steps, no exception (<code>py/budget.py</code>); the block length at a visit never went down. That three bounces are the most is measured, not proved. A closure test with an arbitrary left part without <code>00</code> (<code>py/closure.py</code>) does not close, for a real reason: on small tapes of that kind one visit can cost up to 9 cells (<code>py/visit_loss.py</code>; 32 of 6,800 tapes, all with the runs 5 2 1 before the gap). The real run never has that pattern at the end of a visit (3,061 visits), so the bound rests on the shape of the left part. Random left parts built from the real 16-cell patterns and the real endings still lose 5 to 8 cells in 0.1% of visits (<code>py/random_left.py</code>), so the protection is of longer range than a pattern language of that size.</p>
+        <p class="where"><code>./runmap run 1500</code>, <code>c/runmap.cpp</code>; <code>py/budget.py</code></p>
+      </div>
+      <div class="card">
+        <h3>Bigger losses get rarer by a factor of 2 to 4 per cell</h3>
+        <p>One visit on made-up left parts of 150 runs, each run drawn from the real tape by the one, two or three runs next to it. With one run, 1,500,000 visits took 5, 6, 7, 8, 9, 10, 11, 12 and 14 cells 346, 269, 76, 27, 13, 4, 2, 1 and 1 times. With two or three runs, 5,000,000 visits took 8 cells at most, 6 times. None halted. If losses go on getting rarer like this, a block of 36 million cells is never used up. This is a measurement on typical tapes, not a proof: special tapes do take any number of cells (see below).</p>
+        <p class="where"><code>./runmap losses 1 1500000 20000 7 150</code>, <code>c/runmap.cpp</code></p>
       </div>
       <div class="card">
         <h3>A set of visit-end tapes: typical ones are safe, but the set does not close</h3>
@@ -262,11 +278,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/lean/check.sh
+holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/lean/check_long.sh      # 10^13 steps, about 9 minutes, needs leanc beside lean
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF 1000000000
 python3 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/py/route.py        # rewrites lean/Route.lean
 python3 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/py/runsim.py 2e7   # the table of moves against the plain machine
 python3 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/py/budget.py 1e8   # gain and loss of the block per wall visit (35 s)
-g++ -O2 -std=c++17 -o /tmp/closure_ngram holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/c/closure_ngram.cpp &amp;&amp; /tmp/closure_ngram 6 6 6 10 3000000   # compiled closure test, small setting (3 s; fails, as it must)</code></pre>
+g++ -O2 -std=c++17 -o /tmp/closure_ngram holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/c/closure_ngram.cpp &amp;&amp; /tmp/closure_ngram 6 6 6 10 3000000   # compiled closure test, small setting (3 s; fails, as it must)
+g++ -O2 -march=native -o runmap holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/c/runmap.cpp &amp;&amp; ./runmap check 30000000 &amp;&amp; ./runmap run 60    # 2*10^12 steps in a minute
+./runmap losses 1 200000 20000 7 150    # losses on made-up tapes, half a minute</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/status.json</code>; edit that file and rebuild rather than editing this page.</p>
