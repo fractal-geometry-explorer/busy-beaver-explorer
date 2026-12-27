@@ -1294,13 +1294,36 @@ The twenty-seventh pass found halts when the right end is fed with the words tha
 
 **What this means.** A colliding pair just in front of the right end, or with one unit between, cannot make the right end halt, as long as the right end stays within 140 or 150 cells and the row in front stays apart. The halts of the twenty-seventh pass came from the word method, which forgets what the pair is doing. In the real run, 502 of the 4,325 moments with close pairs in front are of this kind (one pair, 0 or 1 unit between); whether each of their right ends is in the searched set was not looked up.
 
-**What is left.** (1) More units between the pair and the right end (3,214 moments have 3 or more), and the 609 moments with two pairs. (2) Shapes that grow past the limit: the right end makes new units, which here stay part of it.
+**What is left.** See the twenty-ninth pass. (1) More units between the pair and the right end (3,214 moments have 3 or more), and the 609 moments with two pairs. (2) Shapes that grow past the limit: the right end makes new units, which here stay part of it.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
 python3 closedset.py 12 0 /tmp/RL12_ L; grep -v '^000 \|^111 ' closed_units.txt > /tmp/usual.txt; g++ -O3 -march=native -fopenmp -o /tmp/pairend2 pairend2.cpp
 /tmp/pairend2 /tmp/usual.txt 2 right_ends.txt 140 /tmp/RL12_0.txt 4e8                 # 30 seconds
 /tmp/pairend2 /tmp/usual.txt 2 right_ends.txt 150 /tmp/RL12_0.txt 4.5e8 - 1           # 3 minutes, 8 GB
+```
+
+## More units and more pairs in front of the right end (27 December 2026, twenty-ninth pass)
+
+**Three units that may all collide, then the right end (trusted computation, incomplete).** `pairend2 /tmp/usual.txt 3 right_ends.txt 140 /tmp/RL12_0.txt` lets a pair and one more unit collide in every way in front of the right end (more than the real run needs, where the third unit stays apart). No halt in 825 million states, but the search keeps growing slowly (it had followed 820 million when the 15 GB of this machine ran out). `pairend2.cpp` now keeps the way back only when a path file is asked for, to save memory; its results are unchanged (`units/pairend2_out.txt`).
+
+**Several pairs (plain simulation).** `pairend.cpp` takes a new last argument, the number of close pairs, each followed by up to K2 units far apart. 200,000 more random tapes, with 2, 3 or 4 close pairs in front of a right end of the real run, 2 million steps each: no halt (`units/pairend_out.txt`).
+
+| close pairs | units in front of the first, at most | units after each pair, at most | tapes | halts |
+|---|---|---|---|---|
+| 2 | 4 | 3 | 50,000 | 0 |
+| 2 | 2 | 1 | 50,000 | 0 |
+| 3 | 2 | 2 | 50,000 | 0 |
+| 4 | 1 | 1 | 50,000 | 0 |
+
+**What this means.** Nothing found halts, but these cases are only sampled or searched in part. The complete results stay those of the twenty-eighth pass: one pair just in front of the right end, or with one unit between.
+
+**What is left.** (1) A way to follow the units between a pair and the right end without keeping them all in one shape, for example by cutting units off the right end again, as `rightend.cpp` does, but remembering the state of the pair. (2) Two pairs.
+
+```sh
+cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
+/tmp/pairend2 /tmp/usual.txt 3 right_ends.txt 140 /tmp/RL12_0.txt 8.5e8          # 11 minutes; stops for lack of memory on 15 GB
+/tmp/pairend left_units.txt right_ends.txt 50000 21 2000000 4 3 2                 # 10 minutes each; pairend_out.txt
 ```
 
 ## Evidence and how to reproduce

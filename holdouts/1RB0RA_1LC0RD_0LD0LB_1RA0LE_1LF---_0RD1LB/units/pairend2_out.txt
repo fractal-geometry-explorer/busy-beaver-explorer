@@ -10,3 +10,4 @@ group of 1, then the right end (up to 180 cells, longer: 141758): configurations
 group of 2, then the right end (up to 150 cells, longer: 390648): configurations 5223 and 3236244, states 369725482 (complete), halts in the first 0, in the second 0 (163 s)
 # pairend2 /tmp/usual.txt 2 right_ends.txt 180 /tmp/RL12_0.txt 3e8 - 1
 group of 2, then the right end (up to 180 cells, longer: 298243): configurations 5223 and 3702818, states 300176736 (NOT complete), halts in the first 0, in the second 0 (142 s)
+# pairend2 /tmp/usual.txt 3 right_ends.txt 140 /tmp/RL12_0.txt 8.5e8      (stopped for lack of memory after 825,070,409 states, 820,351,704 of them followed; no halt)
