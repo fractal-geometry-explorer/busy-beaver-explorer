@@ -13,7 +13,7 @@ bbchallenge id 30773.
 
 ## Status
 
-**Open.** A bouncer between a growing block and a wall of exactly 1,573 cells that is a counter. The counter is now decoded (section "The digit carry rule"): 46 digits of 25 cells, 15 trips of the head per sweep, and a carry table of 73 entries that reproduces every sweep to 2·10^10 steps; Lean proves that this table never needs an entry it does not have. Carries reach each further digit 3/8 as often, so they reach the end of the wall only after about 10^38 steps. What happens then has been computed (section "What happens when the counter fills up"): the counter is replaced without a halt, and near 7·10^40 steps a countdown of the whole block begins. How that ends is the open question. It shares its halting question with 1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC, proved in Lean (section "One halting question for two machines").
+**Open.** No halt in the first 6.98·10^40 steps: Lean proves the present counter to its end, 57,868,270,494,902,623,468 sweeps, and gives the exact tape there (section "The present counter, proved to its end"). A bouncer between a growing block and a wall of exactly 1,573 cells that is a counter. The counter is now decoded (section "The digit carry rule"): 46 digits of 25 cells, 15 trips of the head per sweep, and a carry table of 73 entries that reproduces every sweep to 2·10^10 steps; Lean proves that this table never needs an entry it does not have. Carries reach each further digit 3/8 as often, so they reach the end of the wall only after about 10^38 steps. What comes next has been computed, not proved (section "What happens when the counter fills up"): a slower counter takes over, and still near 7·10^40 steps a countdown of the whole block begins. How that ends is the open question. It shares its halting question with 1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC, proved in Lean (section "One halting question for two machines").
 
 ## What it does
 
@@ -38,7 +38,7 @@ question. Decoding the digits would turn this into an exact statement.
 - `py/view.py` (with `c/blocks.c`, `c/gaps.c`) prints the views of the run quoted above; `python3 py/view.py 2e10 3000` is the block view at the left end; `python3 py/wall.py 2e10` (with `c/walldump.c`) compares consecutive walls.
 - Lean (`lean/Blank.lean`): no halt in 10^7 steps; C (`tools/c/triage.c`): none in 10^9.
 - Lean (`lean/Lockstep.lean`, `lean/RightEnd.lean`): the run of 1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC is this run with one word more at the right end, and the two machines halt together or not at all (below).
-- The digit carry rule (`py/carry.py`, `lean/Carry.lean`, `py/endregion.py`): see the section below. The table is checked against the machine by simulation; its rules are not yet proved for the machine.
+- The digit carry rule (`py/carry.py`, `lean/Carry.lean`, `py/endregion.py`): see the section below. The rules are proved for the machine in a simpler form, with two signals in place of five carries (`lean/Signals.lean`, `lean/Sweep.lean`, `lean/Epochs.lean`, `lean/Present.lean`, `py/epochs.py`): section "The present counter, proved to its end".
 
 ## First look
 
@@ -214,11 +214,9 @@ ended at its low end, not at its far end. The present counter cannot end that wa
 the same at every sweep. Whether a carry reaching the far end can make the head turn the block into a fifth
 counter, and whether that can go wrong, is the next question.
 
-*(Answered: it does; see the next section.)*
+*(Answered: it does; see the section "What happens when the counter fills up".)*
 
-**Next steps.** (1) Prove the 73 entries for the machine (each is a finite run on one or two digits, but the head
-crosses a cell up to 27 times in one trip, so the interface between digits needs care); with `trip_good` that gives
-"no halt before a carry reaches E". (2) Decode `E` and the tail as digits, and find what ends a counter.
+**Next steps.** (1) Prove the rules for the machine: done, see the section "The present counter, proved to its end". (2) Decode `E` and the tail as digits, and find what ends a counter.
 
 Reproduce (from this folder):
 
@@ -257,6 +255,67 @@ computation, not proof: the skipped sweeps rest on the learned slices.
     python3 py/overflow.py run         # the run to the start of the countdown (a second)
     python3 py/overflow.py test        # the comparison with plain simulation (46 s)
 
+## The present counter, proved to its end (27 December 2026)
+
+**Two signals instead of five carries.** Look only at the edge between two digits and write down in which state the head
+goes over it to the right and in which state it comes back. Everything is made of two conversations:
+
+* signal `b`: in as B, back as C;
+* signal `d`: in as D and back as F, or in as D, back as E, in as D, back as D, in as E, back as A; then four times `b`.
+
+Which of the two forms of `d` occurs is the choice of the tape on the right; a digit is ready for both. The table has
+2 × 32 entries, one for every digit and signal, so nothing is missing and nothing has to be excluded: a row of digits
+answers every list of signals, whatever digits it holds (`digits_answer`, `lean/Signals.lean`). (The old carries are
+X = `b`, Y = `bb` or `d`, P = `bbb` or `bd`, Q = `bbbd`.)
+
+| signal | digit > new digit : signals sent on |
+|---|---|
+| `b` | adds 1 to `a b c` (a lowest) and sends nothing on; `11100>00011:d 11101>00010:bb 11110>00000:b 11111>00001:b` |
+| `d` | `00000>11101:db 00001>11100:bbb 00010>11111:bd 00011>11110:bbb 00100>11001:db 00101>11000:bbb 00110>11011:bd 00111>11010:bbb 01000>10011:d 01001>10010:bb 01010>10000:b 01011>10001:b 01100>10111:d 01101>10110:bb 01110>10100:b 01111>10101:b 10000>00100 10001>00101 10010>00110 10011>00111 10100>00011:d 10101>00010:bb 10110>00000:b 10111>00001:b 11000>01100 11001>01101 11010>01110 11011>01111 11100>01011:d 11101>01010:bb 11110>01000:b 11111>01001:b` |
+
+**One sweep.** The 44 cells `H` send `bdbbb bdbbb bdbbb` into digit 0 and are then as before; the block gets one word
+longer. This holds for every length of the block, every row of digits and every end that answers what reaches it
+(`sweep`, `lean/Sweep.lean`).
+
+**The word `bdbbb bdbbb …` is passed on.** Any digit, given 40 signals of this periodic word from any starting place,
+sends on exactly 15 signals of the same word and is then the digit it was before (`digit_40`). The digits d and e alone
+decide at which place the word sent on starts. So the row after N signals is arithmetic on N, for any N (`row_wd`).
+
+**The end.** The end of the wall answers a few signals in the usual way and then one in another way. The sweep with that
+signal is run cell by cell on the whole wall (`turn`), and the next epoch starts with fewer digits. After 14 epochs the
+44 cells `H` are changed and the present counter is over:
+
+| epoch | digits | sweeps before the turn |
+|---|---|---|
+| 0 | 46 | 56,325,058,932,979,238,269 |
+| 1 | 45 | 1,337,499,546,413,899,590 |
+| 2 | 42 | 195,994,889,499,369,623 |
+| 3 | 40 | 7,295,459,978,575,226 |
+| 4 | 38 | 2,122,479,110,495,800 |
+| 5 | 35 | 298,472,040,225,620 |
+| 6 | 32 | 641,007,619,370 |
+| 7 | 27 | 73,873,168,577 |
+| 8 to 13 | 12, 11, 9, 7, 4, 2 | 17,831, 10,922, 2,529, 86, 11, 0 |
+
+**Theorems** (`lean/Epochs.lean`, written by `py/epochs.py lean`, and `lean/Present.lean`):
+
+* `present_counter`: from the fresh wall behind a block of any length n, the machine reaches after exactly
+  57,868,270,494,902,623,468 sweeps, and at least 6.98·10^40 steps, the 1,581-cell wall `wEnd` written out in the file, behind
+  a block of n + 57,868,270,494,902,623,468 words. Kernel only: `propext` and `Quot.sound`.
+* `first_wall`: the run from blank tape is at the fresh wall, with n = 1, after 4,492,849 steps (`native_decide`).
+* `no_halt_before`: no halt from blank tape in the first 69,835,472,094,403,210,643,089,976,079,194,126,445,768 steps.
+
+The same sweep numbers had been computed before from the 73-entry table, for the sister machine
+1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC (its README, "The next overflow, computed exactly"): the block has
+57,868,270,494,902,623,468 words when `H` changes. The two computations agree, and what was conditional there ("if the
+table is right") is now proved. The sister's README also follows the slower counter that comes next, by computation.
+
+**What is not proved:** anything after `wEnd`. The question stays open.
+
+    python3 py/epochs.py table     # the two signals on the 32 digits, from the machine
+    python3 py/epochs.py run       # the 14 epochs, under a second
+    python3 py/epochs.py check     # the arithmetic against 5,880 walls of the machine
+
 ## Pages
 
 - [`pages/holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/explainer.html`](../../pages/holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/explainer.html)
@@ -270,6 +329,7 @@ python3 holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/py/farend.py check   
 python3 holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/py/rightend.py check                  # the 32 configurations of RightEnd.lean
 python3 holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/py/carry.py trips 300                   # the carry table, trip by trip against the machine
 python3 holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/py/carry.py check                       # the carry table, all sweeps to 2*10^10 (about 2 minutes)
+python3 holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/py/epochs.py check                      # the arithmetic of the present counter against the machine
 python3 holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/py/farend.py > /tmp/FarEnd.lean       # regenerates lean/FarEnd.lean
 gcc -O2 -o good holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/c/good.c && ./good 1e11            # the condition of Lockstep.lean, about 8 minutes
 gcc -O2 -o lockstep holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/c/lockstep.c && ./lockstep 1e11   # the two runs at every left-end visit, about 17 minutes

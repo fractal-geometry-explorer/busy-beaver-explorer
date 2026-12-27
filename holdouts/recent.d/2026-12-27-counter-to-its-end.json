@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lemma",
+ "title": "A counter proved to its end: no halt in the first 6.98·10^40 steps",
+ "text": "This machine's tape holds a counter with 46 digits. The digits exchange only two kinds of signals, and every digit passes on exactly 15 signals for every 40 it gets, so the counter can be followed by arithmetic instead of step by step. Lean now proves it to its end: after exactly 57,868,270,494,902,623,468 sweeps, at least 6.98·10^40 steps, the tape is a known wall and a slower counter starts, without a halt on the way. The sweep number agrees with an earlier computation for the mirror machine. The first 4,492,849 steps from blank tape are checked by compiled code, everything after them by Lean's kernel. Both machines stay open.",
+ "rests": "native",
+ "machines": [
+  "1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE",
+  "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC"
+ ]
+}
