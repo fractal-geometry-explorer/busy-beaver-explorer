@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "The epoch game of a probably-halting machine, proved",
+ "text": "For 1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC, Lean now proves the table of epoch rules for every n and m, by adding up the loops of DeepMind's map between two returns to X(n, m). So the machine halts exactly when the game on (n, m) from X(4, 5) reaches m = 0 with n ≡ 2 (mod 4). It stays open: the fourth epoch is far beyond any computation.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC"
+ ]
+}
