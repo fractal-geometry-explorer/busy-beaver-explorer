@@ -85,7 +85,7 @@ chance about 2^-100 per trip. **V**.
 parities allowed at every round trip (any bulk at all), 1,500,000 tails reached, 46 round trips deep, no halt
 (`endlaws.py bfs`). It was classed **S** on that evidence, wrongly: 93 chosen bits do halt it (26 December, `py/endhalt.py`). The
 search by breadth was too shallow, since a halt needs three defects close together. With fair bits the estimated chance is below
-about 1 in 10^17 per return to the smallest right end, and it does not shrink. **H**.
+about 1 in 10^16 per return to the smallest right end, and it does not shrink. **H**.
 
 **The five halt windows are never met** (two machines). Perturbed (window/NOTES.md items 25-29 in the project
 folder): 1,000 random token words a.Y never halt, 1,199 of 1,200 random pure words flush, the real 160-cell prefix

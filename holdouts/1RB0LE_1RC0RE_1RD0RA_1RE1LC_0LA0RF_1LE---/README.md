@@ -85,8 +85,9 @@ The end layer of [1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---](../1RB1LE_0LC0RF_1R
 A sequence of 93 bits from the bulk makes the right end of this machine halt
 ([1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---](../1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/README.md#the-right-end-can-halt-26-december-2026), `py/endhalt.py check` there).
 So no invariant of the right end alone, for every content of the bulk, can prove that the machine never halts.
-The question from blank tape stays open: with fair random bits such a sequence is far too rare for any run to meet, but its
-chance does not shrink either (a heuristic estimate, see the link).
+The question from blank tape stays open. The complete run was followed to about 3·10^21 steps (17,179,869,384 round trips,
+`c/longend.cpp` there) without a halt, and near misses are as frequent as with random bits. If that goes on the machine halts in the
+end, but after more than about 10^35 steps (a heuristic estimate, see the link).
 
 <!-- related machines: written by holdouts/related.py -->
 
