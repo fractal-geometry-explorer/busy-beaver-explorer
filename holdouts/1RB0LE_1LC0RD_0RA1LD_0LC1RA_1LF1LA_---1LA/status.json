@@ -84,10 +84,28 @@
    "where": "<code>run_ne_halt</code>, <code>halts_needs_short</code>, <code>lean/BlocksLast.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "It can halt only if the tail gets as long as the main run",
+   "text": "Let |T| be the number of cells of the tail. A round with m &ge; |T| + 68 does not halt, and then 3m&prime; &ge; 4(m &minus; |T| &minus; 68) and 3(|T&prime;| + 68) &le; 4(|T| + 68): the tail grows by a factor of at most 4/3, like the main run. If the machine halts from blank tape, some round of the run has m &lt; |T| + 68.",
+   "where": "<code>round_bound</code>, <code>halts_needs_long_tail</code>, <code>lean/TailBound.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The quotient of main run and tail drops by at most 1 per round",
+   "text": "If m / (|T| + 68) is at least N + 1, the next N rounds do not halt, whatever the residues of m are, and m grows by about (4/3)<sup>N</sup> in them.",
+   "where": "<code>rounds_bound</code>, <code>lean/TailBound.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No halt in the first 2<sup>10<sup>30</sup></sup> steps",
+   "text": "256 rounds of the proved map, then the bound on the quotient. Lean's kernel alone, standard axioms.",
+   "where": "<code>no_halt_kernel</code>, <code>lean/TailBound.lean</code>"
+  },
+  {
    "level": "native",
-   "title": "No halt in the first 10<sup>16,768,000</sup> steps",
-   "text": "2<sup>26</sup> = 67,108,864 rounds of the proved map, done by halving on the low base-3 digits of m, evaluated by compiled code.",
-   "where": "<code>no_halt_long</code>, <code>lean/RoundLong.lean</code>, <code>lean/check_long.sh</code>"
+   "title": "No halt in the first 2^(10<sup>8,384,490</sup>) steps",
+   "text": "2<sup>26</sup> = 67,108,864 rounds of the proved map (the last one alone is later than step 10<sup>16,768,000</sup>), evaluated by compiled code, then the bound on the quotient.",
+   "where": "<code>no_halt_double</code>, <code>no_halt_long</code>, <code>lean/RoundLong.lean</code>, <code>lean/check_long.sh</code>"
   },
   {
    "level": "trusted",
@@ -186,9 +204,9 @@
    "where": "<code>halts_needs_short_end</code>, <code>lean/ShieldProof.lean</code>, <code>tools/py/shield_exit.py</code>"
   },
   {
-   "level": "heuristic",
-   "title": "A tail takes few blocks",
-   "text": "At most 3 blocks for every tail of up to 14 cells, about a/12 for one run of a ones, and at most 12 in the first 30,000 rounds from blank tape, while m grows to 12,456 bits. No bound in terms of the length of the tail is proved.",
+   "level": "trusted",
+   "title": "How many blocks a tail takes",
+   "text": "At most 3 blocks for every tail of up to 14 cells, about a/12 for one run of a ones, and at most 12 in the first 30,000 rounds from blank tape, while m grows to 12,456 bits.",
    "where": "<code>py/blocks.py</code>"
   },
   {
@@ -312,6 +330,6 @@
   ]
  },
  "family": "4/3 Bell with a draining second counter (lottery)",
- "summary": "A 4/3 map on a run of 1s whose tail list holds a second counter that drains the main one: it halts exactly if that counter reaches four times the main run, which needs an astronomically long streak of m mod 3 ≠ 1; probviously non-halting, and no regular invariant can prove it. The round map and the exact halting condition are proved in Lean, and so is that a round can halt only after it has used up its whole main run. Proved: no halt in the first 10<sup>16,768,000</sup> steps.",
+ "summary": "A 4/3 map on a run of 1s whose tail list holds a second counter that drains the main one: it halts exactly if that counter reaches four times the main run, which needs an astronomically long streak of m mod 3 ≠ 1; probviously non-halting, and no regular invariant can prove it. The round map is proved in Lean, and so is that a halt needs a tail about as long as the main run. Proved: no halt in the first 2^(10<sup>8,384,490</sup>) steps.",
  "decision": "open"
 }

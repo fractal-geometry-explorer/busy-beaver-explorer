@@ -1,7 +1,7 @@
 # 1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA
 
-bbchallenge id 30875. Group G01. **4/3 counter with a tail list of runs** (same family as 1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---): the complete round map is known, exact and proved in Lean; 67,108,864 rounds (past 10^16,768,000 steps) do not halt, and a
-round can only halt after it has used up its whole main run. Open; probviously non-halting, no halting round known.
+bbchallenge id 30875. Group G01. **4/3 counter with a tail list of runs** (same family as 1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---): the complete round map is known, exact and proved in Lean; it does not halt in the first 2^(10^8,384,490) steps, and a
+round can only halt if its tail is about as long as its main run. Open; probviously non-halting, no halting round known.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -53,7 +53,9 @@ way to halt is known.
 | trusted | no halt in 10⁹ steps | `holdouts/triage.json` |
 | kernel | the round map, for every m and every tail, and the exact halting condition | `lean/RoundMap.lean` |
 | kernel | a round halts only after its whole main run is used up, whatever the tail | `lean/BlocksLast.lean` |
-| native | no halt in 10^16,768,000 steps (2^26 rounds of the proved map) | `lean/RoundLong.lean` |
+| kernel | a round halts only if m < \|T\| + 68; the quotient m / (\|T\| + 68) drops by at most 1 per round | `lean/TailBound.lean` |
+| kernel | no halt in 2^(10^30) steps | `lean/TailBound.lean` |
+| native | no halt in 2^(10^8,384,490) steps (2^26 rounds of the proved map, then the bound) | `lean/RoundLong.lean` |
 | trusted | the round map = every EL event of the direct run up to 5·10⁹ steps (30 events) | `py/roundmap.py check 5e9` |
 | trusted | a round depends on m only mod 3 (five representatives, m large compared with T) | `py/roundmap.py` |
 | trusted | 100,000 rounds without a halt (last past 10^24990 steps) | `py/roundmap.py iterate 100000` (25 s) |
@@ -160,7 +162,7 @@ every finite tail T (`round_spec`; if the blocks run out, the round is finished 
 blank tape if and only if the orbit of (11, `011`) halts (`halts_iff`); s rounds see only m mod 3^s as long as the blocks last
 (`cores_shift`), so 2^t rounds can be done by halving on the low base-3 digits (`fast_sound`).
 
-`lean/RoundLong.lean` (`native_decide`, `lean/check_long.sh`, 134 s, 1.4 GB): 2^26 = 67,108,864 rounds, so **no halt in the first
+`lean/RoundLong.lean` (`native_decide`, `lean/check_long.sh`): 2^26 = 67,108,864 rounds, so **no halt in the first
 10^16,768,000 steps** (`no_halt_long`). The best bound before was 1.13·10^113,280 steps, by a program that is not proved.
 
 `lean/BlocksLast.lean` (kernel): **no halt while the blocks last, whatever stands on the right.** The cells between the blocks and the
@@ -168,7 +170,30 @@ head fall into 12 classes, and F reading 0 is possible in none of them (`run_ne_
 been taken (`round_halt_short`), and if the machine halts from blank tape, the run comes to such a round (`halts_needs_short`). That is the
 "drain" above as a theorem: the earlier search for halting rounds with m large against the tail could not have found one.
 
-How many blocks a tail takes is measured, not proved (`py/blocks.py`): at most 3 for every tail of up to 14 cells, about a/12 when
-the tail is one run of a ones, and at most 12 in the first 30,000 rounds, while m then has 12,456 bits. A proved bound "a tail of n cells takes
-at most n/12 + 2 blocks" would turn the theorem into: a halt needs a tail about four times as long as the main run. A local weight
-argument cannot give it: a run of ones that is swept to the right and drained to the left again grows by a factor 4/3 each time.
+How many blocks a tail takes: at most 3 for every tail of up to 14 cells, about a/12 when the tail is one run of a ones, and at most
+12 in the first 30,000 rounds, while m then has 12,456 bits (`py/blocks.py`, measured). The next section proves a bound.
+
+## A halt needs a tail as long as the main run (27 December 2026)
+
+`lean/Drain.lean` and `lean/TailBound.lean` (kernel, standard axioms only). Write |T| for the number of cells of the tail.
+
+- **One round** (`round_bound`). If m ≥ |T| + 68, the round does not halt, and 3m′ ≥ 4(m − |T| − 68), 3(|T′| + 68) ≤ 4(|T| + 68).
+  So the tail grows by a factor of at most 4/3 in a round, which is the factor of the main run.
+- **Where it can halt** (`halts_needs_long_tail`). If the machine halts from blank tape, some round of the run has m < |T| + 68.
+- **Many rounds** (`rounds_bound`). The quotient m / (|T| + 68) drops by at most 1 in a round. If it is N + 1, the next N rounds do not
+  halt, whatever the residues of m mod 3 are, and m grows by about (4/3)^N in them.
+
+The last point is what makes a single good moment worth so much. After 256 rounds from blank tape m is about 10^33 and the tail is `011`,
+so there is **no halt in the first 2^(10^30) steps, checked by Lean's kernel alone** (`no_halt_kernel`). After 2^26 rounds the quotient is above
+10^8,384,490, so there is **no halt in the first 2^(10^8,384,490) steps** (`no_halt_double`, `native_decide`, `lean/check_long.sh`: 5 minutes,
+1.4 GB). To halt at all, the machine has to keep a tail alive for about as many rounds as the quotient says.
+
+How the proof goes. The middle of a round has two parts. In the *sweep* the head goes once over the tail, takes at most one block,
+and stops when A first reads `1 0` (`sweep`; four situations at a new cell). In the *drain* the head goes from one such moment to the next,
+and the word L between the blocks and the head changes by a closed form (`event_go`: `ev L = ex (img false L)`). The measure |L| + 2·[L ends
+in 11] + (a table entry ≤ 18 for the 7 cells next to the blocks) drops by at least 9 for every block taken and 3 for every bounce (`pays`). The
+table comes from `py/drain_measure.py`; the kernel checks it on words of up to 11 cells, and longer words follow by induction. The
+rate is the right one: a run of a ones takes about a/12 blocks and makes about a/12 bounces, which is where its growth by 4/3 comes from.
+
+What is still open: to rule out a halt one has to exclude a tail that survives for about m/|T| rounds in a row. A first run dies when m ≡ 1
+(mod 3), so this is the statement about streaks of residues under m → (4m + c)/3 from the third pass above.
