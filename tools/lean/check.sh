@@ -133,6 +133,9 @@ build "$HERE" TM/KRun.lean
 # TM.PairRun (the maps of TM.PairBlocks in Lean's kernel) is imported directly too.
 echo "== tools/lean/TM/PairRun.lean"
 build "$HERE" TM/PairRun.lean
+# TM.RuleTable (long runs in Lean's kernel from a table of rules found by tools/py/ruletable) is imported directly too.
+echo "== tools/lean/TM/RuleTable.lean"
+build "$HERE" TM/RuleTable.lean
 # TM.MovingShield (two runs that differ in a finite part of a growing end halt together) is imported directly too.
 echo "== tools/lean/TM/MovingShield.lean"
 build "$HERE" TM/MovingShield.lean
@@ -145,6 +148,9 @@ build "$HERE" TM/Push.lean
 # TM.History (two starts with the same history cannot both halt, so few starts halt) is imported directly too.
 echo "== tools/lean/TM/History.lean"
 build "$HERE" TM/History.lean
+# TM.PairWalk (a walk on pairs with doublings, counted with TM.History) is imported directly too.
+echo "== tools/lean/TM/PairWalk.lean"
+build "$HERE" TM/PairWalk.lean
 # TM.SameTable (the same table with the states renamed, or in a mirror, started in another state) is imported directly too.
 echo "== tools/lean/TM/SameTable.lean"
 build "$HERE" TM/SameTable.lean
@@ -210,6 +216,9 @@ build "$HERE" TM/WalkShare.lean
 echo "== tools/lean/TM/PairCount.lean and SubTripleCount.lean"
 build "$HERE" TM/PairCount.lean
 build "$HERE" TM/SubTripleCount.lean
+# TM.ClimbRun (a word next to a run of ones kept as a number, for the climbing-run pair) is imported directly too.
+echo "== tools/lean/TM/ClimbRun.lean"
+build "$HERE" TM/ClimbRun.lean
 if [ $# -eq 0 ]; then
   mkdir -p "$HERE/out/Test"
   for f in BB2 BB4 Loop2 Loop2Cert Examples ListFrame Sync Cycle PdsBB4 Cover DfaPair; do

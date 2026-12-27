@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Three machines with one table: no halt in 10^3000 and 10^2000 steps, proved in Lean",
+ "text": "Four rules cover every sweep of the table that 1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---, 1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC--- and 1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA--- share. A simulator built on them is proved exact in Lean. The first machine does not halt in its first 10^3000 steps, the other two not in 10^2000. A halt of any of the three needs one exact pattern in front of the signal, which has not been seen. All three stay open.",
+ "rests": "Lean, kernel only, for the rules and what a halt needs; native_decide for the long runs",
+ "machines": [
+  "1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---",
+  "1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC---",
+  "1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---"
+ ]
+}

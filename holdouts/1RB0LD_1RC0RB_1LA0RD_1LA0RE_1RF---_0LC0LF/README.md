@@ -195,3 +195,27 @@ holdouts/1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF/lean/check.sh
 gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF 20000000000
 gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c && ./ctxcount 1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF 1e9 D 2
 ```
+
+## 500,000 rounds in Lean (27 December 2026)
+
+The computed run of 200,000 rounds rests on a C++ engine. Lean now runs rounds itself, further, with a program that it has
+proved right. The program has two parts.
+
+**The end of the tape** (`lean/Program17826.lean`). This is the program of `1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF` with this
+machine's rules for the defect: one pass over the tape with the number n of visits carried along. k doublers turn n into n 2^k, a
+block of l digits with value v turns it into (v + n) / 2^l (rounded down), and the defect `x` or `1` has a rule for each word it can
+meet. The program stops with nothing where a defect gets no visit, except next to blank tape, where the defect is a plain word.
+
+**The settled front** (`lean/LaneRounds.lean`). A round does not read it. The front is `L^m u` with `u` a lane (words `L` and `I L`),
+and a round turns it into `L^(m+1) u` and takes the next `L` for that. What comes out of the lane is all the rest of the tape needs, and
+that is 2^A - C visits: `L` doubles A's power and C, `I L` adds 2 to C (`num_eq`, `cross`). From one round to the next C stays and
+A grows by 1. So a round costs only the stretch behind the lane, never more than 215 blocks in the first 100,000 rounds while the
+whole tape had 95,000. Lane words at the start of that stretch join the lane after each round; if the stretch starts with `O`,
+the lane gives words back first.
+
+- Kernel: what the program returns is the tape after the round, and the round takes at least as many steps as the largest number
+  of visits seen (`run_sound`, `step_sound`, `far_sound`; `still_running` in `lean/FarLink.lean` for this machine's own table).
+- Compiled code (`native_decide`, `lean/check_big.sh`, about 17 minutes): 500,000 rounds from round 13 on, so **the machine is
+  still running after 10^229000 steps** (`runs_far` in `lean/Far.lean`).
+
+This does not touch the open question, whether every later defect dies in its round too.

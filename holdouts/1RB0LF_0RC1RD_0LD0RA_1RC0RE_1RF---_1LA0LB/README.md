@@ -175,3 +175,10 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 - [`1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC`](../1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/README.md): rename A→C, B→D, C→F, D→E, E→A, F→B; it is this table started in state E
 
 <!-- end of related machines -->
+
+## A long run by Lean's kernel alone (27 December 2026)
+
+No halt in the first 10^70 steps (`long_run`, `lean/LongKernel.lean`, kernel). `tools/py/ruletable/ruletable.py` finds a table of
+127 rules, each rewriting a stretch of tape around the head (words and runs with open counts), whatever lies beyond it.
+The kernel checks every rule against the machine and then runs the table for 20,480 uses of rules from the blank tape
+(`tools/lean/TM/RuleTable.lean`). There are longer runs with compiled code (`native_decide`); this one trusts only the kernel.

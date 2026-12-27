@@ -9,7 +9,7 @@ It is an exact simulator, not a reduced game: it keeps the whole tape and the ex
 checked by comparison with the machine and argued below. Proved in Lean: the counter left of the seam for every width
 (`lean/Clock.lean`), the rule for a full block of any length (`lean/FullBlock.lean`), and for the third machine the first
 twelve cells right of the seam and the four words after them and the next four words (`lean/Prefix3.lean`, `lean/Digits3.lean`, `lean/Block3.lean`, `lean/ZCount.lean`, `lean/Long4.lean`, `lean/Layers.lean`, below; and for the first two machines `lean/Uni.lean`), and that none of the three halts before its long block fills
-(`lean/Bound.lean`).
+(`lean/Bound.lean`), and that the third one, once it has a tape of the form that comes after that filling, runs until its second long block fills (`lean/Behind.lean`).
 
 ## Result (25 December 2026)
 
@@ -355,8 +355,116 @@ up to 3,000, 30 widths behind the filling:
 Of the six lengths of the third machine, `trio.cpp` follows four (1428, 1787, 2040, 2146) for 31 widths behind the filling and one (2399) for about 20
 without a halt; the others, and the four of the first two machines, were not followed. So no halt was seen with nearly the real leading digits,
 but whether the real filling is of the harmless kind also depends on low digits of 2^k near k = 6.45·10^10, 2.11·10^15 and 2.4·10^74,
-which nobody has computed. For the third machine this agrees with the halting branch found earlier (`collision/README.md` in its folder,
-"The filling").
+which nobody had computed. For the third machine this agrees with the halting branch found earlier (`collision/README.md` in its folder,
+"The filling"). Its digits are computed in the next section.
+
+## The real tape of the third machine passes its filling (27 December 2026)
+
+**`1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC` does not halt when its long block fills.** This is a computation on the real tape with all digits, not a
+proof in Lean and not a shortened tape.
+
+**What decides the filling.** In every width the long block is wiped, and the counter behind it is told only how many looks are left. So the
+filling depends on the number of looks each wipe takes, which needs every base-3 digit of a number near 2^k. For this machine that is 4·10^10
+digits, 8 GB. (The other two would need 1.3·10^15 and 1.5·10^74 digits, so this does not work for them.)
+
+- `pow3.cpp` computes 2^K in base 3 by repeated squaring (two 61-bit primes, the last square through files): 2^64,543,872,940 in 10 minutes on
+  4 cores with 15 GB of memory. Every power is checked against 2^K modulo three other 61-bit numbers. It then counts the looks for any
+  (a·2^K + b)/c in about 10 seconds.
+- `symjoints.py` is `joints.py` with every long number kept as (a·2^K + b)/c. It asks `pow3` for the two things that need digits.
+
+**The run.** The start is the form that `Bound.lean` proves for every width before the filling, with a counter of 2 digits
+(its length since width 317). The state of the counter and the length of the last block are not known, so all 9 states and three lengths were
+started. After a few widths they are the same tape up to the length of the last block. Then:
+
+| width | right of `(011)^6` |
+|---|---|
+| to 64,543,873,015 | long block of 40,722,649,898 digits, `011`, counter of 2 digits, `011`, last block |
+| 64,543,873,016 to 024 | the counter is gone; the long block, a joint of 14 cells such as `01101100011011`, last block |
+| 64,543,873,025 to 027 | long block of 40,722,649,897 digits, `(011)^6`, a new block that grows |
+| from 64,543,873,028 | the same, the new block now fixed at about 2^64,543,873,029 digits, then `011`, a counter of 4 digits, `011`, last block |
+
+So this is the harmless kind of filling. The branch in 27 that halts at width 64,543,873,020 is not the one the machine takes. A second run
+from other digits (K = 64,543,872,960) and other lengths of the last block gives the same tapes.
+
+**Behind the filling.** The state of the new 4-digit counter depends on the exact length of the last block modulo 81, that is on the wipes of all
+earlier widths, which cannot be computed this way. So all 81 cases were run on, and none was seen to halt. In 57 of them, by width 64,543,873,302, the counter comes to at most 3 digits: the form of `Width.lean` one level up, where the same argument would keep the machine
+running until the new block fills, near width 2^(6.45·10^10). (`Behind.lean`, below, now proves this step.)
+In the other 24 the 4-digit counter breaks at a half-cleared digit and the tape takes other forms; these runs were given up between widths
+64,543,873,072 and 64,543,873,310, where the last block holds a number that mixes many widths and is too long for `pow3`. The next section
+covers them.
+
+**Checks.** `symjoints.py test` compares it with `joints.py` on shortened tapes, digit for digit over 52 widths, on random lengths and on five tapes
+that halt: no disagreement (it leaves out about 1 in 50). `symjoints.py server` compares the answers of `pow3` with Python integers on
+more than 1,000 random questions. The counter is first hit at width
+64,543,873,016, as `collision/filling/leading.txt` predicts from the leading digits alone.
+
+The commands (needs 35 GB of free disk and 15 GB of memory):
+
+```sh
+g++ -O3 -march=native -fopenmp -o pow3 pow3.cpp
+python3 symjoints.py test 30 1                                          # half a minute
+./pow3 build DIR 100003 && python3 symjoints.py server DIR 100003 100   # pow3 against Python
+python3 symjoints.py real DIR 64543872960 40722649898 360 split 64543873020     # makes the digits first; hours
+```
+
+## The state of the new counter does not matter (27 December 2026)
+
+**Which of the 81 states is the real one** is out of reach. It depends on the length of the last block modulo 81, which is a sum over all 6.45·10^10
+earlier widths, and each term needs all base-3 digits of its own power of 2: about 10^21 digits in total. No linear count that
+is kept by both visits and looks gives a short cut: such a count modulo m would have to weigh all digits alike, and then it is 0.
+
+**But all states behave.** A long block that is wiped sends on either nothing or 5 visits in `E`, and then a very large number n of looks. `tailsys.py`
+puts this in front of every state of the counter and tries every remainder of n modulo 1458, with many lengths of the blocks, then does the same with
+every form that comes out. **The list closes after 5 steps with 411 forms, and nothing halts:**
+
+| forms | behind the new long block (`[4]`: a block of 4 digits, `[L]`: a long block) |
+|---|---|
+| 81 | `011 [4] 011 [L]`, the start |
+| 27, 9 | `011 [3] 011 [L]`, `011 [2] 011 [L]`: the counter has become shorter |
+| 45 | `011 [2]`, one of five words such as `01100111011`, `[L]`: the counter has broken; a passing form |
+| 6 | `011 [1] (011)^5 [L]` |
+| 243 | `011 [1] (011)^5 [L] 011 [4] 011 [L]` |
+
+So the tape ends in the old form with a shorter counter, in `011 [1] (011)^5 [L]`, or in the last form, whose 4-digit counter is never looked at again.
+It leaves none of these before a long block fills. Together with the run through the filling this says: **the machine does not halt
+before its new block fills**, near width 2^64,543,873,030, that is not in its first 2^(2^64,543,873,000) steps.
+
+This is a computation, not a proof (the next section proves the closed list). It takes for granted that n matters only through its remainders and its size against the block lengths, and tries
+these by sampling: other seeds and all remainders modulo 4374 and 5040 give the same 411 forms. All 63 tapes in the logs of the two real
+runs that show the digits of the counter are in the list, and the 24 cases that were given up had only the shapes in it. On 10,423 random runs of up to 4,000 widths with
+random n nothing halts either. The halts of made-up fillings come from a short block that fills again soon; the real new block is not short.
+
+```sh
+python3 tailsys.py                     # half a minute; other remainders: tailsys.py 4374 11
+```
+
+## The closed list, in Lean (27 December 2026)
+
+`lean/Behind.lean` proves that the list of the last section is closed, for every number of looks and every length of the blocks, and draws the
+conclusion. All of it is checked by the kernel, in about half a minute; nothing is compiled.
+
+The tape is `(011)^6 [M digits] (011)^6 [D digits]` and then one of the forms (`Form4`): the first block may show any number, the second one (the new
+long block) a number z with z·3^M ≤ 4·2^k, and the last block has at least B digits while it can come to show a long number, at most 2·2^k.
+
+**`second_block_reaches`, `second_block_runs`: from such a tape at width k the machine reaches every width W with 2^(W+3) ≤ 3^M · 3^(D-4) and
+2^(W+2) ≤ 3^(B-4), with the tape still of this form, and does not halt on the way** (at least 2^W - 2^k steps). It asks for 5 ≤ M, 8 ≤ B and
+100 M + 10 D + 10000 ≤ 2^k. The first condition on W is, up to a few widths, that the new block has not filled.
+
+- `Words.lean`: `vis` runs the machine on a finite word with nothing known about the tape behind it, and notes each time the head
+  leaves at the right end. `vis_ok` and `wrun_ok` say that this is right for every tape behind that answers those visits.
+- `Behind.lean`: the forms with a broken or 4-digit counter are 129 words of 22 cells in front of one block. In place of the remainders of n, the
+  proof uses that sets of these words are closed under single looks. The first visits of a width (nothing or `E^5`, then 18 looks) are computed for each
+  word and for the lowest 8 digits of the last block. After them the word stays in one set, and there all looks send on only looks, or
+  only visits in `E`, at a rate that is computed from 54 looks at a time. That makes the last block grow, count, or be wiped.
+- `behind_step` is the closed list, `step4` one width with two long blocks, `climb4` the induction.
+
+**What this does not prove** is that the machine started on blank tape comes to such a tape. That is the passage through the filling, which needs all
+4·10^10 base-3 digits of a power of 2 and is computed (`symjoints.py`, above). The computed tape does meet the conditions
+at the start of width 64,543,873,034, whichever of the 81 states its counter had at first: M = 40,722,649,897 and the new block has D digits with
+2^64,543,873,029 ≤ D < 2^64,543,873,030. In all 81 runs the last block shows 0 until then and has at least 1.2·2^64,543,873,030 digits, more than M + D, or the counter has at
+most 3 digits, a form that asks nothing of the last block. (The length is estimated from the last two widths, in which n looks on a counter of 4 digits
+add 2n/81 digits, and a broken counter adds more.) So with that computation the machine reaches every width up to about 1.58·D, and does not halt in its first
+2^(2^64,543,873,029) steps.
 
 ## Checks
 

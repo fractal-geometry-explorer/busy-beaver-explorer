@@ -159,3 +159,10 @@ python3 holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/py/exact.py     # the
 python3 holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/py/count_pairs.py bound   # halting pairs against the proved bound; also: all, sum (under a minute)
 python3 holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/py/orbit.py 3000000 500000     # about 25 minutes
 ```
+
+## A long run by Lean's kernel alone (27 December 2026)
+
+No halt in the first 10^510 steps (`long_run`, `lean/LongKernel.lean`, kernel). `tools/py/ruletable/ruletable.py` finds a table of
+75 rules, each taking a whole family of tapes (words and runs with open counts) to another.
+The kernel checks every rule against the machine and then runs the table for 39,936 uses of rules from the blank tape
+(`tools/lean/TM/RuleTable.lean`). There are longer runs with compiled code (`native_decide`); this one trusts only the kernel.

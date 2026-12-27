@@ -122,7 +122,7 @@
    "level": "kernel",
    "title": "Few solid blocks halt: fewer than (3(m + 3R) + 1)<sup>R + 1</sup> below 2<sup>m</sup>",
    "text": "Of the odd lengths N with N + 4 &lt; 2<sup>m</sup>, fewer than (3(m + 3R) + 1)<sup>R + 1</sup> halt within R + 1 rounds when the machine starts at the left end of 1<sup>N</sup>, in A or in D. A round is a row of doublings and the turn after it. Two lengths with the same history keep their order in k and cannot both reach k = 1. This counts lengths and does not say which kind the real one is.",
-   "where": "<code>few</code>, <code>runs</code>, <code>lt_turn</code>, <code>lean/Few.lean</code>; counts in <code>py/few.py</code>"
+   "where": "<code>few</code>, <code>runs</code>, <code>lean/Few.lean</code>; <code>lt_turn</code>, <code>tools/lean/TM/PairWalk.lean</code>; counts in <code>py/few.py</code>"
   },
   {
    "level": "kernel",

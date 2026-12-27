@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 25 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
@@ -200,6 +200,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <div class="facts">
     <div class="fact"><span class="ev c">Computed</span><b>1.25&middot;10<sup>6,130</sup> steps</b><span class="small">No halt (accelerated run, best mode); the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>10 cases</b><span class="small">The whole machine as a map on lists of block lengths; it halts if and only if the map ends.</span></div>
+    <div class="fact"><span class="ev k">Kernel</span><b>10<sup>110</sup> steps</b><span class="small">No halt, checked by Lean&rsquo;s kernel alone.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>1, 3 or 5</b><span class="small">A halt needs a later round that starts with a first block of this size.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>8,000</sup> steps</b><span class="small">No halt, by the proved map with two jumps.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>round 5</b><span class="small">The last round with such a small first block, among the first 499,245 rounds.</span></div>
@@ -327,7 +328,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 25 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -343,6 +344,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>small_before</code>, <code>halts_small</code>, <code>halts_small_blank</code>, <code>lean/SmallStart.lean</code></div></div><div><b>A halt needs a round with a small first block</b><p>From a round start with a first block of at least 7 and a regular list (non-empty blocks, gaps <code>00</code>, at most one single gap before a last block of six), the machine cannot halt before it has passed a round start with a first block of 1, 3 or 5. So if the machine halts, then a round after the 18th starts with a first block of 1, 3 or 5.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>runs_kernel</code>, <code>lean/FastMap.lean</code></div></div><div><b>No halt in the first 2<sup>124</sup> steps</b><p>The block map with two proved jumps, evaluated by Lean's kernel.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>runs_native</code>, <code>lean/FastRun.lean</code></div></div><div><b>No halt in the first 10<sup>8,000</sup> steps</b><p>The same run, evaluated by compiled code (about 10 seconds).</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>long_run</code>, <code>lean/LongKernel.lean</code>; <code>Tab.Reached.runs</code>, <code>tools/lean/TM/RuleTable.lean</code></div></div><div><b>No halt in the first 10<sup>110</sup> steps, by Lean&rsquo;s kernel alone</b><p>Lean&rsquo;s kernel checks a table of 438 rules, each for a whole family of tapes, and then runs the table for 40,960 uses of rules from the blank tape. Unlike the longer compiled run above, this does not trust the compiler.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/blocks.py run 40</code>, <code>py/blocks.py check</code></div></div><div><b>No halt until the tape has about 10<sup>26,371</sup> cells</b><p>The same map and jumps in Python: 499,245 rounds, at most 9 blocks at a round start, and the last round with a first block of at most 5 is round 5. Each move of the map was compared with a plain simulator on 6,000 random frames (94,912 moves, 1,667 halts).</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>README.md</code></div></div><div><b>Why the small first block is not excluded</b><p>Lists whose later blocks are short can come down round by round, for example <code>[43, 2, 3, 8, 23]</code> to <code>[17, 26, 17, 23]</code>, <code>[15, 11, 53, 12]</code>, <code>[3, 5, 17, 59, 9]</code> and a halt. Random lists with a first block of 16 to 64 halt in 39 of 300,000 cases, with 64 or more in 0 of 600,000. More than 20 searches for a closed set of lists found none. Remainders do not separate the run from a halt: <code>[29, 5, 26, 5, 9]</code> halts and has the same block remainders mod 24 as real round 32,925. Size does not either: <code>[15, 11, b, 12]</code> halts for about three quarters of all b up to 200,000.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/triage.json</code></div></div><div><b>No halt in the first 10<sup>9</sup> steps</b><p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 20,218 cells have been visited and 20,214 of them hold a 1.</p></div></div>

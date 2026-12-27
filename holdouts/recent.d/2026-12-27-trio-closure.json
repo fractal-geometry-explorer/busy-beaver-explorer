@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "The closed list behind the filling, in Lean",
+ "text": "Lean now proves that 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC, from any tape of the form that comes after its first filling, does not halt before its second long block fills. The proof covers all 411 forms of the tape behind that block, for every number of visits and every length. That the run from blank tape comes to such a tape is computed, not proved. The machine stays open.",
+ "rests": "Lean kernel, from a tape of that form on",
+ "machines": [
+  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"
+ ]
+}

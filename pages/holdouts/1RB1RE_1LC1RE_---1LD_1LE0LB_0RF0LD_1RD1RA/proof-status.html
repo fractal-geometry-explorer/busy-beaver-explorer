@@ -89,6 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open, and now exactly a question about an explicit map.</b> Lean proves no halt in the first 10<sup>330,000</sup> steps (<code>no_halt_long</code>, <code>native_decide</code>: the proved map makes the tape that wide, and a wide tape takes as many steps to write). At every visit of the left end the tape is a list of blocks <code>a<sup>x0</sup> 110 a<sup>x1</sup> 110 &hellip;</code> (<code>a = 01</code>). A round halves blocks from the left as long as a carry survives and pours the halves into the blocks on the right: a single block x becomes (3x+5)/2 when odd and [x/2&minus;1, 0, x] when even, an odd first block x0 becomes (x0&minus;3)/2. Lean proves every phase of the round for every size and the halts-iff (kernel, <code>lean/Map.lean</code>): the machine halts from blank tape if and only if the orbit of the phase map from A [7] stops, which happens exactly when a first block of 1 appears (away from a few small shapes the map steps raw, which the orbit has not met), i.e. when a run of odd rounds starts with x0+3 a power of two. The proved map ran 6,934,011 rounds on the GMP engine (numbers of 2,183,637 bits) without a halt.</p>
+      <p><b>Halting starts are rare, and that is proved.</b> Of the single blocks a below 2<sup>1,000,000</sup>, fewer than one in 10<sup>108,000</sup> halts within 160,000 phases, about 22,000 rounds (Lean, kernel). Whether the real start a = 7 is one of the rare ones stays unknown.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -139,6 +140,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The round map and the halts-iff</h3>
         <p>Every phase of a round is proved for every size: the round start by the parity of the first block, the carry sweeping through each block (even blocks, blocks 0, 2 and 3, an odd block that stops it, the borrow across a patch with no b, the mode after an empty block), the stopped sweep, the drains of a whole group of b's (one trip proved by induction over the blocks for any number of them, then iterated), and the return to the left end. Shapes no rule covers are stepped one machine step at a time, so no invariant is assumed: the machine halts from blank tape if and only if the orbit of <code>next</code> from A [7] (reached at step 120) stops. Axioms: propext, Classical.choice, Quot.sound.</p>
         <p class="where"><code>halts_iff</code>, <code>lean/Map.lean</code> (with <code>lean/MapTrip.lean</code>, <code>lean/MapRules.lean</code>)</p>
+      </div>
+      <div class="card">
+        <h3>Few single blocks halt: fewer than 16<sup>R + 1</sup> within R + 1 phases</h3>
+        <p>Start the phase map at a single block A [a]. Of all a &ge; 0, fewer than 16<sup>R + 1</sup> halt, or meet a shape the map steps raw, within R + 1 phases (a round is about 7 phases). Two starts whose runs go through the same kinds of phases stay in order, block by block, apart from a few constants that never cause a stop. So they cannot both halt. This counts starts and does not say which kind the real start a = 7 is.</p>
+        <p class="where"><code>few</code>, <code>runs</code>, <code>ord_step</code>, <code>lean/Few.lean</code>; <code>count_all</code>, <code>tools/lean/TM/History.lean</code>; counts in <code>py/few.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -236,7 +242,8 @@ python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/orbit.py test 6000
 python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/orbit.py 3000 /tmp/rounds.txt
 python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/orbit.py 100000
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA 1000000000
-python3 tools/sweep/gmp/difftest.py m_1RB1RE_1LC1RE_ZZZ1LD_1LE0LB_0RF0LD_1RD1RA</code></pre>
+python3 tools/sweep/gmp/difftest.py m_1RB1RE_1LC1RE_ZZZ1LD_1LE0LB_0RF0LD_1RD1RA
+python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/few.py</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/status.json</code>; edit that file and rebuild rather than editing this page.</p>

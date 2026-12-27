@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape. Its tape is an irregular word followed by a run of ones that counts the head's visits to the right end; it can only halt if the word eats the whole run.</p>
-    <p class="asof">Status as of 14 November 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -144,9 +144,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>14</sup> steps</h3>
-        <p>A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 10<sup>18</sup> steps</h3>
+        <p>The run of ones is kept as a number and the word W as a list of blocks of 12 cells, with a table of how the head crosses a block. The shared library proves that this loop follows the machine for every tape; compiled code then runs it from blank tape for 10<sup>18</sup> steps, about 10<sup>9</sup> visits, without a halt.</p>
+        <p class="where"><code>blank_runs_far</code>, <code>lean/ClimbLong.lean</code>, <code>lean/ClimbDefs.lean</code>, <code>tools/lean/TM/ClimbRun.lean</code>; checked by <code>lean/check_big.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -187,6 +187,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/sibling.py</code> in the sibling's folder</p>
       </div>
       <div class="card">
+        <h3>No budget on small pieces of W bounds what it eats</h3>
+        <p>Give each piece of K cells of W a price of at least 1. If no visit raised the total price by more than 1, the run would never get shorter for good, the main step of a proof. On 80,000 visits of the real run the best prices for K = 12 still let some visit raise the total by 6.24 (9.25 for K = 4, 7.48 for K = 8), so no such budget exists for pieces of up to 12 cells. A linear program in floating point, not a proof.</p>
+        <p class="where"><code>holdouts/1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD/py/budget_lp.py</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -223,6 +228,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD/lean/check.sh
+holdouts/1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD/lean/check_big.sh      # 10^18 steps, about 15 minutes
 cd holdouts/1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD/py &amp;&amp; python3 rules.py &gt; ../lean/Rules.lean &amp;&amp; python3 runwatch.py 60 5000
 gcc -O2 -o wallstat holdouts/1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD/c/wallstat.c &amp;&amp; ./wallstat 1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD 20000000000</code></pre>
   </section>

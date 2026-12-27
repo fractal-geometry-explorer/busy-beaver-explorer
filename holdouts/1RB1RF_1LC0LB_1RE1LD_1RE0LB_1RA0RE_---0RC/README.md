@@ -306,7 +306,7 @@ at width 64,543,873,020 (the end becomes `1101 0110 1101`; `front_halt`), and th
 the same way on a scaled tape with nearly the same leading digits when its end is put on that branch. Which branch
 the real run takes depends on the end counter's phase and the visits modulo 3, that is on the clean-up counts of the
 last few dozen epochs, each of which needs all 4·10^10 base-3 digits of a number near 2^(6.45·10^10). Nothing here
-computes that, so the machine stays open. See `collision/README.md`, "The filling".
+computes that (it was done on 27 December, see "The real tape passes the filling" below), so the machine stays open. See `collision/README.md`, "The filling".
 
 **After the collision (7 December 2026, exploratory).** `collision/` holds exact simulations of the far end once the
 number overflows (no proof). Each epoch then sends floor(aE/3^Z0) carries into the end counter (1, then 2 or 3, then
@@ -660,8 +660,24 @@ In every width the blocks in front are wiped clean, and the counter at the far e
 
 What the filling does stays open. On shortened tapes with nearly the real leading digits, none of 200 halts (119 come back to the old form
 one level up within 700 widths, the rest not yet). But fillings of other lengths can halt (lengths 217 and 248, the same in two programs), and the leading digits alone do not decide the
-outcome; it depends on low digits of 2^k that are not known. Details:
+outcome; it depends on all digits of 2^k. Details:
 [`tools/trio/`](../../tools/trio/README.md#the-filling-again-with-a-model-of-the-joints-27-december-2026).
+
+### The real tape passes the filling (27 December 2026)
+
+All 4·10^10 base-3 digits of 2^64,543,872,940 were computed, and the real tape was followed through the filling with them. **It does not halt there**:
+at width 64,543,873,025 the old block has lost one digit and a new, far longer block grows behind it. The halting branch of 25 December
+(1 in 27, width 64,543,873,020) is not taken. The new counter behind the new block can be in 81 states, and which one is not known; 57 of the 81 come back to the
+old form one level up by width 64,543,873,302; the other 24 were followed for about 45 to 285 widths behind the filling, without a halt, and then given up. This is computed, not proved in Lean. Details:
+[`tools/trio/`](../../tools/trio/README.md#the-real-tape-of-the-third-machine-passes-its-filling-27-december-2026).
+
+**The state of the new counter does not matter.** It cannot be computed (it depends on the wipes of all earlier widths), but starting from all 81 states
+and trying every remainder of the unknown number of looks gives a closed list of 411 forms, none of which halts (`tools/trio/tailsys.py`). So, as a
+computation and not a proof, the machine does not halt before the new block fills, near width 2^64,543,873,030.
+
+**The closed list is now a proof.** `second_block_runs` in [`Behind.lean`](../../tools/trio/lean/Behind.lean) (checked by the kernel, nothing compiled): from any tape of the
+form that comes after the filling, whichever of the forms stands behind the new long block, the machine does not halt before that block fills. That
+the machine comes to such a tape from blank tape is still a computation, so the whole statement is not proved.
 
 ## Pages
 

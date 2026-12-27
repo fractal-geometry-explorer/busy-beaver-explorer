@@ -192,7 +192,9 @@ The shorter one always has the smaller k and an n at least as large (`lt_turn`):
 
 A halt needs k = 1, so the two cannot both halt (`lt_halt`). There are therefore at most as many halting lengths as histories. Below the size
 2^m a row of doublings is shorter than m, since each one doubles n (`run_lt`). This leaves fewer than 3m + 1 choices for a round, and a round
-makes the size at most 8 times larger (`walk`). The counting itself is in `tools/lean/TM/History.lean`, shared with 1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD.
+makes the size at most 8 times larger (`walk`). The walk is in
+`tools/lean/TM/PairWalk.lean`, shared with 1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD, which makes the same walk, and the counting itself in
+`tools/lean/TM/History.lean`.
 
 **Counts** (`py/few.py`). Halting odd N in [2^j, 2^(j+1)) for j = 2, …, 14, each followed until it is 2^30 times larger: from A 1, 1, 3, 1, 2,
 5, 6, 6, 13, 9, 8, 11, 5, from D 0, 1, 1, 0, 2, 5, 5, 5, 15, 11, 10, 16, 5. The last range has 8,192 odd lengths. The script also checks the

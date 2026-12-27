@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two machines share a walk on two counters, and few starts halt",
+ "text": "1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD and 1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB make the same walk on two counters, now one shared Lean file. So the count of halting starts holds for the first machine too: of the starts below 2^1,000,000, fewer than one in 10^39,900 halts within 40,000 stages.",
+ "rests": "The counter maps of both machines, proved in Lean before (kernel only). It counts starts and does not decide either machine.",
+ "machines": [
+  "1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD",
+  "1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB"
+ ]
+}

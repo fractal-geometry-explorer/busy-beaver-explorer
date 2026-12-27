@@ -126,6 +126,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>50</sup> steps, by Lean&rsquo;s kernel alone</h3>
+        <p>Lean&rsquo;s kernel checks a table of 94 rules, each for a stretch of tape of any length around the head, and then runs the table for 20,480 uses of rules from the blank tape. Unlike the longer compiled run above, this does not trust the compiler.</p>
+        <p class="where"><code>long_run</code>, <code>lean/LongKernel.lean</code>; <code>Tab.Reached.runs</code>, <code>tools/lean/TM/RuleTable.lean</code></p>
+      </div>
+      <div class="card">
         <h3>The exact map of one trip</h3>
         <p>Read the tape as segments: a marker (110110, 11011110 or 110100), then t cars 1110, then j pairs 10. One trip of the head from a new right-end cell to the next either eats one car (or one marker 11011110), or, when it meets the marker 110100 first, turns every plain row right of it back into trains in one pass. The theorem holds for every word on which the map is defined and for any tape left of it. The proof is in the folder of the holdout with the same table, 1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB, of which this machine is the start in state E.</p>
         <p class="where"><code>next_run</code>, <code>holdouts/1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB/lean/Trains.lean</code></p>

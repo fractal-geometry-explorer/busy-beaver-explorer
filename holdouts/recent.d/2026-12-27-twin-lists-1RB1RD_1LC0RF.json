@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Two open machines, one question about lists",
+ "text": "1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC now has the exact rules of 1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA: fourteen rules on two lists of numbers, proved in Lean. Both machines come to the same fixed front with a short list behind it, 0 0 5 for the first and 0 0 10 for the second. The first machine does not halt in 10^20000 steps; before, Lean had 10^5000. Both stay open.",
+ "rests": "proved in Lean; the long run uses native_decide",
+ "machines": [
+  "1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC",
+  "1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA"
+ ]
+}

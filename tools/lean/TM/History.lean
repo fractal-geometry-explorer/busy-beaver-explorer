@@ -11,8 +11,8 @@ Some turns are doublings (`Dbl`).  A round is a row of doublings and the turn af
 size `2^m` it is shorter than `m`.  So with `K` kinds of other turns, and a round that makes the size less than `2^g` times larger, fewer than
 `(K (m + g R) + 1)^(R + 1)` starts below the size `2^m` halt within `R + 1` rounds.
 
-Used by `lean/Few.lean` of 1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB, 1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD
-and 1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA.
+Used by `lean/Few.lean` of 1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB, 1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD,
+1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA and 1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA.
 -/
 
 namespace TM.History
@@ -196,6 +196,63 @@ theorem count (W : Walk turn Dbl Good Rel size kind K g) : ∀ (R m : Nat) (X : 
       rw [show m + g + g * R = m + g * (R + 1) by rw [Nat.mul_succ]; omega] at hl
       exact h.mono (fun _ h => h) (by omega)
 
+/-! ## Counting without rows
+
+When single turns are counted instead of rounds, the starts need no bound on their size: of all starts, fewer than `(K + 1)^(R + 1)` halt
+within `R + 1` turns. -/
+
+/-- `x` halts within `R + 1` turns. -/
+def Ends (turn : α → Option α) : Nat → α → Prop
+  | 0, x => turn x = none
+  | R + 1, x => turn x = none ∨ ∃ z, turn x = some z ∧ Ends turn R z
+
+/-- Fewer than `(K + 1)^(R + 1)` states of a family in order halt within `R + 1` turns. -/
+theorem count_all {K : Nat} (Ord : α → α → Prop) (irr : ∀ {x}, ¬ Ord x x) (lt : ∀ x, kind x < K)
+    (step : ∀ {x y}, Ord x y → kind x = kind y →
+      (turn x = none → turn y = none → False) ∧ ∀ x' y', turn x = some x' → turn y = some y' → Ord x' y') :
+    ∀ (R : Nat) (X : α → Prop), (∀ x y, X x → X y → x = y ∨ Ord x y ∨ Ord y x) →
+      ∃ l, l < (K + 1) ^ (R + 1) ∧ Cov (fun x => X x ∧ Ends turn R x) l := by
+  have key : ∀ {X : α → Prop} {x y : α}, (∀ x y, X x → X y → x = y ∨ Ord x y ∨ Ord y x) → X x → X y → kind x = kind y →
+      (turn x = none → turn y = none → x = y) ∧ ∀ x' y', turn x = some x' → turn y = some y' → x = y ∨ Ord x' y' ∨ Ord y' x' := by
+    intro X x y H hx hy k
+    rcases H x y hx hy with h | h | h
+    · exact ⟨fun _ _ => h, fun _ _ _ _ => .inl h⟩
+    · exact ⟨fun a b => ((step h k).1 a b).elim, fun _ _ a b => .inr (.inl ((step h k).2 _ _ a b))⟩
+    · exact ⟨fun a b => ((step h k.symm).1 b a).elim, fun _ _ a b => .inr (.inr ((step h k.symm).2 _ _ b a))⟩
+  have one : ∀ {X : α → Prop}, (∀ x y, X x → X y → x = y ∨ Ord x y ∨ Ord y x) → ∀ i,
+      Cov (fun x => X x ∧ kind x = i ∧ turn x = none) 1 := fun H i =>
+    cov_one fun x x' ⟨hx, k, e⟩ ⟨hx', k', e'⟩ => (key H hx hx' (by omega)).1 e e'
+  intro R
+  induction R with
+  | zero =>
+    intro X H
+    refine ⟨K, by simp, ?_⟩
+    have h := cov_classes (X := fun x => X x ∧ turn x = none) (fun i x => X x ∧ kind x = i ∧ turn x = none) K (fun i _ => one H i)
+      (fun x hx => ⟨kind x, lt x, hx.1, rfl, hx.2⟩)
+    rw [Nat.mul_one] at h; exact h
+  | succ R ih =>
+    intro X H
+    refine ⟨K * ((K + 1) ^ (R + 1)), ?_, ?_⟩
+    · rw [Nat.pow_succ _ (R + 1), Nat.mul_comm]
+      exact Nat.mul_lt_mul_of_pos_left (by omega) (Nat.pow_pos (by omega))
+    refine cov_classes (fun i x => X x ∧ kind x = i ∧ Ends turn (R + 1) x) K (fun i _ => ?_) (fun x hx => ⟨kind x, lt x, hx.1, rfl, hx.2⟩)
+    obtain ⟨l, hl, c⟩ := ih (fun z => ∃ x, X x ∧ kind x = i ∧ turn x = some z) (by
+      rintro z z' ⟨x, hx, k, e⟩ ⟨x', hx', k', e'⟩
+      rcases (key H hx hx' (by omega)).2 _ _ e e' with rfl | h
+      · rw [e] at e'; cases e'; exact .inl rfl
+      · exact .inr h)
+    refine (cov_or (one H i) (cov_inj (X := fun x => X x ∧ kind x = i ∧ ∃ z, turn x = some z ∧ Ends turn R z)
+      (fun x z => turn x = some z) c ?_ ?_)).mono ?_ (by omega)
+    · rintro x ⟨hx, k, z, e, s⟩; exact ⟨z, e, ⟨x, hx, k, e⟩, s⟩
+    · rintro x x' z ⟨hx, k, _⟩ ⟨hx', k', _⟩ e e'
+      rcases (key H hx hx' (by omega)).2 _ _ e e' with h | h | h
+      · exact h
+      · exact (irr h).elim
+      · exact (irr h).elim
+    · rintro x ⟨hx, k, e | e⟩
+      · exact .inl ⟨hx, k, e⟩
+      · exact .inr ⟨hx, k, e⟩
+
 /-! ## The machine -/
 
 variable {Q : Type} {δ : Q → Bool → Option (Bool × Dir × Q)}
@@ -224,9 +281,22 @@ theorem runs {enc : α → Cfg Q} (good : ∀ {x y}, Good x → turn x = some y 
       obtain ⟨n₃, c, l, s₃⟩ := runs good ends R z o' fun s => h ⟨r, y, h₁, .inr ⟨z, e, s⟩⟩
       exact ⟨n₁ + (n₂ + n₃), c, by omega, steps_seq δ s₁ (steps_seq δ s₂ s₃)⟩
 
+/-- The same for single turns: a walk that does not halt within `R + 1` turns gives at least `R` steps. -/
+theorem runs_all {enc : α → Cfg Q} (go : ∀ {x y}, turn x = some y → ∃ n, 0 < n ∧ steps δ n (enc x) = some (enc y)) :
+    ∀ (R : Nat) (x : α), ¬ Ends turn R x → ∃ n c, R ≤ n ∧ steps δ n (enc x) = some c
+  | 0, x, _ => ⟨0, _, Nat.le_refl _, rfl⟩
+  | R + 1, x, h => by
+    cases e : turn x with
+    | none => exact (h (.inl e)).elim
+    | some z =>
+      obtain ⟨n₁, p, s₁⟩ := go e
+      obtain ⟨n₂, c, l, s₂⟩ := runs_all go R z fun s => h (.inr ⟨z, e, s⟩)
+      exact ⟨n₁ + n₂, c, by omega, steps_seq δ s₁ s₂⟩
+
 end
 
 #print axioms count
+#print axioms count_all
 #print axioms runs
 
 end TM.History

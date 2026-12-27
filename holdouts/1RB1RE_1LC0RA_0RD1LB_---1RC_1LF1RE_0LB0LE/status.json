@@ -89,6 +89,12 @@
    "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
   },
   {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>510</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel checks a table of 75 rules, each for a whole family of tapes, and then runs the table for 39,936 uses of rules from the blank tape. Unlike the longer compiled run above, this does not trust the compiler.",
+   "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>; <code>Tab.Reached.runs</code>, <code>tools/lean/TM/RuleTable.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "The map matches the machine",
    "text": "The 48 samples W p 0 r of the first 10<sup>9</sup> steps of the machine are exactly the first 48 points of the orbit of (2, 1).",
@@ -146,6 +152,11 @@
     "level": "trusted",
     "value": "1.93&middot;10<sup>20,372</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
+   {
+    "level": "kernel",
+    "value": "10<sup>510</sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
    },
    {
     "level": "native",
@@ -250,6 +261,6 @@
    }
   ]
  },
- "summary": "A two-register map on (p, r): double p while r lasts, then reset; halts iff the orbit of (2, 1) hits r = p + 1 (proved in Lean). Not hit in 3·10^6 map steps. Accelerated run: no halt in 1.93e20372 steps.",
+ "summary": "A two-register map on (p, r): double p while r lasts, then reset; halts iff the orbit of (2, 1) hits r = p + 1 (proved in Lean). Not hit in 3·10^6 map steps. Accelerated run: no halt in 1.93e20372 steps. Lean's kernel alone: no halt in the first 10^510 steps.",
  "decision": "open"
 }

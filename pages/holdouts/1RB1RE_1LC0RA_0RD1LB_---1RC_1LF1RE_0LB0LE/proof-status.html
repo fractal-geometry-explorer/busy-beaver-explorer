@@ -150,6 +150,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Of all pairs (p, r) with N &le; p + r &lt; N + 2<sup>k</sup>, more than N&middot;2<sup>k</sup> of them, at most 10&middot;2<sup>k</sup> halt within k steps of the map, for all N and k. The starts with the same moves up to the halt lie on one line, and the sum of 1/(a + b) over all these lines is below 4. This counts pairs and does not say which kind the real one is.</p>
         <p class="where"><code>rare</code>, <code>count</code>, <code>pairs</code>, <code>lean/Rare.lean</code>; counts in <code>py/count_pairs.py</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>510</sup> steps, by Lean&rsquo;s kernel alone</h3>
+        <p>Lean&rsquo;s kernel checks a table of 75 rules, each for a whole family of tapes, and then runs the table for 39,936 uses of rules from the blank tape. Unlike the longer compiled run above, this does not trust the compiler.</p>
+        <p class="where"><code>long_run</code>, <code>lean/LongKernel.lean</code>; <code>Tab.Reached.runs</code>, <code>tools/lean/TM/RuleTable.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

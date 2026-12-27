@@ -119,7 +119,8 @@ where it could happen.
   runs out of words once, and `phase_junk`, `phase_far` (`lean/Junk.lean`) do the same for 36 kinds of junk in front of X. `next_home`
   (`lean/CaseRun.lean`) has 165 kinds without lower limits on the sizes. Next: a set of lists that the phases do not leave. The candidate is "the
   front number is at least 60 or so, with strings of a finite set behind it" (see "A search for a closed set of lists"); what is missing is a rule for a head that
-  goes through any number of short levels in one phase.
+  goes through any number of short levels in one phase. Or allow any list behind N ≥ 100 (see "Any list behind the front"); then what is missing
+  is a bound on the words such a list can eat.
 - Find an invariant grammar of the level lists (the junk words J_r and the three tails) closed under the rules; with
   the edge theorem it would prove non-halting.
 
@@ -420,6 +421,25 @@ The next step is a rule for such a pass through any number of short levels, or a
 **Checks**: the moves and case splits of the search agree with the rules on lists applied one by one in 61,823 random comparisons (`c/closure_test.cpp`), those of
 `c/runs.h` in 1,135,725 visits, 29 of them halts (`c/runs_test.cpp`), and those of `py/tails.py` in 12,000.
 
+## Any list behind the front (27 December 2026)
+
+The search above keeps the strings of the run behind the front number N. These tests drop that and put any list there. They are computed on random lists
+(`c/anylist.cpp`), nothing here is proved.
+
+**N ≥ 100 seems to be enough for any list.** With the fixed prefix, N between 100 and 299 and up to twelve random pieces behind it (numbers below 16, rows of 6, rows of 5, `0 0`),
+none of 300,000 lists halted within 100,000 rules. With N from 24 a few do, for example `0 0 0 6 4 5 0 0 51 6 1 0 0 6^10 4` after 5,163 rules. One list with N = 80 also halted.
+
+**Five words hide the list behind them.** Put I words `6` in front of a random list Y and let the head make one pass from the left. For I = 5, 6 and 7 all 60,000,000 passes ended the same way:
+the head comes back in state E, the number on its left has grown by 1, and `0 0 0` stands in front of the words. For I ≤ 4 there are exceptions (27 in 20,000,000 for I = 4).
+A pass eats one word in most cases, sometimes two or three, rarely four or five.
+
+**After a few passes Y is settled.** In all the traces looked at, at most about four passes turned the front of Y into `0 0 D R`, sometimes with a short separator such as `4` before it. From then on each pass takes one word,
+adds 5 to D and leaves R alone, as in the proved `build` rounds.
+
+**Why this is not a proof yet.** The natural next step is a finite check in which the unseen list may answer each visit in any way (state E or C, any growth). Such a check stays finite for one to four words,
+but it also allows a list that eats all the words, by giving the same bad answer again and again. Real lists did not do that in the tests. So a proof needs a bound on what a real list can eat:
+what a list looks like after it has answered must be remembered. With such a bound the closed set could be "a short front, a long row of words, and anything behind it".
+
 ## Pages
 
 - [`pages/holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/explainer.html`](../../pages/holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/explainer.html)
@@ -451,6 +471,8 @@ python3 caserows.py runs 6000                                          # how muc
 python3 tails.py 12000                                                 # visits with an unread end against the rules on lists, 35 s
 python3 walks.py 1 60 12 3000                                          # random walks through the case splits, 1 minute
 (cd ../c && g++ -O2 -o /tmp/ct closure_test.cpp && /tmp/ct 60000)      # the moves of the exhaustive search, 6 s; the others have their usage on top
+g++ -O2 -o /tmp/anylist ../c/anylist.cpp && /tmp/anylist row 1 500000    # what a random list answers behind 1 to 7 words, 8 s
+for s in 1 2 3; do /tmp/anylist far $s 100000 100 100000; done         # random lists behind a front number from 100, 3 minutes
 python3 ends.py                                                        # the tables of Ends.lean, 9 s
 python3 fronts.py 12                                                   # no short front breaks the prefix
 ```

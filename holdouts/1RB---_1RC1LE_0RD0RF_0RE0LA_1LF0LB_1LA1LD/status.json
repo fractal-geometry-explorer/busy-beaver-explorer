@@ -12,7 +12,8 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and Collatz-like.</b> The run follows a map on (x, m, s), and Lean proves it: the machine halts from blank tape if and only if the map's orbit from (7, 1, 0) reaches the halting case. That happens exactly when, during a chain of doubling steps, x lands on one particular value; Lean has followed the map through more than 615,000 rounds without such a landing, which gives no halt in the first 10<sup>216,000</sup> steps, but nothing rules it out in general."
+  "<b>The question is open, and Collatz-like.</b> The run follows a map on (x, m, s), and Lean proves it: the machine halts from blank tape if and only if the map's orbit from (7, 1, 0) reaches the halting case. That happens exactly when, during a chain of doubling steps, x lands on one particular value; Lean has followed the map through more than 615,000 rounds without such a landing, which gives no halt in the first 10<sup>216,000</sup> steps, but nothing rules it out in general.",
+  "<b>Halting starts are rare, and that is proved.</b> Of the starts K(x, 1, 0) with x below 2<sup>1,000,000</sup>, fewer than one in 10<sup>39,900</sup> halts within 40,000 stages (Lean, kernel). Whether the real start x = 7 is one of the rare ones stays unknown."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -23,7 +24,7 @@
   "route": "proof",
   "target": "exact",
   "model": "Each doubling chain ending at h = (m+5)/2 halts with chance about 1/h; x gains about 0.58 bits per round.",
-  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard). Lean bounds the number of starts K(x, 1, 0) with 2x + 3 < 2^m that halt within R + 1 stages by (3(m + 3R) + 1)^(R + 1) (few, lean/Few.lean); that the start x = 7 is typical is not proved.",
   "basis": "status claim 'Why a halt looks very unlikely' (about 1/h per chain), evaluated after 615,798 rounds (x of about 359,000 bits, lean/LeapLong.lean)"
  },
  "claims": [
@@ -108,6 +109,12 @@
   },
   {
    "level": "kernel",
+   "title": "Few starts K(x, 1, 0) halt: fewer than (3(m + 3R) + 1)<sup>R + 1</sup> below 2<sup>m</sup>",
+   "text": "Start the map at K(x, 1, 0) with any x. Of the x with 2x + 3 &lt; 2<sup>m</sup>, fewer than (3(m + 3R) + 1)<sup>R + 1</sup> halt within R + 1 stages, where a stage is a row of C steps with s = 0 and the turn after it. Two starts with the same history stay in order, so they cannot both halt. The walk is the same as that of 1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB. This counts starts and does not say which kind the real start x = 7 is.",
+   "where": "<code>few</code>, <code>runs</code>, <code>turn_adv</code>, <code>lean/Few.lean</code>; <code>lt_turn</code>, <code>tools/lean/TM/PairWalk.lean</code>; counts in <code>py/few.py</code>"
+  },
+  {
+   "level": "kernel",
    "title": "No halt in the first 200 rounds, checked exactly",
    "text": "Lean follows the orbit of (7, 1, 0) exactly, with each whole B phase as one jump (proved equal to x steps of rule B by induction on x). Lean's kernel evaluates 12,815 jumps: 91,065,045,402,056,075,917,728,632,641,862,099 (about 9.1&middot;10<sup>34</sup>) steps of the map, 200 R steps, no H. The first 20 rounds, which carry almost all of the heuristic chance of a hit, are a separate theorem (271 jumps, 109,233 map steps). Since each map step is at least one machine step, the machine runs more than 9.1&middot;10<sup>34</sup> steps from blank tape without halting.",
    "where": "<code>jrun_ok</code>, <code>orbit_round20</code>, <code>orbit_round200</code>, <code>no_halt_round200</code>, <code>lean/Early.lean</code>",
@@ -189,7 +196,8 @@
   "python3 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/py/heuristic.py 1000",
   "holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/lean/check_big.sh",
   "python3 tools/py/tame_witnesses.py check 1 3 5 1000",
-  "holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/lean/check_long.sh"
+  "holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/lean/check_long.sh",
+  "python3 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/py/few.py"
  ],
  "explainer": {
   "lede": "Nobody knows, and the answer may be as hard as a Collatz question. The run is a simple map on two numbers, and it stops exactly when one of them lands on a value just below a power of two.",
@@ -274,6 +282,18 @@
      "<p>A rough count of the chances (about 1/h for a chain ending at size h) adds up to about 0.32, nearly all of it in the first 20 rounds; later rounds are so large that their chances are tiny. Lean's kernel follows the orbit exactly through the first 200 rounds, which carry all of that count except less than 10<sup>&minus;30</sup>, and finds no hit. The table lists every doubling chain of the first 20 rounds: where it starts, how many C steps it makes, and the remainder y it ends with, out of the h = (M+5)/2 pairs the next step would need. The machine halts iff some chain ends with y = 0. The closest call is in round 10, a remainder of 16 out of 1,279.</p>",
      "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>round</th><th>chain start (x, m)</th><th>C steps</th><th>remainder y</th><th>running sum of 1/h</th></tr></thead><tbody><tr><td>0</td><td>(7, 1)</td><td>1</td><td>4 of 7</td><td>0.142857</td></tr><tr><td>1</td><td>(19, 3)</td><td>2</td><td>6 of 19</td><td>0.195489</td></tr><tr><td>1</td><td>(27, 3)</td><td>2</td><td>14 of 19</td><td>0.248120</td></tr><tr><td>2</td><td>(59, 3)</td><td>3</td><td>27 of 39</td><td>0.273761</td></tr><tr><td>3</td><td>(111, 1)</td><td>4</td><td>55 of 63</td><td>0.289634</td></tr><tr><td>4</td><td>(223, 1)</td><td>5</td><td>104 of 127</td><td>0.297508</td></tr><tr><td>5</td><td>(419, 3)</td><td>6</td><td>110 of 319</td><td>0.300643</td></tr><tr><td>6</td><td>(443, 3)</td><td>6</td><td>134 of 319</td><td>0.303778</td></tr><tr><td>7</td><td>(539, 3)</td><td>6</td><td>230 of 319</td><td>0.306913</td></tr><tr><td>8</td><td>(923, 3)</td><td>7</td><td>295 of 639</td><td>0.308478</td></tr><tr><td>9</td><td>(1183, 1)</td><td>8</td><td>171 of 1023</td><td>0.309455</td></tr><tr><td>9</td><td>(687, 1021)</td><td>1</td><td>174 of 1027</td><td>0.310429</td></tr><tr><td>9</td><td>(699, 1011)</td><td>1</td><td>191 of 1017</td><td>0.311412</td></tr><tr><td>9</td><td>(767, 889)</td><td>1</td><td>320 of 895</td><td>0.312530</td></tr><tr><td>10</td><td>(1283, 3)</td><td>8</td><td>16 of 1279</td><td>0.313311</td></tr><tr><td>10</td><td>(1087, 447)</td><td>2</td><td>408 of 907</td><td>0.314414</td></tr><tr><td>11</td><td>(1635, 3)</td><td>8</td><td>368 of 1279</td><td>0.315196</td></tr><tr><td>11</td><td>(1475, 351)</td><td>3</td><td>225 of 1431</td><td>0.315895</td></tr><tr><td>11</td><td>(903, 1513)</td><td>1</td><td>144 of 1519</td><td>0.316553</td></tr><tr><td>12</td><td>(2319, 3)</td><td>8</td><td>1052 of 1279</td><td>0.317335</td></tr><tr><td>13</td><td>(4211, 3)</td><td>9</td><td>1665 of 2559</td><td>0.317726</td></tr><tr><td>14</td><td>(6663, 1)</td><td>10</td><td>2581 of 4095</td><td>0.317970</td></tr><tr><td>15</td><td>(10327, 1)</td><td>11</td><td>2150 of 8191</td><td>0.318092</td></tr><tr><td>15</td><td>(8603, 3483)</td><td>2</td><td>3370 of 6979</td><td>0.318235</td></tr><tr><td>16</td><td>(13483, 3)</td><td>11</td><td>3259 of 10239</td><td>0.318333</td></tr><tr><td>16</td><td>(13039, 925)</td><td>4</td><td>6053 of 7455</td><td>0.318467</td></tr><tr><td>17</td><td>(24215, 1)</td><td>12</td><td>7847 of 16383</td><td>0.318528</td></tr><tr><td>18</td><td>(31391, 1)</td><td>12</td><td>15023 of 16383</td><td>0.318589</td></tr><tr><td>19</td><td>(60095, 1)</td><td>13</td><td>27344 of 32767</td><td>0.318620</td></tr></tbody></table></div>",
      "<p>So a halt looks very unlikely, but nothing in the map rules it out: beyond the checked rounds the remainders still look spread over all of [0, h).</p>"
+    ]
+   },
+   {
+    "id": "few",
+    "eyebrow": "27 December 2026",
+    "heading": "Few starts lead to a halt",
+    "html": [
+     "<p>The real run passes the tape with x = 7 pairs and a single 1 after them. One can also start from any number x of pairs and ask how many of these starts halt.</p>",
+     "<p>Take two starts that go through the same kinds of steps. From one turn to the next, one of them always has fewer pairs and at least as many ones as the other. But a halt needs the pairs to be used up exactly, x = 0. Both cannot have that, so two starts with the same history cannot both halt.</p>",
+     "<p>This turns the question into counting histories. Apart from the step that doubles the ones, there are only three kinds of turns. The doubling can repeat, but fewer than m times in a row while the numbers are below 2<sup>m</sup>. That leaves few histories compared with the number of starts.</p>",
+     "<p>Lean adds this up: fewer than (3(m + 3R) + 1)<sup>R + 1</sup> of the starts with 2x + 3 &lt; 2<sup>m</sup> halt within R + 1 stages, where a row of doublings and the turn after it is one stage. For x below 2<sup>1,000,000</sup> and 40,000 stages that is fewer than one in 10<sup>39,900</sup>.</p>",
+     "<p>A computer count finds only 10 halting starts among the 16,384 between 2<sup>14</sup> and 2<sup>15</sup>. This counts starts. No proof says that x = 7 is not among the rare ones.</p>"
     ]
    },
    {

@@ -13,6 +13,11 @@ bbchallenge id 67956.
 
 ## Status
 
+**27 December 2026.** No halt in the first 10^5000 steps (Lean, `native_decide`). This machine is the table of `1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---` started in B. That folder has the
+proved rules of the table and a proved program for whole groups of equal blocks, which runs all three machines of the
+table (`B_200` and `B_5000`; see "A program for whole groups of runs" in
+[its README](../1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---/README.md)). The known way to a halt gets ever less likely there. The machine is still open.
+
 **7 December 2026.** This table is the mirror image of 1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---, started in that machine's state B. Its run follows the same level map (described there), and the mirrored load step is a kernel-checked rule (`lean/Rules.lean`). The machine is still open.
 
 **Open.** The macro structure below is read off long runs (heuristic: not yet stated as rules or proved); no

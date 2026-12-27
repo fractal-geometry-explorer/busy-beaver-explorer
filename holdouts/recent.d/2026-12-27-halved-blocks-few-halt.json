@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Few single blocks halt a machine that halves its blocks",
+ "text": "1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA keeps a list of blocks and halves them from the left. Lean now proves that two single-block starts with the same history of moves cannot both halt, so of all starts fewer than 16^R halt within R moves. Of the block lengths below 2^1,000,000, fewer than one in 10^108,000 halts within 160,000 moves.",
+ "rests": "The phase map, proved in Lean before (kernel only). It counts starts and does not decide the machine.",
+ "machines": [
+  "1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA"
+ ]
+}

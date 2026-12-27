@@ -37,7 +37,7 @@ With t = `110` and the defect D = `0 t^2 1 0 1 0`, the tape is a list of units `
 
 ## Status
 
-Open. Decoded on 8 December 2026 ("Level rules" below); not reduced. No halt to 2·10¹⁰ steps (`c/reservoir.c`, width 333,559); Lean (`lean/Blank.lean`): no halt in
+Open. Decoded on 8 December 2026 ("Level rules" below); not reduced. No halt in the first 10^5000 steps (Lean, `native_decide`, 27 December). No halt to 2·10¹⁰ steps (`c/reservoir.c`, width 333,559); Lean (`lean/Blank.lean`): no halt in
 10⁷ steps.
 
 ## For later
@@ -239,6 +239,31 @@ the new marker has finished its first run (its whole budget is left), and 24 are
 reservoir is 74,508, and the smallest share of the starting budget F = 3z + 1 is 1.8%. If each had stopped at a random
 point of its budget, all 24 together would have frozen a `1 1` with probability about 2·10^-6, and later ones add
 almost nothing, since F keeps growing. That is a rough guess, not a model, and other ways to halt are not ruled out.
+
+## A program for whole groups of runs (27 December 2026)
+
+A level of the counter is a row of thousands of equal runs, so the tape is kept as a list of cells, runs of t, and stretches
+of defects whose runs are stored in groups (length, how often). `lean/GroupRun.lean` is a program on such lists:
+
+* `round` runs the machine from one snapshot to the next. The head crosses a run or a whole stretch in one move and does
+  the rest cell by cell, so births, merges and the generator need no rules of their own;
+* `jump` does many rounds at once: a slow or fast marker eating a run, a marker crossing a group of equal runs y (each
+  comes out as 5y − 14), and the generator making a group of runs of 13.
+
+`next_sound` (`lean/GroupSound.lean`, kernel) says that the machine makes every move of the program, for all lists. A
+marker with B words t on its left and nothing on its right keeps the machine busy for at least 24 B² steps (`nods`), so
+`no_halt` turns such a meeting into a bound. It holds for blank tape and any start state, and the starts B and C give the two
+partners of this table, `1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---` and
+`1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---` (the second in a mirror; `lean/GroupBounds.lean`). None of the three halts
+in its first 10^200 steps (`check.sh`) or in its first 10^5000 steps (`GroupFarA.lean`, `GroupFarB.lean`,
+`GroupFarC.lean`, `check_far.sh`, about 5 minutes on 3 cores). All three bounds use `native_decide`.
+
+**How close the runs come to a halt.** `lean/WallCensus.lean` follows the program and counts (a measurement;
+`data/wall_census.txt`). In 3.3 million moves, to a tape of about 2^1840 cells, each run has about 2,000 births and about
+800 meetings of two markers (the wall `1 1`), and no birth ever froze that wall. In the last half of the moves the
+reservoir left at a meeting was at least 2^1305, and the new markers always start beside runs of about the size of the
+tape a while ago. A halt of the known kind needs one exact value there, so its chance is far below 10^-300. Other
+ways to halt are not excluded.
 
 ## Accelerated run (13 November 2026)
 

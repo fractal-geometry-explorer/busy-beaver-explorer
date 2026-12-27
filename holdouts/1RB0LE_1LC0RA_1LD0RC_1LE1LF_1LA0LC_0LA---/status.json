@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The machine is a macro machine on lists of numbers: the tape at the left end is <code>A&gt;1 (10)^N sep (10)^w1 sep &hellip; (10)^wk sep W</code>, and one sweep takes the fuel N to N&minus;2 and rewrites the start of W by one of a dozen local rules. Lean (kernel) proves such a sweep, with the done blocks w1&hellip;wk arbitrary (any number, any values &ge; 2), for the window rules that carry the run; the machine has no halting move inside them. The full list of rules (<code>py/mac14.py</code>) is checked against the machine for 2&middot;10<sup>7</sup> steps sweep by sweep and at all 33 refills up to 10<sup>10</sup> steps, and runs 187,450 sweeps without meeting a case it does not cover. Lean also proves that the machine can halt only in a sweep that starts with four 1s in a row on the tape. The run does meet four in a row, rarely, and so far always harmlessly. Not proved: the rare fuel-1 sweep and windows with small values, and above all that the run never leaves the rules."
+  "<b>The question is open.</b> The machine is a macro machine on lists of numbers: the tape at the left end is <code>A&gt;1 (10)^N sep (10)^w1 sep &hellip; (10)^wk sep W</code>, and one sweep takes the fuel N to N&minus;2 and rewrites the start of W by one of a dozen local rules. Lean (kernel) proves such a sweep, with the done blocks w1&hellip;wk arbitrary (any number, any values &ge; 2), for the window rules that carry the run; the machine has no halting move inside them. The full list of rules (<code>py/mac14.py</code>) is checked against the machine for 2&middot;10<sup>7</sup> steps sweep by sweep and at all 33 refills up to 10<sup>10</sup> steps, and runs 187,450 sweeps without meeting a case it does not cover. Lean also proves that the machine can halt only in a sweep that starts with four 1s in a row on the tape. The run does meet four in a row, rarely, and so far always harmlessly. Not proved: the rare fuel-1 sweep and windows with small values, and above all that the run never leaves the rules. Lean also shows no halt in the first 10<sup>2000</sup> steps (<code>native_decide</code>), and that a halt needs one exact pattern in front of the signal."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -33,6 +33,12 @@
    "title": "The halting configurations",
    "text": "The machine stops exactly when it reads the symbol of a halting transition (F1); the generated statement covers every configuration.",
    "where": "<code>step_none_iff</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Four rules cover every sweep, and a halt needs one pattern",
+   "text": "Read the tape from the head to the left at an E-record. Past blocks <code>01</code>, separators <code>00110</code> and words <code>001110</code> comes one of <code>1</code>, <code>000</code>, <code>0010</code> or <code>001111</code>. From each of the first three the machine reaches the next E-record, by a rule proved for every size and every tape further left. So if the run halts, some E-record of it has <code>001111</code> there. This is needed, not enough: many such tapes go on. Stated on the table of 1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---, which this machine is up to the names of the states and a mirror; Lean proves that change too.",
+   "where": "<code>halt_needsE</code>, <code>holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/lean/Partners.lean</code>"
   },
   {
    "level": "kernel",
@@ -66,15 +72,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>7</sup> steps",
-   "text": "The same run, evaluated by compiled code.",
-   "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
-  },
-  {
-   "level": "native",
-   "title": "No halt in the first 10<sup>10</sup> steps",
-   "text": "A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+   "title": "No halt in the first 10<sup>2000</sup> steps",
+   "text": "This machine is the table of 1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE--- up to the names of the states and a mirror, started in another state. The simulator on block lengths proved exact there runs this machine too, and Lean proves the change of names and the mirror. Compiled code, about a minute.",
+   "where": "<code>no_haltE</code>, <code>holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/lean/PartnersRun.lean</code>, <code>lean/check_game.sh</code> there"
   },
   {
    "level": "trusted",
@@ -134,6 +134,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---/lean/check.sh",
+  "holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/lean/check_game.sh      # the simulator, which runs this machine too (5 minutes)",
   "python3 holdouts/1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---/py/gen_rules.py      # rewrites lean/Rules.lean",
   "python3 holdouts/1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---/py/check.py 2e7",
   "gcc -O2 -o r14 holdouts/1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---/py/r14.c && ./r14 1e10 100000 > r14.txt && python3 holdouts/1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---/py/cmp.py r14.txt",

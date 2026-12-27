@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 8 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and reduced to a counter with no assumption left.</b> Write <code>x = 1110</code> and <code>a = 10</code>. Most of the time the tape is <code>C&gt; 0 10 x^n0 [1 a^d1 x^n1] ... [1 a^dk x^nk] 1</code>: blocks of <code>x</code> with a ternary digit d in front of each. One round trip of the head is a ternary decrement: the first nonzero digit drops by one, the zeros below it become 2, every block the borrow passes loses one <code>x</code> and the first block gains one. When the counter runs out a new round starts with one more block. Every rule is proved in Lean for all sizes, and <b>the machine halts from blank tape if and only if the counter model reaches a halting pattern</b>: the borrow meeting an empty block followed by a block with digit 0 (<code>halts_iff_model</code>, kernel-checked). Since 12 November the theorem has no hypothesis: the model is a function defined on every list of blocks, including the patterns that never show up in the run, and each of its cases is proved to be what the machine does. The model has run 332,875 rounds (more than 10<sup>292</sup> steps) without halting. <b>A halt needs a charged pair of blocks</b>, two neighbours whose block length and digit do not match mod 3 (Lean, <code>good_not_halt</code>). A round-skipping simulator, tested round by round against the exact model for 60,000 rounds, has followed the model to round 33,199,619 without a halt. The run has carried one such pair since round 49,668 (observed), and the model halts if that pair's block runs out before the block after it; sizes say this is not about to happen, but nothing is proved about the long run.</p>
+      <p><b>The question is open, and reduced to a counter with no assumption left.</b> Write <code>x = 1110</code> and <code>a = 10</code>. Most of the time the tape is <code>C&gt; 0 10 x^n0 [1 a^d1 x^n1] ... [1 a^dk x^nk] 1</code>: blocks of <code>x</code> with a ternary digit d in front of each. One round trip of the head is a ternary decrement: the first nonzero digit drops by one, the zeros below it become 2, every block the borrow passes loses one <code>x</code> and the first block gains one. When the counter runs out a new round starts with one more block. Every rule is proved in Lean for all sizes, and <b>the machine halts from blank tape if and only if the counter model reaches a halting pattern</b>: the borrow meeting an empty block followed by a block with digit 0 (<code>halts_iff_model</code>, kernel-checked). Since 12 November the theorem has no hypothesis: the model is a function defined on every list of blocks, including the patterns that never show up in the run, and each of its cases is proved to be what the machine does. Lean runs this model for about 16,000,000 rounds: no halt in the first 10<sup>2,000</sup> steps (compiled evaluation). <b>A halt needs a charged pair of blocks</b>, two neighbours whose block length and digit do not match mod 3 (Lean, <code>good_not_halt</code>). A round-skipping simulator, tested round by round against the exact model for 60,000 rounds, has followed the model to round 33,199,619 without a halt. The run has carried one such pair since round 49,668 (observed), and the model halts if that pair's block runs out before the block after it; sizes say this is not about to happen, but nothing is proved about the long run.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -160,6 +160,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Proved for every size: the blocks right of a block evolve on their own, one bounce per arrival of the borrow at the block, and the block loses at most one per arrival (<code>frame</code>). So if those blocks become a free tail after at most B arrivals and the block holds more than B, the pair never halts: before any halt the block is still nonempty and the halt comes from the part to its left, or the pair is gone (<code>old_charge_harmless</code>). The kernel follows the 213 blocks right of the charged block of round 49,669 to a free tail in 786 checked moves (whole rounds, counter jumps, single bounces), using B<sub>0</sub> &asymp; 8.1&middot;10<sup>112</sup> arrivals, while the block holds X<sub>0</sub> &asymp; 1.28&middot;10<sup>113</sup>. This makes the zero-feed observation (harmless to about round 9&middot;10<sup>108</sup>) unconditional. The state of round 49,669 itself comes from the trusted round-skipping simulator. It does not decide the machine: the charge made in round 16,952,683,091 and any later one are not covered.</p>
         <p class="where"><code>old_charge_49669</code>, <code>round49669_harmless</code>, <code>lean/OldCharge49669.lean</code> (with <code>lean/Frame.lean</code>, <code>lean/OldCharge.lean</code>, <code>lean/Budget.lean</code>; axioms propext, Classical.choice, Quot.sound); data from <code>python3 py/budget.py write</code></p>
       </div>
+      <div class="card">
+        <h3>A fast program for the counter model, proved right</h3>
+        <p>The program keeps apart the few young blocks at the front, which run out soon, and the blocks behind them, of which it only keeps the length at some round and the number of rounds since. It jumps at once to the next moment when a young block runs out, or to the end of the round. Every move is proved to be a run of the machine, for every state.</p>
+        <p class="where"><code>step1_ok</code>, <code>frun_ok</code>, <code>far_ok</code>, <code>lean/FastOk.lean</code>; the program is <code>lean/Fast.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>20</sup> steps</h3>
+        <p>6,192 moves of the program, evaluated by Lean's kernel. The front block then has more than 10<sup>20</sup> words <code>1110</code>, which takes at least as many steps from blank tape.</p>
+        <p class="where"><code>no_halt_kernel</code>, <code>lean/FastOk.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -169,9 +179,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>14</sup> steps</h3>
-        <p>A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 10<sup>2,000</sup> steps (about 16,000,000 rounds of the counter)</h3>
+        <p>The same with 55,978,050 moves, evaluated by compiled code (about six minutes). The list has 4,192 blocks by then. It says nothing about later steps.</p>
+        <p class="where"><code>no_halt_long</code>, <code>lean/FastLong.lean</code> (<code>lean/check_fast_long.sh</code>)</p>
+      </div>
+      <div class="card">
+        <h3>The state of round 49,669, from blank tape</h3>
+        <p>The machine reaches from blank tape the counter state with 214 blocks that the previous theorem about the charged pair starts from: 174,440 moves of the program, evaluated by compiled code in a second. So the machine halts from blank tape if and only if the counter model halts from that state, and the charged pair of round 49,668 never causes a halt of the real run. Before, this state was taken from a Python program.</p>
+        <p class="where"><code>reaches_49669</code>, <code>halts_iff_49669</code>, <code>lean/Link49669.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -269,7 +284,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. Equivalent (in Lean, with no assumption) to the counter model reaching its halting pattern. A halt needs a charged pair of blocks (Lean); the run has carried one since round 49,668 and still has exactly one at round 33,199,619 (observed), and the model halts if its block runs out before the block after it. Whether that ever happens is a question about sizes, like a Collatz problem. The charge made in round 49,668 is now proved harmless (Lean, from the trusted state of round 49,669); the one made in the A phase of round 16,952,683,091, and whether later A phases make more, are open.</p>
+        <p>Not known. Equivalent (in Lean, with no assumption) to the counter model reaching its halting pattern. A halt needs a charged pair of blocks (Lean); the run has carried one since round 49,668 and still has exactly one at round 33,199,619 (observed), and the model halts if its block runs out before the block after it. Whether that ever happens is a question about sizes, like a Collatz problem. The charge made in round 49,668 is proved harmless (Lean); the one made in the A phase of round 16,952,683,091, and whether later A phases make more, are open.</p>
       </div>
     </div>
   </section>
@@ -277,6 +292,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/lean/check.sh
+holdouts/1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/lean/check_fast_long.sh      # round 49,669, and 10^2,000 steps, about six minutes
 gcc -O2 -o cdump holdouts/1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/c/cdump.c &amp;&amp; ./cdump 4000000000 1 &gt; m1c.txt
 python3 holdouts/1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/py/model.py check m1c.txt
 python3 holdouts/1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/py/model.py random 3000

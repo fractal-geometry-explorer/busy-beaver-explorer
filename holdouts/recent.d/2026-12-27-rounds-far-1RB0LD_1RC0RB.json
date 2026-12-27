@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "A counter with one travelling defect: no halt in 10^229000 steps",
+ "text": "Lean now has a program for a whole round of this machine, proved right, which skips the settled front of the tape, and runs 500,000 rounds with it, more than 10^229000 steps, without a halt. Whether every later defect dies in its round is still open, so the machine stays open.",
+ "rests": "Lean with compiled code (native_decide) for the run; Lean kernel for the program",
+ "machines": [
+  "1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF"
+ ]
+}

@@ -174,6 +174,18 @@ turning a run of 4^k − 2 into a run of 4^(k+1) − 2 as it passes, and a tail 
 The run keeps producing rare new windows (six in the first 10^873 sweeps), so more may come. None found so far leads to
 the halting move. What such a window must contain is now known: see the next section.
 
+## A proved simulator, and what a halt needs (27 December 2026)
+
+This machine has the table of [`1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---`](../1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/README.md#the-whole-run-as-a-game-on-block-lengths-27-december-2026)
+with other names of the states and in a mirror, and starts in another state. The Lean files there cover it too (`lean/Partners.lean`, `lean/PartnersRun.lean`
+in that folder):
+
+- **What a halt needs** (kernel): some visit of the end of the tape at which the cells, read from the head inwards, are made of `01`, `00110` and
+  `001110` up to a `001111`. This is sharper than the theorem below. It is not enough for a halt.
+- **No halt in the first 10^2000 steps** (`native_decide`, about a minute).
+
+**Not proved:** that the run never meets such a `001111`.
+
 ## What a halt needs: four 1s in a row (27 December 2026)
 
 **Proved** (Lean, kernel only, `lean/FourOnes.lean`; axioms `propext`, `Classical.choice`, `Quot.sound`). Take any tape

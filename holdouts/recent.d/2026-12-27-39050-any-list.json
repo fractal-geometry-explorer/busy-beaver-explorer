@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "search",
+ "title": "Two open machines: any list seems to do behind a big front",
+ "text": "1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA and 1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC run on the same lists of numbers. None of 300,000 random lists behind a front number of 100 or more halted. A proof still needs a bound on how much of the front such a list can use up. Both machines stay open.",
+ "rests": "computed",
+ "machines": [
+  "1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA",
+  "1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC"
+ ]
+}

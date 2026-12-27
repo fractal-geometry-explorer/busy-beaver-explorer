@@ -80,6 +80,58 @@ None of the 891 window rules met in the long run halts.
   only once in 11,547 run-outs, when the tape was 424 cells wide. If later places were random, the chance
   of a third would be of the order of one over the width of the tape. This is a heuristic: the run has no random element.
 
+## The whole run as a game on block lengths (27 December 2026)
+
+**Proved** (Lean, kernel, `lean/Game.lean` and `lean/HaltNeeds.lean`). Read the tape from the head to the left at an E-record. `01`
+belongs to a block, and `00110` is a separator. The first thing that is neither decides the sweep, for a first right block y:
+
+| nearest cells | result | rule |
+|---|---|---|
+| `1` | y + 3, then `0` | `trn_1` |
+| `0010` | y + 5, the word is gone | `trn_0010` |
+| `000` | y, `S`, a new block 2 | `trn_000` |
+| `001110` | the signal passes it like three blocks, and the next word decides | `trn_001110` |
+| `001111` | no rule; the only place where a halt can come from | |
+
+These four rules hold for every size and every tape further left. They contain all the rare turns of `lean/Events.lean`. Small zones
+and a last block of 0 or 1 are covered as well, so every sweep of every tape of finite length is covered except at `001111`.
+
+**What a halt needs** (`halt_needs`): if the run halts, then at some E-record the tape is made of `01`, `00110` and `001110` up to a
+`001111`. This sharpens the theorem below: the four 1s are the first thing that the signal cannot pass, and the exception of a single
+`01` at the end is gone. It is not enough for a halt, since many such tapes go on.
+
+**A proved simulator** (`next_ok`). It keeps the block lengths as numbers and rows of equal blocks as one entry. A row is crossed at once:
+the rules run on one block of the row with everything left of it unknown, and if the defect comes out as it went in, the same
+happens at every block of the row. c sweeps that leave z in the last block take at least c(c + 2z) steps.
+- No halt in 10^60 steps by the kernel alone (`lean/GameRun.lean`, about a minute).
+- No halt in **10^3000** steps with `native_decide` (`lean/GameRunBig.lean`, 2.5 minutes; `lean/check_game.sh`). The run of
+  `c/lists.cpp` had reached about 10^1830.
+
+**The two partners** (`lean/Partners.lean`). [`1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC---`](../1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC---/README.md) and
+[`1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---`](../1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---/README.md) have this table with other names of the states (the
+second in a mirror) and start in other states. Lean proves the translation, so both theorems hold for them: the same condition for a halt, and
+no halt in 10^2000 steps each (`lean/PartnersRun.lean`).
+
+**Not proved:** that the run never meets a `001111`.
+
+## Can the last block be left open? (27 December 2026)
+
+**Computed** (`c/open_last_block.cpp`; searches, not proofs). A proof that `001111` never leads to a halt would be easiest if it did not have
+to know when the last block runs out. Two searches from the tape of step 431 test this. They use the four rules, and run the machine
+itself at a `001111`.
+
+- **The last block may run out at any sweep, but keeps its parity.** An even block leaves 0 and makes a new defect, an odd one
+  leaves 1. No halt among the 15,473,652 tapes found with at most 260 cells; 390,034 wider ones were left out. The word `001111` does form,
+  at 155 of these tapes, so it cannot be excluded this way, only the halt behind it.
+- **The zone is forgotten as well**, so that a new defect may arrive at any sweep. Now a halt appears, at width 70 (none at 40, 50 and 60).
+  On that path 1s gather at the left end until the tape ends in `1111 0 <1>`.
+
+So an invariant has to know something about the zone, such as which blocks are even. Whether parity is enough is open: the first search
+is bounded, and closures over windows of up to five blocks did not close.
+
+**At a `001111`** (computed with single runs of the machine): followed by `0` and a block of at least 2, the signal came back on
+all of the 14,220 random tapes with no second `1111` further left. Followed by `0 <1>` and blank cells, the machine halts.
+
 ## What a halt needs: four 1s in a row (27 December 2026)
 
 **Proved** (Lean, kernel only, `halt_four_ones` in `lean/FourOnes.lean`; axioms `propext`, `Classical.choice`, `Quot.sound`).
@@ -141,12 +193,16 @@ with the far blocks abstracted in several ways, either reached the halting clust
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/lean/check.sh
+holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/lean/check_game.sh      # the long runs, 5 minutes
 python3 holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/py/gen_gadgets.py     # rewrites lean/Gadgets.lean
 python3 holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/py/gen_events.py      # rewrites lean/Events.lean
 python3 holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/py/check_events.py 3e8   # about half a minute
 clang++ -std=gnu++17 -O1 -DBITS=1024 -o lists holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/c/lists.cpp && gcc -O2 -o records holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/c/records.c
 ./records 300000000 | tail -n +30 > r.txt; ./lists $(head -1 r.txt) 60 18587 | cmp - r.txt   # list simulator against the machine
 ./lists $(head -1 r.txt) 50       # to about 10^487 steps, seconds; BITS=4096 goes to 10^1830
+g++ -O2 -o open_last_block holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/c/open_last_block.cpp
+./open_last_block parity 01010101011001100101001100101001100101 200 99   # seconds; 260 needs a minute and 3 GB
+./open_last_block nozone 0011001010011001010 70                          # finds the halting path
 gcc -O2 -o erec holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/c/erec.c
 ./erec 1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE--- 200000000 > e2e8.txt          # every E-record
 cd holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/py
@@ -163,10 +219,14 @@ python3 long15.py 3e13 long15.log                               # hours
 | `lean/Gadgets.lean` | cell gadgets (generated by `py/gen_gadgets.py`) |
 | `lean/Macro.lean` | encodings, passes, the generic sweep rules, the reach from blank tape |
 | `lean/Events.lean` | the rare turns (generated by `py/gen_events.py`) |
+| `lean/Game.lean`, `lean/GameRun.lean`, `lean/GameRunBig.lean` | the four rules, the proved simulator on block lengths, the long runs |
+| `lean/HaltNeeds.lean` | what a halt needs |
+| `lean/Partners.lean`, `lean/PartnersRun.lean` | the same for the two machines with this table |
 | `lean/Sweeps.lean` | whole sweeps with a rare turn or a last block that runs out; the halting cluster |
 | `py/check_events.py` | checks the sweep theorems against the real run |
 | `c/erec.c`, `c/records.c` | direct simulators printing every E-record |
 | `c/lists.cpp` | the list simulator with jumps over runs of equal blocks |
+| `c/open_last_block.cpp` | two searches with the length of the last block left open |
 | `c/coincidences.cpp` | how many run-outs the halting cluster needs |
 | `py/symrec.py` | one sweep, run symbolically on a macro configuration |
 | `py/mac15b.py`, `py/mac15c.py` | macro simulators (flat and run-length) |

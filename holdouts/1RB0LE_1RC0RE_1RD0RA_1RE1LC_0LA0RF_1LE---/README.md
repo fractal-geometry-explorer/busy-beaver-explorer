@@ -24,6 +24,7 @@ steps.
 ## What is proved, and where
 
 - `lean/Blank.lean` (generated): the halting configurations; no halt in 10⁴ steps (kernel) and 10⁷ (`native_decide`).
+- `lean/EndRun.lean` (kernel), `lean/BoundRun.lean` (`native_decide`, `lean/check_big.sh`): no halt in 4.9·10¹² steps, by 10⁶ checked whole round trips (section "Whole round trips in Lean").
 - `lean/Rules.lean` (kernel, written by `py/rules.py`): `left_E`, `right_A` and the halting situations.
 - `py/turns.py` (heuristic): in the first 5·10⁶ steps, 273,318 of the 275,315 blocks strictly inside the dense
   tapes have length 4j+3.
@@ -62,6 +63,7 @@ Checked on this machine's run with `python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD
 . /etc/profile.d/lean.sh && holdouts/1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---/lean/check.sh
 python3 holdouts/1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---/py/rules.py     # rewrites lean/Rules.lean
 python3 holdouts/1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---/py/turns.py 5e6 100
+holdouts/1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---/lean/check_big.sh   # BoundRun.lean, compiled code, about 11 minutes
 ```
 
 ## The round trip as a running XOR, in Lean (`lean/Sweep.lean`, `lean/Bulk.lean`)
@@ -88,6 +90,32 @@ So no invariant of the right end alone, for every content of the bulk, can prove
 The question from blank tape stays open. The complete run was followed to about 3·10^21 steps (17,179,869,384 round trips,
 `c/longend.cpp` there) without a halt, and near misses are as frequent as with random bits. If that goes on the machine halts in the
 end, but after more than about 10^35 steps (a heuristic estimate, see the link).
+
+## Whole round trips in Lean (27 December 2026, `lean/EndReduce.lean`, `lean/EndRun.lean`, `lean/BoundRun.lean`)
+
+**No halt in the first 4.9·10^12 steps (Lean with `native_decide`, 10^6 round trips).**
+
+`lean/EndRun.lean` (kernel only) is a checked simulator of whole round trips, built on the checkpoints `K w u` of
+`lean/EndReduce.lean` (the reduction of [1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---](../1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/README.md#halting-reduced-to-the-right-end-leanendreducelean-14-december-2026), now written for this machine too). There the bulk `w` stays two letters long and everything else goes into the right end `u`. Here, at every
+round trip, the letter images at the front of `u` (cells `b 0 1 0`) are moved into the bulk (`round2`): the rightward sweep
+crosses them by `msweep` just as it crosses the bulk, so only the rest of `u`, a few tens of cells, is run cell by cell
+(`MR.lrun`). The bulk is one number whose bits are the letters, and the next bulk is the complement of the running XOR of
+the old bulk followed by the moved letters, computed with shifts by 1, 2, 4, ... and XOR (`pxd_spec`, `nb_eq`). `go`
+adds up a lower bound on the steps of each round trip (10 per letter of the bulk, plus the steps of the visit; the true
+count is about 23 per letter), and `go_sound` and `no_halt_of_go` turn a run that checks out into "no halt in that many
+steps".
+
+`lean/BoundRun.lean` runs `go` for 10^6 round trips from the first checkpoint with compiled code (`lean/check_big.sh`,
+about 11 minutes): the step sum is 4,919,437,043,796 for 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB--- and 4,922,097,095,628 for this machine, the bulk ends
+with about 10^6 letters, and the right end that is run cell by cell never has more than 56 cells (`py/endrun.py proto` there
+gives the same run in Python). The same files, written by `py/endrun.py write` in the folder of 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---, are in the folders of
+1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB--- and 1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---. For the second,
+`py/endreduce.py write` there now writes its `lean/EndReduce.lean` too (states C, D, E, exit state A).
+
+The jump over 2^k round trips that took the trusted run to 3·10^21 steps is not in Lean. It would need the identity
+(1+x)^(2^k) = 1+x^(2^k) over GF(2) for the bulk, with the letters the right end adds during the jump. The cost here is
+about N/64·log N word operations for a round trip with a bulk of N letters, so the time grows a bit faster than the
+square of the number of round trips.
 
 <!-- related machines: written by holdouts/related.py -->
 

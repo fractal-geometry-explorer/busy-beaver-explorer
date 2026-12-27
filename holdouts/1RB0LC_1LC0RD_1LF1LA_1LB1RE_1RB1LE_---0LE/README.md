@@ -119,3 +119,10 @@ This counts starting numbers. It does not say which kind the number of the real 
 . /etc/profile.d/lean.sh && holdouts/1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE/lean/check.sh
 python3 holdouts/1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE/py/exact.py     # the rule table and its step counts against direct simulation, ~3 s
 ```
+
+## A long run by Lean's kernel alone (27 December 2026)
+
+No halt in the first 10^970 steps (`long_run`, `lean/LongKernel.lean`, kernel). `tools/py/ruletable/ruletable.py` finds a table of
+108 rules, each taking a whole family of tapes (words and runs with open counts) to another.
+The kernel checks every rule against the machine and then runs the table for 27,648 uses of rules from the blank tape
+(`tools/lean/TM/RuleTable.lean`). There are longer runs with compiled code (`native_decide`); this one trusts only the kernel.

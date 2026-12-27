@@ -176,9 +176,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>9</sup> steps</h3>
-        <p>A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 4.9&middot;10<sup>12</sup> steps (whole round trips)</h3>
+        <p>A checked simulator of whole round trips, proved sound in Lean: the bulk of letters is kept as one number and replaced at every round trip by the complement of its running XOR, the letters at the front of the right end are moved into the bulk, and only the last few tens of cells are run cell by cell. Run for 10<sup>6</sup> round trips with compiled code; the steps are counted from below (10 per letter of the bulk per round trip, about half the true count). The same engine runs 1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---.</p>
+        <p class="where"><code>run_long</code>, <code>lean/BoundRun.lean</code> (<code>lean/check_big.sh</code>); <code>go_sound</code>, <code>lean/EndRun.lean</code></p>
       </div>
       <div class="card">
         <h3>A finite tape from which the machine halts</h3>
@@ -310,8 +310,9 @@ python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endlaws.py check 3
 python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endlaws.py cover 100000   # the laws alone on the tails reached from the start
 python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/fuses.py stats 300000   # particles, 1_0 births and fuses on all six machines
 python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endrules.py write   # rewrites the EndRules.lean / EndMirror.lean files of all six machines
-python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endreduce.py | diff - holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/lean/EndReduce.lean   # EndReduce.lean is current; &#x27;write&#x27; writes all three
-python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endreduce.py check 300   # the checkpoints of EndReduce.lean against the runs of the trio</code></pre>
+python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endreduce.py | diff - holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/lean/EndReduce.lean   # EndReduce.lean is current; &#x27;write&#x27; writes all four
+python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endreduce.py check 300   # the checkpoints of EndReduce.lean against the runs of the trio
+holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/lean/check_big.sh   # BoundRun.lean: 10^6 whole round trips, compiled code, about 11 minutes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/status.json</code>; edit that file and rebuild rather than editing this page.</p>
