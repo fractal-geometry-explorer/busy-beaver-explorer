@@ -18,7 +18,7 @@ for f in Basic Fin CTL ListFrame Sync Insert Shield Resync Rounds RLE MapOrbit R
   (cd "$TOOLS" && "$LEAN" TM/$f.lean -c "$C/TM_$f.c")
 done
 (cd "$TOOLS" && "$LEAN" TM.lean -c "$C/TM.c")
-for f in Machine Twin29537 ResetMapRuns ResetMap ExcSim ResetExc SymSim TailHash; do
+for f in Machine Twin29537 ResetMapRuns ResetMap ExcSim ResetExc SymSim TailHash GrayRuns GrayTail; do
   "$LEAN" $f.lean -c "$C/$f.c"
 done
 for f in "$C"/*.c; do

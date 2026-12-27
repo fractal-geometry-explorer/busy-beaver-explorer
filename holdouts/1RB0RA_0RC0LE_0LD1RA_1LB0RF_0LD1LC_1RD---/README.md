@@ -23,6 +23,9 @@ machine through 6,800 phases of the reset map, about 10^2,390 steps, without a h
 halting rate per phase falls about like X^-0.45, and X grows by 3/2 per phase, so the chance of a later halt is below 10^-500 if
 that goes on. Details, tables and checks are in the other folder's README.
 
+The counter rule is proved in Lean (`GrayTail.lean` in that folder), and with it **no halt in the first 10^1400 steps** of this machine (`no_halt_far_twin`,
+`GrayTailRuns.lean`, `native_decide`).
+
 ## The same counter as 1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA--- (21 Nov)
 
 This machine is the table of [`1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---`](../1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---/README.md) in a mirror, its states A to F renamed D, B, C, A, E, F. So
