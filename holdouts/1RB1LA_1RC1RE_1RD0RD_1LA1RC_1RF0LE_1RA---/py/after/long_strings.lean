@@ -1,4 +1,5 @@
 import Erased
+import Grown
 
 /-!
 Certificates for strings in front of a long run (`TenC`, `OneC` in lean/LongString.lean).  Needs the .olean files of `lean/check.sh` in LEAN_PATH.
@@ -10,6 +11,8 @@ One line for each string: kind of the run, gaps, first gap, does the certificate
 words used before it, the certificate.  Without a certificate: null and the reason.  "exit left in state E" means that the first packet at the run erases it.
 
     lean --run long_strings.lean erased kinds.txt > ecerts.txt      -- for erased_runs.py, which writes kinds.txt and reads ecerts.txt
+
+    lean --run long_strings.lean grown kinds.txt > gcerts.txt       -- the same, for `GrowC` of lean/Grown.lean
 
 One line for each gap where the first packet erases the run: gap, one or two runs erased, does a certificate for the next run exist, `ErC` of lean/Erased.lean, and for the next run its `OneC`.
 -/
@@ -139,7 +142,74 @@ def erased (file : String) : IO Unit := do
       | .error _ => IO.println s!"[{w[0]!},{if two then 2 else 1},false,{je C}]"
     (← IO.getStdout).flush
 
+/-- `startP` (StockLife.lean) with more ways to cross the stock, as in pieces.lean. -/
+def startW : Nat → List Bool → List LOp
+  | 0, _ => []
+  | n + 1, S => if S = BL 0 ∨ S = botB then [] else
+    match (quietOf S).orElse fun _ => (List.range 7).findSome? fun a => farOf a S with
+    | some (o, D) => o :: startW n D
+    | none => []
+
+/-- The program that takes X to its first level, the words of this level, its marker, and the string behind it. -/
+partial def toLevel (X : List Bool) (lim : Nat) : Option (List Op × Nat × Mark × List Bool) := Id.run do
+  let mut S := X
+  let mut ops : Array Op := #[]
+  for _ in List.range lim do
+    let mut go := true
+    while go do
+      match peel S with
+      | some (.lev k M, S') => return some (ops.toList, k, M, S')
+      | some (o, S') => ops := ops.push o; S := S'
+      | none => go := false
+    match exec [.go [] 0] S with
+    | some S' => ops := ops.push (.go [] 0); S := S'
+    | none => return none
+  return none
+
+def turnOf (I R : List Bool) (z : Nat) : Option Turn :=
+  (asks (Fz (4 + z) ++ R) 60 (tailD ++ I)).bind fun (as, b) => (runG .D b as (tailD ++ I) (Fz (4 + z) ++ R) .D).bind fun F =>
+    match planOf 3000 F with
+    | ⟨p, .turn at' s D j C⟩ => some ⟨as, b, F, p, at', s, D, j, C⟩
+    | _ => none
+
+def jl : LOp → String
+  | .run p a D b => s!"[\"r\",{js jop p},{a},{jb D},{b}]"
+  | .far a Y ks D => s!"[\"f\",{a},{jb Y},{ks},{jb D}]"
+def jv (v : Turn) : String := s!"[{v.as},{v.b},{jb v.F},{js jop v.prog},{v.at'},{jb v.s},{jb v.D},{v.j},{jb v.C},{js jl (startW 500 v.C)}]"
+
+/-- For each gap of kinds.txt where the first packet erases one run: does the string behind it make a level that later packets turn into a stock. -/
+def grown (file : String) : IO Unit := do
+  let b := fun (s : String) => s.toList.map (· == '1')
+  for l in (← IO.FS.lines file) do
+    let w := l.splitOn " "
+    let T := b w[2]!
+    if T == sepT then continue
+    match findErase (b w[1]!) T 150 with
+    | .error _ => pure ()
+    | .ok E =>
+      match toLevel (E.X ++ T.drop (E.G.length + 1)) 400 with
+      | none => IO.println s!"[{w[0]!},null] no level"
+      | some (q, k, M, S1) =>
+        match turnOf (front q) E.R 3, turnOf (front q) E.R 1 with
+        | some v0, some v1 =>
+          -- most cells behind the first level belong to the tape behind; some are read
+          let C? := (List.range (min 300 (S1.length + 1))).findSome? fun e =>
+            let T' := T.take (T.length - S1.length + e)
+            let C : GrowC := ⟨E.F, E.p, E.S, E.R, E.c, T'.drop 1, E.X ++ T'.drop (E.G.length + 1), q, k, M, S1.take e, v0, v1⟩
+            if C.ok then some C else none
+          match C? with
+          | none => IO.println s!"[{w[0]!},null] wrong certificate"
+          | some C =>
+            if !(slowP (startW 500 v0.C) v0.C && slowP (startW 500 v1.C) v1.C) then IO.println s!"[{w[0]!},null] no slow rounds"
+            else
+              let N := if w[3]! == "1" then findOne S1 150 else .error ""
+              let jn := match N with | .ok N => if nextOk C N then jo N else "0" | .error _ => "0"
+              IO.println s!"[{w[0]!},{jb C.F},{js jop C.p},{jb C.S},{jb C.R},{jb (C.c :: C.G)},{jb C.X},{js jop q},{k},[{jb M.m0},{jb M.m1},{jb M.m2},{jb M.m3}],{jb C.S1},{jv v0},{jv v1},{jn}]"
+        | _, _ => IO.println s!"[{w[0]!},null] no stock"
+    (← IO.getStdout).flush
+
 def main (args : List String) : IO Unit := do
+  if args[0]! == "grown" then return ← grown args[1]!
   if args[0]! == "erased" then return ← erased args[1]!
   let L ← IO.FS.lines args[0]!
   for l in L do

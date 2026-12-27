@@ -4,6 +4,8 @@
     python3 erased_runs.py split strings.txt > kinds.txt
     lean --run long_strings.lean erased kinds.txt > ecerts.txt
     python3 erased_runs.py write ecerts.txt > ../../lean/ErasedRuns.lean
+    lean --run long_strings.lean grown kinds.txt > gcerts.txt
+    python3 erased_runs.py grown gcerts.txt > ../../lean/GrownRuns.lean      -- the strings of lean/Grown.lean
 """
 import json,re,sys
 from certs import *
@@ -95,4 +97,91 @@ theorem erased_two {C : ErC} (hC : C ∈ erasedTwo) {n m : Nat} (hp : (C.meet n)
   exact erase_two (List.all_eq_true.mp erasedTwo_ok C hC) hn hm hp.1.1 hp.1.2 hy
 '''.replace('PLN',', '.join(par['erasedNext'])).replace('PLO',', '.join(par['erasedOne'])).replace('PLT',', '.join(par['erasedTwo'])))
     print("-- "+", ".join(f"{n}: {len(d)} strings, {sum(map(len,d.values()))} gaps" for n,d in lists.items())+"\n\nend H60438\n\n#print axioms H60438.erased_next\n#print axioms H60438.erased_one\n#print axioms H60438.erased_two")
-{'split':split,'write':write}[sys.argv[1]](sys.argv[2])
+def lop(r):
+    if r[0]=='r': return f".run {prog(r[1])} {r[2]} ({bs(r[3])}) {r[4]}"
+    return f".far {r[1]} ({bs(r[2])}) {r[3]} ({bs(r[4])})"
+def turn(v): return f"⟨{v[0]}, {v[1]}, {bs(v[2])}, {prog(v[3])}, {v[4]}, {bs(v[5])}, {bs(v[6])}, {v[7]}, {bs(v[8])}⟩"
+def grown(file):
+    progs={};defs=[];kinds=[]
+    for l in open(file):
+        if ',null]' in l: continue
+        x=json.loads(l); n=len(kinds); ps=[]
+        for v in x[11:13]:
+            t=json.dumps(v[9])
+            if t not in progs:
+                progs[t]=f"lg{len(progs)}"; defs.append(f"def {progs[t]} : List LOp := [\n"+",\n".join("  "+wrap(lop(r)).replace("\n","\n  ") for r in v[9])+"]")
+            ps.append(progs[t])
+        c=f"⟨{bs(x[1])}, {prog(x[2])}, {bs(x[3])}, {bs(x[4])}, {'true' if x[5][0]=='1' else 'false'}, {bs(x[5][1:])}, {bs(x[6])}, {prog(x[7])}, {x[8]}, ⟨{', '.join(map(bs,x[9]))}⟩, {bs(x[10])},\n{turn(x[11])},\n{turn(x[12])}⟩"
+        c="\n".join("  "+wrap(p).replace("\n","\n  ") for p in c.split("\n"))
+        t=f"/-- Gap {x[0]}. -/\ndef grow{n} : GrowC :=\n{c}\n"
+        t+=f"theorem grow{n}_ok : (grow{n}.ok && grow{n}.fine) = true := by decide +kernel\n"
+        t+=f"theorem grow{n}_slow : (slowP {ps[0]} grow{n}.v0.C && slowP {ps[1]} grow{n}.v1.C) = true := by decide +kernel\n"
+        if x[13]: t+=wrap(f"def next{n} : OneC := {one(x[13])}")+f"\ntheorem next{n}_ok : nextOk grow{n} next{n} = true := by decide +kernel\n"
+        kinds.append((t,ps,x[0],bool(x[13])))
+    fix=lambda t:re.sub(r"\bil(\d+)\b",r"ig\1",re.sub(r"\bml(\d+)\b",r"mg\1",t))
+    N=range(len(kinds))
+    print('''import Grown
+
+/-!
+# The strings of the old row whose erased run becomes a new stock: 1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---
+
+Written by `py/after/long_strings.lean` and `py/after/erased_runs.py`; Lean checks every program.  The strings come from the old row (`py/after/whole_row.cpp`), the theorems from Grown.lean.
+-/
+
+namespace H60438
+
+open TM TM.MR
+
+set_option maxRecDepth 100000
+
+/-- The bounds of `new_stock` hold from n = 3000 on, and the last window of the conversion is one of the three kinds of `window`. -/
+def GrowC.fine (C : GrowC) : Bool := decide (C.need C.v0 ≤ 4000 ∧ C.need C.v1 ≤ 4000) && [(2, 0), (2, 1), (2, 2), (2, 3), (3, 0), (3, 2)].all (fun x => winOk C.M x.1 x.2)
+
+/-! Markers and inert strings -/
+''')
+    for d in mdef+idef: print(wrap(fix(d)))
+    print("\n/-! From the right end of a new stock to the slow rounds -/\n")
+    for d in defs: print(fix(d))
+    print("\n/-! The strings -/\n")
+    for k in kinds: print(fix(k[0]))
+    print(f"/-- The strings, each with the programs of its two new stocks. -/")
+    print(wrap("def grownList : List (GrowC × List LOp × List LOp) := ["+", ".join(f"(grow{i}, {kinds[i][1][0]}, {kinds[i][1][1]})" for i in N)+"]"))
+    print("/-- The strings with a certificate for the next run. -/")
+    print("def grownNext : List (GrowC × OneC) := ["+", ".join(f"(grow{i}, next{i})" for i in N if kinds[i][3])+"]")
+    print(f'''
+theorem grown_ok : ∀ x ∈ grownList, (x.1.ok && x.1.fine) = true ∧ (slowP x.2.1 x.1.v0.C && slowP x.2.2 x.1.v1.C) = true := by
+  simp only [grownList, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
+  exact ⟨{", ".join(f"⟨grow{i}_ok, grow{i}_slow⟩" for i in N)}⟩
+
+theorem grownNext_ok : ∀ x ∈ grownNext, nextOk x.1 x.2 = true := by
+  simp only [grownNext, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
+  exact ⟨{", ".join(f"next{i}_ok" for i in N if kinds[i][3])}⟩
+
+/-- **The run of a block of n words, n ≥ 3000, becomes a stock of n / 2 - 1400 words or more, and this stock lasts.**  N: the packets that the tape behind the first level answers, about n / 2.
+as, b: what the last window of the conversion asks for (`window`). -/
+theorem grown_stock {{x : GrowC × List LOp × List LOp}} (hx : x ∈ grownList) {{n N : Nat}} (hn : 3000 ≤ n)
+    (hN : 4 * fill n + 3 * (2 * x.1.k) + 12 * (x.1.turn n).sent ≤ 12 * N) {{Y Z : Tape}} (hY : Trips N (app x.1.S1 Y) Z) :
+    ∃ m k i X' N' as b e, n ≤ 2 * m + 2800 ∧ Trips N' X' Z ∧ runS b as (U k ++ x.1.M.dig i) Z12 .D = some e ∧ ((as = [] ∧ b = 0) ∨ (as = [1] ∧ b = 0) ∨ (as = [2] ∧ b = 2)) ∧
+      ∃ (X : List Bool) (n0 w c p q g : Nat), 0 < p ∧ q ≤ 7 * p ∧ ∀ {{Y' B : Tape}}, Resp as b X' Y' → ∀ r m', q * r + m' + n0 = m → Fars (c + g * r) (app e Y') B →
+        ∃ t f v, 4 ^ (p * r) ≤ 256 * t + 1 ∧ p * r ≤ v ∧ Row v f ∧
+          Trips (x.1.packets n + t) (app x.1.F (rep (6 * n + 7) [true] (app (x.1.c :: x.1.G) Y))) (f (app X (rep (m' + w) wL B))) := by
+  obtain ⟨h1, h2⟩ := grown_ok x hx
+  simp only [Bool.and_eq_true, GrowC.fine, decide_eq_true_eq] at h1 h2
+  obtain ⟨h1, ⟨h3, h4⟩, h5⟩ := h1
+  have a : x.1.need (x.1.turn n) ≤ 4000 := by unfold GrowC.turn; split <;> assumption
+  have b : ∃ l, slowP l (x.1.turn n).C = true := by
+    unfold GrowC.turn; split
+    · exact ⟨_, h2.1⟩
+    · exact ⟨_, h2.2⟩
+  obtain ⟨l, b⟩ := b
+  have f : 6 * n ≤ 4 * fill n + 29 := by unfold fill; omega
+  obtain ⟨m, k, i, X', N', c1, c2, c3, c4, c5, X, n0, w, c, p, q, g, d1, d2, H⟩ := grown_lasts h1 b (by omega) (by omega) hN hY
+  obtain ⟨as, b, e, e1, e2⟩ := window h5 c2 c3 c4
+  exact ⟨m, k, i, X', N', as, b, e, by omega, c5, e1, e2, X, n0, w, c, p, q, g, d1, d2, fun e3 => H e1 e3⟩
+
+end H60438
+
+#print axioms H60438.grown_stock
+#print axioms H60438.grownNext_ok''')
+    print("-- gaps: "+", ".join(str(k[2]) for k in kinds))
+{'split':split,'write':write,'grown':grown}[sys.argv[1]](sys.argv[2])
