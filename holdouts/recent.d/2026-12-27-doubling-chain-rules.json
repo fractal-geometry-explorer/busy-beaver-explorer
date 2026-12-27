@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC: nearly every round is a proved line of arithmetic (Lean)",
+ "text": "1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC: Lean proves what happens when the right run of pairs is used up first (seven cases) and how the pairs are carried over when nothing is left on the left (any number of runs). With the four rules for a used-up left run they cover 99.87% of the 26,045,991,512 rounds followed from blank tape, up to 53,738,104,949 pairs. The machine stays open.",
+ "rests": "Lean kernel (RightUp.lean, Carry.lean, UsedUp.lean)",
+ "machines": [
+  "1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC"
+ ]
+}

@@ -4,11 +4,12 @@
 //   - a block is crossed at once when the head leaves one copy of its word in the state it came in with;
 //   - when the last turns repeat with constant changes of the counts, the repetition is applied many times, but only
 //     while every shrinking count stays larger than the number of blocks the cycle touches;
-//   - two rules on whole frames `L (10)^p D> 0 (10)^r R` (chain, used_up below), found with this simulator.
-// `check` compares one frame in ten with the plain machine, cell for cell.
+//   - whole frames `L (10)^p D> 0 (10)^r R` go to the next frame by a rule proved in Lean, where one applies (by_rule).
+// `check` compares the frames (a whole chain from (10)^11 counts as one) with the plain machine, cell for cell.
 //
 //   g++ -O2 -std=c++17 -o rounds rounds.cpp
 //   ./rounds run SECONDS [FRAMES]    from blank tape; prints the frame reached, or HALT / FOREVER
+//   ./rounds hunt DIR PAIRS          the same up to a tape with PAIRS pairs, saving its state in DIR every 5 minutes
 //   ./rounds check STEPS             the frames against the plain machine for STEPS steps
 //   ./rounds ends LO HI FRAMES       from random tapes (10)^x 0 (10)^y D> 0 (10)^11, seeds LO..HI-1: how each ends
 #include <algorithm>
@@ -84,7 +85,7 @@ struct Sim {
   Stack L, R;
   int state = 0, right = 1;  // the head stands between L and R and moves to the right or to the left
   bool halt = false, forever = false;
-  ll moves = 0;
+  ll moves = 0, rules = 0, frames = 0;  // block moves; frames whose successor came from a rule; frames passed
   struct Turn { int state; Stack L, R; ll moves; };
   std::deque<Turn> turns;
 
@@ -187,31 +188,107 @@ struct Sim {
     return !(L.size() > 1 && L.back().n == 1 && L[L.size() - 2].w == ONE);
   }
 
-  // Nothing behind the right run and p large enough: p -> p - r - 1, r -> 2r + 5 (r even), p - r - 2, 2r + 4 (odd).
-  bool chain() {
-    if (L.empty() || R.size() != 2 || R[0].w != PAIR) return false;
-    ll &p = L.back().n, &r = R[0].n;
-    if (p < r + 3 + r % 2) return false;
-    p -= r + 1 + r % 2;
-    r = 2 * r + 5 - r % 2;
+  // The frame's successor by the rules proved in lean/UsedUp.lean, lean/RightUp.lean and lean/Carry.lean, if one applies.
+  bool by_rule() {
+    size_t runs = R.size() / 2;  // the right side as runs of pairs with one-cell separators, or not covered
+    if (runs * 2 != R.size()) return false;
+    for (size_t i = 0; i < R.size(); i++)
+      if (i % 2 ? R[i].n != 1 || R[i].w == PAIR : R[i].w != PAIR) return used_up();
+    if (L.empty()) return carry();
+    ll r = R[2 * runs - 2].n, s = runs > 1 ? R[2 * runs - 4].n : 0;
+    int m = runs > 1 ? R[2 * runs - 3].w : ZERO;
+    if (used_up()) return true;
+    ll &p = L.back().n;
+    if (runs == 1) {
+      if (p < r + 2 + r % 2) return false;
+      if (r == 11) {
+        const ChainStep &c = whole_chain(p);
+        p -= c.used;
+        frames += c.steps - 1;
+        return right_run(c.r);
+      }
+      p -= r + 1 + r % 2;
+      return right_run(2 * r + 5 - r % 2);
+    }
+    if (runs > 2) return false;
+    if (m == ZERO ? r % 2 : !(r % 2)) {
+      if (p < r + 4) return false;
+      p -= r + 3;
+      return right_run(2 * r + s + 6);
+    }
+    if (m == ZERO) {
+      ll used = r + s + 5 - s % 2;
+      if (p < used + 1) return false;
+      p -= used;
+      return right_run(2 * r + 2 * s + 10 + s % 2);
+    }
+    if (p < r + 3 || s < 3) return false;
+    p -= r + 2;
+    L.push_back({ONE, 4 * r + 5});
+    L.push_back({PAIR, s - 2});
+    return right_run(11);
+  }
+
+  // A chain from (10)^11 as far as p pairs on the left pay for it: the steps, the pairs used and the run it ends with.
+  struct ChainStep { ll steps, used, r; };
+  static const ChainStep &whole_chain(ll p) {
+    static const vector<ChainStep> table = [] {
+      vector<ChainStep> t = {{0, 0, 11}};
+      while (t.back().r < (1LL << 60)) {
+        auto [steps, used, r] = t.back();
+        t.push_back({steps + 1, used + r + 1 + r % 2, 2 * r + 5 - r % 2});
+      }
+      return t;
+    }();
+    size_t i = 63 - __builtin_clzll(p) > 4 ? 63 - __builtin_clzll(p) - 4 : 1;  // never too far
+    while (p > table[i + 1].used) i++;
+    return table[i];
+  }
+
+  bool right_run(ll n) {
+    R = {{PAIR, n}, {ZERO, 1}};
     turns.clear();
     return true;
+  }
+
+  // Nothing on the left: all runs are carried over and a chain starts at (10)^11 (atC and atA in lean/Carry.lean).
+  bool carry() {
+    ll k = R[R.size() - 2].n, ones = 0;
+    if (k < 3) return false;
+    for (size_t i = 0; i + 2 < R.size(); i += 2)
+      if (R[i].n < 7) return false;
+    for (size_t i = R.size() - 2; i > 0; i -= 2) {
+      int sep = R[i - 1].w;
+      ll s = R[i - 2].n;
+      if (!ones && sep == ZERO) { ones = s + 1; continue; }
+      L.push_back({PAIR, ones ? k - 1 : k + 1});
+      L.push_back({ones ? ONE : ZERO, 1});
+      if (ones && sep == ONE) {
+        L.push_back({PAIR, ones + 3});
+        L.push_back({ZERO, 1});
+      }
+      k = sep == ZERO ? ones + 2 : ones ? s - 3 : s - 1;
+      ones = sep == ZERO ? s - 1 : 0;
+    }
+    L.push_back({PAIR, ones ? k + ones + 1 : k - 1});
+    return right_run(11);
   }
 
   // The left run is used up first: `L m (10)^p | (10)^r` becomes `L | (10)^a sep (10)^b`, with a separator m below
   // that is 0 (or nothing at all) or an odd number of ones.
   bool used_up() {
-    if (L.empty() || R.size() < 2 || R[R.size() - 2].w != PAIR) return false;
-    ll p = L.back().n, r = R[R.size() - 2].n;
-    if (p >= r - 2 || L.size() == 2 || (L.size() > 2 && L[L.size() - 3].w != PAIR)) return false;
+    ll p = L.empty() ? 0 : L.back().n;
+    if (p < 2 || R.size() < 2 || R[R.size() - 2].w != PAIR) return false;
+    ll r = R[R.size() - 2].n;
+    if (p >= r || L.size() == 2 || (L.size() > 2 && L[L.size() - 3].w != PAIR)) return false;
     ll a = 2 * p, b = r - p;
     int sep = p % 2 ? ZERO : ONE;
     if (L.size() > 1) {
-      const Block &m = L[L.size() - 2];
-      if (m.w == ZERO && m.n != 1) return false;
-      if (m.w == ONE) {
-        if (m.n % 2 == 0) return false;
-        a += (m.n - 1) / 2 - 1;
+      const Block &below = L[L.size() - 2];
+      if (below.w == ZERO && below.n != 1) return false;
+      if (below.w == ONE) {
+        if (below.n % 2 == 0) return false;
+        a += (below.n - 1) / 2 - 1;
         b++;
         sep = p % 2 ? ONE : ZERO;
       }
@@ -229,7 +306,8 @@ struct Sim {
 
   // Run to the next frame; false if the run has ended.
   bool next_frame() {
-    if (frame() && (chain() || used_up())) return true;
+    ll before = frames++;
+    if (frame() && by_rule()) { rules += frames - before; return true; }
     do turn(); while (!halt && !forever && !frame());
     return !halt && !forever;
   }
@@ -266,23 +344,79 @@ static int run(double seconds, ll frames) {
   Sim s;
   auto t0 = std::chrono::steady_clock::now();
   ll n = 0;
-  while (n < frames && s.next_frame())
+  while (s.frames < frames && s.next_frame())
     if (++n % 65536 == 0 && std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() > seconds) break;
-  printf("%s after %lld frames, %lld pairs on the tape\n%s\n", ended(s), n, s.pairs(), s.show().c_str());
+  printf("%s after %lld frames (%lld by a proved rule), %lld pairs on the tape\n%s\n", ended(s), s.frames, s.rules, s.pairs(),
+         s.show().c_str());
   return 0;
 }
 
-static const int EVERY = 10;  // `check` compares one frame in so many
+// A frame as text: the counters, then the blocks of the left and of the right side.
+static void save(const Sim &s, const string &dir, const char *name) {
+  string path = dir + "/" + name, part = path + ".tmp";
+  FILE *f = fopen(part.c_str(), "w");
+  if (!f) { perror(part.c_str()); exit(1); }
+  fprintf(f, "%lld %lld\n", s.frames, s.rules);
+  for (auto *t : {&s.L, &s.R}) {
+    fprintf(f, "%zu", t->size());
+    for (auto &b : *t) fprintf(f, " %d %lld", b.w, b.n);
+    fprintf(f, "\n");
+  }
+  fclose(f);
+  rename(part.c_str(), path.c_str());
+}
+
+static void load(Sim &s, const string &path) {
+  FILE *f = fopen(path.c_str(), "r");
+  if (!f) return;
+  bool ok = fscanf(f, "%lld %lld", &s.frames, &s.rules) == 2;
+  for (auto *t : {&s.L, &s.R}) {
+    size_t n = 0;
+    ok = ok && fscanf(f, "%zu", &n) == 1;
+    t->resize(n);
+    for (auto &b : *t) ok = ok && fscanf(f, "%d %lld", &b.w, &b.n) == 2;
+  }
+  fclose(f);
+  s.state = 3;
+  if (!ok || !s.frame()) { fprintf(stderr, "bad state in %s\n", path.c_str()); exit(1); }
+}
+
+static int hunt(const string &dir, ll pairs) {
+  Sim s;
+  load(s, dir + "/state");
+  auto last = std::chrono::steady_clock::now();
+  auto report = [&](const char *name) {
+    string path = dir + "/" + name, part = path + ".tmp";
+    FILE *f = fopen(part.c_str(), "w");
+    if (!f) { perror(part.c_str()); exit(1); }
+    fprintf(f, "%s after %lld frames (%lld by a proved rule), %lld pairs: %s\n", ended(s), s.frames, s.rules, s.pairs(),
+            s.show().c_str());
+    fclose(f);
+    rename(part.c_str(), path.c_str());
+  };
+  for (ll n = 1; s.next_frame(); n++) {
+    if (n % 65536) continue;
+    bool done = s.pairs() >= pairs;
+    if (!done && std::chrono::duration<double>(std::chrono::steady_clock::now() - last).count() < 300) continue;
+    last = std::chrono::steady_clock::now();
+    save(s, dir, "state");
+    report("PROGRESS");
+    if (done) break;
+  }
+  report("RESULT");
+  return 0;
+}
 
 static int check(ll steps) {
   vector<char> tape(1 << 24, '0');
-  ll pos = tape.size() / 2, lo = pos, hi = pos - 1, found = 0, n = 0;  // [lo, hi]: the cells between the outermost ones
+  ll pos = tape.size() / 2, lo = pos, hi = pos - 1, found = 0;  // [lo, hi]: the cells between the outermost ones
   int q = 0;
   Sim s;
+  ll seen = 0;
   string l, r;
   auto next = [&] {
-    for (int i = 0; i < EVERY; i++, n++)
-      if (!s.next_frame()) return false;
+    seen = s.frames;
+    if (!s.next_frame()) return false;
     l = s.cells(true), r = s.cells(false);
     return true;
   };
@@ -301,7 +435,7 @@ static int check(ll steps) {
     pos += a[1] == 'R' ? 1 : -1;
     q = a[2] - 'A';
   }
-  printf("%lld frames checked in order, up to frame %lld (%lld cells), in %lld steps\n", found, n - EVERY, hi - lo + 1, steps);
+  printf("%lld frames checked in order, up to frame %lld (%lld cells), in %lld steps\n", found, seen, hi - lo + 1, steps);
   return 0;
 }
 
@@ -315,8 +449,7 @@ static int ends(ll lo, ll hi, ll frames) {
     s.L = {{PAIR, 300 + (ll)(g() % 2000)}, {ZERO, 1}, {PAIR, 300 + (ll)(g() % 2000)}};
     s.R = {{PAIR, 11}, {ZERO, 1}};
     string before, last;
-    ll n = 0;
-    do before = last, last = s.show(); while (++n < frames && s.next_frame());
+    do before = last, last = s.show(); while (s.frames < frames && s.next_frame());
     count[ended(s)]++;
     if ((s.halt || s.forever) && seen.insert(last).second)
       printf("%s: %s-> %s-> %s\n", ended(s), before.c_str(), last.c_str(), s.show().c_str());
@@ -331,8 +464,9 @@ int main(int argc, char **argv) {
       for (int w = 0; w < 3; w++) pass[q][d][w] = cross(q, d, WORDS[w]);
   string mode = argc > 2 ? argv[1] : "";
   if (mode == "run") return run(atof(argv[2]), argc > 3 ? atoll(argv[3]) : LLONG_MAX);
+  if (mode == "hunt" && argc > 3) return hunt(argv[2], atoll(argv[3]));
   if (mode == "check") return check(atoll(argv[2]));
   if (mode == "ends" && argc > 4) return ends(atoll(argv[2]), atoll(argv[3]), atoll(argv[4]));
-  fprintf(stderr, "usage: rounds run SECONDS [FRAMES] | check STEPS | ends LO HI FRAMES\n");
+  fprintf(stderr, "usage: rounds run SECONDS [FRAMES] | hunt DIR PAIRS | check STEPS | ends LO HI FRAMES\n");
   return 2;
 }

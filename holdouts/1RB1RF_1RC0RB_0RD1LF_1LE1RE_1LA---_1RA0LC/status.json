@@ -122,6 +122,20 @@
    "hand": true
   },
   {
+   "level": "kernel",
+   "title": "A chain end when the right run is used up first",
+   "text": "With enough pairs on the left and nothing behind the right run <code>a^r</code>, or one last run of s pairs, the next frame is one line of arithmetic. For example <code>a^p D&gt; 0 a^r 0 a^s</code> with r odd becomes <code>a^(p-r-3) D&gt; 0 a^(2r+s+6)</code>. There are seven cases, by the parity of r and s and by the separator, and two of them are the steps of a doubling chain. Proved for every length and any tape further left.",
+   "where": "<code>chain_step_odd</code>, <code>chain_step_even</code>, <code>over0_odd'</code>, <code>over0_even_odd</code>, <code>over0_even_even</code>, <code>over1_even'</code>, <code>over1_odd'</code>, <code>lean/RightUp.lean</code>",
+   "hand": true
+  },
+  {
+   "level": "kernel",
+   "title": "Nothing on the left: the pairs are carried over",
+   "text": "When the left side is blank, the head carries the runs of the right side over to the left, changes every separator (0 to 1, 1 to 0) and starts a new chain at <code>a^11</code>. For example <code>D&gt; 0 a^r 1 a^s</code> becomes <code>a^(r+1) 0 a^(s-2) D&gt; 0 a^11</code>. Proved for any number of runs of at least 7 pairs.",
+   "where": "<code>carry_all</code>, <code>lean/Carry.lean</code>",
+   "hand": true
+  },
+  {
    "level": "trusted",
    "title": "How random tapes of this kind end",
    "text": "4,500 random tapes <code>a^x 0 a^y D&gt; 0 a^11</code> with x, y between 300 and 2,299, followed for 20,000 frames: 10 halt, 539 run for ever and 3,951 are still open. Many starts run together, so these are only 4 different halts and 16 different endless runs. In all 4 halts the last frames are the match of the Lean theorem. The endless runs seen begin at a match with nothing behind it, or with one more run behind it that is used up exactly as well.",
@@ -131,8 +145,8 @@
   {
    "level": "trusted",
    "title": "Neither end is met from blank tape so far",
-   "text": "A simulator on block lengths follows the run from blank tape through 1,283,653,632 frames <code>L a^p D&gt; 0 a^r R</code>, to a tape with 3,999,548,873 pairs, without a match. It was compared with the plain machine, cell for cell, on the first 917 frames (3&middot;10<sup>8</sup> steps) and on every tenth of the first 2,000 (3&middot;10<sup>9</sup> steps).",
-   "where": "<code>./rounds run 1000</code>, <code>./rounds check 3000000000</code>, <code>c/rounds.cpp</code>",
+   "text": "A simulator on block lengths follows the run from blank tape through 26,045,991,512 frames <code>L a^p D&gt; 0 a^r R</code>, to a tape with 53,738,104,949 pairs, without a match. For 26,012,398,766 of them (99.87%) the next frame comes from a rule proved in Lean, for the others from the simulator's own steps. It was compared with the plain machine, cell for cell, up to frame 2,007 (3&middot;10<sup>9</sup> steps; a whole chain from <code>a^11</code> counts as one).",
+   "where": "<code>./rounds run 3600 26045991512</code>, <code>./rounds check 3000000000</code>, <code>c/rounds.cpp</code>",
    "hand": true
   },
   {
@@ -156,7 +170,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The chain step and the two ends are proved. In both, two runs match exactly, and nothing found so far rules such a match out or forces one from blank tape. <b>Next step (27 December 2026).</b> A left run that is used up first is one proved line of arithmetic on the list of runs. Prove the same for a right run that is used up first, and for the pairs carried over when nothing is left on the left. Then follow the list with big numbers and look for the relation between neighbouring runs that a match needs.",
+   "text": "Not known. The chain step and the two ends are proved. In both, two runs match exactly, and nothing found so far rules such a match out or forces one from blank tape. <b>Next step (27 December 2026).</b> The rules now cover nearly every round of the run. Prove the last kind, a right run used up first with two or more runs behind it, then use the rules to jump over many chains at once, and look for the relation between neighbouring runs that a match needs.",
    "where": "",
    "hand": true
   }
@@ -166,7 +180,7 @@
   "holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/lean/check.sh",
   "g++ -O2 -std=c++17 -o rounds holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/c/rounds.cpp && ./rounds check 1000000000   # a few seconds",
   "./rounds ends 0 4500 20000    # 2.5 minutes",
-  "./rounds run 1000             # 17 minutes",
+  "./rounds run 3600 26045991512   # 10 minutes",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC 1000000000",
   "python3 holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/py/chains.py 1000000000",
   "python3 holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/py/ends.py 1000000000",
@@ -226,7 +240,8 @@
     "eyebrow": "The rest of the tape",
     "heading": "A stack of pair runs",
     "html": [
-     "<p>P is itself a list of pair runs with markers between them: <code>1 0 0</code> (written 0 below) or <code>1 1 0</code> (written 1), for example <code>a^209 1 a^344 0 a^32 0 a^112 0 1^5</code> at step 4,999,243. When a chain runs out of pairs, the block of 1s is turned back into pairs and the runs near the right end are merged, doubled or split, and a new chain starts. These chain ends come in several kinds, and they are not yet written as a map.</p>",
+     "<p>P is itself a list of pair runs with markers between them: <code>1 0 0</code> (written 0 below) or <code>1 1 0</code> (written 1), for example <code>a^209 1 a^344 0 a^32 0 a^112 0 1^5</code> at step 4,999,243. When a chain runs out of pairs, the block of 1s is turned back into pairs and the runs near the right end are merged, doubled or split, and a new chain starts. These chain ends come in several kinds. For nearly all of them Lean now proves a rule that is one line of arithmetic on the lengths of the runs.</p>",
+     "<p>There are three situations. If the run on the left is used up first, it goes to the right side at twice its length. If the run on the right is used up first, it is joined to the next one, or a new separator is left behind. If nothing is left on the left, the whole right side is carried over and a new chain starts. In the run from blank tape 99.87% of the rounds follow one of these proved rules.</p>",
      "<p>The next section says which of these chain ends can stop the machine.</p>"
     ]
    },
@@ -246,7 +261,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (27 December 2026).</b> A left run that is used up first is one proved line of arithmetic on the list of runs. Prove the same for a right run that is used up first, and for the pairs carried over when nothing is left on the left. Then follow the list with big numbers and look for the relation between neighbouring runs that a match needs.</p>"
+     "<p><b>Next step (27 December 2026).</b> The rules now cover nearly every round of the run. Prove the last kind, a right run used up first with two or more runs behind it, then use the rules to jump over many chains at once, and look for the relation between neighbouring runs that a match needs.</p>"
     ]
    },
    {
