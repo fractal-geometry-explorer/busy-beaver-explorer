@@ -46,8 +46,27 @@ Open. The only halt is B reading a 1; B follows F reading a 1 (about 1.25·10^8 
 
 ## Notes for later
 
-- Decode the fold (non-empty stack, X ≡ 2 mod 4): collect more samples (they get rare; use the cycle accelerator
-  or a macro simulator) and fit it. With the whole map, look for the configurations that put F on `11`.
+- Decode the fold with two or more entries (X ≡ 2 mod 4). The one-entry fold is now exact (below); with more
+  entries the head runs a nested zigzag in the middle of the tape, two inner loops per entry, and the result depends
+  on the parities of the entries in a way not yet fitted. With the whole map, look for the configurations that put F
+  on `11`.
+
+## The stack rules, checked on a grid (27 December 2026)
+
+`py/stack_rules.py` starts the machine from a sample and reads the next one. With X = 4n or 4m + 2:
+
+| case | next sample |
+|---|---|
+| push: X = 4n, stack non-empty | X/2, stack [n, s1 − 1, s2, ...] |
+| grow: X = 4n, empty | 6n + 2, empty |
+| split: X = 4n + 2, empty | 2n + 4, stack [n] |
+| fold, one entry s (tail 1): s odd | 2s + 6m + 6, empty |
+| fold, one entry s (tail 1): s even | 2s + 2m + 12, stack [m − 2] |
+
+All 9,694 cases with X up to 300 (s up to 2m + 19 for the fold) agree; the README's 12118 [6057] → 30294 is the
+odd case. These are checks on the machine, not proofs: each rule contains inner loops (the run of ones is halved by a
+zigzag), which `bbtools.symtm` cannot cross in one symbolic run, and `tools/ruledraft/itersym.py` stops on them.
+The machine is decided anyway (busycoq pull request 55); this only fills in the map.
 
 ## Pages
 
@@ -58,4 +77,5 @@ Open. The only halt is B reading a 1; B follows F reading a 1 (about 1.25·10^8 
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RC_1RC---_1LD1RE_1LE0LD_1RA0LF_0RC0RB/lean/check.sh
+python3 holdouts/1RB0RC_1RC---_1LD1RE_1LE0LD_1RA0LF_0RC0RB/py/stack_rules.py 100   # the stack rules on a grid, seconds
 ```
