@@ -305,6 +305,18 @@
    "where": "<code>lean/Halting.lean</code>, <code>py/halting_tapes.py</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code>"
   },
   {
+   "level": "kernel",
+   "title": "What a digit has to do to spoil the next round",
+   "text": "A cluster of the next tape can end in <code>3.3</code>, the pattern that works against the race, only because of a digit that stands right behind a cluster now, or a fused digit <code>3.6</code>. Lean proves this for every tape of the usual tokens. By script: in the first four rounds of the two real starts 6 of 458 digits stand there, against 7 of 20 in a made-up tape one round before it loses. Where a digit ends up depends on the exact number of carries, so no round hands this on, and it is not a proof that the race is always won.",
+   "where": "<code>lean/Near.lean</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No halt in more than 2<sup>66</sup> steps",
+   "text": "Lean proves a simulator of the counter that does many passes at once, and its kernel runs it from blank tape for 129,157,102,282,175,215,056 passes without a halt. Each pass is at least one step. The first 94,887,301 are part of the usual check; the rest is checked in pieces by a script of its own.",
+   "where": "<code>lean/Jump.lean</code>, <code>lean/Long.lean</code>, <code>py/long_run.py</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code>"
+  },
+  {
    "level": "trusted",
    "title": "The certificate holds in later epochs, as far as the tape was kept",
    "text": "Both starts were followed for 20 to 28 epochs, with each overflow word cut to its first 60, 100 or 160 tokens. The old tape was used up every time, and in every epoch the certificate holds at some pass up to the cut. It can fail in the last run of W's, which grows without bound only because the tokens behind it were cut off. Cut tapes are not the real ones, so it is still open whether the certificate holds in every real epoch.",

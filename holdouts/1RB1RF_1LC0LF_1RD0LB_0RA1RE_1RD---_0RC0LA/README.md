@@ -947,7 +947,39 @@ and the machine went on. We have no tape that wins every round before the one in
 **What this means for a proof.** Two things are certain now. The tokens, the far end and the rules of a pass or a round cannot be
 enough, because all of them also hold for tapes that halt. And a proof that the two starts run for ever must use what stands behind their far ends:
 long walls with mostly single `3.3`'s in them, where a token follows most of the `3.3`'s, so that they do double the margin. `far_margin` checks exactly
-this for the words of round 16. What is missing is a property of these words that one round hands on to the next and that the tapes above do not have.
+this for the words of round 16. The next section looks for the property that sets them apart.
+
+### What sets the real tapes apart, and a run of 2^66 passes in the kernel (27 December 2026)
+
+**The property** (`lean/Near.lean`, kernel, for every tape of the usual tokens). A cluster of the next tape can end in `3.3` only because of a
+digit that stands right behind a cluster now. `near` counts these: an a directly behind a token other than W and `3.3`, a d one W behind
+such a token or directly behind a `3.3`, and every F. `tau` writes P W at most once for each of them (`near_tau`), so after a round without
+them no cluster of the part that `tau` writes ends in `3.3` (`near_few`, `none_near`). A digit alone in a long gap does no harm.
+
+In the whole tapes of rounds 1 to 4 of both starts, 6 of 458 digits stand there, never more than two in a tape. On the first 120 tokens of
+59 rounds there are none in most rounds and never more than two. In the made-up tape of the last section that loses its fourth round, 7 of
+the 20 digits do so before the third, and after it 6 clusters end in `3.3` (`py/read_cost.py near`).
+
+**The far end of the real tapes** (by script, words cut to 120 tokens, 59 rounds). The gaps next to the far end lose two W's a round and close, and
+every cluster that is reached joins one solid wall `w w w P w w P w ...`. This wall has no gap at all, grows all the time, and every `3.3` in it doubles the margin
+when it is read. The gaps behind it that were seen are short: at most 0.005 times 2^(size beyond the gap) from
+round 16 (start A) and round 7 (start E) on.
+
+**Why this is not a proof.** No round hands the property on. Where a digit ends up depends on the exact number of carries that reach it,
+and `tau` does not know that number. The tapes that halt are those in which digits hit the few places behind a cluster at level after level. For the
+real starts this seems to get less likely with every round, but only the exact numbers can rule it out. So a proof along these lines needs a law for
+the numbers of carries themselves.
+
+**A long run in Lean instead** (`lean/Jump.lean`). `runJ` runs the counter on lists of groups with counts and does many passes at once: `c` carries
+enter a digit in one step of arithmetic, for any `c` (`jR_sound`). `runJ_sound` says that the machine really does at least that many steps. For all four machines:
+
+| | start A (two machines) | start E (two machines) |
+|---|---|---|
+| kernel, `lean/Long.lean` (in `check.sh`) | no halt in the first 94,887,301 steps | 13,988,786 steps |
+| kernel, `py/long_run.py A`, `E` (in pieces, 2 to 4 minutes on 3 cores) | 129,157,102,282,175,215,056 (more than 2^66) | 17,843,673,027,686,536 (more than 2^53) |
+
+Every pass is counted as one step only, so the true numbers of steps are larger. `py/long_run.py` writes the states between the pieces into a
+temporary folder and lets the kernel check each piece and the theorem at the end (`lastsA`, `lastsE`).
 
 ### Each epoch start reads only a short window of the old tape (27 December 2026)
 

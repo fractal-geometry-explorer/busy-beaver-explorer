@@ -230,6 +230,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Behind either far end of the later rounds, one long gap and two or three clusters ending in <code>3.3</code> make the machine halt, after 65,051 and 34,393 steps. So no proof can use only the usual tokens, the far end and the rules of a round: it must use what stands behind the far ends of the two real tapes. By script: a made-up tape can also win three rounds and lose the fourth, and another halts in its third round, after 1,192,966,687 steps.</p>
         <p class="where"><code>lean/Halting.lean</code>, <code>py/halting_tapes.py</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code></p>
       </div>
+      <div class="card">
+        <h3>What a digit has to do to spoil the next round</h3>
+        <p>A cluster of the next tape can end in <code>3.3</code>, the pattern that works against the race, only because of a digit that stands right behind a cluster now, or a fused digit <code>3.6</code>. Lean proves this for every tape of the usual tokens. By script: in the first four rounds of the two real starts 6 of 458 digits stand there, against 7 of 20 in a made-up tape one round before it loses. Where a digit ends up depends on the exact number of carries, so no round hands this on, and it is not a proof that the race is always won.</p>
+        <p class="where"><code>lean/Near.lean</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in more than 2<sup>66</sup> steps</h3>
+        <p>Lean proves a simulator of the counter that does many passes at once, and its kernel runs it from blank tape for 129,157,102,282,175,215,056 passes without a halt. Each pass is at least one step. The first 94,887,301 are part of the usual check; the rest is checked in pieces by a script of its own.</p>
+        <p class="where"><code>lean/Jump.lean</code>, <code>lean/Long.lean</code>, <code>py/long_run.py</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

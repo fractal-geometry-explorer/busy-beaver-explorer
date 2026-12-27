@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "proof",
+ "title": "More than 2^66 steps of the counter of counters in Lean's kernel",
+ "text": "For the four holdouts that follow the table of 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA: Lean now has a proved simulator that does many passes of the counter at once. Its kernel shows no halt in more than 2^66 steps for two of the machines and more than 2^53 for the other two. Lean also proves which digits can spoil a round: only those right behind a cluster of walls. The real tapes have very few of them and the lookalikes that halt have many, but no rule keeps it so. All four stay open.",
+ "rests": "Lean kernel; counts of digits by script",
+ "machines": [
+  "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA",
+  "1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---",
+  "1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC",
+  "1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---"
+ ]
+}

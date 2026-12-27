@@ -246,6 +246,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>lean/Halting.lean</code>, <code>py/halting_tapes.py</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code></p>
       </div>
       <div class="card">
+        <h3>What a digit has to do to spoil the next round</h3>
+        <p>A cluster of the next tape can end in <code>3.3</code>, the pattern that works against the race, only because of a digit that stands right behind a cluster now, or a fused digit <code>3.6</code>. Lean proves this for every tape of the usual tokens. By script: in the first four rounds of the two real starts 6 of 458 digits stand there, against 7 of 20 in a made-up tape one round before it loses. Where a digit ends up depends on the exact number of carries, so no round hands this on, and it is not a proof that the race is always won.</p>
+        <p class="where"><code>lean/Near.lean</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in more than 2<sup>66</sup> steps</h3>
+        <p>Lean proves a simulator of the counter that does many passes at once, and its kernel runs it from blank tape for 129,157,102,282,175,215,056 passes without a halt. Each pass is at least one step. The first 94,887,301 are part of the usual check; the rest is checked in pieces by a script of its own.</p>
+        <p class="where"><code>lean/Jump.lean</code>, <code>lean/Long.lean</code>, <code>py/long_run.py</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code></p>
+      </div>
+      <div class="card">
         <h3>Every move of an overflow excursion is a Lean theorem</h3>
         <p>An overflow excursion is the counter with the converted old tape right of the groups instead of the blank. Its end moves (from a return, or an E-turn at the groups' end, to the next carry start) fall into 26 families, each a symbolic run for any number k of converted blocks <code>010010</code> and any surrounding tape; the overflow itself is two more such runs. <code>xpass</code> composes them with the proved pass core into one pass on pairs (groups, old tape), nested overflows included, and <code>xpass_sound</code> proves that the machine reaches every frame it computes (kernel; axioms <code>propext</code>, <code>Quot.sound</code>). Its Python twin agrees with the macro model on all 5,909 passes of the real excursion of step 874,896,317 and on about 350,000 passes of 150 sampled overflow tapes (undefined 7 times, at one rare shape at the blank end of an old tape). So the halting question is now a question about <code>xpass</code> alone; a closed set of (groups, old tape) pairs is what remains.</p>
         <p class="where"><code>lean/ExcursionRaw.lean</code>, <code>lean/Excursion.lean</code>, <code>lean/ExcursionFam.lean</code>, <code>lean/XPass.lean</code>, <code>py/excursion_moves.py</code>, <code>py/xpass.py</code></p>
