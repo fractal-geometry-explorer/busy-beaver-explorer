@@ -161,6 +161,12 @@
    "where": "<code>ep_fit</code>, <code>lean/TailInv.lean</code>; <code>xf_step</code>, <code>lean/OldTape.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The pass type tied to the reading position",
+   "text": "While an epoch reads the old tape, Lean follows the near groups and the reading position together: with the old tape described by a language (groups of the deep set, digits at least 4 W's apart except five wall clusters, then blanks), 221 states are closed, and a pass from any of them with a nonempty deep part leads to one of them or overflows at the far end. Every pass of the four known epochs over their first 20,000 old groups is in one of these states from the epoch-start fit on, and their old tapes are in the language beyond the start. Still open: that the deep part stays nonempty, that the frame enters a state after each epoch start, and that later old tapes are in the language.",
+   "where": "<code>scanL_sound</code>, <code>spass_window</code>, <code>RS_ok</code>, <code>rs_step</code>, <code>lean/OldRead.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The self-similar structure is described here, but its rules were not derived or proved; this machine was left at a first analysis. <b>Next step (5 December 2026).</b> Its run is step for step the run of 1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA--- (<code>holdouts/related.json</code>), and on 5 December DeepMind's one-sided word-stack reduction (PR 68) was compiled here for both. Read the rebuilds off that reduced system: the counter passes are pushes and pops of the stack, so a rebuild should be a recognisable stack event. A re-sync proof between the two tables (<code>tools/py/syncpair.py</code>) would make it one question.",

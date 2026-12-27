@@ -180,6 +180,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Lean proves that the four known later epoch starts (start A after passes 11,853 and 94,887,320, start E after 2,210 and 13,988,797) reach the far invariant: after 66, 32, 38 and 20 passes the groups are, after at most 3 nearest groups, a deep part in the deep set followed by a far part of the tail invariant or the widened far-end invariant, whatever lies deeper in the old tape. It also proves that a pass reading the old tape keeps this form, or overflows at the far end, provided that the groups it reads from the old tape lie in the deep set. In the runs they do after each epoch start, but reading alone does not ensure it, so this last step is open: it needs the pass type tied to the reading phase.</p>
         <p class="where"><code>ep_fit</code>, <code>lean/TailInv.lean</code>; <code>xf_step</code>, <code>lean/OldTape.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The pass type tied to the reading position</h3>
+        <p>While an epoch reads the old tape, Lean follows the near groups and the reading position together: with the old tape described by a language (groups of the deep set, digits at least 4 W's apart except five wall clusters, then blanks), 221 states are closed, and a pass from any of them with a nonempty deep part leads to one of them or overflows at the far end. Every pass of the four known epochs over their first 20,000 old groups is in one of these states from the epoch-start fit on, and their old tapes are in the language beyond the start. Still open: that the deep part stays nonempty, that the frame enters a state after each epoch start, and that later old tapes are in the language.</p>
+        <p class="where"><code>scanL_sound</code>, <code>spass_window</code>, <code>RS_ok</code>, <code>rs_step</code>, <code>lean/OldRead.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
