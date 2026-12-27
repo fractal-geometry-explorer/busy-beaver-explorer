@@ -170,6 +170,13 @@ Reproduce: `cd tools/py && python3 -m bbtools.front_end near 1RB---_1RC0LE_0LD0R
 
 <!-- end sweeper end -->
 
+### The low ends of the word (27 December 2026)
+
+**Computed, not proved** (`tools/tail-check/`, with the method and all 11 machines). A front that gets all the way to the end of the word is not enough for a halt. An exhaustive check of the low ends of the word, with the digits
+farther up left free, closes with 32,625 pieces and no stop, as long as the number of visits at every place of weight 39 or more is within
+6% + 1 of its weight. In rounds 41 to 300 it was within 0.0001% + 1. So a halt needs rounding errors that add up far beyond that. That they never
+do is open: it could happen if many fronts in a row got down to the same low level.
+
 ## Files
 
 - `py/events.py` writes `lean/Events.lean` and `c/rules.txt` (`python3 py/events.py lean|cov`); `py/mined.txt`.

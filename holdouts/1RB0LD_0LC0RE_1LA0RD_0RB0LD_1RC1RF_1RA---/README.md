@@ -1080,7 +1080,7 @@ farther up the word left free.
   about the number of visits that reach it in front mode; behind an extra cell, or back in step, the same holds with the weight in the new word. One round multiplies the weight of a place by 1, 6 or 36.
 - **Low pieces.** Cut the word wherever the weight falls below 39 and again where it rises to 39. Only in such a piece can the
   visits run out.
-- **The closed set.** `py/tail/tail.cpp` starts from the low pieces of the words after rounds 40 to 120 and applies every round that could
+- **The closed set.** `tools/tail-check/tail.cpp` starts from the low pieces of the words after rounds 40 to 44 and applies every round that could
   reach them, in every mode, with every number of visits within 6% + 1 of the weight. It finds 32,625 pieces (long runs of one
   digit are kept as "any length"), no new ones after that, and **no stop**. Finer weights and a cut at 60 give the same answer.
 
@@ -1096,11 +1096,9 @@ the digits of such a stretch need not be special. With 10% in place of 6% the ch
 This does not change how unlikely a halt is, since the first deep front is already the rare part. It changes what a proof has to
 show: a bound on rounding errors, and no longer that the digits never line up.
 
-Reproduce (about a minute):
+The check is now shared by the 11 related machines: see `tools/tail-check/`. Reproduce:
 
-    cd py/tail && g++ -O2 -o tail tail.cpp && python3 test_tail.py    # 200,000 random visits against bbtools.tokens; writes starts.txt
-    ./tail 13 6 0.06 1 90 starts.txt 6                                # also: 13 12 0.03 1, and 20 6 0.03 2
-    python3 test_tail.py counts 700
+    cd tools/tail-check && g++ -O2 -o tail tail.cpp && python3 test_tail.py && python3 test_tail.py all
 
 ## Scripts
 
