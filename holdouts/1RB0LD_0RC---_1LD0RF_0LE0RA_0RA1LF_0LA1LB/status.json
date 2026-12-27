@@ -11,9 +11,9 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "<p>The left end is a run of <code>011</code> after the head's cells (<code>A&gt;0 0 1 (011)^n</code>), one copy longer at each visit to the left end (13 at step 1,530,193,864, 14 at step 1,815,265,479). The right end is a run of <code>10</code>. In between lies an irregular word of <code>10</code>, <code>110</code> and <code>1000</code>. No exact rule has been found.</p>"
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The machine can halt only from <code>A&gt; 0 1</code> or <code>1 F&gt; 1</code>. Its stack is a counter, and Lean proves that a halt can only follow one of the counter's overflows (<code>halts_iff</code>, kernel). An accelerated run that jumps from overflow to overflow finds no halt in the first 240 of them, about 10<sup>135</sup> steps. The halt is avoided by a margin that grows with every overflow, not by a local rule, and no proof of the margin is known."
+  "<b>The question is open.</b> The machine can halt only from <code>A&gt; 0 1</code> or <code>1 F&gt; 1</code>. Its stack is a counter, and Lean proves that a halt can only follow one of the counter's overflows (<code>halts_iff</code>, kernel). Lean also proves no halt in the first 10<sup>300</sup> steps (<code>native_decide</code>). An accelerated run that jumps from overflow to overflow finds no halt in the first 240 of them, about 10<sup>135</sup> steps. The halt is avoided by a margin that grows with every overflow, not by a local rule, and no proof of the margin is known."
  ],
  "halting_odds": {
   "asof": "25 December 2026",
@@ -46,6 +46,18 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Whole calls in one go",
+   "text": "A simulator that makes a call on the counter in one pass over its digits, whether the call has room or overflows, is a run of the machine, and the number it counts is a lower bound for the steps.",
+   "where": "<code>calls_sound</code>, <code>over_sound</code>, <code>runs_of_far</code>, <code>lean/Calls.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>300</sup> steps",
+   "text": "That simulator from blank tape, evaluated by compiled code in 3.5 minutes. The shorter run to 10<sup>100</sup> steps is part of the usual check.",
+   "where": "<code>runs_calls_big</code>, <code>lean/CallsRunBig.lean</code>; <code>runs_calls</code>, <code>lean/CallsRun.lean</code>"
   },
   {
    "level": "trusted",
@@ -201,6 +213,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/lean/check.sh",
+  "holdouts/1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/lean/check_big.sh      # no halt in 10^300 steps, 3.5 minutes",
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB 20000000000",
   "gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c && ./ctxcount 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB 1e9 A 2"
  ],
@@ -224,7 +237,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>7</sup> steps",
+    "value": "10<sup>300</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
    },
    {

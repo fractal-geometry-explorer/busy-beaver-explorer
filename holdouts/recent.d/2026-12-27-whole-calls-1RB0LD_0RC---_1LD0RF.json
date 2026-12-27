@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB: no halt in the first 10^300 steps, proved in Lean",
+ "text": "A Lean theorem now says that 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB does not halt in its first 10^300 steps; before it was 10^7. Its tape is a counter with binary and ternary digits, and a simulator proved in the kernel makes each call on that counter in one pass over the digits, also when the counter overflows. The run is evaluated by compiled code in 3.5 minutes. The machine stays open.",
+ "rests": "native",
+ "machines": [
+  "1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB"
+ ]
+}
