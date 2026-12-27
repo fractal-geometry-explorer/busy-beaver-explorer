@@ -1,6 +1,6 @@
 # 1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE
 
-bbchallenge id 147183. One of the six-state holdouts whose halting from blank tape is open. Family: Counter-like growth on both sides (exp/exp; structure not yet found).
+bbchallenge id 147183. One of the six-state holdouts whose halting from blank tape is open. Family: Counter-like growth on both sides (exp/exp); one round is one pass of 28 rules over a word of letters.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -11,7 +11,7 @@ bbchallenge id 147183. One of the six-state holdouts whose halting from blank ta
 | E | 0RC | 1LB |
 | F | --- | 1RE |
 
-**Verdict.** **The question is open.** No halt in the first 10^10 steps (C simulator); the macro configuration and its rules are not yet known.
+**Verdict.** **The question is open.** No halt in 100,000 rounds, more than 10^2814 steps (exact program for the 28 round rules, 27 December 2026, last section).
 
 ## What it does
 
@@ -149,9 +149,8 @@ lower bound on the calls that reach it.
 
 ## For later
 
-Not known: which words are digits, the carry rule, and whether a carry can ever produce `1 1 1 F>0`. A first
-step: snapshot the left 60 cells at each change (`c/leftsnap.c`) and parse them into the words above, as was done
-for the counters of 173741 and the 2a/2b twins.
+The rules are known (sections above). What is missing is a rule for the digits of the right-end counter when the port
+arrives.
 
 ## Reproduce
 
@@ -320,3 +319,37 @@ B's value, when the port arrives, to be one of about 3n special values out of 2^
 growing. That is the shape of the probabilistic cryptids. The price cannot exclude it, because it fixes B's fill
 only up to 2^−H. Parked unless B's value at the port's arrival turns out to have arithmetic structure. That value is
 B's previous value plus the round's flux, modulo 2^n, and the frozen prefix's 27/47 law fixes the flux.
+
+## 100,000 rounds, and rough odds (27 December 2026)
+
+[`c/rounds.cpp`](c/rounds.cpp) runs the 28 laws exactly and fast. The left part of the word stops changing. For a
+stretch s of it the program runs one round on s followed by an opaque rest X. If s comes back unchanged and only
+V^a, P, V^b pass on to X, this holds for every X, and later rounds start behind s. (The Coq law `P_pi80` is the case
+of the first 80 letters.) A round costs only the active letters.
+
+| round | letters | fixed | digits at the right end |
+|---|---|---|---|
+| 20,000 | 36,738 | 34,553 | 1,963 |
+| 40,000 | 73,356 | 69,198 | 3,959 |
+| 60,000 | 109,436 | 103,440 | 5,670 |
+| 80,000 | 145,845 | 138,060 | 7,552 |
+| 100,000 | 182,328 | 172,774 | 9,346 |
+
+**No halt, more than 10^2814 steps** (the calls that enter the active letters in the last round alone, at least one
+step each; 52 seconds; trusted). No port event reached the end word after round 102.
+
+**How deep the port gets.** For every round from 201 on, the deepest digit of the right-end counter that a port event
+used (0: none), and the number of rounds:
+
+    0:64503 1:12102 2:6164 3:4389 4:4362 5:3126 6:2059 7:1305 8:727 9:463 10:270 11:154 12:65 13:50 14:32 15:13 16:11 17:4 23:1
+
+From 5 on each further digit is reached about 0.55 times as often. A halt needs all digits, 9,346 of them by now and
+about one more every 11 rounds. If the tail goes on like this, the chance of a halt is far below 10^-2000. This fits
+the count of dangerous values above (3n - 4 of 2^n). It is not a proof: no rule for the digits met by the port is known.
+
+```sh
+cd c && g++ -O2 -o rounds rounds.cpp -lgmpxx -lgmp && ./rounds 100000 20000
+cd ../py/roundmodel && gcc -O2 -o kw kw.c && ./kw 1000000000 | grep -v '^odd' | tail -n +2 > kw.txt
+python3 cmp_rounds.py        # same word as model.py after each of 700 rounds, 181 of them machine tapes
+```
+
