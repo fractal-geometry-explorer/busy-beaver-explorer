@@ -180,7 +180,7 @@
   {
    "level": "heuristic",
    "title": "No listed right side of up to 38 cells halts",
-   "text": "In every trip computed, the tape to the right of a new left cell never got shorter. That allows a complete list instead of samples: 6,194,794 right sides of up to 38 cells, over all left tapes, and none halts before the next new cell. The list is complete only if longer right sides never shrink back, which is not proved. Automata that group the list by the next 6 cells and the last 1 or 2 gaps run into false halts; with 3 gaps none came up to 34 cells, but the set does not close.",
+   "text": "In every trip computed, the tape to the right of a new left cell never got shorter. That allows a complete list instead of samples: 6,194,794 right sides of up to 38 cells, over all left tapes, and none halts before the next new cell. The list is complete only if longer right sides never shrink back, which is not proved. One step never shortens any word of up to 29 cells, reachable or not (1.6 billion checked). Automata that group the list by the next 6 cells and the last 1 or 2 gaps run into false halts; with 3 gaps none came up to 34 cells, but the set does not close.",
    "where": "README, <code>c/rightlist.cpp</code>"
   },
   {

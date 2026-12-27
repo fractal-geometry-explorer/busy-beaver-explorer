@@ -3,6 +3,8 @@
  *   rightlist group CAP N M LEN H X  group the beginnings of up to N-M cells by what can follow in the next M cells and by the last H gaps (exact up to X, then
  *                                    modulo 4); read the groups as an automaton, try every word of up to LEN cells it accepts for one trip, add the results the
  *                                    automaton refuses, and repeat until nothing new comes or a word halts (such a word need not be reachable)
+ *   rightlist trips LEN PART         one trip from every word of LEN cells ending in 1, reachable or not (PART 0 to 3: a quarter of them); counts the trips
+ *                                    that make the right side shorter, and those in which the last 1 stands two cells further in with the head in goL
  * A trip runs from one fresh left cell to the next.  Row L: goL, the right side starts at the head.  Row R: goR on an unread cell, the right side starts after it. */
 #include <algorithm>
 #include <cstdint>
@@ -163,8 +165,49 @@ static void build(const vector<u> &beg) {
   for (int b = 0; b < 2; b++) { T[b].resize(group.size()); for (auto &a : T[b]) to[b].push_back(vector<int>(a.begin(), a.end())); }
   for (int L = 0; L < 2; L++) start[L] = sub({first[L]});
 }
+/* the same trip without building words; e = the last 1.  Returns the change of length, 99 if it can halt; two = the last 1 stood two cells further in, in goL */
+static int change(bool L, uint32_t w, int n, int c, bool &two) {
+  int e = O + n - 1, e0 = e, p = L ? O : O - 1, low = O - 1;
+  bool left = false;
+  memset(t + O - 10, 0, n + 1000);
+  for (int i = 0; i < n; i++) t[O + i] = w >> i & 1;
+  t[O - 1] = L ? 1 : c;
+  while (true) {
+    if (p > O + n + 900) { puts("tape too short"); exit(1); }
+    if (left) {
+      if (e <= e0 - 2) two = true;
+      if (p - 1 < low) return e - p + 1 - n;
+      if (!t[p - 1]) { t[p - 1] = 1; left = false; continue; }
+      if (p - 2 < low) return e - p + 3 - n;
+      if (!t[p - 2]) { t[p - 2] = 1; t[p - 1] = 0; p -= 2; continue; }
+      t[p - 1] = t[p - 2] = 0; p -= 3; left = false;
+    } else if (t[p] != t[p + 1]) {
+      t[p] ^= 1; t[p + 1] ^= 1;
+      if (p + 1 > e) e = p + 1; else if (p + 1 == e && !t[e]) e = p;
+      p += 2; continue;
+    } else if (t[p]) { t[p + 1] = 0; left = true; if (p + 1 == e) e = p; continue; }
+    else if (!t[p + 2]) { t[p] = t[p + 2] = 1; left = true; e = max(e, p + 2); continue; }
+    else {
+      int j = 0;
+      while (p - 1 - j >= low && t[p - 1 - j]) j++;
+      if (p - 2 - j < low || !t[p - 2 - j]) return 99;
+      t[p] = t[p + 1] = t[p - 1 - j] = 1; p -= j + 3;
+    }
+    if (p < low) return e - p - n;
+  }
+}
+static void trips(int len, uint32_t part) {
+  long all = 0, shorter = 0, twos = 0;
+  for (uint32_t z = part; z < 1u << (len - 1); z += 4) for (int k = 0; k < 3; k++) { /* row R with both cells, row L with a 0 (with a 1 it only gains 2 cells) */
+    bool two = false;
+    int d = change(k == 2, z | 1u << (len - 1), len, k & 1, two);
+    all++; shorter += d < 0; twos += two;
+  }
+  printf("words of %d cells, part %u: trips %ld, shorter %ld, last 1 two cells further in %ld\n", len, part, all, shorter, twos);
+}
 int main(int c, char **v) {
   if (c < 3) return 2;
+  if (!strcmp(v[1], "trips") && c > 3) { trips(atoi(v[2]), atoi(v[3])); return 0; }
   vector<u> q = all(atoi(v[2]));
   if (strcmp(v[1], "group") || c < 8) return 0;
   N = atoi(v[3]); M = atoi(v[4]); LEN = atoi(v[5]); H = atoi(v[6]); X = atoi(v[7]);
