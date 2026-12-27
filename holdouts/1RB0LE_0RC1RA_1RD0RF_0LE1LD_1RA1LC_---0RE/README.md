@@ -90,6 +90,19 @@ holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/check.sh && holdouts/1RB
 . /etc/profile.d/lean.sh && holdouts/1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE/lean/check.sh
 ```
 
+## Halts-iff through the macro engine of the same table (26 December 2026)
+
+This machine is the table of [`1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/README.md) with the states renamed, started
+in that table's state B. That folder's `lean/Engine.lean` has a macro engine proved for every tape and every state,
+and its `lean/Siblings.lean` proves `H160345Sib.halts_iff`: this machine halts from blank tape if and only if the engine,
+started on the empty tape in state B, stops. Kernel only, no hypothesis (axioms propext and Quot.sound; rechecked on
+26 December 2026).
+
+**No halt in the first 10^185 steps.** The engine compiled to a native program (`lean/bigrun.sh` in that folder) makes
+6,000,000 moves from the empty tape in state B without stopping (8 minutes). Its tape is then 2^616 cells long, more than
+10^185, and a tape of N cells takes at least N steps. That the engine follows the machine is a kernel theorem; that this
+run did not stop is a computation. The machine is still open.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

@@ -99,9 +99,9 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | a proof is the only route | [`1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA`](1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA/README.md) | below 10^-30,000 (and doubly exponentially smaller at the deepest round) | negligible | word | medium |
 | a proof is the only route | [`1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---`](1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---/README.md) | below 10^-60,000 (heuristic) | negligible | power | low |
 | a proof is the only route | [`1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF`](1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/README.md) | about 10^-60,000 | negligible | walk | medium |
-| a proof is the only route | [`1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC`](1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/README.md) | below about 10^-72,000 | negligible | walk | low |
 | a proof is the only route | [`1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA`](1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/README.md) | about 10^-281,000 | negligible | power | medium |
 | a proof is the only route | [`1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA`](1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/README.md) | about 10^-657,000 | negligible | power | medium |
+| a proof is the only route | [`1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC`](1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/README.md) | below about 10^-2,000,000 | negligible | walk | low |
 | a proof is the only route | [`1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB`](1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/README.md) | about 10^-8,000,000 | negligible | exact | medium |
 | a proof is the only route | [`1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD`](1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD/README.md) | about 10^-14,000,000 | negligible | walk | medium |
 | a proof is the only route | [`1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---`](1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---/README.md) | about 10^-110,000,000 | negligible | power | medium |

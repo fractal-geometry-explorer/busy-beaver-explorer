@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 21 December 2026.</p>
+    <p class="asof">Status as of 26 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -145,6 +145,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The exact sweep map in the bulk</h3>
         <p>For every list S, tail j and result S&prime; related by the recursive map (<code>Wrel</code>: W(Q, x, 0 | j) = Q, x+2, 0<sup>j</sup> in 23+8j steps; W(Q, x, m | j) = S<sub>m&minus;1</sub>, 1, 0<sup>j</sup> with S<sub>0</sub> = W(Q | x+1), S<sub>i+1</sub> = W(S<sub>i</sub> | 0), in the inner steps plus 23+9m+8j), the machine goes from <code>L blocks(S) 1^(3j+1) D&gt;000 R</code> to <code>L blocks(S&prime;) 1 D&gt;R</code> in exactly that many steps, for all tapes L and R. The proof is by induction on the recursion, with no <code>native_decide</code>. So no round trip that stays in the bulk can halt.</p>
         <p class="where"><code>round_trip</code>, <code>lean/Sweep.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The whole machine, three cells at a time</h3>
+        <p>The machine halts from blank tape if and only if a short map on runs of ones, which always reads the next three cells, some time finds the cells 0 1 0. The lengths of the runs left of the head are known mod 3 all along the run (<code>orbit_shape</code>).</p>
+        <p class="where"><code>holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/lean/Three.lean</code>, <code>halts_iff</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

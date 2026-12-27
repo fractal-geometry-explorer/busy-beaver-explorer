@@ -114,6 +114,7 @@ python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/gen_rules.py      
 | `py/streams.py`, `c/streams.cpp` | carry streams in compressed form; run alone it tests itself against the plain class |
 | `py/rounds.py` | the countdown followed round after round, each set up by one rule; can be stopped and continued |
 | `py/laststage.py`, `c/laststage.c`, `c/frontcycle.c` | the end of the countdown: exact walls with the binary number cut short, stand-in blocks, near misses counted; the rewrite of the block as a translated cycler |
+| `py/laststart.py`, `c/laststart.c` | the start of the last stage: from the end of the countdown to the cycler, on cut tapes and in the real run |
 | `py/overflow.py` | the next overflow of the counter: exact carry streams, and a replay with the machine of every sweep in which a carry reaches the end |
 
 ## Family screen (F09, 13 November 2026)
@@ -607,9 +608,28 @@ the cycle. Left of the block there is blank tape, in the real run as with the st
 rewrite, and the start of the new counter, go the same way for the real block as for a stand-in block of the same
 length modulo 5, and all five cases were run without a halt.
 
-Not covered: the start of the last stage (from the end of the countdown to the first repeat of the front) depends on
-the wall and on what is left of the binary number. Only the cases above were run. If they are typical, the last stage
-cannot halt, and the question moves on to the counter after it:
+**The start of the last stage** (`py/laststart.py`, `c/laststart.c`, 26 December 2026). From the end of the
+countdown to the first repeat of the front the run depends on the wall and on what is left of the binary number.
+`c/laststart.c` runs a tape until the front repeats (the check of `c/frontcycle.c`, now made from the first possible
+moment) and counts near misses on the way. Tried on all 350 tapes made from the exact walls after rounds 1 to 24 and
+50, with every binary number of 1 to 3 words left and a stand-in block of 300 words, for 3·10^7 steps each:
+
+- 59 countdowns end, on 20 of the 25 walls. Each of them reaches the repeating front within 3.9 million steps
+  (most within 26,000), and the head never gets more than 820 cells right of the block. So the start uses only the
+  near end of the wall, not the whole of it (the wall has 1,300 to 4,300 cells).
+- No halt. 9 near misses: one on the wall after round 7 (step 12,067, 73 cells right of the block, just before the
+  front enters it) and 2 or 3 on the wall after round 17, which has them with any number left (see above).
+- The other 291 tapes keep counting and take block words, as in the section above; 166 of them were run on to
+  3·10^8 or 10^9 steps without a halt.
+
+The real run from blank tape already went through one last stage: at the end of the third rebuild (step 4,452,372)
+the same cycle starts and runs 44 periods to the left end of the block, the same check passes, and there is no near
+miss from step 4,436,000 on (the 56 just before belong to the growth of the wall). The replay in `py/laststart.py`
+of rounds 1 to 5 gives the same 10 ends as the saved tapes of the long run.
+
+So the start of the last stage is a short run on the near end of the wall that has always ended in the cycler. It
+was not proved for the wall that will be there when the real countdown ends, since that wall is not known. If it
+behaves like these 25, the last stage cannot halt, and the question moves on to the counter after it:
 about 1.16·10^19 fresh digits, whose state at its own overflow depends on the 8/3-type map of the section "The next
 overflow".
 
@@ -617,6 +637,7 @@ Reproduce:
 
     python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/rounds.py 50       # about an hour and a half, needs numpy; state is kept, so it can be stopped and continued
     python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/laststage.py       # the end of the countdown with stand-in blocks, about 12 minutes
+    python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/laststart.py       # the start of the last stage, rounds 1 to 5 and the real run, about 5 minutes
 
 ## Pages
 

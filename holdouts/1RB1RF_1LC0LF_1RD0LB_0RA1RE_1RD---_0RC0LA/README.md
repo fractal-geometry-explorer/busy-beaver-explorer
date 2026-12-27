@@ -376,9 +376,34 @@ tapes stopped in 10^8 steps of the plain table. `xpass_fast -tok` runs `spass`: 
 same frames as `xpass` on the first 20,000 passes, and the same as a Python copy of `scan` on the first 3,000
 (`py/xpass_fast_check.py PROGRAM K -tok`).
 
-What is left is a statement about words alone: the old tape always splits into tokens, and the turns stay defined.
-In the random runs the only overflows that could break this are ones that come while the old tape starts with `000`,
-and none did. Searches for a closed set that keep 2 to 6 near groups and the front of the old tape did not close.
+What is left is that the old tape always splits into tokens. In the random runs the only overflows that could break
+this are ones that come while the old tape starts with `000`, and none did. Searches for a closed set that keep 2 to 6
+near groups and the front of the old tape did not close.
+
+### The turns are always defined (27 December 2026)
+
+`lean/Turns.lean` (kernel) removes the other way `spass` could fail. On a good group list (every group `q ≥ 1`, and
+`p ≥ 2` except the leftmost, `Counter.Good`) the pass always has a turn or is an overflow, and the groups after the end
+move are good again, whatever the old tape (`spass_total`; the groups `scan` closes keep the list good, `scan_good`).
+Whether `scan` succeeds depends only on the bits (`scan_isSome_indep`), so `tokOk y` says whether the end move can read
+`y`. `never_halt_A''` and `never_halt_E''` need only: every frame reached from the start frame has `tokOk y`.
+
+Why that last statement is not a lemma about words alone. Write the old tape as `y = 0 z`. The converted counter is
+whole tokens: `cvw g ++ 0` is `0 (10)^p (10 0100)^k` for `q = 3k` and `0 (10)^p (0100 10)^k 0100` for `q = 3k + 2`,
+and `zrun m ++ 0 = 0 (10 0100)^m`. So the scan reads `z` in the tokens `10` and `0100`, a front move puts tokens
+`(10)^p` in front, and the overflow at `1.q`, `q ≥ 4`, puts whole tokens in front of `z`. All of this keeps the old tape
+split into tokens. The overflow at `1.1` does not: it comes right after the other one (the counter is then `1.1`
+alone) and makes `z = 0101 0 X z_old` with `X` whole tokens, so after the `0101` the reading is one cell off. One cell
+off, it reads `0 10 10` as `0101`, `0 10 0100` as `0100 10`, `0 0100` as `0010`, and stays one cell off; a second
+stray `0` puts it back in step when a `10` follows it (`00 10` = `0010`). It fails only if a second overflow pair comes
+while the reading is one cell off and the old tape goes on with `0100` (then `00 0100` starts `0001`). Whether that
+can happen depends on how far the scans have read when the next overflow comes, which is the counter dynamics, not a
+property of words. In the `-tok` runs the old tape was empty or `0101` at each overflow (passes 113 and 11,853 from
+start A), so the question did not arise there.
+After the overflow pair at pass 11,854 the old tape is 47,073 cells and the scans read it off at a steady 8 cells per
+pass, so it is gone some 6,000 passes later, while the next overflow is millions of passes away. A proof along these
+lines needs a lower bound on what a pass reads (which depends on the one-cell shift) and a lower bound on the passes
+between overflows; neither is in the Lean files yet.
 
 ## Does it halt?
 
@@ -424,6 +449,7 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
   catalogue and the generators of `lean/ExcursionRaw.lean` and `lean/ExcursionFam.lean`; `lean/Excursion.lean`,
   `lean/XPass.lean`: the extended pass (`xpass_sound`); `py/xpass.py`: its Python twin, checked against the macro model.
 - `lean/Scan.lean`: the end move as four token rules (`spass`).
+- `lean/Turns.lean`: the turns are always defined on good groups (`spass_total`, `never_halt_A''`).
 - `lean/Union.lean`, `lean/Link.lean`, `lean/Start.lean`: the shared table, the four machines that follow it, the start from
   blank tape; `py/xpass_fast.cpp`, `py/xpass_fast_check.py`: the pass compiled, and its comparison with `py/xpass.py`.
 - `py/shape_screen.py`: the shape screen (random counter words, and tapes of the run with runs and digits

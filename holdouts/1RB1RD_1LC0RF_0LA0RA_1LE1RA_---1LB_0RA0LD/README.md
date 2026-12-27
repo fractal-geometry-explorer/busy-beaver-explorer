@@ -71,13 +71,20 @@ For the twin's table, the mirror image of this one: Lean proves that merging pai
 stays away, for sweeps without a birth (`lean/Groups.lean` of [`1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD`](../1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/README.md)). A computer search with births
 finds no halt for up to three close walls. A halt needs four, or the end of the tape and three walls.
 
+Since 26 December 2026 Lean proves this from blank tape, births included, for walls 0 or 1 block apart:
+`H175040.halt_needs_crowd` in `lean/LeftEnd.lean` of the twin. A lower bound on the gaps is missing.
+
+Every gap keeps a remainder mod 22 between merges (`lean/Classes.lean` of the twin, kernel). The halting groups of four
+walls use 38 of 10,648 triples of remainders, but this run meets such triples about as often as chance predicts (9 of
+3,088 up to 10^100 visits), so the remainders give no bound.
+
 ## Open
 
-Halting. A proof needs the merges and births as rules, and a lower bound on the gaps between walls along this run.
+Halting. A proof needs a lower bound on the gaps between walls along this run.
 
 ## For later
 
-- The merge catalogue and the sweeps of a birth as rules, then the distances between walls.
+- The distances between walls.
 
 ## Reproduce
 

@@ -101,6 +101,12 @@ Everything else above is measured on runs (heuristic), not proved.
 Whether it halts. The bulk of every sweep is the proved map above, which never halts; what is open is the left end
 of the tape, where the recursion bottoms out (see the section above and "For later").
 
+## Three cells at a time (26 December 2026)
+
+The whole machine is now a short map, left end included: between moves it stands in one state, and the next three cells decide what it does. It halts from blank tape if
+and only if that map some time finds the cells `010` (`halts_iff_D` in [`lean/Three.lean`](../1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/lean/Three.lean) of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC, kernel, stated for that table; this machine is it with the states renamed).
+The table of the rules is in the [README](../1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/README.md) of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC.
+
 ## For later
 
 Decode the left end: the base cases of the recursion, where the leftmost block `1^(3e)` is consumed and rebuilt and

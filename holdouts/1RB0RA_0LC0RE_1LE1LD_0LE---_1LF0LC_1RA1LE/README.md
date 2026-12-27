@@ -236,6 +236,21 @@ boundary; with a word, one phase from that word), `trans.py` / `fit.py` / `chain
 | `1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---` | E | `startE_halts_iff` |
 | `1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---` | C | `startC_halts_iff` |
 
+## The word is the count, written in blocks (27 December 2026)
+
+Computed, not proved; the full account for the three machines with this table is in
+[`../R02-clock-word/README.md`](../R02-clock-word/README.md). Give a block `1 x 1^(2j-1) 0` of the word the weight 2 - j. The failed tick K of
+a phase is exactly the sum of the weights, and away from the front the word is the count itself in binary. The run now reaches K = 5,438,
+more than 10^1,636 steps, and the far end of the word was followed alone through 2,010 more phase ends: no halt. In 1.9 million made-up words a
+phase end halts only if the sum, taken from the far end, falls to 3 or less somewhere. In this run its lowest value in front of the digit part is now 155. So the
+machine almost surely never halts, but a proof has to show that the digits of the count never pull the sum down that far.
+
+```sh
+python3 holdouts/R02-clock-word/py/farend.py check 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE 25
+python3 holdouts/R02-clock-word/py/farend.py orbit 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE 600 words.txt
+python3 holdouts/R02-clock-word/py/farend.py digits words.txt
+```
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

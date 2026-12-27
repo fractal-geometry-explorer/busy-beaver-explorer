@@ -228,6 +228,46 @@ four tables now have a halts-iff with no hypothesis (4 had one before).
   `1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---`, 360 redrawn stacks each gave no halt, but 33 to 150 of the 256 first
   8 cells of the word would halt at each of the first 12 failed ticks, and the real ones are 1 or 2 cells away.
 
+## The word is the count, written in blocks (T45, 27 December 2026)
+
+For the three machines of table T45. The word right of the clock is a row of blocks `D_j^x = 1 x 1^(2j-1) 0` (size j, phase x) and a
+short end. N is the number of trips (B-calls) the word can still answer, given exactly by the capacity formula in the README of
+`1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE`. A phase ends at the tick K that uses N up. Nothing in this section is proved; all of it is computed.
+
+- **A phase in milliseconds.** `py/farend.py` gets the word at a phase end from the word at its start without doing the trips: a block
+  only passes calls on, and a suffix is looked at only when some other call, or the call that overflows it, arrives. It gives the same K, R and next
+  tick start as `cwmodel.py` at every failed tick where both were run (`check`). Runs from blank tape, no halt:
+
+  | machine | failed tick reached | steps, more than | shortest reserve there | phase ends forecast after it |
+  |---|---|---|---|---|
+  | `1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE` | K = 5,438 | 10^1,636 | 155 bits | 2,010 |
+  | `1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---` | K = 24,365 | 10^7,334 | 1,698 bits | 8,428 |
+  | `1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---` | K = 10,400 | 10^3,130 | 920 bits | 3,676 |
+
+- **The size law.** At every phase start computed (from K = 23, 25 to 27 per machine) K is exactly the sum of 2 - j over the blocks, and
+  N has K + 2 binary digits. A block of size 1 adds a digit, size 2 adds none, a larger block takes digits away.
+- **The digit law.** Away from the front only two pieces occur: `D_1^1` (cells `1110`) and `D_2^0 D_1^0` (cells `101110 1010`). Read as the
+  binary digits 1 and 0 they are the digits of N + 2 for that part of the word: the formula gives N + 2 to 2(N + 2) + 1 and to 2(N + 2).
+- **The end.** In all 12,104 forecast phase ends of the last two machines the word ends in `1x01010110101` (x = 0 or 1), copies of
+  `0101011101001`, and m copies of `001`, up to a cut-off last copy. Each phase takes one `001` away. When none is left the end eats a digit or
+  so and starts again with a new m (up to 22). Only then do the top digits of N change.
+- **The forecast.** The last 230 cells at one phase start fix about the first 40 cells at the next (`forecast`: right at each of the 48 phases
+  first tried), and what happens near the end does not depend on the front. So `c/farend.cpp follow` carries the end alone through the
+  number of phase ends in the last column. This assumes that the front sends one of the two usual clean-ups (`c f a a` or `c f a a a`), which held at
+  the phases compared, apart from a few cells next to the cut that were right again some phases later. No phase end halts, and none of the 464, 1,255 and 529 different starts (told apart by
+  the leading 26 digits) leads to a halt.
+- **What a halt needs.** `c/farend.cpp random` does one phase end on made-up words. Among 1.9 million of them, a halt came only where some
+  suffix had N of at most 3 binary digits: 5,460 of 350,746 words with 1 digit, 310 of 154,558 with 2, 32 of 131,847 with 3, and
+  none of about 1.27 million with 4 or more (words with a suffix of N = 0 were left out). With a real tail of 420 cells, none of 68,726 random words halts at the first plain run after the failed tick.
+
+So the question for all three machines is a walk: read the blocks from the far end, add 2 - j for each, and ask whether the sum ever comes
+back to about 3. The mean step is +0.63 to +0.68, the largest fall in the last word of each run is 12 to 19, and the reserve is in the table. If blocks were
+independent draws with the frequencies seen, a fall through the present reserve would have a chance of about 10^-52, 10^-340 and 10^-279. That is an
+estimate and not a proof: the blocks are written from the binary digits of the count itself, long runs of 0 among those digits
+make large blocks, and nothing known rules such digits out. For the same reason a finite set of local patterns cannot be the whole proof: any
+word with a low suffix can halt, and only the size of the count keeps the runs away from those. A search over run-length views of
+up to 24 cells a side either reached a halt or passed 4*10^7 cases without closing.
+
 ## Automaton search on the maps (21 December 2026)
 
 `automata/README.md`. Finite-automata reduction from blank tape (`far/farcheck.cpp`, new `BLANK=1`) with window,
@@ -243,6 +283,7 @@ or 2 mod 4, single 0s, the last run 2 mod 4), on which no trip halts and P stays
 - `py/clockx.py`, `py/runx.py`, `py/runall.sh`, `py/gen_clockx.py`: the six new clock registrations, checks, runs, Lean.
 - `py/orbitcheck.py` (the map against the plain run), `py/cwmodel.py` (phase map; `orbit`, `check`, `deep`), `py/cwreach.py` (cells a plain run reads),
   `py/cwfronts.py` (word fronts at failed ticks), `py/cwodds.py` (perturbed stack events), `py/gen_stdrules.py`.
+- `py/farend.py` (T45 phase by phase: `orbit`, `check`, `digits`, `forecast`), `c/farend.cpp` (`follow` the end of a word alone; `random`: which words halt).
 - `py/phase_words.py`: the words at the start and end of every phase of a run.
 - `py/phase_probe.py`, `py/halt_words.py`, `py/rand_probe.py`: one phase from given or random words.
 - `py/pstep_probe.py`, `py/stack_probe.py`, `py/cleanup_probe.py`: T88 trips, stacks and phase ends from random input.

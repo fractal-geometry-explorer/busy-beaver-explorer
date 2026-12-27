@@ -101,6 +101,18 @@
    "where": "<code>holdouts/1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
   },
   {
+   "level": "kernel",
+   "title": "Halts if and only if the macro engine stops from state B",
+   "text": "This table is that of 1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA started in its state B. The macro engine of that folder is proved for every tape and state, so this machine halts from blank tape if and only if the engine, started on the empty tape in state B, stops (H160345Sib.halts_iff, axioms propext and Quot.sound).",
+   "where": "<code>lean/Siblings.lean</code> in the folder of <code>1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 10^185 steps",
+   "text": "The native engine makes 6,000,000 moves from the empty tape in state B without stopping; the tape is then 2^616 cells long, and every cell takes at least one step.",
+   "where": "<code>lean/bigrun.sh</code>, <code>lean/BigRun.lean</code> in the folder of <code>1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The machine halts on F0, reached as <code>C&gt;1 0</code> (C reads 1, moves right onto a 0). The sweeps over the left part never produce it; the blocks of the right part change level as the run goes on, and no rule for these changes is known, so neither halting nor nonhalting is in reach.",

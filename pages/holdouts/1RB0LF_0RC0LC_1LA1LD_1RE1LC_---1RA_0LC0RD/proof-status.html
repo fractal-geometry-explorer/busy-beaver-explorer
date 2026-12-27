@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 26 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -151,9 +151,19 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>halt_pattern</code>, <code>d_pairs</code>, <code>lean/Pass.lean</code></p>
       </div>
       <div class="card">
+        <h3>From blank tape, a halt needs a crowd of walls</h3>
+        <p>Call a word between two runs of at least 2 blocks a <em>group</em>. A closed list of 3,381 groups holds every two or three walls with 0 or 1 block between neighbours and all that they turn into; a second list of 1,255 words does the same for the end of the tape with up to two walls. If the machine halts from blank tape, it first reaches a tape made of listed words where some neighbouring groups stand exactly one block apart and their joined word is not listed. Up to three single walls, or the end of the tape and up to two, never do this. Births are included: the head passes a far group up to seven times and leaves it unchanged, then acts on it like one ordinary sweep. This does not decide the machine, since nothing is proved about how close the walls come.</p>
+        <p class="where"><code>lean/LeftEnd.lean</code> <code>halt_needs_crowd_from_blank</code>, <code>three_walls_no_crowd</code>, <code>left_two_no_crowd</code>; <code>lean/Births.lean</code></p>
+      </div>
+      <div class="card">
         <h3>Two walls can merge without a halt</h3>
-        <p>A closed list of 191 short words holds the ten walls, every pair of walls with 0 or 1 block between them, and all that such a pair can turn into. While these groups stand at least 2 blocks apart, a sweep turns them into groups of the same list and never halts, whatever the rest of the tape is. So if the machine halts from such a tape, then first a third wall comes within a block of a close pair, or a group comes that close to the end of the list, or the head gets past all the groups. Births are not covered: they start past the groups, at the end of the tape.</p>
+        <p>A closed list of 191 short words holds the ten walls, every pair of walls with 0 or 1 block between them, and all that such a pair can turn into. While these groups stand at least 2 blocks apart, a sweep turns them into groups of the same list and never halts, whatever the rest of the tape is. So if the machine halts from such a tape, then first a third wall comes within a block of a close pair, or a group comes that close to the end of the list, or the head gets past all the groups. Births are not covered here, but in the previous claim; in exchange the tape beyond the groups is arbitrary.</p>
         <p class="where"><code>lean/Groups.lean</code> <code>halt_needs_crowd</code>, <code>sweep_groups</code>, <code>crowd_not_two</code></p>
+      </div>
+      <div class="card">
+        <h3>Every gap keeps its remainder mod 22</h3>
+        <p>Ten visits move a wall 22 cells and bring its digit back. So the distance between two neighbouring walls, corrected by a constant for each digit, keeps its remainder modulo 22 through any number of sweeps, until one of the two walls merges.</p>
+        <p class="where"><code>lean/Classes.lean</code> <code>passN_classes</code></p>
       </div>
       <div class="card">
         <h3>Some crowds of walls do halt</h3>
@@ -208,8 +218,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>A halt needs four walls close together</h3>
-        <p>A program closes the set of all groups of up to three walls with gaps below 12 blocks (139,200 words), and of an end of the tape with up to two walls (84,453 words), under sweeps and births. None halts. A birth acts on a far group exactly like an ordinary sweep, and 100,000 random tapes with three far groups behave as computed one group at a time. So a halt needs four walls, or the end of the tape and three walls, with gaps below 12 blocks. Even then it is rare: of 8.6 million groups of four walls with gaps adding up to at most 16 blocks, 1,314 can halt. Runs between groups are taken as 24 to 60 blocks; that longer runs act alike is proved only for the previous claim's groups.</p>
+        <p>A program closes the set of all groups of up to three walls with gaps below 12 blocks (139,200 words), and of an end of the tape with up to two walls (84,453 words), under sweeps and births. None halts. A birth acts on a far group exactly like an ordinary sweep, and 100,000 random tapes with three far groups behave as computed one group at a time. So a halt needs four walls, or the end of the tape and three walls, with gaps below 12 blocks. Even then it is rare: of 8.6 million groups of four walls with gaps adding up to at most 16 blocks, 1,314 can halt. Runs between groups are taken as 24 to 60 blocks. For gaps of 0 or 1 block the Lean proof above covers this, for runs of any length.</p>
         <p class="where"><code>c/crowdclosure.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>A halting crowd needs one of 38 patterns of remainders</h3>
+        <p>Four neighbouring walls have three gaps, so 10,648 patterns of remainders. The 1,314 groups that can halt (gaps adding up to at most 16 blocks) use only 38 of them. This does not exclude a halt: in the run by jumps to 10<sup>100</sup> visits 3,031 new patterns arise and 4 of them are on the list, where chance would give about 10.8. New walls get every remainder about equally often within each parity, so no rule that avoids the 38 shows up.</p>
+        <p class="where"><code>py/gapclass.py</code></p>
       </div>
       <div class="card">
         <h3>How crowded the walls must be</h3>
@@ -249,7 +264,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The machine halts only when D reads a 0 with a 0 on its right (then E reads 0); <code>D&gt; 0 (11)^k 0</code> leads there. No sweep of the proved wall map does this, so a halt can only come from a birth or a merge of walls. <b>Next step (25 December 2026).</b> The measured gaps next to a merging pair look spread out evenly over all sizes, so there is no sign of a simple rule that keeps walls apart. A proof would have to rule out three small gaps at the same birth by arithmetic on the visit counts. Four close walls are needed for a halt (computed; for sweeps without a birth Lean proves that three are). Smaller steps: carry the Lean proof over births and to groups of three walls.</p>
+        <p>Not known. The machine halts only when D reads a 0 with a 0 on its right (then E reads 0); <code>D&gt; 0 (11)^k 0</code> leads there. No sweep of the proved wall map does this, so a halt can only come from a birth or a merge of walls. <b>Next step (26 December 2026).</b> The measured gaps next to a merging pair look spread out evenly over all sizes, so there is no sign of a simple rule that keeps walls apart. A proof would have to rule out three small gaps at the same birth by arithmetic on the visit counts. Lean proves, from blank tape and with births, that a halt needs such a crowd. What is missing is any proved lower bound on the gaps.</p>
       </div>
     </div>
   </section>

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC: the start of the last stage, from the end of the countdown to the cycler",
+ "text": "On 350 tapes cut from 25 exact walls, the 59 countdowns that end all reach the translated cycler that rewrites the block within 3.9 million steps, using at most 820 cells of the wall, with no halt and 9 near misses. The real run from blank tape went through the same last stage at the end of its third rebuild. The wall at the real end is not known, so this is evidence, not proof. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC"
+ ]
+}

@@ -10,12 +10,12 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The run is a sequence of cycles. Cycle n starts at <code>P 1^3 0^K 1 E&gt;0</code> with a gap of K &asymp; 3&middot;2<sup>n</sup> zeros. Sweeps then fill the gap from the right, four 0s per sweep; one pass to the left end and one back rewrite the prefix P and open the next gap, K' = 2K &minus; c. Lean proves the fill sweep and any number of them at once (kernel), and that the run from blank tape follows them. A C simulator that jumps over the fill sweeps runs 28 cycles, 1.06&middot;10<sup>17</sup> steps, with no halt; it agrees exactly with direct simulation through cycle 12. A newer one that keeps the gaps as big numbers runs 125,000 cycles, more than 10<sup>75,000</sup> steps, with no halt. The prefix holds smaller gaps that grow by factors near 1.36 to 1.5 per cycle, an irregular hierarchy with no visible closed form. The next prefix depends only on the prefix and K mod 4 (proved in Lean for every prefix and every long gap). Large gaps inside the prefix act as walls: the part to the left of one goes through a cycle of its own (also proved, for islands <code>1^3</code> and gaps not too short for their left neighbours). In tests, the word before the first one takes only 209 values, none leading to a halt. Lean also proves that the way back from the first word cannot halt, over any blocks, unless the head comes back to that word. This suggests that the machine never halts, but it is not proved."
  ],
  "halting_odds": {
-  "asof": "25 December 2026",
+  "asof": "27 December 2026",
   "log10_p_ever": null,
   "p_ever": "small (structural, not quantified)",
   "p_hunt": "negligible",
@@ -23,8 +23,8 @@
   "route": "proof",
   "target": "unknown",
   "model": "One cycle is a map on the prefix P that uses only K mod 4 (proved) and the remainders of the large gaps inside P. With those remainders taken at random, 5.9 million cycles gave no halt, and the word before the first large gap took only 209 values.",
-  "proof": "Show that the head visits the first word only once per cycle. Lean proves that a halt needs a trip into the first word. One visit per cycle is checked for all left parts with gaps below 10,000 zeros (5,146,772 words, computed). For longer gaps a proof must exclude that several neighbouring gaps, each about three times the next, are used up almost exactly in the same cycle.",
-  "basis": "claims 'The leftmost word has a closed table of 83 words' (kernel), 'Only a trip into the first word can halt' (kernel), 'No halt in 125,000 cycles' (computed) and 'The run looks regular, but not by parities alone' (heuristic), 'Complete lists of left parts up to a gap of 10,000 zeros, no halt' (computed)",
+  "proof": "Show that the head visits the first word only once per cycle. Lean proves that a halt needs a trip into the first word, and that a return through a gap of G pairs needs about 2G/7 touched pairs and about log10(G) blocks behind it. One visit per cycle is checked for all left parts with gaps below 10,000 zeros (5,146,772 words, computed). For longer gaps a proof must exclude that several neighbouring gaps, each about three times the next, are used up almost exactly in the same cycle.",
+  "basis": "claims 'The leftmost word has a closed table of 83 words' (kernel), 'Only a trip into the first word can halt' (kernel), 'A long gap is safe from a short stretch behind it' (kernel), 'A return through a long gap needs many blocks' (kernel), 'No halt in 125,000 cycles' (computed) and 'The run looks regular, but not by parities alone' (heuristic), 'Complete lists of left parts up to a gap of 10,000 zeros, no halt' (computed)",
   "confidence": "medium"
  },
  "claims": [
@@ -81,6 +81,18 @@
    "title": "Only a trip into the first word can halt",
    "text": "After its trip into the first word P the head runs back in state D over blocks <code>(10)^b 00 (10)^b' 00 &hellip;</code>. If it starts in front of at least 2 pairs and the machine halts later, then the head came back to P before that, whatever the blocks are (<code>after_trip</code>; <code>way_back</code> for any tape on the left and any pairs <code>10</code> and <code>00</code> on the right). With blank tape on the left it never halts (<code>never_halts</code>). The proof is a closed list of 374 cases, checked by the kernel.",
    "where": "<code>lean/WayBack.lean</code>, <code>py/way_back.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A long gap is safe from a short stretch behind it",
+   "text": "Let the head stand in state D behind a gap of G + 2 pairs <code>00</code>, with any tape before the gap and any pairs <code>10</code> and <code>00</code> to the right. If the machine halts from there, the head first came back through the whole gap, and before that it touched T pairs on its right with 2G &le; 7T + 15 (<code>far_back</code>). The proof is a closed list of 834 cases with weights whose sum never goes down.",
+   "where": "<code>lean/GapBound.lean</code>, <code>py/gap_bound.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A return through a long gap needs many blocks",
+   "text": "Let the head stand in state D behind a gap of G pairs <code>00</code> with G + 2 &ge; 6&middot;10<sup>m</sup>, any tape before the gap and any pairs <code>10</code> and <code>00</code> to the right. If the machine halts from there, then at some time the head stands at an untouched pair with at least m of the separating pairs <code>00</code> behind it (<code>blocks_needed</code>). The lengths of the blocks do not matter. The proof is a closed list of 2,786 weighted cases and an induction on m.",
+   "where": "<code>lean/BlockTable.lean</code>, <code>lean/BlockCount.lean</code>, <code>py/block_count.py</code> (<code>lean/check_table.sh</code>)"
   },
   {
    "level": "kernel",
@@ -192,6 +204,12 @@
   },
   {
    "level": "trusted",
+   "title": "Deepest returns behind up to six blocks",
+   "text": "Behind rows of 1 to 6 blocks the deepest return of the head into a long gap found by search is 2, 8, 26, 78, 234 and 702 pairs of cells, about three times more with each block. All blocks up to size 12 were tried for up to 5 blocks; the larger rows come from a search that builds longer rows from shorter ones, so they are not proved to be the deepest.",
+   "where": "<code>py/gap_bound.py</code> (runs the rows)"
+  },
+  {
+   "level": "trusted",
    "title": "The left end takes 209 words",
    "text": "In 5.9 million cycles in which every gap of 33 or more zeros got a new random odd length, there was no halt, and the word before the first such gap took 209 values. In the machine's own run (accelerated, 2,042 cycles, 10<sup>1,233</sup> steps) every cycle after the fifth has one of these words there. The claim 'The leftmost word has a closed table of 83 words' has since proved a sharper statement.",
    "where": "<code>c/freegaps.c</code>, <code>py/check_map.py far 60</code>"
@@ -212,9 +230,11 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/lean/check.sh",
-  "holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/lean/check_table.sh      # the closed table of the leftmost word, 3 minutes",
+  "holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/lean/check_table.sh      # the closed table of the leftmost word and the count of blocks, 4 minutes, 4 GB",
   "python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/no_cut_works.py 65 67 5 3 5 1 5 3 3 1 7 1 7 7 3 5 3 1 5      # why parities are not enough, 15 seconds",
   "python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/way_back.py      # the closed list for the way back, 2 seconds",
+  "python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/gap_bound.py      # the weighted list for returns into a gap, 1 second",
+  "python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/block_count.py      # the weighted list that counts blocks, 2 seconds",
   "g++ -O2 -pthread -o leftparts holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/leftparts.cpp && ./leftparts test && ./leftparts 3000      # complete list of left parts, 10 seconds",
   "python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/gen_gadgets.py      # rewrites lean/Gadgets.lean",
   "gcc -O2 -o cyc17 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/cyc17.c && ./cyc17 2000000 12 nojump && ./cyc17 2000000 12",
@@ -290,6 +310,16 @@
     "level": "kernel",
     "value": "374 cases",
     "text": "All that can happen on the head's way back over the blocks; none of them halts, so a halt needs a trip into the first word (Lean)."
+   },
+   {
+    "level": "kernel",
+    "value": "2G &le; 7T + 15",
+    "text": "To come back through a gap of G pairs of cells, the head must first touch T pairs behind it (Lean). So long gaps are safe from short stretches."
+   },
+   {
+    "level": "kernel",
+    "value": "6&middot;10<sup>m</sup>",
+    "text": "To come back through a gap of that many pairs of cells, the head must first pass at least m separators between blocks (Lean)."
    }
   ],
   "presets": [

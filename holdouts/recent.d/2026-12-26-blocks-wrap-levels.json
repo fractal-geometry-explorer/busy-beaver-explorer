@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "lean",
+ "title": "Blocks machine: the end of a wrap and the levels after an overflow, in Lean",
+ "text": "For 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB--- the drains that finish a wrap are now proved together with the overflow or rebuild at the left end. After an overflow the wrap splits into levels: the counter fills the lowest j blocks, one trip clears the separator 1 in front of block j, and the counter restarts at 0 on one more block. Each level is one Lean theorem. The machine stays open.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---"
+ ]
+}

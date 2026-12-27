@@ -145,7 +145,7 @@
   {
    "level": "trusted",
    "title": "What one visit does to one number of the list",
-   "text": "A change travels through the list as a run of two ones that moves one number per visit to the right end: <code>g [m] h [2] k</code> becomes <code>g-3 [2] m-1 [M] k+1</code> with M = 2h+7 or 2h+5 for h = 0 or 1 mod 3. This rule keeps the remainders mod 6 away from the ends. It agrees with 732 of 732 visits on made-up lists; it is not proved, and the rules at the big block and at the short end are missing.",
+   "text": "A change travels through the list as a run of two ones that moves one number per visit to the right end: <code>g [m] h [2] k</code> becomes <code>g-3 [2] m-1 [M] k+1</code> with M = 2h+7 or 2h+5 for h = 0 or 1 mod 3. This rule keeps the remainders mod 6 away from the ends. It agrees with 732 of 732 visits on made-up lists; it is proved in Lean for the mirrored table, for all sizes (<code>one_number</code>, <code>lean/OneNumber.lean</code> of <code>1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE</code>), and so is most of what the big block does (<code>lean/RightEnd.lean</code>, <code>lean/RoundEnd.lean</code>, <code>lean/NewBlock.lean</code> there); four of six cases of the step from the last gap to the next block are missing.",
    "where": "<code>python3 holdouts/1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE/py/step.py 0 160</code>"
   },
   {

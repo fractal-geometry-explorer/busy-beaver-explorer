@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 26 December 2026.",
  "verdict": [
   "<b>Open.</b> The tape is made of a periodic 9-cell pattern with many defects; the first stretch of the pattern grows steadily, the defects behind it look random. No macro structure has been found.",
   "<b>The end where a halt must happen repeats, but the repetition does not settle the question.</b> Every 436 visits the right end grows by 1,065 cells and shows the same 499 cells again. Lean proves that this end word always runs through the whole cycle without a halt, whatever is on the rest of the tape. Lean also proves that a suitable tape beyond it makes the next arrival differ, so the cycle alone cannot show that the machine never halts. Coming back to it does not rule out a halt either: Lean proves that a tape of the same form, with another gap and other blocks, halts. In 10<sup>11</sup> steps the cycle has not broken since step 2,152,784."
@@ -131,6 +131,12 @@
    "title": "A tape of the cycle's form halts",
    "text": "The tape the cycle starts from has a first block <code>1^9</code>, an empty list, tail 1 and regular frames. With gap 1 instead of 6 and six other frames the machine halts after 231,116 steps, whatever is on the rest of the tape. So these features alone cannot show that the machine never halts.",
    "where": "<code>form_can_halt_C</code>, <code>1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/lean/CycleHalt.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The whole machine, three cells at a time",
+   "text": "The machine halts from blank tape if and only if a short map on runs of ones, which always reads the next three cells, some time finds the cells 0 1 0. (Stated for the table of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC, which is this one with the states renamed and mirrored.)",
+   "where": "<code>holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/lean/Three.lean</code>, <code>halts_iff_C</code>"
   },
   {
    "level": "heuristic",

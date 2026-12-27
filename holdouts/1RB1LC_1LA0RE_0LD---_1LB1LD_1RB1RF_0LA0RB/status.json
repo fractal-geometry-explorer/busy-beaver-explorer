@@ -420,6 +420,12 @@
   },
   {
    "level": "kernel",
+   "title": "A clean right end stays clean while the left end is simple",
+   "text": "Lean proves why simple bunches keep the right end clean. A wall changes the tokens in pairs, and behind it there are never three tokens 0 in line with a wall that is sent an odd number of tokens later. So if the left end sends one wall at a time, each an odd number of tokens after the one before, no wall has a bad meeting, each comes alone to the end at rest, and the tape is clean again after every step, for any number of steps. This ends only when two walls leave at once or one leaves after an even number of tokens. Both happen in the runs, so this does not show that the machines run for ever.",
+   "where": "<code>step_clean</code>, <code>stays_clean</code>, <code>lean/CleanEnd.lean</code>, <code>py/clean_end.py</code>"
+  },
+  {
+   "level": "kernel",
    "title": "A token that is one pair too long is taken in by the wall behind it",
    "text": "Most odd pieces in the runs are a token with one pair 01 too many. Lean proves what becomes of it, for tokens of every size. Each visit makes it a good token and the next one long, so the odd place moves on by one token. A wall in step moves on by two, so it comes nearer with each visit, and when one token is left between them it takes the long one in and nothing odd remains. This holds for any number of tokens between the two, if none of them from the third on is empty. A wall doubled by a second bad meeting turns into a long token in one visit.",
    "where": "<code>next_long</code>, <code>heals</code>, <code>catches</code>, <code>next_twice</code>, <code>lean/LongToken.lean</code>"
@@ -609,6 +615,7 @@
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/two_walls.py   # about 2 minutes",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/plain_walls.py   # about 1 minute",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/clean_walls.py   # about 1 minute",
+  "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/clean_end.py   # about 30 seconds",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family"
  ],
  "explainer": {
@@ -714,7 +721,8 @@
      "<p><b>Where the special row comes from.</b> The left end likes to send the same bunch of five walls again and again. Now and then three of these bunches in a row leave the special row behind them. The next wall then turns into the token that is too long. If a second wall follows it, nothing happens. But sometimes the next bunch is only two walls side by side. Then both are used up, and the long token is alone.</p>",
      "<p><b>A second way.</b> The longest ladder so far, with 11,832 tokens, began differently. The left end sent a shorter bunch of three walls, waited for an even number of tokens and then sent two walls side by side. That also leaves the long token alone. The same order of walls comes up again later in the run, and two more long tokens were found where it said they could be. It does not always work, though.</p>",
      "<p><b>When the second way works.</b> The three walls must find a clean tape. If they reach the right end as if no other walls had gone before them, the long token appears. If they run into something that earlier walls left behind, it almost never does. The long token itself is such a leftover: the next three walls that came after the record one ran into it, and so the same trick failed right afterwards. The rule was also used to say in advance that a long token would appear at token 167,738,541, and a longer run found it there.</p>",
-     "<p><b>How the tape gets clean.</b> The left end sends its walls in bunches. Some bunches are simple, and they tidy up what is left at the right end. Others leave something behind. After five simple bunches in a row the three walls found a clean tape every time in the run, 70 times out of 70. Right after a bunch that is not simple they found one in only 20 of 400 cases.</p>"
+     "<p><b>How the tape gets clean.</b> The left end sends its walls in bunches. Some bunches are simple, and they tidy up what is left at the right end. Others leave something behind. After five simple bunches in a row the three walls found a clean tape every time in the run, 70 times out of 70. Right after a bunch that is not simple they found one in only 20 of 400 cases.</p>",
+     "<p><b>Why a clean tape stays clean.</b> This part is proved. A wall moves over the tokens two at a time, like someone who takes the stairs two steps at once. It only gets into trouble if three empty tokens lie on its steps. Behind a wall there can never be such a place for a wall that uses the other steps. So if each wall starts an odd number of tokens after the last one, nothing goes wrong, however long this lasts. It ends when two walls start together, or when one starts on the same steps as the last.</p>"
     ]
    },
    {

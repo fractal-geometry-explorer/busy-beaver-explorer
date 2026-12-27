@@ -6,10 +6,10 @@ Every open holdout whose halting question is reduced to **one stated condition**
 
 | tier | what it means | entries | machines |
 |---|---|---|---|
-| [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 20 | 46 |
+| [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 21 | 47 |
 | [Conditions that merge two questions](#conditions-that-merge-two-questions) | One condition makes two open questions one. Proving it does not decide either machine, but halves the work. | 3 | 24 |
 | [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 69 | 196 |
-| [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 10 | 13 |
+| [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 9 | 12 |
 
 In all, 257 of the <!-- n:undecided -->454<!-- /n --> undecided holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
 
@@ -49,6 +49,7 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 | [No round's cascade halts at the word's right end](#no-rounds-cascade-halts-at-the-words-right-end) | 3 | H |
 | [The Pascal bulk never sends 303 copy bits in a row](#the-pascal-bulk-never-sends-303-copy-bits-in-a-row) | 2 | V |
 | [Every change of stage returns to the stage layout](#every-change-of-stage-returns-to-the-stage-layout) | 9 | S |
+| [The block of the bit-rewriting system never runs out](#the-block-of-the-bit-rewriting-system-never-runs-out) | 1 | S |
 | [The head never meets the dangerous block in the bouncing phase](#the-head-never-meets-the-dangerous-block-in-the-bouncing-phase) | 4 | · |
 | [No left tape leads to a halt](#no-left-tape-leads-to-a-halt) | 1 | · |
 | [Every fork is safe](#every-fork-is-safe) | 2 | · |
@@ -211,6 +212,20 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 **Evidence.** Each run followed far with no halt and no event outside the layout that did not come back to it: 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- 365 stages, about 10^280 events (py/mstagerun.py); the stage followers and era jumpers of the family reach 10^283 to 10^927 events on the others (their READMEs). The sibling's StageTrans.lean proves several kinds of change of stage on a wide chain (leads-50-20261207 item 20). 14 December, for 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---: the chain grammar is not closed under a change of era (49 of 32,000 random era-end chains halt, all with N's low base-3 digits 0^a 1 2^b 1), and every halt inside a change of era comes after the head runs past the chain's end a second time, while all 115 real changes of era from era 5 to 119 pass it once. 24 December: for 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- the proved rules leave no event open in the first 5·10^9 steps nor at the changes of stage in the first 60 stages, and one round of its cycle is a simple map of the left side, followed on its own to round 2,500. For the siblings the share of real changes of stage whose shape is covered by a theorem is now 224 and 233 of 400 (F0 = 0LE and 0LB), 87 of 100 (1LE), 48 of 100 (0LA) and 31 of 200 (1LA0LF). 25 December (evening): 8,000 rounds, more than 10^4700 steps, for all of them left clean words, with no halt. The changes of stage seen are now all covered by a theorem for the first 400 of the F0 = 0LE and 0LB siblings, and 94 of 100 for 1LE.
 
 **Note.** For the F0 = 0LB sibling a sharper candidate (14 December, not proved): every change of era passes the chain's end exactly once. 24 December: the candidate invariant published for 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- (two small automata, one per side of the tape) is false, one member halts at step 2,475; what is left there is a statement about time: an extra cell that a rare move leaves on the left has to be gone before the next rare move. 25 December (evening): some small layouts of the same form do halt, so a proof must also show which layouts the run meets. The sharper statement to prove is now: every round leaves a clean word.
+
+### The block of the bit-rewriting system never runs out
+
+**Condition.** Every round end after step 3,313 has the block word 0011 (cells 01011111) at the right end of the tape.
+
+**Machine.** [1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC](1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/)
+
+**Proved.** halts_block_empty (lean/LeftEnd.lean, kernel, 26 December): if the machine halts from blank tape, some round end after step 3,313 lacks that word. The second event of the earlier entry, the head walking back to the start-up word, is proved harmless.
+
+**Lemma odds.** class S (structural: perturbed runs of the lemma's own model never fail).
+
+**Evidence.** Over 3·10^7 rounds the block grows by 0.29 words a round to 8.7 million words, and is never more than 4 words below an earlier value. Random regions behave the same way.
+
+**Note.** 26 December: a bound on the fall of 4 words for every region, the plan of 23 December, is false. A region of 184 pairs makes the block fall 5 rounds in a row, and Lean has a tape with the right left end and a block of 4 words that halts. A proof has to use what the run itself writes.
 
 ### The head never meets the dangerous block in the bouncing phase
 
@@ -1608,7 +1623,6 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | entry | machines | lemma odds |
 |---|---|---|
 | [Translated counters: the higher level](#translated-counters-the-higher-level) | 2 | H |
-| [Two global events](#two-global-events) | 1 | S |
 | [Nested counter: a closed set of round templates](#nested-counter-a-closed-set-of-round-templates) | 1 | · |
 | [A Long49-style counter behind doublers](#a-long49-style-counter-behind-doublers) | 1 | · |
 | [Every overflow excursion returns to the between-overflow invariant](#every-overflow-excursion-returns-to-the-between-overflow-invariant) | 1 | · |
@@ -1636,20 +1650,6 @@ One named missing piece, but not yet a precise statement with a proved reduction
 **Note.** 14 December: for 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA non-halting now reduces to one exact non-coincidence, no step value equal to 4^N' - 2 (the filling of new levels follows u' = 4e - 3w, exact on the round model through round 10,000; py/level_sim.py).
 
 **Work list.** leads-50-20261206 items 6, 7.
-
-### Two global events
-
-**Condition.** Missing: a proof that the block of the bit-rewriting system never runs out and that the head never walks back to the start-up word (two conditions, both growth facts). Inside every round a halt is ruled out (computer check, trusted).
-
-**Machine.** [1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC](1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/)
-
-**Proved.** Every macro move and both sweeps (Lean).
-
-**Lemma odds.** class S (structural: perturbed runs of the lemma's own model never fail).
-
-**Evidence.** 23 December: after start-up the machine is a toppling process on a row of digits 0, 1, 2 with a token; over 3·10^7 rounds the block falls 4 words 68 times and never 5, and exhaustive, periodic, annealing and beam searches over regions find none that loses more than 4.
-
-**Note.** 23 December: the first fact would follow from a bounded-fall statement about the round map alone (not proved; its potential is not local).
 
 ### Nested counter: a closed set of round templates
 
@@ -2012,7 +2012,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA](1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA/) | Every run even (orbit) | V |
 | [1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---](1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---/) | The clock-and-word phase map reaches a halt (orbit) | · |
 | [1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA](1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/) | A first block reaches 1 (orbit) | V |
-| [1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC](1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/) | Two global events (nearly) | S |
+| [1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC](1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/) | The block of the bit-rewriting system never runs out (lemma) | S |
 | [1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE](1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/) | Event maps with a counter run-out (orbit) | H |
 | [1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC](1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC/) | No inside 000 in the (1110)^n particle system (orbit) | H |
 | [1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB](1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/) | A doubling leaves exactly one pair (orbit) | V |

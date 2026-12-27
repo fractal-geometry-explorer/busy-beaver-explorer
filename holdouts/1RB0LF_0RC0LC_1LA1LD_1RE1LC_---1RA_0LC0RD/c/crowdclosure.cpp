@@ -14,7 +14,8 @@
 //
 // g++ -O2 -o cc crowdclosure.cpp && ./cc 2 12 40000      about 20 s
 //                                   ./cc 3 12 40000      a few minutes
-//                                   ./cc 4 SUM           which groups of 4 walls, gaps adding up to SUM, can halt
+//                                   ./cc 4 SUM [PART OF MAX]   which groups of 4 walls, gaps adding up to SUM, can halt;
+//                                                        PART of OF only, at most MAX groups printed (default 2)
 //                                   ./cc 5 SUM           the same for a left end and 3 walls
 #include <algorithm>
 #include <cstdio>
@@ -148,6 +149,7 @@ static bool canHaltLeft(S x) {
     return res;
 }
 
+static int SHOW = 2;
 static void four(int sum, int part, int of, bool left) {
     long n = 0, bad = 0; int id = 0, big = 0;
     for (int g1 = 0; g1 <= sum; g1++) for (int g2 = 0; g1 + g2 <= sum; g2++) { int g3 = sum - g1 - g2;
@@ -156,14 +158,14 @@ static void four(int sum, int part, int of, bool left) {
             S rest = rep(g1) + WALL[c / 100 % 10] + rep(g2) + WALL[c / 10 % 10] + rep(g3) + WALL[c % 10];
             if (left ? !canHaltLeft(LEFT[c / 1000] + rest) : !canHalt(WALL[c / 1000] + rest)) continue;
             big = std::max(big, std::max(g1, std::max(g2, g3)));
-            if (bad++ < 2) printf("  digits %04d gaps %d %d %d\n", c, g1, g2, g3); }
+            if (bad++ < SHOW) printf("  digits %04d gaps %d %d %d\n", c, g1, g2, g3); }
     }
     printf("gaps adding up to %d, part %d: %ld groups, %ld can halt, largest gap in one %d\n", sum, part, n, bad, big);
 }
 
 int main(int c, char **v) {
     int L = atoi(v[1]); setvbuf(stdout, 0, _IOLBF, 0);
-    if (L >= 4) { four(atoi(v[2]), c > 3 ? atoi(v[3]) : 0, c > 4 ? atoi(v[4]) : 1, L == 5); return 0; }
+    if (L >= 4) { if (c > 5) SHOW = atoi(v[5]); four(atoi(v[2]), c > 3 ? atoi(v[3]) : 0, c > 4 ? atoi(v[4]) : 1, L == 5); return 0; }
     G = atoi(v[2]); int N = c > 3 ? atoi(v[3]) : 0;
     Closure A{true}, M{false};
     vector<S> cur(LEFT, LEFT + 6);

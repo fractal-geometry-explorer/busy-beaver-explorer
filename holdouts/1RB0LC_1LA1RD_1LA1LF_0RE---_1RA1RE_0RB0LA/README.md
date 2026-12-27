@@ -1039,7 +1039,20 @@ again, about every 3 visits, and the right end grows without a rest.
 
 - *So* bunches that are not simple leave something at the right end, and each simple bunch has a chance to clear it. On random tapes that takes longer than in the run.
 - *The cases of the second way:* the four that worked had 2, 8, 1 and 33 simple bunches before them, the three that did not had none. The three walls before 80,958,279 have now been seen to come plain in the run too.
-- *Open:* an exact rule for one to four simple bunches, and a proof that clean stays clean.
+- *Open:* an exact rule for one to four simple bunches. That clean stays clean is proved in the next part.
+
+**A clean right end stays clean** (`lean/CleanEnd.lean`, proved in the kernel; `py/clean_end.py`, compared with the map on random rows).
+
+- *What one more wall does* (`Sends`, `Shown.front`). It runs over the tokens in pairs, x+1 y becomes x y+1 and 0 y stays, and new tokens come behind. In front of the end at rest it leaves 0 0, and the end
+  is busy for three visits. It goes wrong only if three tokens 0 are in line with it (0 0 in one pair, then 0), or if the wall before it is too close.
+- *Why the line matters* (`sent_out_of_line`). A pair is 0 0 behind a wall only if it was 0 0 before, and then the next token was not 0. So behind any wall there are no three tokens 0 in the *other* line. A wall sent an odd
+  number of tokens after the last one is in that other line and finds everything in order (`sends`).
+- *Theorem* (`stays_clean`). As long as the left end has the number 0, or the number 1 when an odd number of tokens has been taken since the last wall, every wall goes alone to the end at rest, and the tape is clean again
+  after every step. This ends only when two walls leave at once or one leaves in the wrong line. A start is any row of tokens without three tokens 0 in line, for example 1 1 1 ... (`tidy_ones`).
+- *The measured rule explained.* A simple bunch is just this: after an even rest 0.0 takes two tokens and the wall of 1.0 is in the right line, and so is the one of 1.1 after 0.2 if the rest is odd.
+  A step 2.0 sends two walls. A bunch 0.2 1.1 1.0 after an even rest is in the wrong line, which is how the second way begins.
+- *Compared.* 209 random rows, 8,902 steps and 516 walls: the map has the same number after each step. 20 rows were still clean after 400 steps; the others ended in one of the two ways.
+- *Not proved:* how a right end that is not clean gets clean again, and what two walls at once leave there.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch

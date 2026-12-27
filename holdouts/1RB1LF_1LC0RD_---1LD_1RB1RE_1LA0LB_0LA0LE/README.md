@@ -89,7 +89,34 @@ with N the long block. For example at step 547,364,700: `1^1 [19] 1^19 [13] 1^25
   The mark took 3 from the gap G when it came (h = G - 3), so M is 12a + 1 for G = 6a and for G = 6a + 1, and the run
   `[6b+1]` becomes the gap 6b, or 6b + 1 once the mark has moved on. So this rule alone keeps the remainders away from the ends; a gap that
   is 2 mod 3 has no such rule. Check: `py/step.py 0 160`, made-up lists with 6 to 8 gaps, visits in which the big block does not reach the
-  mark. Not proved.
+  mark.
+- **That rule is proved in Lean (26 December 2026).** `lean/OneNumber.lean`, theorem `one_number`, no `sorry`: each time the head comes in from the
+  right as `A> 1010` it leaves again to the right, in B or E, whatever is there. 2b+3 such turns do
+
+      W (10)^(g+3) (100)^(2b+2) (10)^h 100 (10)^(k+1) Z   ->   W' (10)^g 100 (10)^(6b+7) (100)^(2t+2) (10)^(k+2) Z
+
+  for h = 3t+1 and h = 3t+2, all sizes, and any row of gaps `(10)^n` and runs `(100)^(2r)` as Z and in W. W starts at the blank left end,
+  and only its first gap changes: it grows by 2. A gap `(10)^(n+1)` here is the number n of the list, a run `(100)^(2r)` the number `[6r+1]`,
+  the single `100` the mark `[2]`, which gives the rule above (this reading is not part of the theorem). The first turn makes a mark `110` and a new run, each of the next 2b+1 turns moves
+  one `100` from the old run into the gap, and only the last turn reaches the left end. The parts are proved by `py/number_rules.py` (`lean/NumberRules.lean`). The theorem
+  does not say how the big block sends the head in again; the next point does.
+- **The right end is proved too, up to one case (26 December 2026).** `lean/RightEnd.lean`: the head leaves the row in B (`1 B>`) or E (`101 E>`)
+  and comes back as `A> 1010`, and what stands to the right changes by a small table, for all sizes:
+
+  | right end | after B | after E |
+  |---|---|---|
+  | block, first form: `1^(6m+11) 011` | second form | second form |
+  | block, second form: `1^(6m+14)` | first form | a round ends |
+  | last gap `(10)^n 11` | one `10` fewer | gap with a flaw |
+  | gap with a flaw, `(10)^n 11 01010 1011` or `(10)^n 111 01010 11` | the other flaw (one `10` fewer every second time) | a round ends |
+
+  So the block keeps its length for as long as numbers of the row are rewritten (`number_with_block`, whole tapes with blank on both sides).
+  `lean/RoundEnd.lean`, theorem `round_end`, is the case "second form, E" with a last gap of at least 3: the 6m+14 ones become a last gap `(10)^(4m+10)`, with a
+  single `100` in front of it. The parts are proved by `py/number_rules.py end`; `py/check_right_end.py` compares the theorems with the plain machine.
+  `lean/NewBlock.lean` has the other round end, where a gap with a flaw turns into the next block, in two of its six cases (three remainders of the
+  gap mod 3, two forms): behind a row that ends in a run, `(10)^(3a+4) 11 01010 1011` and `(10)^(3a+3) 111 01010 11` both become the block `1^(6a+14)`, and the run
+  gets a new mark. So a block of 6m+14 ones becomes a gap of 4m+10 pairs, and n pairs become a block of about 2n ones: 4/3 per round. In the other four cases a second
+  mark appears inside the new block (the real run meets such a case at step 346,890). These cases, and rows with more than one mark, are not done.
 - **Small numbers matter exactly (heuristic).** `c/redraw.cpp` redraws all long stretches `1^n`, `(10)^n`, `(100)^n` on the
   tape again and again during a run, keeping remainders (mod 6, 6 and 2). With numbers kept exactly only below 7, 6 and 3,
   45 runs halt in 8.9·10^10 steps. Below 13, 12 and 6: none in 8.5·10^10 steps (one run in five or six was stopped
@@ -112,7 +139,7 @@ with N the long block. For example at step 547,364,700: `1^1 [19] 1^19 [13] 1^25
   a few continuations that all seem safe. A proof would have to show this for all sizes of the numbers.
 
 What is left: exact rules for the steps of this table (they depend on where in the list the marks are when the block is used
-up), the rule at the left end, and a proof of the rule for one visit.
+up), the four cases of the round end that leave a second mark in the new block, and rows with several marks.
 
 ## A fast exact simulator, and no late halt (26 December 2026)
 

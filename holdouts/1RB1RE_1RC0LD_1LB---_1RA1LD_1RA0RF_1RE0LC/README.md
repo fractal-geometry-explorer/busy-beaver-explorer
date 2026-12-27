@@ -104,16 +104,61 @@ Open.
 - **Trusted (computed, `region/blockloss.py`):** for every region, a round started with k >= 2 words ends with
   k' >= k - 1.
 - **Heuristic:** it never halts (the precursor of the halt does not occur in 3.2·10^9 opportunities).
-- **Open:** the two global conditions left by the round lemma: the block never runs out, and no round reads back to
-  the left end of the region.
+- **Proved in Lean (kernel), `lean/LeftEnd.lean`, 26 December:** the machine halts from blank tape only if the block
+  runs out (`halts_block_empty`). See the section below.
+- **Open:** the one condition left: the block never runs out. (Until 26 December there was a second one, that no round
+  reads back to the left end of the region; it is no longer needed.)
   A second try (23 Dec) found no monotone quantity for either. For the block the missing statement is now about the
   round map alone: no region found, by exhaustive and adversarial search, makes the block fall more than 4 words
   (trusted searches, not a proof; in 3·10^7 rounds the fall is 4 on 68 occasions and never 5). See the last section of
   [`region/README.md`](region/README.md).
 
+## The machine halts only if the block runs out (26 December 2026)
+
+**Theorem** (`halts_block_empty`, `lean/LeftEnd.lean`, kernel, no hypothesis). If the machine halts from blank tape,
+then after step 3,313 there is the end of a round at which the tape does not end in the block word `0011`.
+
+The round lemma allowed one other way out, the head coming within 8 cells of the left end of the region. That way is
+now closed. From step 61 on the tape begins with the pairs `111`, and only two things can happen when the head walks
+onto the last pair of a left side `1111` (blank further left):
+
+    1111 <D  ->  11100001 B>   (115 steps)            1111 <B  ->  111000 E>   (49 steps)
+
+Again the tape begins with `111`. A left side made of bits only, of any length, can give the same two answers, so the
+automaton of `lean/RoundCert.lean` already covers them (`cov_D`, `cov_B`). Nothing has to be known about how deep a
+round reads.
+
+**Answers to visits.** Why this works: cut the tape left of the head between two pairs. The left part is entered only
+in state D or B and sends the head back only in state E or B, so all that matters of it is its list of answers. One
+more pair in front of the cut turns a list of visits into another list, by a rule with finitely many cases. The lists
+of answers of all left sides, of every length, lie in a set given by the last 4 visits (135 histories, an automaton
+with 13 states), and no halt occurs in it (`region/falls.py answers`, trusted; 3 visits are not enough).
+
+**The plan for the block fails.** On 23 December the open fact was reduced to a statement for every region: the block
+never falls more than 4 words. It is false. Building a tape pair by pair for a wanted list of answers gives
+
+- a region of 63 pairs on which a block of 20 words goes 20, 19, 18, 17, 16, 17, ... (four losses in a row, a pattern
+  that the notes list as never occurring);
+- a region of 184 pairs with 20, 19, 18, 17, 16, 15, 16, ... (five in a row).
+
+Both are run on the machine itself (`region/falls.py check`). With 4 words in the block the second region makes the
+machine halt after 62,635 steps, also with `111` put in front of it (`fall_halts`, `lean/FallTape.lean`, kernel). So
+bits, `111` at the left and a block of 4 words do not keep the machine from halting. A search for a fall of 6 found none
+(32 million cases, and a second run stopped after 28 minutes); whether falls have a limit is not known. A proof has to
+use what the run itself writes into the region, not a statement about all regions.
+
+```sh
+cd holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/region
+python3 falls.py check && python3 falls.py left && python3 falls.py answers           # 3 s
+python3 falls.py targets 5 30 > /tmp/t5.txt                                           # 30 s
+g++ -O2 -std=c++17 -o /tmp/fallsearch fallsearch.cpp
+/tmp/fallsearch 25000000 200 6 0.1 < /tmp/t5.txt                                      # a fall of 5: minutes, 6 GB
+```
+
 ## Next steps
 
-* Find the language of the words right of the head. They are built by only two processes: D moving left turns
+* The block: use the words the run itself writes (they avoid `100010` and `101010`, for example) to exclude long falls.
+* (Done by the round lemma.) Find the language of the words right of the head. They are built by only two processes: D moving left turns
   `0 1^m` (m ≥ 1) into `a a 1^(m-1)`, and E's returns (`<D a a`, `<D 1 b`, `<D 1 0`). The halt needs
   `0 1 1 <D` in front of `0` or `b` with no `b` to eat the two a's (`E> b a -> <D 1 b`), so the invariant has to say
   when a `b` stands in front; a context-free or counting description may be needed (regular n-gram ones fail).

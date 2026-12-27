@@ -106,7 +106,33 @@ stop block with at least 2). The three drains hold for any number of crossed blo
 head crosses at least one block before it turns. With an even last block the head turns in that block; overflow cannot happen then, and the other four are `rebuild_left_e`, `rebuild_e`, `unwall_e` and `merge_e`, each one symbolic run (26 December 2026). So every trip of the table is proved for every list it applies to.
 Overflow and the two rebuilds share `trip1_of_turn` (a way right that puts a separator 1 in front of every block and
 appends the new block of two copies), unwall and merge share `trip_of_turn` with the drains. The separators 1 are a second kind of marker: overflow and rebuild set them, and each is cleared the first time
-the counter reaches it, at the price of two copies instead of one. Checks:
+the counter reaches it, at the price of two copies instead of one.
+
+**Many drain trips at once** (`lean/Wrap.lean`, written by hand, 26 December 2026). Count the blocks from the right
+end, position 0 being the last block. The parities of the blocks at positions 0 to k-1 hide a binary number s: bit i
+is 1 when block i has the same parity as bit i-1 (bit -1 counts as 1). Lean proves that a plain drain trip adds 1 to
+s and stops at the position given by the number of trailing ones of s (`sig_upd`). Hence `drains`: if s + N < 2^k,
+then N drain trips in a row take the list to a closed form. The last block gains 3N copies, and the block at position
+q (1 to k) loses one copy for each of the numbers s, s+1, ..., s+N-1 with exactly q-1 trailing ones. The conditions
+are only on sizes: the last block has at least 2 copies, the blocks at positions 1 to k-1 keep at least 2 and the
+block at position k at least 1 throughout. With N = 2^k - 1 - s this is every drain of one wrap of the counter, up to
+the trip that reaches position k, so `py/far.py`'s closed-form jump is now a theorem. At the left end (`L` is a 1
+and blank tape) the trip after them is an overflow or a rebuild-left, by the parity of the first block;
+`wrap_overflow` and `wrap_rebuild_left` give drains and that trip as one rule.
+
+**Levels.** An overflow leaves every old block behind a separator 1, so the next wrap is not a plain run of
+drains. It splits into levels (`level`, same file): with the 1s cleared below block j, the counter runs on the lowest
+j blocks up to 2^j - 1, the next trip stops at the 1 in front of block j and clears it (`drain2` if block j is even,
+`drain_odd1` if odd; `clear_trip`), and the counter on j + 1 blocks is then exactly 0. After an overflow with k + 1
+blocks the stops are therefore levels 1, 2, ..., k of 1, 3, 7, ..., 2^k - 1 drains each (counting the clearing trip,
+2^(k+1) - 2 trips), then the left end again. On the abstract parities this was checked for k up to 4, and the raw
+run shows the same pattern, interrupted only by the rarer rebuild and merge trips. `levels` chains the levels by
+induction and `wrap` adds the trip at the left end; `wrap_next` (27 December 2026) is the whole wrap as one rule:
+from the shape right after an overflow or rebuild-left (last block 2 copies, every older block behind a 1) to the
+same shape after the next one, with one or two more blocks, and only drains and clearing trips in between. Its
+size condition is crude (every older block at least 2^(k+3) - 1 copies for k + 2 blocks; a level j costs a block at
+most 2^(j+1) copies), so in the real run, where the oldest blocks are small, it applies only to the first few wraps
+of a big list. Checks:
 
 - all 3,493 trips of the raw run in the first 3x10^7 steps follow the table (`py/trip_table.py run 3e7`: 3,391
   drain, 66 drain2, 5 drain-odd1, 8 overflow, 7 rebuild-left, 7 rebuild, 1 unwall, 8 merge);
@@ -200,7 +226,7 @@ meeting, and a proof would have to control it. All of this is measured, not prov
 ## Status
 
 Open. Lean: the halting configurations and no halt in 10^7 steps (`lean/Blank.lean`), the three sweep rules
-(`lean/Rules.lean`), and all eight trip rules of the list of blocks (`lean/Drain.lean`, for every list they apply to). C: no halt in 4*10^9 steps. The eight rules cover every trip of the run, and followed alone they
+(`lean/Rules.lean`), and all eight trip rules of the list of blocks (`lean/Drain.lean`, for every list they apply to). Any number of plain drain trips in a row, in closed form, and a whole wrap between two overflows or rebuilds at the left end when the blocks are large (`lean/Wrap.lean`). C: no halt in 4*10^9 steps. The eight rules cover every trip of the run, and followed alone they
 run 10^400 trips (`py/far.py`, closed-form jumps). One shape of the list halts. It is only reached after a rebuild
 next to a block that is empty or nearly empty; none of the 879 rebuilds of the first 10^100 trips is such, the
 closest had 6 and 9 copies there, and nothing proves it stays so. No invariant was found, and the drain rates say
@@ -211,9 +237,10 @@ why none is expected: a bad rebuild is a coincidence between two block sizes, ra
 - A halt needs a bad rebuild first (README, "No invariant, but one event to watch"). A lower bound on the block two
   places left of every rebuild, as a function of the trip number, would decide the machine; the drain rates are
   exact (block i from the right loses one copy every 2^i trips), the refills by rebuild are what is not bounded.
-- The first few blocks wear away over hundreds of decades of trips (README, "The left end"); a rule for one whole
-  wrap of the counter at the left end (overflow or rebuild-left, then the drains back to the front) would say
-  exactly how, and is the natural next lemma.
+- The first few blocks wear away over hundreds of decades of trips (README, "The left end"). The drains of one
+  wrap is now one rule (`wrap_next` in `lean/Wrap.lean`), but with a crude size condition. The sharp one is that
+  block q loses about 2^(k+1-q) copies per wrap; proving it needs a count of the numbers with q - 1 trailing ones in
+  a range (`D`), and then the rebuild, unwall and merge trips inside a wrap need their own levels.
 - Compare it with `1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA`, which looks like the same mechanism in base 4.
 
 ## Check

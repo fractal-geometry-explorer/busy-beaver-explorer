@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Same table as 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE (renamed, mirrored): a clock at the right end, block +2 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 3.64·10<sup>202</sup> steps, no halt. A halt can only come at a phase end. Lean (kernel): it halts exactly when the phase map of this table, shared by three holdouts, reaches a halt from state C."
+  "<b>The question is open.</b> Same table as 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE (renamed, mirrored): a clock at the right end, block +2 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 3.64·10<sup>202</sup> steps, no halt. A halt can only come at a phase end. Lean (kernel): it halts exactly when the phase map of this table, shared by three holdouts, reaches a halt from state C. The run now passes 10<sup>3,130</sup> steps. By computation, the word is the count itself written in blocks, and a halt needs a running sum over the blocks to fall back to about 3; it is 920 now and grows, so the machine almost surely never halts."
  ],
  "halting_odds": {
-  "asof": "25 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "not a number: only the word front at a failed tick matters, and its rule is not known",
-  "p_hunt": "not estimated (the fronts are not random)",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "The whole run is one map (Lean, no hypothesis). A halt can only come after a failed tick. There the stack never matters (0 halts in 360 redrawn stacks), and the first cells of the word decide: between an eighth and three fifths of all 8-cell fronts would halt, and the real fronts are 1 or 2 cells from one. The run passed all its failed ticks so far, so the fronts are not random draws.",
-  "proof": "A rule for which word fronts are left at a failed tick would decide it.",
-  "basis": "status claims 'One phase map for the three machines with this table' (kernel) and 'The phase map on this run' (computed, first 12 failed ticks)",
+  "asof": "27 December 2026",
+  "log10_p_ever": -279,
+  "p_ever": "about 10^-279 if the blocks of the word were independent draws; no bound is proved",
+  "p_hunt": "negligible",
+  "outlook": "probably never halts",
+  "route": "proof",
+  "target": "walk",
+  "model": "A block 1 x 1^(2j-1) 0 of the word weighs 2 - j. The failed tick K is the sum of the weights. In 1.9 million made-up words a phase end halts only if the sum from the far end falls to 3 or less. The mean weight is about +0.65 and the lowest sum in front of the digit part is now 920.",
+  "proof": "The binary digits of the count, which write the next blocks, never have runs of 0 long enough to pull the sum back down.",
+  "basis": "holdouts/R02-clock-word/README.md, section \"The word is the count, written in blocks\"; py/farend.py, c/farend.cpp",
   "confidence": "medium"
  },
  "claims": [
@@ -117,6 +117,24 @@
    "title": "The phase map on this run",
    "text": "In the first 12 failed ticks, 360 redrawn stacks gave no halt, so only the word matters. The word comes close: at each of the 12 events, 33 to 150 of the 256 possible first 8 cells would halt, and the real ones are 1 or 2 cells away from one of those. Five of the seven fronts seen would halt at one of the other events. All 28 map steps in the first 6&middot;10<sup>6</sup> steps match the plain run.",
    "where": "<code>holdouts/R02-clock-word/py/cwmodel.py</code>, <code>orbitcheck.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>3,130</sup> steps",
+   "text": "<code>farend.py</code> computes the word at a phase end from the word at its start without doing the trips one by one. It gives the same failed tick and the same next tick start as <code>cwmodel.py</code> wherever both were run, and follows the run from blank tape to the failed tick K = 10,400: more than 10<sup>3,130</sup> steps, no halt.",
+   "where": "<code>python3 holdouts/R02-clock-word/py/farend.py orbit 1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB--- 600 words.txt</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The word is the count, written in blocks",
+   "text": "Give the block <code>1 x 1^(2j−1) 0</code> of the word the weight 2 − j. At every phase start computed, the failed tick K is exactly the sum of the weights. Away from the front only <code>1110</code> and <code>1011101010</code> occur, and read as 1 and 0 they are the binary digits of the count plus 2. The far end of the word runs on its own; it was followed through 3,676 more phase ends without a halt.",
+   "where": "<code>holdouts/R02-clock-word/README.md</code>, <code>py/farend.py</code>, <code>c/farend.cpp</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "What a halt needs",
+   "text": "Among 1.9 million made-up words, a phase end halts only if the count of some end part of the word has at most 3 binary digits (none of about 1.27 million words with 4 or more). In this run the lowest such value in front of the digit part is now 920. If the blocks were independent draws, a fall that deep would have a chance of about 10<sup>-279</sup>. This is an estimate, not a proof.",
+   "where": "<code>c/farend.cpp random</code>"
   },
   {
    "level": "open",
@@ -217,6 +235,15 @@
     ]
    },
    {
+    "id": "count",
+    "eyebrow": "The count",
+    "heading": "The word is the count, written in blocks",
+    "html": [
+     "<p>Give a block <code>1 x 1^(2j−1) 0</code> of the word the weight 2 − j. The number K of the tick at which a phase ends is exactly the sum of these weights. Away from the front the word uses only two pieces, <code>1110</code> and <code>1011101010</code>; read as 1 and 0 they are the binary digits of the count plus 2. All of this is computed at every phase start, not proved.</p>",
+     "<p>With this the run was followed to K = 10,400, more than 10<sup>3,130</sup> steps, without a halt. In 1.9 million made-up words a phase end halts only if the sum, taken from the far end, falls to 3 or less somewhere. In this run its lowest value in front of the digit part is now 920. So the machine almost surely never halts. A proof has to show that the digits of the count, which look random, never pull the sum down that far.</p>"
+    ]
+   },
+   {
     "id": "related-machines",
     "eyebrow": "Family",
     "heading": "Related machines",
@@ -228,6 +255,6 @@
   ]
  },
  "family": "G12 word with two counters, 1RB?RF_1RC0RA_1LD1RB_1LE0LD_?L?0LB_0RB---",
- "summary": "Same table as 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE (renamed, mirrored): a clock at the right end, block +2 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 3.64·10<sup>202</sup> steps, no halt. A halt can only come at a phase end. Lean (kernel): it halts exactly when the phase map of this table, shared by three holdouts, reaches a halt from state C.",
+ "summary": "Same table as 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE (renamed, mirrored): a clock at the right end, block +2 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 3.64·10<sup>202</sup> steps, no halt. A halt can only come at a phase end. Lean (kernel): it halts exactly when the phase map of this table, shared by three holdouts, reaches a halt from state C. The run now passes 10<sup>3,130</sup> steps; the word is the count written in blocks, and a halt needs a running sum of block weights (now 920) to fall back to about 3.",
  "decision": "open"
 }

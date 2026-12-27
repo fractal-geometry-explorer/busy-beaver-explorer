@@ -45,6 +45,12 @@ The only halting transition is F0. `bbtools.ctl` finds closed tape languages (wi
 Deciders tried without success: `bbtools.ctl` with windows K = 2..6 (no closed language without halts), `ngramcps`
 with widths 2..6, plain and with `-H 2`, `-H 3`, `-U`.
 
+## Three cells at a time (26 December 2026)
+
+The whole machine is now a short map, left end included: between moves it stands in one state, and the next three cells decide what it does. It halts from blank tape if
+and only if that map some time finds the cells `010` (`halts_iff_C` in [`lean/Three.lean`](../1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/lean/Three.lean) of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC, kernel, stated for that table; this machine is it with the states renamed and mirrored).
+The table of the rules is in the [README](../1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/README.md) of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC.
+
 ## For later
 
 - Find a word set that makes the defect region regular (try `bbtools.explore tokens` with the 9-cell words and

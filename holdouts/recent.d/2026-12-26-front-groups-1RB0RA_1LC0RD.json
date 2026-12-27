@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: late in the run nothing close stands in front of a close group",
+ "text": "In 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB a group of three close units can halt only if close pairs stand in front of it. Early in the run that happens, with up to four pairs. From about 3.4·10^12 to 10^14 steps it never does: the units in front are all apart, a case already known not to halt while they stay apart. The machine stays open.",
+ "rests": "trusted computation for the census",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}

@@ -322,6 +322,36 @@ Open: a description of the right side that keeps itself true. It needs exact len
 g++ -O2 -o /tmp/gaplaw c/gaplaw.cpp && /tmp/gaplaw steer 22 80 311 && /tmp/gaplaw step 80 5
 ```
 
+## The complete list of right sides (26 December 2026)
+
+Computed, not a proof. Take the right side at each fresh left cell, for every left tape. In all trips from one fresh left cell to the next that we computed, the right side never got shorter (measured to its last `1`). So the right sides that can be reached with up to a given length can be listed completely by taking both values of each new left cell, instead of sampling left tapes.
+
+- **6,194,794 right sides have up to 38 cells, and none of them halts** before the next fresh cell. The number grows by a factor of about 1.57 per cell. That the list is complete rests on the observation that no trip shortens a right side. It was checked for every trip from a listed right side and from every word of up to 29 cells, and is not proved for longer ones that could come back.
+- **Any beginning shows up almost at once.** Every beginning of 12 to 26 cells that occurs in the list of up to 32 cells already occurs in a right side with at most 2 cells more. So the beginnings of a given length are known too: 659 of 18 cells in the row `goL`, 392 in the row `goR`.
+- **No exact finite rule shows.** Put two beginnings in one kind when the same cells can follow them. Looking only 2 cells ahead there are 7 kinds, 4 cells 19. Looking ahead as far as the list goes, their number roughly doubles with every 2 cells of length: 10, 19, 36, 65, 118 (beginnings of up to 6, 8, 10, 12 and 14 cells).
+
+**Is it true that no trip makes a right side shorter?** (27 December 2026) Not proved, but tested on every word, reachable or not. `rightlist trips` runs one trip from each word of up to 29 cells (1.6 billion trips): none is shorter afterwards. A search that changes long words step by step to break the claim (2.7 billion trips, up to 200 cells) found no exception either.
+
+*Why there is no short proof yet.* Only a wall `11` at the very end of the tape moves the last `1` inward for longer than one move, by one cell, when the head turns there. The natural proof would say that this happens at most once before the last `1` moves out again, which is enough, since the new left cell adds a cell. That is true for all words of up to 28 cells, and **false** at 29: from `01011101110101100110110011111` in the row `goL`, with a `0` as the new left cell, the last `1` moves in twice. In the 6 such trips at 29 cells, and in all the longer ones the search found, the head was then still at least 25 cells from the new left cell, and the last `1` moved out again on the way. Between the two moves there is a long irregular run. A weighted count of short pieces of the tape (up to 4 cells) that never falls does not exist either (linear programming).
+
+**Can a coarser set close?** `rightlist group` groups the beginnings by what can follow in the next 6 cells and by the last `H` gaps (exact up to a limit, then modulo 4), and reads the groups as an automaton. It tries every word of up to `LEN` cells that the automaton accepts for one trip, adds the results the automaton refuses, and repeats.
+
+| gaps remembered | beginnings up to | words up to | rounds | result |
+|---|---|---|---|---|
+| 1 | 28 | 30 | 6 | false halt |
+| 2 | 28 | 26 | 5 | nothing new, but 14% of the words still leak |
+| 2 | 32 | 32 | 18 | nothing new, but 7% of the words still leak |
+| 2 | 34 | 34 | 9 | false halt |
+| 3 | 34 | 34 | 17 | nothing new, but 15% of the words still leak |
+
+A false halt is a halt from a word that the automaton accepts but that is not reachable as far as the list shows. The leaks that remain sit deeper than the beginnings used. Remembering one more gap only moves the false halt to longer words, so 3 gaps are not a hopeful sign either. This speaks against a finite automaton of this kind, but does not exclude other finite descriptions.
+
+**What this leaves.** The rules of the section above must come from a relation between the gaps that no bounded memory holds. The complete list is the place to look for it, because it shows what is impossible and not only what was not seen.
+
+```sh
+g++ -O2 -o /tmp/rightlist c/rightlist.cpp && /tmp/rightlist list 38 && for p in 0 1 2 3; do /tmp/rightlist trips 29 $p; done && /tmp/rightlist group 36 34 6 34 2 12
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD/explainer.html`](../../pages/holdouts/1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD/explainer.html)

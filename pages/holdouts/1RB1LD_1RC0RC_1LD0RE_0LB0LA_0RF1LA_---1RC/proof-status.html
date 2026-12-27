@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 26 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -152,6 +152,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The window can eat a stream that looks like the real one</h3>
+        <p>The real left side and window at the turning point of step 1,014,413,205, followed by 241 cells of another stream, halt after 411,815 steps, whatever lies further left than the 419 cells written in the file. Every 24 neighbouring cells of that stream also occur in the real streams at steps 10<sup>9</sup>, 2&middot;10<sup>9</sup> and 3&middot;10<sup>9</sup> (checked by program). So a closed set that describes the stream only by words of up to 24 cells, and lets it get as short as 241 cells, cannot show that the machine never halts. The tape does not occur in the run, whose stream has had more than 18,000 cells since step 10<sup>9</sup>.</p>
+        <p class="where"><code>halts_eaten</code>, <code>lean/EatenStream.lean</code>; <code>py/eaten.py</code>, <code>c/eaten.cpp</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -227,6 +232,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The stream pulls a trip into step</h3>
         <p>Started at a random cell of the stream in a random state, the machine halts within 2 cells, turns back within 26, or reaches the right end exactly as the real trip does: 2,000 starts at each of three times, no other outcome. So a halt needs the stream itself to change, by a trip that turns back inside it.</p>
         <p class="where"><code>py/sync.py</code></p>
+      </div>
+      <div class="card">
+        <h3>The chance of a halt falls by a factor 10 for every 30 cells of stream</h3>
+        <p>With only the last M cells of the real stream kept, at 3,000 turning points after step 10<sup>9</sup>, the machine halts within 400,000 steps in 1,714 cases for M = 10, 296 for M = 40, 36 for M = 60, 13 for M = 80 and none for M = 100. Continued to the real length this gives about 10<sup>&minus;600</sup>.</p>
+        <p class="where"><code>c/turns.c</code>, <code>c/shortstream.cpp</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
