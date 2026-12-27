@@ -10,22 +10,23 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The machine's two bulk phases are proved in Lean for every length (<code>growth_phase</code>, <code>stall_phase</code> in <code>lean/Phase.lean</code>): they cannot halt. What is left is the short zone at the left end of the tape, which the head rewrites at the end of every phase; it is the only place a halt could happen, and its rule (as a function of the residue of the tape length) has not been worked out. Direct simulation follows 32 phases (1.5&middot;10<sup>10</sup> steps, length 104,205) without a halt.",
-  "A closed-set search with all remainders of the length allowed (13 November) found no halting class but did not close: the zone is not a finite engine."
+  "<b>The question is open.</b> The machine's two bulk phases are proved in Lean for every length (<code>growth_phase</code>, <code>stall_phase</code> in <code>lean/Phase.lean</code>): they cannot halt. What is left is the short zone at the left end of the tape, which the head rewrites in every round; it is the only place a halt could happen.",
+  "The rule for a whole round is now computed directly (27 December): the next zone depends only on the zone and on the length modulo 8. Followed this way, the real run makes 3,082,551 rounds without a halt, about 10<sup>1,085,600</sup> steps. The rule is checked against direct simulation, not proved.",
+  "The zone keeps coming back to a few short shapes, so it behaves like a random walk that starts again and again. Some zones do make the machine halt; the simplest, an empty zone with a length 1 mod 4, is proved in Lean (<code>pure_halts</code>). Whether the run can ever reach one is not known: 23 million random rounds and about 1.5 million rounds aimed at the richest zones met none."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "27 December 2026",
   "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
+  "p_ever": "about 1 if a halting zone can be reached and the length modulo 8 behaves like a fair die; 0 if none can be reached; which of the two holds is not known",
+  "p_hunt": "small",
   "outlook": "unknown",
   "route": "decode",
   "target": "unknown",
-  "model": "The two bulk phases are proved halt-free; a halt can only come from the short zone at the left end, whose successor depends on the residue of the length (a Collatz-like map on a growing structure), but the zone map is not decoded, so no hazard can be stated.",
-  "proof": "No random model yet.",
-  "basis": "none: status claims 'Whole phases, by induction' (Lean), 'No remainder class halts (sampled)', open zone question",
+  "model": "Each round maps (zone, length mod 8) to the next zone. With the remainder drawn at random the zone returns to a few short shapes again and again, and zones with k blocks other than 11 get about five times rarer for each extra block (one round in a million has 13). No halt in 23,303,853 random rounds, so the chance of a halt is below about 1.3*10^-7 per round (95%).",
+  "proof": "Rules on 4 or 5 neighbouring blocks, as learned from sampled zones, allow zones that halt. A round that starts with an empty zone halts for every length 1 mod 4 (proved). A proof needs a property of the whole zone.",
+  "basis": "c/round_map.cpp (real run and random rounds), c/zone_search.cpp (aimed search), c/local_rule.cpp (local rules), README 'Whole rounds in one step'",
   "confidence": "low"
  },
  "claims": [
@@ -138,9 +139,33 @@
    "where": "<code>c/good_words.cpp</code>"
   },
   {
+   "level": "kernel",
+   "title": "An empty zone halts for one length in four",
+   "text": "The tape <code>0^&infin; (110)^n 01 A&gt; 0^&infin;</code>, a round that starts with an empty zone, halts for every n = 4i+1: the growth phase eats all the units and the next sweep brings the head to state E on a 1. In the first 300,000 rounds of the run the first block of the zone always has a length divisible by 3, so an empty zone does not occur there; nothing here shows that it cannot occur later.",
+   "where": "<code>pure_halts</code>, <code>lean/PureHalt.lean</code> (written by <code>py/gen_pure.py</code>)"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in 3,082,551 rounds, about 10<sup>1,085,600</sup> steps (whole rounds in one step)",
+   "text": "From the start of a round, 0<sup>&infin;</sup> Z (110)<sup>n</sup> 01 A&gt;, the next zone Z&prime; and n&prime; = (3n+k)/2 depend on Z and n mod 8. <code>round_map</code> replaces n and every long block or long repeat in Z by a small number with the same remainder, simulates the round from that small tape, finds the slope for each replaced number with one more simulation, and accepts the result only if a further simulation with all of them raised agrees. On the real run, remainders modulo 8 were always enough. It reproduces the zones and lengths of all 17 rounds of a direct run from blank tape (6.4&middot;10<sup>9</sup> steps, n = 35 to 23,150) and 3,491 more rounds simulated in full, 74 of them with a long block in the zone. After 3,082,551 rounds n has 1,803,182 binary digits; a run to length n costs about 12n<sup>2</sup> steps. The extrapolation is checked numerically, not proved.",
+   "where": "<code>c/round_map.cpp</code> (<code>./round_map real 540 \"6 3\" 35</code>)"
+  },
+  {
+   "level": "heuristic",
+   "title": "The zone returns to short shapes; no halt in 23 million random rounds",
+   "text": "With n mod 8 drawn at random every round, three walks of 7.8 million rounds each (23,303,853 in all) met no halt. In 62% of the rounds the zone has at most three blocks other than <code>11</code>; each extra block makes a zone about four to five times rarer. A search over the zones that can really be reached, taking the richest first (up to 33 such blocks), met no halt either in about 1.5 million rounds.",
+   "where": "<code>c/round_map.cpp</code> (<code>rand</code>), <code>c/zone_search.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Rules on up to 5 neighbouring blocks do not exclude a halt",
+   "text": "Collect the pieces of K neighbouring blocks (lengths above 14 taken modulo 3) that occur in zones, starting from zones the walk reaches and adding the pieces that rounds produce. For K = 4 and K = 5 a targeted search finds zones made only of collected pieces whose next round halts, for example (K = 5) blocks 12 5 11 5 11, fifteen times 2, 3 2 8 5 17 2 2 6 20 12 with n = 0 mod 8. None of these zones is known to be reachable from blank tape. So a proof that the machine never halts cannot rest on these collected pieces alone.",
+   "where": "<code>c/local_rule.cpp</code>"
+  },
+  {
    "level": "open",
    "title": "The zone and the halting question",
-   "text": "A halt needs the right-moving zigzag (states A, B, C, E, F) to find <code>1 1</code> where the 3-periodic tape has its 0; in the body the proved rules exclude it. The zone at the left end (a few walls such as <code>1110</code> and runs of ones, rewritten at each phase end, depending on how the front arrives, i.e. on the residue of the length) is not decoded, so whether it can ever present that pattern is open.",
+   "text": "A halt needs the right-moving zigzag (states A, B, C, E, F) to find <code>1 1</code> where the 3-periodic tape has its 0; in the body the proved rules exclude it. The next zone is now computable from the zone and the length modulo 8, and zones that halt exist, but whether the run from blank tape can reach one is open.",
    "where": "README, &ldquo;For later&rdquo;"
   }
  ],
@@ -149,11 +174,17 @@
   "holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/lean/check.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA 1000000000",
   "PYTHONPATH=tools/py python3 holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/py/gen_rules.py     # regenerates lean/Rules.lean",
-  "holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/lean/check_big.sh"
+  "holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/lean/check_big.sh",
+  "g++ -O2 -o round_map holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/c/round_map.cpp -lgmpxx -lgmp && ./round_map check 1 45 && ./round_map real 60 \"6 3\" 35     # needs libgmp-dev"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "10<sup>1,085,600</sup> steps",
+    "text": "No halt in 3,082,551 rounds, each computed in one step from the zone and the length modulo 8 (checked against direct simulation, not proved)."
+   },
    {
     "level": "trusted",
     "value": "1.37&middot;10<sup>22,057</sup> steps",
@@ -221,7 +252,9 @@
     "eyebrow": "Does it halt?",
     "heading": "Only the zone could stop it",
     "html": [
-     "<p>The machine stops only in state E reading a 1, that is when the right-moving zigzag, coming out of C on a 1, finds a second 1 right after it. In the 3-periodic body the cell after is always the 0 of a <code>110</code>, which is what the proved phase rules say. So a halt can only come from the zone. The zone changes in a way that depends on how the front arrives, which depends on the residue of the tape length: the same zone word has been seen to lead to different successors (for instance <code>1110 (110)^5 1110</code> at lengths 371 and 69,473). This is the shape of a Collatz-like problem, but its rule has not been extracted, so the question is open and no heuristic estimate is given yet.</p>"
+     "<p>The machine stops only in state E reading a 1, that is when the right-moving zigzag, coming out of C on a 1, finds a second 1 right after it. In the 3-periodic body the cell after is always the 0 of a <code>110</code>, which is what the proved phase rules say. So a halt can only come from the zone.</p>",
+     "<p>One round (a growth phase and a stall phase) turns the zone into the next zone, and the result depends only on the zone and on the length modulo 8. That makes it possible to compute a whole round in one step. The real run has been followed for 3,082,551 rounds this way, about 10<sup>1,085,600</sup> steps, without a halt.</p>",
+     "<p>The zone does not build up. It keeps falling back to a few short shapes, such as <code>1110</code> alone, and long complicated zones are rare. Some complicated zones do make the machine halt in the next round. If the run can reach one of them, it should halt some day, though far beyond any simulation; if it cannot, it runs forever. Which of the two holds is open. The simplest one is the empty zone: the tape <code>(110)<sup>n</sup> 01</code> halts whenever n is one more than a multiple of 4, which is proved in Lean. Simple rules on up to five neighbouring blocks of the zone still allow a zone that halts.</p>"
     ]
    },
    {

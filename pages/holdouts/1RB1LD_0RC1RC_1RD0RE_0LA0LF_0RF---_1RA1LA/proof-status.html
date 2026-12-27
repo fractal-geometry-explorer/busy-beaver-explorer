@@ -83,13 +83,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The machine's two bulk phases are proved in Lean for every length (<code>growth_phase</code>, <code>stall_phase</code> in <code>lean/Phase.lean</code>): they cannot halt. What is left is the short zone at the left end of the tape, which the head rewrites at the end of every phase; it is the only place a halt could happen, and its rule (as a function of the residue of the tape length) has not been worked out. Direct simulation follows 32 phases (1.5&middot;10<sup>10</sup> steps, length 104,205) without a halt.</p>
-      <p>A closed-set search with all remainders of the length allowed (13 November) found no halting class but did not close: the zone is not a finite engine.</p>
+      <p><b>The question is open.</b> The machine's two bulk phases are proved in Lean for every length (<code>growth_phase</code>, <code>stall_phase</code> in <code>lean/Phase.lean</code>): they cannot halt. What is left is the short zone at the left end of the tape, which the head rewrites in every round; it is the only place a halt could happen.</p>
+      <p>The rule for a whole round is now computed directly (27 December): the next zone depends only on the zone and on the length modulo 8. Followed this way, the real run makes 3,082,551 rounds without a halt, about 10<sup>1,085,600</sup> steps. The rule is checked against direct simulation, not proved.</p>
+      <p>The zone keeps coming back to a few short shapes, so it behaves like a random walk that starts again and again. Some zones do make the machine halt; the simplest, an empty zone with a length 1 mod 4, is proved in Lean (<code>pure_halts</code>). Whether the run can ever reach one is not known: 23 million random rounds and about 1.5 million rounds aimed at the richest zones met none.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -145,6 +146,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The sweep transducers are exact</h3>
         <p>Lean checks each of the 21 rightward and 15 leftward transitions learned from the first 3&middot;10<sup>8</sup> steps against the table (<code>sweepR_ok</code>, <code>sweepL_ok</code>) and proves that every path of either transducer is the machine's run across the word it reads, in every tape around it: the head crosses the two ends of the word in the states the path's first and last crossing sequences list, and the word ends as the path's output (<code>sweepR_run</code>, <code>sweepL_run</code>). 13 cycles are stated as block rewrites <code>u<sup>k</sup></code> &rarr; <code>v<sup>k</sup></code> for every k, for example <code>011</code> &rarr; <code>111</code> (rightward, <code>cycleR_1</code>); <code>111</code> &rarr; <code>101</code> (leftward, <code>rewriteL_1</code>). The turns are exact as well: 1 turn tiles for sweeps arriving rightwards and 1 for sweeps arriving leftwards cover all 25,419 turns between two long sweeps in that run (<code>turnR_ok</code>, <code>turnL_ok</code>), and a sweep, a turn tile and the sweep back are proved to be one run of the machine that never passes the turning cell (<code>excursionR_run</code>, <code>excursionL_run</code>). Not proved: that the run from blank tape only makes sweeps and turns of these tables. A proof of that would show the machine never halts, because no table entry contains the halting instruction.</p>
         <p class="where"><code>lean/Transducers.lean</code> (written by <code>tools/sweep-transducer/leangen.py</code>), <code>tools/lean/TM/Tiling.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>An empty zone halts for one length in four</h3>
+        <p>The tape <code>0^&infin; (110)^n 01 A&gt; 0^&infin;</code>, a round that starts with an empty zone, halts for every n = 4i+1: the growth phase eats all the units and the next sweep brings the head to state E on a 1. In the first 300,000 rounds of the run the first block of the zone always has a length divisible by 3, so an empty zone does not occur there; nothing here shows that it cannot occur later.</p>
+        <p class="where"><code>pure_halts</code>, <code>lean/PureHalt.lean</code> (written by <code>py/gen_pure.py</code>)</p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -202,6 +208,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Whenever the head arrives at the blank right end, the tape is a word w followed by <code>01</code> or <code>11</code>, where the first run of ones in w (and every run after <code>00</code>) has a length divisible by 3 and every other run has length 0 or 2 mod 3. This holds at every arrival from step 100 to step 10<sup>8</sup>. From all 25,223,775 tapes built on such words of up to 46 cells, no halt comes before the next arrival. But 63 of 12,000,000 random longer words with the property halt within six trips (the shortest found has 90 cells), so this property alone cannot prove that the machine never halts.</p>
         <p class="where"><code>c/good_words.cpp</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in 3,082,551 rounds, about 10<sup>1,085,600</sup> steps (whole rounds in one step)</h3>
+        <p>From the start of a round, 0<sup>&infin;</sup> Z (110)<sup>n</sup> 01 A&gt;, the next zone Z&prime; and n&prime; = (3n+k)/2 depend on Z and n mod 8. <code>round_map</code> replaces n and every long block or long repeat in Z by a small number with the same remainder, simulates the round from that small tape, finds the slope for each replaced number with one more simulation, and accepts the result only if a further simulation with all of them raised agrees. On the real run, remainders modulo 8 were always enough. It reproduces the zones and lengths of all 17 rounds of a direct run from blank tape (6.4&middot;10<sup>9</sup> steps, n = 35 to 23,150) and 3,491 more rounds simulated in full, 74 of them with a long block in the zone. After 3,082,551 rounds n has 1,803,182 binary digits; a run to length n costs about 12n<sup>2</sup> steps. The extrapolation is checked numerically, not proved.</p>
+        <p class="where"><code>c/round_map.cpp</code> (<code>./round_map real 540 "6 3" 35</code>)</p>
+      </div>
+      <div class="card">
+        <h3>Rules on up to 5 neighbouring blocks do not exclude a halt</h3>
+        <p>Collect the pieces of K neighbouring blocks (lengths above 14 taken modulo 3) that occur in zones, starting from zones the walk reaches and adding the pieces that rounds produce. For K = 4 and K = 5 a targeted search finds zones made only of collected pieces whose next round halts, for example (K = 5) blocks 12 5 11 5 11, fifteen times 2, 3 2 8 5 17 2 2 6 20 12 with n = 0 mod 8. None of these zones is known to be reachable from blank tape. So a proof that the machine never halts cannot rest on these collected pieces alone.</p>
+        <p class="where"><code>c/local_rule.cpp</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -215,12 +231,17 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At 10^9 steps the 19998 visits to the tape ends show 32 different kinds of change (6 of them first seen in the second half); the 10 most common cover only 100%. A visit often changes the tape far from the end the head came from (32% of visits change a word in the far half; median 3 words changed, 90th percentile 5): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The accelerated run (rleaccel_rec, setting 6b) reached about 10^257 steps; between its phase starts there are 127 kinds of change in 127 phases. Commonest kinds: R-end visits D→D (5666 times): x0 at N6 → x0 − 1; x1 at N5 → x2 + 9; x2 at N3 → 3, rewriting b^* 0 to nothing at N1 | R-end visits D→D (5661 times): x0 at N4 → x0 − 3; x1 at N3 → 5; x2 at N1 → x1 + 3; z0 → 3, rewriting nothing to b^* 0 at N0 | R-end visits A→A (4314 times): x0 at N4 → x0 − 1; x1 at N3 → y0 + 12, rewriting 0 b^* to nothing at N2.</p>
         <p class="where"><code>holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
       </div>
+      <div class="card">
+        <h3>The zone returns to short shapes; no halt in 23 million random rounds</h3>
+        <p>With n mod 8 drawn at random every round, three walks of 7.8 million rounds each (23,303,853 in all) met no halt. In 62% of the rounds the zone has at most three blocks other than <code>11</code>; each extra block makes a zone about four to five times rarer. A search over the zones that can really be reached, taking the richest first (up to 33 such blocks), met no halt either in about 1.5 million rounds.</p>
+        <p class="where"><code>c/round_map.cpp</code> (<code>rand</code>), <code>c/zone_search.cpp</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>The zone and the halting question</h3>
-        <p>A halt needs the right-moving zigzag (states A, B, C, E, F) to find <code>1 1</code> where the 3-periodic tape has its 0; in the body the proved rules exclude it. The zone at the left end (a few walls such as <code>1110</code> and runs of ones, rewritten at each phase end, depending on how the front arrives, i.e. on the residue of the length) is not decoded, so whether it can ever present that pattern is open.</p>
+        <p>A halt needs the right-moving zigzag (states A, B, C, E, F) to find <code>1 1</code> where the 3-periodic tape has its 0; in the body the proved rules exclude it. The next zone is now computable from the zone and the length modulo 8, and zones that halt exist, but whether the run from blank tape can reach one is open.</p>
         <p class="where">README, &ldquo;For later&rdquo;</p>
       </div>
     </div>
@@ -231,7 +252,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA 1000000000
 PYTHONPATH=tools/py python3 holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/py/gen_rules.py     # regenerates lean/Rules.lean
-holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/lean/check_big.sh</code></pre>
+holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/lean/check_big.sh
+g++ -O2 -o round_map holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/c/round_map.cpp -lgmpxx -lgmp &amp;&amp; ./round_map check 1 45 &amp;&amp; ./round_map real 60 &quot;6 3&quot; 35     # needs libgmp-dev</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/status.json</code>; edit that file and rebuild rather than editing this page.</p>
