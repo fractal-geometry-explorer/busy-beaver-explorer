@@ -73,6 +73,10 @@ ones left over and a block `0 1 1` that is not the last block, where all halts l
 (kernel). So if the orbit of `phi` from PS(11, [6]) never meets the uncovered shape, this machine does not halt; the orbit
 stays covered for 30,000 phases (`holdouts/1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---/py/phimap.py`). The condition is not proved.
 
+**No halt in the first 10^114,345,000 steps (27 December 2026).** Proved in Lean for all four machines of this table, by leaps
+over 2^27 phases of the counter (`long17454` in `holdouts/1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---/lean/LeapRun.lean`;
+the last evaluation trusts the compiler). See [that README](../1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---/README.md).
+
 ## Pages
 
 - [`pages/holdouts/1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA/explainer.html`](../../pages/holdouts/1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA/explainer.html)

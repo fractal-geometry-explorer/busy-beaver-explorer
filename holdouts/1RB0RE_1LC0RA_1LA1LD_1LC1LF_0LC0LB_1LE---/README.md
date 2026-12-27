@@ -320,6 +320,19 @@ prefix of that word is compatible with both answers (`dense9`); the model says y
 beyond any computation (a phase multiplies the run time by about 7, so 100 times more compute buys about 2.4
 phases). Neither a halt nor a proof of non-halting is in reach with known methods.
 
+### Leaps over 2^d phases (27 December 2026)
+
+`lean/Leap.lean` (kernel): by `orbG_shift`, 3^n z more ones at a phase start give 8^n z more after n phases, with the same
+tails. So `leap` makes 2^d phases by splitting the counter as `y + 3^n z`, with n half of the phases, and working on y
+only (`leap_spec`). The time needed grows about in step with the number of digits. With the time of the rounds
+(`rounds_time`: j rounds take at least 12 j^2 steps) the four machines of this table get
+
+> **no halt in the first 10^114,345,000 steps** (`long103424`, `long17454`, `long58362`, `long104936` in
+> `lean/LeapRun.lean`; 2^27 = 134,217,728 phases each).
+
+That evaluation is `native_decide`, which trusts the compiler (`lean/check_big.sh`, about seven minutes for the four). It
+bounds the halting time and decides nothing: a halt is expected only after about 10^38 phases.
+
 ## Computed (not proved)
 
 - `py/tails.py` (about ten minutes): the free-residue search and the random-residue runs above.
