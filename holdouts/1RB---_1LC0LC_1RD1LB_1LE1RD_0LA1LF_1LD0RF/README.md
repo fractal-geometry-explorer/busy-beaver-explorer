@@ -16,8 +16,9 @@ bbchallenge id 130302.
 **Open; block rules and the halting pattern proved (Lean, kernel), strong evidence that it never halts.** The
 counter itself (a chain of base-4 units that gains new top digits) is described from the run, not proved.
 **Odd runs (27 December 2026, Lean):** if the machine halts, then at some step after 2·10^8 at most two blocks of 1s
-lie right of the head cell, that is, the head has come back to the last block `1^10` of the tape. What is left is
-to show that the counter never sends the head that far again.
+lie right of the head cell, that is, the head has come back to the last block `1^10` of the tape. The counter does
+send it there at a top-level overflow (the last one at step 193,765,310; the next at about 1.37·10^15 by
+`py/units.py`, below), so this settles the run between overflows; the overflows themselves are still open.
 
 ## What it does
 
@@ -74,12 +75,15 @@ unit, which rebuilt the end of the chain); since then new units appear at the en
   automaton to a dead state. Lean runs the machine 2·10^8 steps from blank tape, computes the set of abstract
   configurations from there (41,118 of them; automata of 1,087 and 1,491 states) and checks that it is closed and has
   no halt, except at exits, where the head is near the right end. A table check turns the exits into "at most two
-  blocks of 1s right of the head cell". So the halting question is now only whether a carry of the counter ever
-  reaches the last block again (it last did at step 193,765,310). Searches that look only at a window of cells or
-  blocks around the head do not close: the gaps of three or more 0s they allow do lead to halts.
+  blocks of 1s right of the head cell". That happens at a top-level overflow of the counter: the last one was at
+  step 193,765,310 (the closest approach since then, up to 3·10^9, is 68 cells from the end, at step 245,554,456),
+  and `py/units.py` puts the next at step 1,368,863,940,823,250. So between overflows the machine cannot halt, and
+  what remains is the overflow: the carry into the end stretch, the blank stretches it leaves (2,464 zeros, an even
+  run, in front of the new counter) and the nested counters after it. Searches that look only at a window of cells
+  or blocks around the head do not close: the gaps of three or more 0s they allow do lead to halts.
   (`lean/check.sh` takes about 4 minutes for these two files; 25 s with compiled code.)
-- **Missing for a decision** (before the odd-run result; (2) is now reduced to keeping the head away from the right
-  end): (1) the round rules for a chain of units of any length: the four phases of a digit,
+- **Missing for a decision** (written before the odd-run result, which now covers (2) between top-level
+  overflows): (1) the round rules for a chain of units of any length: the four phases of a digit,
   the carry through the stretch between two units, and the birth of a new unit at the end of the chain; (2) an
   invariant closed under them (a regular description of the chain with its cell parity should do: block lengths
   seen after step 6·10^4 are bounded) that excludes `1 0^4 B> 1`; (3) the start: the run up to step 193,799,086,
