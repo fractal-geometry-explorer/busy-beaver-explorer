@@ -40,12 +40,20 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 .rib div b{display:block;font-weight:600}.rib div small{display:block;font-weight:400;font-size:11px;opacity:.85;word-break:break-all}
 .ans{font-size:clamp(20px,2.6vw,26px);font-weight:800;margin-top:8px}
 .rule{font-size:clamp(18px,2.2vw,22px);line-height:1.5}
-.nav{display:flex;gap:18px;overflow-x:auto;padding-block:10px;font-size:14px;border-bottom:1px solid var(--ln)}
-.nav a{color:var(--mut);flex:none;text-decoration:none}.nav a:hover{color:var(--ink)}
+.toc{position:fixed;top:0;left:0;bottom:0;width:236px;box-sizing:border-box;background:var(--bg);border-right:1px solid var(--ln);padding:58px 14px 20px;overflow-y:auto;transform:translateX(-100%);transition:transform .25s ease;z-index:50;display:flex;flex-direction:column;gap:2px;font-size:14px}
+.toc .toch{margin:0 0 6px 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:700}
+.toc a{color:var(--mut);text-decoration:none;padding:5px 8px;border-radius:6px;line-height:1.35}.toc a.sub{padding-left:22px;font-size:13px}.toc a:hover{color:var(--ink);background:var(--pan)}.toc a.on{color:var(--ink);font-weight:700;background:var(--pan)}
+.tocbtn{position:fixed;top:10px;left:10px;z-index:60;font:600 14px/1 "Libre Franklin",system-ui,sans-serif;padding:9px 12px;border-radius:8px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);cursor:pointer;min-height:0;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+body.tocopen .toc{transform:none}.tocveil{display:none}
+@media(max-width:1199px){body.tocopen .tocveil{display:block;position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:40}}
+@media(min-width:1200px){body{transition:padding-left .25s ease}body.tocopen{padding-left:236px}}
+header.band{padding-top:52px}[id]{scroll-margin-top:56px}
 </style>
+<button class="tocbtn" id="tocbtn" aria-controls="toc" aria-expanded="false"><span aria-hidden="true">☰</span> Contents</button>
+<nav class="toc" id="toc" aria-label="Sections"><p class="toch">Contents</p><a href="#rule">The rule</a><a href="#digits">Last digits</a><a href="#third">Dividing by 3</a><a href="#slots">Slots</a><a href="#machine">Few-slot machine</a><a href="#readout" class="sub">Reading out the answer</a><a href="#pack">Packing</a><a href="#memory">Slots as memory</a><a href="#program">The program</a><a href="#compile">Compile your own</a><a href="#logspace">Log space</a><a href="#steer">Steering</a><a href="#swap">One swap</a><a href="#merge" class="sub">Merging</a><a href="#status">What it proves</a></nav>
+<div class="tocveil" id="tocveil"></div>
 <header class="band" style="padding-bottom:12px">
 <div class="w">
-<nav class="nav" aria-label="Sections"><a href="#rule">The rule</a><a href="#digits">Last digits</a><a href="#third">Dividing by 3</a><a href="#slots">Slots</a><a href="#machine">Few-slot machine</a><a href="#pack">Packing</a><a href="#memory">Slots as memory</a><a href="#program">The program</a><a href="#compile">Compile your own</a><a href="#logspace">Log space</a><a href="#steer">Steering</a><a href="#swap">One swap</a><a href="#status">What it proves</a></nav>
 <div class="hero" id="rule" style="margin-top:26px">
 <div>
 <h1>A Collatz number that runs a program</h1>
@@ -956,5 +964,13 @@ hero();twins();wNew();mdraw();lsdraw();fdraw();ddraw();dinv();dmap();newLine();s
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#hx,#tx,#tk').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>(()=>{const b=document.body,btn=document.getElementById('tocbtn'),toc=document.getElementById('toc');
+const set=o=>{b.classList.toggle('tocopen',o);btn.setAttribute('aria-expanded',o);btn.innerHTML=o?'<span aria-hidden="true">✕</span> Close':'<span aria-hidden="true">☰</span> Contents'};
+set(matchMedia('(min-width:1200px)').matches);
+btn.addEventListener('click',()=>set(!b.classList.contains('tocopen')));document.getElementById('tocveil').addEventListener('click',()=>set(false));
+toc.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{if(!matchMedia('(min-width:1200px)').matches)set(false)}));
+const links=[...toc.querySelectorAll('a')],tg=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+const upd=()=>{let cur=null;for(const t of tg){if(t.getBoundingClientRect().top<innerHeight*0.3)cur=t}links.forEach(a=>a.classList.toggle('on',cur&&a.getAttribute('href')==='#'+cur.id))};
+addEventListener('scroll',upd,{passive:true});upd()})()</script>
 </body>
 </html>
