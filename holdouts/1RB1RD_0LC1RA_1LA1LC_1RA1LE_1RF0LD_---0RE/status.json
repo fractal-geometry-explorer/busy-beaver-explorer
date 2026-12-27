@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its tape is always an alternating block <code>(10)^x</code> next to a solid block <code>1^y</code>, and the machine moves cells between them by doubling, like its near-twin <code>1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE</code>. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 24 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; an exact macro simulator finds no halt in the first 10<sup>15</sup> steps. Lean proves both phase rules (below) for all sizes.",
+  "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; an exact macro simulator finds no halt in the first 10<sup>15</sup> steps. Lean proves both phase rules (below) for all sizes. Counting the steps of the phase map, Lean proves no halt in the first 2&middot;10<sup>27</sup> steps (<code>no_halt_long</code>, <code>native_decide</code>).",
   "<b>What Lean proves.</b> The whole phase map, every case for all sizes (E(x, z) = <code>E&gt;0 (10)^x 1^z</code>, A(x, y) = <code>(10)^x 1^y A&gt;0</code> and the bounce frame Q(m, j, t) = <code>(10)^m 1 D&gt;0 0 (1010)^j 1^t</code>), and <code>halts_iff</code>: the machine halts from blank tape if and only if the map, iterated from A(0, 0) (the blank tape), reaches E(x, 0) or E(x, 1). By <code>native_decide</code> the first 10<sup>8</sup> phases (about 4.1&middot;10<sup>21</sup> machine steps) do not. Lean also proves that the <em>even</em> phases lead only to even phases or to an all-ones tape, and checks, for every all-ones tape of length n &lt; 10<sup>5</sup>, that its run halts before the next even phase or all-ones tape exactly when n is 3 or 28&middot;2<sup>k</sup> &minus; 2k &minus; 13 (15, 41, 95, 205, &hellip;). <code>lean/Fatal.lean</code> proves that list for every n, by the kernel (<code>ones_fatal_all</code>, <code>ones_safe_all</code>), and <code>lean/Ones.lean</code> puts this together (<code>halt_needs_ones</code>, strong induction on the number of phases): the machine halts from blank tape if and only if its run reaches an all-ones tape of fatal length. What is not proved: that the run never lands on a fatal length.",
   "<b>Where a halt would come from.</b> F0 halts, and F is entered only from E0: the machine halts only when E stands at the left end with at most one 1 after the alternating block. Probing every two-block tape with x, y &lt; 150, a parity rule keeps that from happening except right after the tape has become all ones; from <code>1^n A&gt;0</code> it halts exactly for n = 3, 15, 29, 41, 95, 205 (n &le; 400), the list n = 28&middot;2<sup>k</sup> &minus; 2k &minus; 13 plus 3 and 29.",
   "<b>Why it has not halted.</b> All-ones moments are rare: in the first 10<sup>9</sup> steps the tape was <code>1^n A&gt;0</code> at n = 4, 10, 58, 81, 278 and 634, and between 10<sup>9</sup> and 10<sup>15</sup> steps only at n = 5881, 9702, 12113, 28074, 29561 and 405562. None is in the list. The machine very probably never halts, but nothing here proves it.",
@@ -116,6 +116,12 @@
    "where": "<code>lean/Phases.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 2&middot;10<sup>27</sup> steps",
+   "text": "<code>lean/Cost.lean</code> (kernel) gives each phase of the map a lower bound for its steps: one bounce over j words of 1010 takes exactly 8j + 10 steps (the piece <code>pc_round</code>), so a phase of b bounces takes their exact sum (<code>q_rounds_eq</code>), and every other phase at least 0 (<code>next_cost</code>). <code>runC</code> iterates the map from A(0, 0) (the blank tape) and adds the costs; <code>runs_of_reachesT</code> turns the total into a run of the machine with that many steps and no halt. <code>no_halt_long</code> in <code>lean/Long.lean</code> checks by <code>native_decide</code> that 8&middot;10<sup>9</sup> phases total at least 2&middot;10<sup>27</sup> steps (<code>lean/check_long.sh</code>, compiled code, about 25 minutes).",
+   "where": "<code>no_halt_long</code>, <code>lean/Long.lean</code>; <code>lean/Cost.lean</code>"
+  },
+  {
    "level": "kernel",
    "title": "The parity classes",
    "text": "<code>even_next</code>: the even phases (E(x, z) with z even and z &ge; 2, A(x, y) with x &ge; 1 and y even, Q(m, j, t) with t even) lead only to even phases or to an all-ones tape. So from an even phase the machine cannot halt before the tape is next all ones (<code>even_safe</code>).",
@@ -185,6 +191,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE/lean/check.sh",
+  "holdouts/1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE/lean/check_long.sh    # no_halt_long, about 25 minutes",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE 1000000000",
   "gcc -O2 -o mrun holdouts/1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE/c/mrun.c && ./mrun 1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE 2 1000000000000",
   "python3 holdouts/1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE/py/doubling.py check"
