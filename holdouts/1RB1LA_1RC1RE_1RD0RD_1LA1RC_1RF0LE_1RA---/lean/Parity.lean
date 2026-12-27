@@ -98,11 +98,11 @@ theorem answer_or_sweep (L R : Tape) (q0 : St) (hq : q0 = .A ∨ q0 = .E) {m : N
   constructor <;> rintro rfl <;> simp [even] at this <;> omega
 
 /-- The tape is blank left of height 0, and height 0 is where the head last read a blank cell at the left edge. -/
-structure Row (m : Nat) (c : Config) : Prop where
+structure EdgeRow (m : Nat) (c : Config) : Prop where
   inv : Inv m c
   blank : ∀ i, m ≤ i → c.l i = false
 
-theorem height_step {m : Nat} {c c' : Config} (h : Row m c) (hs : step c = some c') : ∃ m', Row m' c' := by
+theorem height_step {m : Nat} {c c' : Config} (h : EdgeRow m c) (hs : step c = some c') : ∃ m', EdgeRow m' c' := by
   cases ht : trans c.st (c.r 0) with
   | none => simp [step, TM.step, ht] at hs
   | some x =>
@@ -129,7 +129,7 @@ theorem height_step {m : Nat} {c c' : Config} (h : Row m c) (hs : step c = some 
         rw [h0]
         exact ⟨0, inv_edge _ _ q hq, fun i _ => h.blank (i + 1) (by omega)⟩
 
-theorem height_steps : ∀ (n m : Nat) (c c' : Config), Row m c → steps n c = some c' → ∃ m', Row m' c'
+theorem height_steps : ∀ (n m : Nat) (c c' : Config), EdgeRow m c → steps n c = some c' → ∃ m', EdgeRow m' c'
   | 0, m, c, c', h, hs => by simp only [steps, TM.steps, Option.some.injEq] at hs; subst hs; exact ⟨m, h⟩
   | n + 1, m, c, c', h, hs => by
     cases h1 : step c with
@@ -140,7 +140,7 @@ theorem height_steps : ∀ (n m : Nat) (c c' : Config), Row m c → steps n c = 
 
 /-- The whole run from blank tape: at every step there is a height m, the distance from the leftmost cell, with zeros
 left of the head only at even heights and with the state fixed by the parity of m, unless A or E runs left over ones. -/
-theorem run_row (n : Nat) (c : Config) (h : steps n ⟨TM.blank, TM.blank, .A⟩ = some c) : ∃ m, Row m c :=
+theorem run_row (n : Nat) (c : Config) (h : steps n ⟨TM.blank, TM.blank, .A⟩ = some c) : ∃ m, EdgeRow m c :=
   height_steps n 0 _ c ⟨⟨fun _ h => absurd h (by omega), Or.inr (by simp [even])⟩, fun _ _ => rfl⟩ h
 
 end H60438

@@ -221,15 +221,43 @@ Every stock ends in one of two ways: the block next to it is converted into the 
 use 6 words and give no new digit, and only the inert strings next to it change. So this stock costs very few steps for its length.
 
 **At the left edge.** The next packet that passes the whole row comes back in state E right of `1 0 1 1 1` (`last_packet`, kernel). This is the start of a
-collapse (section "What a collapse does"), the first one of the second counter. It does not halt before the second visit to the left edge after that (`first_visit_safe`).
+collapse (section "What a collapse does"), the first one of the second counter. The machine survives it, see the next section.
 
 **Where its sweep stops** (computed, not a theorem). The simulator's list of digits and inert strings was read from the left edge on, and the sweep was run over each
 one as the packet leaves it. It passes the first 33 digits and the 11 inert strings among them. Then it meets a string that begins with K, where it turns (`turns_K`). So this collapse
 erases 33 digits only; the other 2,386,462 stay. At least 53 more strings like this stand in the next 1,456 digits. The gap in front of the string is long, because the blocks there have grown with
-every packet, about four times from one digit to the next. What comes back over the string, an ordinary packet or a second sweep, is the next open step.
+every packet, about four times from one digit to the next. What comes back over the string is in the next section.
 
 *Correction (27 December 2026).* An earlier version of this section listed 15 stocks from a Python run, and was wrong from the seventh on: the script
 shortened long runs of w to save time and could give the words it had cut off back to the wrong run. The list above comes from the simulator proved in Lean.
+
+### After the collapse at the left edge: no halt before the next visit there (Lean, 27 December 2026)
+
+Theorem `collapse_survived` (`lean/WholeRun.lean`, `native_decide`; the argument is `survive` in `lean/Survive.lean`, kernel): after more than
+4^2386495 steps the machine stands on a new leftmost cell, and from there it cannot halt before the head goes left of that cell.
+
+**How.** Some packet finds every digit at 3 and passes the whole row, whatever the lengths of its blocks are (`RowS.arrive`). It uses up the last cells and reads three new
+cells on the left within 16 steps. Three is odd. All zeros of the old row lay at even distances from the old edge, so now they lie at odd distances from the new one,
+except in the last cells, which are checked one by one (`edge_ok`). So the tape has no pair 01 at an even height, and then the long sweep does not halt
+(`long_sweep_safe`), nor does anything after it while the head stays right of the edge.
+
+**What it does** (`py/after/after.py`, computed, not a theorem). The simulator of `lean/Chain.lean` gives the real lengths of the blocks next to the edge.
+
+* 4,043,944,235,002,553,696,270 more packets pass before one reaches the left edge.
+* By then the 33 blocks in front of the first string K have 108, 436, 1,751, 7,008, 28,056, 112,235, ... words, each about four times the one before, up to about 10^21. This part of the tape has about 1.6*10^22 cells.
+* The sweep turns them into gaps of zeros and turns at K. A new small counter starts at the left edge and fills the gaps, one after the other, with about 10^21 packets.
+* Then the head comes back over K in state **E**. That is a **second sweep**, not an ordinary packet: it erases the digits behind K too, up to the next string that stops it.
+* The region up to the next such string ends the same way: the head comes out in E, and the left edge is not visited again.
+
+This is what the parity says (section "The left edge decides"): over a string the head comes back in E only at an even distance from the left edge, and the three new cells
+have made all these distances even. So until the next visit to the left edge **every** string gets a second sweep, never an ordinary packet, and the old row
+is erased piece by piece from the left.
+
+*Checks.* `after.py compare` runs small rows of the same kind both by jumps and cell by cell: same tape, same state (three rows, up to 21,839,688,388 steps). The run up to the first K was
+made with two different sets of jump rules and gave the same tape.
+
+**Open.** The new counter lives on a left end of its own. When that is used up the head goes to the left edge again, and the parity can change. Only then can the
+machine halt. When this happens, and how much of the old row is left by then, is not known.
 
 ## The second counter (24 December 2026)
 
@@ -750,7 +778,7 @@ string) and the feeding on the run of w.
 
 ## Status
 
-Open. Lean: `lean/Counter.lean`, `lean/Induct.lean`, `lean/Second.lean`, `lean/Zone.lean`, `lean/Nested.lean` (the counter rule, the bottom moves and the nested counter, see above), `lean/Regular.lean` (the left end that never runs out), `lean/Collapse.lean` (what a collapse does), `lean/Gap.lean` (the way back over a string that stopped it), `lean/Parity.lean` and `lean/Inside.lean` (the parity set at the left edge, no halt away from it), `lean/Front.lean` (what a halt needs), `lean/Edge.lean` and `lean/Return.lean` (no halt before the next visit to the left edge, from any return to the right end), `lean/Collapses.lean` (the first sweep of a collapse is survived), `lean/AnyRow.lean` (any row on the grid is crossed), `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
+Open. Lean: `lean/Counter.lean`, `lean/Induct.lean`, `lean/Second.lean`, `lean/Zone.lean`, `lean/Nested.lean` (the counter rule, the bottom moves and the nested counter, see above), `lean/Regular.lean` (the left end that never runs out), `lean/Collapse.lean` (what a collapse does), `lean/Gap.lean` (the way back over a string that stopped it), `lean/Parity.lean` and `lean/Inside.lean` (the parity set at the left edge, no halt away from it), `lean/Front.lean` (what a halt needs), `lean/Edge.lean` and `lean/Return.lean` (no halt before the next visit to the left edge, from any return to the right end), `lean/Collapses.lean` (the first sweep of a collapse is survived), `lean/AnyRow.lean` (any row on the grid is crossed), `lean/Survive.lean` (the collapse at the end of all stocks is survived), `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
 `native_decide`), `lean/Rules.lean`. No halt in the first 10^1436813 steps
 (`lean/WholeRun.lean`, `native_decide`). The only halting
 transition is F reading 1: the machine halts exactly when A reads a 0 that is followed by `1 0 1`.
@@ -769,7 +797,8 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
   They are joined in one model (`lean/Nested.lean`). Next: the top marker and the levels that are not items yet.
 * The end of a stock: proved for every length of the stock and the block, with the string `XL 0` left of the stock; the rounds are proved for any string.
   The whole chain of the real run is followed to the left edge by a simulator proved in Lean (`lean/Chain.lean`, `lean/WholeRun.lean`).
-  Next: the collapse there. Its sweep stops after 33 digits; follow what comes back over the string that stops it, with the real lengths of the blocks.
+  The collapse there is survived (`lean/Survive.lean`), and a second sweep follows it.
+  Next: follow the sweeps until the head comes to the left edge again, and see how many cells it reads there.
 * The left end: which left ends halt, collapse or become regular (section "Left ends"). What a full collapse does is
   proved (section "What a collapse does"), also where a string K stops it. The way back over that
   string is proved for all lengths as long as the left part answers (section "The way back over the string"). The run on
@@ -783,6 +812,7 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/lean/check.sh
 holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/lean/check_long.sh   # no halt in 10^1436813 steps, and the whole chain of stocks, about 9 minutes
+python3 holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/py/after/after.py 453893 300   # the way back after the collapse, 80 seconds
 gcc -O2 -o rec holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/c/rec.c && ./rec 1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA--- 300000000 R 100000 | awk 'NR%3000==0'
 ```
 

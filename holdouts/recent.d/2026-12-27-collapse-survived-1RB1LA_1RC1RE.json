@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: the collapse at the left edge is survived",
+ "text": "After more than 4^2386495 steps all stocks are used up and the row of digits collapses. The machine does not halt then, and it cannot halt before the head comes to the left edge of the tape once more. A run with the real block lengths shows what follows: a new small counter fills the gaps, and a second sweep starts. Whether the machine halts after the next visit to the left edge is open.",
+ "rests": "Lean (kernel for lean/Survive.lean, native_decide for the run up to there in lean/WholeRun.lean); the second sweep is computed, not proved",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

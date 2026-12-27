@@ -17,7 +17,7 @@ namespace H60438
 open TM
 
 /-- What stands on the left: 0, 1 after a pair 10, 11; 2, 3 after the 1 that begins a pair (last whole pair 10, 11). -/
-def next : Nat → Bool → Option Nat
+def nextK : Nat → Bool → Option Nat
   | 0, true => some 2
   | 1, true => some 3
   | 2, b | 3, b => some (if b then 1 else 0)
@@ -26,7 +26,7 @@ def next : Nat → Bool → Option Nat
 /-- `Left m i l`: the m cells left of the head form a row of pairs of kind i; below them anything. -/
 inductive Left : Nat → Nat → Tape → Prop
   | floor (i : Nat) (l : Tape) (h : i < 4) : Left 0 i l
-  | push {m i j : Nat} {l : Tape} (b : Bool) (h : Left m i l) (hn : next i b = some j) : Left (m + 1) j (cons b l)
+  | push {m i j : Nat} {l : Tape} (b : Bool) (h : Left m i l) (hn : nextK i b = some j) : Left (m + 1) j (cons b l)
 
 def num : St → Nat
   | .A => 0 | .B => 1 | .C => 2 | .D => 3 | .E => 4 | .F => 5
@@ -72,14 +72,14 @@ theorem goes_lt {b : Bool} {s t : Nat} (h : goes b s t = true) : t < 25 := by
 def rightOK (i : Nat) (q : St) (b : Bool) : Bool :=
   match trans q b with
   | none => goes b (6 * i + num q) 24
-  | some (w, .R, q') => match next i w with
+  | some (w, .R, q') => match nextK i w with
     | some j => goes b (6 * i + num q) (6 * j + num q')
     | none => goes b (6 * i + num q) 24
   | some (_, .L, _) => true
 
 /-- The table is closed under a move to the left onto a cell a. -/
 def leftOK (i : Nat) (q : St) (b a : Bool) : Bool :=
-  match trans q b, next i a with
+  match trans q b, nextK i a with
   | some (w, .L, q'), some j => (List.range 25).all fun s => !goes a (6 * i + num q') s ||
       (List.range 25).all fun t => !goes w s t || goes b (6 * j + num q) t
   | _, _ => true
@@ -97,7 +97,7 @@ theorem left_lt {m i : Nat} {l : Tape} (h : Left m i l) : i < 4 := by
   cases h with
   | floor _ _ h => exact h
   | push b h hn =>
-    unfold next at hn
+    unfold nextK at hn
     split at hn <;> simp at hn <;> (try split at hn) <;> omega
 
 /-- The head in state q with m cells of the row on its left. -/
@@ -118,7 +118,7 @@ theorem good_right {m : Nat} {c : Config} {w : Bool} {q : St} (h : Good m c)
   obtain ⟨i, hl, hs⟩ := h
   have := right_ok i (left_lt hl) c.st (mem_all _) (c.r 0)
   simp only [rightOK, ht] at this
-  cases hn : next i w with
+  cases hn : nextK i w with
   | none => simp only [hn] at this; exact absurd (.cons this (.nil _ _)) (hs 1)
   | some j => simp only [hn] at this; exact ⟨j, .push w hl hn, safe_tail hs this⟩
 
@@ -176,11 +176,11 @@ theorem row_left (bs : List Bool) (L : Tape) : ∃ i, i < 2 ∧ Left (2 * bs.len
   | nil => exact ⟨0, by omega, .floor 0 L (by omega)⟩
   | cons b bs ih =>
     obtain ⟨i, hi, h⟩ := ih
-    have h1 : next i true = some (i + 2) := by
+    have h1 : nextK i true = some (i + 2) := by
       match i, hi with
       | 0, _ => rfl
       | 1, _ => rfl
-    have h2 : next (i + 2) b = some (if b then 1 else 0) := by
+    have h2 : nextK (i + 2) b = some (if b then 1 else 0) := by
       match i, hi with
       | 0, _ => rfl
       | 1, _ => rfl
