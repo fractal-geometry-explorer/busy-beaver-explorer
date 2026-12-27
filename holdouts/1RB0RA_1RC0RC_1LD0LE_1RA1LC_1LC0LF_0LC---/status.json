@@ -162,6 +162,12 @@
   },
   {
    "level": "trusted",
+   "title": "No stretch goes on losing calls without a gain",
+   "text": "A round can only break down if the calls of the round get lost on the way. A complete search over a finite automaton shows, for round words of every length: a stretch of the tape with no gain in 12 rounds in a row, whose path keeps returning to its lowest height, loses only finitely many calls in the last of them. Each gain makes later losses eight times smaller. Still open: how much such a stretch can lose, and what happens in the last fall of the path at the end of the word.",
+   "where": "<code>c/stretches.cpp</code>, README \"The same for every word\""
+  },
+  {
+   "level": "trusted",
    "title": "A word that breaks down after three rounds",
    "text": "The conjecture that no round word breaks down after three or more rounds is false: a word of 29 tokens does, after three. The machine does not halt there within 2·10<sup>10</sup> steps, it only leaves the form of a round word. No word was found that breaks down after four rounds, so a four-round version still stands, but without a margin: a word of 977 tokens gets 0.963 of the way after four rounds (short words stop at 45/64). After five rounds no word found gets past one half, which makes the five-round version the better target. Of all 17 million repeating patterns of 20 tokens, 49 still lose anything in round five and none in round six; up to 20 tokens a copy never loses more in round five than a quarter of what it lost in an earlier round. The reason seems to be a dichotomy: within seven rounds every one of these patterns either gains (which makes later losses eight times smaller) or turns into plain VKVKVK…, which loses nothing.",
    "where": "<code>c/late_death.cpp</code>, README \"A word that dies after three rounds\" and \"Long words use up the margin\""

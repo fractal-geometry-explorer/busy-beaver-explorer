@@ -558,11 +558,42 @@ The word (VK)^m is harmless. Its V sends an odd number of D-units, so its K is Q
 makes the number of calls n odd, and the K passes n on. So n drops by at most 1 over the whole stretch, whatever m is, there
 is no gain, and the next word reads (VK)^m again. (By hand, from the rules in `py/roundmap.py`.)
 
-This suggests a statement about any word, not only a repeating one: *seven rounds after the start, a long stretch without a
-gain in any of the rounds reads VKVKVK… away from its ends.* Then losses can only collect next to gains, where they shrink by a factor 8 each time.
-It is open, and so is the step from there to a bound below 1.
+For words that do not repeat, see the next section.
 
     for p in 0 1 2 3; do ./late_death fate 18 $p 4 & done; wait        # 5 seconds on 4 cores
+
+**The same for every word: 12 rounds without a gain (27 December 2026).** Computed by a complete search over a finite
+automaton, not by sampling (`c/stretches.cpp`):
+
+> Take a stretch of the tape in which no token gains in any of 12 rounds in a row. If the path of the last of these
+> round words stays at or above some height m there, and returns to m without end, then only finitely many C-calls are lost in the
+> stretch in the last round.
+
+In a finite stretch this means: of the pieces between two returns to height m, at most a fixed number lose anything, however long
+the stretch is and however high the path climbs in between. The number is at most the number of states of the automaton; no good value is known.
+
+- *How it is found.* One round, read from the head to the left, is a transducer. It needs x and n only modulo a small power of 2;
+  two bits are enough, and bits that are not known are guessed both ways, so the automaton allows more than the machine does.
+  A_0 reads the stretches that have no gain but losses without end; A_(j+1) reads the words without a gain whose next word A_j reads. Only cycles with
+  a loss and a visit of the lowest height are kept. A_10 still has 59,251 states, A_11 has none. The path is
+  followed exactly up to 2 above its lowest height, and above that any path is allowed; with 3 in place of 2 the result is the same.
+- *Checks.* Two programs written separately give an empty A_11. `stretches check` finds each round of
+  300 random words, with its losses, gains and new tokens, among the runs of the transducer, and its rounds agree with
+  `formulas()` of `py/roundmap.py` on 2,978 random words.
+- *Why these stretches are the ones that matter.* Follow a cell of the tape from round to round. The height of
+  the path there after a round is the exponent E of the round, up to the shift by one token at a peak, so each gain between the head and the cell raises it by 3 and
+  makes every later loss there 8 times smaller. Losses can add up only where nothing gains.
+
+It does not decide the machine. Two things are missing. *A number:* in searched words the loss in such a stretch, in units of a call at its lowest height, still
+reaches 9 after 7 rounds and 3.75 after 11, so a bound that holds for any start word needs more than this. *The end of the word:* in the
+run the path stays high from the leading V^a to the last V (10 or more above 0 in rounds 9 to 39), where losses weigh little, and
+then falls to 0 in one long run of Q. A proof along these lines has to show that new Vs written into this last fall do not bring
+the path down again.
+
+    g++ -O3 -std=c++17 -o stretches c/stretches.cpp
+    ./stretches run 14            # A_11 is empty, 7 seconds
+    ./stretches run 14 2 3        # the same with the path followed up to height 3
+    ./stretches check 300 1
 
 What a proof needs is still the tree-automaton description proposed above: Im³ described by the subtree registers
 g and γ mod 2^k with bounded attributes, together with a bound of the form inner + descent < 1 on that description.
@@ -640,6 +671,7 @@ Open.
   `repeat D SECONDS SEED MAXREP [X]`: the same for long words a xⁿ b;
   `patterns L [PART PARTS]`: the loss per copy, by round, of every repeating pattern of L tokens;
   `fate L [PART PARTS]`: after how many rounds each of them gains or becomes (VK)^m.
+- `c/stretches.cpp`: `run J [BITS HIGH]`, no stretch without a gain in 12 rounds keeps losing; `check WORDS SEED`.
 - `py/descent.py exhaustive L D` / `random N LMAX R SEED` / `hill D RESTARTS SEED`: at which round after an arbitrary start word a death can happen (0, 1 or 2 so far).
 - `py/potential.py rounds N` / `random N` / `laws N` / `margin N` / `structure N` / `psi N`: the potential σ and the sum Λ on the round words, the claim
   "Λ < 2 gives a next round" on random words, the token and height laws of the map, the survival margin, the subtree laws of the two registers, and the monotonicity of the inner weight Ψ.
