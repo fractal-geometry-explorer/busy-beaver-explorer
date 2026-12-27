@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "In front of any cell the weight does not grow",
+ "text": "For 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- and its three sisters, the weight that bounds the losses of a round cannot grow in front of any cell of the tape, except by a small term at that cell. A complete search over 870 states shows this for words of every length. A proof that these machines never halt would need the weight to shrink by a fixed factor. Real words allow that, but it is not proved. The machines stay open.",
+ "rests": "computed (complete search over a finite automaton, exact arithmetic)",
+ "machines": [
+  "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---"
+ ]
+}

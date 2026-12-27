@@ -684,6 +684,31 @@ checked.
     ./lowend 6 1 2 4 list | python3 py/weights.py lowend 6 1 2 4000 1
     ./lowend 8 2 4 4 list | python3 py/weights.py lowend 8 2 4 4000 1
 
+**One round is enough for "never grows", and nearly for "shrinks" (27 December, later).** Compare the weight W in front
+of a cell with the weight W′ in front of the same cell one round later, where a free K now counts half. If the path is
+at height h at that cell, then W′ ≤ W + 2·2^−h, for words of every length. `py/onestep.py prove` shows this with a
+complete search: an automaton of 870 states that knows only two bits of each register, with the least value of
+(W − W′)·2^h for each state, in exact arithmetic. On 10,000 random words (320,414 cells) the bound holds, and −2 is
+reached. "The inner weight never grows" above says this for the whole word; here it holds in front of every cell.
+
+A proof of non-halting along these lines needs a factor ρ < 1: W′ ≤ ρ(W + C·2^−a) + Λ·2^−h, with a the number of leading Vs. This is
+open. What was tried:
+
+- *Fitted weights.* Let the weight of a token also depend on the two tokens before it and the one behind it (free Ks in an
+  alternating stretch get weight 0). A linear program finds such weights with ρ = 0.9 for about 5,400 real words, including long
+  ones that were made to break earlier weights. So real words do not rule out a factor below 1 in a single round.
+- *Automata that forget.* With only the lowest bits of the registers no weights work for ρ < 1. After a climb of a few levels the
+  automaton no longer knows what the last dip left in the registers, and allows words that do not exist.
+- *A search with a stack.* A stretch that starts with a V and returns to its height adds to x − 2^h an amount that does not depend
+  on what lies below it, and n behaves alike. So such stretches can be tabulated once and nothing has to be forgotten. With small
+  registers this search ends in words that are not real; with registers of 8 to 16 values it passed 2 to 10 million
+  states without a bad word and did not finish.
+
+These three searches are experiments and not part of this folder; only `py/onestep.py` is a proof.
+
+    python3 py/onestep.py prove
+    python3 py/onestep.py check 10000 1
+
 What a proof needs is still the tree-automaton description proposed above: Im³ described by the subtree registers
 g and γ mod 2^k with bounded attributes, together with a bound of the form inner + descent < 1 on that description.
 
@@ -762,6 +787,7 @@ Open.
   `fate L [PART PARTS]`: after how many rounds each of them gains or becomes (VK)^m.
 - `py/floor.py all L ROUNDS` / `random SECONDS ROUNDS SEED`: the lowest height of the path in front of its last fall, by round.
 - `py/weights.py lemma N SEED` / `run N` / `prefix K [WORD..]` / `lowend H X N WORDS SEED < LIST`: the weight that bounds the losses of a round, along the run and in front of a cell; real words against the list of low ends.
+- `py/onestep.py prove` / `check WORDS SEED`: in one round the weight in front of a cell grows by at most 2·2^−h (complete search, exact).
 - `c/lowend.cpp`: `H X N G [list]`: every form of the last part of a round word, from height H down, if the part in front loses little.
 - `c/stretches.cpp`: `run J [BITS HIGH]`, no stretch without a gain in 12 rounds keeps losing; `check WORDS SEED`.
 - `py/descent.py exhaustive L D` / `random N LMAX R SEED` / `hill D RESTARTS SEED`: at which round after an arbitrary start word a death can happen (0, 1 or 2 so far).
