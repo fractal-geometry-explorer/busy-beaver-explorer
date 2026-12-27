@@ -1,27 +1,43 @@
 // Event-by-event simulator of the separator lists (rules: py/separators.py) of the table 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE.
-// build: clang++ -O2 -DW=32 -o wallev wallev.cpp    (W = 64-bit words per integer; stops when they are used up)
+// build: clang++ -O2 -DW=250 -o wallev wallev.cpp    (W = most 64-bit words per integer; stops when they are used up)
 // usage: wallev EVENTS "BOUNCE TOKENS" [CHECKFILE]; starts "1 .0 1" (1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE), "1 .0 1 .00 1" (the table above)
-// "UNKNOWN wall 1" is a halt. Checkpoints go to $LR_CKPT if set (longrun).
+// "@FILE" instead of a start continues from a saved state.txt.  "UNKNOWN wall 1" is a halt. Checkpoints go to $LR_CKPT if set (longrun).
 #include <bits/stdc++.h>
 using namespace std;
 #ifndef W
 #define W 4
 #endif
-struct I{ uint64_t a[W];
-  I(long long x=0){ a[0]=x; for(int i=1;i<W;i++)a[i]=x<0?~0ull:0; }
-  I& operator+=(const I&o){ unsigned long long c=0; for(int i=0;i<W;i++) a[i]=__builtin_addcll(a[i],o.a[i],c,&c); return *this; }
-  I& operator-=(const I&o){ unsigned long long c=0; for(int i=0;i<W;i++) a[i]=__builtin_subcll(a[i],o.a[i],c,&c); return *this; }
-  bool neg()const{ return a[W-1]>>63; }
-  bool zero()const{ for(int i=0;i<W;i++) if(a[i]) return false; return true; }
-  void half(){ for(int i=0;i<W;i++) a[i]=(a[i]>>1)|(i+1<W? a[i+1]<<63:(a[i]&(1ull<<63))); }
-  bool odd()const{ return a[0]&1; }
+// Integers: a machine word while |x| < 2^62, otherwise n limbs in two's complement (at most W), from free lists by size.
+struct Big{ int n,k; uint64_t a[1]; }; static vector<Big*> pool[12]; static const long long LIM=1ll<<62; static bool full=false;
+static Big* get(int n){ int k=1; while((2<<k)<n) k++; if(pool[k].empty()){ size_t z=(sizeof(Big)+8*(2<<k)+15)/16*16; char*b=(char*)malloc(z*64); for(int i=0;i<64;i++){ Big*q=(Big*)(b+z*i); q->k=k; pool[k].push_back(q);} } Big*b=pool[k].back(); pool[k].pop_back(); b->n=n; return b; }
+static inline void put(Big*b){ pool[b->k].push_back(b); }
+static inline Big* copy(const Big*o){ Big*b=get(o->n); memcpy(b->a,o->a,8*o->n); return b; }
+struct I{ long long s; Big*p;
+  I(long long x=0):s(x),p(nullptr){}
+  I(const I&o):s(o.s),p(o.p?copy(o.p):nullptr){}
+  I(I&&o)noexcept:s(o.s),p(o.p){ o.p=nullptr; }
+  ~I(){ if(p) put(p); }
+  I& operator=(const I&o){ if(this==&o) return *this; s=o.s; if(o.p){ if(p&&(2<<p->k)>=o.p->n){ p->n=o.p->n; memcpy(p->a,o.p->a,8*o.p->n);} else { if(p)put(p); p=copy(o.p); } } else if(p){ put(p); p=nullptr; } return *this; }
+  I& operator=(I&&o)noexcept{ swap(s,o.s); swap(p,o.p); return *this; }
+  void norm(){ int n=p->n; uint64_t*a=p->a; while(n>1&&a[n-1]==(uint64_t)((int64_t)a[n-2]>>63)) n--; p->n=n; if(n==1){ long long v=(long long)a[0]; if(v<LIM&&v>-LIM){ s=v; put(p); p=nullptr; } } }
+  I& add(const I&o,bool sub){ if(!p&&!o.p){ long long r=sub?s-o.s:s+o.s; if(r<LIM&&r>-LIM){ s=r; return *this; } } if(!o.p&&!o.s) return *this;
+    uint64_t sa=s,sb=o.s; const uint64_t*a=p?p->a:&sa,*b=o.p?o.p->a:&sb; int na=p?p->n:1,nb=o.p?o.p->n:1,n=max(na,nb)+1; Big*r=p&&(2<<p->k)>=n?p:get(n); uint64_t fa=(int64_t)a[na-1]>>63,fb=(int64_t)b[nb-1]>>63,m=sub?~0ull:0; unsigned long long c=sub;
+    int q=min(na,nb); for(int i=0;i<q;i++) r->a[i]=__builtin_addcll(a[i],b[i]^m,c,&c); for(int i=q;i<n;i++) r->a[i]=__builtin_addcll(i<na?a[i]:fa,(i<nb?b[i]:fb)^m,c,&c);
+    if(r!=p){ if(p) put(p); p=r; } p->n=n; norm(); if(p&&p->n>W) full=true; return *this; }
+  I& operator+=(const I&o){ return add(o,false); } I& operator-=(const I&o){ return add(o,true); }
+  bool neg()const{ return p? p->a[p->n-1]>>63 : s<0; }
+  bool zero()const{ return !p&&!s; }
+  void half(){ if(!p){ s>>=1; return; } uint64_t*a=p->a; int n=p->n; for(int i=0;i<n;i++) a[i]=(a[i]>>1)|(i+1<n? a[i+1]<<63:(a[i]&(1ull<<63))); norm(); }
+  bool odd()const{ return (p?p->a[0]:(uint64_t)s)&1; }
+  uint64_t limb(int i)const{ return p?(i<p->n?p->a[i]:(uint64_t)((int64_t)p->a[p->n-1]>>63)): i? (s<0?~0ull:0):(uint64_t)s; }
 };
 static inline I operator+(I x,const I&y){x+=y;return x;} static inline I operator-(I x,const I&y){x-=y;return x;}
-static inline bool operator<(const I&x,const I&y){ if((int64_t)x.a[W-1]!=(int64_t)y.a[W-1]) return (int64_t)x.a[W-1]<(int64_t)y.a[W-1]; for(int i=W-2;i>=0;i--) if(x.a[i]!=y.a[i]) return x.a[i]<y.a[i]; return false; }
-static long double ld(const I&x){ long double r=0; for(int i=W-1;i>=0;i--) r=r*18446744073709551616.0L+x.a[i]; return r; }
-static string str(I x){ if(x.neg()) return "-"+str(I(0)-x); string r; while(!x.zero()){ unsigned __int128 c=0; for(int i=W-1;i>=0;i--){ c=(c<<64)|x.a[i]; x.a[i]=(uint64_t)(c/10); c%=10; } r+=char('0'+(int)c);} if(r.empty())r="0"; reverse(r.begin(),r.end()); return r; }
-static string hex(const I&x){ string r=x.neg()?"":"x"; if(x.neg()) return "-"+hex(I(0)-x); char b[20]; bool on=false; for(int i=W-1;i>=0;i--) if(on||x.a[i]||!i){ snprintf(b,20,on?"%016llx":"%llx",(unsigned long long)x.a[i]); on=true; r+=b; } return r; }
-static I parse(const string&s){ I r; if(s[0]=='x'){ for(size_t i=1;i<s.size();i++){ for(int j=W-1;j>=0;j--) r.a[j]=(r.a[j]<<4)|(j?r.a[j-1]>>60:0); char c=s[i]; r.a[0]|=c<='9'?c-'0':c-'a'+10; } return r; } for(char c:s){ I t=r; t+=t; I u=t; u+=u; u+=u; r=t+u+I(c-'0'); } return r; }
+static inline bool operator<(const I&x,const I&y){ if(!x.p&&!y.p) return x.s<y.s; bool u=x.neg(),v=y.neg(); if(u!=v) return u; if(!x.p) return !v; if(!y.p) return u; if(x.p->n!=y.p->n) return (x.p->n<y.p->n)!=u; for(int i=x.p->n-1;i>=0;i--) if(x.p->a[i]!=y.p->a[i]) return x.p->a[i]<y.p->a[i]; return false; }
+static long double ld(const I&x){ long double r=0; for(int i=x.p?x.p->n-1:0;i>=0;i--) r=r*18446744073709551616.0L+x.limb(i); return r; }
+struct Raw{ uint64_t a[W+2]; }; static Raw raw(const I&x){ Raw r; for(int i=0;i<W+2;i++) r.a[i]=x.limb(i); return r; } static I cook(const Raw&r){ I x; x.p=get(W+2); for(int i=0;i<W+2;i++) x.p->a[i]=r.a[i]; x.norm(); return x; }
+static string str(const I&y){ if(y.neg()) return "-"+str(I(0)-y); if(!y.p) return to_string(y.s); Raw x=raw(y); string r; int t=W-1; while(t>=0){ while(t>=0&&!x.a[t]) t--; if(t<0) break; unsigned __int128 c=0; for(int i=t;i>=0;i--){ c=(c<<64)|x.a[i]; x.a[i]=(uint64_t)(c/1000000000000000000ull); c%=1000000000000000000ull; } while(t>=0&&!x.a[t]) t--; string q=to_string((uint64_t)c); if(t>=0) q=string(18-q.size(),'0')+q; reverse(q.begin(),q.end()); r+=q; } reverse(r.begin(),r.end()); return r; }
+static string hex(const I&y){ if(y.neg()) return "-"+hex(I(0)-y); char b[20]; if(!y.p){ snprintf(b,20,"x%llx",y.s); return b; } string r="x"; bool on=false; for(int i=y.p->n-1;i>=0;i--) if(on||y.p->a[i]||!i){ snprintf(b,20,on?"%016llx":"%llx",(unsigned long long)y.p->a[i]); on=true; r+=b; } return r; }
+static I parse(const string&s){ Raw r; memset(&r,0,sizeof r); if(s[0]=='x'){ int n=s.size(); for(int k=0;k<n-1;k++){ char c=s[n-1-k]; r.a[k/16]|=(uint64_t)(c<='9'?c-'0':c-'a'+10)<<(4*(k%16)); } } else for(char c:s){ unsigned __int128 q=c-'0'; for(int i=0;i<W;i++){ q+=(unsigned __int128)r.a[i]*10; r.a[i]=(uint64_t)q; q>>=64; } } return cook(r); }
 static I INF;
 struct N{ I v,mn[2],ad[2]; int l,r,sz; uint32_t p; };
 static vector<N> P; static vector<int> fr; static uint64_t rs=88172645463325252ull;
@@ -45,12 +61,12 @@ static vector<F> st; static int A=0; static I gs, nb; static unsigned long long 
 static bool HX=false; static string S_(const I&x){ return HX?hex(x):str(x); }
 static string dump(size_t lim=1e9){ vector<I> o; out(A,o); o.push_back(gs); string r="."; r+="0"; for(size_t i=0;i<o.size();i++){ if(i) r+=" .0"; r+=" "+S_(o[i]); }
   for(size_t j=st.size();j-->0&&lim;lim--){ r+=" ."+st[j].w+" "+S_(st[j].g); vector<I> q; out(st[j].t,q); for(auto&x:q) r+=" .0 "+S_(x);} return r; }
-static string ck; static void put(const string&n,const string&x){ string p=ck+"/"+n; FILE*f=fopen((p+".tmp").c_str(),"w"); fwrite(x.data(),1,x.size(),f); fclose(f); rename((p+".tmp").c_str(),p.c_str()); }
+static string ck; static void wr(const string&n,const string&x){ string p=ck+"/"+n; FILE*f=fopen((p+".tmp").c_str(),"w"); fwrite(x.data(),1,x.size(),f); fclose(f); rename((p+".tmp").c_str(),p.c_str()); }
 static string prog(){ char b[200]; snprintf(b,200,"events %.4e sweeps 10^%.2f walls %zu",(double)ev,(double)log10l(ld(nb)),st.size()); string r=b; for(auto&e:cnt) r+="; "+e.first+": "+to_string(e.second); return r; }
-static void save(){ HX=true; string s=to_string(ev)+" "+hex(nb)+" "+dump()+"\n"; HX=false; for(auto&e:cnt) s+=e.first+"="+to_string(e.second)+"\n"; put("PROGRESS",prog()); put("state.txt",s); }
+static void save(){ HX=true; string s=to_string(ev)+" "+hex(nb)+" "+dump()+"\n"; HX=false; for(auto&e:cnt) s+=e.first+"="+to_string(e.second)+"\n"; wr("PROGRESS",prog()); wr("state.txt",s); }
 int main(int c,char**v){ // ev EVENTS "START" [CHKFILE]    START: bounce, then tokens
-  INF.a[W-1]=1ull<<62; P.reserve(1<<16); P.emplace_back(); P[0].sz=0;P[0].l=P[0].r=0; P[0].mn[0]=P[0].mn[1]=INF;
-  unsigned long long NE=strtod(v[1],0); string start=v[2]; if(getenv("LR_CKPT")){ ck=getenv("LR_CKPT"); ifstream f(ck+"/state.txt"); string l; if(getline(f,l)){ size_t p=l.find(' '); ev=stoull(l.substr(0,p)); start=l.substr(p+1); while(getline(f,l)){ p=l.find('='); cnt[l.substr(0,p)]=stoull(l.substr(p+1)); } fprintf(stderr,"resumed at event %llu\n",ev); } } time_t lastck=time(0);
+  { Raw q; memset(&q,0,sizeof q); q.a[W-1]=1ull<<62; INF=cook(q); } P.reserve(1<<16); P.emplace_back(); P[0].sz=0;P[0].l=P[0].r=0; P[0].mn[0]=P[0].mn[1]=INF;
+  unsigned long long NE=strtod(v[1],0); string start=v[2]; if(getenv("LR_CKPT")||start[0]=='@'){ if(getenv("LR_CKPT")) ck=getenv("LR_CKPT"); string fn=ck+"/state.txt"; if(!ifstream(fn)&&start[0]=='@') fn=start.substr(1); ifstream f(fn); string l; if(getline(f,l)){ size_t p=l.find(' '); ev=stoull(l.substr(0,p)); start=l.substr(p+1); while(getline(f,l)){ p=l.find('='); cnt[l.substr(0,p)]=stoull(l.substr(p+1)); } fprintf(stderr,"resumed at event %llu\n",ev); } } time_t lastck=time(0);
   { istringstream f(start); string x; f>>x; nb=parse(x); f>>x; vector<I> cur; string wall=""; vector<F> fs; bool first=true; vector<vector<I>> g(1); vector<string> ws;
     while(f>>x){ if(x[0]=='.'){ if(x!=".0"){ ws.push_back(x.substr(1)); g.emplace_back(); } } else g.back().push_back(parse(x)); }
     for(size_t j=0;j<g[0].size();j++) A=mg(A,mk(g[0][j])); gs=popback(A);
@@ -60,7 +76,7 @@ int main(int c,char**v){ // ev EVENTS "START" [CHKFILE]    START: bounce, then t
   I nextchk; vector<I> cl; for(auto&e:chk) cl.push_back(parse(e.first)); sort(cl.begin(),cl.end()); size_t ci=0; while(ci<cl.size()&&!(nb<cl[ci]))ci++;
   for(;ev<NE;ev++){
     if(ck.size()&&!(ev&0xffff)&&time(0)-lastck>=240){ save(); lastck=time(0); }
-    if((nb.neg())||(nb.a[W-1]>>56)){ printf("integer range used up\n"); break; }
+    if((nb.neg())||full||(nb.p&&nb.p->n>=W)){ printf("integer range used up\n"); break; }
     // number of separators = size of A (gaps g0..g_{s-1}); make it odd
     if(!(P[A].sz&1)){ if(A){ int a,b; sp(A,1,a,b); app(a,one,I(0)); A=mg(mk(I(-1)),mg(a,b)); } else { gs+=one; A=mk(I(-1)); } }
     bool wl=st.size(); bool std=wl&&(st.back().w=="00"||st.back().w=="01"); I k(1);
@@ -90,7 +106,7 @@ int main(int c,char**v){ // ev EVENTS "START" [CHKFILE]    START: bounce, then t
     if(ci<cl.size()&&!(nb<cl[ci])){ string d=dump(); if(d!=chk[str(nb)]){ printf("MISMATCH at %s\n%s\n%s\n",str(nb).c_str(),d.substr(0,600).c_str(),chk[str(nb)].substr(0,600).c_str()); return 1;} okc++; ci++; if(ci==cl.size()) break; }
     if(!(ev&0xfffff)&&time(0)-tl>=30){ tl=time(0); fprintf(stderr,"# events %.3e bounce %.4Le (10^%.1Lf) walls %zu nodes %zu time %ld",(double)ev,ld(nb),log10l(ld(nb)),st.size(),P.size()-fr.size(),(long)(tl-t0)); for(auto&e:cnt) fprintf(stderr,"  %s: %llu",e.first.c_str(),e.second); fprintf(stderr,"\n"); }
   }
-  if(ck.size()){ save(); HX=false; put("RESULT",prog()+"\n"+(st.size()?"first wall "+st.back().w:"no wall")+"\nsweeps "+str(nb)+"\n"+dump(3).substr(0,4000)+"\n"); }
+  if(ck.size()){ save(); HX=false; wr("RESULT",prog()+"\n"+(st.size()?"first wall "+st.back().w:"no wall")+"\nsweeps "+str(nb)+"\n"+dump(3).substr(0,4000)+"\n"); }
   printf("events %llu bounce %s (10^%.2Lf) checked %llu walls %zu time %ld\n",ev,str(nb).c_str(),log10l(ld(nb)),okc,st.size(),(long)(time(0)-t0)); for(auto&e:cnt) printf("  %s: %llu\n",e.first.c_str(),e.second);
   if(getenv("DUMP")) printf("STATE %s %s\n",str(nb).c_str(),dump().c_str());
 }
