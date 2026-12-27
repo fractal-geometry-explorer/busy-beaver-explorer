@@ -415,3 +415,24 @@ tapes of 20 to 80 cells, where a constant part of about 5 cells counts for much.
     ./total_loss all 24; ./total_loss words 18; ./total_loss ratio 50
 
 Next: prove `LossBound`, or find a family of tapes that takes more than 3 cells in 11.
+
+## Prices from finite automata do not prove the bound either (27 December 2026)
+
+Tried: prove `LossBound` by a weighted automaton. One automaton reads the tape left of the head from its far end, one reads the tape right of
+the head from the block. Each cell has a price of 0 or more given by its automaton state and symbol, and each situation at the head has a
+number. If every move raises the total by no more than the block grows, the largest price bounds the loss per cell of tape. Whether such
+prices exist is a linear program. Moves off the blank left end are left out, so the test is easier than what a proof needs.
+
+- **No prices exist** when both automata remember the last 2 to 7 cells, nor for 14 pairs of growing automata, the last with 213 and 293
+  remembered words of up to 13 and 15 cells and 46,303 situations. The verdicts are exact: for each pair the program finds a combination of moves,
+  counted in whole numbers, that uses up no kind of cell, returns to where it started and still takes cells from the block.
+- **What a finer automaton gains.** The best such combination takes one cell from the block per 16, 18, 18.5, 56, 60.2 and 62.3 moves for 2 to 7 cells,
+  and per 93.7 for the largest pair. The number grows but gives no sign of a limit at which prices appear.
+- **What this does not say.** The combinations live in the finite description. They need not be the run of any tape, and if `LossBound` holds they
+  are not. So the bound may be true; this kind of proof fails for every automaton that remembers no more than the ones tried.
+- 843,826 steps of the real run (up to step 1,200,000, more than 25 cells from the left end and well before the block) use only listed moves.
+
+      python3 py/automaton_prices.py window 6       # 5 s, needs scipy
+      python3 py/automaton_prices.py refine 45      # 1 minute
+
+Next: a price that depends on more than the cells near by, for example on how often the head still has to pass a place.

@@ -216,6 +216,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code></p>
       </div>
       <div class="card">
+        <h3>Prices from finite automata do not prove the bound</h3>
+        <p>Give each cell a price that depends on what an automaton remembers of the cells before it, and ask that the prices pay for every cell the block loses. No such prices exist when the automata on both sides remember the last 2 to 7 cells, nor for 14 pairs of growing automata with up to 293 remembered words. Each failure is checked in whole numbers: a combination of moves that uses up no kind of cell and still takes cells from the block. These combinations need not belong to any real tape, so the bound may still be true.</p>
+        <p class="where"><code>py/automaton_prices.py window 6</code>, <code>py/automaton_prices.py refine 45</code></p>
+      </div>
+      <div class="card">
         <h3>Do the runs of ones have a limit? Open</h3>
         <p>The longest inner run of ones in the real tape is 27, 24, 30, 35 and 37 in the decades ending at step 10<sup>6</sup> to 10<sup>10</sup>. Bad left parts, found by a hill climb, give at most 47 with 240 cells, and no pair of repeated words of up to 6 cells gives growing runs. No limit is proved.</p>
         <p class="where"><code>tools/c/run_growth.cpp</code>, <code>holdouts/WALL_SCREEN.md</code></p>
@@ -296,7 +301,8 @@ python3 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/py/budget.py 1e8   # 
 g++ -O2 -std=c++17 -o /tmp/closure_ngram holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/c/closure_ngram.cpp &amp;&amp; /tmp/closure_ngram 6 6 6 10 3000000   # compiled closure test, small setting (3 s; fails, as it must)
 g++ -O2 -march=native -o runmap holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/c/runmap.cpp &amp;&amp; ./runmap check 30000000 &amp;&amp; ./runmap run 60    # 2*10^12 steps in a minute
 ./runmap losses 1 200000 20000 7 150    # losses on made-up tapes, half a minute
-g++ -O2 -march=native -o total_loss holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/c/total_loss.cpp &amp;&amp; ./total_loss all 24 &amp;&amp; ./total_loss words 18 &amp;&amp; ./total_loss ratio 50    # 2 minutes</code></pre>
+g++ -O2 -march=native -o total_loss holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/c/total_loss.cpp &amp;&amp; ./total_loss all 24 &amp;&amp; ./total_loss words 18 &amp;&amp; ./total_loss ratio 50    # 2 minutes
+python3 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/py/automaton_prices.py window 6    # no prices from automata that remember 6 cells (5 s, needs scipy)</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/status.json</code>; edit that file and rebuild rather than editing this page.</p>
