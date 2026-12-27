@@ -15,6 +15,9 @@ bbchallenge id 130302.
 
 **Open; block rules and the halting pattern proved (Lean, kernel), strong evidence that it never halts.** The
 counter itself (a chain of base-4 units that gains new top digits) is described from the run, not proved.
+**Odd runs (27 December 2026, Lean):** if the machine halts, then at some step after 2·10^8 at most two blocks of 1s
+lie right of the head cell, that is, the head has come back to the last block `1^10` of the tape. What is left is
+to show that the counter never sends the head that far again.
 
 ## What it does
 
@@ -63,7 +66,20 @@ unit, which rebuilt the end of the chain); since then new units appear at the en
   1, 3, 5, 7, 11, 17, 55 or ≥ 60 zeros on its left (4 times blank tape), never 4. After step 193,799,086 C and A
   are always on even cells, B on odd ones, and the head stays at least 182 cells from the right end.
 - Lean (`lean/Blank.lean`): no halt in 10^7 steps; `py/stats.py`: none in 2·10^10.
-- **Missing for a decision:** (1) the round rules for a chain of units of any length: the four phases of a digit,
+- **Odd runs** (`lean/OddRuns.lean`, written by `py/oddruns.py`; theorem `halts_needs_few_blocks` in
+  `lean/OddRunsProof.lean`, compiled evaluation). Away from the head every run of 0s and every run of 1s is odd, and
+  right of the head every gap is a single 0. Each half tape is abstracted by its three runs nearest the head (lengths
+  below 6 exact, longer ones by parity) and what lies beyond: on the left odd runs then blank, on the right odd
+  blocks with single 0s, then the last block `1^10`, then blank. An even run, or a wider gap on the right, sends an
+  automaton to a dead state. Lean runs the machine 2·10^8 steps from blank tape, computes the set of abstract
+  configurations from there (41,118 of them; automata of 1,087 and 1,491 states) and checks that it is closed and has
+  no halt, except at exits, where the head is near the right end. A table check turns the exits into "at most two
+  blocks of 1s right of the head cell". So the halting question is now only whether a carry of the counter ever
+  reaches the last block again (it last did at step 193,765,310). Searches that look only at a window of cells or
+  blocks around the head do not close: the gaps of three or more 0s they allow do lead to halts.
+  (`lean/check.sh` takes about 4 minutes for these two files; 25 s with compiled code.)
+- **Missing for a decision** (before the odd-run result; (2) is now reduced to keeping the head away from the right
+  end): (1) the round rules for a chain of units of any length: the four phases of a digit,
   the carry through the stretch between two units, and the birth of a new unit at the end of the chain; (2) an
   invariant closed under them (a regular description of the chain with its cell parity should do: block lengths
   seen after step 6·10^4 are bounded) that excludes `1 0^4 B> 1`; (3) the start: the run up to step 193,799,086,
