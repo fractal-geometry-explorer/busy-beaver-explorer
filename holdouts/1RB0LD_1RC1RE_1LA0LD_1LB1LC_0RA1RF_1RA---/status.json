@@ -77,6 +77,12 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>15</sup> steps",
+   "text": "A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
+   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 2.12&times;10<sup>19</sup> steps (exact macro run)",
    "text": "A macro simulator (blocks of 8 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 21,232,769,995,818,091,144 without a halt. At this block size it gives the same state, head position and tape as the direct simulator after 2,000,014,160 steps. This is a bounded run and says nothing about later steps.",

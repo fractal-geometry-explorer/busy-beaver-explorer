@@ -142,6 +142,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>9</sup> steps</h3>
+        <p>A run on blocks of 9 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+      </div>
+      <div class="card">
         <h3>The frame map for 10&lt;sup&gt;6&lt;/sup&gt; frames</h3>
         <p>The run-length frame map of &lt;code&gt;bbtools.listframe&lt;/code&gt; is defined for the first 10&lt;sup&gt;6&lt;/sup&gt; frames from blank tape; if it is defined forever, the machine never halts (&lt;code&gt;no_halt_of_total&lt;/code&gt;).</p>
         <p class="where"><code>frames_1000000</code>, <code>lean/Frames.lean</code> (<code>py/frames.py</code>)</p>

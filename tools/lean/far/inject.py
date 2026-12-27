@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Write the bounds of results.csv into the status.json of each machine: one claim, and the bound among the facts of the explainer.
+
+usage: python3 tools/lean/far/inject.py          (from the root of the repository; then holdouts/build_pages.py MACHINE...)
+
+Only theorems with result "ok" count, and only where no other claim proved in Lean reaches as far. Running it again changes nothing; it prints the machines it changed. If a status.json conflicts
+in a merge, take the other side and run this again.
+"""
+import csv, json, math, os, re
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, "..", "..", "..")
+WHERE = "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+
+
+def claim(r):
+    return {
+        "level": "native",
+        "title": f"No halt in the first 10<sup>{r['e']}</sup> steps",
+        "text": f"A run on blocks of {r['K']} cells that takes the block behind the head along and crosses equal blocks in one move. "
+                "Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds "
+                "for any machine. Evaluated by compiled code. It says nothing about later steps.",
+        "where": WHERE,
+    }
+
+
+def reach(c):
+    """The exponent x of a Lean claim "No halt in the first 10^x steps" (or 2^x, or a plain number), else 0."""
+    if c["level"] not in ("native", "kernel") or "o halt in the first" not in c["title"]:
+        return 0
+    num = lambda s: float(s.replace(",", ""))
+    t = c["title"]
+    return max([num(x) for x in re.findall(r"10<sup>([\d,.]+)</sup> steps", t)] +
+               [num(x) * math.log10(2) for x in re.findall(r"(?<!\d)2<sup>([\d,.]+)</sup> steps", t)] +
+               [math.log10(num(x)) for x in re.findall(r"(\d[\d,]+) steps", t)] + [0])
+
+
+def inject(j, r):
+    c = [x for x in j["claims"] if x.get("where") != WHERE]
+    if max(map(reach, c)) >= int(r["e"]):
+        j["claims"] = c
+        return
+    i = next(k for k, x in enumerate(c) if x["level"] == "native" and x["title"] == "No halt in the first 10<sup>7</sup> steps")
+    j["claims"] = c[:i + 1] + [claim(r)] + c[i + 1:]
+    for f in j.get("explainer", {}).get("facts", []):
+        if f["level"] == "native" and re.match(r"10<sup>\d+</sup>( steps)?$", f["value"]) and f["text"].startswith("No halt, proved in Lean"):
+            f["value"] = f"10<sup>{r['e']}</sup> steps"
+
+
+def main():
+    for r in csv.DictReader(open(os.path.join(HERE, "results.csv"))):
+        p = os.path.join(ROOT, "holdouts", r["machine"], "status.json")
+        if r["result"] != "ok" or not os.path.exists(p):
+            continue
+        old = open(p, encoding="utf-8").read()
+        j = json.loads(old)
+        if j.get("decision") != "open":
+            continue
+        inject(j, r)
+        new = json.dumps(j, ensure_ascii=old.isascii(), indent=1) + ("\n" if old.endswith("\n") else "")
+        if new != old:
+            open(p, "w", encoding="utf-8").write(new)
+            print(r["machine"])
+
+
+if __name__ == "__main__":
+    main()

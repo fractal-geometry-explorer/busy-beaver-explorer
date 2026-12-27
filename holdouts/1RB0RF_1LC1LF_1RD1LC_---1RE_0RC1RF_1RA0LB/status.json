@@ -48,6 +48,12 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>9</sup> steps",
+   "text": "A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
+   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 4.35&middot;10<sup>27</sup> steps",
    "text": "The memoized simulator <code>tools/c/treememo.cpp</code> runs 4,352,161,422,552,996,789,287,320,298 steps without a halt. Its tapes at every new leftmost or rightmost cell equal those of a direct run up to 5&middot;10<sup>9</sup> steps, and those of a separately written memoized simulator up to 3.2&middot;10<sup>16</sup> steps; it also gives the halting step of the five-state champion.",

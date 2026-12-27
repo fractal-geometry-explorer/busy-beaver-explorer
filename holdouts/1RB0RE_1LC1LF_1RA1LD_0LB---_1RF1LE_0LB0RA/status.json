@@ -47,6 +47,12 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>15</sup> steps",
+   "text": "A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
+   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+  },
+  {
    "level": "kernel",
    "title": "The same machine as another holdout, started in another state",
    "text": "With the states renamed, the table differs from that of <code>1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---</code> only in the move of D on a 0. There the other machine needs two more steps to reach the same tape and state. So this machine halts from blank tape if and only if the other table, started in E, halts from blank tape. The other holdout starts in A, so this does not show that the two holdouts halt together.",
@@ -159,7 +165,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>7</sup> steps",
+    "value": "10<sup>15</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
    },
    {

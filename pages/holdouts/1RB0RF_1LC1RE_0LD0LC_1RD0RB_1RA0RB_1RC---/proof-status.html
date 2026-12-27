@@ -194,6 +194,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>10</sup> steps</h3>
+        <p>A run on blocks of 10 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+      </div>
+      <div class="card">
         <h3>10<sup>7</sup> steps of the complete map</h3>
         <p>The complete macro map is applied 10<sup>7</sup> times from the step-27 configuration by compiled evaluation and never fails; 4 of these steps are simulated stretches, the rest proved closed forms. (With the theorem above the machine does not halt in its first 27 + 10<sup>7</sup> steps; the true count is far larger, since a regular step takes at least 33.)</p>
         <p class="where"><code>mrun_native</code>, <code>blank_runs_mmacro</code>, <code>lean/Bound.lean</code></p>

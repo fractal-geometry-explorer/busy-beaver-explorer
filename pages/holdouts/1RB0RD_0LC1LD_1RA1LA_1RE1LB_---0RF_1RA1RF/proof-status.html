@@ -168,6 +168,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>9</sup> steps</h3>
+        <p>A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+      </div>
+      <div class="card">
         <h3>A halt needs the regular stretch at the right end to run out first</h3>
         <p>If the machine halts from blank tape, then at some time after step 300,000 the head has at most 15 written cells to its right and the situation is not one of 69 listed turns, each of which has 6 cells of the regular stretch (period 1) next to the head. So the statement that a halt needs the block of 1s at the right end to be used up, argued by hand until now, is a theorem. The certificate is a closed set of 13,523 situations given by two small automata, checked by compiled code. In the run no other situation that close to the end occurs from step 12,044 to step 3&middot;10<sup>9</sup> (direct count).</p>
         <p class="where"><code>halts_needs_short_end</code>, <code>lean/WallProof.lean</code> (written by <code>tools/py/dfapair_exit.py</code>)</p>

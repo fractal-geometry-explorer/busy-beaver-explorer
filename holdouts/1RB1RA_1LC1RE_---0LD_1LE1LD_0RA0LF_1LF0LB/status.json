@@ -51,6 +51,12 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>14</sup> steps",
+   "text": "A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
+   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+  },
+  {
    "level": "kernel",
    "title": "Shift rules",
    "text": "For every length n of the run and any tape around it: <code>L A&gt; 1^n R</code> reaches <code>L 1^n A&gt; R</code>; <code>L 1^n D&gt; 1 R</code> reaches <code>L D&gt; 1 1^n R</code>. These are the moves the head makes across the long uniform stretches of the tape.",

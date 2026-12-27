@@ -299,6 +299,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>9</sup> steps</h3>
+        <p>A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+      </div>
+      <div class="card">
         <h3>The first two rounds, for every number of copies</h3>
         <p>For every b &ge; 36 the run from X(0, M, b) reaches one fixed tape F with a block of 5b &minus; 175 tokens t<sub>5</sub>, and for every b &ge; 41 it goes on to another fixed tape G with a block of 25b &minus; 988 tokens; everything else on the two tapes is the same for all b. So for every b &ge; 41, X(0, M, b) halts if and only if G(25b &minus; 988) halts. This machine halts from blank tape if and only if G(662) halts, the second machine if and only if G(37) halts. Large b (from 133 and 142) are followed all at once, with a symbolic count, in three classes mod 3; the smaller ones one by one. The simulator is proved correct in Lean's kernel; its runs (about 1.5&middot;10<sup>9</sup> moves in all) are evaluated by compiled code (<code>native_decide</code>).</p>
         <p class="where"><code>first_round</code>, <code>second_round</code>, <code>halts_iff_G</code>, <code>halts_iff_G_A</code>, <code>H107251.halts_iff_G</code>, <code>holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/lean/RoundsBig.lean</code> (about 5 minutes, <code>check_big.sh</code>); the first round for b &ge; 133, 66 and 41 is in <code>lean/Rounds.lean</code>; the simulator is <code>check_sound</code>, <code>lean/Sym.lean</code></p>

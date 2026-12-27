@@ -199,6 +199,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>15</sup> steps</h3>
+        <p>A run on blocks of 16 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+      </div>
+      <div class="card">
         <h3>A halt can only come in a B-overflow transient, and not in the first one</h3>
         <p>The run from blank tape reaches a steady visit (visit 280, step 1,882,602, evaluated), so with <code>steady_step</code> a halt needs the run to reach a steady B-overflow visit first; the run through the first B-overflow transient to visit 2688 (step 31,879,658) is evaluated too, so that B-overflow must come at step 31,879,658 or later.</p>
         <p class="where"><code>halt_needs_B_overflow</code>, <code>halt_needs_later_B_overflow</code> (<code>lean/Steady.lean</code>)</p>

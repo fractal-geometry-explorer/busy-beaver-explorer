@@ -154,6 +154,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>13</sup> steps</h3>
+        <p>A run on blocks of 12 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+      </div>
+      <div class="card">
         <h3>From blank tape to the cycle</h3>
         <p>After 16,718 steps the configuration is <code>cyc 32 R0</code> (<code>G (10)^64 111 0 (10)^15 0 (10)^3 1</code>); five cycles later, at step 29,508, it is <code>cyc 2 ((10)^75 R0)</code>, as the simulator says.</p>
         <p class="where"><code>reach_16718</code>, <code>phase_end_29508</code>, <code>lean/Reach.lean</code> (<code>py/gen_reach.py</code>)</p>
