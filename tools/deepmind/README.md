@@ -45,7 +45,7 @@ So `axioms.py` states each result on our definitions as a Lean `axiom`, one file
 
 - **The 11 settled machines**: `holdouts/<M>/lean/DeepMind.lean` has `deepmind_halts : HaltsFromBlank` or
   `deepmind_not_halts : ¬ HaltsFromBlank`.
-- **5 of the 15 maps** (the 10 others are proved here: `Map.lean`, `Iff.lean`, `DMMap.lean`):
+- **4 of the 15 maps** (the 11 others are proved here: `Map.lean`, `Iff.lean`, `DMMap.lean`):
   `holdouts/<M>/lean/DeepMindMap.lean` copies DeepMind's `State`, `start`, `next` and the definitions `next` uses,
   unchanged but for `ℕ` → `Nat`, into a namespace `DM`, and has `deepmind_halts_iff : HaltsFromBlank ↔ ∃ n,
   (DM.orbit n).isNone = true`. `orbits.sh` runs the copies and DeepMind's own maps from `start` and compares the
@@ -65,7 +65,8 @@ semantics, turns an axiom into a theorem with the same statement.
 `--install` then replaces `DeepMindMap.lean` in the machine's `check.sh`. It proved the maps of
 `1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB`, `1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC` and
 `1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---` (whose `encode` is written out in place, not as a `cfg_*` template), and that of
-`1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---` from the templates of the first, its mirror image (`py/dmrules.py`); the maps of
+`1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---` from the templates of the first, its mirror image (`py/dmrules.py`); that of
+`1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA` from the tapes in its `outside/dm_map.lean`, with one induction (`py/dmrules.py`); the maps of
 `1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE`, `1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC` (inductions) and
 `1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD` (dispatch functions, parity splits) are written by hand, their rules by
 `py/dmrules.py` with `dmproof.prove_any`.

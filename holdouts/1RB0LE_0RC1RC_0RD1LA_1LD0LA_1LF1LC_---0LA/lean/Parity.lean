@@ -1,4 +1,4 @@
-import DeepMindMap
+import DMMap
 
 /-!
 # A parity invariant of DeepMind's map for 1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA
@@ -7,7 +7,7 @@ import DeepMindMap
 nonzero).  It holds at `DM.start` and `DM.next` keeps it (`inv_next`).  Of the states where `DM.next` stops, the only
 ones that satisfy `Inv` are `A_pos 0 0 q m` (`stop_of_inv`).  So the run halts exactly when the base-3 digit phase
 (`A_pos a k q m`: `k` is read in base 3, each digit 1 costs one unit of `a`) runs out of `a` on a digit 0
-(`halts_iff_digit_phase`, relative to the cited axiom `deepmind_halts_iff`).  The other two ways to stop,
+(`halts_iff_digit_phase`, from `deepmind_halts_iff`, proved in `DMMap.lean`).  The other two ways to stop,
 `H 0 b m` and `B 1 0 0 d`, are excluded by parity.
 -/
 
@@ -146,7 +146,7 @@ theorem orbit_stops_iff : (∃ n, (DM.orbit n).isNone = true) ↔ ∃ n q m, DM.
   · rintro ⟨n, q, m, h⟩
     exact ⟨n + 1, by simp only [DM.orbit, h, Option.bind_some]; rfl⟩
 
-/-- **Relative to the cited axiom** `deepmind_halts_iff`: the machine halts from blank tape if and only if the
+/-- The machine halts from blank tape if and only if the
 orbit reaches `A_pos 0 0 q m`. -/
 theorem halts_iff_digit_phase : HaltsFromBlank ↔ ∃ n q m, DM.orbit n = some (.A_pos 0 0 q m) :=
   deepmind_halts_iff.trans orbit_stops_iff

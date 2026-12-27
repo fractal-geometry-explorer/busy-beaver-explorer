@@ -1,4 +1,4 @@
-# DeepMind's next for 1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA (copied from lean/DeepMindMap.lean) + accelerated version.
+# DeepMind's next for 1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA (copied from lean/DMMap.lean) + accelerated version.
 def nxt(s):
     t=s[0]
     if t=='D1':

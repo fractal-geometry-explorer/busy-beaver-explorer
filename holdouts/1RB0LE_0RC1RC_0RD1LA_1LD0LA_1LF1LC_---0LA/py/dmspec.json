@@ -1,0 +1,12 @@
+{
+ "machine": "1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA",
+ "source": "google-deepmind/cryptids commit 3647718",
+ "templates": {
+  "D0": "0^inf D> (10)^a (110)^b (1)^d 0^inf",
+  "D1": "0^inf D> (10)^a (110)^b 0 (1)^d 0^inf",
+  "H": "0^inf (10)^a 1 (111)^b 1 1 1 0 D> 1 (1)^m 0^inf",
+  "B": "0^inf (10)^a 1 (1)^k 0 C> 0 (110)^b 0 (1)^d 0^inf",
+  "A_pos": "0^inf (10)^a (1)^k A> 1 (110)^q 0 (1)^m 0^inf",
+  "A_zero": "0^inf (10)^a C> 1 1 0 (110)^q 0 (1)^m 0^inf"
+ }
+}
