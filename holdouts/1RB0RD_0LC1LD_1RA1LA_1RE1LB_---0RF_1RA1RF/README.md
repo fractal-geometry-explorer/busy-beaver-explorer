@@ -435,4 +435,33 @@ prices exist is a linear program. Moves off the blank left end are left out, so 
       python3 py/automaton_prices.py window 6       # 5 s, needs scipy
       python3 py/automaton_prices.py refine 45      # 1 minute
 
+## Keeping only tapes the machine really makes does not help such prices (27 December 2026)
+
+The search above allows every left part without `00`. A smaller set of tapes that contains the real run allows fewer moves, so prices might
+exist there. Tested from below: `c/real_moves.cpp` records the local moves that the run from blank tape really makes in 10^9 steps, the left
+end included, and `py/real_prices.py` asks for prices that pay for those moves alone. Every set that contains the run allows at least these.
+
+| cells remembered on each side | kinds of move in the run | moves per lost cell |
+|---|---|---|
+| 4 | 972 | 18.0 |
+| 6 | 4,509 | 55.0 |
+| 8 | 19,818 | 63.5 |
+| 9 | 40,959 | 116.4 |
+| 10 | 83,629 | 133.7 |
+| 11 | 167,498 | 174.8 |
+| 6, and parities | 54,085 | 74.9 |
+| 8, and parities | 241,041 | 82.4 |
+
+- **No prices exist in any row**, each time with a combination of moves in whole numbers as the reason. The parities are those of the number of
+  1s and of the number of places where a 0 follows a 1, counted from the far end on the left and from the block on the right.
+- So **no choice of a set of tapes helps** while the price of a cell and the number of a situation depend on this much memory only. The set
+  itself could only help by giving the numbers a longer memory.
+- **A short run misleads.** With 10 cells and only 3·10^8 steps prices do exist (80,415 kinds of move). New kinds of move still turn up at the
+  end of the run of 10^9 steps, so prices found this way for a longer memory would prove nothing by themselves.
+- `LossBound` stays open. The combinations put together moves from different times of the run, so they do not show that the bound is false.
+
+      g++ -O2 -march=native -o real_moves c/real_moves.cpp
+      ./real_moves 9 1e9 moves.txt && python3 py/real_prices.py moves.txt             # 20 s, needs scipy
+      ./real_moves 6 1e9 moves.txt parity && python3 py/real_prices.py moves.txt      # 20 s
+
 Next: a price that depends on more than the cells near by, for example on how often the head still has to pass a place.

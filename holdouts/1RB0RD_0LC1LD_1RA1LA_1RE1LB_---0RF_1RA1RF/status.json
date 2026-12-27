@@ -194,6 +194,12 @@
    "where": "<code>py/automaton_prices.py window 6</code>, <code>py/automaton_prices.py refine 45</code>"
   },
   {
+   "level": "trusted",
+   "title": "Keeping only the tapes of the real run does not help such prices",
+   "text": "The same search with only the local moves that the run from blank tape makes in its first 10<sup>9</sup> steps. Any set of tapes that contains the run allows at least these moves. No prices exist with a memory of 4, 6, 8, 9, 10 or 11 cells on each side, nor with 6 or 8 cells and two parities on each side; each failure is checked in whole numbers. So no choice of a set of tapes rescues prices with this much memory. The bound may still be true.",
+   "where": "<code>./real_moves 9 1e9 moves.txt</code>, <code>c/real_moves.cpp</code>; <code>py/real_prices.py moves.txt</code>"
+  },
+  {
    "level": "heuristic",
    "title": "A set of visit-end tapes: typical ones are safe, but the set does not close",
    "text": "Take the tapes at the ends of 21,201 real visits as runs: 743 triples of consecutive runs and 178 four-run endings occur. On 16,800 random tapes built from these, one visit never costs more than 4 cells, never halts, and leaves a tape whose triples are in the set in 99.6% of cases and whose ending is in the set in 98.7% (<code>py/visit_language.py</code>). Adding the leak and repeating, the sets grow slowly (776 triples, 216 endings after seven rounds) and have not settled. Sampled, not proved. <b>Correction.</b> Drawn uniformly and followed up (<code>py/visit_closure.py</code>), the triples close only at 2,053 of 2,744 and then 19 of 99,352 visits cost more than 4 cells; with four or five runs the sets keep growing. So this is not an invariant."
@@ -242,7 +248,8 @@
   "g++ -O2 -march=native -o runmap holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/c/runmap.cpp && ./runmap check 30000000 && ./runmap run 60    # 2*10^12 steps in a minute",
   "./runmap losses 1 200000 20000 7 150    # losses on made-up tapes, half a minute",
   "g++ -O2 -march=native -o total_loss holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/c/total_loss.cpp && ./total_loss all 24 && ./total_loss words 18 && ./total_loss ratio 50    # 2 minutes",
-  "python3 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/py/automaton_prices.py window 6    # no prices from automata that remember 6 cells (5 s, needs scipy)"
+  "python3 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/py/automaton_prices.py window 6    # no prices from automata that remember 6 cells (5 s, needs scipy)",
+  "g++ -O2 -march=native -o real_moves holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/c/real_moves.cpp && ./real_moves 9 1e9 moves.txt && python3 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/py/real_prices.py moves.txt    # 20 s, needs scipy"
  ],
  "explainer": {
   "lede": "Nobody knows yet, but a halt looks very unlikely. The head works on an irregular word of short blocks; a halt needs the long block at the right end to be used up, and that block keeps growing.",
@@ -317,7 +324,8 @@
     "html": [
      "<p>How many cells can the tape left of the block take from it, over all later visits together? If the answer is never more than 3 in 11 of its own length, plus 1000, the machine never halts. Lean proves this, because the real block has grown past that share: it is 0.278 times as long as the part left of it, and 3/11 is 0.273.</p>",
      "<p>The bound itself is open. The worst repeated word found takes 3 cells for each 17 cells of tape (0.176). Short irregular tapes do worse, 22 cells from 70, but the constant 1000 leaves plenty of room for them. No longer tape found comes close.</p>",
-     "<p>One way to prove it is to give each cell a price that pays for the losses, with the price set by a finite memory of the cells before it. That fails for every memory tried: up to the last 7 cells, and up to 293 remembered patterns of up to 15 cells. The failures are exact, but they concern this kind of proof and not the bound.</p>"
+     "<p>One way to prove it is to give each cell a price that pays for the losses, with the price set by a finite memory of the cells before it. That fails for every memory tried: up to the last 7 cells, and up to 293 remembered patterns of up to 15 cells. The failures are exact, but they concern this kind of proof and not the bound.</p>",
+     "<p>It does not help to look only at tapes that the machine really makes. Even the moves of its own first 10<sup>9</sup> steps allow no such prices, with a memory of up to 11 cells on each side.</p>"
     ],
     "addon": true
    },
