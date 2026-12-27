@@ -128,9 +128,24 @@ a pair that halts, and no proof can rest on remainders alone. The run from blank
 `tools/c/subtriple_blocks.cpp` finds long blocks of rounds from the leading digits of the two counts and applies each to the
 exact counts as one affine map. **10^9 rounds** from blank tape, about 10 minutes on one core: no halt. The two counts then have
 306,419,577 and 306,419,577 bits, and the longest row of subtractions is 18.
-The test that accepts a block is a theorem only for the related machine [`1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD`](../1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/README.md); here it is a tested rule: the run agrees with round-by-round runs in both counts (modulo 10^9 + 7) after 1,000 and 60,001 rounds and in their lengths after 2*10^7. Computed (trusted), not in Lean.
+That program is not proved; the run below is.
 
     g++ -O2 -o subtriple_blocks tools/c/subtriple_blocks.cpp -lgmpxx -lgmp && ./subtriple_blocks 2 1000000000 3000
+
+## The same billion rounds in Lean (27 December 2026)
+
+- **The link to the plain map** (`tie`, `lean/Blocks.lean`). Write a = 2v + 4, and c = 2u + 14 (c even) or c = 2u + 1 (c odd). In u and v the four
+  cases of `mapc` become two: `(3u + 11 or 4, v - u - 1)` for u < v, and `(3v + 19 or -1, u - v - 2)` with a change of the
+  parity of c for u >= v + 2. The four halting differences become u = v and u = v + 1. This is the map of
+  [`1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD`](../1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/README.md) with other constants added.
+- **The size law** (`follow`, `tools/lean/TM/PairBlocks.lean`, kernel). Apply a list of moves without checking which count is
+  larger. If it starts at large counts, has at most N subtractions in a row, and ends with u >= 3^(N+3) and v >= 0, then
+  every move was the right one, and no round on the way halts. So a block of rounds found from the leading digits is
+  accepted by one look at its end (`far_sound`).
+
+**Result (Lean, `native_decide`): no halt in 10^9 rounds** (`billion_rounds`, `lean/BlocksLong.lean`,
+by `lean/check_big.sh`, about 28 minutes), and none in the first 2^306,000,001 > 10^92,000,000 steps. The earlier Lean bound was
+10^39,000 steps. `lean/check.sh` does 10^6 rounds (`million_rounds`). This is still a bounded run: it says nothing about later rounds.
 
 ## Long orbit run (16 November 2026)
 

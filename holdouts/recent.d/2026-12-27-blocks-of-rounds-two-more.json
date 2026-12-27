@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two more machines followed for a billion rounds in Lean",
+ "text": "1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE and 1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA halt only if two growing counts meet. In the right counts both follow the same kind of map as 1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD, so one shared Lean file now serves both: whole blocks of rounds are found from the leading digits, and the end of a block certifies the block. Neither machine halts in its first 10^92,000,000 steps. The proved bounds before were 10^28,800 and 10^39,000 steps. Both machines stay open.",
+ "rests": "Lean kernel for the size law and the link to each machine (TM/PairBlocks.lean, Blocks.lean); native_decide for the runs (BlocksLong.lean)",
+ "machines": [
+  "1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE",
+  "1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA"
+ ]
+}

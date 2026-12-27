@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and is now a question about a simple map.</b> Lean proves (kernel only) that the machine halts from blank tape if and only if the orbit of (3, 1, R1) under the round map <code>next</code> reaches a pair with <i>i</i> = <i>j</i> or <i>i</i> + 1 = <i>j</i>. The map has been iterated for 10<sup>6</sup> rounds without that happening; heuristically the chance that it ever happens is negligible (a probviously non-halting cryptid). Remainders alone can never prove it: for every modulus Lean gives a round start with the same remainders as the machine's own from which the machine halts.</p>
+      <p><b>The question is open, and is now a question about a simple map.</b> Lean proves (kernel only) that the machine halts from blank tape if and only if the orbit of (3, 1, R1) under the round map <code>next</code> reaches a pair with <i>i</i> = <i>j</i> or <i>i</i> + 1 = <i>j</i>. A run checked in Lean shows that this does not happen in the first 5&middot;10<sup>8</sup> rounds, more than 10<sup>92,000,000</sup> steps; heuristically the chance that it ever happens is negligible (a probviously non-halting cryptid). Remainders alone can never prove it: for every modulus Lean gives a round start with the same remainders as the machine's own from which the machine halts.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -144,6 +144,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>For every m &ge; 1 there is a round start <code>R1(i, j)</code> with i &equiv; 3 and j &equiv; 1 (mod m), the remainders of the machine's own first round start <code>R1(3, 1)</code>, from which the machine halts. So no set of pairs given by remainders alone separates the run from a halt. This says nothing about the run from blank tape itself.</p>
         <p class="where"><code>halts_every_modulus</code>, <code>lean/NoModulus.lean</code>; <code>lean/AnyModulus.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The rounds are one plain map, and the end of a block certifies the block</h3>
+        <p>In suitable counts u, v every round is a subtraction (u &lt; v: the smaller count is tripled, plus a constant) or a turn (u &ge; v + 2), and the halt is u = v or u = v + 1. If a list of moves, applied without checking which count is larger, starts at large counts, has no long row of subtractions and ends with both counts large enough, then every move was the right one and no round on the way halts.</p>
+        <p class="where"><code>tie</code>, <code>far_steps</code>, <code>lean/Blocks.lean</code>; <code>follow</code>, <code>tools/lean/TM/PairBlocks.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -156,6 +161,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>28,800</sup> steps (checked accelerated simulator)</h3>
         <p>The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>28,800</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)</p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 5&middot;10<sup>8</sup> rounds, nor in the first 10<sup>92,000,000</sup> steps</h3>
+        <p>Blocks of rounds are found from the leading digits, applied to the exact counts as one affine map, and accepted by the size law. The run of 10<sup>9</sup> rounds of the plain map is evaluated by <code>native_decide</code> with compiled code loaded; the rest is checked by the kernel. This is a bounded run and says nothing about later rounds.</p>
+        <p class="where"><code>billion_rounds</code>, <code>lean/BlocksLong.lean</code> (<code>lean/check_big.sh</code>); 10<sup>6</sup> rounds: <code>million_rounds</code>, <code>lean/MillionRounds.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -191,8 +201,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 tools/outside/run_maps.py 200 1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>9</sup> rounds</h3>
-        <p>Blocks of rounds are found from the leading digits of the two counts and applied to the exact counts as one affine map. 10<sup>9</sup> rounds pass without a halt; the counts then have 306,423,377 and 306,423,379 bits. The rule that accepts a block is proved in Lean for the related machine 1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD, which has the same map with another start. This is a bounded run.</p>
+        <h3>The same 10<sup>9</sup> rounds in C++</h3>
+        <p>Blocks of rounds are found from the leading digits of the two counts and applied to the exact counts as one affine map. 10<sup>9</sup> rounds pass without a halt; the counts then have 306,423,377 and 306,423,379 bits. The program agrees with the Lean version where they were compared (three round numbers up to 10<sup>6</sup>).</p>
         <p class="where"><code>tools/c/subtriple_blocks.cpp</code></p>
       </div>
     </div>

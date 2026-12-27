@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and is now a question about a simple map.</b> Lean proves (kernel only) that the machine halts from blank tape if and only if the orbit of (3, 1, R1) under the round map <code>next</code> reaches a pair with <i>i</i> = <i>j</i> or <i>i</i> + 1 = <i>j</i>. The map has been iterated for 10<sup>6</sup> rounds without that happening; heuristically the chance that it ever happens is negligible (a probviously non-halting cryptid). Remainders alone can never prove it: for every modulus Lean gives a round start with the same remainders as the machine's own from which the machine halts."
+  "<b>The question is open, and is now a question about a simple map.</b> Lean proves (kernel only) that the machine halts from blank tape if and only if the orbit of (3, 1, R1) under the round map <code>next</code> reaches a pair with <i>i</i> = <i>j</i> or <i>i</i> + 1 = <i>j</i>. A run checked in Lean shows that this does not happen in the first 5&middot;10<sup>8</sup> rounds, more than 10<sup>92,000,000</sup> steps; heuristically the chance that it ever happens is negligible (a probviously non-halting cryptid). Remainders alone can never prove it: for every modulus Lean gives a round start with the same remainders as the machine's own from which the machine halts."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -118,9 +118,21 @@
    "where": "<code>halts_every_modulus</code>, <code>lean/NoModulus.lean</code>; <code>lean/AnyModulus.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The rounds are one plain map, and the end of a block certifies the block",
+   "text": "In suitable counts u, v every round is a subtraction (u &lt; v: the smaller count is tripled, plus a constant) or a turn (u &ge; v + 2), and the halt is u = v or u = v + 1. If a list of moves, applied without checking which count is larger, starts at large counts, has no long row of subtractions and ends with both counts large enough, then every move was the right one and no round on the way halts.",
+   "where": "<code>tie</code>, <code>far_steps</code>, <code>lean/Blocks.lean</code>; <code>follow</code>, <code>tools/lean/TM/PairBlocks.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 5&middot;10<sup>8</sup> rounds, nor in the first 10<sup>92,000,000</sup> steps",
+   "text": "Blocks of rounds are found from the leading digits, applied to the exact counts as one affine map, and accepted by the size law. The run of 10<sup>9</sup> rounds of the plain map is evaluated by <code>native_decide</code> with compiled code loaded; the rest is checked by the kernel. This is a bounded run and says nothing about later rounds.",
+   "where": "<code>billion_rounds</code>, <code>lean/BlocksLong.lean</code> (<code>lean/check_big.sh</code>); 10<sup>6</sup> rounds: <code>million_rounds</code>, <code>lean/MillionRounds.lean</code>"
+  },
+  {
    "level": "trusted",
-   "title": "No halt in the first 10<sup>9</sup> rounds",
-   "text": "Blocks of rounds are found from the leading digits of the two counts and applied to the exact counts as one affine map. 10<sup>9</sup> rounds pass without a halt; the counts then have 306,423,377 and 306,423,379 bits. The rule that accepts a block is proved in Lean for the related machine 1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD, which has the same map with another start. This is a bounded run.",
+   "title": "The same 10<sup>9</sup> rounds in C++",
+   "text": "Blocks of rounds are found from the leading digits of the two counts and applied to the exact counts as one affine map. 10<sup>9</sup> rounds pass without a halt; the counts then have 306,423,377 and 306,423,379 bits. The program agrees with the Lean version where they were compared (three round numbers up to 10<sup>6</sup>).",
    "where": "<code>tools/c/subtriple_blocks.cpp</code>"
   },
   {
@@ -141,24 +153,14 @@
   "lede": "Nobody knows, but the question has been boiled down. This machine keeps two blocks of 1s on its tape and, round after round, takes the shorter one off the longer one and triples it, like Euclid's algorithm gone wrong. Lean proves that it halts exactly when the two blocks come out equal (or off by one) at the end of a round. This page runs the real machine, shows the rule, and lists what is known.",
   "facts": [
    {
-    "level": "trusted",
-    "value": "10<sup>290,076</sup> steps",
-    "text": "No halt in an accelerated run (DeepMind's reduction, run as a program)."
-   },
-   {
     "level": "native",
-    "value": "10<sup>28,800</sup> steps",
-    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
+    "value": "10<sup>92,000,000</sup> steps",
+    "text": "No halt, checked in Lean: the first 5&middot;10<sup>8</sup> rounds (compiled evaluation)."
    },
    {
     "level": "kernel",
     "value": "halts &hArr; orbit hits",
     "text": "The machine halts iff the round map's orbit reaches i = j or i + 1 = j (Lean, kernel only)."
-   },
-   {
-    "level": "trusted",
-    "value": "10<sup>6</sup> rounds",
-    "text": "The map iterated that far: no halting pair; numbers of about 92,000 digits."
    },
    {
     "level": "trusted",
@@ -230,6 +232,16 @@
      "<p>A cheap way to prove that two numbers never meet is to look at remainders: if one were always even and the other always odd, that would be the end of it. For this machine no such argument exists, whatever number one divides by. Lean proves that for every modulus m there is a pair with the same remainders as the machine's own start <code>R1(3, 1)</code> whose rounds do end in a halt.</p>",
      "<p>The proof builds these pairs. It first ignores which count is larger and looks for a list of moves after which the two counts differ by 0 or 1 modulo m. Such a list can then be turned into a real run by choosing much larger starting counts with the same remainders. One pattern of about ten blocks of moves works for every m; only the length of the blocks depends on m. For m up to 40 the resulting runs were also carried out in full, up to 9,299 rounds.</p>",
      "<p>So a proof would have to follow the sizes of the two counts, not only their remainders, and the sizes look random.</p>"
+    ]
+   },
+   {
+    "id": "sizes",
+    "eyebrow": "27 December 2026",
+    "heading": "Following the sizes, a block at a time",
+    "html": [
+     "<p>If remainders cannot settle it, the sizes of the two counts must. The leading digits alone usually decide many rounds in a row. So one can work out a long list of moves on short numbers and then apply the whole list to the full numbers in one go.</p>",
+     "<p>Lean proves a simple test for such a list. Apply the moves without checking which count is larger. A wrong move makes a count negative, and later moves cannot hide that unless they contain a long row of subtractions. So if the list has no such row and both counts end up large enough, every move was right, and the machine did not halt anywhere on the way.</p>",
+     "<p>In this way Lean follows the machine through its first 5&middot;10<sup>8</sup> rounds. The two counts then have about 306 million binary digits each. That is still only a beginning: nothing here says that they never meet.</p>"
     ]
    }
   ]
