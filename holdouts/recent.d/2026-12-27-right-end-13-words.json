@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "evidence",
+ "title": "The right end of the tape is not safe for every tape in front of it",
+ "text": "This machine can only halt at the right end of its tape. In its own run that end is always one of 13 words. If this held for every tape in front of the end, the machine would never halt. It does not hold when few cells of the real end are kept: with 27 or 30 cells a suitable tape leads to another word, and with 21 cells one makes the machine halt. With 40 cells no such tape was found in 574,000 guided runs. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC"
+ ]
+}
