@@ -85,6 +85,21 @@ theorem app_append_false (w : List Bool) : app (w ++ [false]) blank = app w blan
   | nil => simp [app, cons_false_blank]
   | cons a w ih => simp [app] at ih ⊢; rw [ih]
 
+/-- `111000000 s` becomes `000000101 s`, no nested visit (34 steps). This is the visit that meets `11100` at the
+word end after a dangerous junk event: there `s` is `0^∞`. The visit reads only these nine cells. -/
+theorem vis_111e {s : Tape} :
+    Vis (cons true (cons true (cons true (cons false (cons false (cons false (cons false (cons false (cons false (s)))))))))) (cons false (cons false (cons false (cons false (cons false (cons false (cons true (cons false (cons true (s)))))))))) := by
+  intro x L
+  exact ⟨34, rfl⟩
+
+set_option maxRecDepth 8000 in
+/-- `1110000100000 s` becomes `0001010100101 s`, no nested visit (70 steps): `11100` with the next `1` three cells
+on, at the word end. The visit reads only these thirteen cells. -/
+theorem vis_111e2 {s : Tape} :
+    Vis (cons true (cons true (cons true (cons false (cons false (cons false (cons false (cons true (cons false (cons false (cons false (cons false (cons false (s)))))))))))))) (cons false (cons false (cons false (cons true (cons false (cons true (cons false (cons true (cons false (cons false (cons true (cons false (cons true (s)))))))))))))) := by
+  intro x L
+  exact ⟨70, rfl⟩
+
 /-- The result of a computation on words. -/
 inductive Res where
   | ok (w : List Bool)
@@ -94,7 +109,8 @@ inductive Res where
 
 /-- `visc f n w`: `n` visits to the stream `w 0^∞`, computed on the word with exact counts (`f` is fuel).
 `ok w'`: the stream is now `w' 0^∞`; `halt`: one of the visits halts the machine (`1111`); `stuck`: out of fuel, or a
-visit meets `11100`, which has no proved rule. -/
+visit meets `11100` followed by a short pattern with no proved rule. `111000000 s` (`vis_111e`) and `1110000100000 s`
+(`vis_111e2`) have rules; they cover `11100` at the word end. -/
 def visc : Nat → Nat → List Bool → Res
   | 0, _, _ => .stuck
   | _ + 1, 0, w => .ok w
@@ -116,7 +132,16 @@ def visc : Nat → Nat → List Bool → Res
     | true :: false :: true :: true :: s => visc f n (false :: false :: false :: true :: s)
     | true :: true :: true :: true :: _ => .halt
     | true :: true :: true :: false :: true :: s => visc f n (true :: false :: true :: false :: true :: s)
-    | true :: true :: true :: false :: false :: _ => .stuck
+    | true :: true :: true :: false :: false :: false :: false :: false :: false :: s => visc f n (false :: false :: false :: false :: false :: false :: true :: false :: true :: s)
+    | true :: true :: true :: false :: false :: true :: _ => .stuck
+    | true :: true :: true :: false :: false :: false :: true :: _ => .stuck
+    | true :: true :: true :: false :: false :: false :: false :: true :: false :: false :: false :: false :: false :: s => visc f n (false :: false :: false :: true :: false :: true :: false :: true :: false :: false :: true :: false :: true :: s)
+    | true :: true :: true :: false :: false :: false :: false :: true :: true :: _ => .stuck
+    | true :: true :: true :: false :: false :: false :: false :: true :: false :: true :: _ => .stuck
+    | true :: true :: true :: false :: false :: false :: false :: true :: false :: false :: true :: _ => .stuck
+    | true :: true :: true :: false :: false :: false :: false :: true :: false :: false :: false :: true :: _ => .stuck
+    | true :: true :: true :: false :: false :: false :: false :: true :: false :: false :: false :: false :: true :: _ => .stuck
+    | true :: true :: true :: false :: false :: false :: false :: false :: true :: _ => .stuck
     | w => visc f (n + 1) (w ++ [false])
 
 /-- After a first visit to `100 s` or `110 s`, the other `n` visits: `1 + n / 2` visits go on to `s`. -/
@@ -203,7 +228,31 @@ theorem visc_sound : ∀ (f n : Nat) (w : List Bool),
       refine ⟨fun w' h => ?_, fun h => ?_⟩
       · exact ⟨_, vis_11101, ih1 w' (by simpa [visc] using h)⟩
       · exact Or.inr ⟨_, vis_11101, ih2 (by simpa [visc] using h)⟩
-    | true :: true :: true :: false :: false :: s =>
+    | true :: true :: true :: false :: false :: false :: false :: false :: false :: s =>
+      obtain ⟨ih1, ih2⟩ := visc_sound f n (false :: false :: false :: false :: false :: false :: true :: false :: true :: s)
+      refine ⟨fun w' h => ?_, fun h => ?_⟩
+      · exact ⟨_, vis_111e, ih1 w' (by simpa [visc] using h)⟩
+      · exact Or.inr ⟨_, vis_111e, ih2 (by simpa [visc] using h)⟩
+    | true :: true :: true :: false :: false :: true :: s =>
+      refine ⟨fun w' h => ?_, fun h => ?_⟩ <;> simp [visc] at h
+    | true :: true :: true :: false :: false :: false :: true :: s =>
+      refine ⟨fun w' h => ?_, fun h => ?_⟩ <;> simp [visc] at h
+    | true :: true :: true :: false :: false :: false :: false :: true :: false :: false :: false :: false :: false :: s =>
+      obtain ⟨ih1, ih2⟩ := visc_sound f n (false :: false :: false :: true :: false :: true :: false :: true :: false :: false :: true :: false :: true :: s)
+      refine ⟨fun w' h => ?_, fun h => ?_⟩
+      · exact ⟨_, vis_111e2, ih1 w' (by simpa [visc] using h)⟩
+      · exact Or.inr ⟨_, vis_111e2, ih2 (by simpa [visc] using h)⟩
+    | true :: true :: true :: false :: false :: false :: false :: true :: true :: s =>
+      refine ⟨fun w' h => ?_, fun h => ?_⟩ <;> simp [visc] at h
+    | true :: true :: true :: false :: false :: false :: false :: true :: false :: true :: s =>
+      refine ⟨fun w' h => ?_, fun h => ?_⟩ <;> simp [visc] at h
+    | true :: true :: true :: false :: false :: false :: false :: true :: false :: false :: true :: s =>
+      refine ⟨fun w' h => ?_, fun h => ?_⟩ <;> simp [visc] at h
+    | true :: true :: true :: false :: false :: false :: false :: true :: false :: false :: false :: true :: s =>
+      refine ⟨fun w' h => ?_, fun h => ?_⟩ <;> simp [visc] at h
+    | true :: true :: true :: false :: false :: false :: false :: true :: false :: false :: false :: false :: true :: s =>
+      refine ⟨fun w' h => ?_, fun h => ?_⟩ <;> simp [visc] at h
+    | true :: true :: true :: false :: false :: false :: false :: false :: true :: s =>
       refine ⟨fun w' h => ?_, fun h => ?_⟩ <;> simp [visc] at h
     | [] =>
       have hv : visc (f + 1) (n + 1) [] = visc f (n + 1) ([] ++ [false]) := rfl
@@ -238,6 +287,51 @@ theorem visc_sound : ∀ (f n : Nat) (w : List Bool),
     | [true, true, true, false] =>
       have hv : visc (f + 1) (n + 1) [true, true, true, false] = visc f (n + 1) ([true, true, true, false] ++ [false]) := rfl
       obtain ⟨ih1, ih2⟩ := visc_sound f (n + 1) ([true, true, true, false] ++ [false])
+      rw [app_append_false] at ih1 ih2
+      rw [hv]; exact ⟨ih1, ih2⟩
+    | [true, true, true, false, false] =>
+      have hv : visc (f + 1) (n + 1) [true, true, true, false, false] = visc f (n + 1) ([true, true, true, false, false] ++ [false]) := rfl
+      obtain ⟨ih1, ih2⟩ := visc_sound f (n + 1) ([true, true, true, false, false] ++ [false])
+      rw [app_append_false] at ih1 ih2
+      rw [hv]; exact ⟨ih1, ih2⟩
+    | [true, true, true, false, false, false] =>
+      have hv : visc (f + 1) (n + 1) [true, true, true, false, false, false] = visc f (n + 1) ([true, true, true, false, false, false] ++ [false]) := rfl
+      obtain ⟨ih1, ih2⟩ := visc_sound f (n + 1) ([true, true, true, false, false, false] ++ [false])
+      rw [app_append_false] at ih1 ih2
+      rw [hv]; exact ⟨ih1, ih2⟩
+    | [true, true, true, false, false, false, false] =>
+      have hv : visc (f + 1) (n + 1) [true, true, true, false, false, false, false] = visc f (n + 1) ([true, true, true, false, false, false, false] ++ [false]) := rfl
+      obtain ⟨ih1, ih2⟩ := visc_sound f (n + 1) ([true, true, true, false, false, false, false] ++ [false])
+      rw [app_append_false] at ih1 ih2
+      rw [hv]; exact ⟨ih1, ih2⟩
+    | [true, true, true, false, false, false, false, false] =>
+      have hv : visc (f + 1) (n + 1) [true, true, true, false, false, false, false, false] = visc f (n + 1) ([true, true, true, false, false, false, false, false] ++ [false]) := rfl
+      obtain ⟨ih1, ih2⟩ := visc_sound f (n + 1) ([true, true, true, false, false, false, false, false] ++ [false])
+      rw [app_append_false] at ih1 ih2
+      rw [hv]; exact ⟨ih1, ih2⟩
+    | [true, true, true, false, false, false, false, true] =>
+      have hv : visc (f + 1) (n + 1) [true, true, true, false, false, false, false, true] = visc f (n + 1) ([true, true, true, false, false, false, false, true] ++ [false]) := rfl
+      obtain ⟨ih1, ih2⟩ := visc_sound f (n + 1) ([true, true, true, false, false, false, false, true] ++ [false])
+      rw [app_append_false] at ih1 ih2
+      rw [hv]; exact ⟨ih1, ih2⟩
+    | [true, true, true, false, false, false, false, true, false] =>
+      have hv : visc (f + 1) (n + 1) [true, true, true, false, false, false, false, true, false] = visc f (n + 1) ([true, true, true, false, false, false, false, true, false] ++ [false]) := rfl
+      obtain ⟨ih1, ih2⟩ := visc_sound f (n + 1) ([true, true, true, false, false, false, false, true, false] ++ [false])
+      rw [app_append_false] at ih1 ih2
+      rw [hv]; exact ⟨ih1, ih2⟩
+    | [true, true, true, false, false, false, false, true, false, false] =>
+      have hv : visc (f + 1) (n + 1) [true, true, true, false, false, false, false, true, false, false] = visc f (n + 1) ([true, true, true, false, false, false, false, true, false, false] ++ [false]) := rfl
+      obtain ⟨ih1, ih2⟩ := visc_sound f (n + 1) ([true, true, true, false, false, false, false, true, false, false] ++ [false])
+      rw [app_append_false] at ih1 ih2
+      rw [hv]; exact ⟨ih1, ih2⟩
+    | [true, true, true, false, false, false, false, true, false, false, false] =>
+      have hv : visc (f + 1) (n + 1) [true, true, true, false, false, false, false, true, false, false, false] = visc f (n + 1) ([true, true, true, false, false, false, false, true, false, false, false] ++ [false]) := rfl
+      obtain ⟨ih1, ih2⟩ := visc_sound f (n + 1) ([true, true, true, false, false, false, false, true, false, false, false] ++ [false])
+      rw [app_append_false] at ih1 ih2
+      rw [hv]; exact ⟨ih1, ih2⟩
+    | [true, true, true, false, false, false, false, true, false, false, false, false] =>
+      have hv : visc (f + 1) (n + 1) [true, true, true, false, false, false, false, true, false, false, false, false] = visc f (n + 1) ([true, true, true, false, false, false, false, true, false, false, false, false] ++ [false]) := rfl
+      obtain ⟨ih1, ih2⟩ := visc_sound f (n + 1) ([true, true, true, false, false, false, false, true, false, false, false, false] ++ [false])
       rw [app_append_false] at ih1 ih2
       rw [hv]; exact ⟨ih1, ih2⟩
 
@@ -324,9 +418,18 @@ theorem junk_offset1 {s : Tape} :
     VisN 2 (cons false (cons false (cons true (cons true s)))) (cons false (cons false (cons false (cons true s)))) :=
   ⟨_, vis_0, _, vis_1011, rfl⟩
 
-/-- Offset 2: the first of two visits to `0 1 1 s` gives `1 1 1 s`; at the word end `s` is `0 0 …`, and `11100` has no
-proved rule (`visc` reports `stuck`). -/
+/-- Offset 2: the first of two visits to `0 1 1 s` gives `1 1 1 s`; at the word end `s` is `0 0 …`, and the second
+visit meets `11100` there, which `vis_111e` covers (`junk_offset2_end`). -/
 theorem junk_offset2_first {s : Tape} : Vis (cons false (cons true (cons true s))) (cons true (cons true (cons true s))) :=
   vis_0
+
+/-- Offset 2 at the word end: two visits to `0 1 1 0^∞` give `0 0 0 0 0 0 1 0 1 0^∞` (the second through `vis_111e`);
+the word is then made of the blocks `000 000 1010` again, with no two `1`s side by side. -/
+theorem junk_offset2_end_visc :
+    visc 20 2 [false, true, true] = .ok [false, false, false, false, false, false, true, false, true] := by decide
+
+theorem junk_offset2_end :
+    VisN 2 (app [false, true, true] blank) (app [false, false, false, false, false, false, true, false, true] blank) :=
+  (visc_sound 20 2 _).1 _ junk_offset2_end_visc
 
 end H28035

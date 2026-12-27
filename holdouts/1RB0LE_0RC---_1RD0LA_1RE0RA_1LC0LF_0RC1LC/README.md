@@ -529,6 +529,41 @@ cells, and on the way out it rewrites it back, with four. Merge and shift are a 
 at the break. In the flip the outgoing sweep turned around at the marker and went in a second time, which
 is what the left bounce rule describes.
 
+## The real wall to bounce 8·10^10 (27 December 2026)
+
+`c/runs.cpp` was run on from its state at bounce 1.5·10^9 to bounce 8·10^10 (five chunks, 2.6 hours in all;
+states at 1.5·10^9, 4·10^9, 2·10^10, 5·10^10 and 8·10^10 kept in the project folder as `runs_state_*.txt`). The step count
+grows with the square of the bounce number (8·10^18 steps at 1.5·10^9 bounces, 4·10^15 at 3.3·10^7), so this is
+about 2·10^22 steps, an estimate. The tape is then 40,000,709,757 blocks.
+
+- Every bounce had a rule (0 bounces without one after bounce 13). So if the table is right on these walls, the
+  machine does not halt in this range.
+- One event: at bounce 9,580,176,590 both levels flip. The inner marker becomes `<0>` at place 3. The outer
+  marker moves from place 117,965 to 307,341, a factor of 2.6 (the section on several markers expects about 2).
+  The stretch is 1 after the flip.
+- The next flip of both levels comes at bounce 65,239,479,269 (6.8 times the bounce number of the one before).
+  The inner marker is `<1>` at place 5. The outer marker moves from place 307,341 to 802,449, again a factor of
+  2.6. The stretch is again 1.
+- Throughout, the wall has exactly these two irregular blocks besides the final `<0>`. A third irregular block
+  never appears, so the span, which needs three irregular blocks, is never defined, let alone below 4.
+
+So in this range the two markers behave as the section on several markers describes. The inner one stays at
+places 3 to 5. The outer one goes 117,965 → 307,341 → 802,449, a factor of 2.6 at each flip of both levels.
+
+### On to bounce 4.4·10^11: the third double flip (27 December 2026)
+
+The run went on under the long-run tool (job `…-wall-6e11`, from the state at 8·10^10, checkpointed in the project
+folder). By bounce 442,123,681,792 (221,063,158,688 blocks) every bounce still had a rule.
+
+- The third flip of both levels came at bounce 439,705,790,064, where the ratios of the two before (6.8, 6.7) put it.
+  The inner marker is `<0>` at place 5. The outer marker moves from place 802,449 to 2,082,503, a factor of 2.6 once
+  more. The stretch after the flip is 2 (it was 1 after the two earlier flips).
+- Still exactly two irregular blocks besides the final `<0>`; no third one, so the span stays undefined.
+
+So the flips of both levels come at bounces 9.6·10^9, 6.5·10^10 and 4.4·10^11 (about ×6.8 each time), and the outer
+marker goes 117,965 → 307,341 → 802,449 → 2,082,503 (×2.6). If the pattern holds, the next flip is near bounce
+3·10^12, out of reach for this run.
+
 ## Status and evidence
 
 - **Lean** (`lean/Blank.lean`, generated):
