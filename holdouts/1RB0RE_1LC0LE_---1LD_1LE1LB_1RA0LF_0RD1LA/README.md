@@ -115,8 +115,7 @@ where it could happen.
 
 ## Notes for later
 
-- Describe the sweep to the right over the block behind the ones on its own (what it leaves and in which state it comes
-  back), for blocks that start with short junk. The openings of `Rebuild.lean` and `Ends.lean` would then need no list of blocks.
+- Write the phase rules (drain, build, rebuild) on the lists of `lean/Lists.lean`, where the block behind the ones can be any list.
 - Find an invariant grammar of the level lists (the junk words J_r and the three tails) closed under the rules; with
   the edge theorem it would prove non-halting.
 
@@ -205,6 +204,54 @@ behind the N ones does not start with words or a barrier, but with short junk su
 The same junk stops the rebuild rule. So the next thing to prove is not another phase. It is one statement about how the sweep to the right
 acts on whatever stands behind the ones, separate from what happens on the left.
 
+## Fourteen rules on two lists of numbers (27 December 2026)
+
+Write `[a, b, c, ...]` for the tape `1^a 0 1^b 0 1^c 0 ...`. Cut the tape at the head into two such lists, nearest block first. Then the
+whole machine is fourteen rules on the two lists (`lean/Lists.lean`, `next`). `l+k` adds k to the first number of l, and an empty list counts as 0.
+
+| state | the number read | rule |
+|---|---|---|
+| A, right list | a+1 | the block moves to the left list: `A l, (a+1) r` to `A 1 (l+a), r` |
+| | 0, then 0 | `A l, 0 0 r` to `C l+1, r+1` |
+| | 0, then b+1 | `A l, 0 (b+1) r` to `E l+1, 0 b r` |
+| C, left list | 0 | **halt** |
+| | 1 | `E l, r+2` |
+| | 2 | `C l, r+3` |
+| | 3 | `E l+2, 0 (r+1)` |
+| | 4 | `A l+1, 1 (r+2)` |
+| | 5 | `E l+1, 0 0 0 (r+2)` |
+| | 6 | `E l+1, 0 0 0 0 0 (r+1)` |
+| | m+7 | `C (m+1) l, 4 (r+1)` |
+| E, left list | 0 | `A l+1, r` |
+| | 1 | `A l+1, r+1` |
+| | 2 | `E l+1, 0 0 r` |
+| | m+3 | `A (m+1) l, 1 r` |
+
+In the rows for C and E, l is what stands behind the number read.
+
+**Lean, kernel** (`lean/Lists.lean`, 1 s):
+
+- `next_reach`: every rule is a run of the machine, for all lists. `halts_iff`: the machine halts from blank tape **exactly when** the rules,
+  started from two empty lists, reach state C with a left list that is empty or starts with 0.
+- `cross`: in A the head carries **any** list of blocks to its left side as they are, `A 1 l, ks r` to `A 1 (reverse ks) l, r`, as long as no block of
+  ks is 0. So the sweep to the right does not depend on what stands behind the ones. It only looks for the first two zeros in a row.
+- `turn0`, `turn1`: the turn there. Two empty blocks: `A 1 l, 0 0 r` to `C l, r+4`. One: `A 1 (a+2) l, 0 (b+1) r` to `C (a+1) l, 4 b r`.
+- `crossC`: on the way back C cuts a block of any size into fives, `C (m+1+6(q+1)) l, r` to `C (m+1) l, 4 5^q (r+1)`.
+- `sweep0`, `sweep1`: these put together, from E over any list of blocks and back.
+
+This is the statement that the section above asked for. The cases in `Rebuild.lean` and `Ends.lean` by what stands behind the ones came from
+fixing the list `ks` in advance.
+
+**Checks** (computed): `py/lists.py` compares the rules with the machine cell by cell, 6,000 rules from blank tape and 6,000 random pairs of lists,
+halts included. `c/lists.cpp` runs on the lists alone: the first 10^9 steps are 124,863,691 rules (0.9 s) and the first 10^11 steps are
+12,498,455,352 rules (88 s), about 8 steps per rule. In 99.98% of the turns to 10^11 the way back is exactly 3 rules long, so nearly all the work is
+one short pattern repeated.
+
+**What it does not do.** The rules describe the machine completely, but they do not decide it: they only restate the halting question
+in smaller terms. The percentage of steps covered (67% above) is still the right measure for the *large* rules, those that jump over a whole phase.
+
+**The twin.** `1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC` has the same table in a mirror, so the rules hold for it too; only its start is different.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/explainer.html`](../../pages/holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/explainer.html)
@@ -220,6 +267,8 @@ g++ -O3 -o /tmp/cover ../c/cover.cpp && /tmp/cover 1000000000 20    # how much t
 python3 test_ws.py 1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA 3e6       # ws.Sim against a cell-by-cell run
 python3 far.py 1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA 240           # the accelerated run, 4 minutes
 python3 visits.py 240 | python3 phases.py > /tmp/ph.txt && python3 fit.py /tmp/ph.txt   # the phase map
+python3 lists.py                                                       # the rules on lists against the machine, 3 s
+g++ -O2 -std=c++17 -o /tmp/lists ../c/lists.cpp && /tmp/lists 1e9      # the run on lists alone, 1 s
 python3 ends.py                                                        # the tables of Ends.lean, 9 s
 python3 fronts.py 12                                                   # no short front breaks the prefix
 ```

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB0RE_1LC0LE: the machine as fourteen rules on lists of numbers",
+ "text": "Read the tape on each side of the head as a list of block sizes. Lean proves that the machine is then fourteen small rules on two lists, with an exact halting condition, and that a sweep to the right carries any list of nonzero blocks over unchanged. This replaces the lists of special cases for what stands behind a block. The machine stays open.",
+ "rests": "kernel",
+ "machines": [
+  "1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA"
+ ]
+}
