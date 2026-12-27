@@ -132,7 +132,10 @@ from the shape right after an overflow or rebuild-left (last block 2 copies, eve
 same shape after the next one, with one or two more blocks, and only drains and clearing trips in between. Its
 size condition is crude (every older block at least 2^(k+3) - 1 copies for k + 2 blocks; a level j costs a block at
 most 2^(j+1) copies), so in the real run, where the oldest blocks are small, it applies only to the first few wraps
-of a big list. Checks:
+of a big list. In fact, following the table to 10^60 trips (203 wraps), only 14 wraps are free of rebuild, unwall
+and merge trips, the crude bound holds at the start of none, and a sharp bound (block q at least 2^(k+2-q) + 3)
+at the start of 3: the oldest blocks are usually down to one or a few copies, and the wraps are shaped by the
+rebuilds and merges at the left, not by the drains. Checks:
 
 - all 3,493 trips of the raw run in the first 3x10^7 steps follow the table (`py/trip_table.py run 3e7`: 3,391
   drain, 66 drain2, 5 drain-odd1, 8 overflow, 7 rebuild-left, 7 rebuild, 1 unwall, 8 merge);
