@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "An automaton that seemed to foresee the halt, and did not",
+ "text": "For this machine one would like a finite automaton that reads the tape and rules out a halt. Learned from simulated tapes, such an automaton first looks perfect, but wider tests always find tapes that it calls safe and that halt. Each repair makes the errors rarer and the automaton larger, until it passes 3,000 states. The same happens for another machine that does have a finite-automaton proof, so this is no sign against such a proof here. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD"
+ ]
+}

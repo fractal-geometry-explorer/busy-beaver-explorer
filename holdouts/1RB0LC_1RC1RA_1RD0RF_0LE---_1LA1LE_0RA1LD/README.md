@@ -269,6 +269,45 @@ g++ -O2 -std=c++17 -o wsim holdouts/1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD/c/
 gcc -O2 -o zeros holdouts/1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD/c/zeros.c && ./zeros 300000000000 10000019   # 20 min
 ```
 
+## Is the halt a finite-automaton property? (27 December 2026)
+
+The run is never seen near a halt, so one hopes for a closed set of tapes, described by a finite automaton, that holds
+the run and excludes the halt. This was tried from the other side: learn the automaton from tapes that do and do not halt.
+Nothing here is proved; every number is a count of simulated tapes.
+
+- **At the left end no small automaton is exact.** `c/leftend.cpp` learns the automaton for tapes `C> y` (blank to the
+  left, any `y`) and tests it on 8,000 fresh random tapes per round; each wrong answer adds the suffix that repairs it.
+  For three random seeds the number of states goes
+
+  | seed | states of the automaton, round by round |
+  |---|---|
+  | 4 | 21, 31, 45, 78, 200, more than 3,000 |
+  | 5 | 15, 28, 52, 78, 228, 332, 349, 401, more than 3,000 |
+  | 6 | 19, 35, 45, 70, 177, 275, more than 3,000 |
+
+  The errors get rarer and do not stop. The step limit does not explain them: the 349 states of seed 5 miss 4 halts and
+  the 275 states of seed 6 miss 3, all of them within the 20,000 steps used for learning.
+- **A narrow test looks much better than it is.** On tapes `C>0 (011)^a 001101 …` built from the words `01` and `011`,
+  single extra `0`s and runs of 1s, an automaton of 51 states was right on 1,999 of 2,000 long random tapes and missed no
+  halt. On shorter tapes with more extra `0`s, 5 of 1,239 tapes that it called safe halted. Only a few of the run's
+  own returns to the left end in state C have this form.
+- **With the head anywhere** (experiments whose programs are not kept here) the same learning, with junk pieces pruned by the windows seen in runs, gave closed automata
+  of 88 to 555 states for the part left of the head. None passes the check for a closed set without a halt. Repairing
+  them from the failed checks led to more than 1,200 or 1,500 states in all but one variant; that one was stopped by its
+  time limit at 734.
+
+**What this does not show.** The same learner was run on `1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LF---_1LB1RF`, which is proved not
+to halt by a finite automaton. It passes 3,000 states there too, for all six states. (From the other end it closes there,
+but only because every test tape halts.) So this growth is no sign that a finite-automaton proof is out of reach: a proof
+needs only *some* closed set around the real run, not the exact set of tapes that never halt. What is shown is that the
+exact set is not found this way, and that a small automaton that looks right on narrow tests can be wrong. The learner,
+too, run from the other end of the tape on this machine, passes 3,000 states for each of the six states.
+
+```sh
+g++ -O2 -pthread -o leftend holdouts/1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD/c/leftend.cpp
+for seed in 4 5 6; do ./leftend C 20000 6 60 3000 25 $seed; done     # about 3 min each
+```
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines
