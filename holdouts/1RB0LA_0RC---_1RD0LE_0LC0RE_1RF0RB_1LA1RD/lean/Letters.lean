@@ -116,4 +116,33 @@ theorem l_Q2 (X0 X1 X2 : Tape) (h1 : Call X0 X1) (h2 : Call X1 X2) :
   have c2 : steps 86 ⟨app [false, true, false, true, false, true, true, false, true, true, false, false, false] (cons b L), app [true, false, false] X2, .A⟩ = some ⟨L, cons b (app [false, false, true, false, true, false, true, true, false, false, true, false, true, false, true, false] X2), .A⟩ := rfl
   exact ⟨_, steps_seq trans c0 (steps_seq trans e1 (steps_seq trans c1 (steps_seq trans e2 (c2))))⟩
 
+/-- One call on `1011000` turns it into `1010110` and makes 1 nested call on what follows. -/
+theorem l_PB0 (X0 X1 : Tape) (h1 : Call X0 X1) :
+    Call (app [true, false, true, true, false, false, false] X0) (app [true, false, true, false, true, true, false] X1) := by
+  intro b L
+  have c0 : steps 27 ⟨app [true, false] (cons b L), app [true, false, true, true, false, false, false] X0, .F⟩ = some ⟨app [true, false, true, false, true, true, false, false, false] (cons b L), X0, .F⟩ := rfl
+  obtain ⟨t1, e1⟩ := h1 true (app [false, true, true, false, false, false] (cons b L))
+  have c1 : steps 55 ⟨app [false, true, true, false, false, false] (cons b L), app [true, false, false] X1, .A⟩ = some ⟨L, cons b (app [false, false, true, false, true, false, true, true, false] X1), .A⟩ := rfl
+  exact ⟨_, steps_seq trans c0 (steps_seq trans e1 (c1))⟩
+
+/-- One call on `111000` turns it into `100010` and makes 1 nested call on what follows. -/
+theorem l_OB0 (X0 X1 : Tape) (h1 : Call X0 X1) :
+    Call (app [true, true, true, false, false, false] X0) (app [true, false, false, false, true, false] X1) := by
+  intro b L
+  have c0 : steps 22 ⟨app [true, false] (cons b L), app [true, true, true, false, false, false] X0, .F⟩ = some ⟨app [true, false, true, false, true, true, true, false] (cons b L), X0, .F⟩ := rfl
+  obtain ⟨t1, e1⟩ := h1 true (app [false, true, true, true, false] (cons b L))
+  have c1 : steps 22 ⟨app [false, true, true, true, false] (cons b L), app [true, false, false] X1, .A⟩ = some ⟨L, cons b (app [false, false, true, false, false, false, true, false] X1), .A⟩ := rfl
+  exact ⟨_, steps_seq trans c0 (steps_seq trans e1 (c1))⟩
+
+/-- One call on `1110010` turns it into `1001010` and makes 2 nested calls on what follows. -/
+theorem l_OQ0 (X0 X1 X2 : Tape) (h1 : Call X0 X1) (h2 : Call X1 X2) :
+    Call (app [true, true, true, false, false, true, false] X0) (app [true, false, false, true, false, true, false] X2) := by
+  intro b L
+  have c0 : steps 7 ⟨app [true, false] (cons b L), app [true, true, true, false, false, true, false] X0, .F⟩ = some ⟨app [true, false, true, false, false, false, true, true, false] (cons b L), X0, .F⟩ := rfl
+  obtain ⟨t1, e1⟩ := h1 true (app [false, false, false, true, true, false] (cons b L))
+  have c1 : steps 15 ⟨app [false, false, false, true, true, false] (cons b L), app [true, false, false] X1, .A⟩ = some ⟨app [true, false, true, false, true, false, true, true, false] (cons b L), X1, .F⟩ := rfl
+  obtain ⟨t2, e2⟩ := h2 true (app [false, true, false, true, true, false] (cons b L))
+  have c2 : steps 31 ⟨app [false, true, false, true, true, false] (cons b L), app [true, false, false] X2, .A⟩ = some ⟨L, cons b (app [false, false, true, false, false, true, false, true, false] X2), .A⟩ := rfl
+  exact ⟨_, steps_seq trans c0 (steps_seq trans e1 (steps_seq trans c1 (steps_seq trans e2 (c2))))⟩
+
 end H3919
