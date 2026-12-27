@@ -638,6 +638,14 @@ and 1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE--- joins the twins 1RB0LC_0RC0RB_1LD0
 1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---. Together the twins and start twins put **29 machines into 13 questions**
 (31 into 14 before the 1LC--- pair was found to part on 6 December 2026).
 
+**A thirtieth machine (27 December 2026).** 1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF has another table, but Lean proves that it halts
+if and only if the table of 1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---, started in C, does (`two-starts/lean/WallsA.lean`). So it is a start twin
+of 1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE--- too: `halt_together` in `two-starts/lean/WallsATwin.lean` (kernel), under the same condition.
+The block lists agree, first block 16 longer, at every left-end event from the 4th to the 2,500th (about 10^904 steps,
+`fastdeep.py`), and the first block stays at 10 or more. It joins the class of 1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---,
+1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB--- and 1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---: **30 machines in 13 questions**.
+1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA--- runs the same table from state E in this frame; its lists differ, so it stays apart.
+
 ```sh
 python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/gen_starttwins.py --check    # start relation, first rounds
 python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/gen_starttwins.py --records  # writes lean/StartTwin.lean and records

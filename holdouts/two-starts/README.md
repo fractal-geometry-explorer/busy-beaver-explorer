@@ -5,8 +5,9 @@ point, the other moves right, and two steps later it stands at the same place wi
 pairs that a screen of the 608 holdouts found (25 December 2026).
 
 **What it means.** Rules proved for the runs of one machine can be reused for the other. It does **not** mean that the two
-halt together: they start in different states, so they are two runs under one set of rules. No pair here turns two open
-questions into one.
+halt together: they start in different states, so they are two runs under one set of rules. Only pair 7 comes close
+to turning two open questions into one: `lean/WallsATwin.lean` (27 December 2026) proves that its two machines halt together
+under one condition on the run, which is not proved; the tapes match as far as tested (about 10^904 steps).
 
 ## The screen
 

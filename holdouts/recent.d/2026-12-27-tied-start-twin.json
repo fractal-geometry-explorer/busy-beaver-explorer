@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "equivalence",
+ "title": "Two more holdouts share one question, on a condition",
+ "text": "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE--- and 1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF have different tables, but their tapes differ only in one inserted word after the first few rounds. Lean proves that they halt together as long as every round keeps that word inside the first block of the tape. That condition is not proved. An exact program finds that the tapes still match in this way at the first 2,500 returns to the left end, about 10^904 steps. Both machines stay open.",
+ "rests": "Lean kernel (WallsATwin.lean, WallsA.lean); the match of the tapes is checked by an exact program only",
+ "machines": [
+  "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---",
+  "1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF"
+ ]
+}
