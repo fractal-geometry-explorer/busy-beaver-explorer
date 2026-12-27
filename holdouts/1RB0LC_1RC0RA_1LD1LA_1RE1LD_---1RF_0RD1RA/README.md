@@ -391,7 +391,7 @@ if the last has 1 or 2 ones. For last blocks of up to 6 ones all cases follow fr
 
 **What is missing.** The cases that do not follow are last blocks of 7 or more ones, whose clock has digits and can break halfway. After the break
 the head reads `1010`, one group of four cells per digit, and then up to three ones. For *every* choice of digits the law
-is false: after the full row `1 0 11 0 1 0 11 0 111` breaks a clock, the digits 10101010000 (lowest first, 1 for a tick)
+is false: after the full row `1 0 11 0 1 0 11 0 111` breaks a clock, the reading of 1,962 ticks (binary digits 01010101111, lowest first)
 give state A after the first pair and state C after the second. No real word was found that breaks its clock on this row at this tick: among the
 words with at most as many cells, the ones that end on this row do so at tick 0. In 2.2 million real words with a last block of 38 to 74 ones and a broken clock the law
 held each time. So a proof has to use how the number of ticks and the row that ends them are tied together, or restrict the words to those of the run.
@@ -403,6 +403,18 @@ held each time. So a proof has to use how the number of ticks and the row that e
 - N(w 0 1 0 1) = 2 N(w) + 1, N(w 0 1 0 11) = N(w) + 1, N(w 0 11 0 1) = N(w).
 
 A clock of 4m + r + 3 ones after w is broken exactly if N(w) < 2^m. N(w) alone does not determine N(w 0 1).
+
+**The gap between real readings and bad ones** (`c/row_life.cpp`, tested, not proved). Let the word end on a full row of F
+cells when it breaks the clock after t = N(w) ticks. Compare t with 2^(F/4), the size of clock that the row itself could hold.
+
+- Real words: for every word of up to 22 cells t is at most 2.5 * 2^(F/4), with rows of up to 54 cells. The longest lives
+  found end on a single block of F = 5, 9, 13, 17, 21, 25 ones after 4, 10, 22, 46, 94, 190 ticks, which is 3 * 2^((F-1)/4) - 2.
+- Bad readings: among all full rows of 13, 14, 15, 17 and 18 cells and 3 ones left over, the smallest t that breaks the law is
+  85 * 2^(F/4), for the row `1 0 11 0 1 0 11 0 111 0 11 0 1` at t = 1919. On rows of 16 and of 19 to 21 cells none was found below
+  60 * 2^(F/4).
+
+So the case of a broken clock would follow from two inequalities: t <= 3 * 2^((F-1)/4) for real words, and no bad reading
+below that. The second one is again a statement about broken clocks inside broken clocks, now with a bound on the ticks.
 
 ## A trip past a block of any length (Lean, 25 December 2026)
 
@@ -468,7 +480,8 @@ for an odd length, and an answer D starts the walk of F through the clocks (`wal
   right sides, its tests and the automaton built from it (steps 9 to 11).
 - `c/triplemma.cpp`: aimed tests of the trip lemma (step 13).
 - `c/round_map.cpp`: the exact simulator that skips clocks, with the tests of the round map, the halting condition, the table
-  of trips, the law of two pairs, the rules for N(w) and the real run. `c/case_list.cpp`: the closed list of 176 cases.
+  of trips, the law of two pairs, the rules for N(w) and the real run. `c/row_life.cpp`: how late a word breaks a clock,
+  and which readings break the law. `c/case_list.cpp`: the closed list of 176 cases.
 - `c/hopscan.c` (every walk of F over 0s in the real run), `c/smallwords.c` (all small words with a clock) and
   `c/acps.cpp` (the closed-set search with marked cells; does not close).
 

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA: real words stay far from the clock readings that break the law",
+ "text": "The proof that 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA never halts needs a law about one trip of the head, and that law fails for some made-up clock readings. Here the readings are compared with the size F of the row on which a word breaks its clock. Every word of up to 22 cells does so within 2.5 times 2^(F/4) ticks; the longest lives found follow the formula 3 times 2^((F-1)/4) minus 2. The smallest reading found to break the law is 85 times 2^(F/4), over rows of 13 to 18 cells. If both bounds hold for every size, the case of a broken clock, where the proof is stuck, is settled. Tested, not proved.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA"
+ ]
+}
