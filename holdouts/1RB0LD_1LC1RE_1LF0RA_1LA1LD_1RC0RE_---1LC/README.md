@@ -104,6 +104,10 @@ had passed millions of tests before a guided search broke it, so we ran one here
 In the first 1.5 million right sides (all left parts of up to 22 free cells) no step from one free cell to the next made the right side shorter. The first n cells of these right sides take 114, 323, 916, 2,612 and 7,447 values
 (with the state) for n = 8, 10, 12, 14 and 16. The numbers up to 14 no longer grow with depth. They rise by a factor of about 1.7 per cell, so a list of beginnings does not stay small.
 
+**No proof by a small automaton (27 December 2026).** A finite automaton that reads the right side from its far end, with a table of how the head comes back out, would prove that the machine never halts. No automaton with up to 16 states
+does (complete, `tools/oneside/automaton.py`). Nine states are enough to tell 10,000 right sides that occur from 36,000 that lead to a halt, but that automaton is not closed: with only the class of a word known, some returns lead to a halt that
+does not happen.
+
 ## Files
 
 - `py/rules.py` writes `lean/Counter.lean` (`tools/py/bbtools/hubrules.py`).
