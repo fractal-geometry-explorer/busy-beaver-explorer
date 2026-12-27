@@ -140,6 +140,48 @@ machine):
 | `0 2 2'` or `0 2 end'` (the 2 gets a mark: first link of the chain) | 1 | 2 |
 | `0 2 0'` or `0 1 0'` (the same with the 0' that can halt) | 0 | 0 |
 
+## The right end alone (27 December 2026)
+
+In the game above the middle is 8 8 8 ... in the right list and 10 10 10 ... in the left one. The head always enters and leaves
+it in the same way, so one round to the right end and back is a **map on a short list**: the right list after the 8s
+(`c/rightend.cpp`). Counters are runs of 0 in it (a counter `b^c` is c - 1 zeros), so the list is short even when the counters are huge.
+The map gave the lists of the full game in 650 rounds in a row for each of the two machines (computed, not proved). When a stretch of
+rounds repeats with constant changes, it is applied many times at once (a *stage*); the lists agree with plain play over 2*10^7 rounds.
+
+**The run from blank tape, past the slow counter.** Exact, with big integers, about half an hour:
+
+| | this machine | the twin |
+|---|---|---|
+| stages | 1,540,000 | 38,569 |
+| rounds | 10^33,726 | 10^842 (10^1390 by `accbig`, see its README) |
+| halt | none | none |
+| lists with `0 1 0'`, the pattern before both known halts | 0 (looked for in the first 23,058 stages, 10^508 rounds) | 0 |
+| lists with `6 0 2` | 38, all before the first jump | 4, the last at stage 1,306 |
+
+So the slow counter W, 4,048,735 at round 1.3*10^17, has run out (between stages 1,340,000 and 1,360,000, near round 10^29,500), and the machine
+does not halt there. This was the event the odds below had been waiting for. The list at stage 1,540,000:
+
+    6 0^60  2 4 0^[33,726 digits]  2 4 0^[33,725]  4 0^[29,538]  2 4 0^[33,726]  2 4 0^[33,726]  2 4 0^[33,725]  2 4 0^[33,726]
+       2 4 0^[33,725]  2 4 0^[33,721]  2 4 0^[33,560]  2 4 0^[33,696]  2 4 0^[30,416]  2 4 0^[32,732]  4 0^7713387205
+       2 4 0^[11,022]  2 4 0 2 4 0^[210]  4 0 end
+
+The next slow counter, `4 0^[29,538 digits]`, loses 3 zeros a stage at best, so it lasts about 10^29,537 stages or more, out of reach for this program.
+All 48.6 million times that a 0 marked a 0 on the way were of the two kinds already seen in the first few hundred rounds.
+
+**What a halt needs, seen from the right end.** Halts from made-up lists come from a `6 0 2` near the end of the list, which turns
+into `3 0 1 0'` or `8 0 1 0'` when the counter before it runs out; that word then waits for the front to reach it.
+
+| made-up lists | tried | halts |
+|---|---|---|
+| numbers 2, 4, 6 and short runs of 0 (`random general`) | 100,000 lists, 1.9*10^6 stages | 24 |
+| only words the runs use, counters below 44 (`random words`) | 300 lists, 2.9*10^5 stages | 0 |
+| the two runs, every counter given a new length again and again (`shorten`, lengths up to 40 and up to 14) | 8*10^6 times | 0 |
+| the late lists of the two runs, one slow counter about to run out (`runout`, six kinds) | 12,000 lists | 0 |
+
+In the shortened runs `6 0 2` was in the list about 12,000 times, and `0 1 0'` never at the moments looked at (200,000 lists). So the two runs stay among
+lists that seem not to halt, however the counters meet. No closed set of lists that would prove it was found: `6 0 2` does occur, and
+with the wrong neighbours it is deadly (`4^2 0^14 6 0^2 6 0 2 0^2 end` halts).
+
 ## A tape made of the words 00 and 101 can halt
 
 The section after this one asks whether such a row can halt. It can (`row27_halts`, kernel): with T = 101 and . = 00
@@ -196,23 +238,23 @@ excluded.
 ## Status
 
 Open. The macro behaviour is decoded (computed, and proved in Lean for the drain phase), the halting condition is
-known exactly, and no halt occurs in 9.1·10^35 steps.
+known exactly, and no halt occurs in 9.1·10^35 steps, nor in 10^33,726 rounds of the right end played alone.
 
 - What is open: the epoch transitions (what happens when a counter runs out) are read off the simulation, not proved,
   and there is no proof that no separator word ever hands state C to a b-run. A proof would need the finite set of
   epoch rules (with the parities and remainders mod 3 of the counters) and an invariant showing the set is closed at
   every level of the hierarchy.
-- Halting odds: every separator word since round 1.64·10^8 belongs to a fixed set, none halting; the next new
-  kind of event is the slow counter W (4,048,735 at round 1.3·10^17, one unit per 0.0067 decades of rounds) running
-  out, about 10^27,000 rounds away. If that rebuild brings about five new words, as the last one did, and each new
-  word halts with chance about 1/125 (none of about 125 did), the chance of a halt there is about 0.04.
+- Halting odds: the slow counter W has run out without a halt (section "The right end alone"). Fresh counter lengths drawn 8 million
+  times for the lists of the two runs gave no halt, so the chance per meeting of counters is probably below 10^-6, if it is not zero.
+  The number of such meetings is unbounded, so this says little about "ever".
 
 ## Notes for later
 
-- Write the epoch map: the counters (X, Y, Z, W, ...) at the start of each epoch, with the junction form and the
-  parities, as a finite rule table, and prove each rule in Lean with `symtm` as `drain10` is proved. With it the run
-  can be followed to the W rebuild with exact big-integer arithmetic.
-- Use the game (`lean/Game.lean`): show that `0 2 0'` and `0 1 0'` never come up, or how often they should. Counters `(101)^c` are
+- Write the map of `c/rightend.cpp` as a finite table (counter lengths by parity and remainder mod 3) and look for a set of lists
+  that is closed under it. The words `2 4`, `4`, `2 2`, `2 4 4`, `2 4 0 4`, `2 4 0 2 2` between long counters are most of what the
+  late run uses.
+- Prove in Lean that the middle is always crossed in the same way, so that the short list alone decides the halt.
+- Use the game (`lean/Game.lean`): show that `0 2 0'` and `0 1 0'` never come up. Counters `(101)^c` are
   c - 1 zeros in a row in the list, so the epoch rules become statements about lists of numbers.
 - Look for an invariant on the separator words (they all hand state A to the next counter).
 
@@ -230,6 +272,10 @@ python3 holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/py/gen_macro.py > Mac
 g++ -O3 -fopenmp -o /tmp/wordtapes holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/c/wordtapes.cpp && /tmp/wordtapes all 16 100000 00 101          # 15 s
 g++ -O3 -fopenmp -o /tmp/tailkinds holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/c/tailkinds.cpp
 g++ -O3 -fopenmp -std=c++17 -o /tmp/game holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/c/game.cpp && /tmp/game blank A 3000000000       # 40 s
+g++ -O3 -fopenmp -o /tmp/rightend holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/c/rightend.cpp -lgmpxx -lgmp
+/tmp/rightend check "2 0' 0^9 2 4 0^29 6 4 0^2 2 0 2 0 1 0 end" 20000000             # jumps = plain play, 10 s
+/tmp/rightend follow "2 0' 0^9 2 4 0^29 6 4 0^2 2 0 2 0 1 0 end" 1400000 20000         # past the slow counter, 35 minutes
+/tmp/rightend shorten 1000 200 40 5 "2 0' 0^9 2 4 0^29 6 4 0^2 2 0 2 0 1 0 end" "4^2 0^13 2 4 0^19 6 4 0^22 2 0 1 6^2 0 end"      # 1 minute
 /tmp/tailkinds 1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF 80 4000 5000 300000 6 1 40 11       # 13 kinds, none, 40 s
 /tmp/tailkinds 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF 100 6000 5000 300000 6 0 60 3      # 18 kinds, none, 60 s
 ```

@@ -90,6 +90,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="verdict">
       <p><b>The question is open; the macro behaviour is decoded.</b> The left end moves 16 cells per round, the middle is a run of 11-cell blocks, and the right end is a list of counters (runs of <code>110</code>) that drain into each other in epochs, with slower counters that tick once per epoch. Lean proves ten rounds of the drain phase for every counter value; the run, followed with a run-length simulator and cycle jumps, has no halt in 9.1&middot;10<sup>35</sup> steps, and no new local word has appeared since round 1.64&middot;10<sup>8</sup>.</p>
       <p>Lean now proves that the machine is a small game on two lists of numbers: it halts exactly when the game stops. The same holds for its twin 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF. Whether the game stops from the blank tape is not known.</p>
+      <p>Played at its right end alone, the run was followed for 10<sup>33,726</sup> rounds, past the moment when its slow counter runs out, which earlier work could only wait for. It does not halt there.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -208,6 +209,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/game.cpp</code></p>
       </div>
       <div class="card">
+        <h3>The right end alone</h3>
+        <p>The long middle of the tape always hands the head over in the same way, so one round is a map on the short list of numbers right of it. It gave the lists of the full game in 650 rounds in a row for this machine and for its twin, and its jumps over long countdowns agree with plain play over 2&middot;10<sup>7</sup> rounds. That the middle never matters is checked, not proved.</p>
+        <p class="where"><code>c/rightend.cpp</code>, <code>check</code></p>
+      </div>
+      <div class="card">
+        <h3>The slow counter runs out and nothing halts</h3>
+        <p>Followed with exact big integers through 1,540,000 stages, about 10<sup>33,726</sup> rounds, without a halt. The slow counter that stood at 4,048,735 at round 1.3&middot;10<sup>17</sup> runs out near round 10<sup>29,500</sup>.</p>
+        <p class="where"><code>c/rightend.cpp</code>, <code>follow</code></p>
+      </div>
+      <div class="card">
+        <h3>Lists like those of the runs do not halt</h3>
+        <p>Counter lengths in the lists of this run and its twin were redrawn at random 8&middot;10<sup>6</sup> times while the map ran on, and 12,000 late lists were made with a slow counter about to run out: no halt. General lists of 2, 4, 6 and short runs of 0 do halt sometimes (24 of 100,000), always seen with 6 0 2 near the end.</p>
+        <p class="where"><code>c/rightend.cpp</code>, <code>shorten</code>, <code>runout</code>, <code>random</code></p>
+      </div>
+      <div class="card">
         <h3>Rows of the words 00 and 101 rarely halt</h3>
         <p>With blank to the left, state F on a 0, then a 0 and a row of words 00 and 101: none of the 131,070 rows of at most 16 words halts within 10<sup>5</sup> steps, and 1 of 400,000 random rows of at most 20 words 101 (with 00s between them) stops within 20,000 moves of the game.</p>
         <p class="where"><code>c/wordtapes.cpp</code>, <code>c/game.cpp</code></p>
@@ -240,7 +256,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt?</h3>
-        <p>Not known. It halts exactly when a right sweep makes C1, A1, C0 in a row (C enters <code>1 1 0</code>); in the counter picture, when a separator or junction word hands the right sweep to a b-run in state C instead of A. No word met does. <b>Next step (9 December 2026).</b> Write the epoch transitions (what happens when a counter runs out, by parity and remainder mod 3 of the counters) as a finite table, prove each with <code>symtm</code> as <code>drain10</code> is proved, and look for an invariant: every separator word hands state A to the next counter. With the table, exact big-integer arithmetic can follow the run to the next rebuild of the hierarchy (about 10<sup>27,000</sup> rounds away).</p>
+        <p>Not known. It halts exactly when a right sweep makes C1, A1, C0 in a row (C enters <code>1 1 0</code>); in the counter picture, when a separator or junction word hands the right sweep to a b-run in state C instead of A. No word met does. <b>Next step (27 December 2026).</b> The run is now a map on a short list of numbers. Write it as a finite table by the parities and remainders mod 3 of the counters, and look for a set of lists closed under it that never shows 0 1 0'.</p>
       </div>
     </div>
   </section>
