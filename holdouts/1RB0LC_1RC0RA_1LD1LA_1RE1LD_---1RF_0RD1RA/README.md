@@ -376,6 +376,34 @@ of the word on its left, and the word made in this way can hold another broken c
 An abstract search that allows blocks of any size (sound, but it forgets all blocks except the last few) closes with one or two blocks remembered
 and then contains false halts. With three to five it had false halts too, and did not finish.
 
+### A simpler law, and why counting cases cannot prove it
+
+**The law of two pairs** (`round_map law`: 39 million random words, 249,000 of them with a broken clock, no exception).
+Let v be a word that is not a full row (label o after it). The head enters v in D, comes out to the right, and then reads
+cells `10 10 10 ...`. After the first pair it is in B or C, and after every further pair it is in B with a last block of a
+single 1. A round is this trip with three pairs: the first new cell is reached after d(v) and `10 10 10`. So the law gives the B on the first new cell and the form
+`... 0 1 0 1 B>` there, and the last block of the next word is the one before those two 1s.
+
+**Why it is natural.** A trip in A into a word `v 0 1^(2k+1)` is the trip in D into v followed by k + 1 pairs `10`. So the
+trip in A, which is a question of a clock, is the same law for the shorter word v, with more pairs. With this reading an induction on
+the running time needs only the label and size (exact up to 6, then modulo 4) of the last block, and of the one before
+if the last has 1 or 2 ones. For last blocks of up to 6 ones all cases follow from the law for shorter runs (by computer, not in Lean).
+
+**What is missing.** The cases that do not follow are last blocks of 7 or more ones, whose clock has digits and can break halfway. After the break
+the head reads `1010`, one group of four cells per digit, and then up to three ones. For *every* choice of digits the law
+is false: after the full row `1 0 11 0 1 0 11 0 111` breaks a clock, the digits 10101010000 (lowest first, 1 for a tick)
+give state A after the first pair and state C after the second. No real word was found that breaks its clock on this row at this tick: among the
+words with at most as many cells, the ones that end on this row do so at tick 0. In 2.2 million real words with a last block of 38 to 74 ones and a broken clock the law
+held each time. So a proof has to use how the number of ticks and the row that ends them are tied together, or restrict the words to those of the run.
+
+**How long a word lasts.** Let N(w) be the number of ticks (answers B) before w answers D or E. In 149,000 tests
+(`round_map ticks`), without exception:
+
+- N(w 0 1^(b+4)) = 2 N(w 0 1^b) for every b >= 1,
+- N(w 0 1 0 1) = 2 N(w) + 1, N(w 0 1 0 11) = N(w) + 1, N(w 0 11 0 1) = N(w).
+
+A clock of 4m + r + 3 ones after w is broken exactly if N(w) < 2^m. N(w) alone does not determine N(w 0 1).
+
 ## A trip past a block of any length (Lean, 25 December 2026)
 
 `lean/Chain.lean` proves the carry through a separator of 4m+5 cells with a last block of 4n+1 cells. `lean/Device.lean`
@@ -440,7 +468,7 @@ for an odd length, and an answer D starts the walk of F through the clocks (`wal
   right sides, its tests and the automaton built from it (steps 9 to 11).
 - `c/triplemma.cpp`: aimed tests of the trip lemma (step 13).
 - `c/round_map.cpp`: the exact simulator that skips clocks, with the tests of the round map, the halting condition, the table
-  of trips and the real run. `c/case_list.cpp`: the closed list of 176 cases.
+  of trips, the law of two pairs, the rules for N(w) and the real run. `c/case_list.cpp`: the closed list of 176 cases.
 - `c/hopscan.c` (every walk of F over 0s in the real run), `c/smallwords.c` (all small words with a clock) and
   `c/acps.cpp` (the closed-set search with marked cells; does not close).
 

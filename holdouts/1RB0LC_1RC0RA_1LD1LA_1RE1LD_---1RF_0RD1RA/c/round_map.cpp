@@ -5,6 +5,8 @@
 //   ./round_map round SEED SECONDS MAXBLOCK STYLE  one round on random words: does it halt exactly on the full row?
 //                                                  STYLE 0 any, 1 near a full row, 2 long last block, 3 follow rounds
 //   ./round_map table SEED SECONDS MAXBLOCK        the table of trips by the last block, on random words
+//   ./round_map ticks SEED SECONDS                 how many ticks a word lasts: the four rules of the README
+//   ./round_map law SEED SECONDS MAXBLOCK          the law of two pairs, and how many of the clocks were broken
 //   ./round_map run STEPS                          the real run: every round against the round map
 //
 // A word is a list of blocks of ones separated by single 0s, on a blank tape. It is stored as its block sizes; a
@@ -364,6 +366,81 @@ int check_table(u64 seed, double limit, int max_block) {
     return bad != 0;
 }
 
+// The number of answers B before the word answers D or E; -1 if that takes more than `limit` questions.
+long ticks_left(Word w, long limit) {
+    long ticks = 0;
+    for (long i = 0; i < limit; i++) {
+        Exit e = trip(A, w);
+        if (e.first >= D) return ticks;
+        ticks += e.first == B, w = e.second;
+    }
+    return -1;
+}
+
+int check_ticks(u64 seed, double limit) {
+    mt19937_64 rng(seed);
+    long words = 0, checks = 0, bad = 0;
+    auto with = [](Word w, vector<short> more) {
+        w.insert(w.end(), more.begin(), more.end());
+        return w;
+    };
+    while (seconds() < limit) {
+        Word w;
+        for (int n = 1 + rng() % 5; n; n--) w.push_back(1 + rng() % (rng() % 3 ? 4 : 9));
+        try {
+            work = 0, depth = 0, words++;
+            auto check = [&](long small, long large, long factor, long plus) {
+                if (small < 0 || large < 0) return;
+                checks++;
+                if (large != factor * small + plus && bad++ < 5) printf("BAD %s: %ld %ld\n", show(w).c_str(), small, large);
+            };
+            long own = ticks_left(w, 3000);
+            short b = 1 + rng() % 8;
+            check(ticks_left(with(w, {b}), 3000), ticks_left(with(w, {short(b + 4)}), 20000), 2, 0);
+            check(own, ticks_left(with(w, {1, 1}), 20000), 2, 1);
+            check(own, ticks_left(with(w, {1, 2}), 20000), 1, 1);
+            check(own, ticks_left(with(w, {2, 1}), 20000), 1, 0);
+        } catch (TooLong &) {
+        }
+        trim_memo();
+    }
+    printf("%ld words, %ld equations checked, %ld wrong\n", words, checks, bad);
+    return bad != 0;
+}
+
+int check_law(u64 seed, double limit, int max_block) {
+    mt19937_64 rng(seed);
+    long words = 0, with_broken = 0, bad = 0, unfinished = 0;
+    while (seconds() < limit) {
+        Word w;
+        for (int n = 1 + rng() % 5, i = 0; i < n; i++) {
+            int z = rng() % 8;
+            if (rng() % 3) w.push_back(i & 1 ? 2 + rng() % 2 : 1 + 2 * (rng() % 3));
+            else w.push_back(z < 4 ? 1 + rng() % 3 : z < 7 ? 1 + rng() % 6 : 1 + rng() % 12);
+        }
+        w.push_back(1 + rng() % max_block);
+        if (label_after(w) == 'o') continue;  // full rows are the exception
+        work = 0, depth = 0, broken_clocks = 0;
+        try {
+            Exit e = trip(D, w);
+            bool ok = true;
+            for (int k = 1; k <= 4; k++) {
+                read_cell(e.first, e.second, 1), read_cell(e.first, e.second, 0);
+                ok &= k == 1 ? e.first == B || e.first == C : e.first == B && e.second.back() == 1;
+            }
+            words++, with_broken += broken_clocks > 0;
+            if (!ok && bad++ < 5) printf("BAD %s\n", show(w).c_str());
+        } catch (Halted &) {
+            if (bad++ < 5) printf("HALT %s\n", show(w).c_str());
+        } catch (TooLong &) {
+            unfinished++;
+        }
+        trim_memo();
+    }
+    printf("%ld words, %ld with a new broken clock, %ld exceptions, %ld not finished\n", words, with_broken, bad, unfinished);
+    return bad != 0;
+}
+
 int check_run(long steps) {
     vector<unsigned char> t(4000000, 0);
     long head = 2000000, right = head - 1;  // rightmost cell visited so far
@@ -405,6 +482,8 @@ int main(int argc, char **argv) {
     if (mode == "trips" && argc == 5) return check_trips(atoll(argv[2]), atof(argv[3]), atoi(argv[4]));
     if (mode == "round" && argc == 6) return check_round(atoll(argv[2]), atof(argv[3]), atoi(argv[4]), atoi(argv[5]));
     if (mode == "table" && argc == 5) return check_table(atoll(argv[2]), atof(argv[3]), atoi(argv[4]));
+    if (mode == "ticks" && argc == 4) return check_ticks(atoll(argv[2]), atof(argv[3]));
+    if (mode == "law" && argc == 5) return check_law(atoll(argv[2]), atof(argv[3]), atoi(argv[4]));
     if (mode == "run" && argc == 3) return check_run(atol(argv[2]));
     fprintf(stderr, "usage: see the top of round_map.cpp\n");
     return 2;

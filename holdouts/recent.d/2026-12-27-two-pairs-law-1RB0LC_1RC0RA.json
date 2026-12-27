@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA: a simple law for one trip, and why counting cases cannot prove it",
+ "text": "For 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA a round is one trip of the head into the word, followed by three pairs of cells 1 0. After the second pair the machine is always in state B and the word ends in a single 1, in 39 million random tests. An induction by computer covers last blocks of up to 6 ones, but not longer ones, whose clock can break halfway. For made-up clock readings the law fails there, from 11 digits on, but no real word is known to produce such a reading. So a proof has to use how many ticks a word lasts. That number follows exact rules in every test, for example it doubles when the last block gets four more cells. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA"
+ ]
+}

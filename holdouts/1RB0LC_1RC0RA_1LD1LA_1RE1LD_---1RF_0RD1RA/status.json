@@ -151,6 +151,12 @@
    "where": "<code>c/round_map.cpp</code>, <code>c/case_list.cpp</code>; README, section \"One round, and what is left to prove\""
   },
   {
+   "level": "heuristic",
+   "title": "A law for one trip, and what a proof still needs",
+   "text": "If the head enters a word that is not a full row in state D and then reads the cells 10 10 10 ..., it is in state B with a last block of one 1 after every pair from the second on. This held for 39 million random words. An induction by computer covers last blocks of up to 6 ones, but not longer ones, whose clock can break halfway. For made-up clock readings the law is false there; for readings that real words produce no failure is known. So a proof has to use how long a word lasts before it breaks its clock.",
+   "where": "<code>c/round_map.cpp</code> (<code>law</code>, <code>ticks</code>); README, section \"A simpler law, and why counting cases cannot prove it\""
+  },
+  {
    "level": "kernel",
    "title": "A halt starts at the left end",
    "text": "This is the table of <code>1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB</code> started in its state F. For that table Lean proves an exact condition: in this machine's own states, it halts if and only if its run reaches <code>0^inf A&gt; 1 x</code>, where <code>0 x</code> is made of blocks <code>0 1</code> and <code>0 0 1</code> followed by <code>0 0 0</code>.",
@@ -182,7 +188,8 @@
   "gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c && ./ctxcount 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA 1e10 F 3",
   "./tmrun 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA 30000000000 records 100000 > rec.txt && python3 holdouts/1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/py/periods.py rec.txt B",
   "g++ -O2 -std=c++17 -o round_map holdouts/1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/c/round_map.cpp && ulimit -s unlimited && ./round_map trips 5 25 24 && ./round_map round 5 25 24 0 && ./round_map table 1 30 24 && ./round_map run 200000000",
-  "g++ -O2 -std=c++17 -o case_list holdouts/1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/c/case_list.cpp && ./case_list 1 15 45"
+  "g++ -O2 -std=c++17 -o case_list holdouts/1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/c/case_list.cpp && ./case_list 1 15 45",
+  "./round_map law 1 40 24 && ./round_map law 2 40 60 && ./round_map ticks 1 30"
  ],
  "explainer": {
   "lede": "Nobody knows. This machine has run 20,000,000,000 steps without stopping. Its tape is a row of digits, each a block of ones one more than a multiple of four; a carry walks along the row while the time to the next new cell doubles. It can stop only from one local pattern, <code>F&gt; 0 0 0</code>, which it has never produced.",
