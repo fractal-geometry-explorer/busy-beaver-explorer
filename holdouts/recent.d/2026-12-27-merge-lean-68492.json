@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "finding",
+ "title": "Why a large block of the tape can shrink, proved for one pass",
+ "text": "Earlier today we measured how a large block of this machine's tape shrinks. The reason is now proved in Lean: one kind of pass runs a second pass inside itself on that block, and the block's count decides the outcome. Only a count of 5 mod 8 lets the block shrink with its gap and everything behind it left in place, and the new count is then even. The next time, the gap behind an even block disappears. How this adds up over many passes is still open, and so is the machine.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA"
+ ]
+}
