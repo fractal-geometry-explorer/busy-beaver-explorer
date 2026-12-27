@@ -48,12 +48,6 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>16</sup> steps",
-   "text": "A run on blocks of 12 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
-  },
-  {
-   "level": "native",
    "title": "No halt in the first 2&middot;10<sup>33</sup> steps",
    "text": "The counter of the present era run ahead by whole periods of its low bits. The lowest k bits, started at 0, come back to 0 after 2<sup>m</sup> ticks and send one stream of signals up (proved for every k). For k = 89 the period is 2<sup>48</sup> ticks; a compiled run feeds 100 periods' streams into the upper 451 bits and none leaves the top, so the counter does not overflow in 100&middot;2<sup>48</sup> ticks. Each tick takes at least 6n steps at the n-th turnaround, so that is more than 2&middot;10<sup>33</sup> steps. The era is expected to last about 10<sup>47</sup> ticks.",
    "where": "<code>no_halt_1e33</code>, <code>per_sound</code>, <code>iter_split</code>, <code>lean/Jumps.lean</code>, <code>lean/Bound.lean</code> (<code>lean/check_bound.sh</code>)"
