@@ -121,6 +121,10 @@ parts of it can be looked at alone:
    (checked for n = 10, 20, 40), and a single run of 8 digits already loses 6 (`IIIOOOOO` before 30 `L`s).
    What may be easier: at the end of the lane the height is at least m, the number of `L`s in front, so the floor is at least m
    minus the unsettled stretch. It is enough that this stretch stays shorter than m by a margin (at most 184 against m = k - 10 up to round 900).
+   Not proved, and it needs more than the rules above: if the defect may leave the lane with any number of visits used up, a search gets a stretch
+   longer than m (about 460 against 293 after 300 rounds). The floor still rises against that opponent. An equivalent form in one number:
+   words not yet reached rise by exactly 4 per round, so it is enough that the irregular part of the tape ends before word 4k - c in
+   every round k (measured: about 3k + 17). A free opponent at the far end got at most 47 words ahead of 4k, near round 24, and then fell back (beam search).
 2. *New low positions are laid only in short bursts.* A hit on the regular part ends at most a few words inside it. An
    opponent who picks how the defect arrives there in every round got 8 such hits in a row and then fell behind (beam search).
    Without part 1 this opponent is too strong: he can hold a low position in place by sending the defect through as `x` every time.
