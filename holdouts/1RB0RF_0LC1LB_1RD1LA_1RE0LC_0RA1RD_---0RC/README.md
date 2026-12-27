@@ -71,6 +71,20 @@ about 2<sup>602</sup> cells. Up to there the two machines share one run; from th
 two questions. The same holds for two more pairs of machines with these two tables; see
 [EQUIVALENCES.md](../EQUIVALENCES.md#two-tables-in-step-three-pairs-of-open-machines-27-december-2026).
 
+## Past 10^408 steps with the proved engine (27 December 2026)
+
+The same engine, run by a resumable compiled program (`lean/BigRunCk.lean` and `lean/bigrunck.sh` in the folder of
+`1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`) under the longrun job
+`1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC-engine-bigrun`. It saves the engine state (the two item lists and the state) every four
+minutes and reloads it after a restart; a run stopped and resumed at 200,000 moves reaches the same tape at 300,000 moves
+(2^181 cells, 531 items) as an unbroken one. After the first chunk of 110 minutes the engine has made 29,425,705 moves from the
+empty tape in state D without stopping, and the tape is 2^1357 cells long, so **this machine does not halt in its first 10^408
+steps**. That the engine follows the machine is the kernel theorem `halts_iff_node`; that this run did not stop is a computation.
+The job goes on; moves get slower as the item lists grow (2,000 to 3,700 items now).
+
+At that point the 424 levels with more than one block have counts spread evenly mod 2, 3, 4 and 8, so the counts themselves
+show no simple congruence.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC/explainer.html`](../../pages/holdouts/1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC/explainer.html)

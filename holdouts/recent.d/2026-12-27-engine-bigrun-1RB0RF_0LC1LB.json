@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC: no halt in the first 10^408 steps",
+ "text": "A resumable compiled run of the proved macro engine took 1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC to a tape of 2^1357 cells without stopping, so it does not halt in its first 10^408 steps (before: 10^203). The run goes on under the longrun tool; the machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC"
+ ]
+}
