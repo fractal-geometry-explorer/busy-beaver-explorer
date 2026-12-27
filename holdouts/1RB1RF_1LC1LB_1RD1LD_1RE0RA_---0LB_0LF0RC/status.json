@@ -13,7 +13,8 @@
  "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open, and it is now exactly a question about numbers.</b> Lean proves that the machine halts from blank tape <em>if and only if</em> the orbit of one event under an explicit map on 13 shapes of run lists (natural-number parameters, 107 cases by residues) reaches a halting case (<code>halts_iff</code>). The tape is two growing blocks followed by a short list of counters; the first counter loses 1 every few epochs, and when it runs out the machine either halts or turns one of its blocks into a new, much larger counter, depending on remainders of numbers produced by a Collatz-like map. The first run-out, at step 2.995&middot;10<sup>23</sup>, did not halt; the second is due after about 10^(10<sup>11</sup>) steps, far beyond exact simulation: a cryptid.",
-  "<b>The present countdown cannot end soon.</b> Lean proves that none of the first 131,245,843,155 events halts (kernel), and that the machine makes 10<sup>65,293,406</sup> steps without halting (<code>native_decide</code>)."
+  "<b>The present countdown cannot end soon.</b> Lean proves that none of the first 131,245,843,155 events halts (kernel), and that the machine makes 10<sup>65,293,406</sup> steps without halting (<code>native_decide</code>).",
+  "<b>The end of a countdown halts with chance exactly 1/9.</b> Counted over all starting numbers n of a given length, the share that halts tends to 1/9, for every value of the counters (Lean, kernel). Which case the real run is in stays unknown."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -25,7 +26,7 @@
   "target": "coin",
   "model": "Each run-out of the first counter halts or builds larger counters depending on about two bits of n and p: a fresh draw that halts with chance about 1/9, and each surviving run-out pushes the next one exponentially further away.",
   "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
-  "basis": "README 'How likely is a halt, more precisely' (orbit.py sample over the Lean event map: 0.1111 +- 0.0007 from J = 10 on, 5.48% at J = 1); first run-out at 2.995*10^23 did not halt; next about 3.8*10^11 events away",
+  "basis": "README 'How likely is a halt, more precisely' (Lean: share = 1/9 over all starting numbers, `share`; orbit.py sample over the Lean event map: 0.1111 +- 0.0007 from J = 10 on, 5.48% at J = 1); first run-out at 2.995*10^23 did not halt; next about 3.8*10^11 events away",
   "confidence": "medium"
  },
  "claims": [
@@ -64,6 +65,18 @@
    "title": "No halting event among the first 131,245,843,155",
    "text": "After event 62 the first counter is 131,245,843,096. Each round of the walk (one to three events) takes at most 1 from it, and as long as it is at least 4 no event halts, whatever the remainders are.",
    "where": "<code>events_safe</code>, <code>lean/PlaneRun.lean</code>; <code>round_ok</code>, <code>lean/Plane.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The chance that a countdown ends in a halt is exactly 1/9",
+   "text": "Fix the first counter f, the second number p and the last counter, and let the first number n run over all numbers with 2k+1 binary digits. After k rounds at most 1/9 of these starts have halted, at least 1/9 less 5/9 of the undecided ones, and the undecided ones are at most (4f + 14)/k of all. So the share tends to 1/9 for every f and p. This counts starting numbers; it does not decide the one number of the real run.",
+   "where": "<code>share</code>, <code>lean/Ending.lean</code>; <code>fate_halts</code>, <code>lean/EndingRun.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The counters never tell how a countdown ends",
+   "text": "For every first counter f, second number p and last counter e, the machine halts from the event <code>k3 n p f e</code> for some n, and empties the first counter without a halt for some other n.",
+   "where": "<code>both_ends</code>, <code>lean/EndingRun.lean</code>"
   },
   {
    "level": "trusted",
@@ -168,6 +181,11 @@
    },
    {
     "level": "kernel",
+    "value": "1/9",
+    "text": "Exact chance that a countdown ends in a halt, counted over all starting numbers. Proved in Lean."
+   },
+   {
+    "level": "kernel",
     "value": "halting rule",
     "text": "A marker that reaches the last counter walks to the end of the tape and the machine stops: proved in Lean for all sizes."
    },
@@ -235,6 +253,16 @@
      "<p>The present countdown started at 131,245,843,096. Lean proves that each round takes at most 1 from it and that no round can halt while it lasts. So more than 131 billion events are safe, no matter how the numbers in between turn out.</p>",
      "<p>During the countdown only two other numbers matter, n and p. What a round does with them depends only on the remainder of n after division by 4. That makes a shortcut possible: a thousand rounds see only the last two thousand binary digits of n and p, and the digits above just get multiplied. Doing this at every scale, a computer makes 268 million rounds in minutes.</p>",
      "<p>After those rounds n has more than 65 million decimal digits. The machine writes n as a row on its tape, so it must have made at least that many steps: more than 10<sup>65,293,406</sup>, without a halt. The countdown is then only about a thousandth of the way down, and what happens when it ends is still unknown.</p>"
+    ]
+   },
+   {
+    "id": "ninth",
+    "eyebrow": "27 December 2026",
+    "heading": "How likely is a halt at the end? Exactly 1 in 9",
+    "html": [
+     "<p>What a round does depends on the remainder of n after division by 4. If n runs through all numbers of a given length, the four remainders are equally frequent, and they stay so round after round. So over all starting numbers, a countdown is a game played with fair dice.</p>",
+     "<p>The game can be solved. Each position gets a value, and the value stays the same on average in every round. The start of a countdown has value 1, a halt has value 9 and a new large counter has value 0. So one start in nine must end in a halt. Lean proves it for every length of the countdown. In 800,000 random trials with long countdowns the share was 11.1%, as it should be.</p>",
+     "<p>For every countdown length both endings occur, so the length alone never tells the ending. The real machine has one particular n, and nobody knows on which side it falls. If later countdowns behave like fresh throws, the machine halts sooner or later, but that is a guess and not a proof.</p>"
     ]
    },
    {

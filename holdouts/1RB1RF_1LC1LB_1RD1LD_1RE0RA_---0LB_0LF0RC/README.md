@@ -186,10 +186,8 @@ counter. With 200,000 runs for each J:
 | halt | 5.48% | 8.39% | 9.62% | 10.73% | 11.16% | 11.06% | 11.07% | 11.17% |
 
 The sampling error is ±0.14% (two standard deviations). From J = 10 on, the fraction no longer depends on J.
-Together those runs give 0.1111 ± 0.0007, the same as 1/9 (a guess, not derived). An exact 2-adic computation
-(splitting on residues, with n and p as variables over the 2-adic integers) gives only bounds: for J = 1 it puts the
-halting measure between 4.2% and 11.1%, consistent with the 5.48% above. It cannot close, because the map ties n and p
-together (one becomes an affine function of the other with ever new slopes), so the residue cases never merge.
+Together those runs give 0.1111 ± 0.0007. The exact value for counter J in form k4 is **(1 - 2^-J) / 9** (5.56%, 8.33%,
+9.72%, 10.76%, then 11.1%): see "The chance of a halt is exactly 1/9" below.
 
 The picture: each run-out is a fresh draw that halts with probability about 1/9, and each run-out that survives
 makes the next one exponentially further away. This is evidence, not proof. The machine probably halts, but only
@@ -290,6 +288,43 @@ In the first 16,384 rounds the counter lost 8,260, about one in two rounds, and 
 2.6·10^11 rounds and the run-out comes at about 10^(1.3·10^11) steps (heuristic). The size of n has no proved minimum speed: with the
 remainders r = 0, 1 again and again in k3 and r = 0, 3 in k6, n shrinks by 3/4 a round while p settles. This is why the counter
 gives a bound on the events but no tower-sized bound on the steps.
+
+## The chance of a halt is exactly 1/9 (27 December 2026)
+
+Let the first number n of an event `k3 n p f e` run over all numbers with 2k+1 binary digits (4^k ≤ n < 2·4^k), and keep the
+counter f, the second number p and the last counter e fixed. Follow each start for k rounds of the walk above, down
+to the end of its countdown. **Lean (`share`, `lean/Ending.lean`, kernel):**
+
+* at most 1 in 9 of the starts have halted;
+* at least 1 in 9, less 5/9 of the undecided ones, have halted;
+* the undecided ones are at most a fraction (4f + 14)/k of all.
+
+So for every f, p and e the share of starts that halt at the end of the countdown tends to exactly 1/9 as k grows.
+`lean/EndingRun.lean` ties this to the machine (`fate_halts`). It follows that **the counters never tell how a
+countdown ends** (`both_ends`): for every f, p and e the machine halts from `k3 n p f e` for some n, and for some other n
+it empties the first counter without a halt.
+
+**Why 1/9.** Two facts.
+
+* The remainders are exact coin flips. If n = αt + β with α odd and t runs over 4^k numbers in a row, then n mod 4 takes each
+  value equally often, and after a round n is again of this form with odd α, whatever p is. The one exception is k4 after k4
+  (n = 6m + 2p + 21 is always odd, α = 2 mod 4), and there the two odd remainders are equally frequent (`rule_ok`).
+* A form has a value that is kept on average (`val_super`), in units of 1/9:
+
+| form with counter f | k3, a, b | k7 | k6 | k4 | halt | new large counter |
+|---|---|---|---|---|---|---|
+| value | 1 | 1 + 4/2^f | 1 + 2/2^f | 1 - 2/2^f | 9 | 0 |
+
+  (f is the number of runs of 3 in the first counter.) A countdown that starts in k3 has value 1,
+  so it halts with chance 1/9. In k4 with J in the table of samples f = J + 1, which gives (1 - 2^-J)/9.
+
+A countdown can end in four ways: k7 with an empty counter halts for n = 1, 2 mod 4; for n = 0, 3 mod 4, and for k3 with an empty counter, the
+machine returns to k3 with counter 2 (these second chances are counted in the 1/9); and k4 with an empty counter leads to a new
+large counter (the case `new`).
+
+This is a statement about all starting numbers, not about the one number of the real run. The present countdown starts at
+`k3 131245843096 0 131245843096 103352228709`, and how it ends stays unknown. If each of the later countdowns is a fresh draw with
+chance 1/9, the machine halts sooner or later (heuristic).
 
 ## Pages
 
