@@ -13,7 +13,8 @@
  "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> In configurations <code>X(n, m) = C&gt;0 0^n 1^m 0 1</code> the machine sends n to about 3n/2 and m down by 1 or 2 according to n mod 4. When m runs out it halts or starts a new epoch with m ≈ 3n/2. Lean proves (kernel) that the machine halts exactly when this game reaches its halting case.",
-  "<b>Where the run is (computed exactly).</b> Epochs start with m = 5, 57, 210,273,201. The third epoch lasts 140,180,848 macro steps (the number reaches 82 million bits) and ends in a new epoch, whose countdown has about 24,684,623 decimal digits. Its end is out of reach of any computation. Heuristically each epoch halts with probability 1/3, so the machine halts with probability 1, after a number of steps with tens of millions of digits in its exponent."
+  "<b>Where the run is (computed exactly).</b> Epochs start with m = 5, 57, 210,273,201. The third epoch lasts 140,180,848 macro steps (the number reaches 82 million bits) and ends in a new epoch, whose countdown has about 24,684,623 decimal digits. Its end is out of reach of any computation. Heuristically each epoch halts with probability 1/3, so the machine halts with probability 1, after a number of steps with tens of millions of digits in its exponent.",
+  "<b>The one third is exact for the starts.</b> Lean proves that of any 2<sup>j</sup> starts n in a row (j &gt; m), a share of exactly 1/3 + (&minus;1/2)<sup>m</sup>/6 halts at the end of an epoch with countdown m. All epochs of the run start with n = 4 and so read one fixed sequence. Which rows of that sequence the run meets is open."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -89,6 +90,12 @@
    "where": "<code>epoch_halts_iff</code>, <code>game_step</code>, <code>lean/Epoch.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "Exactly one third of the starts of an epoch halt, up to (&minus;1/2)<sup>m</sup>/6",
+   "text": "Of any 2<sup>j</sup> starts n = 2z + 4 with z in a row and the countdown m &lt; j, exactly (2&middot;2<sup>j</sup> + (&minus;1)<sup>m</sup>2<sup>j &minus; m</sup>)/6 halt at the end of the epoch. The run itself starts every epoch with n = 4, so all its epochs read the same number sequence 0, 3, 8, 15, 26, 42, ...: the epoch halts exactly when the countdown runs out on an odd member. This counts starts and does not decide the machine.",
+   "where": "<code>share</code>, <code>both_ends</code>, <code>reads</code>, <code>halts_of</code>, <code>next_of_even</code>, <code>next_of_odd</code>, <code>cover</code>, <code>lean/Share.lean</code>; counts in <code>py/share.py</code>"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>62,300</sup> steps (checked accelerated simulator)",
    "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>62,300</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
@@ -113,7 +120,8 @@
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC 1000000000",
   "python3 holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/py/macro.py check && python3 holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/py/macro.py epochs",
   "pip install gmpy2 && python3 holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/py/epoch.py 210273201 22",
-  "holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/lean/check_big.sh"
+  "holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/lean/check_big.sh",
+  "python3 holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/py/share.py && python3 holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/py/share.py bits"
  ],
  "explainer": {
   "lede": "Nobody knows whether it halts, but almost everyone expects it to — eventually. This machine plays rounds of a game: a number grows by a factor 3/2 while a countdown ticks down by 1 or 2, depending on the number's last binary digits. When the countdown runs out, the machine either halts or starts a new round with a countdown about 3/2 times the number. We computed the third round exactly — 140 million steps of the game. It does not halt: it starts a fourth round whose countdown has almost 25 million digits.",
@@ -161,6 +169,17 @@
      "<div class=\"col\"><p>Over and over, the head stands at the left end of the tape in state C, looking at a run of 0s, then a block of 1s, then <code>0 1</code>:</p></div>",
      "<svg viewBox=\"0 0 640 110\" role=\"img\" aria-label=\"the tape at a macro configuration\" style=\"width:100%;max-width:640px;height:auto;font:12px var(--mono)\">\n<polygon points=\"8,40 20,57 8,74\" fill=\"var(--head)\"/><text x=\"4\" y=\"92\" fill=\"var(--head)\">C</text>\n<rect x=\"24\" y=\"40\" width=\"330\" height=\"34\" fill=\"var(--cell0)\" stroke=\"var(--line-strong)\"/><text x=\"189\" y=\"62\" text-anchor=\"middle\" fill=\"var(--fg)\">0^n — the number</text>\n<rect x=\"358\" y=\"40\" width=\"200\" height=\"34\" fill=\"var(--accent-soft)\" stroke=\"var(--accent)\"/><text x=\"458\" y=\"62\" text-anchor=\"middle\" fill=\"var(--fg)\">1^m — the countdown</text>\n<rect x=\"562\" y=\"40\" width=\"20\" height=\"34\" fill=\"var(--cell0)\" stroke=\"var(--line-strong)\"/><rect x=\"586\" y=\"40\" width=\"20\" height=\"34\" fill=\"var(--sunk)\" stroke=\"var(--line-strong)\"/><text x=\"596\" y=\"62\" text-anchor=\"middle\" fill=\"var(--fg)\">1</text>\n<text x=\"189\" y=\"28\" text-anchor=\"middle\" fill=\"var(--fg2)\">n → about 3n/2 per step</text><text x=\"458\" y=\"28\" text-anchor=\"middle\" fill=\"var(--fg2)\">m → m−1 or m−2</text></svg>",
      "<div class=\"col\"><p>From there the head sweeps back and forth, filling the 0s with 1s two at a time from the left while the tape grows by one cell at the left each round trip, and then takes one or two 1s off the countdown. The net effect: <b>n becomes 3n/2 + 4 and the countdown loses 1 if n is a multiple of 4; n becomes (3n + 10)/2 and the countdown loses 2 otherwise</b>. With y = n/2 + 4 the number simply goes y ↦ ⌈3y/2⌉.</p><p>When the countdown is used up the round ends: with one parity the machine <b>halts</b>, with the other it starts a <b>new round</b> with n = 4 and a countdown of about 3n/2. Since n has grown by a factor 3/2 per step, every round's countdown is exponentially longer than the last.</p><p>From blank tape the rounds start with countdowns 5, 57 and 210,273,201. We played the third round exactly: 140,180,848 steps of the game, with the number growing to 82 million binary digits. The trick is that the parities of the next t steps depend only on the last t binary digits of y, so long stretches can be computed by divide and conquer (35 seconds instead of years). The round did not halt: it started a fourth round whose countdown has <b>about 24,684,623 decimal digits</b>. That round can never be played out.</p><p>If the parities behave like fair coins, each round halts with probability 1/3, so the machine should halt eventually — that is what <em>probviously halting</em> means — but only after a number of steps far too large to write down, and nobody can prove it.</p></div>"
+    ]
+   },
+   {
+    "id": "few",
+    "eyebrow": "27 December 2026",
+    "heading": "One third, exactly",
+    "html": [
+     "<p>An epoch starts with a number n and a countdown m. Every turn takes one or two off the countdown, depending on whether half of n is even or odd. When the countdown runs out, the last number decides between a halt and a new epoch.</p>",
+     "<p>Take all the starts n in a long enough row. Then every sequence of ones and twos occurs equally often, as if a coin were tossed. So the share of starts that halt can be computed exactly. It is one third, plus a small term that halves with every step of the countdown. Lean proves this for every countdown.</p>",
+     "<p>The machine itself does not use all these starts. It begins every epoch with n = 4. So every epoch reads the same sequence of numbers from the beginning, and only the length of the countdown changes. The first countdown is 5, the second 57, the third 210,273,201. The machine halts when a countdown runs out exactly on an odd member of that sequence.</p>",
+     "<p>A computer count finds that 33,231 of the countdowns below 100,000 do so, again about one third. The fourth countdown has more than 24 million digits, and nobody knows a way to look up the sequence that far.</p>"
     ]
    }
   ],

@@ -90,6 +90,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="verdict">
       <p><b>The question is open.</b> In configurations <code>X(n, m) = C&gt;0 0^n 1^m 0 1</code> the machine sends n to about 3n/2 and m down by 1 or 2 according to n mod 4. When m runs out it halts or starts a new epoch with m ≈ 3n/2. Lean proves (kernel) that the machine halts exactly when this game reaches its halting case.</p>
       <p><b>Where the run is (computed exactly).</b> Epochs start with m = 5, 57, 210,273,201. The third epoch lasts 140,180,848 macro steps (the number reaches 82 million bits) and ends in a new epoch, whose countdown has about 24,684,623 decimal digits. Its end is out of reach of any computation. Heuristically each epoch halts with probability 1/3, so the machine halts with probability 1, after a number of steps with tens of millions of digits in its exponent.</p>
+      <p><b>The one third is exact for the starts.</b> Lean proves that of any 2<sup>j</sup> starts n in a row (j &gt; m), a share of exactly 1/3 + (&minus;1/2)<sup>m</sup>/6 halts at the end of an epoch with countdown m. All epochs of the run start with n = 4 and so read one fixed sequence. Which rows of that sequence the run meets is open.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -139,6 +140,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Halts if and only if the epoch game stops</h3>
         <p>The macro rules above, proved for every n and m: each X(n, m) is one of DeepMind's states, and the map's loops between two of them add up to exactly one case of the table (eight cases). So the machine halts from blank tape if and only if the game on (n, m), started at X(4, 5), reaches the case m = 0 with n ≡ 2 (mod 4). Kernel only; axioms propext, Classical.choice and Quot.sound, as for DeepMind's map.</p>
         <p class="where"><code>epoch_halts_iff</code>, <code>game_step</code>, <code>lean/Epoch.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Exactly one third of the starts of an epoch halt, up to (&minus;1/2)<sup>m</sup>/6</h3>
+        <p>Of any 2<sup>j</sup> starts n = 2z + 4 with z in a row and the countdown m &lt; j, exactly (2&middot;2<sup>j</sup> + (&minus;1)<sup>m</sup>2<sup>j &minus; m</sup>)/6 halt at the end of the epoch. The run itself starts every epoch with n = 4, so all its epochs read the same number sequence 0, 3, 8, 15, 26, 42, ...: the epoch halts exactly when the countdown runs out on an odd member. This counts starts and does not decide the machine.</p>
+        <p class="where"><code>share</code>, <code>both_ends</code>, <code>reads</code>, <code>halts_of</code>, <code>next_of_even</code>, <code>next_of_odd</code>, <code>cover</code>, <code>lean/Share.lean</code>; counts in <code>py/share.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -205,7 +211,8 @@ holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC 1000000000
 python3 holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/py/macro.py check &amp;&amp; python3 holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/py/macro.py epochs
 pip install gmpy2 &amp;&amp; python3 holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/py/epoch.py 210273201 22
-holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/lean/check_big.sh</code></pre>
+holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/lean/check_big.sh
+python3 holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/py/share.py &amp;&amp; python3 holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/py/share.py bits</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/status.json</code>; edit that file and rebuild rather than editing this page.</p>
