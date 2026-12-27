@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "An Antihydra variant runs 10^189,076,000 steps without a halt",
+ "text": "This holdout halts only if a counter falls below zero; even numbers add 2 to it and odd ones take 1 away. Lean now makes many rounds at once: after 537 million rounds, more than 10^189,076,000 steps, there is no halt and the counter is above 268 million. The earlier best run reached about 10^179,000 steps.",
+ "rests": "native",
+ "machines": [
+  "1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA"
+ ]
+}
