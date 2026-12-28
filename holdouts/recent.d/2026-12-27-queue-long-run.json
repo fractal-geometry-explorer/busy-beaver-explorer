@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC: no halt in 10^22 steps, in Lean",
+ "text": "The tape of this machine is a queue of growing blocks. Lean now proves that a clean block takes three trips and gains six ones, and with a program built on that, that the machine does not halt in the first 10^22 steps from blank tape; before, Lean had 10^10 and the longest computed run 3.4*10^17. The machine stays open.",
+ "rests": "proved in Lean; the long run uses native_decide",
+ "machines": [
+  "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC"
+ ]
+}

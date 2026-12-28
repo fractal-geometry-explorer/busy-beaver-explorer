@@ -160,6 +160,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
       <div class="card">
+        <h3>No halt in the first 10<sup>257,000,000</sup> steps</h3>
+        <p>The round map, run on a queue. The right counter is one huge number; it is kept as its lowest digits (at most 64) and the list of the gaps between the 1s above them, so a round costs time only for the digits it reads and rewrites. Lean proves for every state that a round on the queue is a round of the map (<code>loc_sound</code>), and compiled code runs 100,000,000 rounds from the state 32 rounds after the start: more than 2<sup>856,000,000</sup> steps. It says nothing about later steps.</p>
+        <p class="where"><code>far_queue_native</code>, <code>lean/Queue.lean</code>, <code>lean/QueueRun.lean</code>, <code>tools/lean/TM/GapQueue.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
@@ -238,6 +243,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---/lean/check.sh
+holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---/lean/check_queue.sh   # 2 minutes, 4.6 GB
 cd holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB--- &amp;&amp; python3 py/gen_rules.py 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA--- H150065 | diff - ../1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---/lean/Rules.lean
 gcc -O2 -o holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---/c/acc holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---/c/acc.c &amp;&amp; GB=4 GP=5 XEFF=0 python3 holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---/py/accel.py 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA--- 200
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA--- 20000000000

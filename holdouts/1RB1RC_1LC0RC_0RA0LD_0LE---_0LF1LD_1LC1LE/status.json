@@ -48,9 +48,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>12</sup> steps",
-   "text": "A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+   "title": "No halt in the first 10<sup>70</sup> steps",
+   "text": "The tape is a list of irregular spots and of the alternating stretches between them. Each meeting of the head with a spot is run once and remembered, and when the head repeats a cycle, the cycle is run once with the lengths as variables and then all the cycles that the lengths allow are done at once. The program that does this is proved right for every machine by the kernel. Evaluated by <code>native_decide</code> with compiled code loaded. This is a bounded run and says nothing about later steps.",
+   "where": "<code>no_halt_70</code>, <code>lean/GapsRun.lean</code> (<code>lean/check_gaps.sh</code>); <code>far_sound</code>, <code>tools/lean/TM/MeetFind.lean</code>"
   },
   {
    "level": "trusted",
@@ -176,6 +176,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/lean/check.sh",
+  "holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/lean/check_gaps.sh   # 10^70 steps, compiled code, 3 min",
   "python3 holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/py/accel.py 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE 2 L 6e10 --hash 1e9 2e10 5e10",
   "gcc -O2 -I tools/c -o tapehash holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/c/tapehash.c && ./tapehash 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE 1000004696 20566940424 50121055240",
   "gcc -O2 -I tools/c -o seppos holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/c/seppos.c && ./seppos 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE 300000000 0 > sp.txt && python3 holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/py/spcheck.py sp.txt"

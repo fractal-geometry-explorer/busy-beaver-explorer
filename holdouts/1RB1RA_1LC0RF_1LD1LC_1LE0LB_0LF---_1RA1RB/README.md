@@ -235,6 +235,19 @@ up to the first *break*; only for start A is it proved, `NoBreak.lean`, that the
 
 **Long run.** `/mnt/project-files/jobs/1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB-pascal-list-1e8` (registered with `longrun.py`, 10^8 list steps, not run yet, seeded with the 6,570,181-step state); `START=D ./startlist lr K` follows the checkpoint contract of `notes/long-runs.md`.
 
+## No halt in the first 10^15 steps, in Lean (27 December 2026)
+
+`lean/LongRun15.lean` (`blank_runs_1e15`, by `native_decide`), with the jumping engine for the list program that is
+explained in the README of `1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF`.
+This machine is that table in a mirror, started in state D; its list program starts at step 46 from `EO [b, a, b, a, a, a] none 0`.
+`lean/LongRun.lean` holds the link (`runs_of_far`) and a shorter run of 10^12 steps.  The engine files are kept once, in
+that folder, and copied for this machine's table when they are checked:
+
+```sh
+python3 holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/py/far_check.py 1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB
+python3 holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/py/far_check.py 1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB long
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB/explainer.html`](../../pages/holdouts/1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB/explainer.html)

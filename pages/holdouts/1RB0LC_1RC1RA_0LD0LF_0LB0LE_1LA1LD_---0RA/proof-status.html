@@ -141,6 +141,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>sister_kernel</code>, <code>holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Leap.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>26</sup> steps, by Lean&rsquo;s kernel alone</h3>
+        <p>Lean&rsquo;s kernel checks a table of 2482 rules, each for a stretch of tape of any length around the head, and then runs the table for 7,168 uses of rules from the blank tape. One more digit of the counter takes one more rule, a chain of two earlier ones. Unlike the longer compiled run above, this does not trust the compiler.</p>
+        <p class="where"><code>long_run</code>, <code>lean/LongKernel.lean</code>; <code>Tab.Reached.runs</code>, <code>tools/lean/TM/RuleTable.lean</code></p>
+      </div>
+      <div class="card">
         <h3>The halting configurations</h3>
         <p>The machine stops exactly when it reads the symbol of a halting transition (F0); the generated statement covers every configuration.</p>
         <p class="where"><code>step_none_iff</code>, <code>lean/Blank.lean</code></p>

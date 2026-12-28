@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its tape is a few long alternating blocks <code>(10)^n</code> separated by single 1s. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 26 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, but the rule is known.</b> Lean proves (kernel) that the machine halts from blank tape if and only if the table of the well-studied machine <code>1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE</code> does, started in state C. So the results about that table carry over: the exact rule for the marks on the tape, and no halt before the tape is 2<sup>65</sup> cells wide, about 10<sup>57</sup> steps (trusted computation). A halt is estimated at about 10<sup>-32</sup> or less.",
+  "<b>The question is open, but the rule is known.</b> Lean proves (kernel) that the machine halts from blank tape if and only if the table of the well-studied machine <code>1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE</code> does, started in state C. So the results about that table carry over: the exact rule for the marks on the tape, and no halt in the first 5&middot;10<sup>36</sup> steps (Lean, compiled evaluation), and no halt before the tape is 2<sup>65</sup> cells wide, about 10<sup>57</sup> steps (trusted computation). A halt is estimated at about 10<sup>-32</sup> or less.",
   "An older form of the question: Lean (kernel) reduces it to a rewriting system on lists of block lengths: the machine halts iff the block map reaches one of 8 critical frames; the map runs 10<sup>8</sup> frames without one in Lean (native) and 10<sup>10</sup> in C. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 16 cells) finds no halt in the first 10<sup>12</sup> steps."
  ],
  "halting_odds": {
@@ -40,6 +40,18 @@
    "title": "What a halt needs",
    "text": "If the machine halts, its run first reaches a clean tape (one gap, one marker at the end) of width W &ge; 65,544, W &equiv; 0 (mod 6), with W/2 in a class that the partner's tree of cases leaves open at every depth, and halts from there.",
    "where": "<code>m1_halt_clean</code>, <code>bb6-holdout/lean/thm/OtherStarts.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 5&middot;10<sup>36</sup> steps",
+   "text": "From the clean tape of width 516 on, every clean tape below width 2<sup>45</sup> leads to a wider one, at most 1000 cells wider, without a halt. The check goes through residue classes of the width with the partner's rules and runs the few members of the classes that stay open one by one; it is proved correct for the machine. A clean tape of width W costs at least about 3W<sup>2</sup>/8 steps before the next one, so width 2<sup>45</sup> is not reached before step 5&middot;10<sup>36</sup>. Evaluated by compiled code (about half an hour); up to width 2<sup>36</sup>, 10<sup>29</sup> steps, in half a minute.",
+   "where": "<code>m1_no_halt_far</code>, <code>bb6-holdout/lean/thm/StartStepsFar.lean</code>; <code>m1_no_halt</code>, <code>bb6-holdout/lean/thm/StartSteps.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No halt in the first 7&middot;10<sup>12</sup> steps",
+   "text": "The same check up to width 2<sup>18</sup>, with hops of at most 300 cells, evaluated by Lean's kernel alone.",
+   "where": "<code>m1_no_halt_kernel</code>, <code>bb6-holdout/lean/thm/StartSteps.lean</code>"
   },
   {
    "level": "kernel",
@@ -76,12 +88,6 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
-  },
-  {
-   "level": "native",
-   "title": "No halt in the first 10<sup>12</sup> steps",
-   "text": "A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
   },
   {
    "level": "kernel",
@@ -160,6 +166,7 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE/lean/check.sh",
   "bb6-holdout/lean/check_starts.sh      # the link to the partner table, about a minute",
+  "bb6-holdout/lean/check_steps.sh --far      # no halt in 5*10^36 steps, about 40 minutes (without --far: 10^29 steps, 5 minutes)",
   "python3 holdouts/1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE/py/blockmap.py check 2000000      # the block map against the machine, step by step",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE 1000000000",
   "gcc -O2 -o mrun holdouts/1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE/c/mrun.c && ./mrun 1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE 16 1000000000000",
@@ -172,6 +179,11 @@
     "level": "trusted",
     "value": "10<sup>57</sup> steps",
     "text": "No halt before the tape is 2<sup>65</sup> cells wide (checked for every run of the table; step count estimated)."
+   },
+   {
+    "level": "native",
+    "value": "5&middot;10<sup>36</sup> steps",
+    "text": "No halt, proved in Lean (compiled evaluation; the kernel alone gives 7&middot;10<sup>12</sup>)."
    },
    {
     "level": "kernel",
@@ -256,6 +268,6 @@
   ]
  },
  "family": "one gap and marks in a stripe (table of 1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE from another start)",
- "summary": "Its tape is a chain of long alternating blocks separated by single 1s; blocks are halved, one half merging into the next block, until one block is left, and then it is split again. Accelerated run: no halt in 9.05e21 steps.",
+ "summary": "Its tape is a chain of long alternating blocks separated by single 1s; blocks are halved, one half merging into the next block, until one block is left, and then it is split again. Lean: no halt in 5*10^36 steps. Accelerated run: no halt in 9.05e21 steps.",
  "decision": "open"
 }

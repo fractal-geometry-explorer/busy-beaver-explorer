@@ -54,6 +54,15 @@ into new blocks c/2, c/4, ... until odd; if c is a power of 2 it reaches a block
   `halve` (the halving round for all k, m, n), `d_run`, `e_run`, `wall_start`, `even_end`, `odd_run`, `dgap`,
   `atom`, `atom1`, `wall_end`, `merge_run`, `past_end`. The induction over the list is hand-written
   (`rounds`, `halving`, `sweep`, `odd_finish`, `casc_correct`, `tail_correct`).
+- **Lean, `lean/Cost.lean` (kernel) and `lean/Long.lean` (native): no halt in the first 6.1·10^26 steps.**
+  `Cost.lean` chains the same pieces with their exact step counts: one round costs `roundC ns` steps (a merge 2x + 21;
+  otherwise 4 at the wall, u + 2r² + 2er + 9r for each value u + 2 halved, with r = ⌊u/2⌋ and e = u mod 2, plus 7 for
+  an even halving that goes on, or 2N + 29 and the sweep back over the halved blocks, 3 for a block 1 and h + 2 for a
+  block h ≥ 2, when an odd halving ends the round), proved for every list by `round_cost`. `go` follows the orbit and
+  adds up the counts, and `runs_of_go` turns the total into a run of the machine from blank tape. `no_halt_kernel`:
+  10,000 rounds, 154,758,604,807 steps, by the kernel (12 s). `no_halt_long`: 2,000,000,000 rounds,
+  610,453,046,200,560,644,716,699,625 steps, evaluated with compiled code (`lean/check_long.sh`, about 11 minutes, not part of
+  `check.sh`); `c/steps.c` computes the same number in 35 s.
 - Lean (`lean/Blank.lean`, generated): the halting configurations; no halt in 10^4 (kernel) / 10^7 (`native_decide`)
   steps.
 - Computed: the cascade map agrees with the machine for all 1,779 transitions of the first 10^9 steps and for 1,500
@@ -97,6 +106,8 @@ gcc -O2 -o cascade c/cascade.c && ./cascade 20000000000 1000000000
 (cd py && python3 -c 'import cascade; cascade.random_check(1500)')
 ../../tokrun 1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA--- 100000000 "" L      # the tape at left extensions
 python3 py/rules.py > lean/Rules.lean && . /etc/profile.d/lean.sh && lean/check.sh
+gcc -O2 -o steps c/steps.c && ./steps 2000000000      # the step count that lean/Long.lean proves
+lean/check_long.sh                                    # about 11 minutes
 ```
 
 ## Pages

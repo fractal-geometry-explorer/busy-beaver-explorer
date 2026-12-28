@@ -149,9 +149,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>14</sup> steps</h3>
-        <p>A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 10<sup>55</sup> steps</h3>
+        <p>The tape is a list of irregular spots and of the alternating stretches between them. Each meeting of the head with a spot is run once and remembered, and when the head repeats a cycle, the cycle is run once with the lengths as variables and then all the cycles that the lengths allow are done at once. The program that does this is proved right for every machine by the kernel. Evaluated by <code>native_decide</code> with compiled code loaded. This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>no_halt_55</code>, <code>lean/GapsRun.lean</code> (<code>lean/check_gaps.sh</code>); <code>far_sound</code>, <code>tools/lean/TM/MeetFind.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -238,6 +238,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---/lean/check.sh
+holdouts/1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---/lean/check_gaps.sh   # 10^55 steps, compiled code, 3 min
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- 1000000000
 python3 holdouts/1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---/py/gen_rules.py      # rewrites lean/Rules.lean</code></pre>
   </section>

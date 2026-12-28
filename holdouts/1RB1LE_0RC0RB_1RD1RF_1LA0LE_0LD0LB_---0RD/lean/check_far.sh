@@ -4,4 +4,4 @@
 set -e
 cd "$(dirname "$0")"
 ulimit -s unlimited || true
-../../../tools/lean/check_native.sh . "Machine.lean Dialogue.lean DialogueFind.lean Halves.lean" HalvesFar.lean
+../../../tools/lean/check_native.sh . "Machine.lean Halves.lean" HalvesFar.lean

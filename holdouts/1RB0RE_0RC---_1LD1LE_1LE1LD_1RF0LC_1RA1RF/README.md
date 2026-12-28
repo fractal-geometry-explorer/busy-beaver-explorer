@@ -711,6 +711,38 @@ What a proof needs instead is the phase structure: the growing phase is now in L
 zone one block per few bounces (block lists at turns, steps 7,484 to 7,800 above). Writing the wall's step as a block
 rule, and the right end's two events per epoch, would give a macro-machine whose states are these phases.
 
+## No halt in the first 10^15 steps, in Lean (27 December 2026)
+
+The list program (`lean/End.lean`) makes one bounce at a time, and a bounce costs a sweep over the zone.  `lean/Far.lean`
+is a program for the same states that makes many bounces at once.  The zone, the far part of a crossing and the frozen
+word are kept as numbers, one bit a letter.
+
+- **Plain bounces** (`lean/Turns.lean`, `Swp.lean`, `JumpT.lean`, `FoldT.lean`).  Two zones that agree near the head and
+  differ, further away, by a multiple of (1 + z^2)^J take the same J bounces: the difference is divided by (1 + z^2)^J
+  and shifted along.  With J = 2^k this polynomial is 1 + z^(2^(k+1)), so the far part can be folded to a few hundred
+  letters modulo that polynomial, the J bounces made on the short zone, and the long zone put back with one shift and
+  one exact division.
+- **Crossing bounces** (`lean/JumpX.lean`).  An even bounce divides the far part by 1 + z^2 and an odd one takes off its
+  first letters.  Both act from the near end, so the bounces are decided by the first 6 * 2^k letters, and the rest
+  follows by one division by a power of 1 + z^2.
+- **Levels.**  The short runs use the same jumps with smaller k.  With k = 14, 11, 8, 6 the program needs about 20
+  microseconds a list step, whatever the length of the zone.
+
+`runT_ok` and `runX_ok` prove these jumps for every state, with a lower bound for the machine steps they stand for
+(four a letter and bounce); `nstep_ok` proves the exact step used where no jump applies, `far_steps` the whole run.
+Where a needed form fails (a far part with a 1 at an odd place, for example) the program stops instead of guessing.  It
+never did.
+
+`lean/LongRun.lean` (in `check.sh`, half a minute) gives 10^12 steps and `lean/LongRun15.lean` 10^15, both by
+`native_decide`.  This is a bound and not a decision: the unproved C runs above go further, to 2.1*10^9 list steps.
+The other seven open machines with this list program get the same bound from the same files, copied for their tables at check
+time:
+
+```sh
+python3 holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/py/far_check.py        # 10^12 steps, all eight machines
+python3 holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/py/far_check.py long   # 10^15 steps, 15 to 25 minutes each
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/explainer.html`](../../pages/holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/explainer.html)

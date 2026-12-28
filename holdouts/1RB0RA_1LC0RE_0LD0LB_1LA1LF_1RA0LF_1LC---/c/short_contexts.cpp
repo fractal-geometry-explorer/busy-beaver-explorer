@@ -3,6 +3,8 @@
 // with this run 400 cells longer.  If the outcome differs (lengths below 8 exactly, longer ones mod 4), the length
 // mattered.  Then the 1, 2 and 3 runs on each side are noted: 1-7 a length, a-d a longer run with remainder 0-3, | the end
 // of the tape, and as last sign the number of runs on the right if it is below 4.  Writes them to ctx1, ctx2, ctx3.
+// With a second argument it only checks the neighbour rule: runs of 8 to 255 cells whose left neighbour is shorter than 8 or
+// whose right neighbour has 2 cells are tested, and those that mattered (the rule is broken) are printed.
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -29,14 +31,14 @@ static void build(const vector<long>&r){L.clear();Q.clear();st=A;h=0;int b=0;vec
 
 #include <map>
 #include <string>
-int main(int c,char**v){double sec=atof(v[1]);build({6});vector<long> r{6},o;clock_t t0=clock();long k=0;
+int main(int c,char**v){double sec=atof(v[1]);bool NX=c>2;long tests=0;build({6});vector<long> r{6},o;clock_t t0=clock();long k=0;
   struct X{long first=0,n=0;};map<string,X> cx[4][2];long next=1000;
   auto let=[](long x){return x<8?(char)('0'+x):"abcd"[x&3];};
   long mxl=0,first0=0;map<long,long> ln;auto can=[&](const vector<long>&v){string z;for(long x:v)z+=let(x);return z;};
   auto save=[&](){return make_pair(L,Q);};auto load=[&](const pair<vector<R>,vector<R>>&p){L=p.first;Q=p.second;st=A;h=0;};auto rep=[&](){printf("%ld trips, %zu runs:",k,r.size());for(int w=1;w<4;w++)printf("  +-%d: end %zu inner %zu",w,cx[w][0].size(),cx[w][1].size());puts("");fflush(stdout);};
   for(;;k++){if(k%65536==0&&(clock()-t0)/1e6>sec)break;if(k==next){rep();next*=4;}bool ok;do ok=step();while(ok&&!(st==A&&L.empty()&&h==0));if(!ok){puts("HALT");return 1;}list(o);int n=o.size(),m=r.size();
-    {vector<int> js;for(int j=0;j<m;j++)if(r[j]>=8&&r[j]<64)js.push_back(j);
+    {vector<int> js;for(int j=0;j<m;j++)if(r[j]>=8&&r[j]<(NX?256:64)&&(!NX||j==0||r[j-1]<8||(j+1<m&&r[j+1]==2)))js.push_back(j);tests+=js.size();
       if(!js.empty()){auto sv=save();string co=can(o);for(int j:js){vector<long> x=r;x[j]+=400;build(x);bool ok2;do ok2=step();while(ok2&&!(st==A&&L.empty()&&h==0));vector<long> o2;string c2="HALT";if(ok2){list(o2);c2=can(o2);}
-        if(c2!=co){mxl=max(mxl,r[j]);ln[r[j]]++;if(j==0)first0++;for(int w=1;w<4;w++){string z;for(int i=j-w;i<=j+w;i++)z+=i<0?'<':i>=m?'|':let(r[i]);bool in=m-1-j>=4;if(!in)z+=to_string(m-1-j);auto&y=cx[w][in][z];if(!y.n++)y.first=k;}}}load(sv);}}
+        if(c2!=co){if(NX){printf("rule broken in trip %ld, run %d:",k+1,j);for(long y:r)printf(" %ld",y);puts("");}mxl=max(mxl,r[j]);ln[r[j]]++;if(j==0)first0++;for(int w=1;w<4;w++){string z;for(int i=j-w;i<=j+w;i++)z+=i<0?'<':i>=m?'|':let(r[i]);bool in=m-1-j>=4;if(!in)z+=to_string(m-1-j);auto&y=cx[w][in][z];if(!y.n++)y.first=k;}}}load(sv);}}
     r=o;}
-  rep();printf("lengths that mattered:");for(auto&x:ln)printf(" %ld:%ld",x.first,x.second);printf("; leftmost %ld\n",first0);for(int w=1;w<4;w++){FILE*f=fopen(("ctx"+to_string(w)).c_str(),"w");for(int in=0;in<2;in++)for(auto&x:cx[w][in])fprintf(f,"%s %d %ld %ld\n",x.first.c_str(),in,x.second.n,x.second.first);fclose(f);}for(int in=0;in<2;in++){printf("%s +-2:",in?"inner":"end");for(auto&x:cx[2][in])printf(" %s(%ld,%.0e)",x.first.c_str(),x.second.n,(double)x.second.first);puts("");}}
+  rep();printf("%ld runs tested; ",tests);printf("lengths that mattered:");for(auto&x:ln)printf(" %ld:%ld",x.first,x.second);printf("; leftmost %ld\n",first0);for(int w=1;w<4;w++){FILE*f=fopen(("ctx"+to_string(w)).c_str(),"w");for(int in=0;in<2;in++)for(auto&x:cx[w][in])fprintf(f,"%s %d %ld %ld\n",x.first.c_str(),in,x.second.n,x.second.first);fclose(f);}for(int in=0;in<2;in++){printf("%s +-2:",in?"inner":"end");for(auto&x:cx[2][in])printf(" %s(%ld,%.0e)",x.first.c_str(),x.second.n,(double)x.second.first);puts("");}}

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "Two binary counters: 2^10,723,000,000 steps proved",
+ "text": "1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA halts only if its overflow map meets Y = 2C + 1. The number the map works on turns out to be a queue: an overflow eats digits at the low end and writes one 1 at the top. A program that keeps it as a queue is proved in Lean to follow the map, and runs 30,000,000 overflows with compiled code: no halt in the first 2^10,723,000,000 steps. The bound before was 2^1,037,000 steps. The kernel alone gives 2^250,000. It stays open.",
+ "rests": "Lean, with compiled code (native_decide) for the 30,000,000 overflows; the kernel alone gives 2^250,000 steps",
+ "machines": [
+  "1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA"
+ ]
+}

@@ -49,6 +49,16 @@ square-root law are in section C4 of [`F10-clusters/decode/README.md`](../F10-cl
 form of the map (`F10-clusters/decode/c4/qsim2.cpp`) ran 4,194,304 visits, 3.38·10^17 steps, without a halt; the front
 block then has 12,197 ones, and in the normal queue a halt needs a front block of a single 1.
 
+## A visit in a few operations, and 10²² steps (27 December 2026)
+
+`lean/QueueRun.lean` (kernel): three trips get the changed place past one clean block `1^b 00 1 00` (b odd), which gains 6 ones (`sweep`, for every row
+of clean blocks and everything behind them). So the queue law is a theorem for the clean part, and a program can keep the clean blocks in a queue
+that is raised by 6 as a whole. At a visit with front block n there are (n + 1)/2 + 1 trips; three for each clean block, and the rest (between about -45
+and 39 more than that, in the first 120,000 visits) work on the irregular end, which is at most 43 pairs long there. The program does about a million visits a
+second. Its step count is a lower bound (8 steps for each word a trip passes), 0.2% below the real count at 3.4·10¹⁷ steps.
+
+`lean/LongBound.lean`: `no_halt_far`, no halt in the first 10²² steps (`native_decide`, about 2.6·10⁸ visits, 6 minutes; `lean/check_long.sh`).
+
 ## The tape as words
 
 At each visit of the left end: `1^n1 00100 1^n2 00100 ... 1^nk` + a tail where new blocks are built, e.g. step
@@ -80,7 +90,7 @@ The only halting transition is B on a 1; B is entered only from A on a 0 (A writ
 
 ## Status
 
-Open. Kernel: halting configurations, 10,000 steps, the two sweep rules, and the exact map with `halts_iff`. Native: 10^7
+Open. Kernel: halting configurations, 10,000 steps, the two sweep rules, and the exact map with `halts_iff`. Native: 10^22
 steps. Trusted: no halt in 3.38·10^17 steps (run-length model); the queue law at every visit of the first 3e9 steps.
 
 ## For later

@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its tape is a word of blocks of 1s on the left and a binary counter on the right; the head rewrites the word by a fixed map and counts. This page lists what has been established, sorted by what each result rests on."
  ],
- "asof": "Status as of 7 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean (kernel) proves the six regular macro steps and the two main shapes of the anomaly for all parameter values, and no halt in the first 10,000 steps (10<sup>7</sup> with <code>native_decide</code>). Lean also shows that the pattern of the word and of the gaps is not an invariant by itself: a short Q configuration of the same form halts after 190 steps. Non-halting therefore depends on sizes: every collision cascade must end before the word runs out. In the simulated run it is always won, by at least 9.4 bits. <b>Update, 12 November.</b> Lean now also proves this machine's own form of the anomaly with a one-unit counter, 6 collision rules, and a partial macro map (a function from one word-and-counter configuration to the next, proved to be followed by the machine wherever it is defined). The map is far from complete: of the 238 collisions in the simulated run, 88 follow a proved rule. For the sister machine 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC--- the map is complete; here the collisions have many more cases, and they keep a misaligned gap alive instead of clearing it. <b>Update, 22 November.</b> The macro map is now complete. Where no proved closed form applies, a checked cell-by-cell simulation of the irregular stretch takes over, and Lean proves: if this map can be applied for ever from the configuration at step 27, the machine never halts. That is the reduction already proved for the sister machine 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---, so all six machines of the family are now questions about one map each, with the same regular part. The map does not fail in 10<sup>7</sup> steps (Lean, compiled evaluation) nor at any of 300 anomalies and collisions of the accelerated run, of which 140 are proved closed forms and 160 simulated stretches. <b>Update, 5 December.</b> Lean proves that this machine halts if and only if 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- halts (<code>halts_iff_pair</code>): DeepMind's word-run reduction (cryptids PR 61) is the same for both, and the one transition where they differ, F0, is only read where both reach the same configuration. Both are still open, now as one question. <b>Update, 7 December.</b> The race is reduced to one counter value, as it already was for 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---. Lean follows two numbers through every step of <code>bstep</code>: the word's number N(W) and the counter's value up to the first misaligned gap. The invariant of 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---, with one more clause for a word whose last block is even (how a cascade of this machine ends), holds from step 27, rules out a lost race, and fails at exactly one kind of configuration: a one-block word whose counter is its top bit alone (value 2<sup>B&minus;1</sup> for a word of B bits). So the machine never halts unless the orbit of the map hits that exact power of two at an anomaly. What is left is a Collatz-like question about the orbit."
  ],
@@ -210,6 +210,18 @@
    "where": "<code>halts_iff_pair</code>, <code>tools/deepmind/wordrun/f03/F03Pair.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The round map, from the table of the machine",
+   "text": "Put the head in state B after <code>1 0</code>, between a left counter of L digits that stands at 0 and a right counter that holds v; call this Z(L, v). Lean proves, for every L and v, that whenever the map <code>rnd</code> gives (L&prime;, v&prime;), the machine goes from Z(L, v) to Z(L&prime;, v&prime;) in more than v&prime; &minus; v steps. The blank-tape run is at Z(1, 2) after 38 steps, so if the rounds never stop the machine never halts. It is the same map as for <code>1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---</code> and its pair, which start at (2, 4) (one counter model for all four in busycoq's <code>Eqv_SOC23PairsShort.v</code>).",
+   "where": "<code>rnd_spec</code>, <code>lean/RoundMap.lean</code>; <code>not_halts_of_rounds</code>, <code>lean/RoundMapCheck.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>82,480,000</sup> steps",
+   "text": "600,000 rounds of the round map, more than 2<sup>274,000,000</sup> steps. The right counter is one huge number, kept as its lowest digits and the list of the gaps between the 1s above them, so most rounds cost a few operations. A few rare rounds that borrow from the top digit are done on the whole number. Lean proves that both kinds of step are rounds of the map; compiled code does the run (6 minutes). It says nothing about later steps.",
+   "where": "<code>far_queue_native</code>, <code>lean/Queue.lean</code>, <code>lean/QueueRun.lean</code>, <code>lean/check_queue.sh</code>, <code>tools/lean/TM/GapQueue.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. By <code>not_halts_of_no_pow</code> it is enough that the orbit of the closed-form map <code>bstep</code> from step 27 never reaches a one-block word <code>[2a+2]</code> with counter low part <code>a</code> and no gaps, that is, that the counter is never exactly 2<sup>B&minus;1</sup> at a one-block anomaly. The word size B grows at every epoch and the counter value at the anomaly behaves like a pseudo-random B-bit number, so heuristically the chance of a hit is about 2<sup>&minus;B</sup> per epoch and the sum converges; turning this into a proof is a Collatz-type question, the same as for 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---.",
@@ -225,6 +237,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---/lean/check.sh",
+  "holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---/lean/check_queue.sh      # 6 minutes",
   "holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---/lean/check_long.sh      # 18 minutes",
   "python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/validate.py events 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB--- 2e10",
   "python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/hyb.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB--- 300",
@@ -240,6 +253,11 @@
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine keeps a word of blocks of 1s on the left and a binary counter on the right, and rewrites the word by a fixed map at every count. The regular steps and the reset of the word are proved in Lean. Whether it halts comes down to a race: the gaps left behind by each reset have to be cleared before the word runs out again. Lean also proves that it halts if and only if its twin 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- halts, which differs only in F0: the two machines share one reduced system, found by Google DeepMind.",
   "facts": [
+   {
+    "level": "native",
+    "value": "10<sup>82,480,000</sup> steps",
+    "text": "No halt, proved in Lean with compiled evaluation: 600,000 rounds of a map on two counters."
+   },
    {
     "level": "native",
     "value": "2<sup>1,000,000</sup> steps",
@@ -394,6 +412,6 @@
   ]
  },
  "family": "G12 word-and-counter family 1RB?RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_?---",
- "summary": "Word map phi twice per counter step and the anomaly proved in Lean for all parameters; the word-and-gap pattern alone is not invariant (a short Q configuration halts, Lean); non-halting hinges on a race between the word and the collision cascade; open. Added 12 Nov: 15 more Lean rules (this machine's one-unit anomaly, some collisions) and a partial macro map; 88 of 238 simulated collisions follow a proved rule. Added 22 Nov: the complete macro map (closed forms plus a checked simulation of the other irregular steps); Lean: if it never fails from step 27 the machine never halts. Later on 22 Nov: the irregular steps as 69 general Lean rules, a closed-form map with no simulation, and the race invariant: Lean proves the machine halts only after a lost race.",
+ "summary": "Word map phi twice per counter step and the anomaly proved in Lean for all parameters; the word-and-gap pattern alone is not invariant (a short Q configuration halts, Lean); non-halting hinges on a race between the word and the collision cascade; open. Added 12 Nov: 15 more Lean rules (this machine's one-unit anomaly, some collisions) and a partial macro map; 88 of 238 simulated collisions follow a proved rule. Added 22 Nov: the complete macro map (closed forms plus a checked simulation of the other irregular steps); Lean: if it never fails from step 27 the machine never halts. Later on 22 Nov: the irregular steps as 69 general Lean rules, a closed-form map with no simulation, and the race invariant: Lean proves the machine halts only after a lost race. 27 Dec: the round map on two counters from the table, and no halt in the first 10^82,480,000 steps (Lean, compiled evaluation).",
  "decision": "open"
 }

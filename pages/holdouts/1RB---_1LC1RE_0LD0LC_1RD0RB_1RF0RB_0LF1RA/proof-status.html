@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and it is now exactly a question about an integer map.</b> Lean proves (kernel) that the machine halts from blank tape <em>if and only if</em> the orbit of an explicit map on three numbers, started at (7, 103, 1), meets <code>Y = 2C + 1</code> (<code>halts_iff</code>). Y is the value of the bit string left of the head and C the counter right of it. Lean also proves that it does not halt in its first 2<sup>1,037,000</sup> steps (10,000 overflows, compiled code; 2<sup>170,000</sup> by the kernel alone). In 30,000,000 overflows (about 10<sup>3.2·10<sup>9</sup></sup> steps) the orbit never meets it, but no proof that it never does is known.</p>
+      <p><b>The question is open, and it is now exactly a question about an integer map.</b> Lean proves (kernel) that the machine halts from blank tape <em>if and only if</em> the orbit of an explicit map on three numbers, started at (7, 103, 1), meets <code>Y = 2C + 1</code> (<code>halts_iff</code>). Y is the value of the bit string left of the head and C the counter right of it. Lean also proves that it does not halt in its first 2<sup>10,723,000,000</sup> steps (30,000,000 overflows, compiled code; 2<sup>250,000</sup> by the kernel alone). In 30,000,000 overflows (about 10<sup>3.2·10<sup>9</sup></sup> steps) the orbit never meets it, but no proof that it never does is known.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -169,9 +169,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 2<sup>1,037,000</sup> steps (more than 10<sup>312,170</sup>)</h3>
-        <p>The same with 10,000 overflows (M = 1,037,350), evaluated with compiled code (<code>native_decide</code>, 40 seconds; the kernel runs out of stack this far).</p>
-        <p class="where"><code>no_halt_long</code>, <code>lean/Long.lean</code>, <code>lean/check_long.sh</code></p>
+        <h3>No halt in the first 2<sup>10,723,000,000</sup> steps</h3>
+        <p>30,000,000 overflows (M = 10,723,435,547), evaluated with compiled code (<code>native_decide</code>, 17 minutes). An overflow eats the lowest digits of H and writes one 1 at its top, so H is run as a queue; <code>loc_sound</code> proves that this agrees with the map. The kernel alone checks 3,000 overflows, 2<sup>250,000</sup> steps (<code>no_halt_queue</code>).</p>
+        <p class="where"><code>no_halt_far</code>, <code>lean/FarRun.lean</code>, <code>lean/QueueRun.lean</code>, <code>lean/Queue.lean</code>, <code>lean/check_far.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -228,7 +228,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does the orbit ever meet Y = 2C + 1?</h3>
-        <p>The only question left. The digits read from the counter go into the string in reverse order, and the next overflow depends on the difference of the two; no invariant that excludes the equation is known.</p>
+        <p>The only question left. H works like a queue: digits are eaten at the low end and a 1 is written at the top. A halt needs one overflow to eat all of it, and how much is eaten depends on what was written long before; no invariant that excludes the equation is known.</p>
       </div>
     </div>
   </section>
@@ -241,7 +241,7 @@ g++ -O2 -o phasefast holdouts/1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA/c/phasef
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA 1000000000
 python3 holdouts/1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/py/bitmodel.py exhaust 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA E 6
 ./tmrun 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA 400000000000 at E R 400 &gt; log &amp;&amp; python3 holdouts/1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/py/bitmodel.py events 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA E log
-holdouts/1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA/lean/check_long.sh      # 2 minutes</code></pre>
+holdouts/1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA/lean/check_far.sh      # 17 minutes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA/status.json</code>; edit that file and rebuild rather than editing this page.</p>

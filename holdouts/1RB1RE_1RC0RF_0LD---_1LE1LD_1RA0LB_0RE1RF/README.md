@@ -79,7 +79,7 @@ length), and a finite description of the tails that has not been found.
 
 ## Status
 
-Open. Proved in Lean, kernel only: the halting configurations (`step_none_iff`, `lean/Blank.lean`), no halt in 10,000 steps, the 9 sweep rules (`lean/Rules.lean`), and that every halt from blank tape passes through the pattern above (`halt_needs_pattern`, `lean/Halt.lean`). With `native_decide`: no halt in 10,000,000 steps. C: no halt in 1,000,000,000 steps. Trusted (tools in `py/closure/`, not verified): the accelerated simulator agrees with the plain one at 20 checkpoints; one tail cycle proved as a rule by a symbolic run; no halt in the accelerated run (2.3·10^12 steps).
+Open. Lean, kernel: the halting configurations (`step_none_iff`, `lean/Blank.lean`), the 9 sweep rules (`lean/Rules.lean`) and that every halt from blank tape passes through E reading `0001` (`halt_needs_pattern`, `lean/Halt.lean`). Lean, compiled evaluation: **no halt in the first 10^13 steps** (`rsim_long`, `lean/RSimLong.lean`). The same table started in another state is described by eleven rules proved in Lean (see *Eleven rules* below). Trusted, not proved: no halt in 10^16 steps of the accelerated run. Heuristic: random short tapes halt early or never, so a late halt looks very unlikely (below about 10^-20). Missing: an invariant that keeps a third 0 away from the `00` separators.
 
 ## For later
 

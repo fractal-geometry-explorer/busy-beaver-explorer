@@ -83,6 +83,10 @@ coqchk OK). It is on the fork branch `claude/project-thread-o3atyc` of fractal-g
 visit with busycoq's symbolic return checker (`vsideRL_es`) instead of a custom simulator. Check: `sh coq/build.sh /path/to/busycoq` in the
 first machine's folder.
 
+## Status (27 December 2026)
+
+Open. Lean, kernel: ten whole-sweep rules for every block length, one halting question with `1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE`, and the fixed signal of the growing side (`lean/Signal.lean`). Computed: no halt in 1.03·10^11 steps; the irregular side alone ran 10^11 steps without a halt. Measured: periods of the crossings double with depth (see *The growing side only sends a fixed signal*). Conjecture, supported by exhaustive tests: a tape whose gaps between 1s are all 2 or 3 never halts (see *A simple class of tapes*). Missing: a proof of that conjecture, or a rule for one level of the period doubling.
+
 ## Status and evidence
 
 **Lean, kernel** (`lean/Rules.lean`, written by `py/gen_rules.py` with `bbtools.symtm.prove`): the ten whole-sweep

@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 6 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> In each phase two blocks at the left end grow by eating a long run of ones (one double cycle proved in Lean). A plain simulation, run in checked pieces, finds no halt in 7.22&middot;10<sup>13</sup> steps, and the fixed block accelerator none in 8&middot;10<sup>13</sup>. The run alternates phases that turn the left zone (100)^a into a block of 5-cell words with phases that regrow it. An irregular stretch (lately about 4 million cells) is built at the hand-overs and eaten later; it is not understood. A halt needs a 1 read in state C next to a long run of ones. (An earlier accelerated run reported larger bounds and a halt at 6.38&middot;10<sup>13</sup>; both came from a bug, now fixed.)"
+  "<b>The question is open.</b> In each phase two blocks at the left end grow by eating a long run of ones three cells at a time (one double cycle proved in Lean); the phases alternate with hand-overs that build an irregular stretch of millions of cells and eat it later. This is the table of <code>1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE</code> started in another state, and there Lean proves for every tape that ten short rules cover the whole run and that it halts exactly when the head coming back to the left meets 1000. An exact simulator built on those rules finds no halt in 9.6&middot;10<sup>14</sup> steps from this start; Lean (compiled evaluation) proves no halt in the first 10<sup>9</sup> steps. Tests point to one pattern of blocks that a halt seems to need; a proof that it never forms might settle all three machines with this table."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -246,7 +246,7 @@
    }
   ]
  },
- "summary": "Two blocks (011)^n (01)^m at the left end grow by pumping three cells at a time out of a long run of ones further right (proved in Lean); when the run is used up a long irregular list of short words is rewritten, and that part is not decoded; no macro simulator tried accelerates it; open.",
+ "summary": "Two blocks (011)^n (01)^m at the left end grow by pumping three cells at a time out of a long run of ones (proved in Lean), with irregular hand-overs between phases. Ten rules proved for the same table cover the whole run; no halt in 9.6·10^14 steps of a simulator built on them.",
  "family": "growing blocks pumping cells out of long runs, irregular list behind",
  "decision": "open"
 }

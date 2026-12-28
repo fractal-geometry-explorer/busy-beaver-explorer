@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves the rightward pass for any block (kernel), no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>); the C simulator finds no halt in 10<sup>9</sup> steps.",
+  "<b>The question is open.</b> Lean proves the rightward pass for any block (kernel), no halt in the first 10<sup>18</sup> steps (<code>native_decide</code>); the C simulator finds no halt in 10<sup>9</sup> steps.",
   "<b>The scrambling is decoded.</b> In 4-cell letters s = <code>0111</code> and c = <code>1111</code> of the dense form, one round trip replaces the letter word by its running XOR: backwards in time the list evolves by the XOR cellular automaton (rule 102). This is proved in Lean for <a href=\"../1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/explainer.html#ca\">1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---</a>, which has the same tapes, and checked on this machine's run for every letter away from the far end of the tape over 2&middot;10<sup>8</sup> steps. Only a thin layer at that end is not decoded, and a halt can only come from the ends.",
   "<b>What it does.</b> The head sweeps the whole tape. At the left end the tape is <em>dense</em>: blocks of 1s, almost all of length 4j+3, separated by single 0s. A fast rightward pass rewrites every block <code>1<sup>4j+3</sup> 0</code> as the <em>sparse</em> word <code>(1010)<sup>j</sup> 1000</code>, the same length. A slow leftward zig-zag rebuilds dense blocks from the sparse words, but not the same ones: the list of block lengths is scrambled on every round trip, and a few cells are added at each end.",
   "<b>Where a halt would come from.</b> Only A reading a 1 halts, which happens exactly after <code>A&gt;0 1</code> or <code>1 B&gt;1</code>. Neither has occurred; the content looks random, so a proof would need an invariant of the scrambling that nobody has found.",
@@ -44,6 +44,12 @@
    "title": "No halt in the first 10,000 steps",
    "text": "The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.",
    "where": "<code>blank_runs_kernel</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>18</sup> steps",
+   "text": "From step 17,597 on, the tape at the start of a round trip is a fixed right end, a row of 4-cell letters, and a short zone at the left end. One round trip replaces the letters by their running XOR and gives the last bit of it to the zone, which changes and appends letters, and never takes one away. So 2<sup>k</sup> round trips take a few shifts and XORs of large numbers, and the bits that the zone gets in that time come from a recursion over halves. All of this is proved for any number of letters. The zone's moves are in a table, each move checked by running the machine. About 450 million round trips are enough for 10<sup>18</sup> steps. Evaluated by compiled code (<code>native_decide</code>). It says nothing about later steps.",
+   "where": "<code>rec_ok</code>, <code>big_ok</code>, <code>go_ok</code>, <code>tools/lean/TM/ParitySweep.lean</code>; <code>rule</code>, <code>start_ok</code>, <code>blank_runs_1e13</code>, <code>lean/ParityRun.lean</code>; <code>blank_runs_1e18</code>, <code>lean/ParityFar.lean</code>"
   },
   {
    "level": "native",
@@ -181,8 +187,8 @@
    },
    {
     "level": "native",
-    "value": "4.9&middot;10<sup>12</sup> steps",
-    "text": "No halt, proved in Lean by checked whole round trips read in the mirror; the first 10,000 steps by the kernel alone."
+    "value": "10<sup>18</sup> steps",
+    "text": "No halt, proved in Lean by many round trips at once; the first 10,000 steps by the kernel alone."
    },
    {
     "level": "heuristic",

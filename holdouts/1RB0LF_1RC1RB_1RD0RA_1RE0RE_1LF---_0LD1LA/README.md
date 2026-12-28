@@ -251,6 +251,19 @@ python3 py/after_break_orbit.py ./nearend
 START=E TABLE=1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA TURN=A HF=40000 ./nearend orbit 1000 2500 1500 4   # about a minute
 ```
 
+## No halt in the first 10^15 steps, in Lean (27 December 2026)
+
+`lean/LongRun15.lean` (`blank_runs_1e15`, by `native_decide`), with the jumping engine for the list program that is
+explained in the README of `1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF`.
+This machine follows its partner `1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF`, slowed down, as long as no break comes. The run is made for the watched partner, whose table halts at a break, so the 10^15 steps also show that no break comes in them. The first break does come, at list step 245,194,932, so this way of running cannot be carried on for ever here.
+`lean/LongRun.lean` holds the link (`runs_of_far`) and a shorter run of 10^12 steps.  The engine files are kept once, in
+that folder, and copied for this machine's table when they are checked:
+
+```sh
+python3 holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/py/far_check.py 1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA
+python3 holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/py/far_check.py 1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA long
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA/explainer.html`](../../pages/holdouts/1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA/explainer.html)

@@ -77,6 +77,12 @@
    "where": "<code>blank_kernel</code>, <code>holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Leap.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>31</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel checks a table of 2676 rules, each for a stretch of tape of any length around the head, and then runs the table for 7,168 uses of rules from the blank tape. One more digit of the counter takes one more rule, a chain of two earlier ones. Unlike the longer compiled run above, this does not trust the compiler.",
+   "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>; <code>Tab.Reached.runs</code>, <code>tools/lean/TM/RuleTable.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>9,153</sup> steps (by the rules)",
    "text": "The rules followed for a minute with big numbers, long chains taken in one move. The longest run of 1s then has 4,576 decimal digits. The plain rules agree with the machine cell by cell on 300 random tapes (6,995 rules, 36 halts), and the big-number version with the plain rules on 24,000 moves.",
@@ -190,6 +196,11 @@
     "text": "The machine halts if and only if the rules run out (Lean, kernel)."
    },
    {
+    "level": "kernel",
+    "value": "10<sup>31</sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
+   },
+   {
     "level": "trusted",
     "value": "10<sup>9,153</sup> steps",
     "text": "No halt, followed by the rules with big numbers."
@@ -281,6 +292,6 @@
    }
   ]
  },
- "summary": "Two lists of numbers, runs of 1s left of the head and runs of 10 from the head on, with exact rules proved in Lean. The machine halts exactly when a pass over an odd run meets a run of exactly two 1s. No halt in more than 10^16,670 steps (Lean); a halt needs (Lean) a contact of two long runs, an exact equality between numbers with thousands of binary digits.",
+ "summary": "Two lists of numbers, runs of 1s left of the head and runs of 10 from the head on, with exact rules proved in Lean. The machine halts exactly when a pass over an odd run meets a run of exactly two 1s. No halt in more than 10^16,670 steps (Lean); a halt needs (Lean) a contact of two long runs, an exact equality between numbers with thousands of binary digits. Lean's kernel alone: no halt in the first 10^31 steps.",
  "decision": "open"
 }

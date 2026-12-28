@@ -48,9 +48,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>77</sup> steps",
-   "text": "A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code>"
+   "title": "No halt in the first 10<sup>300</sup> steps",
+   "text": "The tape is cut in front of the head and the two halves answer each other. Where the visits at the cut repeat a short word very many times, all of them are taken at once, and each half is followed from block to block as a short list of visits. The program that does this is proved right for every machine by the kernel. The run from blank tape gets as far as 2<sup>1000</sup> repetitions at one place. Evaluated by <code>native_decide</code> with compiled code loaded. This is a bounded run and says nothing about later steps.",
+   "where": "<code>still_running</code>, <code>lean/FarRun.lean</code> (<code>lean/check_far.sh</code>); <code>farBlank_sound</code>, <code>tools/lean/TM/Duet.lean</code>"
   },
   {
    "level": "trusted",
@@ -152,6 +152,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---/lean/check.sh",
+  "holdouts/1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---/lean/check_far.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA--- 1000000000",
   "./tmrun 1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA--- 20000000000 at B L 1500     # the visits of the left end",
   "python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/sweeps.py 1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---"
@@ -159,6 +160,11 @@
  "explainer": {
   "lede": "Nobody knows whether it halts. Started on a blank tape, this machine runs a clock: a block of 1s at the left end grows by three cells per tick, and tick k applies one map P to the word beside the block 2<sup>k</sup> times. The clock is proved in Lean for every tick whose 2<sup>k</sup> trips all return; an exact accelerated run follows it to 2.5·10<sup>57</sup> steps.",
   "facts": [
+   {
+    "level": "native",
+    "value": "10<sup>300</sup> steps",
+    "text": "No halt, proved in Lean (compiled evaluation)."
+   },
    {
     "level": "kernel",
     "value": "2<sup>k</sup> trips",

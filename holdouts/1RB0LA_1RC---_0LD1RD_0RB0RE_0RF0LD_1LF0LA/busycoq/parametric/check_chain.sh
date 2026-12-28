@@ -1,7 +1,7 @@
 #!/bin/sh
 # usage: sh check_chain.sh /path/to/busycoq [ROUNDS]   (after check_parametric.sh; Coq 8.18.0)
 # Builds Chain.v (the round checker and its soundness), writes ChainCerts.v with emit_chain.py (default 1500 rounds)
-# and checks it: about 4 minutes for 1500 rounds. Expect "Closed under the global context" for good_reach and reaches.
+# and checks it: about 80 s for 1500 rounds. Expect "Closed under the global context" for good_reach and reaches.
 B=${1:?give the path of a busycoq checkout}
 R=${2:-1500}
 V=$B/verify

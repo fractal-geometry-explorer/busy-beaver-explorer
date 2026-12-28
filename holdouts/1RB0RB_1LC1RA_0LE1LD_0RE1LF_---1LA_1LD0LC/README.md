@@ -80,10 +80,7 @@ limit. The abstract paths go through mid-sweep tapes, as for the pair-stack mach
 
 ## Status
 
-Open. Proved: the pass and its endings, including the halting one (kernel); the configuration at step 235,323
-(native); halts from the same tape with 6, 7, 8 or 10 counter pairs (native). Not proved: the tape grammar (single 0s inside), hence that halting needs the left end; nothing is known
-about whether the leftmost block ever becomes a multiple of 3. The macro simulator `c/mrun.c` (a copy of the one of
-machine 31) runs 10^16 steps without a halt.
+Open. Lean, kernel: the halting patterns, the leftward pass and its endings by block length mod 3, and that a halt can only come on untouched tape at the left end. Lean, compiled evaluation: the counter configuration at step 235,323, short counters (6, 7, 8, 10 pairs) halt, and **no halt in the first 10^16 steps** (blocks of 12 cells with a checked table). Measured: the run is a sequence of stages (see *Stages*); 41 of 293 short stages ended in a halt, and the present stage should end after roughly 10^49 steps, in a halt with chance about 1/8 (estimate). Missing: a rule for how a stage ends, which decides the machine.
 
 ## What is proved
 

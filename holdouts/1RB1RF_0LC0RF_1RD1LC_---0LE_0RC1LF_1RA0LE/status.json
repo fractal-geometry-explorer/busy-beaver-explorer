@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 2 cells) finds no halt in the first 10<sup>15</sup> steps.",
+  "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>, and, with the exact step counts of the frame map below, in the first 6.3&middot;10<sup>25</sup> steps; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 2 cells) finds no halt in the first 10<sup>15</sup> steps.",
   "<b>What Lean proves.</b> The whole frame map: 11 tape shapes, 66 cases, each proved for all sizes by a symbolic run (<code>next_sound</code>), and the cases where the map is undefined halt (<code>none_halts</code>). So the machine halts from blank tape if and only if the map, iterated from the frame the run reaches after 6 steps, reaches one of those cases (<code>halts_iff</code>). By <code>native_decide</code> the first 10<sup>8</sup> frames (about 9.7&middot;10<sup>11</sup> machine steps) do not. Whether the orbit ever does is open.",
   "<b>The frame map run far.</b> <code>c/framemap.c</code> iterates the same Lean map in C (its cases generated from the Lean files), jumping over whole sweeps by the Lean lemma <code>sweep</code>. In 62 minutes on one core it went 2.9&middot;10<sup>21</sup> frames (10<sup>11</sup> rounds, 1.5&middot;10<sup>32</sup> machine steps) without reaching a halting case. Seen from the rule form, the map is the tent map on u = 2x/(2x + y), and a halt is the orbit landing exactly on the middle; the closest tapes that could have halted (y odd) were 2 away, such as B(31690290, 63380583).",
   "<b>Halting starts are rare, and that is proved.</b> Of the tapes B(x, 2) with x below 2<sup>1,000,000</sup>, fewer than one in 10<sup>13,000</sup> halts within 340,000 turns of the rule map (Lean, kernel). The blank tape leads to x = 2, and the theorem does not decide that one."
@@ -115,6 +115,18 @@
    "where": "<code>lean/Sweep.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The exact step count of every case and of whole sweeps",
+   "text": "Each of the 66 cases of <code>next</code> takes exactly the number of steps of its piece (<code>cost</code>, <code>next_cost</code>), and k sweep steps from <code>e L (J+1+k) (R+1+2k)</code> take 2k<sup>2</sup> + (4J + 12)k steps (<code>sweep_cost</code>). Following the orbit from blank tape with every sweep jumped as far as it goes and adding up the counts gives a run of the machine of that length (<code>runs_of_go</code>); 10,000 moves, 996,210,298 steps, are evaluated by the kernel.",
+   "where": "<code>cost</code>, <code>next_cost</code>, <code>sweep_cost</code>, <code>jump</code>, <code>runs_of_go</code>, <code>no_halt_kernel</code>, <code>lean/Cost.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 6.3&middot;10<sup>25</sup> steps",
+   "text": "4&middot;10<sup>9</sup> moves of the frame map from blank tape (cases of <code>next</code> and whole sweeps), with their exact step counts added up, evaluated by compiled code: 63,812,659,339,329,541,263,454,254 steps, all without a halt. About 14 minutes; not part of <code>check.sh</code>. <code>c/gosteps.c</code> makes the same moves and prints the same count.",
+   "where": "<code>no_halt_long</code>, <code>lean/Long.lean</code>, <code>lean/check_long.sh</code>, <code>c/gosteps.c</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 2.9&middot;10<sup>21</sup> frames (1.5&middot;10<sup>32</sup> steps)",
    "text": "<code>c/framemap.c</code> iterates <code>next</code> exactly: its 66 cases are generated from <code>lean/Phases.lean</code> and the step counts from <code>lean/Pieces.lean</code> by <code>py/gen_c.py</code>, and whole sweeps are jumped by <code>sweep</code>. It agrees frame by frame with the Python reading of the Lean map for 300,000 frames, and without the jumps it reaches the same frame and step count at 10<sup>10</sup> frames. From <code>Ph.g 0 1</code> it ran 2,916,662,715,542,862,488,166 frames, 10<sup>11</sup> of them frames f (one per round of the rule form), to machine step 151,234,372,263,249,191,290,395,350,829,563 (counted exactly in 128 bits), without reaching a case where <code>next</code> is <code>none</code>. Variables reached 2.3&middot;10<sup>11</sup>.",
@@ -190,6 +202,8 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/lean/check.sh",
+  "holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/lean/check_long.sh   # about 14 minutes after compiling",
+  "gcc -O2 -o gosteps holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/c/gosteps.c && ./gosteps 4000000000   # the same step count, 40 s",
   "gcc -O2 -o fates holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/c/fates.c && ./fates 32768 ex.bin hl.bin && python3 holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/py/fates.py ex.bin hl.bin 32768",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE 1000000000",
   "python3 holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/py/framemap.py verify 30",
@@ -239,8 +253,8 @@
    },
    {
     "level": "native",
-    "value": "10<sup>7</sup> steps",
-    "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
+    "value": "6.3&middot;10<sup>25</sup> steps",
+    "text": "No halt, proved in Lean: 4&middot;10<sup>9</sup> moves of the frame map with their exact step counts; the first 10<sup>9</sup> by the kernel alone."
    },
    {
     "level": "trusted",

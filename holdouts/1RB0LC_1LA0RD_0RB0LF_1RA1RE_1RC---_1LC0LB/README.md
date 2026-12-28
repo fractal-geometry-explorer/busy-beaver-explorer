@@ -22,6 +22,10 @@ rising across the tape in plateaus up to above 120, each plateau usually ending 
 complement the words they cross (`001` <-> `110` and others; these are the Lean rules). The width grows like
 1.16·sqrt(t) (31,604 at step 7.39·10^8, 86,428 at 5.54·10^9).
 
+## Status (27 December 2026)
+
+Open. This is the table of `1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC` started in state D, and everything proved there applies (that folder's `lean/Siblings.lean`). Lean, kernel: the halting configurations, the sweep rules, the rule for one whole cycle for a list of any length, and **halts if and only if the run with whole cycles jumped stops**. Lean, compiled evaluation: **no halt in the first 10^25 steps**. Trusted: no halt in 3·10^7 cycles, about 10^31 steps (`queue_run.cpp`, using the proved cycle rule). Rough model: a halt needs about 17 rare hits on the last two blocks of the row in one cycle; made-up rows can halt this way, and at the measured rates a halt would come only after about 10^150 steps, or never. Missing: a rule for what the far end of the row can become.
+
 ## What is proved
 
 - Lean, kernel (`lean/Rules.lean`, from `py/rules.py`): the sweep rules
@@ -41,7 +45,7 @@ Everything under "What it does" is observation from simulation, not proof.
 
 ## Open
 
-Halting. The rule by which a sweep changes the run lengths is not known.
+Halting. The cycle rule is now known through the shared table (see *Status* above and *Halts-iff through the shared table* below); what the far end of the row can become is not.
 
 ## For later
 

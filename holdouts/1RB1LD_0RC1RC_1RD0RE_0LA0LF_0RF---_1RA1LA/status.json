@@ -86,8 +86,8 @@
   },
   {
    "level": "kernel",
-   "title": "No halt in the first 10<sup>50</sup> steps, by Lean&rsquo;s kernel alone",
-   "text": "Lean&rsquo;s kernel checks a table of 530 rules, each for a stretch of tape of any length around the head, and then runs the table for 4,096 uses of rules from the blank tape. Unlike the longer compiled run above, this does not trust the compiler.",
+   "title": "No halt in the first 10<sup>54</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel checks a table of 475 rules, each for a stretch of tape of any length around the head, and then runs the table for 4,096 uses of rules from the blank tape. Unlike the longer compiled run above, this does not trust the compiler.",
    "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>; <code>Tab.Reached.runs</code>, <code>tools/lean/TM/RuleTable.lean</code>"
   },
   {
@@ -235,7 +235,7 @@
    },
    {
     "level": "kernel",
-    "value": "10<sup>50</sup> steps",
+    "value": "10<sup>54</sup> steps",
     "text": "No halt, checked by Lean&rsquo;s kernel alone."
    },
    {
@@ -336,6 +336,6 @@
    }
   ]
  },
- "summary": "A bouncer on a tape of 110-units: each round, a growth phase turns every four units into six and a stall phase re-reads the tape, so the length grows by about 3/2 per round, while a short zone of defects at the left end is rewritten; the zone's rule is not decoded. Accelerated run: no halt in 1.37e22057 steps. Lean's kernel alone: no halt in the first 10^50 steps.",
+ "summary": "A bouncer on a tape of 110-units: each round, a growth phase turns every four units into six and a stall phase re-reads the tape, so the length grows by about 3/2 per round, while a short zone of defects at the left end is rewritten; the zone's rule is not decoded. Accelerated run: no halt in 1.37e22057 steps. Lean's kernel alone: no halt in the first 10^54 steps.",
  "decision": "open"
 }

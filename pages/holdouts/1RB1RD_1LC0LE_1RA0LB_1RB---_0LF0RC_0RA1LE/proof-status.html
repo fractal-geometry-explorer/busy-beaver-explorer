@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its tape is a few long alternating blocks <code>(10)^n</code> separated by single 1s. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 26 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, but the rule is known.</b> Lean proves (kernel) that the machine halts from blank tape if and only if the table of the well-studied machine <code>1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE</code> does, started in state C. So the results about that table carry over: the exact rule for the marks on the tape, and no halt before the tape is 2<sup>65</sup> cells wide, about 10<sup>57</sup> steps (trusted computation). A halt is estimated at about 10<sup>-32</sup> or less.</p>
+      <p><b>The question is open, but the rule is known.</b> Lean proves (kernel) that the machine halts from blank tape if and only if the table of the well-studied machine <code>1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE</code> does, started in state C. So the results about that table carry over: the exact rule for the marks on the tape, and no halt in the first 5&middot;10<sup>36</sup> steps (Lean, compiled evaluation), and no halt before the tape is 2<sup>65</sup> cells wide, about 10<sup>57</sup> steps (trusted computation). A halt is estimated at about 10<sup>-32</sup> or less.</p>
       <p>An older form of the question: Lean (kernel) reduces it to a rewriting system on lists of block lengths: the machine halts iff the block map reaches one of 8 critical frames; the map runs 10<sup>8</sup> frames without one in Lean (native) and 10<sup>10</sup> in C. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 16 cells) finds no halt in the first 10<sup>12</sup> steps.</p>
     </div>
   </section>
@@ -127,6 +127,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>m1_halt_clean</code>, <code>bb6-holdout/lean/thm/OtherStarts.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 7&middot;10<sup>12</sup> steps</h3>
+        <p>The same check up to width 2<sup>18</sup>, with hops of at most 300 cells, evaluated by Lean's kernel alone.</p>
+        <p class="where"><code>m1_no_halt_kernel</code>, <code>bb6-holdout/lean/thm/StartSteps.lean</code></p>
+      </div>
+      <div class="card">
         <h3>Three runs that never meet</h3>
         <p>The runs of the table from blank tape in the states A, B and C (three open machines: <code>1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE</code>, <code>1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---</code> and <code>1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE</code>) have no configuration in common, not even shifted: the number of 1s plus a weight of the state is fixed mod 3 and differs.</p>
         <p class="where"><code>starts_never_meet</code>, <code>bb6-holdout/lean/BB6/Starts.lean</code></p>
@@ -155,14 +160,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
       <div class="card">
+        <h3>No halt in the first 5&middot;10<sup>36</sup> steps</h3>
+        <p>From the clean tape of width 516 on, every clean tape below width 2<sup>45</sup> leads to a wider one, at most 1000 cells wider, without a halt. The check goes through residue classes of the width with the partner's rules and runs the few members of the classes that stay open one by one; it is proved correct for the machine. A clean tape of width W costs at least about 3W<sup>2</sup>/8 steps before the next one, so width 2<sup>45</sup> is not reached before step 5&middot;10<sup>36</sup>. Evaluated by compiled code (about half an hour); up to width 2<sup>36</sup>, 10<sup>29</sup> steps, in half a minute.</p>
+        <p class="where"><code>m1_no_halt_far</code>, <code>bb6-holdout/lean/thm/StartStepsFar.lean</code>; <code>m1_no_halt</code>, <code>bb6-holdout/lean/thm/StartSteps.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
-      </div>
-      <div class="card">
-        <h3>No halt in the first 10<sup>12</sup> steps</h3>
-        <p>A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
       </div>
       <div class="card">
         <h3>No critical frame among the first 10<sup>8</sup> frames</h3>
@@ -239,6 +244,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE/lean/check.sh
 bb6-holdout/lean/check_starts.sh      # the link to the partner table, about a minute
+bb6-holdout/lean/check_steps.sh --far      # no halt in 5*10^36 steps, about 40 minutes (without --far: 10^29 steps, 5 minutes)
 python3 holdouts/1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE/py/blockmap.py check 2000000      # the block map against the machine, step by step
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE 1000000000
 gcc -O2 -o mrun holdouts/1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE/c/mrun.c &amp;&amp; ./mrun 1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE 16 1000000000000

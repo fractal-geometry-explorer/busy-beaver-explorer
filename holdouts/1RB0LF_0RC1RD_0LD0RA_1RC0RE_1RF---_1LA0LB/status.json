@@ -60,8 +60,8 @@
   },
   {
    "level": "kernel",
-   "title": "No halt in the first 10<sup>70</sup> steps, by Lean&rsquo;s kernel alone",
-   "text": "Lean&rsquo;s kernel checks a table of 127 rules, each for a stretch of tape of any length around the head, and then runs the table for 20,480 uses of rules from the blank tape. Unlike the longer compiled run above, this does not trust the compiler.",
+   "title": "No halt in the first 10<sup>68</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel checks a table of 124 rules, each for a stretch of tape of any length around the head, and then runs the table for 20,480 uses of rules from the blank tape. Unlike the longer compiled run above, this does not trust the compiler.",
    "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>; <code>Tab.Reached.runs</code>, <code>tools/lean/TM/RuleTable.lean</code>"
   },
   {
@@ -203,7 +203,7 @@
    },
    {
     "level": "kernel",
-    "value": "10<sup>70</sup> steps",
+    "value": "10<sup>68</sup> steps",
     "text": "No halt, checked by Lean&rsquo;s kernel alone."
    },
    {
@@ -348,6 +348,6 @@
   ]
  },
  "family": "trains in a 1010 sea, counted down and reloaded (fixed/sqrt)",
- "summary": "Rows of 10 and trains of 1110 between three markers that count like an odometer. Lean proves the exact map, and that only the last row can lead to a halt: it would have to be 0, 2 or 4 long when it is read, or use up the last marker b. After 10 million reloads it has more than two million binary digits. Lean's kernel alone: no halt in the first 10^70 steps.",
+ "summary": "Rows of 10 and trains of 1110 between three markers that count like an odometer. Lean proves the exact map, and that only the last row can lead to a halt: it would have to be 0, 2 or 4 long when it is read, or use up the last marker b. After 10 million reloads it has more than two million binary digits. Lean's kernel alone: no halt in the first 10^68 steps.",
  "decision": "open"
 }

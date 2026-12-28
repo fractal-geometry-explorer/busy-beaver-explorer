@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "A proved simulator for tapes made of alternating stretches, and 10^55 to 10^70 steps for five holdouts",
+ "text": "On some tapes almost everything is the pattern 0101..., broken by a few irregular spots. A fast C program for such tapes is now rebuilt in Lean with a proof for every move, for every machine: it remembers what the head does at each kind of spot, and when the head repeats a cycle it does thousands or billions of cycles at once. From blank tape it shows no halt in the first 10^70 steps for 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE, 10^60 for 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB, and 10^55 for the other three, where Lean had 10^12 to 10^14. Tried for eight seconds on 160 open machines, it helps only these five. All five stay open.",
+ "rests": "Lean with native_decide (GapsRun.lean); the program itself by the kernel (TM/Meet.lean, TM/MeetFind.lean)",
+ "machines": [
+  "1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE",
+  "1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE",
+  "1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB",
+  "1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---",
+  "1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---"
+ ]
+}

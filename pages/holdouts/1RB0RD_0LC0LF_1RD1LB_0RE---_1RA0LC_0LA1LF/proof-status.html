@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, the run is decoded.</b> This machine has the table of 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF up to renaming the states, and its run is the same base-4 odometer: blocks of the word <code>100</code> separated by walls (<code>1010</code>, <code>0</code>, <code>1110</code>, <code>1</code>: digits 0 to 3) that the head counts up by one on every trip. Lean proves the digit rules for every block length, four-trip cycles and small visits of the left end; the exact macro, checked against the direct run to 2&middot;10<sup>10</sup> steps, follows it to 6.72&times;10<sup>706</sup> steps with no halt. A halt is possible in principle: ordinary tapes of this counter do halt (one is proved in Lean), when a block of odd remainder runs out between two walls. In the real run this first happens at visit 258,332 of the left end, beyond 10<sup>20,865</sup> steps by the list model, and on shortened tapes it does not halt there. The next such moment comes only after visit 2<sup>69,304</sup>, and in 225 sample lists for it no halt was found.</p>
+      <p><b>The question is open, the run is decoded.</b> This machine has the table of 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF up to renaming the states, and its run is the same base-4 odometer: blocks of the word <code>100</code> separated by walls (<code>1010</code>, <code>0</code>, <code>1110</code>, <code>1</code>: digits 0 to 3) that the head counts up by one on every trip. Lean proves the digit rules for every block length, four-trip cycles and small visits of the left end; the exact macro, checked against the direct run to 2&middot;10<sup>10</sup> steps, follows it to 6.72&times;10<sup>706</sup> steps with no halt. A run proved in Lean goes on to 10<sup>4000</sup> steps. A halt is possible in principle: ordinary tapes of this counter do halt (one is proved in Lean), when a block of odd remainder runs out between two walls. In the real run this first happens at visit 258,332 of the left end, beyond 10<sup>20,865</sup> steps by the list model, and on shortened tapes it does not halt there. The next such moment comes only after visit 2<sup>69,304</sup>, and in 225 sample lists for it no halt was found.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -154,14 +154,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>15</sup> steps</h3>
-        <p>A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
-      </div>
-      <div class="card">
         <h3>An ordinary odometer tape halts</h3>
         <p>The tape <code>a^7 1010 a^54 110</code> (a = <code>100</code>), head on the last 1 in state A, halts after 9,592,168 steps. It has the same shape as the real tape at step 3,020, <code>a^21 1010 a^5 110</code>. So the odometer's rules do not exclude a halt, and no closed set of wall shapes can prove that the machine never halts. The real run does not pass through this tape as far as it is computed.</p>
         <p class="where"><code>listStart_halts</code>, <code>lean/HaltingList.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>4000</sup> steps</h3>
+        <p>This is the table of 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- started in another state, so its proved run applies. The tape at each return to the right end is kept as a list of exact integers: the blocks and the digits between them with their widths. Between two visits of the left end nearly all trips are made in one or two moves, and that move is proved for any number of digits, together with a minimum number of steps (2n<sup>2</sup> for n trips). Single trips use the proved rules; the few irregular ones run on the tape itself, with equal blocks crossed at once, and the result is read back as a list. 80,000 rounds, about 6 minutes of compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/</code>: <code>blank_runs_long1</code>, <code>lean/RunLongB.lean</code>; <code>jump_spec</code>, <code>one_spec</code>, <code>count_sound1</code>, <code>lean/Run.lean</code>; checked by <code>lean/check_long.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -263,6 +263,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF/lean/check.sh
+holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/lean/check_long.sh   # 10^4000 steps, compiled code, 6 min per machine
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF 1000000000</code></pre>
   </section>
   <footer>

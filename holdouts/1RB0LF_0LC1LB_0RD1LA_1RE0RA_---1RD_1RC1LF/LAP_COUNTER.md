@@ -191,3 +191,15 @@ with no closed form.
     # event chain: save an "L lap" line of the run above as $W/start2.txt (second line), then
     python3 $D/py/lap_automaton.py 16                                      # the lap as a 3-state transducer
     LAP_WORK=$W python3 $D/py/lap_epochs.py 4; LAP_WORK=$W python3 $D/py/lap_epochs2.py init 3
+
+## 10. The long run, proved (added 27 December 2026)
+
+`lean/LongRun.lean` is a program for the blank-tape run with a proof that every step count and every tape is that of the machine (`check_spec`), and
+`lean/LongBound.lean` evaluates it: **no halt in the first 10⁴¹ steps** (compiled code). It does what sections 4 and 5 did by model, without their two
+assumptions: the regime laws are checked symbolically each time they are used, and the changes of regime are run on the real tape instead of a
+shortened one. The laps and lengths of the first four cycles in the table of section 5 come out the same.
+
+How it goes: two, four or eight laps on the left part are compared, a family of tapes with run lengths a + b·i + c·j is read off and checked for all i and j; the
+number of laps before the carry leaves the window comes from `WindowLaps.lean`, which is the idea of `c/lapmodel.cpp` (remember, for every prefix of the
+window, how long its carry stays inside), here with a proof. When a jump is not possible the lap is run through, and the window is made longer to take in what
+the event left behind.

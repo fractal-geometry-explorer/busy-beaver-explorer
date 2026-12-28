@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "The two defect-sea holdouts: no halt in the first 10^18 steps, proved in Lean",
+ "text": "On the tape of these two machines a round trip of the head divides a long row of slots by 1+z over GF(2) and gives one bit to a small zone at the end. Lean now proves a rule that makes 2^k round trips at once: divide by 1+z^(2^k), and find the zone's bits by a recursion over halves. With it neither machine halts in its first 10^18 steps; before, the proved bounds were 10^10 and 10^9. Both stay open: a halt needs 303 equal bits in a row, which on a coin model comes near 10^200 steps.",
+ "rests": "Lean with native_decide (blank_runs_1e18 in both folders)",
+ "machines": [
+  "1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD",
+  "1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC"
+ ]
+}

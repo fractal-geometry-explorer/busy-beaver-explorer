@@ -28,10 +28,14 @@ A bouncer over a tape of words. Both ends grow like the square root of the step 
 Left words: `001010 (01)^3 1^6`, `(00101)^k 1^4`, `0 1^7`, a few others. Right words: built from `101`, `01101`,
 `10110`, e.g. `1010 111 010110 (101)^3 (01101)^3`. Periodic stretches appear and are rewritten.
 
+## Status (27 December 2026)
+
+Open. Lean, kernel: the halting configurations, that a halt needs A reading a 1 with `0 0 1` on its left, that the tape left of the head never holds `0 0` (so a halt only at the far left end), and that the learned sweep transducers are exact. Lean, compiled evaluation: **no halt in the first 10^9 steps** (blocks of 10 cells with a checked table). Trusted: no halt in 3.41·10^10 steps of the accelerated run. Measured: the left end settles into one list of 223 shapes of 24 cells, also for the two machines with the same table, and behind random right parts no settled left end halted in 1.8·10^8 extensions (see *The left end settles into one short list*). Missing: a proof that the left end stays in that list, which would decide the machine.
+
 ## What is proved (Lean)
 
-Only the generated `lean/Blank.lean`: the halting configurations, no halt in 10^4 steps (kernel) and 10^7
-(`native_decide`).
+The generated `lean/Blank.lean`: the halting configurations, no halt in 10^4 steps (kernel) and 10^7
+(`native_decide`). Later results (the sweep transducers, no halt in 10^9 steps) are in the sections below and in the status page.
 
 Kernel only, copied from [`1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE`](../1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE/README.md)
 (the same table with the states renamed, started in another state) with the names changed:

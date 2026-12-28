@@ -82,6 +82,18 @@ first 1,500 overflows; Lean evaluates the first 200). In 30,000,000 overflows (2
 steps. A halt needs the lowest 1 of `H` at the place `M - 1`; from the 21st overflow on it never came higher than 3.1% of the string. So a halt is
 very unlikely, but this is a count, not a proof.
 
+**The counter is a queue.** Say an overflow eats the `e` lowest digits of `H`. The next `H` is the rest of the digits, minus the small number
+`floor(Y/2)` (about `3e/2` digits), plus one new digit 1 at the top. So digits are eaten at the low end and written at the high end, and an
+overflow looks at nothing in between. In overflows 1 to 2,999 `e` is always odd and `M` grows by `(3e + 1)/2`: the top gets `(5e - 1)/2` zeros and a 1
+(measured, not proved for all sizes). `H` has few ones, about 1,900 among 250,000 digits at overflow 3,000. A halt needs one overflow to eat the whole
+queue. That is why `lean/QueueRun.lean` can run the map in nearly constant time per overflow: `loc` is one overflow on a window of low digits,
+`loc_sound` proves that it agrees with `phase` whatever stands above the window, and `Queue.lean` feeds the window and takes the new gaps. When a
+window might be all of `H = 2^(M-1)`, `loc` refuses, so a run that comes back has met no halt.
+
+The queue does not decide the question. How much an overflow eats depends on the gaps written long before. At overflow 40 the rest of the queue
+was even smaller than `floor(Y/2)`, so that the subtraction reached the new top digit; from overflow 42 to 30,000,000 this did not happen again
+(`loc` would have refused), but no rule was found that forbids it.
+
 **What is left.** To show `Y != 2 C + 1` at every overflow. The digits read from `H` are written into the string in reverse order, and `H` is
 the difference of the two, so no invariant on a fixed number of low digits is in sight (not searched for here; the search for
 `1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD` found none).
@@ -96,9 +108,10 @@ the difference of the two, so no invariant on a fixed number of low digits is in
 - Lean (kernel, 27 December 2026): `Steps.lean`. Each count before an overflow changes the configuration, so it takes a step
   (`count_ge`), and the run is defined for 2^(M-1) - 1 - Y/2 steps once the orbit reaches (M, Y, C) (`runs_of_orbit`).
   With 2,000 overflows (M = 170,625): no halt in the first 2^170000 steps (`no_halt_kernel`, in `check.sh`, 20 s).
-  `Long.lean`, `check_long.sh`: 10,000 overflows (M = 1,037,350), **no halt in the first 2^1037000 steps**, more than
-  10^312,170, with compiled code (`native_decide`, 40 s; the kernel runs out of stack this far).
-- Trusted: 30,000,000 overflows of the map without a halt.
+- Lean (compiled code, `native_decide`, 27 December 2026): `FarRun.lean`, `check_far.sh`. **No halt in the first 2^10,723,000,000 steps**: 30,000,000
+  overflows (M = 10,723,435,547), run with the queue below (17 minutes). The kernel alone checks 3,000 overflows, 2^250,000 steps
+  (`no_halt_queue`, `QueueRun.lean`, in `check.sh`).
+- Trusted: the same 30,000,000 overflows with `c/phasefast.cpp`, which ends at the same M.
 - Open: whether the orbit ever meets `Y = 2 C + 1`.
 
 ## Scripts

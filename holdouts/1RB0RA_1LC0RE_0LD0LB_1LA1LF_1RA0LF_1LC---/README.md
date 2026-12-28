@@ -390,7 +390,7 @@ one run made 400 cells longer. The outcome changed only for runs of 8 cells (10 
 
 **The places.** The program also notes the neighbours of a run that gets short. An inner run did so only in 3 surroundings if one looks
 at the direct neighbours, 11 with two runs on each side, and 19 with three. Runs near the right end add 13, 21 and 22 more. The lists
-hardly grow any more (19 to 21 inner cases by 192 million trips), but they are not known to be complete.
+are **not complete**: the real run later used at least two more places (see the next section).
 
 **The tighter rule.** A run of 8 or more cells may get short only in one of the listed surroundings (`data/ctx2`, `data/ctx3`). Otherwise lengths of 8 or more are
 free up to their remainder mod 4. With `CTX=2 FULL=2` and `CTX=3 FULL=2`, `c/hunt.cpp` found **no halt** in 16.4 and 27.4 million
@@ -409,6 +409,70 @@ and 180 classes (three runs) by 14:00 UTC, with 0.6 to 6 million cases per attem
 
 **What a closed set would prove.** That the machine never halts from a tape that keeps the rule for ever. That the real run
 keeps it is only observed, and would need its own proof.
+
+## A simple rule for runs that get short (27 December 2026)
+
+**The lists were not complete.** The real run got a run short in a place outside `data/ctx2` in trips 22,746,719 and
+164,442,593 (9 cells, two long runs on its left, a long run and then one of 5 cells on its right), and in another one in trip 22,858,256
+(8 cells, second to last, right neighbour 6). A list of places seen so far can always miss the next one, so the rule should not be a list.
+
+**The neighbour rule.** In a trip, a run of 8 or more cells gets short only if
+
+1. its left neighbour is long (8 cells or more), and
+2. its right neighbour does not have exactly 2 cells.
+
+The leftmost run never gets short. Otherwise lengths of 8 or more are free up to their remainder mod 4, as before. All places seen in the real run obey this rule.
+
+| allowed (`NEXT` of `c/hunt.cpp`) | result |
+|---|---|
+| both parts (`NEXT=1`), at most 12 runs, `FULL=2` | 134,096 tapes, **all seen, no halt** |
+| both parts, at most 20 runs, `FULL=1` | stopped after 2,881,082 tapes, no halt |
+| both parts, at most 30 runs, `FULL=0` | stopped after 12,256,835 tapes with up to 22 runs, no halt |
+| only part 1 (`NEXT=2`) | **halt** after 273 trips, at most 10 runs |
+| only part 2 (`NEXT=3`) | **halt** after 5,404 trips, at most 18 runs |
+
+With both parts the last run never got below 4 cells (`LOW=1` would stop there). So neither part can be dropped. The halts were
+replayed by `py/trip_check.py` (one with part 1, three with part 2).
+
+**The real run keeps it so far.** `c/short_contexts.cpp` with a second argument tests every run of 8 to 255 cells that the rule does not allow
+to get short: the trip is repeated with this run 400 cells longer and must end the same way. In the first 538,836,992 trips (30 runs)
+121,711,241 such runs were tested and none changed the outcome.
+
+**An automaton for a list, not yet for the rule.** The tapes were generated and a finite automaton was learned from them (Angluin's
+method, words read from the right end) instead of being built from false alarms.
+
+- For the first list (`data/ctx2`) this gave 151 states (`data/tapes151`). `py/tape_set_check.py` runs the trips cell by cell from tapes the automaton accepts: all 46,323
+  with up to 11 runs, and 35,000 random ones with up to 50 runs. No trip left the set and none ended with a last run of 3 cells or less. This is a test, not a proof. The real run does leave this set, because the list was not complete.
+- "Long" has to mean more than 8 cells there: a run that may not get short needs about 3 cells for every run behind it.
+  With 2 c + 60 cells (c runs behind) one tape with 49 runs left the set, with 3 c + 20 it did not. The check uses 4 c + 60.
+- For the neighbour rule an automaton with 363 states is closed for all tapes with up to 11 runs that it accepts. For up to 13 runs it already
+  needs about 770 states and is not closed yet, so it is open whether a finite one exists.
+
+### Is the rule an invariant? (27 December 2026)
+
+**Not as stated.** `c/long_starts.cpp` takes 1,000 trip starts of the real run, replaces every long run by a random length (at least 16, 20, 24 or 28 cells) with the same
+remainder mod 4, and follows each tape for 8,000 trips. In 254,993 tapes a run got short 5.0 million times. The rule was broken 16 times,
+always near the right end: the left neighbour had 5 cells (14 times) or 6 cells (twice), as in `28001 5 [8] 1341`. No tape halted. So a tape with
+only long runs can break the rule later, and a proof by induction cannot start from this version of it.
+
+**The corrected rule.** The left neighbour has at least 5 cells, and the right neighbour does not have exactly 2. All 5.0 million cases fit. `c/hunt.cpp` with
+`NEXT=1 LEFT=N` asks for at least N cells on the left (`LOW=1`: a last run of 3 cells or less counts as a failure):
+
+| left neighbour at least | result |
+|---|---|
+| 5 | no failure: 142,299 tapes with at most 12 runs, all seen (`FULL=2`); 1,486,823 tapes (`FULL=1`); 7,094,306 tapes with up to 22 runs (`FULL=0`) |
+| 4 | no failure in 2,117,575 tapes with up to 19 runs (`FULL=1`) |
+| 3 | no failure in 2,102,316 tapes with up to 19 runs (`FULL=1`) |
+| 2 | the last run gets below 4 cells after 5,788 and after 6,817 trips (`FULL=1`, two searches) |
+
+So what matters seems to be that a run never gets short next to a run of 2 cells (or 1 cell on its left).
+
+**How close the real run comes.** In its first 192 million trips a run got short 253 times. The left neighbour had at least 13 cells each time.
+
+**What is missing.** (1) No tape under the corrected rule leads to a halt, for any number of runs. (2) The rule follows from
+lengths: from a suitable set of tapes that contains the first one, every trip keeps it. For (2) one has to bound the lengths of neighbours through whole nested transfers. Neither
+is proved, and there is no Lean statement about the rule yet. One easy invariant does hold, the number of runs of even length is odd, but
+it only says that the last cell of the tape is a 1.
 
 ## Halting
 

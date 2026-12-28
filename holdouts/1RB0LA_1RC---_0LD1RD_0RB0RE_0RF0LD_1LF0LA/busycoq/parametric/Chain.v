@@ -403,13 +403,24 @@ Qed.
 
 Definition cells (p : PK) : N := fold_right (fun bk s => (snd bk + s)%N) 0%N p.
 
-Definition good (B : N) (cs : list (list Stp * N)) : bool :=
+Definition good0 (B : N) (cs : list (list Stp * N)) : bool :=
   match chk_chain [] cs with Some W => (B <=? cells W)%N | None => false end.
-Lemma good_reach B cs : good B cs = true -> exists W, c0 -->* RS (tp W (const S0)) /\ (B <= cells W)%N.
+Lemma good0_reach B cs : good0 B cs = true -> exists W, c0 -->* RS (tp W (const S0)) /\ (B <= cells W)%N.
 Proof.
-  unfold good. destruct (chk_chain [] cs) as [W|] eqn:E; [|discriminate].
+  unfold good0. destruct (chk_chain [] cs) as [W|] eqn:E; [|discriminate].
   intros G. exists W. split; [exact (from_blank _ _ E) | apply N.leb_le; exact G].
 Qed.
+
+(* compact certificates: L j m stands for the m steps SInc (4^i - 1); SEven with i = j, j-1, ... *)
+Inductive Cs := C (x : Stp) | L (j m : N).
+Fixpoint lad (j : N) (m : nat) : list Stp :=
+  match m with O => [] | S m => SInc (p4 j - 1) :: SEven :: lad (j - 1) m end.
+Definition exp1 (x : Cs) : list Stp := match x with C x => [x] | L j m => lad j (N.to_nat m) end.
+Definition expand (cs : list (list Cs * N)) : list (list Stp * N) :=
+  map (fun '(xs, c) => (concat (map exp1 xs), c)) cs.
+Definition good (B : N) (cs : list (list Cs * N)) : bool := good0 B (expand cs).
+Lemma good_reach B cs : good B cs = true -> exists W, c0 -->* RS (tp W (const S0)) /\ (B <= cells W)%N.
+Proof. apply good0_reach. Qed.
 Print Assumptions good_reach.
 
 End Chain.

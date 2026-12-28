@@ -89,6 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open, and Collatz-like.</b> The machine is a single drain mechanism used at every scale, and every rule of it is proved in Lean for all sizes and chained into one map, together with the two ways it can halt: a drain that ends exactly three cells short of the block on its right. At the top level that cannot happen; inside the gaps the run makes it happens for a sparse set of gap sizes (3, 29, 75, 115, 289, &hellip;), and whether the run ever makes a gap of such a size is a question about its own counter. Since 12 November there is also a reduction with nothing assumed: the machine halts from blank tape if and only if a <em>hybrid</em> map halts, which is the chained map wherever its rules apply and plain machine steps on the nodes they do not cover (<code>halts_iff_hybrid</code>). The chained map was stuck for the first time at move 98,042,680, a node the copy of the run inside every large gap meets again; since 14 December five more cases cover that node (Lean), and the orbit has been followed to 2.7&middot;10<sup>20</sup> moves with no other uncovered node. Since 27 December 2026 Lean proves that this run does not halt in the first 10<sup>20000</sup> steps.</p>
+      <p><b>Few sizes of a block of zeros can halt the machine, and that is proved.</b> Of the sizes up to 10<sup>10000</sup>, fewer than one in 10<sup>9993</sup> can halt it before the zeros are nearly used up (Lean, compiled code). The theorem does not say which sizes the real run makes.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -179,6 +180,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The run of a fresh head block on endless zeros, computed once with a bottom that counts the zeros used, gives the state of every block with more zeros than that, whatever stands on its left. On a long block of 01 the head block restarts three times as big each time, and all restarts are one step (<code>x_chain</code>). Proved for every size.</p>
         <p class="where"><code>jumpTo_next</code>, <code>x_chain</code>, <code>lean/ZeroRun.lean</code> of <code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD</code></p>
       </div>
+      <div class="card">
+        <h3>Few sizes of a block of zeros halt</h3>
+        <p>A fresh head block on s zeros follows one fixed run as long as the zeros last. At each place c where a rule of that run needs 5 or 8 zeros at once, the size c + 2 halts, on every word that ends in a 1. Every size that is not among the 8 after such a place is safe: all but one or two of the zeros are used up without a halt, whatever the word on the left is. Up to 4,000 exactly the 11 known sizes 2, 28, 74, ..., 3391 give such places; up to 10<sup>12</sup> there are 55, so at most 440 sizes are not safe. The theorem is about the run of the mirrored table, which this machine follows from state C. It counts sizes and does not decide the machine.</p>
+        <p class="where"><code>Cover.few</code>, <code>Cover.some_halt</code>, <code>small_halt</code>, <code>small_safe</code>, <code>fatal_spawn</code>, <code>sizes_12</code>, <code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/lean/Sizes.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -201,6 +207,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>20000</sup> steps, in Lean</h3>
         <p>About 2.1 million leaps of the block rules with these two jumps, evaluated by compiled code. The shared table is run from state C and carried over to this machine's own table (<code>mirror_run</code>, kernel).</p>
         <p class="where"><code>long_run_mirrorC</code>, <code>lean/LongBound.lean</code> of <code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD</code>, <code>check_long.sh</code></p>
+      </div>
+      <div class="card">
+        <h3>Few sizes up to 10<sup>10000</sup></h3>
+        <p>Of the sizes up to 10<sup>40</sup>, 403 halt and at most 3,224 are not proved safe. Of the sizes up to 10<sup>10000</sup>, 161,118 halt and at most 1,288,944 are not proved safe, fewer than one in 10<sup>9993</sup>.</p>
+        <p class="where"><code>sizes_40</code>, <code>sizes_10000</code>, <code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/lean/SizesLong.lean</code> (<code>check_long.sh</code>)</p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -287,7 +298,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB 1000000000
-holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/lean/check_long.sh   # about 3 minutes, 5 GB of memory</code></pre>
+holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/lean/check_long.sh   # about 4 minutes, 5 GB of memory</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB/status.json</code>; edit that file and rebuild rather than editing this page.</p>

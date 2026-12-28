@@ -79,6 +79,12 @@
   },
   {
    "level": "native",
+   "title": "No halt in the first 10<sup>257,000,000</sup> steps",
+   "text": "The round map, run on a queue. The right counter is one huge number; it is kept as its lowest digits (at most 64) and the list of the gaps between the 1s above them, so a round costs time only for the digits it reads and rewrites. Lean proves for every state that a round on the queue is a round of the map (<code>loc_sound</code>), and compiled code runs 100,000,000 rounds from the state 32 rounds after the start: more than 2<sup>856,000,000</sup> steps. It says nothing about later steps.",
+   "where": "<code>far_queue_native</code>, <code>lean/Queue.lean</code>, <code>lean/QueueRun.lean</code>, <code>tools/lean/TM/GapQueue.lean</code>"
+  },
+  {
+   "level": "native",
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
@@ -159,6 +165,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---/lean/check.sh",
+  "holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---/lean/check_queue.sh   # 2 minutes, 4.6 GB",
   "cd holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB--- && python3 py/gen_rules.py 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA--- H150065 | diff - ../1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---/lean/Rules.lean",
   "gcc -O2 -o holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---/c/acc holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---/c/acc.c && GB=4 GP=5 XEFF=0 python3 holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---/py/accel.py 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA--- 200",
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA--- 20000000000",
@@ -173,6 +180,11 @@
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine counts one binary number down and another one up, again and again, in phases that get longer and longer. This page shows the real machine in your browser, explains the two counters, and says exactly where a halt could come from.",
   "facts": [
+   {
+    "level": "native",
+    "value": "10<sup>257,000,000</sup> steps",
+    "text": "No halt, proved in Lean with compiled evaluation: 100,000,000 rounds of the round map, run on a queue."
+   },
    {
     "level": "kernel",
     "value": "10<sup>85,093</sup> steps",
@@ -361,6 +373,6 @@
   ]
  },
  "family": "Two binary counters (1RB1LA_1LC1RD_1LA0LC_1RE0RB_ family)",
- "summary": "Family 1c: two binary counters, E written in odd blocks left of the head counting down and N written in gaps right of it counting up (proved in Lean for every size); when E runs out the floor block becomes a new E and defects appear on the right; it halts only if two defects meet. No halt to 7.28·10^4298 steps (accelerated run, never more than one defect). Coq: a halt needs an unmarked round of the round map F (PR 40); 10^9 rounds of F keep at least 8 marker bits (X is a queue: a round reads 2k+1 bits and pushes a top bit 7k+4 up). Open. Accelerated run: no halt in 1.00e1680064 steps. Lean: the round map for odd X from the table, and no halt in the first 10^85093 steps (kernel).",
+ "summary": "Family 1c: two binary counters, E written in odd blocks left of the head counting down and N written in gaps right of it counting up (proved in Lean for every size); when E runs out the floor block becomes a new E and defects appear on the right; it halts only if two defects meet. No halt to 7.28·10^4298 steps (accelerated run, never more than one defect). Coq: a halt needs an unmarked round of the round map F (PR 40); 10^9 rounds of F keep at least 8 marker bits (X is a queue: a round reads 2k+1 bits and pushes a top bit 7k+4 up). Open. Accelerated run: no halt in 1.00e1680064 steps. Lean: the round map for odd X from the table, and no halt in the first 10^85093 steps (kernel). With compiled evaluation: no halt in the first 10^257,000,000 steps.",
  "decision": "open"
 }

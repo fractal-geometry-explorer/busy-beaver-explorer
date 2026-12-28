@@ -12,7 +12,8 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and Collatz-like.</b> The machine is a single drain mechanism used at every scale, and every rule of it is proved in Lean for all sizes and chained into one map, together with the two ways it can halt: a drain that ends exactly three cells short of the block on its right. At the top level that cannot happen; inside the gaps the run makes it happens for a sparse set of gap sizes (3, 29, 75, 115, 289, &hellip;), and whether the run ever makes a gap of such a size is a question about its own counter. Since 12 November there is also a reduction with nothing assumed: the machine halts from blank tape if and only if a <em>hybrid</em> map halts, which is the chained map wherever its rules apply and plain machine steps on the nodes they do not cover (<code>halts_iff_hybrid</code>). The chained map was stuck for the first time at move 98,042,680, a node the copy of the run inside every large gap meets again; since 14 December five more cases cover that node (Lean), and the orbit has been followed to 2.7&middot;10<sup>20</sup> moves with no other uncovered node. Since 27 December 2026 Lean proves that this run does not halt in the first 10<sup>20000</sup> steps."
+  "<b>The question is open, and Collatz-like.</b> The machine is a single drain mechanism used at every scale, and every rule of it is proved in Lean for all sizes and chained into one map, together with the two ways it can halt: a drain that ends exactly three cells short of the block on its right. At the top level that cannot happen; inside the gaps the run makes it happens for a sparse set of gap sizes (3, 29, 75, 115, 289, &hellip;), and whether the run ever makes a gap of such a size is a question about its own counter. Since 12 November there is also a reduction with nothing assumed: the machine halts from blank tape if and only if a <em>hybrid</em> map halts, which is the chained map wherever its rules apply and plain machine steps on the nodes they do not cover (<code>halts_iff_hybrid</code>). The chained map was stuck for the first time at move 98,042,680, a node the copy of the run inside every large gap meets again; since 14 December five more cases cover that node (Lean), and the orbit has been followed to 2.7&middot;10<sup>20</sup> moves with no other uncovered node. Since 27 December 2026 Lean proves that this run does not halt in the first 10<sup>20000</sup> steps.",
+  "<b>Few sizes of a block of zeros can halt the machine, and that is proved.</b> Of the sizes up to 10<sup>10000</sup>, fewer than one in 10<sup>9993</sup> can halt it before the zeros are nearly used up (Lean, compiled code). The theorem does not say which sizes the real run makes."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -23,7 +24,7 @@
   "route": "proof",
   "target": "exact",
   "model": "Mirror of 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD started in C: each block of zeros halts exactly when its size is c+2 for a restart or spawn point c of the fixed run T; a random size of d digits hits with chance about 10^-d.",
-  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard). Lean proves that at most 1,288,944 of the sizes of a block of zeros up to 10^10000 can halt (sizes_10000); nothing is proved about the sizes the run makes.",
   "basis": "reused from the halting_odds field of the mirror machine 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD (same table, status claim 'The halting question as one about the block rules'); fatal gap list 3, 29, 75, ... thins out",
   "confidence": "medium"
  },
@@ -197,6 +198,18 @@
    "where": "<code>long_run_mirrorC</code>, <code>lean/LongBound.lean</code> of <code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD</code>, <code>check_long.sh</code>"
   },
   {
+   "level": "kernel",
+   "title": "Few sizes of a block of zeros halt",
+   "text": "A fresh head block on s zeros follows one fixed run as long as the zeros last. At each place c where a rule of that run needs 5 or 8 zeros at once, the size c + 2 halts, on every word that ends in a 1. Every size that is not among the 8 after such a place is safe: all but one or two of the zeros are used up without a halt, whatever the word on the left is. Up to 4,000 exactly the 11 known sizes 2, 28, 74, ..., 3391 give such places; up to 10<sup>12</sup> there are 55, so at most 440 sizes are not safe. The theorem is about the run of the mirrored table, which this machine follows from state C. It counts sizes and does not decide the machine.",
+   "where": "<code>Cover.few</code>, <code>Cover.some_halt</code>, <code>small_halt</code>, <code>small_safe</code>, <code>fatal_spawn</code>, <code>sizes_12</code>, <code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/lean/Sizes.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "Few sizes up to 10<sup>10000</sup>",
+   "text": "Of the sizes up to 10<sup>40</sup>, 403 halt and at most 3,224 are not proved safe. Of the sizes up to 10<sup>10000</sup>, 161,118 halt and at most 1,288,944 are not proved safe, fewer than one in 10<sup>9993</sup>.",
+   "where": "<code>sizes_40</code>, <code>sizes_10000</code>, <code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/lean/SizesLong.lean</code> (<code>check_long.sh</code>)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known, and Collatz-like. It halts if and only if a drain somewhere ends exactly three cells short of the block to its right; at the top level that cannot happen, so it needs one of the gaps the run makes to have a fatal size for a run started from scratch, and both sequences come from the same counter. The fatal sizes thin out while the gaps grow, so a hit looks unlikely; nothing proves it never comes. The rules are chained in Lean (<code>lean/Chain.lean</code>): the orbit of that map does reach a node no rule covers (move 98,042,680, and again in every large gap), so the question is whether the <em>hybrid</em> run (<code>halts_iff_hybrid</code>), which falls back to machine steps on such nodes, reaches <code>halt</code>.",
@@ -213,7 +226,7 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB/lean/check.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB 1000000000",
-  "holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/lean/check_long.sh   # about 3 minutes, 5 GB of memory"
+  "holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/lean/check_long.sh   # about 4 minutes, 5 GB of memory"
  ],
  "explainer": {
   "lede": "Nobody knows, but the question is now sharp. Every move of this machine is one rule, proved in Lean for all sizes, and the run is a copy of itself nested in the gaps it makes. It halts only if one of those gaps has one of a few fatal sizes. This page runs the real machine in your browser and explains the mechanism.",
@@ -328,6 +341,17 @@
      "<p>Every block of zeros is born in the same way, with a fresh small head block beside it. What happens next does not depend on the size of the block until its zeros run out. So one run on endless zeros, kept in a log, tells what becomes of every block.</p>",
      "<p>On a long row of 01 the head block starts again and again, each time three times as big. All of these restarts are one step as well.</p>",
      "<p>Lean proves both jumps for every size. With them the machine is followed for more than 10<sup>20000</sup> steps in about a minute. It does not halt there, but nothing here says that it never will.</p>"
+    ]
+   },
+   {
+    "id": "few",
+    "eyebrow": "27 December 2026",
+    "heading": "Few sizes of a block of zeros halt",
+    "html": [
+     "<p>The head works inside blocks of zeros, and every such block starts in the same way. So the size of the block alone decides how its life ends. One can go through all sizes and ask which of them halt the machine.</p>",
+     "<p>Lean follows one run on an endless block of zeros and notes each place where a rule needs several zeros at once. If a block has exactly two zeros left at such a place, the machine halts. The first halting sizes are 2, 28, 74, 114 and 288. If a block does not end within eight zeros after such a place, it is used up without a halt, except for its last one or two zeros.</p>",
+     "<p>These places are rare. Of the sizes up to 10<sup>10000</sup>, 161,118 halt for sure and at most 1,288,944 can halt. That is fewer than one in 10<sup>9993</sup>.</p>",
+     "<p>This counts sizes. The real run makes one definite list of sizes, and no proof says that a halting size never comes.</p>"
     ]
    },
    {

@@ -155,9 +155,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>99</sup> steps</h3>
-        <p>A run that keeps the lengths of long runs of equal blocks as unknowns. What the head does between two visits of the same place is worked out once, for all lengths that meet its conditions, and used again whenever they are met; a pattern that only changes the lengths by fixed amounts is taken as many times as it fits in one step. Blocks of 8 cells. Every such rule carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/SymFact.lean</code>, <code>tools/lean/TM/SymRun.lean</code></p>
+        <h3>No halt in the first 10<sup>250000</sup> steps</h3>
+        <p>4,000,000 rounds of the proved walk, run with exact integers from the state that the machine reaches from blank tape. A round that ends with the number <code>k</code> takes at least <code>k&sup2;</code> steps (proved for every size), and in the last round <code>k</code> has more than 125,000 decimal digits. 100 seconds of compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>blank_runs_long2</code>, <code>lean/FarLongD.lean</code>; <code>orbit_lo</code>, <code>lean/Walk.lean</code>; <code>count_sound2</code>, <code>lean/Far.lean</code>; checked by <code>lean/check_long.sh</code>, all in the folder of <code>1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC</code></p>
       </div>
       <div class="card">
         <h3>If the walk never leaves the map, the machine never halts</h3>
@@ -237,6 +237,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB/lean/check.sh
 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/check.sh   # the walk, for all three machines with this table
+holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/check_long.sh   # 10^250000 steps for the three machines, compiled code, 5 min
 g++ -O3 -march=native -o walkfast holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/c/walkfast.cpp &amp;&amp; ./walkfast D 3000000
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB 1000000000
 python3 holdouts/1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB/py/coverage.py 1000000000</code></pre>

@@ -83,14 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 22 November 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves three passes over the regular parts of the tape and the halting situation (kernel), and no halt in the first 2&middot;10<sup>14</sup> steps (<code>native_decide</code>, with rsim's jumps checked in Lean); the C simulator finds no halt in 10<sup>9</sup> steps.</p>
-      <p><b>What it does.</b> The head sweeps the whole tape. At the left-end turns the tape is <code>0 0</code>, a few copies of <code>110</code>, then a run <code>q<sup>a</sup></code> of the 24-cell word <code>q = 010110101101010110101101</code>, a run <code>s<sup>b</sup></code> of <code>s = 101010110110110</code>, runs of <code>10</code> whose lengths roughly double (5, 16, 38, 78, 157 at step 7,087,597), a run of <code>101110110110</code>, and an irregular right end. The q-run gains a copy every few round trips while the material to its right is consumed; when it runs out the regions are rebuilt and q starts again from a few copies.</p>
-      <p><b>Where a halt would come from.</b> Only D reading a 1 halts, and D is entered only from C reading a 0; so <code>C&gt;0 1</code> halts (<code>halt_C</code>). In the run D always reads a 0.</p>
+      <p><b>The question is open.</b> The head sweeps the whole tape, which is a row of periodic regions (a 24-cell word, a 15-cell word, runs of 10, a 12-cell word): one region grows while another is used up, then the pattern is rebuilt, like a counter with very long digits. Lean proves three passes over the regions, every way to a halt (B reading 001), and no halt in the first 2&middot;10<sup>14</sup> steps (compiled evaluation of the checked accelerated simulator); eleven rules proved for the same table started in another state describe the whole run. An accelerated run that is not proved goes past 1.2&middot;10<sup>20</sup> steps. Random short tapes halt early or not at all, so a late halt looks very unlikely (below about 10<sup>&minus;20</sup>, heuristic); the exact rule of one round on the row of regions is not known.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">

@@ -64,6 +64,16 @@ theorem Rch.then0 {a b c : Config} (h : Rch a b) (g : Rch0 b c) : Rch a c := by
 
 theorem Rch.to0 {a b : Config} (h : Rch a b) : Rch0 a b := let ⟨t, _, h⟩ := h; ⟨t, h⟩
 
+/-- Later, after at least `m` steps. -/
+def RchN (m : Nat) (c c' : Config) : Prop := ∃ t, 0 < t ∧ m ≤ t ∧ steps t c = some c'
+def RchN0 (m : Nat) (c c' : Config) : Prop := ∃ t, m ≤ t ∧ steps t c = some c'
+
+theorem Rch.thenN {m : Nat} {a b c : Config} (h : Rch a b) (g : RchN0 m b c) : RchN m a c := by
+  obtain ⟨t, h0, ht⟩ := h; obtain ⟨u, hm, hu⟩ := g
+  exact ⟨t + u, by omega, by omega, steps_seq trans ht hu⟩
+
+theorem Rch.toN {a b : Config} (h : Rch a b) : RchN 0 a b := let ⟨t, h0, h⟩ := h; ⟨t, h0, Nat.zero_le _, h⟩
+
 /-- A rule, rewritten. -/
 theorem Rch.of {n : Nat} {d d' c c' : Config} (h : steps n d = some d') (h0 : 0 < n)
     (hc : steps n d = some d' → steps n c = some c') : Rch c c' := ⟨n, h0, hc h⟩
@@ -76,17 +86,23 @@ macro "nf" : tactic => `(tactic| simp only [R, W, K, U, tk, ft, on, rep_s, rep_s
 
 /-! ## Batches of sweeps -/
 
-theorem sw1 (T : Tape) (N b q : Nat) : Rch0 (R (W T (N + 4) (b + 2) q)) (R (W T N (b + 4) (q + 1))) := by
+theorem sw1 (T : Tape) (N b q : Nat) : RchN0 (8 * b + 8) (R (W T (N + 4) (b + 2) q)) (R (W T N (b + 4) (q + 1))) := by
   cases q with
-  | zero => exact ⟨_, by have h := ev_sweep0 b (on N T); nf; exact h⟩
-  | succ q => exact ⟨_, by have h := sweep b q (on N T); nf; exact h⟩
+  | zero => exact ⟨8 * b + 34, by omega, by have h := ev_sweep0 b (on N T); nf; exact h⟩
+  | succ q => exact ⟨8 * b + 4 * q + 38, by omega, by have h := sweep b q (on N T); nf; exact h⟩
 
-theorem sw (T : Tape) (r : Nat) : ∀ k b q, Rch0 (R (W T (4 * k + r) (b + 2) q)) (R (W T r (b + 2 + 2 * k) (q + k)))
-  | 0, b, q => by simpa using Rch0.refl _
+/-- `k` sweeps, with a lower bound on their steps. -/
+theorem sw (T : Tape) (r : Nat) : ∀ k b q,
+    RchN0 (8 * (k * k) + 8 * (b * k)) (R (W T (4 * k + r) (b + 2) q)) (R (W T r (b + 2 + 2 * k) (q + k)))
+  | 0, b, q => ⟨0, by simp, by simp⟩
   | k + 1, b, q => by
-    obtain ⟨t, ht⟩ := sw1 T (4 * k + r) b q
-    obtain ⟨u, hu⟩ := sw T r k (b + 2) (q + 1)
-    refine ⟨t + u, steps_seq trans (c' := R (W T (4 * k + r) (b + 4) (q + 1))) ?_ ?_⟩
+    obtain ⟨t, h1, ht⟩ := sw1 T (4 * k + r) b q
+    obtain ⟨u, h2, hu⟩ := sw T r k (b + 2) (q + 1)
+    refine ⟨t + u, ?_, steps_seq trans (c' := R (W T (4 * k + r) (b + 4) (q + 1))) ?_ ?_⟩
+    · have e1 : (k + 1) * (k + 1) = k * k + 2 * k + 1 := by rw [Nat.add_mul, Nat.mul_add]; omega
+      have e2 : b * (k + 1) = b * k + b := by rw [Nat.mul_add]; omega
+      have e3 : (b + 2) * k = b * k + 2 * k := by rw [Nat.add_mul]
+      omega
     · rw [show 4 * (k + 1) + r = 4 * k + r + 4 by omega]; exact ht
     · rw [show b + 2 + 2 * (k + 1) = b + 2 + 2 + 2 * k by omega, show q + (k + 1) = q + 1 + k by omega]; exact hu
 
@@ -124,10 +140,11 @@ def S.tape (s : S) (T : Tape) : Tape :=
 
 /-- The new last block `1^N`, after its sweeps, is a tail `Q`. -/
 theorem to_Q (T : Tape) (N : Nat) (h : Bool) (k : Nat) (e : N = 4 * k + (if h then 2 else 0)) :
-    Rch0 (R (W T N 5 0)) (R (W T (if h then 2 else 0) (2 * k + 5) k)) := by
+    RchN0 (k * k) (R (W T N 5 0)) (R (W T (if h then 2 else 0) (2 * k + 5) k)) := by
   subst e
-  have g := sw T (if h then 2 else 0) k 3 0
-  rwa [show 3 + 2 + 2 * k = 2 * k + 5 by omega, Nat.zero_add] at g
+  obtain ⟨t, h1, g⟩ := sw T (if h then 2 else 0) k 3 0
+  rw [show 3 + 2 + 2 * k = 2 * k + 5 by omega, Nat.zero_add] at g
+  exact ⟨t, by omega, g⟩
 
 /-! ## The events, in these words -/
 
@@ -244,23 +261,29 @@ theorem Good.cases {X y a b : Nat} {t : Tail} (h : Good ⟨X, y, a, b, t⟩) :
   · exact .inl ⟨b0, by omega⟩
   · exact .inr ⟨b - 2, by omega⟩
 
-/-- `next` is what the machine does. -/
-def Ok (s s' : S) : Prop := ∀ T, ∃ T', Rch (R (s.tape T)) (R (s'.tape T'))
+/-- A round that ends in tail `Q h k` has made `k` sweeps of growing length: at least `k * k` steps. -/
+def S.lo (s : S) : Nat :=
+  match s.t with
+  | .P _ => 0
+  | .Q _ k => k * k
+
+/-- `next` is what the machine does, in at least `s'.lo` steps. -/
+def Ok (s s' : S) : Prop := ∀ T, ∃ T', RchN s'.lo (R (s.tape T)) (R (s'.tape T'))
 
 /-- From tail `P` with a rule that makes the new last block `N`. -/
 theorem ok_P {s : S} {X y a b N : Nat} {h : Bool} {k : Nat} (e : N = 4 * k + (if h then 2 else 0))
     (H : ∀ T, Rch (R (s.tape T)) (R (W (K X y a b T) N 5 0))) : Ok s ⟨X, y, a, b, .Q h k⟩ :=
-  fun T => ⟨T, (H T).then0 (to_Q _ N h k e)⟩
+  fun T => ⟨T, (H T).thenN (to_Q _ N h k e)⟩
 
 theorem ok_cont {s : S} {X y a b m D c : Nat} (e : c + 1 = D + 8 + 2 * m)
     (H : ∀ T, Rch (R (s.tape T)) (R (ft (D + 8) (on (2 * m) (K X y a b T))))) : Ok s ⟨X, y, a, b, .P c⟩ :=
   fun T => ⟨T, (H T).then0 (by
     have g := sp (K X y a b T) m (D + 7)
-    show Rch0 _ (R (ft (c + 1) _)); rw [e]; exact g)⟩
+    show Rch0 _ (R (ft (c + 1) _)); rw [e]; exact g) |>.toN⟩
 
 theorem ok_push {s : S} {X y a b X' N D k : Nat} {h : Bool} (hN : N = X' + 8) (e : 2 * D = 4 * k + (if h then 2 else 0))
     (H : ∀ T, Rch (R (s.tape T)) (R (U (K X y a b T) N (D + 4)))) : Ok s ⟨X', 8, 0, 3, .Q h k⟩ :=
-  fun T => ⟨K X y a b T, by subst hN; exact ((H T).then0 (pu X' D _).to0).then0 (to_Q _ _ h k e)⟩
+  fun T => ⟨K X y a b T, by subst hN; exact ((H T).then0 (pu X' D _).to0).thenN (to_Q _ _ h k e)⟩
 
 theorem halves (c : Nat) : ∃ j, c = 2 * j ∨ c = 2 * j + 1 := ⟨c / 2, by omega⟩
 
@@ -443,8 +466,19 @@ theorem orbit_reach {s : S} (g : Good s) (T : Tape) : ∀ n s', orbit s n = some
     | some u =>
       obtain ⟨gu, T', t, ht, hs⟩ := orbit_reach g T n u e
       obtain ⟨ok, g'⟩ := next_ok gu (by simpa [orbit, e] using h)
-      obtain ⟨T'', v, hv, hw⟩ := ok T'
+      obtain ⟨T'', v, hv, -, hw⟩ := ok T'
       exact ⟨g', T'', t + v, by omega, steps_seq trans hs hw⟩
+
+/-- After any number of rounds the machine has made at least the steps of the last round. -/
+theorem orbit_lo {s : S} (g : Good s) (T : Tape) (n : Nat) (s' : S) (h : orbit s (n + 1) = some s') :
+    ∃ T' t, s'.lo ≤ t ∧ steps t (R (s.tape T)) = some (R (s'.tape T')) := by
+  cases e : orbit s n with
+  | none => simp [orbit, e] at h
+  | some u =>
+    obtain ⟨gu, T', t, _, hs⟩ := orbit_reach g T n u e
+    obtain ⟨ok, _⟩ := next_ok gu (by simpa [orbit, e] using h)
+    obtain ⟨T'', v, _, hv, hw⟩ := ok T'
+    exact ⟨T'', t + v, by omega, steps_seq trans hs hw⟩
 
 /-- **If the walk never leaves the map, the machine never halts.** -/
 theorem not_halts_of_orbit {s : S} (g : Good s) (T : Tape) (h : ∀ n, orbit s n ≠ none) : ¬ TM.Halts trans (R (s.tape T)) :=

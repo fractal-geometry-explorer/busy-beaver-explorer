@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The run is decoded as a base-4 odometer of walls (rules proved in Lean for every block length) and followed exactly to 10<sup>1520</sup> steps with no halt; other tapes of the same counter do halt (one is proved in Lean on the relative's page), so what is left is whether a block with an irregular length ever runs out in a halting way here. By the list model the two irregular blocks of the run do no harm: the next run-out, at visit 4,210,158,235,081,628,613, does not halt, and none is left after about visit 2<sup>118</sup>."
+  "<b>The question is open.</b> The run is decoded as a base-4 odometer of walls (rules proved in Lean for every block length) and followed to 10<sup>4000</sup> steps with no halt by a run proved in Lean; other tapes of the same counter do halt (one is proved in Lean on the relative's page), so what is left is whether a block with an irregular length ever runs out in a halting way here. By the list model the two irregular blocks of the run do no harm: the next run-out, at visit 4,210,158,235,081,628,613, does not halt, and none is left after about visit 2<sup>118</sup>."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -45,12 +45,6 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
-  },
-  {
-   "level": "native",
-   "title": "No halt in the first 10<sup>66</sup> steps",
-   "text": "A run that keeps the lengths of long runs of equal blocks as unknowns. What the head does between two visits of the same place is worked out once, for all lengths that meet its conditions, and used again whenever they are met; a pattern that only changes the lengths by fixed amounts is taken as many times as it fits in one step. Blocks of 6 cells. Every such rule carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/SymFact.lean</code>, <code>tools/lean/TM/SymRun.lean</code>"
   },
   {
    "level": "trusted",
@@ -116,6 +110,12 @@
    "where": "README, <code>py/odometer/macro.py</code> (<code>learn</code>)"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>4000</sup> steps",
+   "text": "This is the table of 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- started in another state, so its proved run applies. The tape at each return to the right end is kept as a list of exact integers: the blocks and the digits between them with their widths. Between two visits of the left end nearly all trips are made in one or two moves, and that move is proved for any number of digits, together with a minimum number of steps (2n<sup>2</sup> for n trips). Single trips use the proved rules; the few irregular ones run on the tape itself, with equal blocks crossed at once, and the result is read back as a list. 80,000 rounds, about 6 minutes of compiled code. It says nothing about later steps.",
+   "where": "<code>holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/</code>: <code>blank_runs_long2</code>, <code>lean/RunLongD.lean</code>; <code>jump_spec</code>, <code>one_spec</code>, <code>count_sound2</code>, <code>lean/Run.lean</code>; checked by <code>lean/check_long.sh</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. It halts exactly at A&gt;0 1 or D&gt;1 1. No rule of the odometer writes that by itself, but ordinary lists of blocks and walls can get there when a block of irregular length runs out between two walls: with this table, <code>a^7 1010 a^54 1 D&gt;1 0</code> halts after 9,592,168 steps (Lean, in the folder of 1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF). This run has carried two such blocks since visits 442 to 445 of the left end.",
@@ -137,15 +137,16 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF/lean/check.sh",
+  "holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/lean/check_long.sh   # 10^4000 steps, compiled code, 6 min per machine",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF 1000000000"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine builds blocks of the word 100 separated by walls, and the walls are the digits of a base-4 odometer that the head counts up one trip at a time; the blocks drain at rates 4, 12, 48, &hellip; per visit of the left end. This page runs the real machine, the odometer, and the exact countdown to 10<sup>1520</sup> steps.",
   "facts": [
    {
-    "level": "trusted",
-    "value": "10<sup>1520</sup> steps",
-    "text": "No halt (exact odometer macro)."
+    "level": "native",
+    "value": "10<sup>4000</sup> steps",
+    "text": "No halt, proved in Lean: many trips of the counter are one proved move."
    },
    {
     "level": "kernel",
@@ -225,6 +226,6 @@
    }
   ]
  },
- "summary": "A base-4 odometer: the walls between blocks of 100 are digits (1010, 0, 1110, 1), a trip of the head adds one; per visit of the left end block j loses 12·4^(j−2) words; merged walls are digits too. Exact macro run to 10^1520 steps, no halt; digit rules in Lean.",
+ "summary": "A base-4 odometer: the walls between blocks of 100 are digits (1010, 0, 1110, 1), a trip of the head adds one; per visit of the left end block j loses 12·4^(j−2) words; merged walls are digits too. No halt in 10^4000 steps (proved run, Lean).",
  "decision": "open"
 }

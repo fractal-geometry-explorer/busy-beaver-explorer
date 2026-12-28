@@ -127,8 +127,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>100</sup> steps, by Lean&rsquo;s kernel alone</h3>
-        <p>Lean&rsquo;s kernel checks a table of 110 rules, each for a stretch of tape of any length around the head, and then runs the table for 14,336 uses of rules from the blank tape. This is further than the compiled runs above, and it does not trust the compiler.</p>
+        <h3>No halt in the first 10<sup>109</sup> steps, by Lean&rsquo;s kernel alone</h3>
+        <p>Lean&rsquo;s kernel checks a table of 121 rules, each for a stretch of tape of any length around the head, and then runs the table for 14,336 uses of rules from the blank tape. This is further than the compiled runs above, and it does not trust the compiler.</p>
         <p class="where"><code>long_run</code>, <code>lean/LongKernel.lean</code>; <code>Tab.Reached.runs</code>, <code>tools/lean/TM/RuleTable.lean</code></p>
       </div>
       <div class="card">
@@ -155,14 +155,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>128</sup> steps</h3>
-        <p>A run that keeps the lengths of long runs of equal blocks as unknowns. What the head does between two visits of the same place is worked out once, for all lengths that meet its conditions, and used again whenever they are met; a pattern that only changes the lengths by fixed amounts is taken as many times as it fits in one step. Blocks of 8 cells. Every such rule carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/SymFact.lean</code>, <code>tools/lean/TM/SymRun.lean</code></p>
-      </div>
-      <div class="card">
         <h3>No halt in the first 10<sup>22</sup> steps, in Lean</h3>
         <p>The checked accelerated simulator of the shared library, in which every move and every jump is proved, runs this machine from blank tape past 10<sup>22</sup> steps without a halt, evaluated by compiled code.</p>
         <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>250000</sup> steps</h3>
+        <p>4,000,000 rounds of the proved walk, run with exact integers from the state that the machine reaches from blank tape. A round that ends with the number <code>k</code> takes at least <code>k&sup2;</code> steps (proved for every size), and in the last round <code>k</code> has more than 125,000 decimal digits. 100 seconds of compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>blank_runs_long</code>, <code>lean/FarLongA.lean</code>; <code>orbit_lo</code>, <code>lean/Walk.lean</code>; <code>count_sound</code>, <code>lean/Far.lean</code>; checked by <code>lean/check_long.sh</code></p>
       </div>
       <div class="card">
         <h3>If the walk never leaves the map, the machine never halts</h3>
@@ -234,6 +234,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/check.sh
 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/check_big.sh      # 10^22 steps, about 2 minutes
+holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/check_long.sh   # 10^250000 steps for the three machines, compiled code, 5 min
 python3 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/py/walk_lean.py machine
 g++ -O3 -march=native -o walkfast holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/c/walkfast.cpp &amp;&amp; ./walkfast A 3000000
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC 1000000000

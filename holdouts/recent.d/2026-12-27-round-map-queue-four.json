@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Four related open machines are followed much further in Lean",
+ "text": "The four open machines that start with 1RB1LA_1LC1RD_1LA0LC_1RE0RB are maps on one huge number. Lean now has a fast version of these maps: the number is kept as a queue of the gaps between its 1s. The pair 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA--- and 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA--- runs for more than 10^257,000,000 steps without a halt (10^85,093 and 10^83,589 before), the pair 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB--- and 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC--- for more than 10^27,390,000 (10^180,711 before). All four stay open.",
+ "rests": "checked by Lean with compiled evaluation",
+ "machines": [
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---",
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---",
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---",
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---"
+ ]
+}

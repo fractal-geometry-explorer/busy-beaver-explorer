@@ -272,7 +272,7 @@ PYTHONPATH=tools/py python3 holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/p
 
 ## A long run by Lean's kernel alone (27 December 2026)
 
-No halt in the first 10^50 steps (`long_run`, `lean/LongKernel.lean`, kernel). `tools/py/ruletable/ruletable.py` finds a table of
-530 rules, each rewriting a stretch of tape around the head (words and runs with open counts), whatever lies beyond it.
+No halt in the first 10^54 steps (`long_run`, `lean/LongKernel.lean`, kernel). `tools/py/ruletable/ruletable.py` finds a table of
+475 rules, each rewriting a stretch of tape around the head (words and runs with open counts), whatever lies beyond it.
 The kernel checks every rule against the machine and then runs the table for 4,096 uses of rules from the blank tape
 (`tools/lean/TM/RuleTable.lean`). There are longer runs with compiled code (`native_decide`); this one trusts only the kernel.

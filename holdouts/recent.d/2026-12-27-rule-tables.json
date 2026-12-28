@@ -2,9 +2,9 @@
  "date": "2026-12-27",
  "prs": [],
  "kind": "lean",
- "title": "Rule tables: long runs by Lean's kernel alone, for 8 open machines",
- "text": "The long runs of the checked accelerated simulator trust Lean's compiler. A new library lets Lean's kernel do such runs itself: a search finds a table of rules for the machine, each for a stretch of tape with runs of any length; the kernel checks the table once and then only uses rules. For 8 open machines it proves no halt in the first 10^50 to 10^970 steps, in a few minutes each. All stay open.",
- "rests": "Lean, kernel (tools/lean/TM/RuleTable.lean, LongKernel.lean in 8 machine folders)",
+ "title": "Rule tables: long runs by Lean's kernel alone, for 11 open machines",
+ "text": "The long runs of the checked accelerated simulator trust Lean's compiler. A new library lets Lean's kernel do such runs itself: a search finds a table of rules for the machine, each for a stretch of tape with runs of any length, and for a counter one more rule for each digit; the kernel checks the table once and then only uses rules. For 11 open machines it proves no halt in the first 10^15 to 10^970 steps, in one to six minutes each. All stay open.",
+ "rests": "Lean, kernel (tools/lean/TM/RuleTable.lean, LongKernel.lean in 11 machine folders)",
  "machines": [
   "1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE",
   "1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE",
@@ -13,6 +13,9 @@
   "1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA",
   "1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC",
   "1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB",
-  "1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA"
+  "1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA",
+  "1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA",
+  "1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE",
+  "1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA"
  ]
 }

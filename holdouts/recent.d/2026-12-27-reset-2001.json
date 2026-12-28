@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "No halt in the first 10^1966 steps, compiled Lean",
+ "text": "1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB: the proved reset map, evaluated as compiled code (native_decide), follows the run from blank tape through 2,001 resets, so the machine does not halt in its first 10^1966 steps (was 10^986). The map answers every reset through 4,501. The machine stays open.",
+ "rests": "Lean, native_decide",
+ "machines": [
+  "1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB"
+ ]
+}

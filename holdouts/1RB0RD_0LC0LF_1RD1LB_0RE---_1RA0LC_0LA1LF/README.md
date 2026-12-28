@@ -228,6 +228,9 @@ Open.  The only halt is D reading a 1.
   totals), and the visit of the left end for no wall and for one wall, each block even or odd (`visit0_even`,
   `visit0_odd`, `visit1_ee`, `visit1_oe`, `visit1_eo`, `visit1_oo`), with exact step counts.  `lean/Blank.lean`:
   halting configurations, 10^4 steps (kernel), 10^7 (`native_decide`).
+- **Lean, compiled code**: no halt in the first 10^4000 steps (27 December 2026): `blank_runs_long1`, `lean/RunLongB.lean` in the folder of
+  `1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---`, whose proved run on lists of blocks and digits holds for this start too
+  (`lean/Run.lean`, `lean/check_long.sh`, 6 minutes).
 - **Computed**: the exact macro to 6.72·10^706 steps, validated against the direct simulator to 2·10^10 steps; no halt in
   10^10 steps (`tools/c/tmrun.c`), 2.72·10^19 (`msim.c`), 8.26·10^139 (`regaccel.py`).
 - **Not proved**: the visit of the left end for any number of walls (an induction over the wall list with the

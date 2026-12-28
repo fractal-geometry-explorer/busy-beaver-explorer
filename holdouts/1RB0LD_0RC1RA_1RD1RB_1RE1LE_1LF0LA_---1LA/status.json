@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. The head sweeps over the whole tape, which is made of a handful of words in an order that keeps changing. This page lists what has been established, sorted by what each result rests on."
  ],
- "asof": "Status as of 26 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves the halting configurations, no halt in the first 10<sup>7</sup> steps, that a halt needs A reading a 1 with <code>0 0 1</code> on its left, and that the tape left of the head never holds two 0s in a row, so a halt can only happen at the far left end of the tape. The word structure below is observed in simulations, not proved. No halt in the first 10<sup>9</sup> steps."
+  "<b>The question is open.</b> A bouncer whose tape is a sequence of a few kinds of word (on the left mainly 001010 (01)<sup>3</sup> 1<sup>6</sup>, (00101)<sup>3</sup> 1<sup>4</sup> and 0 1<sup>7</sup>), which the sweeps keep rewriting and rearranging with no visible period. Lean proves that a halt needs A reading a 1 with 0 0 1 on its left and that the tape left of the head never holds 0 0, so a halt can only come at the far left end; it also proves the sweep transducers exact and no halt in the first 10<sup>9</sup> steps (compiled evaluation). Measured, not proved: the left end settles into one list of 223 shapes of 24 cells whatever the rest of the tape is, and behind random right parts it halted only in the first 4 left extensions, never once settled. So a halt looks unlikely, but nothing proves the left end stays in that list."
  ],
  "halting_odds": {
   "asof": "26 December 2026",
@@ -246,7 +246,7 @@
    }
   ]
  },
- "summary": "Bouncer whose tape is a sequence of a few dozen-cell words: on the left mainly 001010(01)^3 1^6, (00101)^3 1^4 and 0 1^7, on the right words built from 101, 01101 and 10110; the order of the words changes from sweep to sweep with no visible period. No regime proved. Accelerated run: no halt in 3.41e10 steps.",
+ "summary": "Bouncer whose tape is a sequence of a few dozen-cell words, rewritten and rearranged by every sweep with no visible period. Lean: a halt can only come at the far left end; no halt in 10^9 steps. The left end settles into 223 shapes and settled left ends were never seen to halt.",
  "family": "bouncer over an irregular sequence of words",
  "decision": "open"
 }

@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The run is decoded as a base-4 odometer of walls (rules proved in Lean for every block length) and followed exactly to 10<sup>1520</sup> steps with no halt; other tapes of the same counter do halt (one is proved in Lean on the relative's page), so what is left is whether a block with an irregular length ever runs out in a halting way here. By the list model the two irregular blocks of the run do no harm: the next run-out, at visit 4,210,158,235,081,628,613, does not halt, and none is left after about visit 2<sup>118</sup>.</p>
+      <p><b>The question is open.</b> The run is decoded as a base-4 odometer of walls (rules proved in Lean for every block length) and followed to 10<sup>4000</sup> steps with no halt by a run proved in Lean; other tapes of the same counter do halt (one is proved in Lean on the relative's page), so what is left is whether a block with an irregular length ever runs out in a halting way here. By the list model the two irregular blocks of the run do no harm: the next run-out, at visit 4,210,158,235,081,628,613, does not halt, and none is left after about visit 2<sup>118</sup>.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -144,9 +144,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>66</sup> steps</h3>
-        <p>A run that keeps the lengths of long runs of equal blocks as unknowns. What the head does between two visits of the same place is worked out once, for all lengths that meet its conditions, and used again whenever they are met; a pattern that only changes the lengths by fixed amounts is taken as many times as it fits in one step. Blocks of 6 cells. Every such rule carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/SymFact.lean</code>, <code>tools/lean/TM/SymRun.lean</code></p>
+        <h3>No halt in the first 10<sup>4000</sup> steps</h3>
+        <p>This is the table of 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- started in another state, so its proved run applies. The tape at each return to the right end is kept as a list of exact integers: the blocks and the digits between them with their widths. Between two visits of the left end nearly all trips are made in one or two moves, and that move is proved for any number of digits, together with a minimum number of steps (2n<sup>2</sup> for n trips). Single trips use the proved rules; the few irregular ones run on the tape itself, with equal blocks crossed at once, and the result is read back as a list. 80,000 rounds, about 6 minutes of compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/</code>: <code>blank_runs_long2</code>, <code>lean/RunLongD.lean</code>; <code>jump_spec</code>, <code>one_spec</code>, <code>count_sound2</code>, <code>lean/Run.lean</code>; checked by <code>lean/check_long.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -218,6 +218,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF/lean/check.sh
+holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/lean/check_long.sh   # 10^4000 steps, compiled code, 6 min per machine
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF 1000000000</code></pre>
   </section>
   <footer>

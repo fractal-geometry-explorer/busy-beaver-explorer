@@ -206,6 +206,12 @@ that word. Its `py/handsim.py` with START = C follows them (no uncovered word in
 shared table from state C, with two jumps that are theorems for every size: over a whole block of zeros, and over all restarts on a block of 01. `mirror_run` carries the run over to this machine's own table.
 It stays open, and the odds do not change. Details are in the section with the same title there.
 
+## Few sizes of a block of zeros halt (27 December 2026)
+
+This run is the run of `1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD` from state C, in a mirror, so its blocks of zeros halt at the same sizes. Lean now proves which: of the sizes up to 10^10000, 161,118 halt, and all but at most
+1,288,944 are safe, which means that the machine uses up all but one or two of the zeros without a halt. See
+[the README there](../1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/README.md). This counts sizes and does not decide the machine.
+
 ## For later
 
 1. `halts_iff_hybrid` has no hypothesis, but only through a fallback to machine steps. A real completion: add rules

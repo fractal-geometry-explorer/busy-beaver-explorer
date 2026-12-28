@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "The six running-XOR holdouts: no halt in the first 10^18 steps, proved in Lean",
+ "text": "On the tape of these six machines a round trip of the head replaces a long row of letters by its running XOR and gives one bit to a small zone at the end. A new shared Lean file makes 2^k round trips at once, for any table with such a rule: it divides the row by 1+z^(2^k) over GF(2) and finds the zone's bits by a recursion over halves. With it none of the six halts in its first 10^18 steps; before, the proved bounds were at most 4.9*10^12. All six stay open.",
+ "rests": "Lean with native_decide (blank_runs_1e18 in all six folders)",
+ "machines": [
+  "1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---",
+  "1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE",
+  "1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE",
+  "1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---",
+  "1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---",
+  "1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---"
+ ]
+}

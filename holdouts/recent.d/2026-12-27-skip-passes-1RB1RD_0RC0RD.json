@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "analysis",
+ "title": "The predicted halt is local, but no shortcut reaches it",
+ "text": "1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE is predicted to halt after about 9·10^17 passes of its pass map. Every way the run can reach the last 10^9 before the halting event falls into one run within 100 cells, and that run halts. A complete check still needs two facts about the whole run: no run of about 1,000 even passes in a row, and no restart that jumps past. Checking them case by case over the bits of N grows by a factor of 1.70 for each bit, about 4·10^14 cases, or about 150 core-days. Following the run takes about 240 core-years. The machine stays open.",
+ "rests": "trusted C computation on the pass map (c/window.c, c/tree.c); the pass map is proved in Lean",
+ "machines": [
+  "1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE"
+ ]
+}

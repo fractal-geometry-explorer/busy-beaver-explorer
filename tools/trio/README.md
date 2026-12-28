@@ -520,6 +520,22 @@ number was found that halts them at the filling, and none of the numbers is know
 5,000 digits behind the full one, 1 to 3% of the tapes. That is the form that can halt later. `values.py` follows some of them, but the model or the time runs out, so
 what becomes of them is not known. A Lean proof for these two would have to settle the short blocks first.
 
+**The remainders cannot be had more cheaply.** A count of looks is not arithmetic on the block's number: it counts digits, and carries run through the
+block. On random blocks of 200 digits, changing one digit anywhere changes the count modulo 54 in 89% of cases, and its parity in 44%. So no
+computation modulo 54, or any other small number, gives the 13 remainders without all digits.
+
+**The short blocks, run exactly** (`fill.py MACHINE shorts`). The model gives up on a short block, because the word `0110` behind it eats into the blocks
+around it. `trio.cpp` follows them on shortened tapes whose leading digits are within 0.01 of the real ones (lengths 60 to 419, any counters, 0 to 2999 more
+words in the last run), from 6 widths before the filling to 40 after:
+
+| machine | fillings | a short block forms | of those: filled again, back to the usual form | time limit (60 s) | halts |
+| --- | --- | --- | --- | --- | --- |
+| `1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE` | 63 | 6 (14 to 47 words) | 5 | 14, 1 of them with a short block | 0 |
+| `1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD` | 210 | 1 (9 words) | 1 | 10 | 0 |
+
+So on these tapes a short block fills again within 40 widths and the tape goes on as usual. That is a sample of shortened tapes, not the real ones: with other
+leading digits a short block can halt (third machine, length 83, above).
+
 The leading digits put the fillings at width floor((M + 31)·log2 3) for the first machine and floor((M + 149)·log2 3) for the second (M digits in the long block). `Bound.lean` stops
 438,893 widths and about 5·10^64 widths before that, because it uses a simple fraction for log2 3.
 
@@ -527,6 +543,7 @@ The leading digits put the fillings at width floor((M + 31)·log2 3) for the fir
 python3 tools/trio/values.py 1                 # the first machine; 2 for the second; a second argument is the seed; about 1 min
 python3 tools/trio/values.py 3 1 16            # the third machine with every count open: halts in width 020
 python3 tools/trio/values.py 3 1 16 18,19,20,21,22,23,24     # with the 7 real counts: no halt, no short block
+python3 tools/trio/fill.py 2 shorts 210 11 2                  # the short blocks, exactly (needs ./trio); 63 1 11 for the first machine; 10 to 60 min
 ```
 
 ## Checks

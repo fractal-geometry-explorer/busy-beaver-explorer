@@ -72,7 +72,7 @@
   },
   {
    "level": "kernel",
-   "title": "No halt in the first 10<sup>110</sup> steps, by Lean&rsquo;s kernel alone",
+   "title": "No halt in the first 10<sup>111</sup> steps, by Lean&rsquo;s kernel alone",
    "text": "Lean&rsquo;s kernel checks a table of 438 rules, each for a whole family of tapes, and then runs the table for 40,960 uses of rules from the blank tape. Unlike the longer compiled run above, this does not trust the compiler.",
    "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>; <code>Tab.Reached.runs</code>, <code>tools/lean/TM/RuleTable.lean</code>"
   },
@@ -175,7 +175,7 @@
    },
    {
     "level": "kernel",
-    "value": "10<sup>110</sup> steps",
+    "value": "10<sup>111</sup> steps",
     "text": "No halt, checked by Lean&rsquo;s kernel alone."
    },
    {
@@ -243,6 +243,6 @@
    }
   ]
  },
- "summary": "Blocks of 1s crossed by a travelling hole (3/2 at the left end, 1:3 split per sweep); halts iff the head meets a block of length 1 or 2 at the wrong moment; exact accelerated simulator finds no halt in 10^2000 steps. Accelerated run: no halt in 1.25e6130 steps. Lean's kernel alone: no halt in the first 10^110 steps.",
+ "summary": "Blocks of 1s crossed by a travelling hole (3/2 at the left end, 1:3 split per sweep); halts iff the head meets a block of length 1 or 2 at the wrong moment; exact accelerated simulator finds no halt in 10^2000 steps. Accelerated run: no halt in 1.25e6130 steps. Lean's kernel alone: no halt in the first 10^111 steps.",
  "decision": "open"
 }

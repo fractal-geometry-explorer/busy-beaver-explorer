@@ -77,6 +77,12 @@
    "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
   },
   {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>15</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel checks a table of 646 rules, each for a stretch of tape of any length around the head, and then runs the table for 6,144 uses of rules from the blank tape. One more digit of the counter takes one more rule, a chain of two earlier ones. Unlike the longer compiled run above, this does not trust the compiler.",
+   "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>; <code>Tab.Reached.runs</code>, <code>tools/lean/TM/RuleTable.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 6.87&middot;10<sup>934</sup> steps (accelerated run, blocks of 3 and 3 blocks carried behind)",
    "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 3 cells with a three-block back window: the head carries the three blocks behind it, so a turn that reaches that far back is one macro step, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts; tested cell for cell against direct runs) runs 103,300,000 macro steps from blank tape without a halt, in 595 seconds. That is more than 6.87&middot;10<sup>934</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
@@ -166,6 +172,11 @@
     "level": "trusted",
     "value": "6.87&middot;10<sup>934</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 3, 3 blocks carried behind)."
+   },
+   {
+    "level": "kernel",
+    "value": "10<sup>15</sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
    },
    {
     "level": "kernel",
@@ -271,6 +282,6 @@
   ]
  },
  "family": "walker with ×3 steps and 5/4 carries (Collatz-like)",
- "summary": "A marker walks left through groups 110, turning each group it passes into three at the right end; when it is used up, a carry turns the tail of q groups into about 5q/4 (q = 4k + r: 5k or 5k + 3), a Collatz-like map; exact hybrid simulation to 3.2e12 steps without a halt. No halt in the first 10<sup>4000</sup> steps (Lean). Lean reduces it to a map on two lists; only a deep carry with one of a few exact tail lengths halts, so a halt is extremely unlikely.",
+ "summary": "A marker walks left through groups 110, turning each group it passes into three at the right end; when it is used up, a carry turns the tail of q groups into about 5q/4 (q = 4k + r: 5k or 5k + 3), a Collatz-like map; exact hybrid simulation to 3.2e12 steps without a halt. No halt in the first 10<sup>4000</sup> steps (Lean). Lean reduces it to a map on two lists; only a deep carry with one of a few exact tail lengths halts, so a halt is extremely unlikely. Lean's kernel alone: no halt in the first 10^15 steps.",
  "decision": "open"
 }

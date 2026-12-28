@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "10^16 steps without a halt, in Lean",
+ "text": "1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA runs for 10^16 steps from blank tape without a halt. Its tape is a list of blocks, and Lean now has a fast program for that list with a proof that it does what the machine does. The machine stays open.",
+ "rests": "native_decide (Lean's compiled evaluation) for the run; the program and the step count are proved in the kernel",
+ "machines": [
+  "1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA"
+ ]
+}

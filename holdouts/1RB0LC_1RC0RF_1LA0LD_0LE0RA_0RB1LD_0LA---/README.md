@@ -32,6 +32,9 @@ not about its start:
 - **What a halt needs** (Lean, kernel: `m2_halt_clean`, `bb6-holdout/lean/thm/OtherStarts.lean`): the run first reaches a clean tape with
   W at least 65,540, W = 2 mod 6, and W/2 in one of the classes that the tree of `bb6-holdout` leaves open at every depth, and
   halts from there. At 36 binary digits those classes are 2.9 in 100,000 of all W/2 (evaluated there for W from 2^20 on).
+- **No halt in the first 5*10^36 steps** (Lean, `native_decide`: `m2_no_halt_far`, `bb6-holdout/lean/thm/StartStepsFar.lean`; 27 December
+  2026): every clean tape from width 512 to 2^45 leads to a wider one at most 1000 cells wider, and a clean tape of width W costs at
+  least about 3W²/8 steps. By the kernel alone 7·10^12 steps (width 2^18, `m2_no_halt_kernel`).
 - **No halt before the tape is 2^65 cells wide, about 10^57 steps** (trusted computation): the exhaustive check of `bb6-holdout` took every
   clean tape below 2^65 to a wider one without a halt, whichever run it belongs to. The number of steps is an estimate, 0.0224 W^3.
 - **Its own run followed by the rule** (trusted): no halt to W = 274,877,906,948 (2^38, about 5·10^32 steps), 15,152,774,812 clean
@@ -48,6 +51,7 @@ taken over here. It rests on measured frequencies, not on a proof.
 
 ```sh
 bb6-holdout/lean/check_starts.sh                       # Lean, about a minute (LEAN=, LEANLIB= as in check.sh)
+bb6-holdout/lean/check_steps.sh --far                  # Lean, 5*10^36 steps, about 40 minutes (without --far: 10^29, 5 minutes)
 cd bb6-holdout/blankrun && gcc -O3 -march=native -o cells cells.c && ./cells 1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA--- D -1 8 10000000000
 gcc -O3 -march=native -o three three.c && ./three 274877906944 B     # about half an hour
 ```

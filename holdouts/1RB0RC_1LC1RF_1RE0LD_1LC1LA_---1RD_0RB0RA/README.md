@@ -30,12 +30,7 @@ Shift rules proved for every n (`lean/Rules.lean`): B crosses `(10)^n`, F crosse
 
 ## Status
 
-Open. The only halt is E reading a 0, right after C read a 0 and moved right; in 10^9 steps E was entered
-5,798,513 times and always read a 1.
-
-- Lean, kernel: shift rules (`lean/Rules.lean`); halting configurations, 10^4 steps (`lean/Blank.lean`).
-  `native_decide`: 10^7 steps.
-- Computed: no halt in 10^10 steps (`tools/c/tmrun.c`); `bbtools.ctl` K = 2..7 allows a halt; n-gram CPS fails.
+Open. The only halt is E reading a 0, right after C read a 0 and moved right. Lean, kernel: the halting configurations, the shift rules (`lean/Rules.lean`), four visit-to-visit rules. Lean, compiled evaluation: **no halt in the first 10^10,200 steps** (checked accelerated simulator `tools/lean/TM/RSim.lean`). Trusted, not proved: no halt in 8.10·10^26,604 steps (region-memo accelerator). Measured: away from its ends the tape is a list of numbers with fixed remainders mod 6 (see below); made-up lists with those remainders never halted, and redrawn copies of the real tapes ran 7.4 million decades of steps without a halt. Missing: the exact cycle map, which would turn the question into one Collatz-like map.
 
 ## The short end is a list of numbers that shifts and doubles (25 December 2026)
 

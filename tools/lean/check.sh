@@ -142,6 +142,8 @@ build "$HERE" TM/PairRun.lean
 # TM.RuleTable (long runs in Lean's kernel from a table of rules found by tools/py/ruletable) is imported directly too.
 echo "== tools/lean/TM/RuleTable.lean"
 build "$HERE" TM/RuleTable.lean
+echo "== tools/lean/TM/RuleTableText.lean"
+build "$HERE" TM/RuleTableText.lean
 # TM.MovingShield (two runs that differ in a finite part of a growing end halt together) is imported directly too.
 echo "== tools/lean/TM/MovingShield.lean"
 build "$HERE" TM/MovingShield.lean
@@ -219,9 +221,16 @@ build "$HERE" TM/CarryWave.lean
 # TM.PlaneWalk (walks on two growing numbers steered by n mod 4, many rounds at once) is imported directly too.
 echo "== tools/lean/TM/PlaneWalk.lean"
 build "$HERE" TM/PlaneWalk.lean
+# TM.Meet and TM.MeetFind (a run on irregular spots and the alternating gaps between them, many cycles at once) are imported directly too.
+echo "== tools/lean/TM/Meet.lean, TM/MeetFind.lean"
+build "$HERE" TM/Meet.lean
+build "$HERE" TM/MeetFind.lean
 # TM.FuelRun (a machine that burns fuel cannot halt before the fuel is gone) is imported directly too.
 echo "== tools/lean/TM/FuelRun.lean"
 build "$HERE" TM/FuelRun.lean
+# TM.ParitySweep (round trips that take running parities, 2^k of them at once) is imported directly too.
+echo "== tools/lean/TM/ParitySweep.lean"
+build "$HERE" TM/ParitySweep.lean
 # TM.FairShare (over q^k starts in a row all remainder sequences are equally frequent) is imported directly too.
 echo "== tools/lean/TM/FairShare.lean"
 build "$HERE" TM/FairShare.lean
@@ -245,6 +254,11 @@ build "$HERE" TM/PassWord.lean
 # TM.DigitPower (the same with repeated pieces, through the events at the last digit) is imported directly too.
 echo "== tools/lean/TM/DigitPower.lean"
 build "$HERE" TM/DigitPower.lean
+# TM.Dialogue, TM.DialogueFind, TM.Duet (half tapes visited very many times, as short lists of visits) are imported directly too.
+for f in Dialogue DialogueFind Duet; do
+  echo "== tools/lean/TM/$f.lean"
+  build "$HERE" "TM/$f.lean"
+done
 if [ $# -eq 0 ]; then
   mkdir -p "$HERE/out/Test"
   for f in BB2 BB4 Loop2 Loop2Cert Examples ListFrame Sync Cycle PdsBB4 Cover DfaPair; do

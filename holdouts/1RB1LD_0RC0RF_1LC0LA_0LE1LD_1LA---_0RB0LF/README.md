@@ -215,6 +215,21 @@ The steady near misses in the table of the section above are real, but they are 
 second is 20 to 100. For a halt the second has to be at most 5, and that does not get more likely with time.
 None of this paragraph is a proof: rows of tiny blocks can be written down that halt.
 
+## No halt in the first 10^28 steps (Lean, 27 December 2026)
+
+`lean/Cost.lean` (kernel) gives every visit of the event map a lower bound for its number of machine steps. A block of about 3j ones is dealt in j deals, and these take at least 6j² steps
+(`deals`). All other steps are left out. `visitC` is the map `visit` with this bound added up, and `visitC_sound` proves it.
+
+* **Kernel alone: no halt in the first 10^12 steps** (`no_halt_12`, 17,000 visits).
+* **Compiled code: no halt in the first 10^28 steps** (`no_halt_28`, `lean/Long.lean` and `lean/Long1.lean` to `Long4.lean`, `lean/check_long.sh`). This takes 2^32 = 4,294,967,296 visits, in eight pieces that Lean checks side by
+  side. The tape then holds 13.5 billion ones in 6 blocks.
+
+The bound misses little: at visit 1,413 it is 971,809,506 and the machine has made 984,710,219 steps. All 1,413 lists up to there were compared with a direct run (`c/events.c`). `c/pieces.c` runs
+the same map in C and prints the lists between the pieces.
+
+Every doubling of the visits makes the step count about 7.8 times as large, so the C run to 2^44 visits above stands for about 5·10^38 steps (estimated). None of this says that the machine never
+halts.
+
 ## Status
 
 Open; a halt now looks very unlikely (see "The complete rule list"). Kernel: the halting configurations, no halt in 10^4 steps (10^7 native), the travelling-0 rule `c_shift`,
@@ -234,11 +249,13 @@ would be needed.
 ```sh
 ./tmrun 1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF 3000000000 at C R 100000
 . /etc/profile.d/lean.sh && holdouts/1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF/lean/check.sh
+holdouts/1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF/lean/check_long.sh   # 6 minutes on four cores
 python3 holdouts/1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF/lean/rules.py > /tmp/Rules.lean   # regenerates Rules.lean
 cd holdouts/1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF
 gcc -O2 -o events c/events.c && gcc -O2 -o onestep c/onestep.c && gcc -O2 -o passrun c/passrun.c
 ./events 3000000000 > events.txt && python3 py/passmap.py check events.txt   # ~1 min
 python3 py/passmap.py test ./onestep && python3 py/passmap.py off ./onestep   # ~3 min
+gcc -O2 -o pieces c/pieces.c && ./pieces 4294967296 536870912                  # the pieces of lean/Long.lean, 100 seconds
 python3 py/passmap.py lean                                                    # the Lean definition against visit
 ./passrun 7e10                                                                # ~20 min; 1.1e12 takes 5.4 hours
 gcc -O3 -o em44 c/em44.c && ./em44 17592186044416                             # to 2^44 (~4 days); resumes from ./state.txt

@@ -347,10 +347,15 @@ proves that an accepted certificate gives `RS W -->* RS W'`. `from_blank` starts
 first restart with an empty packet), and `good_reach` gives the bound.
 
 `busycoq/parametric/emit_chain.py` writes the certificates from the round model of `py/round_check.py`. With 1,500 rounds
-(about 4 minutes; 400 rounds take 17 s) Coq proves `reaches`: **from blank tape the machine reaches, without halting, a
+(about 80 s; 400 rounds take 8 s) Coq proves `reaches`: **from blank tape the machine reaches, without halting, a
 restart whose packet spans more than 10^5653 cells.** The head moves one cell per step, so that is more than 10^5653
 steps with no halt. The bound grows only when a new level is born (400 rounds give 10^1516, and rounds 1,500 to 3,200
 all give 10^5653).
+
+Most of each certificate is "ladders", runs of the steps `SInc (4^j - 1); SEven` for j = j0, j0 - 1, ..., so a
+certificate writes a ladder as `L j0 m` and `Chain.v` expands it. The next jump of the bound comes at round 3,948
+(10^21296), but there the packet itself holds about 1.25 billion bits of run lengths, which Coq's binary numbers cannot
+hold in memory (over 13 GB just reaching it); getting there needs ladders stored symbolically in the packet as well.
 
 ## Pages
 

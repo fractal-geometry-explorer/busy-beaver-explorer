@@ -29,6 +29,13 @@ def pattern(toks):
     return tuple(P)
 
 
+def small(c):
+    """The count if it is a number below BIG (then the run is written as cells), else None."""
+    if not isinstance(c, dict):
+        return c if c < BIG else None
+    return c[-1] if len(c) == 1 and c[-1] < BIG else None
+
+
 def addf(f, g, m=1):
     """f + m*g, for forms {variable: coefficient}, the constant at -1."""
     r = dict(f)
@@ -41,6 +48,8 @@ def addf(f, g, m=1):
 
 class Local(Search):
     """`turns`: rules go to the next turn at the right (as in whole.py); otherwise to the next sweep, or `cap` steps."""
+
+    pin = False  # may a rule fix a large count?
 
     def __init__(s, m, turns=True, cap=100):
         super().__init__(m)
@@ -216,8 +225,12 @@ class Local(Search):
             new = []
             for k, w in l["D"][d]:
                 if k:
-                    new.append((w, cs[v]))
+                    c = cs[v]
                     v += 1
+                    if small(c) is None:
+                        new.append((w, c))
+                    else:
+                        new += list(w * small(c))
                 else:
                     new += list(w)
             S[d][cut[d] :] = new[::-1]
@@ -247,8 +260,9 @@ class Local(Search):
             except NeedConst as e:
                 k = e.args[0][0]
                 a, P = ab[k]
-                ab[k] = (count(k), 0) if e.args[1] or a + P > count(k) else (a + P, P)
-                if ab[k][0] > 2000:
+                more = P << tries // 16 if s.pin else P
+                ab[k] = (count(k), 0) if e.args[1] or a + more > count(k) else (a + more, P)
+                if ab[k][0] > 2000 and not s.pin:
                     return None
             except NeedDiv as e:
                 p, l = e.args
@@ -257,7 +271,10 @@ class Local(Search):
                     a, P = ab[k]
                     P2 = P * (p // gcd(b, p))
                     if P2 > 10**5:
-                        return None
+                        if not s.pin:
+                            return None
+                        ab[k] = (c, 0)
+                        continue
                     while a % P2 != c % P2:
                         a += P
                     ab[k] = (a, P2) if a <= c else (c, 0)
@@ -341,7 +358,9 @@ class Local(Search):
                 J = min(C, key=lambda f: (val(f), f[-1]))
                 for f in C:
                     if any(c > f.get(i, 0) for i, c in J.items() if i != -1):
-                        return None
+                        if not s.pin:
+                            return None
+                        raise NeedConst([i for i in J if i != -1], 1)
                     if J[-1] > f[-1]:
                         z = [i for i, c in f.items() if i != -1 and c > J.get(i, 0)]
                         if not z:
@@ -349,7 +368,7 @@ class Local(Search):
                         raise NeedConst(z, 0)
                 G = [addf(y, J, e) for y, e in zip(ys, l["d"])]
                 total = addf(total, J, l["st"][0])
-                steps.append((id, J))
+                steps.append((id, J, None))
             else:
 
                 def sub(f):
@@ -361,8 +380,11 @@ class Local(Search):
 
                 G = [sub(g) for g in l["G"]]
                 total = addf(total, sub(l["st"]))
-                steps.append((id, None))
-            s.put(dict(D=l["D"]), st, [len(st[0]), len(st[1])], G)
+                steps.append((id, None, X))
+            for f in G:
+                if len(f) > 1 and val(f) < BIG:  # it will be written as cells
+                    raise NeedConst([i for i in f if i != -1], 1)
+            s.put(l, st, [len(st[0]), len(st[1])], G)
             qq = l["q2"]
         order = [(d, k) for d in (0, 1) for k in range(take[d]) if (d, k) in ab]
         tup = lambda f: tuple([f[-1]] + [f.get(k, 0) for k in order])
@@ -376,7 +398,8 @@ class Local(Search):
             D=tuple(pattern(st[d][::-1]) for d in (0, 1)),
             G=G,
             st=tup(total),
-            seq=[(i, None if J is None else tup(J)) for i, J in steps],
+            seq=[(i, None if J is None else tup(J)) for i, J, _ in steps],
+            X=[None if X is None else [tup(f) for f in X] for i, J, X in steps],
         )
 
     # ---- the run

@@ -1,10 +1,10 @@
-import Dialogue
+import TM.Dialogue
 import Std.Data.HashMap
 
 /-!
 # Finding the dialogues of a half tape
 
-An unproved program that proposes the steps which `chain` (`Dialogue.lean`) then checks, so a mistake here can only make a
+An unproved program that proposes the steps which `chain` (`TM.Dialogue`) then checks, so a mistake here can only make a
 check fail.  It works through the blocks from the border on.  What a block enters behind itself is known, but the answers
 are not, so they are guessed from what happened before in the same place of a block with the same last six visits
 (`S.pred`).  The next block finds out whether a guess was right.  If not, the answer is put right in the list of the block
@@ -86,6 +86,7 @@ structure Lev (Q : Type) where
   ps : List (Piece Q) := []
   b : Nat := 0
   halt : Bool := false
+  stop : Option Nat := none
   deriving Inhabited
 
 structure S (Q : Type) where
@@ -93,6 +94,7 @@ structure S (Q : Type) where
   dflt : Array Q
   lev : Array (Lev Q)
   runs : Nat := 0
+  cap : Nat := 1000000000
 
 inductive Out (Q : Type) where
   | ok (l : Lev Q)
@@ -167,7 +169,7 @@ partial def copy (e : Env Q) (w : List (Letter Q)) (i : Nat) (b : Nat) (rd : Rd 
 partial def gen (e : Env Q) (b : Nat) (I : Runs Q) (rd : Rd Q) (h : UInt64) (seen : List (Seen Q)) (seg : List (Letter Q))
     (len ops : Nat) (out : Runs Q) (ps : List (Piece Q)) : FM Q (Out Q) := do
   match I with
-  | [] => return .ok ⟨out.reverse, ps.reverse, b, false⟩
+  | [] => return .ok ⟨out.reverse, ps.reverse, b, false, none⟩
   | (w, n) :: I' =>
     if n = 0 then gen e b I' rd h [] [] 0 ops out ps else
     let on := !(rd.cur.isEmpty && rd.runs.isEmpty)
@@ -193,7 +195,7 @@ partial def gen (e : Env Q) (b : Nat) (I : Runs Q) (rd : Rd Q) (h : UInt64) (see
     | some (i, r) => return .stop (ops + i) r (push 1000 out v 1).reverse
     | none =>
       match b' with
-      | none => return .ok ⟨(push 1000 out v 1).reverse, ps.reverse, b, true⟩
+      | none => return .ok ⟨(push 1000 out v 1).reverse, ps.reverse, b, true, none⟩
       | some b' =>
         gen e b' ((w, n - 1) :: I') rd h' (⟨b, h, sr, sc, n, rem, len⟩ :: seen) seg' len' (ops + w.length) (push 1000 out v 1)
           (⟨1, v, 1, b'⟩ :: ps)
@@ -215,13 +217,14 @@ partial def cutRuns (I : Runs Q) (q : Nat) (acc : Runs Q) : Runs Q × Option (Le
 mutual
 partial def adv (e : Env Q) (T : Array Nat) (I0 : Runs Q) (i : Nat) (src : Runs Q) : FM Q Bool := do
   let s0 ← get
+  if s0.runs > s0.cap then return false
   let I := if i = 0 then I0 else s0.lev[i - 1]!.out
   modify fun s => { s with runs := s.runs + 1 }
   match ← gen e (T.getD i 0) I (Rd.tidy ⟨[], src⟩) 0 [] [] 0 0 [] [] with
   | .ok l => modify fun s => { s with lev := s.lev.set! i l }; return true
   | .stop q r out =>
     if i = 0 then
-      modify fun s => { s with lev := s.lev.set! i ⟨out, [], 0, true⟩ }
+      modify fun s => { s with lev := s.lev.set! i ⟨out, [], 0, false, some q⟩ }
       return true
     if !(← mend e T I0 (i - 1) q r) then return false
     adv e T I0 i out
@@ -242,6 +245,14 @@ partial def findFrom (e : Env Q) (T : Array Nat) (I0 : Runs Q) (i : Nat) : FM Q 
 def propose (e : Env Q) (T : Array Nat) (I0 : Runs Q) (s : S Q) : List (List (Step Q)) × S Q :=
   let (_, s) := (findFrom e T I0 0).run { s with lev := #[], runs := 0 }
   (s.lev.toList.map fun l => l.ps.map fun p => ⟨p.g, p.v, p.m⟩, { s with lev := #[] })
+
+/-- The first letter of the dialogue that the tape answers differently, if any; `0` after a halt. -/
+def misses (e : Env Q) (I : Runs Q) (w : List Bool) (s : S Q) (cap : Nat) : Option (Option Nat) × S Q :=
+  let w := w ++ List.replicate (e.M - w.length % e.M) false
+  let T := (cut e.M w.length w).map (fun b => b.foldr (fun c n => 2 * n + c.toNat) 0)
+  let (_, s) := (findFrom e T.toArray I 0).run { s with lev := #[], runs := 0, cap }
+  let r := if s.runs > cap then none else some (if s.lev.any (·.halt) then some 0 else s.lev[0]!.stop)
+  (r, { s with lev := #[], cap := 1000000000 })
 
 /-- The cells of a block as a number, the first one lowest. -/
 def num (b : List Bool) : Nat := b.foldr (fun c n => 2 * n + c.toNat) 0

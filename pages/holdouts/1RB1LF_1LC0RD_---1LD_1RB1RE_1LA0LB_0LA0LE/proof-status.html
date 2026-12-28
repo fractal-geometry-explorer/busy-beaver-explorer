@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 3 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The macro words and the transfer phase are identified, and Lean proves the sweeps over <code>(10)^n</code>; the rule for a whole round is not known yet.</p>
+      <p><b>The question is open.</b> One long block at the right end grows by about 4/3 per round while it is re-encoded (ones, 100s, 10s), and on its left the tape is a list of numbers with fixed remainders mod 6 that each pass shifts by one place and doubles. Lean proves the six sweeps, the rule for one number for all sizes, that the big block keeps its length until a round ends, rows with several marks, and no halt in the first 10<sup>4,990</sup> steps (compiled evaluation of the checked accelerated simulator); accelerated runs that are not proved reach 6.6&middot;10<sup>27,877</sup> steps. Made-up lists with the right remainders never halted and redrawn copies of the real tapes ran 7.4 million decades of steps without a halt, but the rule for a whole round is not known, so the question is not yet reduced to a map.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">

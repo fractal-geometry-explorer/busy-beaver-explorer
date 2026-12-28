@@ -615,8 +615,8 @@ outcome; it depends on low digits of 2^k that are not known. Details:
 [`tools/trio/`](../../tools/trio/README.md#the-filling-again-with-a-model-of-the-joints-27-december-2026).
 
 **No unknown number was found that halts it at the filling.** With the real leading digits, only the count of looks modulo 54 is unknown in each width. `tools/trio/values.py` tried every
-remainder, from 6 widths before the filling to 7 after: 38,124 tapes, no halt. In 864 of them a short block forms behind the full one. What becomes of those is not known, so
-the question stays open. This is a search on a model, not a proof. Details:
+remainder, from 6 widths before the filling to 7 after: 38,124 tapes, no halt. In 864 of them a short block forms behind the full one. Run exactly, on 210 shortened tapes with nearly the real leading digits `trio.cpp` saw 1 short block; it filled again and the tape went back to its usual form, and none halted. So
+the question stays open, but the short blocks look harmless there. This is a search on a model, not a proof. Details:
 [`tools/trio/`](../../tools/trio/README.md#which-numbers-would-make-a-filling-halt-27-december-2026).
 
 ## Pages

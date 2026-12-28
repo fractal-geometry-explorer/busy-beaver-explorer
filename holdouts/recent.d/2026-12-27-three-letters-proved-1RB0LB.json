@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA: the three letters are proved",
+ "text": "Lean's kernel proves that whenever the head of this holdout stands on a new cell at the left end in state E, the rest of the tape is a word over 100, 1010 and 1110. The proof is a closed set of tapes with 485 situations; one side is an automaton that knows the letters, and the other side is computed from it exactly. Some such words halt, so the machine stays open.",
+ "rests": "Lean kernel (word_at_left_end)",
+ "machines": [
+  "1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA"
+ ]
+}

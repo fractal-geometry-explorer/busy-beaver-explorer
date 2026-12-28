@@ -172,6 +172,31 @@ Checks: `blocks.py rules` (1,499 of 1,500 random tapes agree, the other is a tin
 
 What is not proved is that hypothesis: that the run gets there (with no restart on the way that carries it past).
 
+## Can the passes be skipped? (27 December 2026)
+
+Short answer: not with any method found so far, but the prediction is local, and a full check of it would cost about
+4·10^14 cheap steps instead of 9·10^17 passes.
+
+**Following the run.** About 9·10^17 passes at 1.2·10^8 a second: about 240 core-years.
+
+**Entry states.** After a pass with odd p the state depends on N alone, so the run near a point X is fixed once it is known
+which pass first reaches N >= X. `c/window.c` follows the chain of even passes from every odd pass at N0 in [X - Y, X),
+collects the different states that first reach N >= X, and runs them all forward. At the halting event
+(N = 2,270,368,501,379,637,189, q = 3) with X 10^5, 10^7 and 10^9 below it (Y = 2,000 to 20,000) there are 6 entry states
+each time. They all fall together within 100 of X and reach the halting event with q = 3. The same program reproduces the two
+earlier restarts (N = 2,497,093 and 164,917,633,293,320). So the halt follows from two statements about the whole run, and
+from nothing else: (1) no chain of even passes after an odd pass jumps over a window of 2,000 (that needs about 1,000 even
+passes in a row; the longest seen in 10^9 passes is 30), and (2) no restart below the window carries the run past it.
+
+**Why the usual shortcuts fail.** A chain of even passes after an odd pass at N is fixed by the low bits of N.
+`c/tree.c` splits N by its bits until every chain is fixed: the number of open cases grows by a factor of 1.70 for each bit
+(measured from 19 to 34 bits; 7.2·10^7 open at 34 bits). Over the 61 bits of N up to the halting event, that is about
+1.3·10^14 open cases and 4·10^14 steps of the tree (35 ns each now, so about 150 core-days). This tree would prove
+statement (1) and list every possible restart for statement (2), which `c/window.c` could then settle one by one. Block
+jumps (the passes in a block of 2^K values of N depend on the block only through rare long chains) gain at most about 100
+times, as found on 26 December. The real part of the map contracts (that is why runs merge) but the 2-adic part expands
+by the same factor, so there is no closed form for many passes.
+
 ## Status
 
 **Open, predicted to halt.** Lean (`lean/check.sh`): `Halt.lean`: `last_restart_halts`, the last restart halts if the run reaches it (kernel); `Pass.lean`: `pass`, one whole pass in closed form for every size

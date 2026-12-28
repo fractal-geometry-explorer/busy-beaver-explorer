@@ -11,6 +11,17 @@ bbchallenge id 21606. One of the six-state holdouts whose halting from blank tap
 | E | 0RD | --- |
 | F | 1RA | 1RD |
 
+## A long run in Lean: no halt in 10^451 steps (27 December 2026)
+
+`lean/FarRun.lean` (`still_running`, `native_decide`, `lean/check_far.sh`, about 4 minutes) follows the run from blank tape. The
+tape is cut in front of the head, and the visits of the head to the right half and to the left half are two lists that answer
+each other. On this machine these lists are very short once repeated words are counted: after 10^7 steps the list at any
+place has at most about 170 letters. Where the visits at the cut repeat a word, all the copies are taken at once and each half
+is followed through its blocks of eight cells. The program is `tools/lean/TM/Duet.lean` with `TM/Dialogue.lean`, proved right
+for every machine (`farBlank_sound`, kernel); only the choice of the cuts and words is unproved, and a wrong choice can only make
+the check fail. The number of repetitions doubles about every two such jumps, and the time grows roughly like its exponent
+to the power 2.8.
+
 ## Status
 
 Open. Lean (kernel): the halting configurations and bounded runs (`lean/Blank.lean`); the halt from `B> 0 1 1` and 8 shift rules (`lean/Rules.lean`); 40 event rules for all sizes (`lean/Events.lean`). C: no halt in 20,000,000,000 steps.
@@ -53,6 +64,7 @@ Read the 40 rules as a macro machine (which numbers of the list the counter at t
 ```sh
 . /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD/lean/check.sh
+holdouts/1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD/lean/check_far.sh    # 10^451 steps, about 4 minutes
 gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD 20000000000
 gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c && ./ctxcount 1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD 1e9 B 3
 ```

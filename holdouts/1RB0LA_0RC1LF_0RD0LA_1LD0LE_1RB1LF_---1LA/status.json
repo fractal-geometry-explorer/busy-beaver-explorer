@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open, but the machine is now decoded.</b> The tape is a list of blocks of 1s, and every turn of the head is one of two moves on that list, computed block by block. Lean's kernel proves these rules for every list.",
   "<b>The right part splits off, and its signal is known.</b> From step 16,063 on the right end repeats every four turns. The blocks next to it settle too: they grow by the same stretch every 5,120 rounds and send the same row of moves to the left, 10,072 moves with 140 lone h moves in it, 67 to 74 moves apart. Lean's kernel proves this for any list further left. What is left is a list of 59 blocks under that signal: if the signal can be applied to it for ever, the machine never halts, and if a move ends in a halt, the machine halts.",
@@ -41,6 +41,18 @@
    "title": "The signal and 59 blocks decide the question",
    "text": "If the words of the signal can be applied one after another for ever to the 59 blocks left over at round 80, the machine never halts. If one of them ends in a halt, the machine halts.",
    "where": "<code>not_halts_of_signal</code>, <code>halts_of_signal_break</code>, <code>lean/Signal.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>16</sup> steps",
+   "text": "A fast program sends the whole row of moves of the signal through one block of the list after the other. Lean's kernel proves that what it computes is what the machine does. Run on 10,462,592 rounds by compiled evaluation (<code>native_decide</code>), it meets no halt. The trust is in Lean's compiler, on top of the kernel.",
+   "where": "<code>runs_of_check</code>, <code>lean/RowRun.lean</code>; <code>runs_e16</code>, <code>lean/RowFar.lean</code> (<code>lean/check_big.sh</code>, about 6 minutes, not in <code>check.sh</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "How many steps a round takes",
+   "text": "Round n of the list recursion takes at least 183 n machine steps, because its word of moves crosses n pairs of blocks 3 and each pair costs that much. So m rounds take at least about 92 m<sup>2</sup> steps.",
+   "where": "<code>split_count</code>, <code>rounds_count</code>, <code>lean/StepCount.lean</code>"
   },
   {
    "level": "kernel",
@@ -193,12 +205,6 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
-   "level": "native",
-   "title": "No halt in the first 10<sup>9</sup> steps",
-   "text": "A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
-  },
-  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>9</sup> steps",
    "text": "The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 31,638 cells have been visited and 24,079 of them hold a 1.",
@@ -268,6 +274,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/lean/check.sh",
+  "holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/lean/check_big.sh   # no halt in 10^16 steps, about 6 minutes",
   "g++ -O2 -o leftlist holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/leftlist.cpp && ./leftlist 1500 check && ./leftlist 65536   # about 40 s",
   "g++ -O2 -std=c++17 -o signal holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/signal.cpp && ./signal 8192   # about 20 s; ./signal 40000 takes about 6 minutes",
   "g++ -O2 -std=c++17 -o drift holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/drift.cpp && ./drift 1000   # about 15 s; ./drift 5000 gives the 25,602,512 rounds in about 3 minutes, ./drift 5000 800076 dense also the weights in about 5 minutes",
@@ -301,7 +308,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>9</sup> steps",
+    "value": "10<sup>16</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
    },
    {
@@ -410,7 +417,7 @@
    }
   ]
  },
- "summary": "The tape is a list of short blocks of 1s, and the run is a short recursion on that list. The right part settles into an exact repeat and sends the left part a repeating signal: a long row of one move with a lone second move about every 72. Lone moves that arrive close together could end the run, but the lists of the real run seem protected against that. Open. No end in 25.6 million rounds.",
+ "summary": "The tape is a list of short blocks of 1s, and the run is a short recursion on that list. The right part settles into an exact repeat and sends the left part a repeating signal: a long row of one move with a lone second move about every 72. Lone moves that arrive close together could end the run, but the lists of the real run seem protected against that. Open. No end in 25.6 million rounds. Lean proves no halt in the first 10^16 steps.",
  "family": "chaotic two-sided bouncer, short runs",
  "decision": "open"
 }

@@ -107,3 +107,11 @@ the window during it are not proved. See `LAP_COUNTER.md` sections 7 and 8.
 `lean/Untouched.lean` (kernel, written by `tools/haltside/lean_cert.py`): `halt_untouched`, if the run from blank tape halts, the
 head is then on a cell it has never visited, with untouched tape all the way to the right. How often the head reaches that end is in
 [HALT_SIDE.md](../HALT_SIDE.md).
+
+## No halt in the first 10⁴¹ steps (27 December 2026)
+
+`lean/LongBound.lean`: `no_halt_far`, the run from blank tape does not halt in the first 10⁴¹ steps (`native_decide`, about 7 minutes; run `lean/check_long.sh`).
+The program behind it is proved right in Lean: `lean/SymRuns.lean` runs any machine on runs with lengths a + b·i + c·j, for all i and j at once;
+`lean/WindowLaps.lean` counts how many laps the carry stays in the window at the right end; `lean/LongRun.lean` puts them together and takes a whole
+regime in one jump. Changes of regime are run through lap by lap, so the argument of section 4 of `LAP_COUNTER.md` about shortened runs is not needed.
+This does not decide the machine.

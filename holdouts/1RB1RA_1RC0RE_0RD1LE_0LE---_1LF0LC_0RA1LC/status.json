@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The tape is made of the six-cell word <code>010111</code> in its rotations. The crossing moves of A and B over it are proved in Lean. On the left, the word is cut by single 1s into runs whose lengths are 2<sup>k</sup> &minus; 1 in 99.6% of samples, so two equal runs and the 1 between them make the next size, as in a binary carry. How the runs are created and merged is not proved, and the halting transition (D reading a 1) is not ruled out."
+  "<b>The question is open.</b> The tape is the six-cell word 010111 in its rotations, cut by single 1s into runs whose lengths are almost always 2<sup>k</sup> &minus; 1, which fronts double (m to 2m + 1) like a binary carry. Lean proves the crossing rules, 25 consecutive trips over run lists of any length, that the machine halts only if B meets 0 0 1, and that a halt needs two neighbouring 2s in the word of run lengths at some earlier time; the run from blank tape has not shown one in 300 million trips, and Lean proves no halt in the first 10<sup>13</sup> steps (compiled evaluation). A proof is hard: words of the shape the run uses can halt when the distances between fronts are tuned (one such tape halts after 1.8&middot;10<sup>10</sup> steps), so it needs a law for those distances in the real run. Parked as Collatz-like."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -249,7 +249,7 @@
    }
   ]
  },
- "summary": "The left side is the six-cell word 010111 repeated, cut into runs whose lengths are almost always 2^k − 1 and that merge in pairs (127 + 1 + 127 = 255), a binary-carry-like structure, swept by a bouncer. Accelerated run: no halt in 1.76e14 steps.",
+ "summary": "The left side is the six-cell word 010111 repeated, cut into runs whose lengths are almost always 2^k − 1 and that fronts double (m to 2m + 1), a binary-carry-like structure swept by a bouncer. Lean: a halt needs two neighbouring 2s in the run-length word; no halt in 10^13 steps. Tuned tapes of the same shape do halt.",
  "family": "bouncer with binary-carry runs of a periodic word",
  "decision": "open"
 }

@@ -45,3 +45,27 @@ for f in sigreal sigall closure2; do g++ -O2 -o $f $f.cpp; done
 ./closure2 triples24.aut 16 24 all12.txt shapes24.txt
 python3 $A/signals.py 4 2 > aut2; python3 fallback.py triples24.aut aut2 > fb.aut; ./closure2 fb.aut 16 24 all12.txt shapes24.txt   # halts
 ```
+
+## Every cut at once (27 December 2026)
+
+The lists above come from the run. Here the list is computed instead, for all cuts together, so that a closed result would be a proof. For a cut keep the last K signals; for a block of N cells keep its
+cells, the last K signals at both of its ends, and the side the head is on. A block may be entered with any signal that the list allows after the last K, and what it sends out is added to the list. Every cut is the end of one
+block and the start of another, so by induction on time a list that stops growing without a halt would prove that the machine never halts. `allcuts.cpp` does this for any machine, starting from blank tape.
+
+It does not work here. For this table started as `1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA`:
+
+| what a signal tells | settings | result |
+|---|---|---|
+| state and direction | N = 3 to 12, K = 5 to 12 | a block halts in every run that finished; 648 to 1.6 million block states by then |
+| also the number of visited cells left of the cut, up to 24 (`allcuts_dist.cpp`) | N = 4 to 16, K = 2 to 7 | the same, 18,514 to 5.5 million block states |
+
+The rest of the settings up to K = 16 ran out of time or memory. A longer memory only makes the false halt come later, and the number of states grows by about a factor of 4 for each further signal. So traffic between neighbouring blocks, remembered for a few
+crossings, does not carry the condition that keeps the machine from halting; it must come from further away or from longer ago.
+
+The same program on the 444 machines that were open on this site, with N,K = 2,3 / 3,4 / 4,5 / 2,6 / 6,4 / 3,8 / 8,5 / 4,8 / 12,3: none closes. As a check, on 6,000 random six-state machines it closed 3,920 with a run of more than 3,000 steps
+and none of the 2,080 that halt within 3,000 steps.
+
+```sh
+g++ -O2 -o allcuts allcuts.cpp && ./allcuts 1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA 8 5 6000000        # MACHINE N K MAXSTATES
+g++ -O2 -o allcuts_dist allcuts_dist.cpp && ./allcuts_dist 1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA 8 4 24 9000000
+```

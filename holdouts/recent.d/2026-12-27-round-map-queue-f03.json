@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Two open machines are followed for 10^82,480,000 steps in Lean",
+ "text": "The open machines 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB--- and 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- follow the same map on two counters as 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---, from another start. Lean now proves this map from their tables and runs 600,000 rounds of it, more than 10^82,480,000 steps, without a halt (10^301,029 before). Both stay open.",
+ "rests": "checked by Lean with compiled evaluation",
+ "machines": [
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---",
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---"
+ ]
+}

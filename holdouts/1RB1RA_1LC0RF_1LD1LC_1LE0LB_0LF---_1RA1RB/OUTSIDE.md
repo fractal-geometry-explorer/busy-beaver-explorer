@@ -159,4 +159,4 @@ stepPlus_FwdF_cons
 ## Used here
 
 - DeepMind's map ran here for 201,326,591 macro steps (60 seconds, 25 December 2026), no halt (`tools/outside/runs.json`).
-- Deepest run in our ledger: 10^13.0 steps (trusted).
+- Deepest run in our ledger: 10^15.0 steps (native).

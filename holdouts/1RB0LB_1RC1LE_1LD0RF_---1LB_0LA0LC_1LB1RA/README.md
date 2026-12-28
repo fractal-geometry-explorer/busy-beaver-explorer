@@ -29,7 +29,7 @@ The machine halts only when D reads a 0; D is entered from C reading a 0, so `0 
 
 ## What is open, next steps
 
-The question itself; no macro structure for the defects is known.
+The question itself. The tape is a word over three letters with drifting walls (section of 27 December); how a wall moves is not known as a rule.
 
 **Later**: set aside after the first pass.
 
@@ -106,3 +106,67 @@ seconds of trials for each D; no trial halted). "Agree" compares the end with ev
 - The exact method that settled `1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA` does not carry over. There every pass crosses the whole irregular
   part, so a pass is one map on words. Here the head turns back at irregular places in the middle: on a tape of 15,220 cells it turned more than 200
   times (each time after more than 40 cells) between two visits to the left end, at places that wander like a random walk.
+
+## The tape is a word over three letters (27 December 2026, `c/letters.cpp`)
+
+At every long-round visit of the head to a new left cell (state E; 12,054 visits, 10^9 steps, all checked; proved for all visits in the next section) the whole tape is a word over
+
+| letter | cells |
+|---|---|
+| a | `100` |
+| B | `1010` |
+| c | `1110` |
+
+and ends in `101` (once each in `1` and `111`, at the start of the run). So `10` never stands alone, and what looked like a soup of defects is an ordinary word such as
+`aacaaBcaaaaaacaaaaBc…`. Random words of letters on a blank tape keep this shape too (4,500 visits, three words), as long as they do not halt; many random words do halt, at the left end.
+
+**Walls.** Between B and c the letter a comes almost always in runs of even length. A run of odd length is a wall. On tapes of 6,000 random cells
+with no, one and two walls put in by hand:
+
+* a wall drifts to the left end by about 1 to 1.5 cells per visit (counted from the left end, which itself moves 3 cells);
+* new walls come up near the right end only;
+* their number also goes down at times, so walls can cancel (not looked at one by one).
+
+The real run had 13 walls after 2,000 visits, 37 after 8,000 and 41 after 12,000.
+
+**Why the left end repeats.** Its order (section of 25 December) is bounded by the walls that stay with it: at distances 47, 108 and 153 cells from the end
+on every 2,000th visit from 2,000 to 12,000, often with a fourth near 310 to 330. The fifth and later ones come and go. Between visits 2,000 and
+40,000 (1.1·10^10 steps) the word at the left end agreed with the one 64 visits earlier on at least 297 cells each time, and on up to 3,036.
+
+**How well the walls protect it** (`c/left_windows.cpp`). Keep D cells of the real left end, put 200 cells of random letters behind them, follow 100 visits, and look at the first
+31 cells whenever the head leaves them to the right. In the real run there are 4 such windows (with the state).
+
+| D | trials | trials with a new window | halts before that |
+|---|---|---|---|
+| 24 | 17,814 | 2,559 | 0 |
+| 30 | 14,809 | 43 | 0 |
+| 40 | 62,654 | 8 | 0 |
+| 60 | 55,697 | 4 | 0 |
+| 90 | 52,314 | 0 | 0 |
+| 130 | 48,197 | 0 | 0 |
+
+So words of letters disturb the end far less than the random cells of the earlier tables, but there is no depth from which four windows are provably all: at 60 cells the end can still be broken.
+A proof by a closed set of left windows therefore fails here too, and has to say which walls can arrive one after another. The picture is that of
+`1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB`: walls that drift to the left end, with contents that behave like coin flips.
+
+**Next.** Find the rule by which a wall moves.
+
+```sh
+g++ -O2 -o letters holdouts/1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA/c/letters.cpp && ./letters 1e9 2000 && ./letters random 1 1500
+g++ -O2 -o left_windows holdouts/1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA/c/left_windows.cpp && ./left_windows 60 200 45 60
+```
+
+## The letters are proved (27 December 2026, `lean/Letters.lean`)
+
+Lean's kernel proves, for every step from the fifth on:
+
+* `word_at_left_end`: whenever the head is in state E on a 0 with only blank cells to the left, the cells right of it are a word over `100`, `1010`, `1110`, then `101`, `111`
+  or `1`, then blank tape.
+* `halt_at_left_end`: a halt comes only in state D with only blank cells to the left. This was known (`lean/Untouched.lean`); here it follows from the same set.
+
+**How the set was found** (`py/letters_set.py`). The cells right of the head are read from the far end by an automaton that knows the letters, lets up to 4 cells near the
+head fit no letter yet, and remembers the last 3 cells (51 states). For a fixed automaton on one side, the cells that can stand on the other side form a regular language, which a
+saturation computes exactly, as for pushdown systems. It has 15 states here. The set has 485 situations and is closed; its only halt is the one at the left end.
+
+**What it does not do.** The set allows every word of letters, and some words halt (`BB`, `aB`). Remembering more of the cells next to the head (up to 26 were tried) does not
+exclude the halt.
