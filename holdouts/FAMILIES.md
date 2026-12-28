@@ -21,6 +21,7 @@ Each family now also shows three things read from today's files:
 |---|---|---|---|---|---|---|---|
 | 1 | **[R01](#r01-base-5-marker-counter-on-one-five-state-core-f05-45-machines)** Base-5 marker counter on one five-state core (F05) | 45 | proof 45 | pair 20 · orbit 9 | none | one drift invariant on the shared core (same-run step done: 40 machines, 24 questions) | low |
 | 2 | **[R02](#r02-clock-and-word-a-block-grows-in-doubling-time-while-a-word-map-runs-2k-times-8-machines)** Clock and word: a block grows in doubling time while a word map runs 2^k times | 8 | proof 7 · decode 1 | orbit 7 | 2 on 5 | automaton invariant for the word map P alone, plus the clock lemma in Lean | medium |
+| 2 | **[R02](#r02-clock-and-word-a-block-grows-in-doubling-time-while-a-word-map-runs-2k-times-12-machines)** Clock and word: a block grows in doubling time while a word map runs 2^k times | 12 | proof 12 | orbit 11 | 1 on 4 | automaton invariant for the word map P alone, plus the clock lemma in Lean | medium |
 | 3 | **[R03](#r03-blocks-of-10s-split-by-01100-one-table-core-with-cursors-that-triple-blocks-15-machines)** Blocks of 10s split by 01100: one table core with cursors that triple blocks | 15 | proof 15 | lemma 1 · nearly 1 | 1 on 6 | shared Lean library for the core, then exact block-list runs to hunt halts | medium |
 | 4 | **[R04](#r04-base-4-counters-with-countdown-timers-skelet-1-like-13-machines)** Base-4 counters with countdown timers (Skelet 1-like) | 13 | model 4 · proof 8 · decode 1 | lemma 2 · orbit 4 · nearly 2 | 2 on 3 | halt hunting with exact odometer jumps (PR 83 / 89 method) | medium-high for halts |
 | 5 | **[R05](#r05-cellular-automaton-sweeps-running-parity-and-sierpinski-triangles-9-machines)** Cellular-automaton sweeps: running parity and Sierpinski triangles | 9 | neither 1 · proof 8 | lemma 3 · orbit 1 | 1 on 1 | prove each sweep is one CA step; closed form by Lucas' theorem for the parity pair | medium for the parity pair, low for the others |
@@ -51,7 +52,7 @@ In all: routes hunt 16 · neither 50 · model 36 · proof 280 · decode 57 · no
 
 R00, the outside proofs awaiting compilation, is empty: Compiled on 21 and 22 November 2026 (`tools/coq/busycoq/prs-43-68`): every machine proof in PRs 43 to 68 compiles, including PR 60's 836 native_compute jobs, and all 34 machines moved to decided.
 
-In all: routes hunt 16 · neither 50 · model 39 · proof 284 · decode 57 · none 4; on the board 242 (lemma 45 · pair 22 · orbit 163 · nearly 12); 78 machines have a thread.
+In all: routes hunt 16 · neither 50 · model 39 · proof 285 · decode 56 · none 4; on the board 242 (lemma 45 · pair 22 · orbit 163 · nearly 12); 77 machines have a thread.
 
 ## Recommended next attacks
 
@@ -61,7 +62,7 @@ Read from the columns above (9 December 2026); these point at gaps, they are not
 - **Cheap machines with no thread:** 60 machines are on the `lemma` or `pair` tier of the board or on route `verify` or `hunt` and have no thread (F01 10, F03 4, F07 2, F09 1, F10 1, F11 8, R01 20, R05 3, R12 4, R15 7); they are listed in the next section.
 - **Halt hunts:** 16 machines are on route `verify` or `hunt`; 5 of them have a thread.
 - **Structural lemmas:** 45 machines are on the `lemma` tier; 18 of them have a thread.
-- **Decode first:** 57 machines have no random model yet (route `decode`), 10 of them with a thread; the residual F families hold most of them.
+- **Decode first:** 56 machines have no random model yet (route `decode`), 9 of them with a thread; the residual F families hold most of them.
 
 ## Cheap machines with no thread
 
@@ -203,6 +204,7 @@ On the `lemma` or `pair` tier of the board, or on route `verify` or `hunt`, and 
 **Odds.** medium: the remaining question is one finite-state map per machine, not a counter race; the three DeepMind cryptids are the least likely.
 
 **Now (9 December 2026).** Routes: proof 7 · decode 1. Board: orbit 7. Threads: Prove the last clock-and-word maps; Decode deep tapes of G11 and G12 machines.
+**Now (9 December 2026).** Routes: proof 12. Board: orbit 11. Threads: Prove the last clock-and-word maps.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
@@ -213,7 +215,7 @@ On the `lemma` or `pair` tier of the board, or on route `verify` or `hunt`, and 
 | [`1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---`](1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---/README.md) | open | Shift-overflow counter | T45 (3) | F02 | proof | orbit | DeepMind: cryptid |
 | [`1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---`](1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---/README.md) | open | Shift-overflow counter | T45 (3) | F02 | proof | orbit | DeepMind: cryptid |
 | [`1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---`](1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---/README.md) | open | Shift-overflow counter | T65 (2) | F02 | proof | orbit | thread: Prove the last clock-and-word maps |
-| [`1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB`](1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/README.md) | open | Shift-overflow counter | - | F03 | decode | - | thread: Decode deep tapes of G11 and G12 machines |
+| [`1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB`](1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/README.md) | open | Shift-overflow counter | - | F03 | proof | - |  |
 
 ### R03. Blocks of 10s split by 01100: one table core with cursors that triple blocks (15 machines)
 
