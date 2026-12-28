@@ -14,7 +14,6 @@ WHERE = "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lea
 WHERE_TREE = "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code>"
 WHERE_SYM = "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/SymFact.lean</code>, <code>tools/lean/TM/SymRun.lean</code>"
 WHERE_FLAT = "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/FlatRun.lean</code>"
-
 WHERE_CHUNK = "<code>tools/lean/far/Chunks.lean</code>, <code>tools/lean/TM/ChunkRun.lean</code>"
 
 
@@ -79,8 +78,7 @@ def reach(c):
 
 
 def inject(j, r):
-    c = [x for x in j["claims"] if x.get("where") not in (WHERE, WHERE_TREE, WHERE_SYM, WHERE_FLAT)]
-    c = [x for x in j["claims"] if x.get("where") not in (WHERE, WHERE_TREE, WHERE_SYM, WHERE_CHUNK)]
+    c = [x for x in j["claims"] if x.get("where") not in (WHERE, WHERE_TREE, WHERE_SYM, WHERE_FLAT, WHERE_CHUNK)]
     if max(map(reach, c)) >= int(r["e"]):
         j["claims"] = c
         return

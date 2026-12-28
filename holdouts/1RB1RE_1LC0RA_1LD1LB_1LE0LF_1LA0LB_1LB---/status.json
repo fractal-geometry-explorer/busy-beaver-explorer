@@ -54,12 +54,6 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>11</sup> steps",
-   "text": "A run on blocks of 12 cells in one array, changed in place, about 10<sup>9</sup> steps a second. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/FlatRun.lean</code>"
-  },
-  {
-   "level": "native",
    "title": "No halt in the first 10<sup>10</sup> steps",
    "text": "This machine is the table of <code>1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---</code> started in state B, step for step (<code>steps_tw</code>, <code>init_eq</code>). That table is proved to run 10<sup>10</sup> steps from there without a halt, by a game of fourteen rules with proved step counts.",
    "where": "<code>longB</code>, <code>holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/lean/LongB.lean</code>; <code>lean/Twin.lean</code>"
