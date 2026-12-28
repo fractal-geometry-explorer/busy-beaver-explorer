@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, but it is now a question about a small explicit map.</b> Lean (kernel) proves every kind of macro step the run takes: the six regular steps, the anomalies and all 26 cases of the collision. They are assembled into one function, the <em>macro map</em>, which sends a word-and-counter configuration to the next one, and Lean proves: if the macro map can be applied for ever starting from the configuration reached at step 27, the machine never halts. The map goes through 10<sup>8</sup> macro steps without failing (Lean, compiled evaluation; this is more than 1.7&middot;10<sup>9</sup> machine steps) and through 300 anomalies and collisions in the accelerated simulation (about 2<sup>1248</sup> machine steps). A proof that it never fails would need to control the low binary digits of the counter at every anomaly; they behave like random bits, and we found no way to do that. <b>Update, 7 December.</b> The low-digit question now has an exact form. Lean follows two numbers through every step of <code>astep</code>: the word's number N(W) and the counter's value up to the first misaligned gap. The invariant found for 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE--- holds here from step 27, rules out a lost race, and fails at exactly one kind of configuration: a one-block word whose counter is its top bit alone (value 2<sup>B&minus;1</sup> for a word of B bits). So the machine never halts unless the orbit of the map hits that exact power of two at an anomaly. What is left is a Collatz-like question about the orbit.</p>
+      <p><b>The question is open, but it is now a question about a small explicit map.</b> Lean (kernel) proves every kind of macro step the run takes: the six regular steps, the anomalies and all 26 cases of the collision. They are assembled into one function, the <em>macro map</em>, which sends a word-and-counter configuration to the next one, and Lean proves: if the macro map can be applied for ever starting from the configuration reached at step 27, the machine never halts. The map goes through 10<sup>8</sup> macro steps without failing (Lean, compiled evaluation; this is more than 1.7&middot;10<sup>9</sup> machine steps) and through 300 anomalies and collisions in the accelerated simulation (about 2<sup>1248</sup> machine steps). A proof that it never fails would need to control the low binary digits of the counter at every anomaly; they behave like random bits, and we found no way to do that. <b>Update, 7 December.</b> The low-digit question now has an exact form. Lean follows two numbers through every step of <code>astep</code>: the word's number N(W) and the counter's value up to the first misaligned gap. The invariant found for 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE--- holds here from step 27, rules out a lost race, and fails at exactly one kind of configuration: a one-block word whose counter is its top bit alone (value 2<sup>B&minus;1</sup> for a word of B bits). So the machine never halts unless the orbit of the map hits that exact power of two at an anomaly. What is left is a Collatz-like question about the orbit. <b>28 December.</b> Lean proves that the machine does not halt in its first 10<sup>300,000,000</sup> steps.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -175,6 +175,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Two numbers decide the race: the word's number N(W) (the &phi; steps left before the word is a single block; a regular Q-step lowers it by 2) and the counter's value up to its first misaligned gap (a regular Q-step raises it by 1), with their bit counts. The invariant <code>J</code> of 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE--- on these numbers holds at step 27, rules out a lost race, and is kept by every step of <code>astep</code> except at one configuration: a one-block word <code>[2a+2]</code> whose counter is its low part <code>a</code> alone, with no gaps (counter value exactly 2<sup>B&minus;1</sup> for a word of B bits). Every collision of this machine appends blocks to the word, and one bound covers them all: the appended blocks outweigh the part of the counter that the collision leaves by at least two bits (<code>N_D</code>, checked row by row of the collision table). The anomaly <code>[1, x]</code> with a one-unit counter writes <code>5 :: fresh x</code> and keeps the counter aligned (<code>J_anu5</code>). Hence: if the orbit of <code>astep</code> from step 27 never reaches such a configuration, the machine never halts.</p>
         <p class="where"><code>J</code>, <code>J_notlost</code>, <code>J_step</code>, <code>not_halts_of_no_pow</code>, <code>lean/Cascade.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The round map: two counters, and non-halting reduced to it</h3>
+        <p>The tape is read as two binary counters around the head in state B. Z(L, v) has a left counter of L digits at 0 and the right counter at v. Whenever the function <code>rnd</code> gives (L', v'), the machine goes from Z(L, v) to Z(L', v'). The blank-tape run is at Z(1, 2) after 38 steps, so if the rounds never stop the machine never halts. Whether they ever stop is open.</p>
+        <p class="where"><code>rnd_spec</code>, <code>lean/RoundMap.lean</code>; <code>not_halts_of_rounds</code>, <code>lean/RoundMapCheck.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -187,6 +192,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>10<sup>8</sup> macro steps without a failure</h3>
         <p>The macro map is applied 10<sup>8</sup> times from the step-27 configuration by compiled evaluation and never fails; with the theorem above the machine does not halt in its first 1,700,000,027 steps (the true count is larger: 17 is only the shortest macro step).</p>
         <p class="where"><code>arun_native</code>, <code>blank_runs_macro</code>, <code>lean/Bound.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 2<sup>997,000,000</sup> steps (more than 10<sup>300,000,000</sup>)</h3>
+        <p>99,000,000 rounds of the round map. The right counter is kept as its lowest digits and the list of the gaps between the 1s above them, so a round costs a few operations however long the counter is. Compiled code, 4 minutes. It says nothing about later steps.</p>
+        <p class="where"><code>far_queue_native</code>, <code>lean/QueueRun.lean</code> (<code>lean/check_queue.sh</code>); <code>lean/Queue.lean</code>; <code>tools/lean/TM/GapQueue.lean</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 2<sup>290,000</sup> steps (more than 10<sup>87,298</sup>)</h3>
@@ -288,6 +298,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/lean/check.sh
 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/lean/check_long.sh      # 24 minutes
+holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/lean/check_queue.sh      # 10^300,000,000 steps, 4 minutes
 python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/validate.py events 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC--- 2e10
 python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/hyb.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC--- 300
 python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/phases.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC--- 300
