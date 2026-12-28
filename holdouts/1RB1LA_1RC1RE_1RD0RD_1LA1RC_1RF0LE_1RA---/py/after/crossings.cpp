@@ -1,4 +1,4 @@
-// Tests the assumption Hands2 of lean/GrownAns.lean cell by cell.
+// Tests cell by cell what lean/GrownLevels.lean proves (`Hands`): the last two words of a digit that has become a stock let more packets through.
 //   python3 erased_runs.py levels all.txt mcerts.txt fcerts.txt > levels.txt
 //   g++ -O2 -o crossings crossings.cpp && ./crossings levels.txt 60 3000 60
 // Behind each new level stands its string S and then a made-up counter of eight digits with K, 4K, 16K words u, and 4K words for the others.  After t packets (100 to T) this tape is put behind two words u and the marker
