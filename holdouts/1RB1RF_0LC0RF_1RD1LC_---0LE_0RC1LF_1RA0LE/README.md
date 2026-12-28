@@ -208,6 +208,21 @@ landing on y odd at x >= 16 (2*10^13; sum of 1/x 118.1), the 16 even values 0 < 
 tenfold growth of x, as before, so each further tenfold of x (about 1000-fold in steps, 10 times the rules) is worth
 about a quarter of an expected hit.
 
+## The hunt past 2*10^14 rules, and a faster program (28 December 2026)
+
+`c/tentfast.c` went on to **2*10^14 rules** (10 December 2026): no halt; the tape there is B(36780592201878, 393105454255902).
+
+`c/tent36.cpp` goes on from this tape and takes 36 rules at once. In n = 2x + y and d = 2x - y a word of folds and doubles is one affine map, and its small
+constants depend only on the word and on the parities of n and y. The word is read off the binary digits of (n + d) / 2n. A wrong digit needs a small
+|d| on the way, and then the tape after the 36 rules has |d| very close to n; those rounds (about 2 in 100) are taken again in smaller steps,
+so every tape near the middle is met rule by rule. About 2*10^9 rules a second, 3.5 times `tentfast`; it does not count machine steps.
+
+Checks: from 2*10^14 rules it gives the tape of rule-by-rule steps after 10^10 more rules; from B(1, 0) it gives the same near-middle tapes as `rounds.c`
+up to rule 5*10^7; from 60 tapes found by going back up to 1,500 rules from a halting tape it reports the halt at the right rule.
+
+The run is the longrun job `1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE-tent36-hunt`, up to 9*10^14 rules. At 0.26 expected hits per tenfold that stretch is worth about 0.17.
+(`./tent36 36780592201878 393105454255902 200000000000000 200010000000000`.)
+
 ## Halting copies against merging copies (27 November)
 
 The halt estimate of [`halt-hunt-ranking-nov26.md`](../recent-proofs/halt-hunt-ranking-nov26.md) predicted about 340

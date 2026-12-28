@@ -169,6 +169,12 @@
    "where": "<code>c/rounds.c</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 2&middot;10<sup>14</sup> rules",
+   "text": "The rules of the rule form, many at a time from a table: no halt up to B(36780592201878, 393105454255902). <code>c/tent36.cpp</code> goes on from there with 36 rules at once, about 2&middot;10<sup>9</sup> a second. It agrees with rule-by-rule steps over 10<sup>10</sup> rules and finds 60 of 60 test halts.",
+   "where": "<code>c/tentfast.c</code>, <code>c/tent36.cpp</code>"
+  },
+  {
    "level": "kernel",
    "title": "Three tapes lead to one, and one tape leads to the halt",
    "text": "For the rule map of the rule form: B(2a + 2, 2c) is the next tape of B(a + c, 2a), of B(a + c + 1, 2a &minus; 1) and of B(a, 2a + 2c + 3); a tape with y odd has exactly one tape before it; no rule leads to an odd x except into B(2x + 1, 0); and the only tape before the halting tape B(x&prime;, 2x&prime; + 1) is B(x, 6x + 8) with x&prime; = 2x + 2. This is why different starts run into the same orbit. As for the tent map entry, the map is transcribed from <code>py/rules.py</code>.",
