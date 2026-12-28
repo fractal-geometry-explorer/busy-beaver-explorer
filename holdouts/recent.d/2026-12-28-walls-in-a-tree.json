@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "bound",
+ "title": "No halt in 10^20,000 steps for three wall counters, by carries that wait in a tree",
+ "text": "The walls of these machines are the digits of a counter. A run proved in Lean keeps them in a balanced tree and lets carries wait there, so it touches few walls at each event. It proves no halt in 10^20,000 steps (10^2000 before) for 1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC, 1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD and 1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC. All three stay open.",
+ "rests": "Lean: the method by the kernel, the three runs by compiled code (native_decide)",
+ "machines": [
+  "1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC",
+  "1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD",
+  "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC"
+ ]
+}
