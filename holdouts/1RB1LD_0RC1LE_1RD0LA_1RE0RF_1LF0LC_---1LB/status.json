@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 27 December 2026.",
+ "asof": "Status as of 28 December 2026.",
  "verdict": [
   "<b>The question is open.</b> One round of a phase is proved in Lean for all sizes (<code>round</code> in <code>lean/Rules.lean</code>), and so are half a round for any left part and three shift rules. The whole run is known as a map on block sizes, checked against the machine but not proved here. In every run the left end stays in 26 situations from which it cannot halt directly; why it does is not proved."
  ],
@@ -45,6 +45,12 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>100,000</sup> steps, in Lean",
+   "text": "The map on block sizes is proved for the machine. The run follows it with the large numbers left open, checks each loop once for all numbers, and remembers it. The proof of the method is by the kernel, the run itself by compiled code.",
+   "where": "<code>no_halt_far</code>, <code>lean/BlockLong.lean</code>, checked by <code>lean/check_blocks.sh</code>"
   },
   {
    "level": "native",
@@ -213,6 +219,7 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/lean/check.sh",
   "holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/lean/check_big.sh      # 10^1500 steps, about 2 minutes",
+  "holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/lean/check_blocks.sh      # 10^100000 steps, about 3 minutes",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB 1000000000",
   "PYTHONPATH=tools/py python3 holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/py/gen_rules.py   # rewrites lean/Rules.lean",
   "gcc -O2 -o tok holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/c/tok.c && ./tok 1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB 100000000 at A L b=1111110,c=111110 1000000",
