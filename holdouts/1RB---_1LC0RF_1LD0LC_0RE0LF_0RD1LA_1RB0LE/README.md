@@ -13,7 +13,7 @@ bbchallenge id 30773.
 
 ## Status
 
-**Open.** No halt in the first 6.98·10^40 steps: Lean proves the present counter to its end, 57,868,270,494,902,623,468 sweeps, and gives the exact tape there (section "The present counter, proved to its end"). A bouncer between a growing block and a wall of exactly 1,573 cells that is a counter. The counter is now decoded (section "The digit carry rule"): 46 digits of 25 cells, 15 trips of the head per sweep, and a carry table of 73 entries that reproduces every sweep to 2·10^10 steps; Lean proves that this table never needs an entry it does not have. Carries reach each further digit 3/8 as often, so they reach the end of the wall only after about 10^38 steps. What comes next has been computed, not proved (section "What happens when the counter fills up"): a slower counter takes over, and still near 7·10^40 steps a countdown of the whole block begins. How that ends is the open question. It shares its halting question with 1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC, proved in Lean (section "One halting question for two machines").
+**Open.** No halt in the first 10^82 steps, proved in Lean: the present counter to its end (57,868,270,494,902,623,468 sweeps, section "The present counter, proved to its end"), the slower counter after it, and twelve rounds of the countdown that follows (section "The slower counter and twelve rounds of the countdown, proved"). A bouncer between a growing block and a wall of exactly 1,573 cells that is a counter. The counter is now decoded (section "The digit carry rule"): 46 digits of 25 cells, 15 trips of the head per sweep, and a carry table of 73 entries that reproduces every sweep to 2·10^10 steps; Lean proves that this table never needs an entry it does not have. Carries reach each further digit 3/8 as often, so they reach the end of the wall only after about 10^38 steps. What comes next was computed first (section "What happens when the counter fills up") and is now proved: a slower counter takes over, and still near 7·10^40 steps a countdown of the whole block begins. How that countdown ends is the open question. It shares its halting question with 1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC, proved in Lean (section "One halting question for two machines").
 
 ## What it does
 
@@ -310,11 +310,41 @@ The same sweep numbers had been computed before from the 73-entry table, for the
 57,868,270,494,902,623,468 words when `H` changes. The two computations agree, and what was conditional there ("if the
 table is right") is now proved. The sister's README also follows the slower counter that comes next, by computation.
 
-**What is not proved:** anything after `wEnd`. The question stays open.
+What follows `wEnd` is the subject of the next section.
 
     python3 py/epochs.py table     # the two signals on the 32 digits, from the machine
     python3 py/epochs.py run       # the 14 epochs, under a second
     python3 py/epochs.py check     # the arithmetic against 5,880 walls of the machine
+
+## The slower counter and twelve rounds of the countdown, proved (28 December 2026)
+
+Cut the tape at a cell that the head crosses again and again. For a very long time the crossings repeat: the head goes in
+and comes back in the same few states. As long as they do, each side of the cut can be followed alone, and both only have
+to keep to the same conversation. `tools/lean/TM/Talk.lean` does that for any machine, with its proof, and
+follows a side through 2^270 exchanges in minutes. It cuts the side into short stretches, guesses how each answers the one
+before it, and remembers what a stretch does with a word; the words are trees with shared parts, so a word of 2^270
+letters is small.
+
+* **The slower counter.** Behind `wEnd` every sweep says F, D, B to the wall and hears E, F, C. The wall keeps to that for
+  150,828,617,395,233,317 sweeps (`slow_wall`, `lean/Start.lean`).
+* **The start of the countdown.** The next sweep goes another way. For every length of the block the head crosses it twice and turns
+  `(01101)^n` into `(10100)^n` (`cross_block`). `start`: the run from blank tape comes, after more than 6.98·10^40 steps, to the
+  explicit tape `c0`, with a block of 58,019,099,112,297,856,786 words. The two earlier computations gave the same number.
+* **The rounds.** A round is about half a million plain steps, then N exchanges of one repeated conversation, up to the first exchange
+  that differs. `lean/Rounds1.lean` to `Rounds3.lean` prove twelve of them, with 2^43 to 2^274 exchanges. The 601 block words next
+  to the wall are known cells and the head does not come to the others.
+* **`no_halt`** (`lean/Far.lean`): no halt from blank tape in the first 10^82 steps. The run is then at the tape `c12`, after at least
+  3.6·10^82 steps.
+
+The same program in C++ (`tools/signal/duo.cpp`) finds the rounds. It was run on for 56 rounds (up to 2^382 exchanges in one round,
+about 10^115) without a halt; this part is computed, not proved. It is a third computation of the countdown, after the two on
+the page of 1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC. A round is cut where the program finds a good place, so its rounds are
+not the same as the rounds counted there.
+
+**What is not proved:** anything after `c12`, and above all how the countdown ends. The question stays open.
+
+    lean/check_far.sh                                    # the rounds and no_halt, about 12 minutes on three cores
+    g++ -O2 -o duo ../../tools/signal/duo.cpp && mkdir work && python3 py/talk.py ./duo work    # writes the rounds again
 
 ## Pages
 
@@ -325,6 +355,7 @@ table is right") is now proved. The sister's README also follows the slower coun
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/lean/check.sh
+holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/lean/check_far.sh     # no halt in 10^82 steps, about 12 minutes
 python3 holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/py/farend.py check                    # far_B by simulation, k = 0..4
 python3 holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/py/rightend.py check                  # the 32 configurations of RightEnd.lean
 python3 holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/py/carry.py trips 300                   # the carry table, trip by trip against the machine

@@ -241,6 +241,10 @@ build "$HERE" TM/Signal.lean
 # TM.Cascade (a half line driven by a long word, in short stretches) is imported directly too.
 echo "== tools/lean/TM/Cascade.lean"
 build "$HERE" TM/Cascade.lean
+# TM.SharedWord (long words as trees with shared parts) and TM.Talk (two sides of a cut, each followed alone through a long conversation).
+echo "== tools/lean/TM/SharedWord.lean, Talk.lean"
+build "$HERE" TM/SharedWord.lean
+build "$HERE" TM/Talk.lean
 # TM.FewStarts (few starts halt when each number has few numbers before it) is imported directly too.
 echo "== tools/lean/TM/FewStarts.lean"
 build "$HERE" TM/FewStarts.lean

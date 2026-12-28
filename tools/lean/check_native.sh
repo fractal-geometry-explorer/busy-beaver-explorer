@@ -68,6 +68,7 @@ if (cd "$DIR" && grep -q "^import TM.RightMemo" $MODS); then cc "$HERE" TM/Right
 if (cd "$DIR" && grep -q "^import TM.FlatRun" $MODS); then cc "$HERE" TM/FlatRun.lean TM_FlatRun; fi
 if (cd "$DIR" && grep -q "^import TM.Signal" $MODS); then cc "$HERE" TM/Signal.lean TM_Signal; fi
 if (cd "$DIR" && grep -q "^import TM.Cascade" $MODS); then cc "$HERE" TM/Cascade.lean TM_Cascade; fi
+if (cd "$DIR" && grep -q "^import TM.Talk" $MODS); then for f in Signal Cascade SharedWord Talk; do cc "$HERE" "TM/$f.lean" "TM_$f"; done; fi
 if (cd "$DIR" && grep -q "^import TM.Tiling" $MODS); then cc "$HERE" TM/Tiling.lean TM_Tiling; fi
 if (cd "$DIR" && grep -q "^import TM.DigitWord" $MODS); then cc "$HERE" TM/DigitWord.lean TM_DigitWord; fi
 if (cd "$DIR" && grep -q "^import TM.BlockQueue" $MODS); then cc "$HERE" TM/BlockQueue.lean TM_BlockQueue; fi
