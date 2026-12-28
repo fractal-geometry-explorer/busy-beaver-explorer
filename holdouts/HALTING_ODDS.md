@@ -309,7 +309,7 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | decode first | [`1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---`](1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC`](1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/README.md) | no model yet | unknown | unknown | medium |
 | decode first | [`1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---`](1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/README.md) | no model yet | unknown | unknown | low |
-| decode first | [`1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB`](1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB/README.md) | no model yet | unknown | unknown | low |
+| decode first | [`1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB`](1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB/README.md) | 1: halts, proved in Lean here (28 December 2026) | decided | n/a | high |
 | decode first | [`1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA`](1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB`](1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB/README.md) | no model yet | unknown | unknown | medium |
 | decode first | [`1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB`](1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/README.md) | no model yet | unknown | unknown | low |

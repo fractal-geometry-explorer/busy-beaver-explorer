@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "halts",
+ "title": "1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB halts",
+ "text": "Its head returns to the blank end of the tape a number of times that has 18,559 digits, and the next pass halts. The evaluator that follows the run calls itself on tails of the tape; it is proved in Lean, and the run is cut into 16 parts that Lean checks one by one. The same table started in another state is the machine that busycoq's Return436.v showed to halt.",
+ "rests": "Lean with native_decide (16 evaluations of compiled code); a C++ program finds the same count",
+ "machines": [
+  "1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB"
+ ]
+}

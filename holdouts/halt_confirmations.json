@@ -209,6 +209,18 @@
     "holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c/omegafast.cpp",
     "holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c/plainhalt.cpp"
    ]
+  },
+  "1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB": {
+   "kind": "proof",
+   "text": "Lean theorem halts : HaltsFromBlank (28 December 2026). Kernel-checked lemmas (one return of the head to the blank end is a map that acts on every tail of the tape; the evaluator that calls itself on tails is sound) reduce the halt to 16 closed statements evaluated by compiled Lean code (native_decide): 15 stretches of the run and the last one, which ends in the halt after a number of returns with 18,559 digits. c/returns.cpp finds the same count.",
+   "where": [
+    "holdouts/1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB/lean/Returns.lean",
+    "holdouts/1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB/lean/halt/run.sh",
+    "holdouts/1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB/lean/halt/parts.sh",
+    "holdouts/1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB/lean/halt/chain.py",
+    "holdouts/1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB/lean/halt/returns.txt",
+    "holdouts/1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB/c/returns.cpp"
+   ]
   }
  },
  "odds": {}
