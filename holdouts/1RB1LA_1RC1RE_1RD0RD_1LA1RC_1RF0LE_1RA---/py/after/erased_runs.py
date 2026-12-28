@@ -21,6 +21,8 @@
     python3 erased_runs.py hands nodes.txt      -- the levels of lean/GrownLevels.lean: writes lean/GrownNodesDefs.lean, GrownNodes1.lean ... GrownNodes.lean
     python3 gap_tape.py erased > erased.txt ; lean --run hand_levels.lean tape erased.txt 11 > cells.txt ; python3 erased_runs.py string erased.txt > string.txt ; lean --run long_strings.lean more string.txt > cert.txt
     python3 erased_runs.py seed string.txt cert.txt > seed.txt ; lean --run hand_levels.lean seed.txt 0 1 > new.txt ; python3 erased_runs.py erased cells.txt string.txt cert.txt new.txt nodes.txt    -- writes lean/GrownErasedCells.lean
+    python3 gap_tape.py used > used.txt ; python3 erased_runs.py used_one used.txt > one.txt ; lean --run long_strings.lean one.txt > cert.txt
+    python3 erased_runs.py used_ask used.txt cert.txt > ask.txt ; lean --run hand_levels.lean tape ask.txt 5 > cells.txt ; python3 erased_runs.py used used.txt cert.txt cells.txt    -- writes lean/GrownUsedCells.lean
     python3 erased_runs.py levels all.txt mcerts.txt fcerts.txt > levels.txt    -- for crossings.cpp
 """
 import json,os,re,sys
@@ -43,13 +45,13 @@ def split(file):
 def meet(v): return f"⟨{v[0]}, {v[1]}, {bs(v[2])}⟩"
 def erc(c): return f"⟨{bs(c[0])}, {prog(c[1])}, {bs(c[2])}, {bs(c[3])}, {'true' if c[4][0]=='1' else 'false'}, {bs(c[4][1:])}, {bs(c[5])}, {meet(c[6])}, {meet(c[7])}⟩"
 def ten(t): return f"⟨{bs(t[0])}, {prog(t[1])}, {t[2]}, {bs(t[3])}, {prog(t[4])}, {t[5]}⟩"
-def one(c): return f"⟨{bs(c[0])}, {prog(c[1])}, {c[2]}, {bs(c[3])}, {bs(c[4])}, {c[5]}, {ten(c[6])}⟩"
+def one_run(c): return f"⟨{bs(c[0])}, {prog(c[1])}, {c[2]}, {bs(c[3])}, {bs(c[4])}, {c[5]}, {ten(c[6])}⟩"
 def write(file):
     lists={'erasedNext':{},'erasedOne':{},'erasedTwo':{}}
     for l in open(file):
         if ',null]' in l: continue
         x=json.loads(l); name='erasedTwo' if x[1]==2 else 'erasedNext' if x[2] else 'erasedOne'
-        t=f"⟨{erc(x[3])},\n{one(x[4])}⟩" if x[2] else erc(x[3])
+        t=f"⟨{erc(x[3])},\n{one_run(x[4])}⟩" if x[2] else erc(x[3])
         lists[name].setdefault(t,[]).append(x[0])
     print('''import Erased
 
@@ -132,7 +134,7 @@ def grown(file):
         t=f"/-- Gap {x[0]}. -/\ndef grow{n} : GrowC :=\n{c}\n"
         t+=f"theorem grow{n}_ok : (grow{n}.ok && grow{n}.fine) = true := by decide +kernel\n"
         t+=f"theorem grow{n}_slow : (slowP {ps[0]} grow{n}.v0.C && slowP {ps[1]} grow{n}.v1.C) = true := by decide +kernel\n"
-        if x[13]: t+=wrap(f"def next{n} : OneC := {one(x[13])}")+f"\ntheorem next{n}_ok : nextOk grow{n} next{n} = true := by decide +kernel\n"
+        if x[13]: t+=wrap(f"def next{n} : OneC := {one_run(x[13])}")+f"\ntheorem next{n}_ok : nextOk grow{n} next{n} = true := by decide +kernel\n"
         kinds.append((t,ps,x[0],bool(x[13])))
     fix=lambda t:re.sub(r"\bil(\d+)\b",r"ig\1",re.sub(r"\bml(\d+)\b",r"mg\1",t))
     N=range(len(kinds))
@@ -732,4 +734,45 @@ def erased(file,segfile,cert,new,old):
     done='Written by `py/after/gap_tape.py`, `py/after/long_strings.lean`, `py/after/hand_levels.lean` and `py/after/erased_runs.py`; Lean checks every step.  The theorems are in GrownErased.lean.'
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../lean/GrownErasedCells.lean'),'w') as f: f.write(header(['GrownCounter','GrownTwice'],'A real gap where a packet erases a run',map(fix,body)).replace('WRITTEN',done))
     print(len(mine),'new levels,',k,'steps, gain',g,',',len(top),'digits')
-{'split':split,'write':write,'grown':grown,'segs':segs,'more':more,'last':last,'first':first,'between':between,'levels':levels,'seeds':seeds,'below':below,'answers':answers,'hands':hands,'row':row,'string':string,'seed':seed,'erased':erased}[sys.argv[1]](*sys.argv[2:])
+def used_parts(file,cert):
+    """The certificate for the run that is used up, the rounds that it lasts, and the string that is left then"""
+    g=open(file).readline().split(); n,G=int(g[1]),g[3]; c=json.loads(open(cert).readline())[-1]; e,b,(_,_,a,A,_,p)=c[2],c[5],c[6]
+    k,x=divmod(n-e-3,2); assert x==0 and G.startswith('010')
+    r,j=divmod(k-b-a,p); return n,G,c,r,j,A+'10'*j+'1'*6+G[3:]
+def used_one(file):
+    """The string at the gap of `gap_tape.py used`, for long_strings.lean"""
+    _,n,F,_=open(file).readline().split(); assert F.startswith('1111111101'); print(1,'110101'+F[10:],n,0)
+def used_ask(file,cert):
+    """The questions for hand_levels.lean: the string that is left (q), the digits up to the repeated words, the last digits (u)"""
+    L=[l.split() for l in open(file)]; k=next(i for i,l in enumerate(L) if l[0]=='p'); I=L[k][2]
+    print('q',used_parts(file,cert)[-1])
+    for l in L[1:k-1]: print(*l)
+    print(*L[k-1])
+    for l in L[k+3:]: print(*l)
+def used(file,cert,cells):
+    """GrownUsedCells.lean"""
+    L=[l.split() for l in open(file)]; k=next(i for i,l in enumerate(L) if l[0]=='p'); I,J=L[k],L[k+1]
+    n,G,c,r,j,S=used_parts(file,cert); X=[json.loads(l) for l in open(cells)]; q,X=X[0][1],X[1:]; top,X=X[:k-2],X[k-2:]; d,X=X[0],X[1:]; assert q[0]==S and d[0]=='u' and [y[2] for y in top+[d]]==[3,2,3,3,3,2,3]
+    defs=[]; names={}; name,st,pr,ls,cell=namer(names,defs); mark=lambda M: name('nm','Mark',mk(M)); ink=lambda t: name('nj','List Bool',bs(t))
+    # the digits that the four blocks show when they have become stocks (computed from the numbers; GrownUsed.lean proves them)
+    last=[3,0,2,1]; cells_=[f"/-- Digit {i+1} shows {a} when it has become a stock. -/\ndef usC{i+1} : Cell := {cell(y[5][a])}" for i,(y,a) in enumerate(zip(top,last))]
+    def piece(y): return [f".lev {mark(y[3])} {y[2]} {y[1]-1}"]+[f".ink {ink(t)} {m-1}" for t,m in y[4]]
+    l=X[-1]; assert l[2]==0
+    lists=[f"/-- The string at the gap, and the packets that take words from the run. -/\ndef usO : OneC :=\n  {one_run(c)}",
+        f"/-- The run. -/\ndef usN : Nat := {n}\n/-- So many rounds use it up. -/\ndef usR : Nat := {r}\n/-- This much of it is left. -/\ndef usJ : Nat := {j}",
+        f"/-- The string behind the run, without its first three cells. -/\ndef usG : List Bool := {bs(G[3:])}",
+        f"/-- What is left when the run is used up: it turns the digit behind it into a stock. -/\ndef usQ : SlowC :=\n  ⟨{bs(q[0])}, {prog(q[1])}, {q[2]}, {bs(q[3])}, {bs(q[4])}, {q[5]}, {bs(q[6])}, {lops(q[7])}⟩",
+        "/-- The markers of the seven digits, their words (less one), and the inert strings between them. -/"]
+    lists+=[f"def usM{i+1} : Mark := {mark(y[3])}\ndef usN{i+1} : Nat := {y[1]-1}" for i,y in enumerate(top+[d])]+[f"def usI{i+1} : List (List Bool × Nat) := [{', '.join(f'({ink(t)}, {m-1})' for t,m in y[4])}]" for i,y in enumerate(top)]
+    lists+=cells_+[
+        f"/-- The first repeated word is an inert string. -/\ndef usI : List Bool := {bs(I[2][6:])}\ndef usIn : Nat := {I[1]}",
+        f"/-- The second one, with the cells in front of it and behind it. -/\ndef usK : List Seg := [.lit (uL ++ (usI ++ {bs(J[3])})), .cop ({bs(J[2])}) 0, .lit ({bs(L[k+2][2])})]\ndef usKn : Nat := {J[1]}",
+        "/-- The digits behind the repeated words. -/\ndef usMore : List Piece := ["+", ".join(p for y in X[:-1] for p in piece(y))+"]",
+        f"/-- The last digit that is needed: its marker and its words. -/\ndef usLm : Mark := {mark(l[3])}\ndef usLn : Nat := {l[1]}"]
+    fix=lambda t:re.sub(r"\bn([a-z])(\d+)\b",r"u\1\2",re.sub(r"\b([im])l(\d+)\b",r"\1u\2",t))
+    w2=lambda t:"\n".join(wrap(l) for l in t.split("\n"))
+    body=["/-! Strings and programs -/"]+[w2(t) for t in mdef+idef+defs]+["/-! The tape -/"]+[w2(t) for t in lists]
+    done='Written by `py/after/gap_tape.py`, `py/after/long_strings.lean`, `py/after/hand_levels.lean` and `py/after/erased_runs.py`; Lean checks every step.  The theorems are in GrownUsed.lean.'
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../lean/GrownUsedCells.lean'),'w') as f: f.write(header(['GrownCounter','GapCopies','LongString'],'A real gap where the packets use up a run of ones',map(fix,body)).replace('WRITTEN',done))
+    print(len(top)+1,'digits,',len(X),'digits behind the repeated words')
+{'split':split,'write':write,'grown':grown,'segs':segs,'more':more,'last':last,'first':first,'between':between,'levels':levels,'seeds':seeds,'below':below,'answers':answers,'hands':hands,'row':row,'string':string,'seed':seed,'erased':erased,'used_one':used_one,'used_ask':used_ask,'used':used}[sys.argv[1]](*sys.argv[2:])

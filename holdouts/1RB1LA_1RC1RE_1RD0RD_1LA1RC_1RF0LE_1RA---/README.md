@@ -783,10 +783,20 @@ At seven of the gaps on the way, the last string in front of the gap has a run o
 |---|---|
 | 7.8 * 10^23 | erases it (`erased_gap`, proved) |
 | 1.3 * 10^31 | hits it but does not erase it; open |
-| 3.3 * 10^33 | hits it but does not erase it. Six packets take seven words `10` from it (`long_strings.lean`), so the 8.3 * 10^32 cells are used up after about 43% of the gap; what comes then is open |
+| 3.3 * 10^33 | hits it but does not erase it. Six packets take seven words `10` from it, so it is used up after about 43% of the gap. All packets of the gap come back (`used_gap`, proved, see below) |
 | 2.0 * 10^29, 2.1 * 10^32, 1.3 * 10^34, 2.1 * 10^35 | open |
 
 No halt was seen. The new jump was compared with plain rounds of the same program (18 rounds, the same tape), and three small rows run by jumps give the same tape as cell by cell.
+
+**A real gap where the packets use up a run** (`lean/GrownUsedCells.lean`, `lean/GrownUsed.lean`). This is the gap of 3,334,772,781,347,271,668,133,484,410,895,423 cells from the table. Left of the string at the gap stand a run of 833,693,195,336,817,917,033,371,102,723,849 ones and a string of 318 cells. Then come seven digits (the first block has 3.3 * 10^31 words), 8.0 * 10^26 copies of a word of 48 cells, 4.1 * 10^29 copies of a word of 16 cells, and more digits.
+
+* `used_gap`, `used_steps`: all 8.3 * 10^32 packets of this gap come back. The machine does not halt until the head has reached the last three cells of the gap. The strings and all numbers are the real ones, and nothing is assumed about the row behind the next 46 digits.
+* `used_when`: the run is gone after 42 to 43% of the packets.
+* `us_stock`: what is left of the string then turns the first block into a new stock of 2.2 * 10^31 words. The stock has slow rounds; 59 of them are enough for the rest of the gap.
+* The 59 rounds send 125 packets over the stock to the digits behind it. The general rule for a row of digits (`row_hands`) counts the worst case of each digit and is too weak for seven digits. Here every digit is known exactly, so only the case that occurs has to be checked (`HandsAt`, `link`). Four digits become stocks one after the other, and the last one takes 124 crossings alone.
+* `second_word`: the 48-cell word hands every packet on. Of the 16-cell word five packets take two copies, and one of the five goes on to the digits behind. It is the loop of `lean/GapCopies.lean` again.
+
+As at the other gaps, the string is taken as it is after the first packet of the gap has gone over it. How the string beyond this gap looks when the head reaches it is not worked out.
 
 *Other gaps.* At a later gap of about 10^35 cells the row has 369 blocks outside the strings with stocks. They show 64 kinds of digits (a marker and the inert strings behind it), and one block has a string of another form. `cellOf` in `py/after/hand_levels.lean` finds certificates for 63 of the 64 kinds (computed, not kept). Every gap has its own counter, so there is no finite list for all of them.
 
