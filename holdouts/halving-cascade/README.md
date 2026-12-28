@@ -593,12 +593,16 @@ apart, 3,000 random words of threes gave no halt either; with gaps of 1 to 4 pai
 
 | machine | sweeps | steps, about |
 |---|---|---|
-| `1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC` | 2^32.8 | 2·10^20 |
-| `1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF` | 2^32.6 | 1.5·10^20 |
-| `1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---` | 2^32.2 | 9·10^19 |
-| `1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA` | 2^30 | 4·10^18 |
+| `1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC` | 2^34.4 | 2·10^21 |
+| `1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF` | 2^33.4 | 5·10^20 |
+| `1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---` | 2^34.3 | 1.6·10^21 |
+| `1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA` | 2^31.6 | 4·10^19 |
+| `1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF` | 2^33.5 | not worked out |
+| `1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC` | 2^31.9 | not worked out |
+| `1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF` | 2^31.7 | not worked out |
+| `1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE` | 2^29.6 | not worked out |
 
-The step counts come from 3.6 steps per sweep squared, measured at sweep 20,000. The runs go on. Checks of the program: on all nine machines the tapes of 16 sweeps up to sweep 9,000 are those of a direct run, for
+The step counts come from 3.6 steps per sweep squared, measured at sweep 20,000. The runs were stopped here on 27 December 2026. Checks of the program: on all nine machines the tapes of 16 sweeps up to sweep 9,000 are those of a direct run, for
 `1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC` those of 84 sweeps up to sweep 40,000; and at 10^15 steps the end of its tape is where the older simulator `raysim` has it.
 
 ## 16. A charge that no row of defects can remove (27 December 2026)

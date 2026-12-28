@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: what a packet does that erases a long run",
+ "text": "At 38 gaps of the old row the first packet that reaches a long run of cells erases it. Lean proves for the strings at 34 of them what this packet does, for blocks of any length: it fills the erased run with ordinary small trips on the string behind it, one for 4 cells, and then goes back. At 6 gaps Lean also proves that the next long run outlasts these trips. What the later packets do is not proved. The computation of the whole old row was repeated with the exact block lengths, and again no stock was used up early. The machine stays open.",
+ "rests": "Lean, kernel only (lean/Erased.lean, lean/ErasedRuns.lean); the list of strings is computed",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

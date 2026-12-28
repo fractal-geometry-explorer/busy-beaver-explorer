@@ -22,8 +22,8 @@ tape is then
 One sweep later it is the same with `n + 2` and a new region `R` that does not depend on `n`: the head crosses the
 block (`A> 11 -> 01 A>`), works in `R`, and comes home. Read in pairs aligned to the block (`a` = 01, `b` = 11), `R` is
 a string of `a` and `b` with a single 1 at the end; the cells next to the block change at nearly every visit, deeper
-ones more and more rarely (a chaotic counter: no independent digits were found, the depth reached by a sweep has a
-smooth geometric distribution).
+ones more and more rarely (no block of cells keeps its own count and the depth reached by a sweep has a smooth geometric
+distribution, but there is a finite rule: "The counter is a finite automaton" below).
 
 Two things can end this routine, and both need the head at the far end of `R`:
 
@@ -44,7 +44,7 @@ Events so far, after visits 3, 5, 7, 15, 91 (`R` = 209 cells) and **1,675,675,23
 So the machine does not halt in its first 8.4e18 steps, and the event that the earlier README called "the first point
 where it could halt" passed without a halt. The counter now has a reservoir of 3.35e9 cells to eat; at the measured
 rate (the deepest cell reached advances 6.5 to 11 cells each time the number of visits doubles) the next event is
-of the order of 2^(3e8) visits away. It cannot be simulated, and the counter is not regular enough to jump.
+of the order of 2^(3e8) visits away. It cannot be simulated, and no way to jump there is known.
 
 ## The visit frame in Lean (27 December 2026)
 
@@ -78,11 +78,51 @@ of about 2n.
 - `lean/Bound.lean`: the first visit comes after 5 steps (kernel); 400,000 visits by compiled evaluation
   (`native_decide`) give **no halt in the first 479,819,339,553 steps** (`no_halt_far`).
 
+## The counter is a finite automaton (27 December 2026)
+
+Earlier passes looked for blocks of cells that keep their own count, found none, and called the counter chaotic. It has a rule
+all the same, pair by pair. During one visit the head goes in and out of a pair several times; what the tape behind the pair
+sees is one of finitely many *processes*, and the pair and the process that comes in from the left decide the new pair and
+the process handed on. There are 8 processes:
+
+| process | on a = 01 | on b = 11 |
+|---|---|---|
+| 2 | b, 3 | a, 4 |
+| 3 | b, ends | a, 3 |
+| 4 | b, 5 | a, 4 |
+| 5 | b, 6 | a, 7 |
+| 6 | a, 3 | b, 3 |
+| 7 | a, 4 | b, 8 |
+| 8 | a, 7 | b, 9 |
+| 9 | b, 3 | a, 6 |
+
+(new pair, process handed on). A visit whose region starts with `a` keeps this `a` and sends process 2 into the rest; process 3 is
+plain adding of 1 (`b` becomes `a` and carries, `a` becomes `b` and ends the visit's walk), and only there does a walk end. So
+the region is a string of digits on which every visit does one walk of this automaton.
+
+- **Proved (kernel):** `lean/Auto.lean` has a checker that runs the machine on one pair between any two processes and a proof that
+  it is right; `lean/Table.lean` (written by `holdouts/1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC/py/gen_table.py`) is the table above, every line checked.
+  `visit_walk` (`lean/Fast.lean`): for any block of at least two pairs, any string of pairs starting with `a` and **any tape behind it**, if the
+  walk ends within the string, the visit ends as usual with one more pair in the block. So a halt or an event needs a walk that gets
+  through all the pairs: **neither can happen inside the tape**, which was open.
+- **What it does not give:** a bound on how long the reservoir lasts. A string of pairs chosen by an opponent lets walks through at
+  a steady rate (for example, process 7 in the table of `1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE` passes a string `bababa...` of any length unchanged), so the
+  exponential wait for the next event stays an estimate.
+
+### No halt in the first 10^27 steps
+
+The table for ten pairs at once (`look`) makes a visit cost about 10 nanoseconds (`run`, `toEvent`), up to the event at visit
+1,675,675,235. After it the region starts with a fresh reservoir. The first 40 pairs of it come back to where they were after 2^37
+visits, whatever is behind them, so `lean/Period.lean` computes once which processes they hand on in one period and replays that
+list on the rest: 134 periods, 18,416,819,765,248 visits after the event. A visit with n + 2 pairs in the block costs at least 6n steps, so
+V visits take at least 3V(V - 1) steps, here 1.01*10^27. `no_halt_power` (`lean/Far.lean`): **no halt in the first 10^27 steps**, by
+compiled evaluation (about two minutes, `lean/check_far.sh`). The programs are proved sound in the kernel.
+
 ## Status
 
-Open (cryptid-like: a chaotic counter, and a coin toss at each of an unbounded sequence of ever rarer events).
+Open (cryptid-like: a counter with a finite rule but no short cut, and a coin toss at each of an unbounded sequence of ever rarer events).
 
-- **Proved:** no halt in the first 479,819,339,553 steps (`native_decide`, `lean/Bound.lean`, above).
+- **Proved:** no halt in the first 10^27 steps (`native_decide`, `lean/Far.lean`), through the event at visit 1,675,675,235; a halt or an event only when a walk gets through all the pairs (kernel, above).
 - **Kernel / native_decide:** `lean/Blank.lean` (halting configurations; no halt in 10^4 / 10^7 steps).
 - **Computed (trusted):** `c/memosim.c`, an exact visit-level simulator (a window of 8 block cells and `R`, the rest of
   the block by formula, a memo table on the first P cells of `R`). Validation: `check` mode compares `n`, `R` and the
@@ -94,9 +134,6 @@ Open (cryptid-like: a chaotic counter, and a coin toss at each of an unbounded s
   but blank tape right of the head. With the last 21 or 41 cells of the true tail (`c/tail_event6.txt`) at the far
   end of a random region of 26 pairs, 123 and 132 of 400 runs halt at the first far-end contact (about a third). If the true events behave like these, the machine halts almost surely, but only
   after a number of steps far beyond any simulation.
-- **Not proved:** that a halt can only happen at the far end. The parity-window closed tape language that proves this
-  for 1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA1RF_---1RD (`py/fctl.py` there) allows halts in non-blank contexts for this
-  machine up to windows of 10 cells.
 - **Open:** whether some event halts.
 
 ```sh
@@ -127,9 +164,8 @@ TAIL=${T: -41} ./smallblock 1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE 26 400 5 1
 
 ## Next steps
 
-A decision needs either the counter's law (to say which far-end contacts halt) or luck at an event; the next event
-is out of reach. A proof that halts happen only at the far end (a closed language with a richer feature than parity)
-would at least make the picture rigorous.
+The counter's law is known now, but not a short cut through it that says which far-end contacts halt, and the next event
+is out of reach. A proved lower bound on how long a reservoir lasts would push the bound to a tower of exponents.
 
 ## Pages
 
@@ -140,4 +176,5 @@ would at least make the picture rigorous.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE/lean/check.sh
+holdouts/1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE/lean/check_far.sh      # the run to 10^27, about two minutes
 ```

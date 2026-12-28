@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "finding",
+ "title": "No halt in the first 10^20000 steps",
+ "text": "The proved rules for this machine's tape now drive a run in Lean: whole loops and all rounds of a pass are done in one move. From blank tape the machine does not halt in the first 10^20000 steps (before: 10^12). The run is evaluated by compiled code. Whether the machine ever halts stays open.",
+ "rests": "lean",
+ "machines": [
+  "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA"
+ ]
+}

@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and reduced exactly to a three-counter map.</b> Lean proves no halt in the first 10<sup>5,900</sup> steps (<code>no_halt_long</code>, <code>native_decide</code>, from exact step counts on the map). Every time the head turns left into D the tape is <code>X(a,b,c) = 1^a 0 (10)^b 1 D&gt; 0 1^c</code>, the same with <code>00</code> (Y), or <code>Z(a,c) = 1^a 0 D&gt; 0 1^c</code>. Lean proves the 20 rules that take each shape to the next, for all values, and (kernel only, <code>halts_iff</code> in <code>lean/Model.lean</code>) that the machine halts from blank tape exactly when the orbit of X(2,0,3) reaches some Z(a,2). That needs a run of the Y rule whose middle block empties exactly when the right block holds 3 ones: impossible by parity in the doubling stage of a round, a chance of about 1/N elsewhere. 2,000 rounds of the map (N about 10<sup>756</sup>, about 10<sup>1511</sup> steps) show no halt.</p>
+      <p><b>The question is open, and reduced exactly to a three-counter map.</b> Lean proves no halt in the first 10<sup>200,000</sup> steps (<code>no_halt_leaps</code>, <code>native_decide</code>, on the map). Every time the head turns left into D the tape is <code>X(a,b,c) = 1^a 0 (10)^b 1 D&gt; 0 1^c</code>, the same with <code>00</code> (Y), or <code>Z(a,c) = 1^a 0 D&gt; 0 1^c</code>. Lean proves the 20 rules that take each shape to the next, for all values, and (kernel only, <code>halts_iff</code> in <code>lean/Model.lean</code>) that the machine halts from blank tape exactly when the orbit of X(2,0,3) reaches some Z(a,2). That needs a run of the Y rule whose middle block empties exactly when the right block holds 3 ones: impossible by parity in the doubling stage of a round, a chance of about 1/N elsewhere. 2,000 rounds of the map (N about 10<sup>756</sup>, about 10<sup>1511</sup> steps) show no halt.</p>
       <p><b>Halting lengths are rare, and that is proved.</b> Of the starting lengths N below 2<sup>12,000</sup>, about the size reached in the 9,500-round run, fewer than one in 10<sup>1,400</sup> halts within 400 stages (Lean, kernel). Which kind the real lengths are stays unknown.</p>
     </div>
   </section>
@@ -157,6 +157,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>200,000</sup> steps</h3>
+        <p>Most turns of a round are doublings of the left block, about as many as the right block has binary digits. <code>leap</code> makes a row of them at once, so a round costs a few operations on long numbers. The counter map is followed from X(2,0,3) until c is larger than 10<sup>200,000</sup>; the tape then has that many ones in a row. Compiled code, 10 minutes. It says nothing about later steps.</p>
+        <p class="where"><code>no_halt_leaps</code>, <code>lean/LeapRun.lean</code> (<code>lean/check_leaps.sh</code>); <code>dbl_many</code>, <code>far_sound</code>, <code>lean/Leaps.lean</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 10<sup>5,900</sup> steps</h3>
@@ -228,6 +233,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/lean/check.sh
 holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/lean/check_long.sh      # 2·10^8 steps of the counter map with step counts: no halt in 10^5900 steps (compiled, about 10 minutes)
+holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/lean/check_leaps.sh      # 10^200,000 steps, 10 minutes
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD 1000000000
 PYTHONPATH=tools/py python3 holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/py/gen_rules.py     # regenerates lean/Rules.lean
 gcc -O2 -o /tmp/canon holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/c/canon.c &amp;&amp; /tmp/canon 11000000000 | python3 holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/py/orbit.py validate

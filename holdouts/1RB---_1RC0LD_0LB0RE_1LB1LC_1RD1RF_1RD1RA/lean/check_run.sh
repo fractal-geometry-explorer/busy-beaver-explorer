@@ -9,4 +9,4 @@ g++ -O2 -o "$T/run_trace" ../c/run_trace.cpp
 "$T/run_trace" 8437000000 6 > "$T/tr.txt"
 python3 ../py/run_chain.py "$T/tr.txt" . > /dev/null
 rm -rf "$T"
-../../../tools/lean/check.sh . Machine.lean Blank.lean BPieces.lean Blocks.lean VisitRules.lean MainLoop.lean Pass.lean Rounds.lean PassForm.lean Merge.lean RunLib.lean $(cat files.txt) RunLoops.lean
+../../../tools/lean/check.sh . Machine.lean Blank.lean BPieces.lean Blocks.lean VisitRules.lean MainLoop.lean Pass.lean Rounds.lean PassForm.lean Merge.lean AddBlock.lean RunLib.lean $(cat files.txt) RunLoops.lean

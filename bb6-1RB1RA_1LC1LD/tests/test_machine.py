@@ -359,5 +359,13 @@ class TestBlocks(unittest.TestCase):
         ls, n, S = twoblock.counted_run(8257, 8257, out=open(os.devnull, "w"))
         self.assertEqual((ls, n + 1, S), ([11866], 17246, 1000110302407))
 
+    def test_passes_cpp(self):
+        """c/passes.cpp, the map of lean/Fast.lean in C++, gives the same pass start and step as blank_reaches_1e12."""
+        out = os.path.join(tempfile.mkdtemp(), "passes")
+        subprocess.run(["g++", "-O2", "-o", out, os.path.join(ROOT, "c", "passes.cpp")], check=True)
+        got = subprocess.run([out, "8257"], check=True, capture_output=True, text=True).stdout.splitlines()[-1]
+        self.assertTrue(got.startswith("pass 8257 step 1000110302407 last 17246 blocks 1 "), got)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

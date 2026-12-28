@@ -102,6 +102,7 @@ holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/check_big.sh      # abou
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/check.sh
+holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/check_jump.sh   # 10^50,000,000 steps for the three machines, compiled code, 20 min
 gcc -O2 -o accel holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/c/accel.c && ./accel 1e16
 ```
 
@@ -212,13 +213,19 @@ python3 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/py/walk_lean.py machi
 g++ -O3 -march=native -o walkfast holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/c/walkfast.cpp && ./walkfast A 100000008    # also E, D; 5 to 10 minutes each, 3000000 takes 1 s
 ```
 
-## No halt in 10^250000 steps, in Lean (27 December 2026)
+## No halt in 10^50,000,000 steps, in Lean (27 December 2026)
 
 `lean/Walk.lean` now also bounds the steps: a round that ends in tail `Q h k` has made `k` sweeps whose lengths grow by 16
 steps each, so it takes at least `k * k` steps (`sw`, `Ok`, `orbit_lo`; kernel, every size). `lean/Far.lean` runs the walk with
-exact integers and turns the last `k` into a number of steps without a halt (`count_sound`, `count_sound1`, `count_sound2`:
-this machine and the two others with the table). `check_long.sh` (5 minutes, `native_decide`): 4,000,000 rounds for each of
-the three, 10^250000 steps. The time grows like the square of the number of rounds; the exponent grows by 0.065 a round.
+exact integers and turns the last `k` into a number of steps without a halt (`check_long.sh`, 5 minutes: 4,000,000 rounds, 10^250000 steps).
+
+`lean/Jump.lean` makes many rounds at once. A round looks at the last binary digit of `k` and at a few small numbers and either
+halves `k` or makes it 5/2 times larger, so the last K digits of `k` decide the next K rounds. `tools/lean/TM/FallWalk.lean` computes what K rounds do by
+halving K, with products of long numbers, and is proved for any walk of this kind, also when the number falls (`run_sound`). The
+length of the last segment of ones only matters while it is short, so the program keeps it up to 2^30 (`cap`).
+`check_jump.sh` (20 minutes, `native_decide`) follows this machine and the two others with the table until `k` has 25 million decimal digits:
+**no halt in the first 10^50,000,000 steps** (`blank_runs_jump`, `blank_runs_jump1`, `blank_runs_jump2`). This passes the 100,000,008 rounds
+(10^(9.6 * 10^6) steps) of `c/walkfast.cpp`. It says nothing about later steps.
 
 ## How rarely the walk falls back (27 December 2026)
 

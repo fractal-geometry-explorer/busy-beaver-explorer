@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: long strings last longer than their gap, for blocks of any length",
+ "text": "When a block of the old row is erased, it leaves a long run of equal cells left of a gap. Lean proves for 27 kinds of strings in front of such a run that the run is not used up before the gap is full, for every block of 1,000 words or more. In the computed row these strings stand at 195 of the 254 gaps with a long run. At 38 gaps the first packet that reaches the run erases it instead, and 21 gaps have too short or unknown cycles. The machine stays open.",
+ "rests": "Lean, kernel only (lean/LongString.lean, lean/LongStrings.lean); the list of strings and the size of the gaps are computed",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

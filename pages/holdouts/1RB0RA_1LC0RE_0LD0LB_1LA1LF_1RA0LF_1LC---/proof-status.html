@@ -301,9 +301,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/short_contexts.cpp</code>, <code>c/hunt.cpp</code>, <code>c/rule_set.cpp</code></p>
       </div>
       <div class="card">
-        <h3>A simple rule for runs that get short</h3>
-        <p>Rule: in a trip, a run of 8 or more cells gets short only if the run to its left has 8 or more cells and the run to its right does not have exactly 2. A search over 15 million tapes with up to 22 runs under this rule finds no halt, and the last run never gets below 4 cells. With only one half of the rule there is a halt. The real run keeps the rule in its first 538,836,992 trips (121,711,241 runs tested). Other tapes with only long runs broke it 16 times in 5 million cases, with 5 or 6 cells on the left. With at least 5 cells on the left in place of 8, all cases fit and the search still finds no halt (8.7 million tapes). Not proved: that the corrected rule always holds, and that no tape under it halts.</p>
-        <p class="where"><code>c/hunt.cpp</code> (<code>NEXT</code>), <code>c/short_contexts.cpp</code>, <code>c/long_starts.cpp</code>, <code>py/trip_check.py</code></p>
+        <h3>A simple rule for short runs does not exclude a halt</h3>
+        <p>Rule: in a trip, a run of 8 or more cells gets short only if the run to its left has 8 or more cells and the run to its right does not have exactly 2. The real run keeps it in its first 538,836,992 trips. But the rule does not exclude a halt: if long lengths may change between trips (same remainder mod 4), there is a way from the first tape to a halt with 4,297,848 trips in which only 11 runs get short, all allowed by the rule. A second program replays it cell by cell. So a proof must use the real lengths.</p>
+        <p class="where"><code>c/hunt.cpp</code> (<code>NEXT</code>), <code>c/short_contexts.cpp</code>, <code>c/halt_way.c</code>, <code>data/halt_way</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "negative",
+ "title": "1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA: a normal form in which most of the run is free, but reading it is not",
+ "text": "Most of this machine's run repeats one map on a stack of numbers. That map can be undone, so every stack has a unique short form in which repeating the map costs nothing. A halt depends on single numbers in the stack, though, and reading one off the short form takes about as much work as the run itself. So this gives no faster way to hunt for a halt. The machine stays open.",
+ "rests": "hand argument and Python (py/normalform.py)",
+ "machines": []
+}

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "A map on a stack of blocks followed as a walk on one number: no halt in 10^50,000,000 steps, proved in Lean",
+ "text": "1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA is a proved map on a number and a stack of blocks. Between two states with an empty stack every block is a multiple of the same unread digits plus a small number, so the blocks can be kept in the state of a walk on one number, and the library for such walks does many rounds at once. No halt in the first 10^50,000,000 steps from blank tape; before, Lean had 10^300,000. The machine stays open.",
+ "rests": "Lean with native_decide (no_halt_jump)",
+ "machines": [
+  "1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA"
+ ]
+}

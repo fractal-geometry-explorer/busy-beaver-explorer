@@ -90,6 +90,11 @@ steps of `J` total more than 10^5900 machine steps, so the machine does not halt
 proved bound was 10^289). The totals have 423, 1,346 and 4,267 digits after 10^6, 10^7 and 10^8 steps of `J` (the
 same in Python).
 
+**No halt in 10^200,000 steps** (27 December 2026, `lean/Leaps.lean`, `lean/LeapRun.lean`). Most turns of a round are doublings, `(a, 0, c)` to
+`(2a + 8, 0, c - a - 6)`, about as many as c has binary digits. `leap` makes a row of them at once (`dbl_many`), so a round costs a few operations on long numbers
+instead of thousands. The run is followed until c is larger than 10^200,000; the tape then has c ones in a row, and a head needs at least that many steps to visit them
+(`native_decide`, compiled code, 10 minutes, `lean/check_leaps.sh`).
+
 ## Does it halt?
 
 Halting needs a Y run `Y(a,b,c)` with c - b = 3 exactly. In the doubling stage this is impossible by parity (there c
@@ -160,6 +165,7 @@ below N (round 907, the approach already reported). Stopped by choice, not by th
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/lean/check.sh
 holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/lean/check_long.sh    # 10^5900 steps, about 10 minutes
+holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/lean/check_leaps.sh    # 10^200,000 steps, 10 minutes
 PYTHONPATH=tools/py python3 holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/py/gen_rules.py      # regenerates lean/Rules.lean
 gcc -O2 -o /tmp/canon holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/c/canon.c && /tmp/canon 11000000000 | python3 holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/py/orbit.py validate
 python3 holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/py/orbit.py run 2000

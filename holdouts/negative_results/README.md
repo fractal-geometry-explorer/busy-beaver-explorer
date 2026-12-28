@@ -55,6 +55,12 @@ Notes on reading it:
   cells): an abstract halt, or the limit. Controls: 0 of 454 halting machines wrongly proved, but also 0 of 100 solved non-halting ones proved (nine settings).
   Longest tries, for `1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE`: up to 90 million configurations, still growing. The left parts of its real tapes
   have few behaviours (9, 68, 177, 335 at depth 1 to 4 in 2.4·10^8 steps, two entry states), but the closed set does not stay with them. No per-machine log.
+- histctl (27 Dec, `tools/c/histctl.cpp`): n-gram closed sets where each cell also counts its visits (all of them mod 2 to 8, or those of one state
+  or one table entry mod 2) on top of its last 0 to 10 visits, windows 1 to 6, warm start of 10^5 steps. 0 of 575 machines closed: 194,626 runs reach an abstract halt, 94,503 stop at
+  60,000 configurations or 0.5 s. In 158 machines the real run makes only a few hundred to 7,000 different histories of 14 visits, hardly any new ones after 10^6 steps
+  (`extracts/cell-histories.tsv`). Up to 7 larger settings each there (up to 14 visits, windows up to 14, 2 million configurations, 4 s) close only
+  `1RB0RC_1LC0RB_1LD0LD_1RA1LE_---0LF_1LB1LF`, which is solved. So few histories per cell is not enough: what is missing is how
+  histories far apart on the tape go together. Controls: 0 of 100 halting machines closed, 40 of 40 random ones that ran 1,500 steps.
 - nerodefar (24 Dec) guesses the automaton from halting tests on short words and then checks it, so it can prove but not
   refute. 0 of 608 closed: most pass 1,500 classes at test words of 2 to 5 cells; on 50 machines the classes were
   still finite at 8 cells, and 16 of those were run on to 13 cells before time ran out. As a control it proves two easy

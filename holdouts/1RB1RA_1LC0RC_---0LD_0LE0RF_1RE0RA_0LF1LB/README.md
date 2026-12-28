@@ -37,7 +37,7 @@ always on a 1 (`c/sstat.c`).
 
 ## Status
 
-Open, but it should halt (see below). Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10,000 steps by the kernel, in 10,000,000 by `native_decide`. Lean (`lean/Blocks.lean`, kernel): halts iff the block map reaches a critical frame (section below). C: no halt in 10^9 steps (`tools/c/triage.c`) and in 10^12 steps (`c/mrun.c`, exact macro simulation). The structure described here is observed, not proved.
+Open, but it should halt (see below). Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10,000 steps by the kernel, in 10,000,000 by `native_decide`, and in 10^28 from the block map (`lean/TrunkFar.lean`, `native_decide`). Lean (`lean/Blocks.lean`, kernel): halts iff the block map reaches a critical frame (section below). C: no halt in 10^9 steps (`tools/c/triage.c`) and in 10^12 steps (`c/mrun.c`, exact macro simulation). The structure described here is observed, not proved.
 
 ## First look
 
@@ -159,6 +159,21 @@ Let H = 294732277761814256673903, about 2^78.
   bound on the number of jumps that holds for every n. Following the run itself to 2^78 is out of reach (2^42 took days).
 - **Steps.** The run needs about 0.07 n^3 steps to reach size n (1.11·10^14 at 116,000 cells), so about 2·10^69 at H. It may halt
   earlier, at a halting size that is not on the list.
+
+## No halt in the first 10<sup>28</sup> steps (Lean, 27 December 2026)
+
+`lean/TrunkFar.lean` (`native_decide`): `theorem runs_far : ∃ c, steps (10 ^ 28) init = some c`. The run from blank tape is followed to a single
+tape of 5,600,000,062 cells, 3.4&middot;10<sup>8</sup> single tapes in all.
+
+- *The rule* (`run`, `lean/Trunk.lean`, kernel). The block map of `lean/Blocks.lean`, with a glide, the turn at the left and all rounds of the
+  3 : 1 cut as one step. `run_sound`: from one single tape it gives the next one.
+- *The count.* One round of a glide takes 5 steps, so k rounds of the cut take at least 10 k<sup>2</sup> (`bounce_steps`). Only these are
+  counted. That gives 0.059 n<sup>3</sup> steps up to size n, against about 0.07 n<sup>3</sup> measured.
+- *In parts* (`far`). The sizes of 56 single tapes on the run, about 10<sup>8</sup> cells apart, come from the C++ program. Lean starts from each of
+  them at the same time and checks that each part ends exactly where the next one starts, so nothing is assumed about them.
+- *Limit.* 2.7 million cells a second and core with four parts at a time. Ten times the steps cost about twice the time.
+
+Check: `lean/check_far.sh` (about 7 minutes on 4 cores).
 
 ## Later
 

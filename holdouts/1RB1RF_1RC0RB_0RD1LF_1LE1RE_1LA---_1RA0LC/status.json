@@ -8,11 +8,11 @@
  "home": "../index.html",
  "source": "holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/status.json",
  "intro": [
-  "Nobody knows whether this machine halts from blank tape. Its run is built from doubling chains, like the Collatz-like sibling <code>1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD</code>: a block of 1s at the right end doubles again and again, paid for by a run of <code>10</code> pairs on its left, until the pairs run out. One chain step is a Lean theorem for all sizes; the bookkeeping at the end of a chain, which involves a whole stack of pair runs, is only observed."
+  "Nobody knows whether this machine halts from blank tape. Its run is built from doubling chains, like the Collatz-like sibling <code>1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD</code>: a block of 1s at the right end doubles again and again, paid for by a run of <code>10</code> pairs on its left, until the pairs run out. Lean proves the chain steps and what happens at the end of a chain for all sizes, so nearly the whole run is arithmetic on a short list of numbers."
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> One step of a doubling chain is proved in Lean for every size and every tape further left. Two ways in which the run can be decided are proved too. In both, two runs of pairs match exactly: with a separator 1 and more tape behind them the machine halts, with nothing behind them it runs for ever. Neither match has been met from blank tape."
+  "<b>The question is open.</b> One step of a doubling chain is proved in Lean for every size and every tape further left. Two ways in which the run can be decided are proved too. In both, two runs of pairs match exactly: with a separator 1 and more tape behind them the machine halts, with nothing behind them it runs for ever. Neither match has been met from blank tape: Lean proves that the machine does not halt in its first 10<sup>27</sup> steps."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -47,9 +47,10 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>12</sup> steps",
-   "text": "A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+   "title": "No halt in the first 10<sup>27</sup> steps",
+   "text": "The run as a program on a short list of numbers, the lengths of the runs of pairs. All inner cycles of a round are made at once. Lean proves that the program follows the machine, and compiled code runs it for 2,113,619,106 frames. The steps are counted from below. It says nothing about later steps.",
+   "where": "<code>no_halt_1e27</code>, <code>lean/LongBound.lean</code>; <code>lean/GoRun.lean</code>, <code>lean/GoProof.lean</code>",
+   "hand": true
   },
   {
    "level": "trusted",
@@ -142,6 +143,13 @@
    "hand": true
   },
   {
+   "level": "kernel",
+   "title": "A chain end with more runs behind the right one",
+   "text": "When the right run is used up and at least two more runs stand behind it, the first of them joins the block of 1s and the cycles go on in the second. There are six cases, by the pairs left over and the two separators, each one line of arithmetic. In the seventh case the run behind goes to the left. Proved for every length and any tape further out on both sides.",
+   "where": "<code>q_ab000</code> to <code>q_ab111</code>, <code>q_toC</code>, <code>lean/GoRules.lean</code>; <code>rightUp_spec</code>, <code>next_spec</code>, <code>lean/GoProof.lean</code>",
+   "hand": true
+  },
+  {
    "level": "trusted",
    "title": "How random tapes of this kind end",
    "text": "4,500 random tapes <code>a^x 0 a^y D&gt; 0 a^11</code> with x, y between 300 and 2,299, followed for 20,000 frames: 10 halt, 539 run for ever and 3,951 are still open. Many starts run together, so these are only 4 different halts and 16 different endless runs. In all 4 halts the last frames are the match of the Lean theorem. The endless runs seen begin at a match with nothing behind it, or with one more run behind it that is used up exactly as well.",
@@ -153,6 +161,13 @@
    "title": "Neither end is met from blank tape so far",
    "text": "A simulator on block lengths follows the run from blank tape through 26,045,991,512 frames <code>L a^p D&gt; 0 a^r R</code>, to a tape with 53,738,104,949 pairs, without a match. For 26,012,398,766 of them (99.87%) the next frame comes from a rule proved in Lean, for the others from the simulator's own steps. It was compared with the plain machine, cell for cell, up to frame 2,007 (3&middot;10<sup>9</sup> steps; a whole chain from <code>a^11</code> counts as one).",
    "where": "<code>./rounds run 3600 26045991512</code>, <code>./rounds check 3000000000</code>, <code>c/rounds.cpp</code>",
+   "hand": true
+  },
+  {
+   "level": "trusted",
+   "title": "Jumping over equal rounds does not reach much further",
+   "text": "The run comes back again and again to <code>a^p D&gt; 0 a^11</code> with nothing else, so it is a map on one number p. A program that keeps p symbolic jumps over rounds that change p by the same amount (88,763,079 at once near p = 10<sup>12</sup>). Such stretches end after a few percent of p and long irregular ones follow. Starts near 10<sup>12</sup>, 10<sup>30</sup> and 10<sup>60</sup> gave no halt and no endless run in 50 seconds each.",
+   "where": "<code>py/jump.py</code>",
    "hand": true
   },
   {
@@ -176,7 +191,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The chain step and the two ends are proved. In both, two runs match exactly, and nothing found so far rules such a match out or forces one from blank tape. <b>Next step (27 December 2026).</b> The rules now cover nearly every round of the run. Prove the last kind, a right run used up first with two or more runs behind it, then use the rules to jump over many chains at once, and look for the relation between neighbouring runs that a match needs.",
+   "text": "Not known. The rounds and the two ends are proved. In both ends two runs match exactly, and nothing found so far rules such a match out or forces one from blank tape. <b>Next step (27 December 2026).</b> The rules now cover the run except for a few dozen tapes, and the run is a map on one number. Look for a relation between neighbouring runs that a match needs, or estimate how likely a match is as the numbers grow.",
    "where": "",
    "hand": true
   }
@@ -184,6 +199,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/lean/check.sh",
+  "holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/lean/check_long.sh      # 10^27 steps, about 7 minutes, needs leanc beside lean",
   "g++ -O2 -std=c++17 -o rounds holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/c/rounds.cpp && ./rounds check 1000000000   # a few seconds",
   "./rounds ends 0 4500 20000    # 2.5 minutes",
   "./rounds run 3600 26045991512   # 10 minutes",
@@ -218,7 +234,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>12</sup> steps",
+    "value": "10<sup>27</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
    }
   ],
@@ -247,7 +263,8 @@
     "heading": "A stack of pair runs",
     "html": [
      "<p>P is itself a list of pair runs with markers between them: <code>1 0 0</code> (written 0 below) or <code>1 1 0</code> (written 1), for example <code>a^209 1 a^344 0 a^32 0 a^112 0 1^5</code> at step 4,999,243. When a chain runs out of pairs, the block of 1s is turned back into pairs and the runs near the right end are merged, doubled or split, and a new chain starts. These chain ends come in several kinds. For nearly all of them Lean now proves a rule that is one line of arithmetic on the lengths of the runs.</p>",
-     "<p>There are three situations. If the run on the left is used up first, it goes to the right side at twice its length. If the run on the right is used up first, it is joined to the next one, or a new separator is left behind. If nothing is left on the left, the whole right side is carried over and a new chain starts. In the run from blank tape 99.87% of the rounds follow one of these proved rules.</p>",
+     "<p>There are three situations. If the run on the left is used up first, it goes to the right side at twice its length. If the run on the right is used up first, it is joined to the next one, or a new separator is left behind. If nothing is left on the left, the whole right side is carried over and a new chain starts. When more runs stand behind the right one, the next of them joins the block of 1s and the work goes on in the one after it.</p>",
+     "<p>So the run is arithmetic on a short list of numbers. Lean runs it as such a program, 2,113,619,106 rounds and at least 10<sup>27</sup> steps, without a halt. Only 46 tapes on the way are not covered by a rule: two runs that almost match, or a run of only a few pairs. A general simulator, also proved, takes them to the next round.</p>",
      "<p>The next section says which of these chain ends can stop the machine.</p>"
     ]
    },
@@ -267,7 +284,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (27 December 2026).</b> The rules now cover nearly every round of the run. Prove the last kind, a right run used up first with two or more runs behind it, then use the rules to jump over many chains at once, and look for the relation between neighbouring runs that a match needs.</p>"
+     "<p><b>Next step (27 December 2026).</b> The rules now cover the run except for a few dozen tapes, and the run is a map on one number. Look for a relation between neighbouring runs that a match needs, or estimate how likely a match is as the numbers grow.</p>"
     ]
    },
    {

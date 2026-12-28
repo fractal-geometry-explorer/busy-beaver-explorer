@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "halts",
+ "title": "1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB--- halts after about 4.8*10^20 steps",
+ "text": "Lean now proves the rules of the program that found this halt: how every kind of block reads a word, for all lengths and tapes, and the law that turns a row of counters into a polynomial over 0 and 1. The run of 2,774 rounds is done in C++, twice with different settings, so the halt is computed, not proved inside Lean.",
+ "rests": "rules: Lean kernel (halts_of_rounds, rows_ok, RowLaw.law); the run: C++ (c/omegafast.cpp)",
+ "machines": [
+  "1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---"
+ ]
+}

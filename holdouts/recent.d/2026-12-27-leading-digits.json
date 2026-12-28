@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "A two-number map followed by its leading digits: no halt in 10^100,000,000 steps, proved in Lean",
+ "text": "1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE is a proved map on two numbers p and r that only compares them; it halts exactly when r = p + 1. The leading digits of the two numbers decide many steps at once. A new Lean library finds these steps by halving the digits and proves every jump. The orbit from blank tape is followed until both numbers have 50 million decimal digits: no halt in the first 10^100,000,000 steps. Before, Lean had 10^20,100. The machine stays open.",
+ "rests": "Lean with native_decide (no_halt_far)",
+ "machines": [
+  "1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE"
+ ]
+}

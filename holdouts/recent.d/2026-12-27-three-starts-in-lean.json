@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Three machines with one table, run far inside Lean",
+ "text": "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD, 1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC and 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE have one transition table and start in different states. Lean now has a fast simulator for it, every move proved. It finds no halt within 10^15 steps for the first two and within 2.5·10^13 steps for the third (before: 10^9). For the second this is further than any run in C. All three stay open.",
+ "rests": "Lean and its compiler",
+ "machines": [
+  "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD",
+  "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC",
+  "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE"
+ ]
+}

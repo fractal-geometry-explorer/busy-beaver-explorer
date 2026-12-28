@@ -66,11 +66,11 @@ started in state D; at step 260,579 it is at the state (434, 8, 0, 3, Q 0 53) of
 leaves the tail `Q 1 5`, it halts. The first 260,579 steps are evaluated with `native_decide`, the rest is kernel only. Trusted: 100,000,008 rounds of the walk without leaving the map (more than 10^(9.6 * 10^6) steps). Open:
 whether it ever does.
 
-## No halt in 10^250000 steps, in Lean (27 December 2026)
+## No halt in 10^50,000,000 steps, in Lean (27 December 2026)
 
-4,000,000 rounds of the proved walk from this machine's start, each with a proved lower bound on its steps:
-`blank_runs_long2` ([`lean/FarLongD.lean`, `lean/Far.lean`](../1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/README.md), `lean/check_long.sh` there, 5 minutes for the
-three machines with this table, `native_decide`).
+The proved walk from this machine's start, with a proved lower bound on the steps of each round, followed until its number has 25 million decimal
+digits: `blank_runs_jump2` ([`lean/JumpD.lean`, `lean/Jump.lean`](../1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/README.md), `lean/check_jump.sh` there, 20 minutes for the
+three machines with this table, `native_decide`). Many rounds are computed at once from the last binary digits of the number (`tools/lean/TM/FallWalk.lean`).
 
 ## How rarely the walk falls back (27 December 2026)
 

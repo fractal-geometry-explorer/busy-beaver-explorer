@@ -161,6 +161,31 @@ g++ -O2 -o letters holdouts/1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA/c/letters.
 g++ -O2 -o left_windows holdouts/1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA/c/left_windows.cpp && ./left_windows 60 200 45 60
 ```
 
+## The large picture, and one trip through the irregular part (27 December 2026, `c/stretch.cpp`)
+
+Measured, not proved.
+
+**The tape is one plain stretch and one irregular part, in fixed proportions.** From 10^6 to 1.6·10^10 steps, near the right end there is a single
+alternating stretch `1010…`; left of it the tape is irregular. All lengths grow by the same factor:
+
+| steps | tape | alternating stretch | its share of the tape | share of the steps spent in it |
+|---|---|---|---|---|
+| 1.6·10^7 | 6,019 | 2,156 | 0.36 | 0.31 |
+| 2.56·10^8 | 24,256 | 8,744 | 0.36 | 0.32 |
+| 1.64·10^10 | 194,413 | 69,528 | 0.36 | 0.32 |
+
+So a simulator that jumps over the plain stretch saves only a third of the work. A much longer run needs a rule for the irregular part.
+
+**No short rule was found for a trip there and back.** For 150 trips through irregular pieces (69,035 cells in all, from step 5·10^7) the cells before
+and after the trip were compared at the same places. No linear rule over GF(2) fits in any of 8 other trips tried one by one, from step 10^8 (8 cells to each side before the trip and the last 8 cells after it).
+The best table tried, with the 12 cells before and after a place and the last 6 new cells, still misses 1,590 of 60,035 cells (2.6 percent).
+This does not exclude a rule that remembers something from farther away. In `1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD` a trip leaves the data between its
+breaks as it was, which is why that machine could be run to 10^400 steps; here each trip rewrites the word, so that method does not carry over as it stands.
+
+```sh
+g++ -O2 -o stretch holdouts/1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA/c/stretch.cpp && ./stretch 2e10     # 4 minutes
+```
+
 ## The letters are proved (27 December 2026, `lean/Letters.lean`)
 
 Lean's kernel proves, for every step from the fifth on:

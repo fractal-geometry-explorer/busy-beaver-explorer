@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB: no halt in 10^14 steps, in Lean",
+ "text": "Lean now proves that this machine makes 10^14 steps from blank tape without halting (before: 10^12). A long stretch between two walls of the tape can be left out without changing any round trip, so a proved program does hundreds of round trips at once on a short tape. The machine stays open.",
+ "rests": "Lean with native_decide (lean/FarRun.lean); the program is proved correct in lean/FastTrips.lean",
+ "machines": [
+  "1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB"
+ ]
+}

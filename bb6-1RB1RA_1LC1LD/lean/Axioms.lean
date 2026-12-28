@@ -8,6 +8,7 @@ import Formula
 import OffsetData
 import Stops
 import Count
+import Fast
 import Chain
 import CaseB
 import Bound
@@ -95,6 +96,10 @@ a `native_decide` axiom means the theorem also trusts Lean's compiler. -/
 #print axioms BB6c.blank_reaches_1e12
 #print axioms BB6c.blank_runs_1e12
 #print axioms BB6c.blank_runs_1e10
+-- Fast.lean: the counted pass map on runs of words, whole loops at once (kernel only; its run is FastRun.lean)
+#print axioms BB6c.rstep'_sound
+#print axioms BB6c.passF_sound
+#print axioms BB6c.farF_sound
 -- Tokens.lean: pre at its A states, the carry and the three ways it stops (kernel only)
 #print axioms BB6c.carry
 #print axioms BB6c.row_zero

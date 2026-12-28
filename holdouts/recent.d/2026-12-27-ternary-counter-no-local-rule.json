@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "The rule for short runs does not exclude a halt",
+ "text": "The simple rule for this ternary counter looked like a reason for never halting. It is not: if long runs may change length between trips, a halt is reached after 4,297,848 trips although the rule is always kept and only 11 runs get short. This does not show that the machine halts. It shows that a proof has to use the real lengths of the runs. It corrects the two earlier notes of the same day.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---"
+ ]
+}

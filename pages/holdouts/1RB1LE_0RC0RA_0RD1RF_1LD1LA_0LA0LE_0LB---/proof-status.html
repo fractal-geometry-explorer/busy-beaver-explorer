@@ -81,14 +81,15 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---</p>
     <h1>What is known about 1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---</h1>
     <p class="machine">1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---</p>
-    <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-    <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 26 December 2026.</p>
+    <p class="stand computed"><b>Computed, not proved: it halts</b><span>An exact accelerated computation in this repository finds this. It is not a Lean proof of the whole run; the ledger below says what each part rests on.</span></p>
+    <p>This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 28 December 2026 an exact computation in this repository found that it halts from blank tape, after about 4.8&middot;10<sup>20</sup> steps. This page lists what has been established about it, sorted by what each result rests on.</p>
+    <p class="asof">Status as of 28 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and a halt looks possible but not likely soon.</b> Left of the head the tape is a stack of blocks <code>00 (10)^a 1^m</code>; right of it is a word made of <code>G = 10101011</code> and <code>Z = 0000</code>. On this regular tape three rules and a parity law (proved in Lean) mean that no halt can happen. The left end produces irregular blocks that do not obey the law. A halt needs the word <code>1^5</code> written behind a gap of length 1 mod 4. That has not happened in about 1.1&middot;10<sup>20</sup> steps. Tapes that differ from the real one in a single block do halt, about 3 percent of them per tenfold of steps.</p>
+      <p><b>It halts, after about 4.8&middot;10<sup>20</sup> steps (computed, not proved).</b> An exact program runs whole rounds of the machine, by rules that Lean proves for every tape: how each kind of block reads a word, and a polynomial law for long rows of counters. Two runs from blank tape, with different settings, both reach the halt in round 2,774. The last part, about a million steps from the front of the tape, was repeated with the machine table alone and halts as well. The run itself, 100 minutes on 4 cores, was done in C++ and not inside Lean.</p>
+      <p>Left of the head the tape is a stack of blocks <code>00 (10)^a 1^m</code>; right of it is a word made of <code>G = 10101011</code> and <code>Z = 0000</code>. On this regular tape three rules and a parity law (proved in Lean) mean that no halt can happen. The left end produces irregular blocks that do not obey the law, and one of them leads to the halt.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -150,6 +151,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A fresh counter that reads a word until its carry applies one map to it: <code>&tau;(G^a Z t) = Z^a G &tau;^a(t)</code>. Lean proves that counting n down to 0 applies &tau; to the rest of the word n times and makes the run 2n longer, for every word, every stack below and all nested counters on the way, without changing the halting question.</p>
         <p class="where"><code>Pow</code>, <code>halts_pow</code>, <code>lean/Counter.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The program's rounds follow the machine</h3>
+        <p>For every kind of block, every length and every tape, Lean proves how a block reads the next bits, that zeros may be written before they are due, and that the result is one whole round of the machine, or its halt. If the rounds from the blank word reach a halt, the machine halts from blank tape.</p>
+        <p class="where"><code>act_ok</code>, <code>feed_ok</code>, <code>round_ok</code>, <code>round_halts</code>, <code>halts_of_rounds</code>, <code>lean/Words.lean</code>, <code>lean/Halt.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A row of counters is a polynomial</h3>
+        <p>A row of counters reading one letter changes a number n and a polynomial P with coefficients 0 and 1 by (1 + x) P&prime; = x<sup>e</sup> P + e + i x<sup>n&prime;</sup>, where i and e say whether <code>Z</code> is read and written. Lean proves this for every row, and that the rows inside the machine read the letters in just this way.</p>
+        <p class="where"><code>RowLaw.law</code>, <code>RowLaw.ext</code>, <code>rows_ok</code>, <code>lean/RowLaw.lean</code>, <code>lean/Rows.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -162,6 +173,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>11</sup> steps</h3>
         <p>A run on blocks of 12 cells in one array, changed in place, about 10<sup>9</sup> steps a second. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
         <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/FlatRun.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The end of the run on a short tape</h3>
+        <p>From the first 400 cells of the word after round 2,752, with blank tape behind them, the machine halts within 22 rounds. Lean evaluates the rounds with compiled code.</p>
+        <p class="where"><code>late_halts</code>, <code>lean/Halt.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -182,13 +198,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/rulesim.cpp</code></p>
       </div>
       <div class="card">
-        <h3>No halt in about 1.1&middot;10<sup>20</sup> steps</h3>
-        <p>The program <code>c/omegafast.cpp</code> computes whole rounds of the map &Omega; below. It finds no halt from blank tape in 2,560 rounds; the word then has 15,536,689,159 cells, and the step number is estimated from that length. Its words equal those of <code>c/omega.cpp</code> in the first 330 rounds, and the tape of <code>c/rulesim.cpp</code> at step 294,420,070,683. It also finds known halts: four altered tapes, each confirmed by plain simulation.</p>
-        <p class="where"><code>c/omegafast.cpp</code>; README, &ldquo;Rounds as polynomial arithmetic&rdquo;</p>
+        <h3>It halts in round 2,774, after about 4.8&middot;10<sup>20</sup> steps</h3>
+        <p>The program <code>c/omegafast.cpp</code> computes whole rounds of the map &Omega; below. From blank tape it reaches the halt in round 2,774; the word after round 2,768 has 32,130,296,343 cells, and the step number is estimated from that length. A second run from blank tape with other block sizes, table size and pipeline length gives the same words after rounds 2,560 and 2,752 and the same halt. The first 1,000 cells of the word after round 2,752 are enough: from them <code>c/plainhalt.cpp</code>, which knows only the machine table, halts after 1,028,688 steps. The words equal those of <code>c/omega.cpp</code> in the first 330 rounds and the tape of <code>c/rulesim.cpp</code> at step 8,610,933,146,699 (4,315,015 cells). All 51 irregular places of the late word were run for 80 rounds against a plain simulation, without a difference. The seven blocks above the halting one all end, so the machine does get there (<code>omegafast above</code>).</p>
+        <p class="where"><code>c/omegafast.cpp</code>, <code>c/plainhalt.cpp</code>, <code>c/word2752.txt</code>; README, &ldquo;The halt&rdquo;</p>
       </div>
       <div class="card">
         <h3>What a halt needs</h3>
-        <p>The halt is B on <code>011</code>. The only word starting with two 1s that the rules write is <code>1^5</code>, written when an open block <code>(a, m)</code> reads <code>000</code>, behind a gap of m &minus; 2 zeros (m &minus; 1 if a = 0). The rules only use up gaps four zeros at a time, so a halt needs a gap of 1 mod 4. Up to 1.5&middot;10<sup>15</sup> steps the gaps mod 4 were 0, 1, 2, 3 in 209, 0, 4,740,207 and 1,161 cases. (The four-at-a-time argument is by hand, not in Lean.)</p>
+        <p>The halt is B on <code>011</code>. The only word starting with two 1s that the rules write is <code>1^5</code>, written when an open block <code>(a, m)</code> reads <code>000</code>, behind a gap of m &minus; 2 zeros (m &minus; 1 if a = 0). The rules only use up gaps four zeros at a time, so a halt needs a gap of 1 mod 4. From blank tape, up to 1.5&middot;10<sup>15</sup> steps the gaps mod 4 were 0, 1, 2, 3 in 209, 0, 4,740,207 and 1,161 cases. (The four-at-a-time argument is by hand, not in Lean.)</p>
         <p class="where"><code>c/rulesim.cpp</code></p>
       </div>
       <div class="card">
@@ -216,7 +232,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The nested counters are polynomial arithmetic</h3>
-        <p>Many nested counters acting on a word in <code>G</code> and <code>Z</code> are one group element: a number n and a polynomial with coefficients 0 and 1 (the lamplighter group). Reading a letter divides the polynomial by 1 + x, and 2<sup>k</sup> letters together divide it by 1 + x<sup>2<sup>k</sup></sup>. That is why the right end has periods 4, 8, 16, &hellip;, and why a whole round takes time about proportional to the length of the word. Derived by hand and checked on 2,000 random words; not formalised.</p>
+        <p>Many nested counters acting on a word in <code>G</code> and <code>Z</code> are one group element (the law for one letter is proved in Lean, see above): a number n and a polynomial with coefficients 0 and 1 (the lamplighter group). Reading a letter divides the polynomial by 1 + x, and 2<sup>k</sup> letters together divide it by 1 + x<sup>2<sup>k</sup></sup>. That is why the right end has periods 4, 8, 16, &hellip;, and why a whole round takes time about proportional to the length of the word. Derived by hand and checked on 2,000 random words; not formalised.</p>
         <p class="where"><code>py/polylaw.py</code>; README, &ldquo;Rounds as polynomial arithmetic&rdquo;</p>
       </div>
       <div class="card">
@@ -243,8 +259,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
-        <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The regular tape is understood; what is left is the irregular part near the left end. Since similar tapes do halt, a proof of non-halting would need a property of this one run, and running further has only a chance of a few percent per tenfold of steps. The irregular left end has been studied (26 December 2026): it keeps receiving new bits from ever deeper in the tape, at a halting rate of roughly 10<sup>-4</sup> per round for nearby words, and nothing found so far makes that rate drop. <b>Next step.</b> None that is likely to decide the machine; a proof would need a property of the word that windows of 80 bits do not see.</p>
+        <h3>The run inside a proof assistant</h3>
+        <p>The rules are proved, the 2,774 rounds are computed in C++. <b>Next step.</b> Prove the halving step for many letters at once and evaluate the rounds with a proved program in Lean or Rocq.</p>
       </div>
     </div>
   </section>
@@ -257,7 +273,9 @@ gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LE_0RC0RA_0RD1RF_1LD1
 python3 holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/py/observe.py 1e7 B 6      # the tape at the last moments each end grew
 python3 holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/py/route.py        # rewrites lean/Route.lean
 g++ -O3 -march=native -o rulesim holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c/rulesim.cpp &amp;&amp; ./rulesim 1e9 state &amp;&amp; ./rulesim --tape state      # rule simulator; compare the line with a direct run
-g++ -O2 -march=native -o omega holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c/omega.cpp &amp;&amp; ./omega cut 150 180 3244 | ./omega direct 100000000      # a real word with one piece cut out halts</code></pre>
+g++ -O2 -march=native -o omega holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c/omega.cpp &amp;&amp; ./omega cut 150 180 3244 | ./omega direct 100000000      # a real word with one piece cut out halts
+cd holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c &amp;&amp; g++ -O2 -o plainhalt plainhalt.cpp &amp;&amp; ./plainhalt &lt; word2752.txt      # the last million steps, by the machine table: halts
+cd holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c &amp;&amp; g++ -O3 -march=native -w -pthread -o omegafast omegafast.cpp &amp;&amp; ./omegafast run 4e10 32      # the whole run: HALT in round 2774, about 100 minutes on 4 cores</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

@@ -225,6 +225,12 @@ None closes. Each reaches a halting configuration in its abstraction, which says
 `lean/Route.lean` (kernel, written by `py/route.py`): `halt_route`, two steps before any halt the machine is in one
 of: A with 0 under the head, 0 right, 1 two right.
 
+## No halt within 10^15 steps, proved in Lean (27 December 2026)
+
+This machine is the table of [`1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD`](../1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD/README.md) started in state B. That folder holds a fast simulator of the table,
+every move proved in Lean (`lean/Blocks.lean`, `lean/Starts.lean`). By compiled evaluation it runs from this machine's start for 10^15 steps without
+a halt (`startB_runs_long`, `lean/StartBLong.lean`; before: 10^9). It says nothing about later steps.
+
 ## Pages
 
 - [`pages/holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC/explainer.html`](../../pages/holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC/explainer.html)

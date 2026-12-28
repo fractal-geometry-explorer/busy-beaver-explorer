@@ -25,6 +25,17 @@ runs the same tape with one extra 1 at the far wall, a different run and a separ
 [busycoq pull request 159](https://github.com/ccz181078/busycoq/pull/159) (wildfire032), merged the same day and simplified by the maintainer as `verify/Return436.v` (BB6 ce302d9), proves `TM436.halt : halts tm c0`.
 Compiled here on 19 December 2026 (Coq 8.20.1, 170 s, closed under the global context). The proof counts returns of the head to the blank left side, each ending just before it reads the next cell, and runs one checked evaluator recursively on a suffix until the halt.
 
+## The same proof in Lean (27 December 2026)
+
+`halts` (`lean/HaltLong.lean`): the machine halts from blank tape. The recursion is that of `Return436.v`; the pieces are in `tools/lean/TM/`:
+
+- `ReturnSym.lean`: one return of the head to the blank left side as a map on right half tapes, and a symbolic simulator for one return, proved for all values of the unknown lengths, tails and middle parts.
+- `ReturnRules.lean`: the fourteen rules behind the evaluator's plans, each checked by that simulator (`decide`).
+- `ReturnWords.lean`: the evaluator `run` on run-length words with big numbers, and `run_ok`.
+- `ReturnStart.lean`: from blank tape to the first word (625 steps). `ReturnParts.lean`: for longer runs, in parts.
+
+The count of returns has 380 digits. The evaluation takes about 12 seconds with compiled code: `lean/check_halt.sh`.
+
 ## What it does
 
 **The sea and its junctions.** Almost all of the tape alternates, `1010...`. Call a *junction* a place where two

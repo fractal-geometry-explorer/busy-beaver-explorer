@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and looks out of reach.</b> A block of 1s grows by two each sweep; behind it a chaotic counter eats a reservoir. An exact accelerated simulation followed the machine to the moment the counter reached the far end, the first point since sweep 91 where it could halt: at step 8,423,661,719,239,282,477 the whole block (3,351,350,288 ones) became a new reservoir instead. The next such moment is of the order of 2<sup>300,000,000</sup> sweeps away. In scaled-down models about one contact in three ends in a halt, so the machine probably halts, but nobody can say when."
+  "<b>The question is open, and looks out of reach.</b> A block of 1s grows by two each sweep; behind it a counter eats a reservoir. An exact accelerated simulation followed the machine to the moment the counter reached the far end, the first point since sweep 91 where it could halt: at step 8,423,661,719,239,282,477 the whole block (3,351,350,288 ones) became a new reservoir instead. The next such moment is of the order of 2<sup>300,000,000</sup> sweeps away. The counter follows a small automaton (8 states, proved), so nothing can happen before that moment, but no short cut to it is known. In scaled-down models about one contact in three ends in a halt, so the machine probably halts, but nobody can say when."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -65,6 +65,18 @@
    "where": "<code>vrun_sound</code>, <code>lean/VisitSim.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The counter is a finite automaton with 8 states",
+   "text": "Read the region as digits, one per pair of cells (01 or 11). What one sweep does to all the tape behind a pair is one of 8 processes, and the pair and the incoming process decide the new pair and the process handed on. Lean's kernel runs the machine on one pair for every line of the table, whatever is behind it.",
+   "where": "<code>tb_ok</code>, <code>lean/Table.lean</code>; <code>chk_all</code>, <code>lean/Auto.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No halt and no event inside the tape",
+   "text": "For any block of at least two pairs, any string of digits that starts with 01 and any tape behind it: if the walk of the automaton ends within the string, the sweep comes home as usual, the block has one more pair and the string is the one the automaton leaves. So the machine can only halt, or turn its block into a new reservoir, in a sweep that gets through all the digits to the far end.",
+   "where": "<code>visit_walk</code>, <code>lean/Fast.lean</code>"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
@@ -72,15 +84,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>16</sup> steps",
-   "text": "A run on blocks of 14 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
-  },
-  {
-   "level": "native",
-   "title": "No halt in the first 479,819,339,553 steps",
-   "text": "From the first visit, after 5 steps (kernel), 400,000 sweeps of the proved visit simulator, evaluated by compiled code.",
-   "where": "<code>no_halt_far</code>, <code>lean/Bound.lean</code>"
+   "title": "No halt in the first 10<sup>27</sup> steps",
+   "text": "The automaton, ten digits at a time, runs the counter through the event at sweep 1,675,675,235. After it the first 40 digits repeat every 2<sup>37</sup> sweeps, so what they hand on is computed once and replayed 134 times: 18,416,819,765,248 sweeps after the event, which take at least 3V(V &minus; 1) steps for V sweeps. The programs are proved sound by the kernel and run as compiled code (about two minutes).",
+   "where": "<code>no_halt_power</code>, <code>lean/Far.lean</code>; <code>lean/check_far.sh</code>"
   },
   {
    "level": "trusted",
@@ -121,21 +127,27 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Not proved either: that a halt can only happen at the far end (the parity-window tape language that proves it for the sibling <code>..._1RA1RF_---1RD</code> is not closed enough here: it allows halts inside the tape for windows up to 10 cells). DeepMind's stack reduction (listed above) proves that the run keeps the pair-stack encoding, which still allows halting configurations; end fuzzing (5 December) finds the far end, reached only at events, to be the one place where tapes built from the observed end words halt (70 to 85% of trials), which fits the coin-toss picture.",
+   "text": "Not known. The counter's rule is a small automaton, but no short cut through it is known that tells what happens when a walk next reaches the far end, or that proves how long that takes. DeepMind's stack reduction (listed above) proves that the run keeps the pair-stack encoding, which still allows halting configurations; end fuzzing (5 December) finds the far end to be the one place where tapes built from the observed end words halt (70 to 85% of trials), which fits the coin-toss picture.",
    "where": ""
   }
  ],
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE/lean/check.sh",
+  "holdouts/1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE/lean/check_far.sh      # the run to 10^27, about two minutes",
   "gcc -O2 -o memosim holdouts/1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE/c/memosim.c",
   "./memosim 1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE 100 20000 check          # against the direct run",
   "./memosim 1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE 100 3000000000 30        # to the event at visit 1,675,675,235",
   "gcc -O2 -o smallblock holdouts/1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC/c/smallblock.c && ./smallblock 1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE 8 2000 1 1 40"
  ],
  "explainer": {
-  "lede": "Nobody knows, and it may stay that way. A block of ones grows at every sweep; behind it a scrambled counter slowly eats a reservoir. Only when the reservoir is used up can the machine stop, and each time that moment has passed, the next one is unimaginably further away. This page runs the real machine in your browser and explains the pieces.",
+  "lede": "Nobody knows, and it may stay that way. A block of ones grows at every sweep; behind it a counter with a small rule of its own slowly eats a reservoir. Only when the reservoir is used up can the machine stop, and each time that moment has passed, the next one is unimaginably further away. This page runs the real machine in your browser and explains the pieces.",
   "facts": [
+   {
+    "level": "kernel",
+    "value": "8 states",
+    "text": "The whole rule of the counter: a finite automaton that reads the digits once per sweep."
+   },
    {
     "level": "trusted",
     "value": "8.42&middot;10<sup>18</sup> steps",
@@ -153,8 +165,8 @@
    },
    {
     "level": "native",
-    "value": "10<sup>16</sup> steps",
-    "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
+    "value": "10<sup>27</sup> steps",
+    "text": "No halt, proved in Lean (compiled evaluation); the first 10,000 by the kernel alone."
    }
   ],
   "presets": [
@@ -179,9 +191,9 @@
    {
     "id": "counter",
     "eyebrow": "Macro structure",
-    "heading": "A counter with no digits",
+    "heading": "A counter with a small rule and no short cut",
     "html": [
-     "<p>The busy stretch behaves like an odometer: cells next to the block change at almost every sweep, deeper cells more and more rarely, and the deepest cell ever touched moves into the reservoir by a few cells each time the number of sweeps <em>doubles</em>. But unlike an odometer it has no separate digits that could be read off and predicted: how deep a sweep goes looks like a run of coin tosses. That is why the only way found to know what it does is to run it.</p>",
+     "<p>The busy stretch behaves like an odometer: cells next to the block change at almost every sweep, deeper cells more and more rarely, and the deepest cell ever touched moves into the reservoir by a few cells each time the number of sweeps <em>doubles</em>. No group of cells keeps its own count, and for a while the counter looked lawless. It is not: read two cells as one digit (<code>01</code> or <code>11</code>), and each sweep is one walk of a small automaton along the digits. It has 8 states. At each digit it changes the digit, changes its state and goes on, and it stops where it adds a 1 to a <code>01</code>. Lean has checked every line of this table on the machine itself. What is missing is a short cut: how far a walk gets still looks like a run of coin tosses.</p>",
      "<p>When the counter reaches the far end, the head comes home in a different state and turns the whole block into a fresh reservoir (an <em>event</em>); a new block starts from two cells. This happened after sweeps 3, 5, 7, 15 and 91, and then not again for a long time: the 209-cell region of sweep 92 lasted until sweep 1,675,675,235, about 8.42&middot;10<sup>18</sup> steps in.</p>"
     ]
    },
@@ -201,12 +213,12 @@
     "eyebrow": "Evidence",
     "heading": "What was checked, and how",
     "html": [
-     "<ul><li>The accelerated simulator (<code>memosim</code>) reproduces the block length, the region and the exact step count of the real machine at each of 20,000 consecutive sweeps.</li><li>Its shortcut table can be made wider, narrower or switched off without changing the run; two widths were run all the way to the event and agree on the sweep, the tape and the step.</li><li>An independent earlier program found the same event sweep.</li><li>Not proved: that the machine cannot halt in the middle of the tape. It has never been seen to, in the real run or in any model run.</li></ul>"
+     "<ul><li>The accelerated simulator (<code>memosim</code>) reproduces the block length, the region and the exact step count of the real machine at each of 20,000 consecutive sweeps.</li><li>Its shortcut table can be made wider, narrower or switched off without changing the run; two widths were run all the way to the event and agree on the sweep, the tape and the step.</li><li>An independent earlier program found the same event sweep.</li><li>Proved in Lean: the counter's table, that the machine cannot halt in the middle of the tape, and no halt in the first 10<sup>27</sup> steps.</li><li>Not proved: how long the present reservoir lasts, and what happens at its end.</li></ul>"
     ]
    }
   ]
  },
- "family": "chaotic counter eating a reservoir (cryptid-like; events at far-end contacts)",
- "summary": "A chaotic counter eats a reservoir behind a growing block; an exact accelerated run passes the sixth far-end contact at step 8.42e18 without a halt (new reservoir 3.35e9 cells), the next contact is about 2^(3e8) sweeps away, and in short-block models about a third of contacts halt.",
+ "family": "counter with a finite rule eating a reservoir (cryptid-like; events at far-end contacts)",
+ "summary": "A counter with an 8-state rule (proved) eats a reservoir behind a growing block; it can halt only at far-end contacts, the sixth of which (step 8.42e18) did not halt; the next is about 2^(3e8) sweeps away, and in short-block models about a third of contacts halt. Lean: no halt in 10^27 steps.",
  "decision": "open"
 }

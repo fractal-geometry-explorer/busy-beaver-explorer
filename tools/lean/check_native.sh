@@ -53,6 +53,10 @@ if (cd "$DIR" && grep -q "^import TM.PairBlocks" $MODS); then cc "$HERE" TM/Pair
 if (cd "$DIR" && grep -q "^import TM.ResidueWalk" $MODS); then cc "$HERE" TM/ResidueWalk.lean TM_ResidueWalk; fi
 if (cd "$DIR" && grep -q "^import TM.WordCounter" $MODS); then cc "$HERE" TM/WordCounter.lean TM_WordCounter; fi
 if (cd "$DIR" && grep -q "^import TM.MixedWalk" $MODS); then cc "$HERE" TM/MixedWalk.lean TM_MixedWalk; fi
+if (cd "$DIR" && grep -q "^import TM.History" $MODS); then cc "$HERE" TM/History.lean TM_History; fi
+if (cd "$DIR" && grep -q "^import TM.RadixWalk" $MODS); then cc "$HERE" TM/RadixWalk.lean TM_RadixWalk; fi
+if (cd "$DIR" && grep -q "^import TM.FallWalk" $MODS); then for f in MixedWalk FallWalk; do cc "$HERE" "TM/$f.lean" "TM_$f"; done; fi
+if (cd "$DIR" && grep -q "^import TM.LeadWalk" $MODS); then cc "$HERE" TM/LeadWalk.lean TM_LeadWalk; fi
 if (cd "$DIR" && grep -q "^import TM.FairShare" $MODS); then cc "$HERE" TM/FairShare.lean TM_FairShare; fi
 if (cd "$DIR" && grep -q "^import TM.Multiplier" $MODS); then cc "$HERE" TM/Multiplier.lean TM_Multiplier; fi
 if (cd "$DIR" && grep -q "^import TM.MultiplierBlocks" $MODS); then cc "$HERE" TM/MultiplierBlocks.lean TM_MultiplierBlocks; fi
@@ -68,6 +72,7 @@ if (cd "$DIR" && grep -q "^import TM.Stream" $MODS); then cc "$HERE" TM/Stream.l
 if (cd "$DIR" && grep -q "^import TM.CarryWave" $MODS); then cc "$HERE" TM/CarryWave.lean TM_CarryWave; fi
 if (cd "$DIR" && grep -q "^import TM.WallBlocks" $MODS); then cc "$HERE" TM/WallBlocks.lean TM_WallBlocks; fi
 if (cd "$DIR" && grep -q "^import TM.SameTable" $MODS); then cc "$HERE" TM/SameTable.lean TM_SameTable; fi
+if (cd "$DIR" && grep -q "^import TM.Return" $MODS); then for f in ReturnSym ReturnRules ReturnWords ReturnStart ReturnParts; do cc "$HERE" "TM/$f.lean" "TM_$f"; done; fi
 if (cd "$DIR" && grep -q "^import TM.Memo" $MODS); then cc "$HERE" TM/Memo.lean TM_Memo; fi
 if (cd "$DIR" && grep -q "^import TM.ClimbRun" $MODS); then cc "$HERE" TM/SameTable.lean TM_SameTable; cc "$HERE" TM/ClimbRun.lean TM_ClimbRun; fi
 if (cd "$DIR" && grep -q "^import TM.SymRun" $MODS); then cc "$HERE" TM/SymFact.lean TM_SymFact; cc "$HERE" TM/SymRun.lean TM_SymRun; fi

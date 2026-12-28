@@ -412,6 +412,8 @@ keeps it is only observed, and would need its own proof.
 
 ## A simple rule for runs that get short (27 December 2026)
 
+**Result first:** the rule of this section looked like a reason for never halting, but it is not. A halt under it exists, see "The rule does not exclude a halt" below.
+
 **The lists were not complete.** The real run got a run short in a place outside `data/ctx2` in trips 22,746,719 and
 164,442,593 (9 cells, two long runs on its left, a long run and then one of 5 cells on its right), and in another one in trip 22,858,256
 (8 cells, second to last, right neighbour 6). A list of places seen so far can always miss the next one, so the rule should not be a list.
@@ -455,7 +457,7 @@ remainder mod 4, and follows each tape for 8,000 trips. In 254,993 tapes a run g
 always near the right end: the left neighbour had 5 cells (14 times) or 6 cells (twice), as in `28001 5 [8] 1341`. No tape halted. So a tape with
 only long runs can break the rule later, and a proof by induction cannot start from this version of it.
 
-**The corrected rule.** The left neighbour has at least 5 cells, and the right neighbour does not have exactly 2. All 5.0 million cases fit. `c/hunt.cpp` with
+**A looser rule.** The left neighbour has at least 5 cells, and the right neighbour does not have exactly 2. All 5.0 million cases fit. `c/hunt.cpp` with
 `NEXT=1 LEFT=N` asks for at least N cells on the left (`LOW=1`: a last run of 3 cells or less counts as a failure):
 
 | left neighbour at least | result |
@@ -465,14 +467,31 @@ only long runs can break the rule later, and a proof by induction cannot start f
 | 3 | no failure in 2,102,316 tapes with up to 19 runs (`FULL=1`) |
 | 2 | the last run gets below 4 cells after 5,788 and after 6,817 trips (`FULL=1`, two searches) |
 
-So what matters seems to be that a run never gets short next to a run of 2 cells (or 1 cell on its left).
+These searches are too shallow, see the next section.
 
 **How close the real run comes.** In its first 192 million trips a run got short 253 times. The left neighbour had at least 13 cells each time.
 
-**What is missing.** (1) No tape under the corrected rule leads to a halt, for any number of runs. (2) The rule follows from
-lengths: from a suitable set of tapes that contains the first one, every trip keeps it. For (2) one has to bound the lengths of neighbours through whole nested transfers. Neither
-is proved, and there is no Lean statement about the rule yet. One easy invariant does hold, the number of runs of even length is odd, but
-it only says that the last cell of the tape is a 1.
+One easy invariant holds, the number of runs of even length is odd, but it only says that the last cell of the tape is a 1.
+
+### The rule does not exclude a halt (27 December 2026)
+
+**There is a way to a halt that keeps the rule.** It starts at the first trip start of the real run, has 4,297,848 trips and tapes of at most 26 runs,
+and a run gets short 11 times, in 9 trips. It keeps even the first, stricter form of the rule: each time the left
+neighbour has 8 or more cells and the right neighbour does not have 2. All searches above stopped too early to see it.
+
+`data/halt_way` lists the 9 trips and the short runs. `c/halt_way.c` replays the way cell by cell in 20 seconds: before every
+trip each run of 8 or more cells gets the length 68 to 71 with its remainder mod 4, and the listed runs get 8 to 11. It checks the rule and ends in the halt. The
+same happens with 80 or 100 in place of the added 60 cells.
+
+**What it means.** The way changes lengths between trips, so it is not a run of the machine and does not show that the machine halts. It shows
+that remainders mod 4 together with this rule cannot prove that it never halts. A proof has to use how long the runs really are. It also shows how
+few coincidences a halt needs: 11 runs that get short at the right moments.
+
+**How it was found.** The automaton of the previous section was repaired step by step until it had 134 states (`data/tapes134`). It is closed for all 263,894 tapes with at most 11 runs that it
+accepts, and earlier versions held the real run for 219 million trips. A test with random long tapes then met an
+accepted tape of 22 runs that halts in one trip, `db2dcbac4ccd3dbc5b4cbc` (a to d: a long run with remainder 0 to 3). To see whether such a tape can occur, a search
+built it up from its right end. It used an observation: if a tape occurs, the same tape usually occurs one level deeper,
+behind two new runs and with its first run 2 cells shorter. Each such jump was then replaced by real trips, which takes about three times as many trips per jump.
 
 ## Halting
 

@@ -48,7 +48,7 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>14</sup> steps",
+   "title": "No halt in the first 10<sup>17</sup> steps",
    "text": "A run on blocks of 12 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
    "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
   },
@@ -174,7 +174,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>14</sup> steps",
+    "value": "10<sup>17</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
    },
    {

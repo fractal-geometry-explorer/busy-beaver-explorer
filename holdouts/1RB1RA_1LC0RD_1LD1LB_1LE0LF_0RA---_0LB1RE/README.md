@@ -350,6 +350,12 @@ The same table from other starts: 1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD (sta
 1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC (start C) and the busycoq-proved non-halting
 1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1LB (start D, section above).
 
+## No halt within 2.5·10^13 steps, proved in Lean (27 December 2026)
+
+This machine is the table of [`1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD`](../1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD/README.md) started in state E. That folder holds a fast simulator of the table,
+every move proved in Lean (`lean/Blocks.lean`, `lean/Starts.lean`). By compiled evaluation it runs from this machine's start for 2.5·10^13 steps without
+a halt (`startE_runs_long`, `lean/StartELong.lean`; before: 10^9). It says nothing about later steps.
+
 ## Pages
 
 - [`pages/holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE/explainer.html`](../../pages/holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE/explainer.html)

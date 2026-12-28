@@ -164,11 +164,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>268</sup> steps</h3>
-        <p>A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code></p>
-      </div>
-      <div class="card">
         <h3>The fixed left part alone does not prevent a halt</h3>
         <p>From a list that begins with 20 blocks of the part that the first machine rebuilds every time, and ends in 23 blocks of 2, the machine halts after 2,461,508 steps. So a proof cannot rest on that part alone.</p>
         <p class="where"><code>fixed_part_halts'</code>, <code>holdouts/1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---/lean/FixedPart.lean</code></p>

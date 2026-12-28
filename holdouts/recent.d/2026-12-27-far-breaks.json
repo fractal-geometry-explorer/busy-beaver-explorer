@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "No halt in 10^400 steps for a machine of drifting breaks",
+ "text": "On the tape of this machine everything happens at the breaks between stretches of free data. Lean now proves that each break can be run through its data on its own, with the visits to its neighbours made later and repeated data crossed at once. Run that way, the machine does not halt in the first 10^400 steps; the bound proved before was 10^11. Whether it ever halts is still open.",
+ "rests": "The method: Lean, kernel only. The run: Lean with native_decide.",
+ "machines": [
+  "1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD"
+ ]
+}

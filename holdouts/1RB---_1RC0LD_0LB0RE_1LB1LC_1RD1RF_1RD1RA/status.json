@@ -13,20 +13,20 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, but very probably the machine never halts.</b> An exact accelerated run finds no halt until the tape is about 10<sup>13,165</sup> cells long. The known halting tapes need several neighbouring blocks with small counts, and with counts of three digits or more not even two such neighbours were seen in more than 10 million passes (measured, not proved). Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps.",
+  "<b>The question is open, but very probably the machine never halts.</b> An exact accelerated run finds no halt until the tape is about 10<sup>13,165</sup> cells long. The known halting tapes need several neighbouring blocks with small counts, and with counts of three digits or more not even two such neighbours were seen in more than 10 million passes (measured, not proved). Lean proves no halt in the first 10<sup>20000</sup> steps with compiled code, and in the first 10,000 by the kernel alone.",
   "<b>Where a halt would come from.</b> The machine halts only in state A reading 1, which needs C to read a 1 followed by three more 1s: C, E, F and A then each read a 1 in turn. A tape made of <code>10</code> and <code>110</code> never has three 1s in a row; only the transition phases write longer blocks of 1s, and C has never met one.",
-  "<b>What a proof needs.</b> The main loop and a single pass are proved in Lean for all sizes. It is not true that small blocks which start apart stay apart: two passes can bring them together. But a large block shrinks only by about a factor 4 at a time, and at least every second time it swallows a block behind it (measured, no exception in 11,123 cases; what a single pass does to the block is proved in Lean). Missing are the step from one pass to many and a bound on the number of blocks."
+  "<b>What a proof needs.</b> The main loop and a single pass are proved in Lean for all sizes. It is not true that small blocks which start apart stay apart: two passes can bring them together. But a large block shrinks only by about a factor 4 at a time, and at least every second time it swallows a block behind it (measured, no exception in 11,123 cases; what a single pass does to the block is proved in Lean). New blocks have an even count (proved) and are normally swallowed at the next merge, so there are few of them. But one small tape without extra blocks builds four, by counts that hit small values exactly. Missing is an argument that such exact hits do not add up."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
   "log10_p_ever": -1000,
   "p_ever": "below 10^-1000 if a halt needs several neighbouring small counts, as in all halting tapes known",
-  "p_hunt": "none: the chance falls with the size, and the tape is already 10^13,165 cells long",
+  "p_hunt": "none: the chance falls with the size, and Lean has already excluded a halt in the first 10^20000 steps",
   "outlook": "negligible",
   "route": "proof",
   "target": "power",
   "model": "The known halting tapes have four or five neighbouring blocks with small counts. Passes over large counts make small ones only one at a time, so a second small neighbour needs a large count to hit a small value exactly, with a chance that falls like a power of the size; the size grows for ever.",
-  "proof": "Extend the shrink rule from a single pass, where it is proved, to the whole run (a block loses a factor 4 at a time and swallows a block behind it at least every second time), and bound the number of blocks by the size of the counts. The plain statement that small blocks stay apart is false.",
+  "proof": "Extend the shrink rule from a single pass, where it is proved, to the whole run, and show that counts do not keep hitting small values exactly. The form of the tape alone does not bound the number of blocks by three: a small tape builds four.",
   "basis": "c/pass/fastrun.cpp: 8,356,608 passes from blank tape without a halt or an unsafe birth; 163,000 random tapes, none halts; two small neighbours in 5,256 of 3.6 million tapes with 2-digit counts, in none of 10.5 million with 3, 5 or 40 digits. The value is a deliberately cautious reading of size^(-power) at 10^13,165; the model is not proved.",
   "confidence": "medium"
  },
@@ -51,9 +51,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>12</sup> steps",
-   "text": "A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+   "title": "No halt in the first 10<sup>20000</sup> steps",
+   "text": "A run on run-length tapes with counts of any size. Its moves are proved for this machine: whole main loops, all eat and all unwind rounds of a pass at once, five sweeps, and single steps. Evaluated by compiled code in about 10 minutes, separately from the usual check. It says nothing about later steps.",
+   "where": "<code>lean/Long.lean</code>, <code>lean/LongRun.lean</code>, <code>lean/check_far.sh</code>"
   },
   {
    "level": "trusted",
@@ -77,6 +77,12 @@
    "level": "heuristic",
    "title": "A large block shrinks by a factor 4 at a time and has to swallow others",
    "text": "When a large block behind the front shrinks, all blocks behind it stay only if its count is 5 mod 8, and the new count is then even; otherwise it swallows at least one of them. No exception in 11,123 shrinks on random tapes. So a block with few others behind it cannot become small next to one of them. Small blocks that start apart can meet, though: an explicit tape does it in two passes.",
+   "where": "<code>c/pass/shrink_rule.py</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Extra blocks are rare and short-lived when the counts are large",
+   "text": "From random tapes with one block and a tail, an extra block appeared 109 times in 652,117 left-end tapes, always alone and always with an even count. With small counts there can be more: an explicit tape without extra blocks has four ordinary blocks after 105 passes.",
    "where": "<code>c/pass/shrink_rule.py</code>"
   },
   {
@@ -114,6 +120,12 @@
    "title": "What a pass does to the block behind the front, proved",
    "text": "For all sizes and any tape further right: a block of count 8e+5 is cut to 2e+2 and everything behind it stays; with count 8e+9 it is cut and the next block is joined to it; with count 4d+7 it becomes part of the front; with an even count the gap behind it disappears at once. Gaps of at least 5 (2 for the third case, any for the last). For even counts only the first part of the pass is proved.",
    "where": "<code>lean/Merge.lean</code> (<code>shrink_keep</code>, <code>shrink_swallow</code>, <code>grow_keep</code>, <code>merge_even</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "The step that adds a block, proved",
+   "text": "From <code>0 a 0 a b^(8e+5) a^(z+5) R</code> the machine reaches <code>0 a^10 0 a b a^(9e+5) 0 a b^(2e+2) a^(z+1) R</code> for all e, z and every tape R (a = 10, b = 110). The new block always has an even count.",
+   "where": "<code>lean/AddBlock.lean</code> (<code>add_block</code>)"
   },
   {
    "level": "kernel",
@@ -167,6 +179,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA/lean/check.sh",
+  "holdouts/1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA/lean/check_far.sh      # no halt in 10^20000 steps, about 10 minutes",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA 1000000000",
   "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA 6 1000000000000000 run.ck 300    # 30 minutes"
  ],
@@ -269,6 +282,6 @@
   ]
  },
  "family": "three-counter transfer machine in growing phases",
- "summary": "Tape of 10s and 110s holding three counters; in long phases one counter is drained into the other two at fixed rates (+6, +1, −2 per cycle), and each phase sets up the next about 3.9 times larger. No halt until the tape is about 10^13,165 cells long; a halt now looks very unlikely (measured, not proved).",
+ "summary": "Tape of 10s and 110s holding three counters; in long phases one counter is drained into the other two at fixed rates (+6, +1, −2 per cycle), and each phase sets up the next about 3.9 times larger. No halt in the first 10^20000 steps (Lean); a halt now looks very unlikely (measured, not proved).",
  "decision": "open"
 }

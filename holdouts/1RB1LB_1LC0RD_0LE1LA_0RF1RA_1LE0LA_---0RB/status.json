@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 14 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> On single cells one round trip is a cellular automaton: c'[p] = 1 xor c[p] xor c[p+3] from the left end to the first <code>00</code>, proved in Lean for every tape with no lone 1 before that point (<code>lean/Trip.lean</code>), walls included; with lone 1s it is the same automaton on the tape with their holes filled, and the machine halts exactly when such a hole chain meets a 0 (<code>lean/Token.lean</code>). So the tape is three interleaved copies of rule 102 and the only thing that can go wrong is a lone 1 before the turn (token mode). Because each cell is rewritten from cells to its right, the last 100 cells are a closed system: a 12-entry cycle (<code>py/rend_cycle.py</code>) that the real run follows from round trip 2,112 on, so the right end is settled unless a lone 1 forms in the bulk; the left end closes the same way for any content of the first segment (<code>py/lend_closure.py</code>). Followed exactly, the last 12,000 cells hold no lone 1 forever (<code>c/rend_orbit.c</code>), and every short segment lies there. What remains is segment contents: no segment may become all 110 words where a lone 1 can use it. A fast simulator built on this reaches 5.2&middot;10<sup>13</sup> steps with no halt and no lone 1 after 8.5&middot;10<sup>6</sup> steps. Earlier results: The sweep rule is proved: writing x = 111 and y = 110, one round trip of the head replaces each word by the XOR of it and its right neighbour (rule 102), in Lean for every length, with its Lucas closed form. A halt needs a <code>10</code> defect with <code>y</code> in front of it and only <code>y</code>s up to the next wall. Lean now proves what a deep sweep does at a defect: with <code>x</code> in front it is rule 102 on the whole line, with <code>y</code> in front the defect jumps to the end of the gap's first <code>x</code> block, and after a jump over m slots the next jump comes exactly m sweeps later. So a defect's whole life is one map on its gap, and the danger pattern is a jump with nothing to land on. Lean also proves which gaps can get there: under shielded sweeps exactly the rows of Pascal's triangle mod 2, and at the next jump exactly one rest <code>C</code> for each jump length <code>L</code> (word <code>k</code> is y iff <code>k</code> and <code>L</code> share no binary 1). The map does not rule that out by itself; a proof also needs to show that no new bulk <code>10</code> defect is born, which in the run has not happened since 8.5 million steps. No closed tape language has been found."
  ],
@@ -51,6 +51,18 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>14</sup> steps",
+   "text": "The proved trip rule on one big number, 128 or more round trips at a time: the middle of every long stretch between two walls is left out (<code>cut_run</code>), the trips are done on the short tape, and the middle is put back by exclusive-ors with the tape shifted by 3&middot;2<sup>k</sup> cells. Lean proves that the program follows the machine; the run itself is evaluated by compiled code (<code>lean/check_far.sh</code>, 14 minutes). It says nothing about later steps.",
+   "where": "<code>no_halt_1e14</code>, <code>lean/FarRun.lean</code>; <code>far_ok</code>, <code>lean/FastTrips.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A long stretch between two walls can be left out",
+   "text": "Take a stretch of the tape in which every 0 lies in one class mod 3, and leave out a middle part whose length is a multiple of 3. If at least 3B + 3 cells of the stretch stay on each side, then B round trips of the shorter tape are B round trips of the full tape: the same turns (moved by the length left out), the same cells outside the stretch. A cell in the middle ends as n applications of c[p] == c[p+3], where n is the number of trips that crossed the cut. All trips here have no lone 1 before the turn.",
+   "where": "<code>cut_run</code>, <code>it_twice</code>, <code>lean/Cut.lean</code>; <code>steps_tr</code>, <code>lean/WholeTrip.lean</code>"
   },
   {
    "level": "trusted",
@@ -304,7 +316,12 @@
    {
     "level": "trusted",
     "value": "5.2&middot;10<sup>13</sup> steps",
-    "text": "No halt (round trips done by the proved cell rule, the rest on the machine)."
+    "text": "No halt in the C program (round trips done by the proved cell rule, the rest on the machine)."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>14</sup> steps",
+    "text": "No halt, in Lean (many round trips at once, the program proved correct)."
    },
    {
     "level": "kernel",

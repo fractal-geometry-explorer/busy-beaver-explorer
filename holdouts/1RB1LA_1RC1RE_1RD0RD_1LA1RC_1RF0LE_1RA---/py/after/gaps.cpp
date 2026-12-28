@@ -2,10 +2,11 @@
 
    g++ -O2 -o gaps gaps.cpp
    ./gaps first 12      the first pattern (a string K and two digits), for both parities of every gap, from an unknown string on: which strings occur and what each does
-   ./gaps equal 60      K, then the same swept digit 0 to 60 times: A or B is a slow round (11 words for 2 digits, 27 for 4), r: not settled by this program
+   ./gaps equal 60      K, then the same swept digit 0 to 60 times: A or B is a slow round (11 words for 2 digits, 27 for 4)
    ./gaps second 3      3 times the second pattern between pieces of the first one
 
    The crossings are run cell by cell with blocks of 40 or 41 words (short ones as they are); a string left of a gap is followed carry by carry as if the gap had no end.
+   whole_row.cpp uses these functions for the whole old row.
    The first pattern gives the strings that lean/Pattern.lean proves. */
 #include <bits/stdc++.h>
 using namespace std; typedef string S;
@@ -22,9 +23,9 @@ static W mk(const S&l,const S&r,int q){W w;w.L.assign(l.rbegin(),l.rend());w.R.a
 static S left(const W&w){return S(w.L.rbegin(),w.L.rend());}
 static S right(const W&w){return S(w.R.rbegin(),w.R.rend());}
 // closed window, carry must return right in D; "" + ok flag
-static bool closed(const S&a,S&o){W w=mk(a,pk,4);long f=20000;if(run(w,f)!='R'||w.q!=3)return false;o=left(w);return true;}
+static bool closed(const S&a,S&o){W w=mk(a,pk,4);long f=20000000;if(run(w,f)!='R'||w.q!=3)return false;o=left(w);return true;}
 // as=[1]: one packet leaves behind after 1 word, then back with nothing
-static bool one(const S&a,S&o){W w=mk(a+uL,pk,4);long f=20000;if(run(w,f)!='L'||w.q!=4||!startsR(w,pk1))return false;w.R.resize(w.R.size()-pk1.size());w.q=3;f=20000;if(run(w,f)!='R'||w.q!=3)return false;o=left(w);return true;}
+static bool one(const S&a,S&o){W w=mk(a+uL,pk,4);long f=20000000;if(run(w,f)!='L'||w.q!=4||!startsR(w,pk1))return false;w.R.resize(w.R.size()-pk1.size());w.q=3;f=20000000;if(run(w,f)!='R'||w.q!=3)return false;o=left(w);return true;}
 static bool pre(const S&p,const S&s){return s.compare(0,p.size(),p)==0;}
 static bool markOf(const S&a){static unordered_map<S,bool>M;auto it=M.find(a);if(it!=M.end())return it->second;bool r=false;S b,c,d,e;
  if(closed(a,b)&&pre(uL,b)){b=b.substr(6);if(closed(b,c)&&pre(uL+uL,c)){c=c.substr(12);if(closed(c,d)&&pre(uL,d)){d=d.substr(6);if(one(d,e)&&e==uL+uL+a)r=true;}}}
@@ -32,7 +33,7 @@ static bool markOf(const S&a){static unordered_map<S,bool>M;auto it=M.find(a);if
 static bool inkOk(const S&a){static unordered_map<S,bool>M;auto it=M.find(a);if(it!=M.end())return it->second;S e;bool r=one(a,e)&&e==uL+a;if(M.size()>3000000)M.clear();return M[a]=r;}
 // one carry on r: depth reached (first left exit in full window = too deep), and the cuts i where the head leaves for the first time in E with pk1 at its right
 struct Pr{int depth;bool ok;S out;vector<int>cuts;};
-static Pr probe(const S&r){Pr p;W w=mk(r,pk,4);long f=100000;size_t mn=w.L.size();size_t n=mn;p.ok=false;
+static Pr probe(const S&r){Pr p;W w=mk(r,pk,4);long f=100000000;size_t mn=w.L.size();size_t n=mn;p.ok=false;
  while(!w.R.empty()&&f-->0){char c=w.R.back();Tr t=tr[w.q][c-'0'];if(w.q==5&&c=='1')break;w.q=t.s;if(t.d=='R'){w.R.pop_back();w.L.push_back(t.w);}else{w.R.back()=t.w;
    // the head now moves left past the cut n - L.size()
    if(w.L.size()<=mn){int cut=n-w.L.size();if(w.L.size()<mn||cut==0||true){if(w.L.size()==mn&&(p.cuts.empty()||p.cuts.back()<cut)&&w.q==4&&startsR(w,pk1))p.cuts.push_back(cut);}}
@@ -50,7 +51,7 @@ static char peel(S&s,int*kk=0,S*what=0){size_t k=0;while(s.size()>=k*6+6&&s.comp
  return 0;}
 struct Req{vector<int>as;int b;};
 // one carry with words u behind.  s starts with uL.  'R' ok (s new), 'C' conversion (F), else failure
-static char carry(S&s,S&F,Req&q){if(!pre(uL,s))return 'N';W w=mk(s.substr(6),pk,4);long f=200000000;int k=0;q.as.clear();
+static char carry(S&s,S&F,Req&q){if(!pre(uL,s))return 'N';W w=mk(s.substr(6),pk,4);long f=20000000000;int k=0;q.as.clear();
  while(true){char c=run(w,f);if(c=='R'){if(w.q!=3)return 'X';s=left(w);q.b=k;return 'R';}if(c!='L')return c;
   if(w.q==4&&startsR(w,pk1)){w.R.resize(w.R.size()-pk1.size());w.q=3;q.as.push_back(k);k=0;if(startsR(w,Z12)){S r=right(w);F=r.substr(12);return 'C';}
    if(w.R.empty())return 'X'; continue;}
@@ -61,7 +62,7 @@ const S K4="11010101011111110101111111010111111101010101111111111111111111011111
 // carries over a stock: quiet or crossing (up to 12 words), prints the pieces
 static bool rnd(S&s,vector<pair<char,pair<int,S>>>&ev,long&words,int&cross){
  // quiet: supply words w
- if(!pre(uL,s))return false;W w=mk(s.substr(6),pk,4);long f=10000000000;int used=0;
+ int used=0;while(s.size()<6){s+=wL;used++;}if(!pre(uL,s))return false;W w=mk(s.substr(6),pk,4);long f=10000000000;
  while(true){char c=run(w,f);if(c=='R'){if(w.q!=3)return false;s=left(w);break;}if(c!='L')return false;
   if(w.q==0&&startsR(w,cA)&&used<=60){ // far
    S Y=right(w).substr(11);bool ok=false;
@@ -83,10 +84,11 @@ struct Item{bool lev;long k;S m;}; // m: marker at digit 3, or the inert string;
 struct Seg{vector<Item>it;long rep;long v;}; // in reading order from the left
 static S rv(S s){reverse(s.begin(),s.end());return s;}
 static vector<Seg> segs;static size_t gs=0,gi=0;static long gr=0;
-static bool eof=false;static long digits=0;
+static bool eof=false;static long digits=0;static vector<long>KD(1,0);static bool GROW=false; // KD[i]: the words u in front of digit i
+// GROW: blocks get longer with every digit, so that whole_row.cpp can tell them apart
 static S passed(const S&m){static unordered_map<S,S>M;auto it=M.find(m);if(it!=M.end())return it->second;W w=mk(m+uL,pk,4);long f=100000;char c=run(w,f);S o;if(c=='L'&&w.q==4&&startsR(w,pk1))o=right(w).substr(10);else{fprintf(stderr,"not passed: %s\n",m.c_str());exit(1);}return M[m]=o;}
-static S cellsOf(const Item&t){long n=t.lev?40+((t.k+1)&1):t.k;if(!t.lev&&n>41)n=40+(n&1);S o=passed(t.m);for(long i=1;i<n;i++)o+="111110";return o;}
-static S pull(){if(gs>=segs.size()){eof=true;return "";}Seg&s=segs[gs];const Item&t=s.it[gi];if(t.lev)digits++;S o=cellsOf(t);if(++gi==s.it.size()){gi=0;if(++gr==s.rep){gr=0;gs++;}}return o;}
+static S cellsOf(const Item&t){long n=t.lev?40+((t.k+1)&1)+(GROW?2*(digits%100):0):t.k;if(!t.lev&&n>41)n=40+(n&1);S o=passed(t.m);for(long i=1;i<n;i++)o+="111110";return o;}
+static S pull(){if(gs>=segs.size()){eof=true;return "";}Seg&s=segs[gs];const Item&t=s.it[gi];if(t.lev){digits++;KD.push_back(t.k);}S o=cellsOf(t);if(++gi==s.it.size()){gi=0;if(++gr==s.rep){gr=0;gs++;}}return o;}
 static S rv2(S s){reverse(s.begin(),s.end());return s;}
 const S LEFT=[]{S a;for(int i=0;i<12;i++){a+="10101010101010";for(int j=0;j<20;j++)a+="101011";}for(int i=0;i<5;i++){a+=rv2("111111110111111101");for(int j=0;j<20;j++)a+="101011";}return a;}();
 const int NB=40;
@@ -116,7 +118,7 @@ static Fate settle(S s){static unordered_map<S,Fate>M;auto it=M.find(s);if(it!=M
   s=back(F);if(s[0]=='E'){S Y=s.substr(1);bool ok=false;for(int t=0;t<40&&!ok;t++){W b=mk("",Y,2);long g=10000000000;int kk=0;while(true){char d=run(b,g);if(d=='R'){S l=left(b);if(b.q!=3||l.empty()||l.back()!='1'){t=9;break;}l.pop_back();s=l;ok=true;break;}if(d!='L'){t=9;break;}if(b.q==0&&startsR(b,"1"+cA)){Y=right(b).substr(12);break;}if(++kk>60){t=9;break;}for(int i=7;i>=0;i--)b.L.push_back("10101011"[i]);b.R.push_back(b.L.back());b.L.pop_back();}}if(!ok){f.kind='e';break;}while(s.size()>=8&&s.compare(s.size()-8,8,wL)==0)s.resize(s.size()-8);}
   if(s=="X"){f.kind='x';break;}
   f.C=s;f.kind='?';vector<pair<char,pair<int,S>>>ev;long wd=0;int cr=0;set<S>seen;
-  while(true){size_t e0=ev.size();if(s==bA)f.kind='A';if(s==bB)f.kind='B';if((s==bA||s==bB)&&done)break;if(!seen.insert(s).second){if(f.kind=='?'){f.kind='S';S s0=s;ev.clear();wd=0;cr=0;int n=0;do{if(!rnd(s,ev,wd,cr))break;n++;}while(s!=s0&&n<5000);int lv=0;for(auto&e:ev)lv+=e.first=='l';printf("   rounds of %d packets: %ld words, %d new digits, %d packets cross the stock; string beside the stock %s\n",n,wd-cr,lv,cr,s0.c_str());}break;}if(!rnd(s,ev,wd,cr)){f.kind='r';break;}for(;e0<ev.size();e0++)add(ev[e0].first,ev[e0].second.first,ev[e0].second.second);if(seen.size()>3000)break;}
+  while(true){size_t e0=ev.size();if(s==bA)f.kind='A';if(s==bB)f.kind='B';if((s==bA||s==bB)&&done)break;if(!seen.insert(s).second){if(f.kind=='?'){f.kind='S';S s0=s;ev.clear();wd=0;cr=0;int n=0;do{if(!rnd(s,ev,wd,cr))break;n++;}while(s!=s0&&n<5000);int lv=0;for(auto&e:ev)lv+=e.first=='l';printf("   rounds of %d packets: %ld words, %d new digits, %d packets cross the stock; string beside the stock %s\n",n,wd-cr,lv,cr,s0.c_str());}break;}if(!rnd(s,ev,wd,cr)){f.kind='r';break;}for(;e0<ev.size();e0++)add(ev[e0].first,ev[e0].second.first,ev[e0].second.second);if(seen.size()>3000){if(f.kind=='?'){int lv=0;for(auto&e:ev)lv+=e.first=='l';printf("   the first 3000 packets: %ld words, %d new digits, %d packets cross the stock\n",wd-cr,lv,cr);}break;}}
   break;}
  if(M.size()>200000)M.clear();return M[key]=f;}
 static S sweep(){S t=S(60,'1')+"0111";long pos=t.size();int q=4;long n=0;t+=pull();while(n<30000000){if(pos>=(long)t.size()){S x=pull();if(x.empty())return "Z";t+=x;}Tr r=tr[q][t[pos]-'0'];t[pos]=r.w;pos+=r.d=='R'?1:-1;q=r.s;if(pos<10)break;n++;}size_t z=t.find('0',64);return t.substr(t.find('1',z));}
@@ -127,6 +129,7 @@ static const S lv="11111101010111111101",J="111111110111111101",K1="111111110101
 static Seg first(long rep){return {{{false,1,K1},{false,2,J},{false,1,Lk},{true,1,lv},{true,5,lv}},rep,0};}
 static Seg second(long rep){return {{{false,1,K1},{false,2,J},{true,6,lv},{false,1,Tk},{true,3,lv},{false,2,J2},{false,1,Tk},{false,1,Tk},{true,3,lv},{false,2,J2},{true,17,M17},{false,1,I0}},rep,0};}
 static const char*say(char k){return k=='0'?"no stock":k=='A'?"stock, 11 words for 2 digits":k=='B'?"stock, 27 words for 4 digits":k=='S'?"stock, other rounds (see the line above)":"not settled here";}
+#ifndef NOMAIN
 int main(int c,char**v){setvbuf(stdout,0,_IOLBF,0);S w=c>1?v[1]:"";int n=c>2?atoi(v[2]):0;
  if(w=="equal"){S x[2]={settle(m4).P,settle(m6).P};for(int k=0;k<2;k++)for(int a=0;a<2;a++){printf("K%d, then x%d 0 to %d times: ",k?6:4,a?6:4,n);S P=litP;for(int i=0;i<=n;i++){putchar(settle((k?K6:K4)+P).kind);P=x[a]+P;}puts("");}return 0;}
  if(w=="first"){ // both parities of every gap, any string at the start
@@ -138,3 +141,4 @@ int main(int c,char**v){setvbuf(stdout,0,_IOLBF,0);S w=c>1?v[1]:"";int n=c>2?ato
   return 0;}
  if(w=="second"){segs={first(3),second(n),first(20)};S R=sweep(),P=litP;for(int z=0;z<14;z++){size_t e=R.find('1');R=R.substr(e);int d=z?4+e%4:4;S st;int w,p;long nd;if(cross_(d,R,st,w,p,nd)){puts("crossing not settled");break;}Fate f=settle(st+P);P=f.P;printf("gap %d (row read up to part %zu of 3): string of %zu cells, %s\n",z,min<size_t>(gs+1,3),(st+P).size(),say(f.kind));}return 0;}
  puts("usage: gaps first N | equal N | second N");}
+#endif

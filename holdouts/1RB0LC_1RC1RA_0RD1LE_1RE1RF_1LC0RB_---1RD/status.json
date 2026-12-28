@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Almost all of the tape is inert: every other cell is a <code>1</code>, and the bits between are only shifted and complemented when the head passes, whatever they are (proved in Lean). Everything happens at about two dozen <i>breaks</i>, where that rhythm slips by one cell. A break sends the head back or lets it through, about half and half, so each break is visited half as often as the one to its right and falls behind it. When the head gets through all of them, the unary counter <code>(0111)^n</code> at the left end goes up by one and a new break appears there. Two breaks that touch halt the machine (proved); along the run they move apart, but no proof is known that they always do."
+  "<b>The question is open.</b> Almost all of the tape is inert: every other cell is a <code>1</code>, and the bits between are only shifted and complemented when the head passes, whatever they are (proved in Lean). Everything happens at about two dozen <i>breaks</i>, where that rhythm slips by one cell. A break sends the head back or lets it through, about half and half, so each break is visited half as often as the one to its right and falls behind it. When the head gets through all of them, the unary counter <code>(0111)^n</code> at the left end goes up by one and a new break appears there. Two breaks that touch halt the machine (proved); along the run they move apart, but no proof is known that they always do. Lean proves that it does not halt in the first 10<sup>400</sup> steps."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -53,10 +53,16 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "Many round trips at once: the breaks as readers of the free data",
+   "text": "A break takes bits on its right and gives bits away on its left, by 16 small moves (<code>mv_ok</code>), for all bits and every tape around them. It does not touch the bits of the next gap, so its visits can be made later; the program <code>far</code> keeps count of the visits owed, keeps bits as words with counts and crosses a repeated word any number of times at once. If it finds a 1 at least P cells to the right, the machine has made P steps from blank tape without a halt (<code>far_ok</code>).",
+   "where": "<code>lean/FarBreaks.lean</code>"
+  },
+  {
    "level": "native",
-   "title": "No halt in the first 10<sup>11</sup> steps",
-   "text": "A run on blocks of 12 cells in one array, changed in place, about 10<sup>9</sup> steps a second. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/FlatRun.lean</code>"
+   "title": "No halt in the first 10<sup>400</sup> steps",
+   "text": "The program <code>far</code>, run by compiled code. The step count is a lower bound: the machine has by then written a 1 more than 10<sup>400</sup> cells to the right of its start.",
+   "where": "<code>far_400</code>, <code>lean/FarRun.lean</code>, <code>lean/check_far.sh</code>"
   },
   {
    "level": "trusted",
@@ -161,6 +167,12 @@
    "where": "<code>holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
   },
   {
+   "level": "heuristic",
+   "title": "A local rule cannot keep the breaks apart",
+   "text": "Measured in visits, the distance between two breaks grows over all data seen in 457 real gaps (0.17 to 0.37 per bit in long gaps). But three repeating patterns, 011, 0011011 and 00011011, are written again as they were read while this distance shrinks, so a proof must also show that they never fill a long stretch. In the real gaps they fill at most 10 bits.",
+   "where": "<code>py/gaps.py</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. A halt needs two breaks to come together. Next step: prove that the run never writes a stretch (10)<sup>n</sup> as long as the gap between two breaks.",
@@ -207,7 +219,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>11</sup> steps",
+    "value": "10<sup>400</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
    }
   ],
@@ -265,6 +277,6 @@
   ]
  },
  "family": "Glider collider with a unary counter (0111)^n at the slow end",
- "summary": "Inert data (every other cell a 1, free bits between) with about two dozen breaks; a break lets the head through at about half of the visits, so the distances double. A new break is born at the left end each time the unary counter there goes up by one. Two breaks that touch halt the machine. No halt in 3*10^8 round trips.",
+ "summary": "Inert data (every other cell a 1, free bits between) with about two dozen breaks; a break lets the head through at about half of the visits, so the distances double. A new break is born at the left end each time the unary counter there goes up by one. Two breaks that touch halt the machine. No halt in the first 10^400 steps (Lean).",
  "decision": "open"
 }

@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and reduced to a map on pairs of numbers.</b> Lean proves (kernel, no <code>native_decide</code>) that the machine halts from blank tape if and only if the orbit of (2, 1) under the map <i>f</i> below reaches a pair with r = p + 1. Iterating the map 3,000,000 times, the orbit never does; by then p and r have about 650,000 binary digits, so the machine has run for more than 2<sup>650000</sup> steps. A probability argument says a hit becomes ever less likely (the chance at each decision is about 1/p), so the machine is expected never to halt, but no proof is known.</p>
+      <p><b>The question is open, and reduced to a map on pairs of numbers.</b> Lean proves (kernel, no <code>native_decide</code>) that the machine halts from blank tape if and only if the orbit of (2, 1) under the map <i>f</i> below reaches a pair with r = p + 1. Lean follows the orbit until p and r have 50 million decimal digits, and it never does: no halt in the first 10<sup>100,000,000</sup> steps. A probability argument says a hit becomes ever less likely (the chance at each decision is about 1/p), so the machine is expected never to halt, but no proof is known.</p>
       <p><b>Halting pairs are rare, and that is proved.</b> Of all pairs with p + r between N and N + 2<sup>k</sup>, at most a share of 10/N halts within k steps of the map (Lean, kernel). For numbers as large as those after 3&middot;10<sup>7</sup> map steps that is at most one in 10<sup>1,966,900</sup>. Which kind the real pair is stays unknown.</p>
     </div>
   </section>
@@ -164,6 +164,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>100,000,000</sup> steps</h3>
+        <p>The orbit of (2, 1) under the proved map, followed until p and r both have more than 50 million decimal digits. The map only compares p and r, so their leading digits decide many steps at once; these are found by halving the digits, with the error of the leading digits carried along and checked at every comparison (proved for any map of this kind, <code>run_sound</code>). From such a pair the next phase alone takes more than p&sup2; or r&sup2; steps, whichever is less. Compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>no_halt_far</code>, <code>lean/FarRun.lean</code> (<code>lean/check_far.sh</code>); <code>no_halt_of_far</code>, <code>lean/Far.lean</code>; <code>tools/lean/TM/LeadWalk.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>20,100</sup> steps (checked accelerated simulator)</h3>
         <p>The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>20,100</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)</p>
@@ -230,7 +235,8 @@ holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/lean/check.sh
 PYTHONPATH=tools/py python3 holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/py/gen_rules.py | diff - holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/lean/Rules.lean
 python3 holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/py/orbit.py 3000000 500000
 gcc -O2 -o samples holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/c/samples.c &amp;&amp; ./samples 1000000000 | python3 holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/py/check_map.py
-holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/lean/check_big.sh</code></pre>
+holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/lean/check_big.sh
+holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/lean/check_far.sh     # 10^100,000,000 steps, compiled code, 12 minutes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/status.json</code>; edit that file and rebuild rather than editing this page.</p>

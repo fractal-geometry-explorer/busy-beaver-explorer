@@ -35,7 +35,8 @@ step 26,755,844, 339 at step 38,516,556).
 
 The generated `lean/Blank.lean`: the halting configurations, no halt in 10^4 steps (kernel) and 10^7
 (`native_decide`). Since 9 December 2026 also the sweeps, one steady cycle of the ends and the reduction to its exit
-(`lean/Macro.lean`, `Cycle.lean`, `Steady.lean`, `Entry.lean`; see the decode below).
+(`lean/Macro.lean`, `Cycle.lean`, `Steady.lean`, `Entry.lean`; see the decode below), and since 27 December no halt in the first 2.5&middot;10<sup>13</sup> steps
+(`lean/FarA.lean`, `native_decide`; see the last section but one).
 
 ## Computed / observed
 
@@ -1078,6 +1079,27 @@ again, about every 3 visits, and the right end grows without a rest.
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch
 of consecutive pieces they share with either machine is 7, against 73 (left) and 57 (right) between the two machines.
+
+
+## No halt in the first 2.5&middot;10<sup>13</sup> steps (27 December 2026)
+
+`lean/WallWords.lean`, `lean/WallGroups.lean` and `lean/WallWalk.lean` run the queue map of `lean/QueueMap.lean` fast and count steps
+(kernel); `lean/FarA.lean` and `lean/FarB.lean` evaluate 2,500,000 visits to the left end for the first
+machine and 1,000,000 for the second one with `native_decide`:
+
+    theorem H124153.runs_far : ∃ c, steps (25 * 10 ^ 12) init = some c
+    theorem H107251.runs_far : ∃ c, steps trans (4 * 10 ^ 12) (blankCfg .A) = some c
+
+- *The speed.* The tape is a chain of groups, each a word of walls with settled tokens behind it. The rest of the tape is worked out ahead
+  of time and written as a stream of visits and tokens, so a group makes thousands of visits at a time; `n` equal pieces of a stream are done
+  by doubling. When a word needs the next group as it is now, that group is run again from an older copy, and the two become one word.
+- *The proof.* Every function returns its result with a proof that the machine does just that (`Runs`). How far to work ahead and what to
+  double is free: a bad choice can only make the run slow or stop it.
+- *The count.* Only the steps through the settled tokens of the first group are counted, 38x + 10 for a token `x` in one visit. The sums are
+  25,282,618,560,194 and 4,620,051,698,454; the machines make more steps than that.
+- *Limit.* The run is not linear in the visits: the first 1,000,000 visits of the first machine take one minute, 2,500,000 take 6.
+
+Check: `lean/check.sh` (includes the three `Wall` files), `lean/check_far.sh` (about 8 minutes, 1.4 GB).
 
 <!-- related machines: written by holdouts/related.py -->
 

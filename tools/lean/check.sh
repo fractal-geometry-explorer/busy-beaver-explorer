@@ -147,9 +147,23 @@ build "$HERE" TM/RuleTableText.lean
 # TM.MixedWalk (walks on a growing number with several kinds of passes, many passes at once) is imported directly too.
 echo "== tools/lean/TM/MixedWalk.lean"
 build "$HERE" TM/MixedWalk.lean
+# TM.FallWalk (the same for passes that can make the number smaller) is imported directly too.
+echo "== tools/lean/TM/FallWalk.lean"
+build "$HERE" TM/FallWalk.lean
+# TM.RadixWalk (the same in any number base, independent of the others) is imported directly too.
+echo "== tools/lean/TM/RadixWalk.lean"
+build "$HERE" TM/RadixWalk.lean
+# TM.LeadWalk (maps on two numbers that compare them, many steps at once from the leading digits) is imported directly too.
+echo "== tools/lean/TM/LeadWalk.lean"
+build "$HERE" TM/LeadWalk.lean
 # TM.MovingShield (two runs that differ in a finite part of a growing end halt together) is imported directly too.
 echo "== tools/lean/TM/MovingShield.lean"
 build "$HERE" TM/MovingShield.lean
+# TM.Return* (returns of the head to a wall: symbolic rules, a recursive evaluator, long runs in parts) are imported directly too.
+for f in ReturnSym ReturnRules ReturnWords ReturnStart ReturnParts; do
+  echo "== tools/lean/TM/$f.lean"
+  build "$HERE" "TM/$f.lean"
+done
 # TM.WordCounter (a word counting down against a counter counting up, whole stretches at once) is imported directly too.
 echo "== tools/lean/TM/WordCounter.lean"
 build "$HERE" TM/WordCounter.lean

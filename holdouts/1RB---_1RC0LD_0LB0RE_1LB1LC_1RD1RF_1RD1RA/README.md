@@ -14,7 +14,7 @@ bbchallenge id 68492. One of the six-state holdouts whose halting from blank tap
 ## Status
 
 Open, and very probably it never halts: no halt until the tape is about 10^13,165 cells long, and what a halt seems to need does
-not occur once the counts are large (section "How likely is a halt?"; measured, not proved). Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10,000 steps by the kernel, in 10,000,000 by `native_decide`. C (`tools/c/tmrun.c`): no halt in 1,000,000,000 steps.
+not occur once the counts are large (section "How likely is a halt?"; measured, not proved). Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10^20000 steps with compiled code (`lean/LongRun.lean`), in 10,000 steps by the kernel, in 10,000,000 by `native_decide`. C (`tools/c/tmrun.c`): no halt in 1,000,000,000 steps.
 
 ## What it does
 
@@ -447,7 +447,7 @@ numbers): **three ordinary blocks**. It happens in ten separate places up to 10^
 
 **The step that adds a block.** For odd j, z >= 4 and any REST that is a row of standard segments and a tail, `0 a 0 a
 b^(4j+1) a^z REST` becomes `0 a^10 0 a b a^((9j+1)/2) 0 a b^(j+1) a^(z-4) REST` after 9 passes, through the under-run
-forms and the 67-step episode. It was exact in 400 of 400 tapes with counts of up to 25 digits; it is not proved. REST
+forms and the 67-step episode. It was exact in 400 of 400 tapes with counts of up to 25 digits, and is now proved in Lean for z >= 5 (`lean/AddBlock.lean`). REST
 is not touched, so the step works in front of any number of blocks. All ten places start from such a tape. Blocks
 disappear when an odd b-count is absorbed. Both depend on residues of large counts, and nothing seen here bounds their
 number.
@@ -587,6 +587,32 @@ python3 shrink_rule.py meet          # two separated small blocks become neighbo
 python3 shrink_rule.py 2000          # the rule on random tapes, 20 seconds; "RUNS SEED", seeds 2 to 5 with 40,000 runs for the table
 ```
 
+## How many blocks can there be? (27 December 2026)
+
+The run from blank tape has never had more than three ordinary blocks. The first of them is the front, so there are at most two behind it, and one of
+these is short-lived. Why so few?
+
+**Extra blocks are even, and even blocks go at once.** `lean/AddBlock.lean` proves the step that adds a block, for all sizes and any tape R behind
+(before, it was only tested): `0 a 0 a b^(8e+5) a^(z+5) R` leads to `0 a^10 0 a b a^(9e+5) 0 a b^(2e+2) a^(z+1) R`. It is `shrink_keep` behind a short
+head. The new count 2e+2 is even, and by `merge_even` the next merge of an even block removes the gap behind it. So with large counts an extra block
+appears, waits for one main loop and is swallowed. From random tapes `a^x 0 a b^y a^z 0 a b^c 1` with counts of 1, 2, 4 and 8 digits, an extra block appeared
+109 times in 652,117 left-end tapes. In all 4,910 tapes that had one it was the only one, and its count was even (`shrink_rule.py extra`). A quick C++
+version (not kept) looked at the main loops only: of 151 extra blocks followed to the end of the loop, all 151 were gone at the next one.
+
+**But the form of the tape gives no bound of three.** `0 0 a^3 0 a b^16 a^2 0 a b^5 1` has nothing behind the front, and after 105 passes it has four ordinary blocks,
+`0 a b^3 a^7 0 a b a^77 0 a b^18 a^5 0 a b^2 a^4 0 a b 1` (`shrink_rule.py four`; the head `0 a b^3 a^7` counts as one of them). Here a block with
+an odd count, `b^5`, stands behind the front, so it is kept as `b^2` at the next merge while another one is added. Every such case we looked at needs a count that hits a small
+value exactly, for example a front with z = 0 when the head is `a^2 b`. For the run from blank tape, whose counts have thousands of digits,
+that is not to be expected, but nothing here excludes it.
+
+So a proof cannot forget the counts and keep only the form of the tape and the parity of the extra block. It would have to show that such exact hits do not add up.
+
+```sh
+cd holdouts/1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA/c/pass
+python3 shrink_rule.py four
+for d in 1 2 4 8; do python3 shrink_rule.py extra 170 $d 1 & done; wait     # 3 minutes on 4 cores
+```
+
 ## The main loop in Lean (27 December 2026)
 
 `lean/MainLoop.lean` (kernel; axioms propext, Quot.sound) proves `main_loop`: from the left-end event
@@ -619,6 +645,7 @@ around them, and the closed form of one pass built from them.
   for all `L`, `R`: `eats` (j eat rounds), `close_round` (r = 2), `convE_round` and `convO_round` (r = 1, the b-block
   even or odd: `b^(2Y+4)` in front of `a^(z+3)` becomes `a^(3Y+10)`, and `b^(2Y+5) a^(z+3) 0 a b^(w+2)` becomes
   `a^(3Y+z+14) 0 a b^(w+3)`), and `unwinds` (three 1s become one b per round).
+- `lean/AddBlock.lean`: `add_block`, the step that adds a block, see "How many blocks can there be?".
 - `lean/Merge.lean`: what a pass does to the block behind the front, see "How a large block becomes small".
 - `lean/PassForm.lean`: the pass from a left-end tape `0^inf B> 0 a^x 0 a b^y R`. `pass_even` (x = 2n+2, n >= 6),
   `pass_oddE` and `pass_oddO` (x = 2n+1, n >= 7, Y = y+n even or odd) give the next left-end tape with the counts
@@ -628,6 +655,22 @@ around them, and the closed form of one pass built from them.
 
 Not covered in Lean: the short heads (x < 14), the heads `a^2 b^m a^x`, the tail as first block, and the nested
 passes of the transitions.
+
+## No halt in 10^20000 steps, in Lean (27 December 2026)
+
+`lean/Long.lean` (kernel; in `check.sh`) turns the proved rules into a run for counts of any size, on the run-length tapes of `tools/lean/TM/RLE.lean`. A move is one of
+
+- **jumps:** all turns of a main loop (`main_loops`), all eat rounds (`eats`), all unwind rounds (`unwinds`, `unwsX1`), at any depth of nesting;
+- **five sweeps** over a whole run of equal words, for example D over `b^(2n)`, which becomes `a^(3n)`;
+- one ordinary step.
+
+Between moves the cells near the head are folded into runs again; every such rewriting is proved to keep the tape. The jumps count as 0 steps, so the bound comes from the
+sweeps alone, and the true number of steps is larger. `lean/LongRun.lean` evaluates the run with compiled code (`native_decide`): from blank tape **no halt in the first 10^20000 steps**, in 10 minutes.
+This goes past the end of the C++ run (`c/pass/fastrun.cpp`), whose skipping rule is not proved. It starts at blank tape and does not use the chain of the next section.
+
+```sh
+holdouts/1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA/lean/check_far.sh
+```
 
 ## The run through loop 4 in Lean (27 December 2026)
 

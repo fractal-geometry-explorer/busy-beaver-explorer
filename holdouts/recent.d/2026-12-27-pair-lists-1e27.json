@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "No halt in 10^27 steps for a machine of doubling chains",
+ "text": "1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC does not halt in its first 10^27 steps, proved in Lean (before: 10^12). Its tape is a short list of runs of 10-pairs. The last missing rules are now proved, so the whole run is a small program on the lengths of these runs. 2,113,619,106 rounds take about 7 minutes. Only 46 rounds are not covered by a rule. The machine stays open: it halts or runs for ever when two runs match exactly, and that has not happened yet.",
+ "rests": "Lean with native_decide (no_halt_1e27)",
+ "machines": [
+  "1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC"
+ ]
+}

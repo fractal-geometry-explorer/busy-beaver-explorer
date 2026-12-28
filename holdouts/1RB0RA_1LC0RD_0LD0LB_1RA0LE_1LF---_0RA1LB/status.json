@@ -54,7 +54,7 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>13</sup> steps",
+   "title": "No halt in the first 10<sup>17</sup> steps",
    "text": "A run on blocks of 12 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
    "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
   },
@@ -164,7 +164,7 @@
   "g++ -O3 -march=native -std=c++17 -o /tmp/meet holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB/c/meet.cpp && /tmp/meet check 1e9"
  ],
  "explainer": {
-  "lede": "Nobody knows. A fixed gadget at the left end of the tape pumps a marker through a long block of 10s, and Lean proves that pump exactly. The pump runs in phases whose lengths follow a Collatz-like map, growing by about 5/4 each time, until a remainder case breaks it after about 435,000 steps. After that the tape is a row of about fifteen units that change irregularly. No halt in 10<sup>11</sup> steps.",
+  "lede": "Nobody knows. A fixed gadget at the left end of the tape pumps a marker through a long block of 10s, and Lean proves that pump exactly. The pump runs in phases whose lengths follow a Collatz-like map, growing by about 5/4 each time, until a remainder case breaks it after about 435,000 steps. After that the tape is a row of about fifteen units that change irregularly. No halt in 10<sup>17</sup> steps, proved in Lean.",
   "facts": [
    {
     "level": "trusted",
@@ -177,9 +177,9 @@
     "text": "One transfer cycle, for every block length; proved in Lean."
    },
    {
-    "level": "trusted",
-    "value": "10<sup>11</sup> steps",
-    "text": "No halt in the run-length simulator."
+    "level": "native",
+    "value": "10<sup>17</sup> steps",
+    "text": "No halt, proved in Lean by a checked run on blocks of 12 cells."
    },
    {
     "level": "heuristic",
@@ -274,6 +274,6 @@
   ]
  },
  "family": "marker transfer at a fixed left gadget, then a growing row of chaotic units",
- "summary": "A fixed gadget at the left end sends a marker 111 left through a block of 10s, 12 pairs per trip, leaving 15 pairs behind each time; the phase map grows the block by about 5/4 per phase until a remainder case breaks the pattern at step about 4.4e5, after which the tape is a row of a dozen or so units (10)^a 1110 (10)^b that change in an irregular way; open. The right end can hold a countdown 00(10)^m 1; state D at m = 0 halts (proved). No halt in 10^19 steps.",
+ "summary": "A fixed gadget at the left end sends a marker 111 left through a block of 10s, 12 pairs per trip, leaving 15 pairs behind each time; the phase map grows the block by about 5/4 per phase until a remainder case breaks the pattern at step about 4.4e5, after which the tape is a row of a dozen or so units (10)^a 1110 (10)^b that change in an irregular way; open. The right end can hold a countdown 00(10)^m 1; state D at m = 0 halts (proved). No halt in 10^17 steps (Lean) and 10^19 (exact C run).",
  "decision": "open"
 }

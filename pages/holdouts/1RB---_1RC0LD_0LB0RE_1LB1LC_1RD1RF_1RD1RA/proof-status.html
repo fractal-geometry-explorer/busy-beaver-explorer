@@ -89,9 +89,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, but very probably the machine never halts.</b> An exact accelerated run finds no halt until the tape is about 10<sup>13,165</sup> cells long. The known halting tapes need several neighbouring blocks with small counts, and with counts of three digits or more not even two such neighbours were seen in more than 10 million passes (measured, not proved). Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps.</p>
+      <p><b>The question is open, but very probably the machine never halts.</b> An exact accelerated run finds no halt until the tape is about 10<sup>13,165</sup> cells long. The known halting tapes need several neighbouring blocks with small counts, and with counts of three digits or more not even two such neighbours were seen in more than 10 million passes (measured, not proved). Lean proves no halt in the first 10<sup>20000</sup> steps with compiled code, and in the first 10,000 by the kernel alone.</p>
       <p><b>Where a halt would come from.</b> The machine halts only in state A reading 1, which needs C to read a 1 followed by three more 1s: C, E, F and A then each read a 1 in turn. A tape made of <code>10</code> and <code>110</code> never has three 1s in a row; only the transition phases write longer blocks of 1s, and C has never met one.</p>
-      <p><b>What a proof needs.</b> The main loop and a single pass are proved in Lean for all sizes. It is not true that small blocks which start apart stay apart: two passes can bring them together. But a large block shrinks only by about a factor 4 at a time, and at least every second time it swallows a block behind it (measured, no exception in 11,123 cases; what a single pass does to the block is proved in Lean). Missing are the step from one pass to many and a bound on the number of blocks.</p>
+      <p><b>What a proof needs.</b> The main loop and a single pass are proved in Lean for all sizes. It is not true that small blocks which start apart stay apart: two passes can bring them together. But a large block shrinks only by about a factor 4 at a time, and at least every second time it swallows a block behind it (measured, no exception in 11,123 cases; what a single pass does to the block is proved in Lean). New blocks have an even count (proved) and are normally swallowed at the next merge, so there are few of them. But one small tape without extra blocks builds four, by counts that hit small values exactly. Missing is an argument that such exact hits do not add up.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -144,6 +144,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>lean/Merge.lean</code> (<code>shrink_keep</code>, <code>shrink_swallow</code>, <code>grow_keep</code>, <code>merge_even</code>)</p>
       </div>
       <div class="card">
+        <h3>The step that adds a block, proved</h3>
+        <p>From <code>0 a 0 a b^(8e+5) a^(z+5) R</code> the machine reaches <code>0 a^10 0 a b a^(9e+5) 0 a b^(2e+2) a^(z+1) R</code> for all e, z and every tape R (a = 10, b = 110). The new block always has an even count.</p>
+        <p class="where"><code>lean/AddBlock.lean</code> (<code>add_block</code>)</p>
+      </div>
+      <div class="card">
         <h3>The run through loop 4, proved</h3>
         <p>Lean proves that from blank tape the machine reaches the start of loop 4 at step 8,435,832,377, <code>B&gt;0 0 (10)^10 0 10 110 (10)^3842 0 10 (110)^854 1</code>, and then the end of loop 4, 1,921 turns later, without halting. On the way it passes the start of loop 3 at step 501,539,030. The proof is a generated chain of 1,361 links that covers the three transitions between loops: stretches of the main loop, runs of repeated eat and unwind rounds, and single sweeps proved symbolically on the concrete tape. The links are glued by comparing cells, which the kernel checks by evaluation.</p>
         <p class="where"><code>lean/RunLoops.lean</code> (<code>through_loop4</code>, <code>through_loop3</code>), <code>lean/RunLib.lean</code>, <code>py/run_chain.py</code>, <code>lean/check_run.sh</code></p>
@@ -162,9 +167,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>12</sup> steps</h3>
-        <p>A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 10<sup>20000</sup> steps</h3>
+        <p>A run on run-length tapes with counts of any size. Its moves are proved for this machine: whole main loops, all eat and all unwind rounds of a pass at once, five sweeps, and single steps. Evaluated by compiled code in about 10 minutes, separately from the usual check. It says nothing about later steps.</p>
+        <p class="where"><code>lean/Long.lean</code>, <code>lean/LongRun.lean</code>, <code>lean/check_far.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -218,6 +223,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/pass/shrink_rule.py</code></p>
       </div>
       <div class="card">
+        <h3>Extra blocks are rare and short-lived when the counts are large</h3>
+        <p>From random tapes with one block and a tail, an extra block appeared 109 times in 652,117 left-end tapes, always alone and always with an even count. With small counts there can be more: an explicit tape without extra blocks has four ordinary blocks after 105 passes.</p>
+        <p class="where"><code>c/pass/shrink_rule.py</code></p>
+      </div>
+      <div class="card">
         <h3>Some tapes lock into a loop that grows for ever</h3>
         <p>A tape <code>0 (10)^x 0 10 (110)^c 1</code> can end in the loop (x, c) to (x + 6, c + 1), in which no count shrinks: 547 of 10,000 random tapes with 2-digit counts do, 26 of 10,000 with 6 digits. The run from blank tape was not caught.</p>
         <p class="where"><code>c/pass/fastrun.cpp</code> (<code>random</code> with 0 blocks)</p>
@@ -245,6 +255,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA/lean/check.sh
+holdouts/1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA/lean/check_far.sh      # no halt in 10^20000 steps, about 10 minutes
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA 1000000000
 g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA 6 1000000000000000 run.ck 300    # 30 minutes</code></pre>
   </section>

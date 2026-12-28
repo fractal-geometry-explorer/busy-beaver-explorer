@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Two machines called chaotic counters follow a small rule: no halt in 10^23 and 10^27 steps, proved in Lean",
+ "text": "For 1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC and 1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE no rule of the counter behind the growing block was known. Read two cells as one digit, and each sweep is one walk of a finite automaton along the digits, with 13 states for the first machine and 8 for the second. Lean's kernel checks every line of both tables. It follows that neither machine can halt inside the tape, only when a walk reaches the far end, which was open. The automaton also makes long runs cheap: no halt in the first 10^23 steps for the first machine and 10^27 for the second (before: 10^16 each in Lean, 1.93*10^18 and 8.42*10^18 by tested programs). How long the present reservoirs last is still an estimate, and both machines stay open.",
+ "rests": "Lean: the kernel for the automaton, native_decide (compiled evaluation, up to five minutes) for the two bounds",
+ "machines": [
+  "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC",
+  "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE"
+ ]
+}
