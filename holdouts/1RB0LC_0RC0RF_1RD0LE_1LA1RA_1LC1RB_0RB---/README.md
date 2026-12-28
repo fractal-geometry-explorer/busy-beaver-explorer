@@ -42,6 +42,7 @@ See [decode/NOTES.md](decode/NOTES.md). Its first part (the growth law) is obser
 | level | result | where |
 |---|---|---|
 | kernel | the halting configurations (F1); no halt in 10⁴ steps | `lean/Blank.lean` (generated) |
+| native | **no halt in the first 10^6825 steps**: 40,000 cycles, worked out gate by gate (8 minutes; see "Gate by gate") | `no_halt_far`, `lean/NestFar.lean`; the program is proved by the kernel in `lean/NestVisits.lean` and `lean/NestRun.lean` |
 | native | no halt in 10⁷ steps | `lean/Blank.lean` |
 | kernel | 15 sweep rules, each for every n and every tape around (see below) | `lean/Rules.lean` (from `py/rules.py`) |
 | kernel | 7 round rules and 3 reset rules on blocks, for every block length | `lean/Rounds.lean` (from `py/rounds.py`) |
@@ -280,8 +281,8 @@ The rules of the frontier are now theorems, for every length and every tape arou
 - `lean/Cycle.lean`: `cycle`, the whole cycle from the start form
   `0^inf (1110)^189 1101 B> 001110 (0010)^633 0 0 R` back to the start form, given that the part behind the first gate
   answers its visits (one, then 317, then 46); and `cycle_forever`, that a set of parts closed under this cycle never
-  halts. What is missing for the machine is such a set, and that the run from blank tape reaches the start form
-  (computed, not in Lean).
+  halts. What is missing for the machine is such a set. That the run from blank tape reaches the start form is
+  `start_at` in `lean/NestFar.lean` (`native_decide`).
 
 ## No halt in 10<sup>24</sup> steps, in Lean (27 December 2026)
 
@@ -292,6 +293,41 @@ proved. It uses no rule of this folder. The bound in Lean was 10<sup>7</sup> bef
 ```sh
 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/lean/check_big.sh      # about 3 minutes
 ```
+
+## Gate by gate: no halt in 10^6825 steps, in Lean (28 December 2026)
+
+`py/nestsim.py` and `py/cyclerun.py` take one cycle after the other, and each cycle goes through all the gates. That
+gets slow, because the tape gains about one gate every five cycles. `lean/NestRun.lean` turns this around. It takes
+all the cycles at once and goes through the tape one time, from the left to the right.
+
+**Operations.** What a part of the tape gets from the gate in front of it is a list. Its items are blocks "a visits,
+k words off, t visits, u words on" and marker visits. One cycle gives the part behind the first gate the list
+"one word off, 318 visits, marker, 45 visits". The lists of many cycles are simply joined.
+
+- **A gate** turns its list into the list for the part behind it (`gateRun`). Every second visit is handed on. A marker
+  gives the part behind about n/2 visits, n the words of the gate, and then stands or waits behind the gate.
+- **The end of the tape** works its list off (`endRun`): the counter with its seven tails, the marker's 7/5 loop, and the
+  short-lived end forms. When the marker leaves a new gate, the rest of the list goes to that gate.
+- **Blocks in a row become one block** (`emit`), because a word in front of a part changes nothing in what the
+  part does (`Vis.frame`). So a gate gets one block and one marker for each cycle, whatever its depth.
+
+If the program gets through, every visit in the lists was answered as the rules say (`cycles_sound`). It stops if a rule
+does not fit, for example if a marker meets a gate of fewer than three words. This did not happen. The steps are bounded
+from below: a marker that makes q laps at the end of the tape takes at least 200 q² steps, and the other steps are not
+counted. `py/gatewise.py` is the same program in Python.
+
+**Result.** After 9,106,450 steps the run from blank tape is at the start form, with the counter `(0010)^14 010011` behind
+the first gate (`start_at`). 40,000 cycles from there take more than 10^6825 steps (`no_halt_far`,
+`native_decide`, about 8 minutes). `py/gatewise.py --check 600` compares the lengths, flags and waiting phases of all
+gates and the counter with `py/cyclerun.py`, every 50 cycles up to 600 (then 111 gates): they are the same.
+The proved bound was 10^48 before, and the longest computed run stood at 10^1194.
+
+```sh
+holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/lean/check_far.sh      # about 8 minutes
+python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/gatewise.py --check 600
+```
+
+The cycle changes only when one of the front gates runs out, for the first time after 7,133,237 cycles ("Gates run out").
 
 ## Reproduce
 
