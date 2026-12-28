@@ -69,13 +69,16 @@ if (cd "$DIR" && grep -q "^import TM.FlatRun" $MODS); then cc "$HERE" TM/FlatRun
 if (cd "$DIR" && grep -q "^import TM.Signal" $MODS); then cc "$HERE" TM/Signal.lean TM_Signal; fi
 if (cd "$DIR" && grep -q "^import TM.Cascade" $MODS); then cc "$HERE" TM/Cascade.lean TM_Cascade; fi
 if (cd "$DIR" && grep -q "^import TM.Talk" $MODS); then for f in Signal Cascade SharedWord Talk; do cc "$HERE" "TM/$f.lean" "TM_$f"; done; fi
+if (cd "$DIR" && grep -q "^import TM.Hybrid" $MODS); then cc "$HERE" TM/Hybrid.lean TM_Hybrid; fi
+if (cd "$DIR" && grep -q "^import TM.\(CarryRun\|ChunkRun\|WordRuns\)" $MODS); then cc "$HERE" TM/CarryRun.lean TM_CarryRun; fi
 if (cd "$DIR" && grep -q "^import TM.Tiling" $MODS); then cc "$HERE" TM/Tiling.lean TM_Tiling; fi
 if (cd "$DIR" && grep -q "^import TM.DigitWord" $MODS); then cc "$HERE" TM/DigitWord.lean TM_DigitWord; fi
 if (cd "$DIR" && grep -q "^import TM.BlockQueue" $MODS); then cc "$HERE" TM/BlockQueue.lean TM_BlockQueue; fi
 if (cd "$DIR" && grep -q "^import TM.Stream" $MODS); then cc "$HERE" TM/Stream.lean TM_Stream; fi
 if (cd "$DIR" && grep -q "^import TM.CarryWave" $MODS); then cc "$HERE" TM/CarryWave.lean TM_CarryWave; fi
 if (cd "$DIR" && grep -q "^import TM.WallBlocks" $MODS); then cc "$HERE" TM/WallBlocks.lean TM_WallBlocks; fi
-if (cd "$DIR" && grep -q "^import TM.ChunkRun" $MODS); then cc "$HERE" TM/ChunkRun.lean TM_ChunkRun; fi
+if (cd "$DIR" && grep -q "^import TM.\(ChunkRun\|WordRuns\)" $MODS); then cc "$HERE" TM/ChunkRun.lean TM_ChunkRun; fi
+if (cd "$DIR" && grep -q "^import TM.WordRuns" $MODS); then cc "$HERE" TM/WordRuns.lean TM_WordRuns; fi
 if (cd "$DIR" && grep -q "^import TM.SameTable" $MODS); then cc "$HERE" TM/SameTable.lean TM_SameTable; fi
 if (cd "$DIR" && grep -q "^import TM.Return" $MODS); then for f in ReturnSym ReturnRules ReturnWords ReturnStart ReturnParts; do cc "$HERE" "TM/$f.lean" "TM_$f"; done; fi
 if (cd "$DIR" && grep -q "^import TM.Memo" $MODS); then cc "$HERE" TM/Memo.lean TM_Memo; fi

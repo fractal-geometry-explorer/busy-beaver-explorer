@@ -226,6 +226,9 @@ build "$HERE" TM/BlockTable.lean
 # TM.ChunkRun (a run on chunks of 16 cells, looked up in one table) is imported directly too.
 echo "== tools/lean/TM/ChunkRun.lean"
 build "$HERE" TM/ChunkRun.lean
+# TM.WordRuns (a tape as a list of repeated words) is imported directly too.
+echo "== tools/lean/TM/WordRuns.lean"
+build "$HERE" TM/WordRuns.lean
 # TM.DfaPairExit (the same with exits: a halt comes only after an exit) is imported directly too.
 echo "== tools/lean/TM/DfaPairExit.lean"
 build "$HERE" TM/DfaPairExit.lean

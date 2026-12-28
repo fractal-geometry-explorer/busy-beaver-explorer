@@ -121,6 +121,31 @@ get rarer as the right end grows (the intervals between them grow from thousands
 the gaps they leave grow too. To make this a proof, one would show that the right end makes odd returns ever more
 rarely, which is the counter at the slow end, and that pairs far out merge before a third glider can arrive.
 
+## Many returns at once: no halt in 10^100 steps (28 December 2026)
+
+Proved in Lean; the long run itself is evaluated by compiled code.
+
+At a return of the head to the left end the tape is `000 1100`, then background words `W = 1^8 00` with gliders between them. Say that the head *visits* a half line when it comes to it from the left and goes back.
+`lean/Digits.lean` proves what one visit does:
+
+- Over a background word the head passes, both ways, and leaves it as it was (106 steps).
+- A glider goes from shape G0 to G1, …, G6 and back to G0. The head turns back at it, except in the shapes G2 and G4, where it goes on and visits what stands behind.
+
+So the gliders are the digits of a counter in base 7. After v visits of the first glider the second one had about 2v/7, the third about 4v/49, and so on. The theorem `returns` turns this into N returns at once, for every N, every number
+of gliders and any tape behind them, if the gaps are large enough. The N returns take at least 53·N·(N−1) steps.
+
+The program `lean/Jump.lean` uses this. It reads the tape at a return, takes as many returns at once as the gaps allow, and runs the returns in between (where gliders meet, or a new one is born) on a tape written as repeated words
+(`tools/lean/TM/WordRuns.lean`, for any machine). The reading and the choice of N need no proof, because their result is checked. Results:
+
+- `lean/Long.lean`: this machine makes 10^100 steps from blank tape without a halt (before: 10^16 in Lean, 8.12·10^19 computed).
+- `lean/LongMirror.lean`: the same for [1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF](../1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF/README.md), whose table is the mirror image of this one, started in state E.
+
+One power of ten of steps takes about 2,000 to 4,000 returns that have to be run one by one, and the tape gets longer descriptions, so the time grows with about the square of the exponent.
+
+A trial version in Python, not proved, went on to 10^28.6 returns (about 10^58 steps): 575 births, and 51 gliders on the tape at the end.
+
+**What it does not show.** Nothing about later steps. A halt needs a bad meeting of gliders (see "Do three gliders ever meet?"), and the theorem says nothing about meetings.
+
 ## What is established
 
 | level | claim | where |
@@ -128,6 +153,8 @@ rarely, which is the counter at the slow end, and that pairs far out merge befor
 | kernel | **The halting configurations.** The machine stops exactly when it reads the symbol of a halting transition (C1); the generated statement covers every configuration. | `step_none_iff`, `lean/Blank.lean` |
 | kernel | **No halt in the first 10,000 steps.** The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel. | `blank_runs_kernel`, `lean/Blank.lean` |
 | native | **No halt in the first 10^7 steps.** The same run, evaluated by compiled code. | `blank_runs_native`, `lean/Blank.lean` |
+| native | **No halt in the first 10^100 steps.** A program that takes many returns of the head at once, proved right in Lean and evaluated by compiled code. | `holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/lean/Long.lean`, `LongMirror.lean`, `Jump.lean` |
+| kernel | **Many returns at once, for every row of gliders.** What N returns of the head do to any row of gliders whose gaps are large enough. | `returns`, `adv_ok`, `holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/lean/Digits.lean` |
 | trusted | **No halt in the first 10^9 steps.** The C simulator `tools/c/triage.c` runs 10^9 steps without a halt; at the end 32,978 cells have been visited and 22,841 of them hold a 1. | `holdouts/triage.json` |
 | kernel | **The two sweeps over the background.** Going right, E crosses `(1^5 00 1^3)^n` in 30n steps and leaves `(1100110110)^n`, a rotation of `(011)^3 0`; going left, A crosses `((011)^3 0)^n` in 38n steps and leaves `(1^4 00 1^4)^n`. At the left end, `A> 0^3 1^2 0^2 (1^8 00)^(n+1)` turns and crosses all n+1 words to the right in 30n+49 steps. | `e_sweep`, `a_sweep`, `left_end`, `lean/Rules.lean` |
 | trusted | **The right end grows in rare events.** Up to 3·10^9 steps the right end of the tape grows in 33 short bursts after the start-up (at steps 3029, 7914, 14085, 27710, …, 536503257, 802505958, 1259208777), each adding 3 or 4 cells with the same local pattern (`…(011)^5 E>00` then `F>000`, `E>1100`); between 1.26·10^9 and 3·10^9 there is none. | `py/analyse.py records` |
@@ -165,6 +192,7 @@ start, 133 right), 22,841 ones.
 
 - `py/particles.py`, `c/returns.c`: the particle model and the run it is checked against (`check`, `far`, `rules`, `long`; also for the mirror machine, option `mirror`).
 - `py/gliders_lean.py`: writes `lean/Gliders.lean`, the glider visits as Lean theorems.
+- `lean/Digits.lean`, `lean/Jump.lean`, `lean/Mirror.lean`: many returns at once, the program, and the mirror machine; `lean/Long.lean`, `lean/LongMirror.lean` (run by `lean/check_long.sh`): the long runs.
 - `py/collide.py`: three-glider collisions (`search`, `trace`) and `lean/Collide.lean`, a three-glider tape that halts (`lean`).
 - `lean/Rules.lean`: the shift rules, generated by `py/rules.py` with `bbtools.symtm.prove` (shared helper: `holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/py/sweeps.py`).
 - `py/analyse.py image`: the defect picture `pages/holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/defects.png`; `py/analyse.py records`: the bursts of growth at the slow end (up to 3·10^9 steps, several minutes).
