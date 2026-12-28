@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this machine halts from blank tape. Its run is built from doubling chains, like the Collatz-like sibling <code>1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD</code>: a block of 1s at the right end doubles again and again, paid for by a run of <code>10</code> pairs on its left, until the pairs run out. Lean proves the chain steps and what happens at the end of a chain for all sizes, so nearly the whole run is arithmetic on a short list of numbers.</p>
-    <p class="asof">Status as of 27 December 2026.</p>
+    <p class="asof">Status as of 28 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -213,8 +213,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Neither end is met from blank tape so far</h3>
-        <p>A simulator on block lengths follows the run from blank tape through 26,045,991,512 frames <code>L a^p D&gt; 0 a^r R</code>, to a tape with 53,738,104,949 pairs, without a match. That run used only the first rules. With all rules proved in Lean, a run of 768,540,672 frames needs the simulator's own steps for 51 of them. It was compared with the plain machine, cell for cell, up to frame 2,007 (3&middot;10<sup>9</sup> steps; a whole chain from <code>a^11</code> counts as one).</p>
-        <p class="where"><code>./rounds run 100</code>, <code>./rounds check 3000000000</code>, <code>c/rounds.cpp</code></p>
+        <p>A simulator on block lengths follows the run from blank tape through 26,045,991,512 frames <code>L a^p D&gt; 0 a^r R</code>, to a tape with 53,738,104,949 pairs, without a match. That run used only the first rules. Continued with checkpoints for 25.8 hours, it passed 3,244,223,952,859 frames and 10,000,001,247,192 pairs, still without a match; the program with all rules gives the same tapes on two stretches of it (the first 300,000,000 frames, and 800,000,022 frames near the end). With all rules proved in Lean, a run of 768,540,672 frames needs the simulator's own steps for 51 of them. It was compared with the plain machine, cell for cell, up to frame 2,007 (3&middot;10<sup>9</sup> steps; a whole chain from <code>a^11</code> counts as one).</p>
+        <p class="where"><code>./rounds run 100</code>, <code>./rounds hunt DIR 10000000000000</code>, <code>./rounds check 3000000000</code>, <code>c/rounds.cpp</code></p>
       </div>
       <div class="card">
         <h3>Jumping over equal rounds does not reach much further</h3>
