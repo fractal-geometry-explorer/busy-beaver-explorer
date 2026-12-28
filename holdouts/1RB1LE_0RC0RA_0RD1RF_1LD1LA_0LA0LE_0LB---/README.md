@@ -1,6 +1,6 @@
 # 1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---
 
-bbchallenge id 103399. The tape is a stack of number pairs (a, m) = 00 (10)^a 1^m left of the head and a word right of it. On the regular part of the tape three rules and a parity law, proved in Lean, keep the machine from halting; irregular blocks born at the left end can cause a halt, and random starting tapes keep halting at a steady rate. **An exact program finds that it halts, in round 2,774, after about 4.8·10^20 steps; there is no Lean proof of that program's arithmetic yet.**
+bbchallenge id 103399. The tape is a stack of number pairs (a, m) = 00 (10)^a 1^m left of the head and a word right of it. On the regular part of the tape three rules and a parity law, proved in Lean, keep the machine from halting; irregular blocks born at the left end can cause a halt, and random starting tapes keep halting at a steady rate. **It halts, in round 2,774, after about 4.8·10^20 steps: found by an exact C++ program whose rules are proved in Lean. The run itself is computed, not proved.**
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -67,14 +67,25 @@ What was checked:
 - **Irregular places of the late word.** Windows of 4,000 letters around each of the 51 irregular places of the word after round 2,752, run for 80 rounds: the same words, and the same 15 halts, as a plain simulation of the machine.
 - **The polynomial steps.** Random rows of counters of total size 64 to 1,000,000 read up to 2^20 letters at once with the same result as letter by letter (`omegafast row`); at size 109,000,000, 2^26 letters at once agree with blocks of 2^16.
 
-What is missing for a proof: the map `Ω` and the polynomial law are derived by hand (section “Rounds as polynomial arithmetic”) and tested, not proved in Lean, and nobody else has repeated the run. So the machine stays listed as open.
+- **The blocks above the halting one.** The program sees the halt in a lower block before the blocks above it have ended; the machine gets there only if they do end. `omegafast above` checks this: at cell 262 of the word after
+  round 2,773 seven regular counters stand above the halting block, and all of them end.
+
+**What is proved in Lean** (kernel, `lean/Words.lean`, `lean/RowLaw.lean`, `lean/Rows.lean`, `lean/Halt.lean`):
+
+- `act_ok`, `feed_ok`: the element rules, for every block length and tape, follow the machine, and writing zeros early is safe. `round_ok`, `round_halts`: what they compute is a whole round of the machine, or its halt.
+- `rows_ok`: a row of counters reads the letters `G` and `Z` as the simple counters of `RowLaw.row` do, and `RowLaw.law` is the polynomial law for them, for every row and letter. `RowLaw.ext`: size and polynomial determine the row.
+- `halts_of_rounds`: if the rounds from the blank word reach a halt, the machine halts from blank tape. The executable model gives the same first 100 words as the C++ program. `late_halts` (compiled code): from the first 400 cells of
+  `c/word2752.txt` with blank tape behind them the machine halts.
+
+What is trusted is that the C++ program follows these rules over 2,774 rounds; its halving step for many letters at once is the law applied repeatedly, by hand and with a check that every division is exact.
 
 ```sh
 cd holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c
 g++ -O2 -o plainhalt plainhalt.cpp && ./plainhalt < word2752.txt                       # halts after 1028688 steps
 g++ -O3 -march=native -w -pthread -o omegafast omegafast.cpp && ./omegafast run 4e10 32   # HALT in round 2774; about 100 minutes on 4 cores
 g++ -O3 -march=native -w -pthread -fsanitize=signed-integer-overflow -fsanitize-undefined-trap-on-error -DMINSEG=128 -DLETTERS=2 -DWIDE=3 -DSMALL=128 -DPIECES=200 -o omega2 omegafast.cpp
-./omega2 run 4e10 16                                                                   # the second run
+./omega2 run 4e10 16                                                                   # the second run; its state is after round 2,768
+./omegafast above state 5                                                              # the blocks above the halting one all end
 ```
 
 ## Can it halt?
@@ -122,7 +133,7 @@ one letter does this:
 done with shifts and exclusive ors of 64-bit words, by halving. The program checks that every division is exact. A row `s_(a1), s_(a2), ...` can be read back from `(P, n)`.
 `py/polylaw.py` compares the law with the plain definition of `s_a` on random rows and words. 
 
-Proof (by hand) that `c_i² = 1` and that the `c_i` commute, by induction on the length of the word. Since `τ = c_0 v`, `τ^i = c_0 ... c_(i-1) v^i`. On a word starting with `G`, `c_i`
+The law is proved in Lean for rows (`lean/RowLaw.lean`, by induction on the row). Proof (by hand) that `c_i² = 1` and that the `c_i` commute, by induction on the length of the word. Since `τ = c_0 v`, `τ^i = c_0 ... c_(i-1) v^i`. On a word starting with `G`, `c_i`
 writes `Z` and goes on as `τ^i τ v^(-i) = c_0 ... c_i v`; on `Z` it writes `G` and goes on as the inverse, `c_(-1) c_0 ... c_(i-1) v^(-1)` up to order. So `c_i c_j` keeps the first letter and goes on as
 the product of `c_(-1) ... c_(i-1)` and `c_(-1) ... c_(j-1)` after `G` (indices one higher after `Z`). On shorter words these commute and have square 1, so the product does not depend on
 the order of `i` and `j`, and it is 1 for `i = j`. (For negative `i` the product `c_0 ... c_i` is read as `(1 + x^(i+1)) / (1 + x)`.) The law for one letter follows by adding up these terms.
@@ -151,6 +162,7 @@ python3 holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/py/polylaw.py
 
 - Lean, kernel only (`lean/Blank.lean`, generated): the halting configurations (`step_none_iff`) and no halt in the first 10,000 steps; with `native_decide`, none in the first 10<sup>7</sup>.
 - Lean, kernel only (`lean/Counter.lean`): all the rules above for every count and every surrounding tape, with step counts; the parity law; and that each regular rule leaves the halting question unchanged (`regular`); the closed form of the counter (`Pow`, `halts_pow`).
+- Lean, kernel only (`lean/Words.lean`, `lean/RowLaw.lean`, `lean/Rows.lean`, `lean/Halt.lean`): the rounds, the element rules and the polynomial law of `c/omegafast.cpp`, see “The halt”.
 - C++ (`c/omegafast.cpp`, trusted): a halt in round 2,774, about 4.8·10^20 steps, and none before.
 - C++ (`c/rulesim.cpp`, trusted): no halt in the first 1.5·10<sup>15</sup> steps. Its tape equals a direct run cell for cell at step 1,000,051,193.
 - Lean, kernel only (`lean/Rules.lean`, written by `py/rules.py`): the shift rules by which the sweeps cross `(10)^n` and `(01)^n` blocks (states A, B, E), each one flipping the phase of the block (`shift_l_A_10`, `shift_r_B_10`, `shift_l_E_01`).
@@ -167,8 +179,8 @@ is about 3 percent per tenfold. This is an estimate from nearby tapes, not a the
 
 ## Open
 
-A proof that it halts. It needs Lean proofs of two things: that `Ω` with the element rules of `c/omegafast.cpp` follows the machine on every word, and the polynomial law for a row of counters.
-`lean/Counter.lean` has the rules for single letters and the map of one counter (`halts_pow`). The run itself (about 100 minutes on 4 cores in C++) is too long for `native_decide` as it stands. An independent second program would already help.
+A Lean or Rocq theorem that it halts from blank tape. By `halts_of_rounds` it is enough to evaluate the 2,774 rounds in the proof assistant. That needs the halving step for many letters proved and a fast version of the rounds:
+in C++ the run takes 100 minutes on 4 cores.
 
 ## Reproduce
 

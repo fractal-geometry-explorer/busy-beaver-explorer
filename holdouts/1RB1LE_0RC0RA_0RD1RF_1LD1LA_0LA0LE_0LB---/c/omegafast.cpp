@@ -17,6 +17,7 @@
 //   omegafast words N            the word after each of N rounds, from blank tape
 //   omegafast hash STATE         round, length and a hash of the word in a saved state
 //   omegafast from FILE N        rounds from the word in FILE
+//   omegafast above STATE N       N more rounds, then the halt in the round after them: do all elements above the halting one end?
 //   omegafast prefix STATE CELLS the first cells of the word in a saved state
 //   omegafast row N W SEED S     a random row of counters (N = sum of their sizes) reads 2^W * 64 letters at once and one by one; S > 0: fewer Gs
 //   omegafast run CELLS [K]      from blank tape until the word is CELLS long, K rounds at a time (default 8); the state is saved in $LR_CKPT (or .) every 4 minutes and at the end
@@ -1296,11 +1297,15 @@ static void segRun(St &s, Emit &o, const V *src, u64 off, u64 len,
   }
 }
 // one round: 0 fine, 1 halt, 2 no rule
+static thread_local std::vector<u32> from;  // start of a round, if not the usual one
 static int roundG(Chan &in, Chan &out) {
   Emit o(out);
   o.raw("0");
   St s(1);
-  s[0].d.assign(1, leaf(F, 0, -2, true));
+  if (from.size())
+    s[0].d = from;
+  else
+    s[0].d.assign(1, leaf(F, 0, -2, true));
   maxchain = 0;
   Seg g;
   int k = 0;
@@ -1482,6 +1487,74 @@ struct Pool {
     return 0;
   }
 };
+static string flatten(const Word &w);
+// Reads W cell by cell until an element halts. The machine gets there only if all elements above that one end, so they read the rest of the word.
+static void above(const Word &W) {
+  reset();
+  did({});
+  std::vector<u32> c(1, leaf(F, 0, -2, true));
+  u64 used = 0;
+  for (size_t g = 0; g < W.size(); g++)
+    for (u64 i = 0; i < (W[g].reg ? W[g].len : W[g].raw.size()); i++) {
+      string t = W[g].reg ? LB[(*W[g].L)[(W[g].off + i) >> 6] >> ((W[g].off + i) & 63) & 1] : string(1, W[g].raw[i]);
+      for (size_t j = 0; j < t.size(); j++, used++) {
+        string x(1, t[j]), y;
+        std::vector<u32> n;
+        for (size_t k = 0; k < c.size(); k++) {
+          u32 e = c[k];
+          y.clear();
+          feeds(e, x, y);
+          if (e == X) {
+            puts("NO RULE");
+            return;
+          }
+          if (e == H) {
+            printf("cell %llu: element %zu of %zu halts; %zu elements above it\n", used, k + 1, c.size(), n.size());
+            for (u32 q : n) printf("  kind %d a %u d %d pending %d/%d\n", A[q].kind, A[q].a, A[q].d, A[q].p, A[q].pl);
+            fflush(stdout);
+            if (n.empty()) {
+              puts("the machine halts");
+              return;
+            }
+            Chan in, out;
+            in.cap = out.cap = ~0ull >> 1;
+            if (j + 1 < t.size()) {
+              Seg r;
+              r.reg = false;
+              r.raw = t.substr(j + 1);
+              in.put(std::move(r));
+            }
+            for (size_t h = g; h < W.size(); h++) {
+              Seg r = W[h];
+              u64 b = h == g ? i + 1 : 0;
+              if (r.reg) {
+                r.off += b;
+                r.len -= b;
+                for (u64 z = 0; z < r.len; z += 1 << 22) {
+                  Seg q = r;
+                  q.off += z;
+                  q.len = std::min<u64>(1 << 22, r.len - z);
+                  in.put(std::move(q));
+                }
+              } else {
+                r.raw = r.raw.substr(b);
+                if (r.raw.size()) in.put(std::move(r));
+              }
+            }
+            in.end(false);
+            from = n;
+            int e2 = roundG(in, out);
+            printf("the elements above: %s\n", e2 == 0 ? "all end; the machine halts" : e2 == 1 ? "one of them halts too" : "NO RULE");
+            return;
+          }
+          flat(e, n);
+          x = y;
+        }
+        c = n;
+      }
+    }
+  puts("no halt");
+}
 static u64 bitsOf(const Word &w) {
   u64 c = 0;
   for (auto &s : w) {
@@ -1623,7 +1696,23 @@ int main(int c, char **v) {
     if (m == "from") printf("no halt in %d rounds\n", N);
     return 0;
   }
-  if (m == "prefix") { 
+  if (m == "above") {
+    u64 r = 0;
+    if (load(v[2], W, r) != 1) return 9;
+    int N = atoi(v[3]);
+    if (N) {
+      Pool P(N);
+      int e = P.go(W, why, longest);
+      if (e) {
+        printf("HALT already in round %llu\n", r + e);
+        return 1;
+      }
+    }
+    printf("round %llu, %llu cells; the next round:\n", r + N, bitsOf(W));
+    above(W);
+    return 0;
+  }
+  if (m == "prefix") {
     u64 r = 0, left = strtoull(v[3], 0, 10);
     if (load(v[2], W, r) != 1) return 9;
     Word T;
