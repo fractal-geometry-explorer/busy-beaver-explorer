@@ -1,4 +1,5 @@
 import NestRun
+import StartForm
 
 /-!
 # 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---: no halt in the first 10^6825 steps
@@ -12,38 +13,10 @@ namespace H104920
 
 open TM
 
-/-- `n` copies of a word, in front of a list. -/
-def reps (n : Nat) (u l : List Bool) : List Bool := (List.replicate n u).flatten ++ l
-
-theorem app_reps (u l : List Bool) (T : Tape) : ∀ n, app (reps n u l) T = rep n u (app l T)
-  | 0 => by simp [reps]
-  | n + 1 => by
-    have h := app_reps u l T n
-    simp only [reps] at h
-    simp only [reps, List.replicate_succ, List.flatten_cons, rep_succ, List.append_assoc]
-    rw [← app_app, h]
-
 /-- The start form after 9,106,450 steps as lists, up to blank cells at both ends. -/
 def startL : List Bool := [true, false, true, true] ++ reps 189 [false, true, true, true] []
 def startR : List Bool :=
   [false, false, true, true, true, false] ++ reps 633 w ([false] ++ reps 14 w [false, true, false, false, true, true])
-
-/-- Equal up to `false`s at the end of the first list. -/
-def sameTape : List Bool → List Bool → Bool
-  | l, [] => l.all (!·)
-  | [], _ :: _ => false
-  | a :: l, b :: m => a == b && sameTape l m
-
-theorem sameTape_app : ∀ {l m : List Bool}, sameTape l m = true → app l blank = app m blank
-  | [], [], _ => rfl
-  | a :: l, [], h => by
-    simp only [sameTape, List.all_cons, Bool.and_eq_true, Bool.not_eq_true'] at h
-    rw [h.1, app_cons, sameTape_app (l := l) (m := []) (by simpa [sameTape] using h.2)]
-    exact cons_false_blank
-  | [], _ :: _, h => by simp [sameTape] at h
-  | a :: l, b :: m, h => by
-    simp only [sameTape, Bool.and_eq_true, beq_iff_eq] at h
-    rw [h.1, app_cons, app_cons, sameTape_app h.2]
 
 theorem start_run : (fsteps 9106450 (FCfg.blank .A)).any
     (fun c => sameTape c.l startL && sameTape c.r startR && decide (c.st = .B)) = true := by
