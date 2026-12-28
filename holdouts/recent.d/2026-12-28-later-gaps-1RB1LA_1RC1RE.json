@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: the real run followed to a gap of 5.3*10^34 cells",
+ "text": "The simulator that follows the run with the real block lengths now jumps over a loop that had stopped it, at a gap of 5.3*10^34 cells. It gets into the next loop there and is slow again. At seven gaps on the way a long run of ones or of a repeated word stands close behind the gap. One of these gaps was settled in Lean before. At another one the packets use the run up before the gap is closed. What happens then, and at the other five gaps, is open. No halt was seen. The machine stays open.",
+ "rests": "computed by jumps (py/after/after.py), compared with plain runs on small rows; not a proof",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

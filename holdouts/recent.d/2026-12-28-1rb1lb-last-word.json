@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB1LB_1LC0RE: a block gives off its last word",
+ "text": "Lean proves what happens when a block between two others gives off its last word or its last two: it stays as two cells and gets words again when the marker comes to it, 3 or 6 visits later, for all lengths. With this, the computation that follows the first blocks for 100 million rounds uses only proved rules. Both machines stay open.",
+ "rests": "kernel",
+ "machines": [
+  "1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC",
+  "1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---"
+ ]
+}

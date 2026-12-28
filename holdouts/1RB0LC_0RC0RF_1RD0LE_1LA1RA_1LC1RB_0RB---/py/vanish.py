@@ -1,10 +1,10 @@
-"""Generate ../lean/VanishData.lean: a gate of one word between two long gates, when the marker comes in.
+"""Generate ../lean/VanishData.lean: a short gate between two long gates is used up when the marker comes in.
 
 usage: python3 vanish.py > ../lean/VanishData.lean      (1 s)
 
 The part behind the front is A | short gate | B | rest: A = (0010)^n 0 f, the short gate 0010 0 g, B = (0010)^m 0 b.  If n + f is
 odd, the marker coming to A leaves the short gate without a word, and after 4 or 8 visits A and B are one gate
-(short_gate.py).  What one visit from the left does is a WALK here.  It is found as in front_change.py: small examples
+(short_gate.py).  If n + f is even, the short gate stays without a word until the marker comes to it (lean/UsedUp.lean).  What one visit from the left does is a WALK here.  It is found as in front_change.py: small examples
 cell by cell, the front of the rest as linear forms, rules on blocks and loops between the visits to the rest, and hints
 for the checks of lean/Walk.lean.  Nothing here has to be right for the proof.
 """
@@ -75,6 +75,9 @@ WALKS += [(f"empty{i}", small(x)) for i, x in enumerate(("00000010", "00110010",
 WALKS += [(f"wait{i}", small(x)) for i, x in enumerate(("00001010", "00111010"))]
 WALKS += [(f"{name}{e}", merge(e, seam, end)) for name, seam, end in
           (("joinA0", "1010", "00010"), ("joinA1", "1010", "01010"), ("joinM", "001010", "0101010"), ("joinW", "001010", "0000010")) for e in (0, 1)]
+# the short gate gives off its last word, and stays as `0 g`
+WALKS += [(f"down{r}{f}{g}", cross(r, f, g)) for f in "01" for r in range(4) if (r + int(f)) % 2 == 0 for g in "01"]
+WALKS += [(f"{name}{g}", small(x + f"0{g}010")) for name, x in (("hand", "0001110"), ("clear", "0101010"), ("turn", "0001010")) for g in "01"]
 
 
 def edge(before, after, wrap_before, wrap_after, sweeps, whole):
@@ -169,7 +172,7 @@ def main():
     for k in edges:
         name = {"entry": "entries", "exit": "exits", "still": "stills"}[k]
         out.append(f"def {name} : List {'Entry' if k == 'entry' else 'Exit'} := [" + ", ".join(f"{k}{i}" for i in range(len(edges[k]))) + "]")
-    for group in ("cross", "empty", "wait", "join"):
+    for group in ("cross", "empty", "wait", "join", "down", "hand", "turn"):
         part = [x for x in walks if x[0].startswith(group)]
         least = base([l for x in part for l in x[2] + x[5] + [l for s in x[3] for l in s[2]] + [t for _, t in x[6]]])
         print(group, "c and d from", least, file=sys.stderr)

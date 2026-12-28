@@ -199,9 +199,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>15</sup> steps (Lean)",
-   "text": "The run is followed from defect to defect: the ground between two defects is crossed in one move, and at each defect a proved rule is applied. Lean's kernel proves that the program follows the machine and never counts more steps than it makes; its value from blank tape is computed by compiled code.",
-   "where": "<code>H111043_runs</code>, <code>holdouts/halving-cascade/lean/Leapt8.lean</code>; <code>Leaps.lean</code>, section 14 of the README there"
+   "title": "No halt in the first 10<sup>16</sup> steps (Lean)",
+   "text": "The run is followed wall by wall: each group of walls on the tape reads the arrivals of up to millions of sweeps as one word and hands a word on to the next group, and what a group does with eight letters is worked out once and remembered with its proof. Lean's kernel proves that the program follows the machine and never counts more steps than it makes; its value from blank tape is computed by compiled code. A second program, which goes from defect to defect, gives 10<sup>15</sup> steps.",
+   "where": "<code>H111043_runs</code>, <code>holdouts/halving-cascade/lean/Walls8.lean</code>; <code>Play.lean</code>, section 17 of the README there; the second program: <code>Leapt8.lean</code>, section 14"
   },
   {
    "level": "heuristic",

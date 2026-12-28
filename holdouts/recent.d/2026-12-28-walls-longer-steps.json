@@ -1,0 +1,19 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "bound",
+ "title": "Nine machines with one core: no halt within 10^15 to 10^17 steps, in Lean",
+ "text": "Lean now follows the nine open machines with one core wall by wall: every group of walls reads the arrivals of up to millions of sweeps as one word, and what it does with eight letters is worked out only once. 1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC and 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA--- make 10^17 steps from blank tape without a halt, 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA makes 10^15, 1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC 3\u00b710^15 and the other five 10^16. The bounds in Lean so far were 10^15, and 10^14 for 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA. All of them stay open.",
+ "rests": "Lean; the program is proved by the kernel, its evaluation uses compiled code (native_decide)",
+ "machines": [
+  "1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF",
+  "1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---",
+  "1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE",
+  "1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD",
+  "1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC",
+  "1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF",
+  "1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA",
+  "1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF",
+  "1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC"
+ ]
+}

@@ -14,6 +14,7 @@ The jumps are those of ../follow.py, with four more:
   glide     two runs change by fixed amounts per round while all else stays
   accel     a round that repeats three times with the same change of all counts is repeated as often as the counts allow
   packets   a round that also sends p packets into the counter on the left; the counter rule says how many rounds it answers
+            (the counts inside the last string may change too; after 40 s without such a jump it looks for longer rounds)
 The mark '#' stands at the right end of the region; the run stops when the head reads it.
 """
 import os,subprocess,sys,tempfile,time
@@ -38,16 +39,24 @@ def fpush(S,W,c,left):
     if S and S[-1][0]==W: S[-1][1]+=c
     elif not S and W=='0': return
     else: S.append([W,c])
+PF=[7]
+def folds(S,left):
+    """fold for a whole side"""
+    o=[]
+    for x in S:
+        o.append(x); n=0
+        while n!=len(o): n=len(o); fold(o,left)
+    S[:]=o
 def fold(S,left):
     n=len(S)
-    for p in (2,3,4,5,6):
+    for p in range(2,PF[0]):
         if n>p and len(S[-p-1][0])>1:
             # (word)^k followed by the p pieces of one more copy
             t=S[-p:]; w=''.join(x[0]*x[1] for x in (t if left else t[::-1])) if sum(len(x[0])*x[1] for x in t)==len(S[-p-1][0]) else None
             if w==S[-p-1][0]: del S[-p:]; S[-1][1]+=1; return
         if n>=3*p and S[-1]==S[-1-p] and S[-p:]==S[-2*p:-p]==S[-3*p:-2*p]:
             t=S[-p:]; l=sum(len(x[0])*x[1] for x in t)
-            if l<=48:
+            if l<=(48 if p<7 else 8000):
                 w=''.join(x[0]*x[1] for x in (t if left else t[::-1])); del S[-3*p:]; S.append([w,3]); return
 def step(s):
     d=s.d; F,B,l=(s.R,s.L,1) if d>0 else (s.L,s.R,0)
@@ -176,6 +185,11 @@ def left(s):
     try: S,B=segs([(W,c) for W,c in s.L])
     except Overlap: return None
     return (S,B) if B else None
+def low(a): return size(a[0][:-1],a[1][:-1])
+def canon(q):
+    """the same tape cut into strings and blocks in the usual way"""
+    try: return segs(tape(*q))
+    except Overlap: return q
 def packets(s):
     """rounds that send packets into the left side and otherwise change only counts on the right"""
     PS[0]+=1; n0=s.n; bst=None
@@ -189,13 +203,27 @@ def packets(s):
         S,B=a; r=jumpP(S,B[:-1]+[B[-1]+BIG*p*m],p*m)
         return r and (r[0],r[1][:-1]+[r[1][-1]-BIG*p*m])
     def link(x,y):
-        """p packets and j words between two turns"""
+        """p packets and j words between two turns; the counts in the last string may change too"""
         a,b=x[0],y[0]
-        if a is None or b is None or len(a[0])!=len(b[0]) or a[0][-1]!=b[0][-1]: return None
-        for p in range(1,25):
+        if a is None or b is None or len(a[0])!=len(b[0]) or a[0][-1][0]!=b[0][-1][0]: return None
+        dl=tuple(v-u for u,v in zip(a[0][-1][1],b[0][-1][1]))
+        ps=range(1,25)
+        if any(dl):
+            # everything but the last block and string grows with the packets
+            lo,hi,z=0,PW[2],low(b)
+            while hi-lo>1:
+                m=(lo+hi)//2; q=pred(a,1,m)
+                if q is None or low(q)>=z: hi=m
+                else: lo=m
+            ps=range(max(1,lo-20),lo+20)
+            b=canon(b)
+        for p in ps:
             q=pred(a,1,p)
             if q is None: return None
-            if q[0]==b[0] and q[1][:-1]==b[1][:-1]: return p,q[1][-1]-b[1][-1],tuple(v-u for u,v in zip(x[1],y[1]))
+            if any(dl):
+                if low(q)!=z: continue
+                q=canon(q)
+            if q[0][:-1]==b[0][:-1] and q[1][:-1]==b[1][:-1]: return p,q[1][-1]-b[1][-1],tuple(v-u for u,v in zip(x[1],y[1]))+dl
         return None
     w=None
     for h in range(PW[1]):
@@ -216,22 +244,23 @@ def packets(s):
             if w: break
         if w: break
     else: return why2(3)
-    p,j,de=w; c,R2=H[-1]
+    p,j,de=w; c,R2=H[-1]; dl=de[len(R2):]; de=de[:len(R2)]; E0=c[0][-1][1]
+    if any(d and x<30 for d,x in zip(dl,E0)): return why2(11)
     if any(d and x<30 for d,x in zip(de,R2)): return why2(10)
-    M=min([(x-30)//-d for d,x in zip(de,R2) if d<0] or [10**40])
+    M=min([(x-30)//-d for d,x in zip(de+dl,[*R2,*E0]) if d<0] or [10**40])
     def ok(m):
         q=pred(c,m,p)
         if q is None: return None
         n=q[1][-1]-j*m
         if n<60 or c[1][-1]<60: return None
-        return q[0],q[1][:-1]+[n]
+        return q[0][:-1]+[(q[0][-1][0],type(E0)(x+d*m for d,x in zip(dl,E0)))],q[1][:-1]+[n]
     lo=0; hi=1; best=None
     while hi<=M:
         q=ok(hi)
         if q is None: break
         lo,best=hi,q; hi*=2
     hi=min(hi,M+1)
-    while hi-lo>1 and hi-lo>lo>>30:
+    while hi-lo>1 and hi-lo>(0 if any(dl) else lo>>30):
         m=(lo+hi)//2; q=ok(m)
         if q is None: hi=m
         else: lo,best=m,q
@@ -242,7 +271,7 @@ def packets(s):
     for x,d in zip(s.R,de): x[1]+=d*lo
     PS[1]+=1; PS[2]+=lo*p; LJ[0]=(p,j,lo,show(s.R[::-1][:4]))
     return True
-PW=[4000,10]; LJ=[None]
+PW=[4000,10,1000]; LJ=[None]
 
 def e(n): n=int(n); return str(n) if n<10**8 else '~1e%d'%(len(str(n))-1)
 def show(t,n=60): return ' '.join((W if len(W)<25 else W[:6]+'..%d'%len(W))+('' if c==1 else '^%s'%(c if c<10**7 else e(c))) for W,c in t[:n])
@@ -267,13 +296,13 @@ def collapse_start(p):
     s.R.insert(0,['#',1]); return r,B
 def way_back(r,B,wall,verb=1):
     """from the left edge until the head leaves the region to the right; returns the state"""
-    s=r.s; r.log=None; t0=time.time(); lt=0; na=0; c=h0=h1=0; MN[:]=[s.pos]; seen=1
+    s=r.s; r.log=None; t0=time.time(); lt=0; na=0; bad=t0; c=h0=h1=0; MN[:]=[s.pos]; seen=1
     try:
       while time.time()-t0<wall:
         z=s.atgap()
         if z is not None:
             t1=r.trips
-            s.L=unf(s.L)
+            s.L=unf(s.L); bad=time.time()
             r.ck(z)
             if verb and time.time()-lt>5:
                 lt=time.time(); print('%.0f ck t=%s pos=%s gap=%s jump=%s blocks=%s left=%d why=%s'%(lt-t0,e(r.trips),e(s.pos),e(z),e(r.trips-t1),len(r.B) if hasattr(r,'B') else 0,len(s.R),why[0]),flush=True)
@@ -283,7 +312,10 @@ def way_back(r,B,wall,verb=1):
         s.step(); c+=1
         if not c%32: s.glide()
         if c>=na:
-            g=packets(s); g=accel(s,3000) or g; na=c+(0 if g else 6000)
+            g=packets(s); bad=time.time() if g else bad; g=accel(s,3000) or g; na=c+(0 if g else 6000)
+            # no jump of this kind for a long time: look for longer rounds
+            if time.time()-bad>40 and PF[0]==7: PF[0]=21; PW[:2]=120000,40; folds(s.L,1); folds(s.R,0)
+            elif time.time()-bad<=40: PF[0]=7; PW[:2]=4000,10
         if not c%4096:
             h=len(s.L)+len(s.R)
             if h>h0+300: s.chew(); h=len(s.L)+len(s.R)

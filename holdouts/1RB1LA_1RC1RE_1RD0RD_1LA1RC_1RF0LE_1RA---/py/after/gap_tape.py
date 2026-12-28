@@ -1,7 +1,9 @@
 """The real row at the start of a gap.  Without a word: the gap of 3 * 10^24 cells; the counter left of the string at the gap, the newest stock of words w, and the counter behind that stock.
 erased: the gap of 8 * 10^23 cells, the first one behind which a packet erases a run of ones; the string at the gap, the run, the string behind it, and all blocks up to the next stock.
 
-usage: python3 gap_tape.py [erased] > gap_tape.txt     (about 5 minutes; it stops at the gap)
+used: the gap of 3 * 10^33 cells, where the packets use up a run of ones; the digits behind it, two repeated words, and 47 more digits.
+
+usage: python3 gap_tape.py [erased | used] > gap_tape.txt     (about 5 minutes; it stops at the gap)
 The row is followed as by `after.py stocks 452211`.  One line for each block, nearest to the gap first: `u n string` (n words u, then the cells up to the next block), and `w m string` for the stock.
 For `erased`, the first line is `g n string string`: n ones between the two strings.
 """
@@ -29,15 +31,35 @@ def erased(S,Bl):
         (q,m),_=S[i]
         if m: return out
         out.append(('u',int(Bl[i]),q[::-1]))
+def periods(s,W):
+    """s = a + W*n + b with the first place where W stands three times"""
+    i=s.index(W*3); n=0
+    while s.startswith(W,i+len(W)*n): n+=1
+    return s[:i],n,s[i+len(W)*n:]
+def used(S,Bl):
+    """the lines for the gap where the packets use up the run: g run, string, string behind it; u the digits; p a repeated word: copies, word, cells in front of it; t the cells behind the second word"""
+    (q,((j,_),)),(x,)=S[-1]; F,G=q[j:],q[:j]; f,g=F.lstrip('1'),G.rstrip('1'); out=[('g',int(x)+len(q)-len(f)-len(g),f[::-1],g[::-1])]
+    i=len(S)-2
+    while not S[i][0][1]: out.append(('u',int(Bl[i]),S[i][0][0][::-1])); i-=1
+    (q,((a,v),(b,w))),(m,n)=S[i]; I=q[b-w:b]; J=q[a-v:a]; A=8
+    t=(q[:a]+J*A+q[a:b]+I*A+q[b:])[::-1]      # both words have A copies more here
+    k=46; I=t[k:k+w]; assert I.startswith('110101')
+    out.append(('u',int(Bl[i]),t[:k]))
+    _,c,t=periods(t[k:],I); assert not _; out.append(('p',int(n)+c-A,I,''))
+    k=next(k for k in range(len(t)) if t.startswith('110101',k) and t.startswith(t[k:k+v]*4,k)); W=t[k:k+v]; y,c,t=periods(t,W)
+    out.append(('p',int(m)+c-A,W,y))
+    out.append(('t',0,t)); i-=1
+    while int(Bl[i])>900: out.append(('u',int(Bl[i]),S[i][0][0][::-1])); i-=1
+    return out
 if __name__=='__main__':
-    run=sys.argv[1:]==['erased']
+    run=sys.argv[1:]==['erased']; use=sys.argv[1:]==['used']; lines=used if use else erased if run else tape
     r,B=collapse_start(os.path.join(HERE,'452211.txt')); ck=r.ck
     def ck2(z):
         ck(z)
-        if z<10**(23 if run else 24): return
+        if z<10**(33 if use else 23 if run else 24): return
         try: S,Bl=segs([(w,k) for w,k in r.s.L])
         except Overlap: return
-        if S[-1][0][1] if run else Bl[-1]>10**20: print(f'gap of {int(z)} cells',file=sys.stderr); [print(*l) for l in (erased if run else tape)(S,Bl)]; raise Found()
+        if len(S[-1][0][1])==1 if use else S[-1][0][1] if run else Bl[-1]>10**20: print(f'gap of {int(z)} cells',file=sys.stderr); [print(*l) for l in lines(S,Bl)]; raise Found()
     r.ck=ck2
     try: way_back(r,B,900,0); sys.exit('not far enough, give it more time')
     except Found: pass

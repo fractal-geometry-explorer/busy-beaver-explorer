@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "computation",
+ "title": "A counter with matching runs does not end before 10^13 pairs",
+ "text": "1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC can end only when two runs of pairs on its tape match exactly. Its run from blank tape was followed on the lengths of the runs through 3,244,223,952,859 frames, until the tape held 10,000,001,247,192 pairs. No match came, so it neither halted nor fell into its endless loop. A newer version of the program gives the same tapes on two stretches of the run. It stays open.",
+ "rests": "C++ program (c/rounds.cpp), 25.8 hours on one core; a computation, not a Lean proof",
+ "machines": [
+  "1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC"
+ ]
+}

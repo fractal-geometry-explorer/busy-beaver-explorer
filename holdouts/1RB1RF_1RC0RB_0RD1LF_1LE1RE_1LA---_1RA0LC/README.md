@@ -89,6 +89,11 @@ runs), and all 4 halts are the match of `match_halts`. From blank tape an earlie
 26,045,991,512 frames, up to 53,738,104,949 pairs on the tape, without an end. The present one uses all rules of the next section:
 in 768,540,672 frames only 51 need the simulator's own steps.
 
+**A long run (28 December 2026).** The earlier version went on, with checkpoints (`./rounds hunt DIR 10000000000000`, 25.8 hours
+on one core), through 3,244,223,952,859 frames, 3,241,011,267,696 of them by a proved rule, to 10,000,001,247,192 pairs, without
+an end. This is a computation, not a Lean proof. The present version gives the same tape after the first 300,000,000 frames and
+after a stretch of 800,000,022 frames from frame 3,144,271,339,240.
+
 Longer runs match far less often. `./rounds odds P N 10 SEED` follows N tapes `a^p D> 0 a^11` with P <= p < 2P until they are ten
 times as long:
 
@@ -101,7 +106,7 @@ times as long:
 | 10^6 | 800 | 0 | 0 | 0 |
 
 Many starts run together (3, 4 and at most 5 different ends in the first three rows), so the first rates are rough. The run from blank tape is past
-5*10^10 pairs, so on this evidence it will probably never end, and if it does, a loop is about as likely as a halt or more.
+10^13 pairs, so on this evidence it will probably never end, and if it does, a loop is about as likely as a halt or more.
 
 ### The whole run as a program on short lists of numbers (27 December 2026)
 

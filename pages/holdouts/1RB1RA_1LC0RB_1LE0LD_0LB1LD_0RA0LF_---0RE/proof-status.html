@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 27 December 2026.</p>
+    <p class="asof">Status as of 28 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The run is a sequence of levels (b, tail); the level map is known symbolically for twelve of the fourteen level types met (trusted code, no halting case), the four cycles it uses are proved in Lean, and the run from blank tape passes nine levels in 1.6 × 10<sup>15</sup> steps without halting. Two level types contain a counter, and there the next level depends on the digits of a block length. <b>One rare outcome of the counter levels leads to a halt</b> (27 December 2026): if the digits of the counters behave like random digits, the machine halts, but only after hundreds of millions of levels.</p>
+      <p><b>The question is open.</b> The run is a sequence of levels (b, tail); the level map is known symbolically for twelve of the fourteen level types met (trusted code, no halting case), the four cycles it uses are proved in Lean, and the run from blank tape passes nine levels in 1.6 × 10<sup>15</sup> steps without halting. Two level types contain a counter, and there the next level depends on the digits of a block length. <b>One rare outcome of the counter levels leads to a halt</b> (27 December 2026): if the digits of the counters behave like random digits, the machine halts, but only after hundreds of millions of levels. <b>Lean proves that it does not halt in the first 10<sup>1000</sup> steps</b> (28 December 2026).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -124,6 +124,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10,000 steps</h3>
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Counting from zeros to ones at once</h3>
+        <p>In a counter level <code>100</code> is the digit 0 and <code>11100</code> the digit 1; marks <code>111100</code> between the digits are skipped, and words further left are passed unchanged. One increment takes 4 visits of the left end and one more for each 1 that becomes 0 (for any row of digits, no two marks side by side). So a row of z zeros counts up to z ones in exactly 5&middot;2<sup>z</sup> &minus; z &minus; 5 visits and uses up 2<sup>z</sup> &minus; 1 blocks. Proved for both right ends met in the run: <code>1 (110011)<sup>k</sup> 11</code> and <code>100 111100 1100 (111100)<sup>k</sup> 111</code>. This is about the count itself; which digits a level ends with still depends on the block length.</p>
+        <p class="where"><code>fill</code>, <code>counterA</code>, <code>counterB</code>, <code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/Sweeps.lean</code></p>
       </div>
       <div class="card">
         <h3>The drain cycle</h3>
@@ -162,6 +167,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>15</sup> steps, in Lean</h3>
         <p>The checked accelerated simulator of the shared library, in which every move and every jump is proved, runs this machine from blank tape past 10<sup>15</sup> steps without a halt, evaluated by compiled code.</p>
         <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>1000</sup> steps, in Lean</h3>
+        <p>A program that takes many visits of the left end at once: whole counts (above), the pour, words <code>10111</code> that become zeros, and any cycle of visits that eats equal words. Every move is proved right; Lean evaluates it from blank tape with compiled code, about a minute. This machine is the mirror image of the table of <code>1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB</code> started in state C, and the proof is about that table (<code>mirror_long</code> carries it over). Before, the bound in Lean was 10<sup>15</sup>. A larger bound (more than 10<sup>14,000,000</sup> steps) is known from a program that is not checked by Lean.</p>
+        <p class="where"><code>mirror_runs_1e1000</code>, <code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/LongMirror.lean</code>, on <code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/Levels.lean</code>; <code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/check_long.sh</code></p>
       </div>
       <div class="card">
         <h3>A level that halts</h3>
@@ -259,7 +269,8 @@ gcc -O2 -o ev holdouts/1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE/c/ev.c &amp;&am
 python3 holdouts/1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE/py/cmpc.py 5e10      # hsim2 against plain simulation, cell for cell (about 4 min)
 python3 holdouts/1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE/py/closure.py   # level map, about 1 min: 14 types, 89 cases, 2 failed, NOT CLOSED
 python3 holdouts/1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE/py/visits.py    # writes lean/Visits.lean
-g++ -O3 -std=c++20 -march=native -pthread -o hunt holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/c/hunt.cpp -lgmpxx -lgmp &amp;&amp; ./hunt check   # the levels against plain simulation, 1 minute, 10 GB, AVX-512</code></pre>
+g++ -O3 -std=c++20 -march=native -pthread -o hunt holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/c/hunt.cpp -lgmpxx -lgmp &amp;&amp; ./hunt check   # the levels against plain simulation, 1 minute, 10 GB, AVX-512
+holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/check_long.sh   # 10^1000 steps for the three machines with this table, 2 to 4 min</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE/status.json</code>; edit that file and rebuild rather than editing this page.</p>

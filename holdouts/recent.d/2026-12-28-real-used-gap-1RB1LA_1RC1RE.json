@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: all packets of a real gap of 3.3*10^33 cells come back",
+ "text": "In the run with the real block lengths there is a gap of 3.3*10^33 cells where the packets use up a run of 8.3*10^32 ones when less than half of the gap is closed. Lean now proves what follows: the next block turns into a stock, the stock lasts, and all 8.3*10^32 packets of the gap come back. So the machine does not halt while it closes this gap. The strings and numbers are the real ones, and nothing is assumed about the row further left than the 46 digits behind two long repeated words. The machine stays open.",
+ "rests": "Lean, kernel only (lean/GrownUsed.lean); the tape of the real run is computed by jumps",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

@@ -128,9 +128,9 @@ Then the rounds go on. The program was stopped after 100,000,000 rounds, with a 
 **Gates that are used up.** When the marker comes in, a gate asks the next gate for one word or for two: let the gate have n words and the flag f; it is
 one word if n + f is even, and two if n + f is odd.
 
-- *The rules hold down to the last word* (`py/short_gate.py` in the partner's folder: cell by cell, 50 visits each; not proved). They hold in all
-  224 small cases in which there are enough words. In the other 32 the next rule applies. A gate that has given off its last word is still there as two cells, `0 flag`. It gets its next words when the marker comes
-  to it.
+- *A gate that has just as many words as it is asked for stays* (`last_one` and `last_two`, `lean/UsedUp.lean`, kernel only, for all
+  lengths). No frontier may wait at it. It is left as two cells, `0 flag`. 3 or 6 visits later the marker comes to it, and it has words again. All of this is as the
+  rules say for longer gates. This is also what `py/short_gate.py` finds in small cases, cell by cell.
 - *A gate of one word that is asked for two vanishes* (`vanish_sound`, `lean/Vanish.lean`, kernel only). Let the gate in front have n words, n
   at least 8, and the gate behind m words, m at least about 10, with no frontier waiting at any of the three. After 4 or 8 visits the two long gates are one, with 2 to 4 words more than both together, and the marker
   stands or waits behind it, as after every crossing. The function `vanish` gives the length and all visits to the gates behind. They depend only on
@@ -138,7 +138,7 @@ one word if n + f is even, and two if n + f is odd.
 
 The first visit is the crossing of the gate in front, the last one the joining of the two gates. `py/vanish.py` reads the path of each kind of visit off from
 four small runs, and Lean checks it for all lengths at once (`lean/Walk.lean`, `lean/VanishData.lean`), as for the
-changes of the front. The program for the first gates uses both rules. In 110 random small nests in which a gate vanishes it agrees with runs cell by
+changes of the front. The program for the first gates uses only rules proved in Lean. In 120 random small nests in which a gate vanishes it agrees with runs cell by
 cell (`py/check_fronts.py`).
 
 **What comes next.** A Lean run through the next change of the front needs 23,487 rounds. The time of the program for the whole tape grows with the square of
@@ -146,7 +146,7 @@ the number of rounds, so this takes more than an hour, or a faster way through t
 and differ only in the last ones.
 
 The rounds, the changes of an even front and the vanishing of a gate between two long ones are now proved for all lengths. For a proof for all time
-these things are missing: the rules for a gate without words in Lean, the case of an odd front whose first gate is used up, and above all a reason why two neighbouring
+three things are missing: a used-up gate at which the frontier waits, the case of an odd front whose first gate is used up, and above all a reason why two neighbouring
 gates are never short at the same time. That is a statement about the lengths that the counter leaves behind, and it looks like chance (the partner's
 notes, "Gates run out").
 

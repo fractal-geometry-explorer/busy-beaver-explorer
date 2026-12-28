@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its run is a sequence of epochs, each starting from one long reservoir of blocks and a short tail. For seven of the eight tails that have turned up, the next epoch is now known for every size (a symbolic run, not yet in Lean). The eighth, S1, starts an epoch that contains a binary counter, and what the counter leaves behind is not understood. This page lists what has been established, sorted by what each result rests on."
  ],
- "asof": "Status as of 27 December 2026.",
+ "asof": "Status as of 28 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves by the kernel the round-trip rule of the main regime and the 14-trip cycle of the second one for all sizes. A symbolic run of the accelerated simulator gives the epoch map for the tails S0 and S2 to S7 for every reservoir size n &ge; 2000 (28 classes by n mod 4, none halts; checked against the plain simulator, not in Lean). Epochs with the tail S1 run a binary counter with about log<sub>2</sub> n digits, and their outcome depends on those digits: no finite set of classes covers them. No halt in the first 4.9&middot;10<sup>14</sup> steps (accelerated run). <b>One rare outcome of the counter levels leads to a halt</b> (27 December 2026): if the digits of the counters behave like random digits, the machine halts, but only after hundreds of millions of levels."
+  "<b>The question is open.</b> Lean proves by the kernel the round-trip rule of the main regime and the 14-trip cycle of the second one for all sizes. A symbolic run of the accelerated simulator gives the epoch map for the tails S0 and S2 to S7 for every reservoir size n &ge; 2000 (28 classes by n mod 4, none halts; checked against the plain simulator, not in Lean). Epochs with the tail S1 run a binary counter with about log<sub>2</sub> n digits, and their outcome depends on those digits: no finite set of classes covers them. No halt in the first 4.9&middot;10<sup>14</sup> steps (accelerated run). <b>One rare outcome of the counter levels leads to a halt</b> (27 December 2026): if the digits of the counters behave like random digits, the machine halts, but only after hundreds of millions of levels. <b>Lean proves that it does not halt in the first 10<sup>1000</sup> steps</b> (28 December 2026)."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -51,6 +51,18 @@
    "title": "No halt in the first 10<sup>11</sup> steps",
    "text": "A run on blocks of 12 cells in one array, changed in place, about 10<sup>9</sup> steps a second. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
    "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/FlatRun.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Counting from zeros to ones at once",
+   "text": "In a counter level <code>100</code> is the digit 0 and <code>11100</code> the digit 1; marks <code>111100</code> between the digits are skipped, and words further left are passed unchanged. One increment takes 4 visits of the left end and one more for each 1 that becomes 0 (for any row of digits, no two marks side by side). So a row of z zeros counts up to z ones in exactly 5&middot;2<sup>z</sup> &minus; z &minus; 5 visits and uses up 2<sup>z</sup> &minus; 1 blocks. Proved for both right ends met in the run: <code>1 (110011)<sup>k</sup> 11</code> and <code>100 111100 1100 (111100)<sup>k</sup> 111</code>. This is about the count itself; which digits a level ends with still depends on the block length.",
+   "where": "<code>fill</code>, <code>counterA</code>, <code>counterB</code>, <code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/Sweeps.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>1000</sup> steps, in Lean",
+   "text": "A program that takes many visits of the left end at once: whole counts (above), the pour, words <code>10111</code> that become zeros, and any cycle of visits that eats equal words. Every move is proved right; Lean evaluates it from blank tape with compiled code, about a minute. This machine is the table of <code>1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB</code> started in state D, and the proof is about that table (<code>partner_long</code> carries it over). Before, the bound in Lean was 10<sup>11</sup>. A larger bound (more than 10<sup>14,000,000</sup> steps) is known from a program that is not checked by Lean.",
+   "where": "<code>partner_runs_1e1000</code>, <code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/LongPartner.lean</code>, on <code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/Levels.lean</code>; <code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/check_long.sh</code>"
   },
   {
    "level": "kernel",
@@ -190,7 +202,8 @@
   "python3 holdouts/1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC/py/closure/epochmap.py validate holdouts/1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC/py/closure/epoch_classes.json   # about 5 minutes",
   "python3 holdouts/1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC/py/closure/epochmap.py s1 400",
   "python3 holdouts/1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC/py/closure/epochmap.py unwind 2 200 12",
-  "g++ -O3 -std=c++20 -march=native -pthread -o hunt holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/c/hunt.cpp -lgmpxx -lgmp && ./hunt check   # the levels against plain simulation, 1 minute, 10 GB, AVX-512"
+  "g++ -O3 -std=c++20 -march=native -pthread -o hunt holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/c/hunt.cpp -lgmpxx -lgmp && ./hunt check   # the levels against plain simulation, 1 minute, 10 GB, AVX-512",
+  "holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/check_long.sh   # 10^1000 steps for the three machines with this table, 2 to 4 min"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine builds its tape out of 5-cell and 3-cell blocks, in epochs that each begin with one long reservoir and a short tail. For seven of the eight tails seen so far the next epoch is known for every size. The eighth makes the machine count in binary, and what it does with the number afterwards is the open part.",
@@ -219,6 +232,11 @@
     "level": "trusted",
     "value": "4.9&middot;10<sup>14</sup> steps",
     "text": "No halt in the accelerated run; epochs at n = 293, 2363, 18924, 350131, 1575589, 7090149."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>1000</sup> steps",
+    "text": "No halt, proved in Lean by a program that takes whole counts of the binary counter in one move."
    }
   ],
   "presets": [
@@ -303,6 +321,16 @@
      "<p>At 10<sup>9</sup> steps the 12749 visits to the tape ends show 240 different kinds of change (3 of them first seen in the second half); the 10 most common cover only 66%. A visit often changes the tape far from the end the head came from (74% of visits change a word in the far half; median 3 words changed, 90th percentile 6): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 8153 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 5b) reached about 10<sup>7</sup> steps.</p>",
      "<p>Words: <code>a = 10110</code>, <code>b = 010</code>, <code>c = 11100</code>, <code>d = 11110</code>, <code>e = 1</code>, <code>f = 0</code>, <code>g = 110</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
      "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>2651</td><td>L A→A</td><td>N2 c, M d</td><td>at M: <code>∅</code> &rarr; <code>1 f^*</code></td><td>x0 at N2 → x0 + 1; x1 at M → x1 − 1; z0 → 2</td></tr><tr><td>2642</td><td>L A→A</td><td>N2 c, F7 d</td><td>at M: <code>∅</code> &rarr; <code>1 f^*</code></td><td>x0 at N2 → x0 + 1; x1 at F7 → x1 − 1; z0 → 2</td></tr><tr><td>637</td><td>L A→A</td><td>N2 c, F5 e</td><td>at F6: <code>10</code> &rarr; <code>1 f^*</code></td><td>x0 at N2 → x0 + 1; x1 at F5 → x1 − 3; z0 → 2</td></tr><tr><td>630</td><td>L A→A</td><td>N2 c, F4 e</td><td>at F5: <code>10</code> &rarr; <code>1 f^*</code></td><td>x0 at N2 → x0 + 1; x1 at F4 → x1 − 3; z0 → 2</td></tr><tr><td>334</td><td>L A→A</td><td>N2 c</td><td>at F2: <code>0 e^* 0</code> &rarr; <code>f^*</code></td><td>x0 at N2 → x0 + 1; z0 → 3</td></tr><tr><td>319</td><td>R E→E</td><td>none</td><td>at N1: <code>b^* 0</code> &rarr; <code>01 f^* g^*</code></td><td>z0 → 2; z1 → 2</td></tr></tbody></table></div>"
+    ]
+   },
+   {
+    "id": "counting",
+    "eyebrow": "Proved",
+    "heading": "Counting without counting",
+    "html": [
+     "<p>In some levels the tape holds a binary number: <code>100</code> is the digit 0 and <code>11100</code> the digit 1. Each increment uses up one block at the right end of the tape. The head sweeps over the whole number each time, but it changes only the last 0 and the 1s behind it, exactly as in counting on paper.</p>",
+     "<p>Lean proves this for a number of any length. From there the rest is induction: counting z zeros up to z ones is counting z&minus;1 zeros up to ones, one carry, and counting z&minus;1 zeros up again. That takes 5&middot;2<sup>z</sup> &minus; z &minus; 5 visits of the left end, and a program can take them in one move, however large z is.</p>",
+     "<p>With this and three simpler shortcuts a proved program goes through 10<sup>1000</sup> steps in about a minute. It meets no halt. It follows the run and does not predict it: the question stays open.</p>"
     ]
    },
    {

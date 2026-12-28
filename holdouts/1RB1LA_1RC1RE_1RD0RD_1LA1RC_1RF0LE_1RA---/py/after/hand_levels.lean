@@ -222,11 +222,17 @@ partial def inksOf (s : List Bool) : Option (List (List Bool × Nat)) := if s = 
 /-- The packets that go through before the string asks the tape behind it. -/
 def quietPart (S : List Bool) : List Op := (planOf 3000 S).prog.takeWhile quiet
 
+/-- `q`: a string in front of a digit, `SlowC`. -/
+def slowOf (S : List Bool) : Option String := match planOf 3000 S with
+  | ⟨q, .turn as s F j C⟩ => let A : SlowC := ⟨S, q, as, s, F, j, C, startOp 500 C⟩; if A.ok then some s!"[\"q\",{jA A}]" else none
+  | _ => none
+
 /-- The lines of `gap_tape.txt`: a digit with its marker and the inert strings behind it, the stock, and the string in front of the stock.  The first `lim` digits of a row get their cells.
-A string that is neither a digit nor a string with a stock gets its program (`s`). -/
+A string that is neither a digit nor a string with a stock gets its program (`s`).  `q`: see above. -/
 def tapeMain (file : String) (lim : Nat) : IO Unit := do
   for (l, i) in (← IO.FS.lines file).toList.zipIdx do
     let w := l.splitOn " "
+    if w[0]! == "q" then IO.println ((slowOf (w[1]!.toList.map (· == '1'))).getD "null") else
     if w[0]! == "g" then IO.println s!"[\"g\",{w[1]!},\"{w[2]!}\",\"{w[3]!}\"]" else
     let s := w[2]!.toList.map (· == '1')
     if w[0]! == "w" then IO.println s!"[\"w\",{w[1]!},{jb s}]" else

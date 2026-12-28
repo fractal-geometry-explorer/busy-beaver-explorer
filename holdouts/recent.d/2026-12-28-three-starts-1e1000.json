@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "bound",
+ "title": "Three machines with one table make 10^1000 steps without a halt",
+ "text": "Their tape holds a binary counter between long blocks. A Lean theorem says what counting z zeros up to z ones does to the tape, for every z, and a proved program that takes such counts in one move makes 10^1000 steps from blank tape for all three machines (before, in Lean: 10^15, 10^15 and 10^11). It says nothing about later steps; the machines stay open.",
+ "rests": "Lean, evaluated by compiled code (lean/Long.lean, LongMirror.lean, LongPartner.lean); the theorem on counting by the kernel (lean/Sweeps.lean)",
+ "machines": [
+  "1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB",
+  "1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE",
+  "1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC"
+ ]
+}

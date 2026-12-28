@@ -344,8 +344,9 @@ partner's run alone, for 100 million rounds.
 
 **A used-up gate between two long ones vanishes** (`vanish_sound`, `lean/Vanish.lean`, for all lengths): when the marker comes in and a gate of one
 word is asked for two, its two neighbours are one gate after 4 or 8 visits, and no case halts. `vanish` gives the length of the new gate and all
-visits to the gates behind. The data are from `py/vanish.py`; the partner's README has the details. This proves, for one marker and long
-neighbours, what the finite graph above shows by computation.
+visits to the gates behind. The data are from `py/vanish.py`; the partner's README has the details. A gate that has just as many words as it is asked for
+stays and gets words again (`last_one`, `last_two`, `lean/UsedUp.lean`). This proves, for one marker and long neighbours, what the finite graph above
+shows by computation.
 
 ```sh
 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/lean/check_far_d.sh    # about 9 minutes
