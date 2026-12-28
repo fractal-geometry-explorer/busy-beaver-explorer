@@ -11,7 +11,7 @@ bbchallenge id 147183. One of the six-state holdouts whose halting from blank ta
 | E | 0RC | 1LB |
 | F | --- | 1RE |
 
-**Verdict.** **The question is open.** No halt in 100,000 rounds, more than 10^2814 steps (exact program for the 28 round rules, 27 December 2026, last section).
+**Verdict.** **The question is open.** No halt in 1,000,000 rounds, more than 10^29515 steps (proved in Lean with compiled evaluation, 28 December 2026, last section).
 
 ## What it does
 
@@ -28,7 +28,7 @@ snapshot seen). The left end is made of the words `1110`, `11100`, `1100` with a
 
 **Proved in Lean with `native_decide`:**
 
-- **No halt in the first 10^594 steps** (`no_halt_big`, `lean/BoundBig.lean`, about 18 minutes; 1.58·10^64 in `lean/Bound.lean`, about a minute): 20,000 rounds of the round program proved in `lean/Round.lean` (kernel only; section "The round program in Lean").
+- **No halt in the first 10^29515 steps** (`no_halt_big`, `lean/BoundBig.lean`, about 10 minutes; 1.58·10^64 in `lean/Bound.lean`, about a minute): 1,000,000 rounds of the round program proved in `lean/FastRound.lean` (kernel only; last section).
 
 - **No halt in the first 10^7 steps.** The same run, evaluated by compiled code. (`blank_runs_native`, `lean/Blank.lean`)
 
@@ -172,9 +172,9 @@ The fast rounds give the same step counts as the plain ones (400 rounds: 998,953
 - `lean/Bound.lean` (in `check.sh`): 2,000 rounds by compiled evaluation (`native_decide`, about a minute):
   **no halt in the first 54 + 15,839,264,961,312,841,432,542,764,532,025,747,431,237,669,548,227,733,411,087,631,168
   steps** (more than 1.58·10^64, `no_halt_far`).
-- `lean/BoundBig.lean` (`lean/check_big.sh`, not in `check.sh`): 20,000 rounds (about 18 minutes): **no halt in the
-  first 10^594 steps** (`no_halt_big`). At the end 34,727 pieces are frozen in 200 stretches and 2,011 are active; a
-  thousand rounds then take about a minute, growing with the active part (mostly the digits at the right end).
+- 20,000 rounds of this program took 18 minutes and gave 10^594 steps. At the end 34,727 pieces were frozen in 200
+  stretches and 2,011 were active, most of them digits at the right end. `lean/FastRound.lean` replaces it for longer
+  runs (last section).
 
 The kernel alone gets through 40 plain rounds (1,008,344 steps; 40 s, 5 GB), less than `lean/Blank.lean`.
 
@@ -384,3 +384,22 @@ cd ../py/roundmodel && gcc -O2 -o kw kw.c && ./kw 1000000000 | grep -v '^odd' | 
 python3 cmp_rounds.py        # same word as model.py after each of 700 rounds, 181 of them machine tapes
 ```
 
+## 1,000,000 rounds in Lean (28 December 2026)
+
+`lean/FastRound.lean` (kernel only) proves a second round program. It differs from `lean/Round.lean` in three ways.
+
+- A row of d binary digits is one number N. Then k plain calls on the row are one addition: the row becomes
+  (N + k) mod 2^d, and (N + k) / 2^d calls go on beyond it (`goes_num`).
+- All calls that reach a letter go through it together (`overD`, `overo`, `ev`), and equal calls next to each other
+  are one group.
+- The frozen letters are not kept. `Front pre cur` says that a round leaves `pre` as it is and makes the calls `cur`
+  on the rest, whatever the rest is.
+
+Steps are not counted but bounded from below: a round takes at least one step for each call that enters the rest.
+
+After 100,000 rounds this needs 23 pieces instead of about 9,500 letters, and these rounds take 33 seconds. The bound
+is then 2^9343 steps, more than 10^2812. (`c/rounds.cpp`, which freezes other stretches, gives 10^2814.)
+
+`lean/BoundBig.lean` (`lean/check_big.sh`, about 10 minutes) runs 1,000,000 rounds by compiled evaluation:
+**no halt in the first 10^29515 steps** (`no_halt_big`). The word then has 24 pieces that are not frozen, and
+98,059 binary digits in them, so the counter at the right end still gains about one digit every 10 rounds.

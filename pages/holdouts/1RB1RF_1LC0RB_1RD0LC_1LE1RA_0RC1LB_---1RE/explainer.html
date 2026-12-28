@@ -186,16 +186,15 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 28 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-  <div class="col"><p class="lede">This machine fills its tape with short blocks of 1s, mostly three or four long, and both ends of the tape grow like the logarithm of the step count, the mark of counters. Read as a word of a few letters, the tape changes by 28 small rules in each round. An exact program for these rules finds no halt in more than 10<sup>2814</sup> steps.</p></div>
+  <div class="col"><p class="lede">This machine fills its tape with short blocks of 1s, mostly three or four long, and both ends of the tape grow like the logarithm of the step count, the mark of counters. Read as a word of a few letters, the tape changes by 28 small rules in each round. A program for these rules, proved right in Lean, finds no halt in more than 10<sup>29515</sup> steps.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev c">Computed</span><b>10<sup>2814</sup> steps</b><span class="small">No halt in 100,000 rounds of the exact rules.</span></div>
-    <div class="fact"><span class="ev c">Computed</span><b>2.89&middot;10<sup>10</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 5, a back symbol).</span></div>
+    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>29515</sup> steps</b><span class="small">No halt in 1,000,000 rounds of the exact rules, proved in Lean with compiled evaluation.</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>10<sup>2,814</sup> steps</b><span class="small">No halt; the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>10<sup>10</sup> steps</b><span class="small">No halt in the C simulator.</span></div>
-    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>594</sup> steps</b><span class="small">No halt, proved in Lean; the deepest Lean bound in the ledger below.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>7</sup> steps</b><span class="small">No halt, proved in Lean; the first 10,000 by the kernel alone.</span></div>
     <div class="fact"><span class="ev h">Heuristic</span><b>exp/exp</b><span class="small">The growth shape of the two sides of the tape (see below).</span></div>
   </div>
@@ -299,7 +298,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <span class="eyebrow"></span>
   <h2>The rounds, and how deep the port gets</h2>
 <p>At each return to the left end the tape is a word of letters: a doubler <code>D = 1110</code>, a transparent <code>o = 01110</code> and the binary digits <code>000</code> and <code>010</code>, with a few fragments. A plain call passes through <code>o</code> once and through <code>D</code> twice, and it adds one to a digit. Each round is one special call, the <em>port</em>, which rewrites letters on its way. The 28 rules for this are theorems in Coq.</p>
-<p>The left part of the word stops changing. So a program can skip it and work on the last few thousand letters only. In one minute it runs 100,000 rounds, more than 10<sup>2814</sup> steps, without a halt.</p>
+<p>The left part of the word stops changing. So a program can skip it and work on the last few thousand letters only. In one minute it runs 100,000 rounds, more than 10<sup>2814</sup> steps, without a halt. A faster program that is proved right in Lean runs 1,000,000 rounds, more than 10<sup>29515</sup> steps, also without a halt.</p>
 <p><b>A halt needs the port to reach the right end.</b> There sits a binary counter, and the port has to get through all of its digits in one round. The table shows how far it got in the rounds from 201 to 100,000.</p>
 <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>deepest digit used</th><th>rounds</th></tr></thead><tbody><tr><td>0 (did not get in)</td><td>64,503</td></tr><tr><td>1 to 4</td><td>27,017</td></tr><tr><td>5 to 8</td><td>7,217</td></tr><tr><td>9 to 12</td><td>952</td></tr><tr><td>13 to 17</td><td>110</td></tr><tr><td>23</td><td>1</td></tr></tbody></table></div>
 <p>The counter itself has 9,346 digits by then and gains about one every 11 rounds. If each further digit stays about half as likely, the chance of a halt is far below 10<sup>-2000</sup>. This is not a proof: how deep the port gets depends on the digits it meets, and no rule for them is known.</p>
@@ -337,7 +336,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 28 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -349,7 +348,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>step_none_iff</code>, <code>lean/Blank.lean</code></div></div><div><b>The halting configurations</b><p>The machine stops exactly when it reads the symbol of a halting transition (F0); the generated statement covers every configuration.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10,000 steps</b><p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10<sup>7</sup> steps</b><p>The same run, evaluated by compiled code.</p></div></div>
-    <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>no_halt_big</code>, <code>lean/BoundBig.lean</code>; <code>no_halt_far</code>, <code>lean/Bound.lean</code></div></div><div><b>No halt in the first 10<sup>594</sup> steps</b><p>20,000 rounds of the proved round program from step 54, with the frozen stretches of the left part checked once and then skipped, evaluated by compiled code (about 18 minutes). 2,000 rounds (about a minute, in the weekly check) give more than 1.58&middot;10<sup>64</sup> steps.</p></div></div>
+    <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>no_halt_big</code>, <code>lean/BoundBig.lean</code>, <code>lean/FastRound.lean</code>; <code>no_halt_far</code>, <code>lean/Bound.lean</code></div></div><div><b>No halt in the first 10<sup>29515</sup> steps</b><p>1,000,000 rounds of a proved round program from step 54, evaluated by compiled code (about 10 minutes). A row of binary digits is one number, all calls that reach a letter go through it together, and the frozen left part is skipped. Steps are bounded from below by the number of calls. 2,000 rounds (about a minute, in the weekly check) give more than 1.58&middot;10<sup>64</sup> steps.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>tmrun 1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE 10000000000</code></div></div><div><b>No halt in the first 10<sup>10</sup> steps</b><p>The C simulator <code>tools/c/tmrun.c</code> runs 10<sup>10</sup> steps from blank tape without a halt; at the end the tape holds 1,224 ones.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/triage.json</code></div></div><div><b>No halt in the first 10<sup>9</sup> steps</b><p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 1,538 cells have been visited and 949 of them hold a 1.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE 5b 1002000000</code></div></div><div><b>No halt in the first 2.89&middot;10<sup>10</sup> steps (accelerated run, blocks of 5 and a back symbol)</b><p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 5 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,002,000,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 2.89&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p></div></div>
@@ -373,6 +372,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <h2>Commands</h2>
   <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE/lean/check.sh
+holdouts/1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE/lean/check_big.sh   # about 10 minutes
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE 1000000000
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE 10000000000
 cd tools/py &amp;&amp; python3 -m bbtools.ctl 1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE 5
