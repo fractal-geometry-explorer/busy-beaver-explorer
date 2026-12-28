@@ -1,6 +1,6 @@
 # Families of the undecided holdouts (9 December 2026)
 
-Of the 608 holdouts, **444** are undecided here: open, cryptid, or covered only by an outside proof that has not been compiled here (0 machines). The first version of this ranking (21 November 2026) had 520; the 76 decided since are listed [at the end](#decided-since-21-november-2026). This note regroups the undecided machines into families where one proof technique could settle several at once, and ranks the families. The machine-readable version is [`families.json`](families.json), written with this note by [`regroup.py`](regroup.py); the [holdout map](../pages/holdouts/index.html) can filter by family.
+Of the 608 holdouts, **443** are undecided here: open, cryptid, or covered only by an outside proof that has not been compiled here (0 machines). The first version of this ranking (21 November 2026) had 520; the 77 decided since are listed [at the end](#decided-since-21-november-2026). This note regroups the undecided machines into families where one proof technique could settle several at once, and ranks the families. The machine-readable version is [`families.json`](families.json), written with this note by [`regroup.py`](regroup.py); the [holdout map](../pages/holdouts/index.html) can filter by family.
 
 Each family now also shows three things read from today's files:
 
@@ -33,7 +33,7 @@ Each family now also shows three things read from today's files:
 | 12 | **[R12](#r12-two-word-sweepers-base-3-and-binary-counters-side-by-side-11-machines)** Two-word sweepers: base-3 and binary counters side by side | 11 | proof 11 | lemma 11 | 1 on 7 | decode the middle first | low |
 | 13 | **[R13](#r13-shifted-run-quartet-f09-4-machines)** Shifted-run quartet (F09) | 4 | proof 2 · decode 1 | - | none | transfer theory for the shifted run | medium-low |
 | 14 | **[R14](#r14-block-lists-rewritten-like-a-cellular-automaton-blocks-of-4k3-ones-6-machines)** Block lists rewritten like a cellular automaton (blocks of 4k+3 ones) | 6 | neither 6 | orbit 6 | 1 on 6 | none yet | low |
-| parked | **[R15](#r15-collatz-like-maps-and-cryptids-parked-85-machines)** Collatz-like maps and cryptids (parked) | 85 | hunt 9 · neither 18 · model 12 · proof 46 | lemma 2 · orbit 64 | 5 on 8 | halt hunts on proved maps only | very low |
+| parked | **[R15](#r15-collatz-like-maps-and-cryptids-parked-84-machines)** Collatz-like maps and cryptids (parked) | 84 | hunt 9 · neither 18 · model 11 · proof 46 | lemma 2 · orbit 64 | 5 on 8 | halt hunts on proved maps only | very low |
 | - | **[F01](#f01-periodic-blocks-driven-by-a-bounded-engine-rest-34-machines)** Periodic blocks driven by a bounded engine (rest) | 34 | hunt 3 · proof 20 · decode 11 | lemma 7 · orbit 11 · nearly 1 | 1 on 1 | no shared technique found | |
 | - | **[F02](#f02-clock-and-word-and-two-counter-shift-overflow-counters-rest-11-machines)** Clock-and-word and two-counter shift-overflow counters (rest) | 11 | model 1 · proof 10 | orbit 6 | 1 on 1 | no shared technique found | |
 | - | **[F03](#f03-binary-counters-with-markers-epochs-and-resets-rest-8-machines)** Binary counters with markers, epochs and resets (rest) | 8 | proof 7 · decode 1 | lemma 2 · pair 2 · orbit 1 · nearly 2 | 1 on 1 | no shared technique found | |
@@ -55,6 +55,7 @@ R00, the outside proofs awaiting compilation, is empty: Compiled on 21 and 22 No
 
 In all: routes hunt 17 · neither 50 · model 39 · proof 284 · decode 57 · none 4; on the board 242 (lemma 45 · pair 22 · orbit 163 · nearly 12); 78 machines have a thread.
 In all: routes hunt 16 · neither 50 · model 37 · proof 279 · decode 58 · none 4; on the board 238 (lemma 45 · pair 22 · orbit 159 · nearly 12); 78 machines have a thread.
+In all: routes hunt 16 · neither 50 · model 36 · proof 279 · decode 58 · none 4; on the board 238 (lemma 45 · pair 22 · orbit 159 · nearly 12); 78 machines have a thread.
 
 ## Recommended next attacks
 
@@ -503,7 +504,7 @@ On the `lemma` or `pair` tier of the board, or on route `verify` or `hunt`, and 
 | [`1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---`](1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/README.md) | open | Chaotic 1dCA-like in bouncer | T6 (6) | F11 | neither | orbit | thread: Prove the rule-102 bulk lemma |
 | [`1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---`](1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---/README.md) | open | Chaotic 1dCA-like in bouncer | T6 (6) | F11 | neither | orbit | thread: Prove the rule-102 bulk lemma |
 
-### R15. Collatz-like maps and cryptids (parked) (85 machines)
+### R15. Collatz-like maps and cryptids (parked) (84 machines)
 
 **Mechanism.** The run is (provably, for many) the orbit of an explicit Collatz-like map: 3/2 and 4/3 growth with a parity- or residue-driven counter (Antihydra-like), doubling maps modulo a growing number, Euclid-like two-counter games, halving cascades.
 
@@ -513,7 +514,7 @@ On the `lemma` or `pair` tier of the board, or on route `verify` or `hunt`, and 
 
 **Odds.** very low for non-halting; occasional halts.
 
-**Now (9 December 2026).** Routes: hunt 9 · neither 18 · model 12 · proof 46. Board: lemma 2 · orbit 64. Threads: Prove every phase-orbit local run ends; Continue the 1RB0RC_1LC1RE halt hunt; Hunt for the halt of 1RB0LE_1LC1RA_1RA1LD; Hunt for the halt of 1RB1RF_0LC0RF; Hunt the BMO problem 8 machine further.
+**Now (9 December 2026).** Routes: hunt 9 · neither 18 · model 11 · proof 46. Board: lemma 2 · orbit 64. Threads: Prove every phase-orbit local run ends; Continue the 1RB0RC_1LC1RE halt hunt; Hunt for the halt of 1RB0LE_1LC1RA_1RA1LD; Hunt for the halt of 1RB1RF_0LC0RF; Hunt the BMO problem 8 machine further.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
@@ -545,7 +546,6 @@ On the `lemma` or `pair` tier of the board, or on route `verify` or `hunt`, and 
 | [`1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE`](1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE/README.md) | cryptid | Cubic Mess | T57 (3) | F12 | proof | orbit | halts-iff map in Lean; DeepMind: map |
 | [`1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD`](1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/README.md) | cryptid | Quadratic Mess | T63 (2) | F12 | proof | orbit | halts-iff map in Lean; DeepMind: map |
 | [`1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB`](1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/README.md) | cryptid | Quadratic Mess | T63 (2) | F12 | proof | orbit | halts-iff map in Lean; DeepMind: map |
-| [`1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---`](1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/README.md) | open | Chaotic Fractal Type 1 | T64 (2) | F04 | model | - |  |
 | [`1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB`](1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB/README.md) | cryptid | Bell-like | T70 (2) | F12 | proof | orbit | halts-iff map in Lean; DeepMind: map |
 | [`1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---`](1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/README.md) | cryptid | Bell-like | T70 (2) | F12 | proof | orbit | halts-iff map in Lean; DeepMind: map |
 | [`1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE`](1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE/README.md) | cryptid | Bell-like | T76 (2) | F12 | neither | orbit | halts-iff map in Lean; DeepMind: map |
@@ -941,6 +941,7 @@ Machines undecided in the 21 November 2026 ranking that are decided now, by the 
 | [`1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD`](1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/README.md) | R04 | decided by a compiled outside proof |
 | [`1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF`](1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/README.md) | R05 | decided here (Lean) |
 | [`1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---`](1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/README.md) | R15 | decided by a trusted computation |
+| [`1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---`](1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/README.md) | R15 | decided by a compiled outside proof |
 | [`1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---`](1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/README.md) | R15 | decided by a compiled outside proof |
 | [`1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---`](1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/README.md) | R15 | decided by a compiled outside proof |
 | [`1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---`](1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/README.md) | R15 | decided here (Lean) |

@@ -4,8 +4,8 @@
   161
  ],
  "kind": "nonhalting",
- "title": "Six more holdouts never halt: new Rocq proofs from busycoq's maintainer, compiled here",
- "text": "busycoq's maintainer added three proofs to the BB6 branch on 28 December 2026. <code>SOC5255Group.v</code> settles four machines that share one table (up to renaming and mirroring) and differ in the start state (1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---, 1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---, 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---, 1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---). <code>FIBv8.v</code> settles 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---; its sequel <code>FIBv8Next.v</code>, for 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---, was still being compiled here, so that machine is not counted yet. <code>BB164.v</code> settles 1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD. The counted ones compile here with Coq 8.20.1. The maintainer also merged <a href=\"https://github.com/ccz181078/busycoq/pull/161\">pull request 161</a>, Javier De Jesus's Rocq version of the Lean proof for 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA and 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB, which were already decided.",
+ "title": "Seven more holdouts never halt: new Rocq proofs from busycoq's maintainer, compiled here",
+ "text": "busycoq's maintainer added three proofs to the BB6 branch on 28 December 2026. <code>SOC5255Group.v</code> settles four machines that share one table (up to renaming and mirroring) and differ in the start state (1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---, 1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---, 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---, 1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---). <code>FIBv8.v</code> and <code>FIBv8Next.v</code> settle 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- and 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---, again one table with two start states. <code>BB164.v</code> settles 1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD. The counted ones compile here with Coq 8.20.1. The maintainer also merged <a href=\"https://github.com/ccz181078/busycoq/pull/161\">pull request 161</a>, Javier De Jesus's Rocq version of the Lean proof for 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA and 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB, which were already decided.",
  "rests": "coq",
  "machines": [
   "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---",
@@ -13,6 +13,7 @@
   "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---",
   "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---",
   "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---",
+  "1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---",
   "1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD",
   "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA",
   "1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB"

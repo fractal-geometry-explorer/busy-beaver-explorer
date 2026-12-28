@@ -1,7 +1,7 @@
 {
  "_source": "holdouts/regroup.py, 9 December 2026. Families of the undecided holdouts (standing open, cryptid or pr on the index) that one proof technique could settle together; ranked R01 first. 'set' is the table set (single-linkage at table distance <= 1 up to renaming and mirror; T1 is the largest, and table_sets names each by its smallest member); 'old' is the 13 November family; 'pending' are the machines whose only proof is an uncompiled outside pull request.",
  "asof": "9 December 2026",
- "undecided": 444,
+ "undecided": 443,
  "families": [
   {
    "id": "R01",
@@ -2896,22 +2896,6 @@
      "map": false,
      "dm": "cryptid",
      "route": "hunt",
-     "tier": "",
-     "threads": []
-    },
-    {
-     "m": "1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---",
-     "id": 10681,
-     "st": "open",
-     "tc": "Chaotic Fractal Type 1",
-     "old": "F04",
-     "set": "T64",
-     "set_size": 2,
-     "folder": "holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "model",
      "tier": "",
      "threads": []
     },
@@ -7551,6 +7535,12 @@
    "folder": "holdouts/1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---"
   },
   {
+   "m": "1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---",
+   "family": "R15",
+   "st": "outside",
+   "folder": "holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---"
+  },
+  {
    "m": "1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF",
    "family": "F07",
    "st": "outside",
@@ -8010,7 +8000,6 @@
   "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---": "R15",
   "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB": "F10",
   "1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA": "F11",
-  "1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---": "R15",
   "1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD": "F02",
   "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA": "F08",
   "1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA": "F08",

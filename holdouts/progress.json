@@ -4,13 +4,13 @@
  "counts": {
   "total": 608,
   "list": 465,
-  "decided": 164,
-  "undecided": 444,
-  "undecided_on_list": 435,
+  "decided": 165,
+  "undecided": 443,
+  "undecided_on_list": 434,
   "decided_here": 32,
-  "decided_outside": 132,
+  "decided_outside": 133,
   "halts": 56,
-  "nonhalting": 108
+  "nonhalting": 109
  },
  "groups": {
   "here": "This repository",
@@ -3438,6 +3438,25 @@
    "basis": "default",
    "up": {
     "merged": "",
+    "pr": null,
+    "off_list": false
+   }
+  },
+  {
+   "m": "1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---",
+   "v": "nonhalting",
+   "st": "outside",
+   "p": "1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/proof-status.html",
+   "date": "2026-12-28",
+   "who": "busycoq BB6 branch",
+   "group": "busycoq",
+   "src": "busycoq BB6 branch, commit 9400a31",
+   "also": [],
+   "here_date": "",
+   "tech": "NA",
+   "basis": "keywords",
+   "up": {
+    "merged": "2026-12-28",
     "pr": null,
     "off_list": false
    }
