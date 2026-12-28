@@ -33,6 +33,45 @@ length 5…17 and the tail a few odd blocks.
 
 A phase costs about the square of the tape length, which gives the sqrt growth on the left; the right end hardly moves.
 
+## Six short rules, and why the middle of the tape never halts (28 December 2026)
+
+Two kinds of moments describe the whole machine. X, Y, Z are whatever lies to the left, [q> is the head on the next cell.
+
+- **Anchor:** the head is in D on the 0 in front of a run of ones. The end of the tape to its left decides:
+
+      Y 011  [D> 0   ->   Y 1   [D> 0 11           Z 1111 [D> 0   ->   Z 010 [B> 11
+      Z 0111 [D> 0   ->   Z     [D> 0 1 0 11       Z 001  [D> 0   ->   Z 11  [B> 11
+      Z 101  [D> 0   ->   Z 1   [D> 0 11           X 0    [D> 0   halts
+
+- **Sweep:** the head is in B on the first cell of a run of m ones. Three ones become `110`, again and again. Then, with m modulo 3:
+  rest 0: the last three ones and the gap become `1111`, and the next run is swept; rest 1: `1` and the gap become `10`, and the
+  next run is swept; rest 2: the head stops at the gap, which is an anchor. At the last run: `1111`, `111` or `11`, then an anchor
+  with nothing to its right.
+
+So a visit to the left end is a game on two lists, and a halt is an anchor with a 0 just left of the head. `lean/Pairs.lean` proves
+each rule for every tape around it, and `c/short_rules.cpp` compares the rules with the machine (300 random lists, 89,348 rules).
+
+**Cut the tape left of the head into pairs of cells.** An anchor looks at one or two pairs, a halt needs `10` as the last pair,
+and as long as all runs are odd every rule respects the cut. Call the tape *good* if no pair is `00` and every `10` is followed by `11` and then by `01`.
+A sweep writes `10 11 01 10 11 01 ...`, so it writes good pairs. An anchor takes pairs away, merges `10 11` into `11`,
+or turns `11 11` into `01` and starts a sweep.
+Hence (`never_halts` in `lean/Pairs.lean`, kernel only):
+
+> If the left half is good and the right half is an endless row of odd runs of length at least 3, the machine never halts.
+
+This holds for every such tape, without any limit on lengths. It has no blank ends, so it does not decide the machine. For the real run it says that
+a halt can only come from the two ends: the few pairs at the left end, or the last run. The last run has even length, so passing it can
+shift the cut by one cell. With the shifted cut the good pairs no longer protect against a halt, until a new sweep has written new ones.
+
+**Longer lists.** With the short rules one visit is quick to follow. `c/short_rules.cpp` runs it from every list (next section) of
+at most 106 cells, 825,604,415 of them. Only the same five halt.
+
+**What is missing.** All five halts happen in the same way: the cut is shifted at the last run, and the head then goes left through the whole
+tape without a sweep that ends the shift. A proof has to show that this does not happen for longer lists. Searches with the left half exact and the
+right half known by its first 1 to 7 runs, a lower bound on the rest (up to 60 cells), and whether the rest is all runs of 1 modulo 3, or all sevens,
+still report a halt that does not happen. After a long trip to the left they no longer know what the head wrote on the right,
+and so allow a right half that begins the next long trip at once.
+
 ## Exactly five halting lists up to 72 cells (25 December 2026)
 
 A narrower set than class V (see "A class of tapes the machine stays in"): look only at the visits where the head is in state F on a
@@ -182,6 +221,8 @@ a finite transducer. With inner blocks 5 and 7 only and a last block of at most 
 
 ## Files
 
+- `lean/Pairs.lean`: the six short rules and the theorem on the middle of the tape. `c/short_rules.cpp`: the rules as a program, checked against the machine,
+  and one visit from every list up to a given length (faster than `c/lists.cpp`).
 - `c/lists.cpp`: one visit from every list up to a given length. `c/closed_set.cpp`: random test of the smaller set. `c/phases.cpp`: the run phase by phase.
 - `c/fives.cpp`: one visit from `5^n X` for several n (section "Behind many fives").
 - `lean/Eleven.lean`: two fives into one eleven, for every tape on both sides.
@@ -193,7 +234,8 @@ a finite transducer. With inner blocks 5 and 7 only and a last block of at most 
 ## Status
 
 Open. Lean: `step_none_iff`, no halt in 10,000 steps by the kernel and in 10^7 by `native_decide` (`lean/Blank.lean`),
-and the shift rules (`lean/Rules.lean`, kernel). C (`tools/c/triage.c`): no halt in 10^9 steps.
+the shift rules (`lean/Rules.lean`, kernel), and the short rules with the theorem that the middle of the tape
+never halts (`lean/Pairs.lean`, kernel). C (`tools/c/triage.c`): no halt in 10^9 steps.
 
 ## Pages
 
