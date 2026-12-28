@@ -737,6 +737,8 @@ def page_spec(spec):
     out = refresh_cards(out)
     e = elsewhere(M, dec)
     if e:
+        if dec != "open":   # settled here since that report was made
+            e = [dict(x, title=x["title"].replace("(halting stays open)", "(does not decide halting)")) for x in e]
         out["elsewhere"] = e
     c = compare(M)
     if c:
