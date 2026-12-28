@@ -306,6 +306,28 @@ written in fewer than M steps (`len_le`).
   first 10^200,000 steps, about 9,758,000 moves each (native_decide, about two minutes each). Before, the proved bounds were 10^36,900, 10^37,300 and 10^22,800, and
   the longest computed runs had 10^176,000 steps.
 
+## No certificate on sizes (28 December 2026)
+
+`py/nearby.py`; trusted computation with the rules proved in `lean/Nest.lean`. busycoq's FIBv8 proofs show that two other machines never halt by
+estimates that hold for whole ranges of sizes, checked with sums of squares. The question was whether that can show that no level
+of this stack runs out of blocks. It cannot:
+
+- Only the parity of the main block m reaches the prefix, so the parities of the next K stages are the residue of m mod 2^K. One residue
+  makes every stage climb, and after about 0.6 times as many stages as m has bits a level runs out.
+- So next to every real stage tried there is a tape with the same word and m + d blocks, d far smaller than m, that runs out. For m of 1,760 bits (about
+  10^530) d is below 2^1090, a relative change of less than 10^-200. All three runs, m of 40 to 1,760 bits.
+- The past does not help either. The last J stages depend on m mod 3^J, which is independent of m mod 2^K: with d < 2^1509 the last 264 stages have
+  the same words as the real run, and a level still runs out 1,056 stages later.
+
+An estimate that allows a fixed relative error, even together with the words of many past stages, therefore also covers tapes that run out. A proof
+of "no level runs out" has to use the exact digits of m. For the 4/3 table the same is found for smaller sizes, and there running out does not
+make the machine halt ([`1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---`](../1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/README.md)). Here too, no halt was seen in short direct runs: from the
+word 1 and every m up to 440, with both left ends, until the tape was 9,000 cells wide.
+
+```sh
+python3 holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/py/nearby.py     # 3 seconds
+```
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

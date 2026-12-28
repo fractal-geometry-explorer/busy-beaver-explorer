@@ -1216,7 +1216,7 @@
    "condition": "The tape is a stack of counters: a main block M goes to about 4M/3 at each stage, and the head treats each block next to it by the same rules. No level ever runs out of the triples 010 it uses.",
    "proved": "not_halts_of_safe (lean/Ladder.lean, folder of 1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---): the stage map for every prefix and every length of the main block, and non-halting of the three machines under this condition. One and the same condition covers the first two. 24 December (the starts of the last two use native_decide). 25 December (evening): every rule at every depth is a theorem for all lengths, and nothing about the ladder of prefixes has to be assumed any more (not_halts_blank_rules and the two sister theorems, lean/Rungs.lean).",
    "evidence": "It holds at the 30,000 stages computed for each run; the map had no exception on 240,000 stages of each.",
-   "note": "Added 25 December. Proving it for all stages is a question about a 4/3 map. No class measured."
+   "note": "Added 25 December. Proving it for all stages is a question about a 4/3 map. No class measured. 28 December: estimates of sizes (sums of squares, as in busycoq FIBv8) cannot prove this, since tapes within 1% of a real one do run out. The condition is more than needed: after running out the tape comes back to the ladder, and a halt needs one exact length as well (py/runout.py)."
   },
   {
    "tier": "orbit",
@@ -1344,7 +1344,7 @@
    "condition": "The tape is a stack of counters that each grow by about 3/2 per stage. No level ever runs out of the blocks it uses.",
    "proved": "not_halts_blank_rules and the two sister theorems (lean/Rungs.lean, folder of 1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---): every rule at every depth, for all lengths. 25 December.",
    "evidence": "It holds at the 30,000 stages computed for each run.",
-   "note": "Added 25 December (evening). The 3/2 relatives of the 4/3 stack. Proving it for all stages is a question about a 3/2 map. No class measured."
+   "note": "Added 25 December (evening). The 3/2 relatives of the 4/3 stack. Proving it for all stages is a question about a 3/2 map. No class measured. 28 December: estimates of sizes (sums of squares, as in busycoq FIBv8) cannot prove this. Tapes with the same word and a main block closer than one part in 10^200 do run out, even with the same words for the last 264 stages (py/nearby.py)."
   },
   {
    "tier": "orbit",
