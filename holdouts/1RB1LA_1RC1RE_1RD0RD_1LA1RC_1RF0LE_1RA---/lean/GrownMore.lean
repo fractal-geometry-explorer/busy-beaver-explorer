@@ -823,7 +823,7 @@ theorem third_life {K : Third} {l : List LOp} {C : List Bool} {k : Nat} (h : K.f
 
 /-- The program l0 takes the string C next to the stock to S and makes v new levels.  The program l takes S back to S, uses q words of the stock and crosses it c times. -/
 def fastP (l0 l : List LOp) (C S : List Bool) (v q c : Nat) : Bool := (match lprog l S 200 with | some (S', n, w, c') => S' == S && n + q == 200 && w == 0 && c' == c | none => false) &&
-  (match lprog l0 C 200 with | some (S', n, w, _) => S' == S && w == v && decide (n ≤ 200) | none => false)
+  (match lprog l0 C 200 with | some (S', n, w, _) => S' == S && w == v && decide (n ≤ 400) | none => false)
 
 /-- **A stock with steady rounds is used up fast**: r rounds take `lcost l * r` packets behind the v new levels, and q r words. -/
 theorem fast_life {l0 l : List LOp} {C S : List Bool} {v q c : Nat} (h : fastP l0 l C S v q c = true) : ∃ n c0, ∀ (r m : Nat) {B B' : Tape}, Fars (c0 + c * r) B B' →

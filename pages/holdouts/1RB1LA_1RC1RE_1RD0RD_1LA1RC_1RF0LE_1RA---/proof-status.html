@@ -187,7 +187,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>An erased run becomes a new stock, for blocks of any length</h3>
-        <p>For 12 strings of the old row whose long run is erased by one packet, Lean proves what happens then, for every block of n ≥ 3,000 words. In the erased run a digit grows with a block of about 3n/4 words. After a number of packets that does not depend on n (between 15 and 190,501), a packet turns this block into a stock of n/2 - 1,400 words or more. The stock has one of the two known slow rounds. Assumed: the string behind the first level answers about n/2 packets (proved for 3 of the 12), and the tape behind the new stock answers the crossings. The next two claims have the other 22 strings.</p>
+        <p>For 12 strings of the old row whose long run is erased by one packet, Lean proves what happens then, for every block of n ≥ 3,000 words. In the erased run a digit grows with a block of about 3n/4 words. After a number of packets that does not depend on n (between 15 and 190,501), a packet turns this block into a stock of n/2 - 1,400 words or more. The stock has one of the two known slow rounds. Assumed: the string behind the first level answers about n/2 packets (proved for 3 of the 12), and the tape behind the new stock answers the crossings. The next three claims have the other 26 strings.</p>
         <p class="where"><code>new_stock</code>, <code>grown_lasts</code>, <code>next_answers</code>, <code>lean/Grown.lean</code>; <code>grown_stock</code>, <code>lean/GrownRuns.lean</code>; the strings are computed (<code>py/after/whole_row.cpp</code>); README section 'The packets after the one that erases a run'</p>
       </div>
       <div class="card">
@@ -199,6 +199,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The last strings with an erased run</h3>
         <p>The later packets are now followed at all 34 gaps of the old row where Lean has the erased run, for all even and odd lengths of the blocks from 3,000 words on. New are the gaps 623, 965 and 967 and the open cases of 233 and 818. In all cases but one the largest new digit becomes a stock of n/2 - 1,400 words or more. At 965, and at 967 with n even, the packet that makes the stock crosses it before it comes back. In one case at gap 818 no stock is made: after 93,678 packets one packet of 16,384 goes on to the digit, and the digit counts on. Assumed as before: the tapes behind the new levels and stocks answer enough packets.</p>
         <p class="where"><code>twice_stock</code>, <code>twice_lasts</code>, <code>calm_lasts</code>, <code>lean/GrownTwice.lean</code>; <code>lastMore_runs</code>, <code>lastTwice_runs</code>, <code>lastCalm_runs</code>, <code>lean/GrownTwiceRuns.lean</code>, <code>lean/check_more.sh</code>; README section 'The last strings with an erased run'</p>
+      </div>
+      <div class="card">
+        <h3>A string between two erased runs</h3>
+        <p>At 4 more gaps of the old row (31, 582, 800 and 1210) the first packet erases two runs with a string between them. Lean now follows the later packets there too, for all even and odd lengths of the blocks from 3,000 words on. So all 38 gaps where the first packet erases a run are done. The largest new digit becomes a stock of n/2 - 1,200 words or more, or it counts on (gap 1210, n odd). No stock is used up faster than one word for 117 packets. Assumed as before: the tapes behind the new levels and stocks answer enough packets.</p>
+        <p class="where"><code>betwMore_runs</code>, <code>betwMore_slow</code>, <code>betwCalm_runs</code>, <code>lean/GrownBetweenRuns.lean</code>, <code>lean/check_more.sh</code>; README section 'A string between two erased runs'</p>
       </div>
       <div class="card">
         <h3>Two kinds of rounds, over any tape on the left</h3>

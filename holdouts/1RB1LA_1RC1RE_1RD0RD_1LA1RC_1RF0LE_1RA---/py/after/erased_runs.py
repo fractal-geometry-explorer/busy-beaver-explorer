@@ -10,6 +10,7 @@
     lean --run long_strings.lean more segs.txt > mcerts.txt                       -- about 15 minutes
     python3 erased_runs.py more mcerts.txt       -- the strings of lean/GrownMore.lean: writes lean/GrownMoreDefs.lean, GrownMore1.lean ... GrownMoreRuns.lean
     python3 erased_runs.py last mcerts.txt       -- the cases of lean/GrownTwice.lean: writes lean/GrownTwiceDefs.lean, GrownTwice1.lean ... GrownTwiceRuns.lean
+    python3 erased_runs.py between mcerts.txt    -- the gaps with a string between two erased runs: writes lean/GrownBetweenDefs.lean ... GrownBetweenRuns.lean
 """
 import json,os,re,sys
 from certs import *
@@ -188,15 +189,16 @@ end H60438
 #print axioms H60438.grown_stock
 #print axioms H60438.grownNext_ok''')
     print("-- gaps: "+", ".join(str(k[2]) for k in kinds))
-GAPS="23 41 74 205 206 233 261 312 359 382 405 498 623 745 757 785 818 965 967 1225 1229 1324".split()
+GAPS="23 31 41 74 205 206 233 261 312 359 382 405 498 582 623 745 757 785 800 818 965 967 1210 1225 1229 1324".split()
 def segs(file):
     """gap, and the cells between the runs of ones (140 cells or more)"""
     for l in open(file):
         _,gap,s=l.split()
         if gap in GAPS: print(gap,*re.split('1{140,}',s))
+BETWEEN=(31,582,800,1210)
 def simple(x):
     """Is this case in lean/GrownMoreRuns.lean?  The others are in lean/GrownTwiceRuns.lean."""
-    return x[0] not in (623,965,967) and (x[0]!=233 or not x[1][1]) and (x[0]!=818 or x[1][1])
+    return x[0] not in (623,965,967)+BETWEEN and (x[0]!=233 or not x[1][1]) and (x[0]!=818 or x[1][1])
 def mk(m): return f"⟨{', '.join(map(bs,m))}⟩"
 def boo(b): return 'true' if b else 'false'
 def tail(t):
@@ -328,10 +330,10 @@ end H60438
     print("-- gaps: "+", ".join(f"{g} ({len(v)})" for g,v in sorted(tab.items())))
     for n,t in files.items():
         with open(lean+n+'.lean','w') as f: f.write("\n".join(t)+"\n")
-def last(file,parts=4):
+def last(file,parts=4,name='GrownTwice',pre='last',title='The last strings of the old row with an erased run',mine=lambda x: not simple(x) and x[0] not in BETWEEN,to=('jh','nh','ct','ld','gd')):
     """GrownTwiceDefs.lean, GrownTwice1.lean ..., GrownTwiceRuns.lean: the cases that need the rules of lean/GrownTwice.lean, or `ask` and `over` of lean/GrownMore.lean"""
     lean=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../lean/')
-    fix=lambda t:re.sub(r"\b(il|ml|bt|kd|hd)(\d+)",lambda m:{'il':'jh','ml':'nh','bt':'ct','kd':'ld','hd':'gd'}[m[1]]+m[2],t)
+    fix=lambda t:re.sub(r"\b(il|ml|bt|kd|hd)(\d+)",lambda m:dict(zip(('il','ml','bt','kd','hd'),to))[m[1]]+m[2],t)
     fmt=lambda t:"\n".join(("" if i==0 or p[:3] in ("def","/--","the") else "  ")+wrap(p) for i,p in enumerate(t.split("\n")))
     def write(name,imports,title,body):
         with open(lean+name+'.lean','w') as f: f.write(fix("\n".join("import "+i for i in imports)+f'''
@@ -353,7 +355,7 @@ set_option maxRecDepth 100000
     for l in open(file):
         if l[0]!='[' or ',null]' in l: continue
         x=json.loads(l); assert x[2] and x[3] and x[11][0],x[:5]
-        if simple(x): continue
+        if not mine(x): continue
         v=x[10]; h=(bs(x[5]),prog(x[6]),bs(x[7]),bs(x[8])); h=heads.setdefault(h,f"hd{len(heads)}")
         if x[11][0]==5: typ,k,v='CalmC',None,f"{v[0]}, {v[1]}, {bs(v[2])}, {prog(v[3][1])}"
         else:
@@ -367,13 +369,14 @@ set_option maxRecDepth 100000
     D+=["/-! The strings.  even, odd: the numbers of words of the blocks, the first run first.  F, p, S, R: the string in front of the first run, and the packet that erases it. -/"]
     checks={}; lists={'MoreC':[],'TwiceC':[],'CalmC':[]}
     for i,(g,o,typ,h,x,v,k) in enumerate(cases):
-        F,p,S,R=strs[h]; n=f"last{i}"
+        F,p,S,R=strs[h]; n=f"{pre}{i}"
         D.append(f"/-- Gap {g}: {', '.join('odd' if b else 'even' for b in o)}. -/\n"+fmt(f"def {n} : {typ} :=\n⟨{F}, {p}, {S}, {R}, {boo(o[0])}, {x},\n{v}⟩"))
         c={'MoreC':f"({n}.ok && {n}.fine && {k}.ok {n}.v.C && {n}.x.never) = true := more_step",'TwiceC':f"({n}.ok && {n}.fine && {k}.ok {n}.v.e.C && {n}.x.never) = true := twice_step",'CalmC':f"({n}.ok && {n}.x.never) = true := calm_step"}[typ]
         checks.setdefault(x,[]).append(f"theorem {n}_ok : {c} (by decide +kernel) {x}_ok"); lists[typ].append((n,k))
-    for t,n,ty in (('MoreC','lastMore','MoreC × Kind'),('TwiceC','lastTwice','TwiceC × Kind'),('CalmC','lastCalm','CalmC')):
+    for t,n,ty in (('MoreC',pre+'More','MoreC × Kind'),('TwiceC',pre+'Twice','TwiceC × Kind'),('CalmC',pre+'Calm','CalmC')):
+        if not lists[t]: continue
         D.append(wrap(f"def {n} : List ({ty}) := ["+", ".join(a if k is None else f"({a}, {k})" for a,k in lists[t])+"]"))
-    write('GrownTwiceDefs',['GrownTwice'],'The last strings of the old row with an erased run, the data',D)
+    write(name+'Defs',['GrownTwice'],title+', the data',D)
     need=lambda n:[] if n is None else need(sub[n])+[n]
     text={n:t for t,n in trees.items()}; root=lambda n:need(n)[0]; joint={}
     for x in checks: joint.setdefault(root(x),[]).append(x)
@@ -382,9 +385,10 @@ set_option maxRecDepth 100000
     for xs in sorted(joint.values(),key=size,reverse=True): min(bins,key=size).extend(xs)
     for b,xs in enumerate(bins):
         T=[f"private theorem {n}_ok : {n}.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩{'; exact '+sub[n]+'_ok' if sub[n] else ''})" for n in dict.fromkeys(n for x in xs for n in need(x))]
-        write(f'GrownTwice{b+1}',['GrownTwiceDefs'],f'The checks for GrownTwiceRuns.lean, part {b+1}',T+[c for x in xs for c in checks[x]])
-    R=[]
-    for t,n,ty,c in (('MoreC','lastMore','x','(x.1.ok && x.1.fine && x.2.ok x.1.v.C && x.1.x.never)'),('TwiceC','lastTwice','x','(x.1.ok && x.1.fine && x.2.ok x.1.v.e.C && x.1.x.never)'),('CalmC','lastCalm','x','(x.ok && x.x.never)')):
+        write(f'{name}{b+1}',[name+'Defs'],f'The checks for {name}Runs.lean, part {b+1}',T+[c for x in xs for c in checks[x]])
+    R=[]; slow=[n for t,n in kn.items() if t.startswith('.slow')]; sl=lambda k:k in slow
+    for t,n,ty,c in (('MoreC',pre+'More','x','(x.1.ok && x.1.fine && x.2.ok x.1.v.C && x.1.x.never)'),('TwiceC',pre+'Twice','x','(x.1.ok && x.1.fine && x.2.ok x.1.v.e.C && x.1.x.never)'),('CalmC',pre+'Calm','x','(x.ok && x.x.never)')):
+        if not lists[t]: continue
         z=[a+"_ok" for a,_ in lists[t]]
         R.append(f"theorem {n}_ok : ∀ x ∈ {n}, {c} = true := by\n  simp only [{n}, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]\n"+wrap(f"  exact {z[0] if len(z)==1 else '⟨'+', '.join(z)+'⟩'}"))
     concl=lambda ex,far:f'''    ∃ m k i X' N' Z as b e, n ≤ 2 * m + 2400 ∧ Trips N' X' Z ∧ runS b as (U k ++ C.x.M.dig i) Z12 .D = some e ∧ ((as = [] ∧ b = 0) ∨ (as = [1] ∧ b = 0) ∨ (as = [2] ∧ b = 2)) ∧
@@ -393,9 +397,10 @@ set_option maxRecDepth 100000
           Trips (C.packets + t) (app C.F (rep (6 * n + 7) [true] (C.x.tape ms Y))) (f (app X (rep (m' + w) wL A))) := by
   have h := {ex}_ok _ hx
   simp only [Bool.and_eq_true, Kind.ok] at h
-  exact {'more' if ex=='lastMore' else 'twice'}_lasts (by simp only [Bool.and_eq_true]; exact h.1) hn ho (B.good_fits _ h.2 ms hm) hr hY'''
-    for ty,ex,v,far,app2 in (('MoreC','lastMore','x.1.v','',"(app e Y')"),('TwiceC','lastTwice','x.1.v.e',"Fars x.1.v.e.ks.length (app e Y') A → ",'A')):
-        z='more' if ex=='lastMore' else 'twice'
+  exact {'more' if ex==pre+'More' else 'twice'}_lasts (by simp only [Bool.and_eq_true]; exact h.1) hn ho (B.good_fits _ h.2 ms hm) hr hY'''
+    for ty,ex,v,far,app2 in (('MoreC',pre+'More','x.1.v','',"(app e Y')"),('TwiceC',pre+'Twice','x.1.v.e',"Fars x.1.v.e.ks.length (app e Y') A → ",'A')):
+        if not lists[ty]: continue
+        z='more' if ex==pre+'More' else 'twice'
         R.append(f'''/-- **The run of a block of n words becomes a stock of n / 2 - 1200 words or more**, for all blocks of 3000 words or more that are even or odd as the certificate says (`B.good`).
 `B.ans`: what the tapes behind the new levels must answer.  as, b: what the last window of the conversion asks for.{'  The packet crosses the new stock before it comes back (`Fars`).' if far else ''} -/
 theorem {ex}_runs {{x : {ty} × Kind}} (hx : x ∈ {ex}) {{n : Nat}} (hn : 3000 ≤ n) (ho : n % 2 = x.1.o.toNat) {{ms : List Nat}} (hm : x.1.x.good ms) {{Y : Tape}} {{r : Nat}} (hr : x.1.asks n ms r)
@@ -408,22 +413,27 @@ theorem {ex}_runs {{x : {ty} × Kind}} (hx : x ∈ {ex}) {{n : Nat}} (hn : 3000 
   obtain ⟨m, k, i, X', N', Z, a1, a2, a3, a4, a5, H⟩ := {z}_stock h1 hn ho (B.good_fits _ h4 ms hm) hr hY
   obtain ⟨as, b, e, e1, e2⟩ := window h2 a2 a3 a4
   exact ⟨m, k, i, X', N', Z, as, b, e, a1, a5, e1, e2, fun d => H e1 d⟩''')
-    for ty,ex,far in (('MoreC','lastMore','(c + g * r)'),('TwiceC','lastTwice','(C.v.e.ks.length + (c + g * r))')):
+    for ty,ex,far in (('MoreC',pre+'More','(c + g * r)'),('TwiceC',pre+'Twice','(C.v.e.ks.length + (c + g * r))')):
+        if not any((k or '').startswith('kd') and sl(k) for _,k in lists[ty]): continue
         R.append(f'''/-- **The erased run becomes a stock with slow rounds, and it lasts**, for blocks of 3000 words or more that are even or odd as the certificate says (`B.good`).  `B.ans`: the assumptions. -/
 theorem {ex}_slow {{C : {ty}}} {{l : List LOp}} (hx : (C, Kind.slow l) ∈ {ex}) {{n : Nat}} (hn : 3000 ≤ n) (ho : n % 2 = C.o.toNat) {{ms : List Nat}} (hm : C.x.good ms) {{Y : Tape}} {{r0 : Nat}}
     (hr : C.asks n ms r0) (hY : C.x.ans ms Y r0) :
 '''+concl(ex,far))
-    R.append('''/-- **At gap 818 with n odd and m even the largest digit counts on**, no packet makes a stock out of it. -/
-theorem lastCalm_runs {C : CalmC} (hx : C ∈ lastCalm) {n : Nat} (hn : 3000 ≤ n) (ho : n % 2 = C.o.toNat) {ms : List Nat} (hm : C.x.good ms) {Y : Tape} {r : Nat} (hr : fill n + 1000 ≤ r)
+    calm=', '.join(sorted(f"{c[0]} ({', '.join('odd' if b else 'even' for b in c[1])})" for c in cases if c[2]=='CalmC'))
+    R.append('''/-- **At the gaps GAPS the largest digit counts on**, no packet makes a stock out of it. -/
+theorem PREFIXCalm_runs {C : CalmC} (hx : C ∈ PREFIXCalm) {n : Nat} (hn : 3000 ≤ n) (ho : n % 2 = C.o.toNat) {ms : List Nat} (hm : C.x.good ms) {Y : Tape} {r : Nat} (hr : fill n + 1000 ≤ r)
     (hY : C.x.ans ms Y r) :
     ∃ Z k R, 1000 ≤ k ∧ r ≤ R + (fill n + 1000) ∧ ∀ j, j ≤ R → ∃ f Y', Row (levs C.p + levs C.q) f ∧ Has C.x.M Z (k + j) (R - j) Y' ∧
       Trips (C.packets + 4 ^ (levs C.p + levs C.q) * j) (app C.F (rep (6 * n + 7) [true] (C.x.tape ms Y))) (f Y') := by
-  have h := lastCalm_ok _ hx
+  have h := PREFIXCalm_ok _ hx
   simp only [Bool.and_eq_true] at h
-  exact calm_lasts h.1 hn ho (B.good_fits _ h.2 ms hm) hr hY''')
-    write('GrownTwiceRuns',[f'GrownTwice{b+1}' for b in range(parts)],'The last strings of the old row with an erased run',R)
+  exact calm_lasts h.1 hn ho (B.good_fits _ h.2 ms hm) hr hY'''.replace('PREFIX',pre).replace('GAPS',calm))
+    write(name+'Runs',[f'{name}{b+1}' for b in range(parts)],title,R)
     tab={}
     for g,o,*_ in cases: tab[g]=tab.get(g,0)+1
-    with open(lean+'GrownTwiceRuns.lean','a') as f:
-        f.write("\n"+"\n".join(f"#print axioms H60438.{t}" for t in ('lastMore_runs','lastTwice_runs','lastMore_slow','lastTwice_slow','lastCalm_runs'))+"\n-- gaps: "+", ".join(f"{g} ({n})" for g,n in sorted(tab.items()))+"\n")
-{'split':split,'write':write,'grown':grown,'segs':segs,'more':more,'last':last}[sys.argv[1]](sys.argv[2])
+    with open(lean+name+'Runs.lean','a') as f:
+        f.write("\n"+"\n".join(f"#print axioms H60438.{t}" for t in re.findall(r'theorem (\w+_(?:runs|slow)) ','\n'.join(R)))+"\n-- gaps: "+", ".join(f"{g} ({n})" for g,n in sorted(tab.items()))+"\n")
+def between(file):
+    """GrownBetween*.lean: the gaps where a string stands between two runs that one packet erases (`sep`)"""
+    last(file,2,'GrownBetween','betw','The strings of the old row with a string between two erased runs',lambda x: x[0] in BETWEEN,('jb','nb','cb','lb','gb'))
+{'split':split,'write':write,'grown':grown,'segs':segs,'more':more,'last':last,'between':between}[sys.argv[1]](sys.argv[2])

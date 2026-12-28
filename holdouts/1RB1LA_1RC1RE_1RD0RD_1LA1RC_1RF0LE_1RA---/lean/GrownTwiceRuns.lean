@@ -75,7 +75,7 @@ theorem lastTwice_slow {C : TwiceC} {l : List LOp} (hx : (C, Kind.slow l) ∈ la
   simp only [Bool.and_eq_true, Kind.ok] at h
   exact twice_lasts (by simp only [Bool.and_eq_true]; exact h.1) hn ho (B.good_fits _ h.2 ms hm) hr hY
 
-/-- **At gap 818 with n odd and m even the largest digit counts on**, no packet makes a stock out of it. -/
+/-- **At the gaps 818 (odd, even) the largest digit counts on**, no packet makes a stock out of it. -/
 theorem lastCalm_runs {C : CalmC} (hx : C ∈ lastCalm) {n : Nat} (hn : 3000 ≤ n) (ho : n % 2 = C.o.toNat) {ms : List Nat} (hm : C.x.good ms) {Y : Tape} {r : Nat} (hr : fill n + 1000 ≤ r)
     (hY : C.x.ans ms Y r) :
     ∃ Z k R, 1000 ≤ k ∧ r ≤ R + (fill n + 1000) ∧ ∀ j, j ≤ R → ∃ f Y', Row (levs C.p + levs C.q) f ∧ Has C.x.M Z (k + j) (R - j) Y' ∧
