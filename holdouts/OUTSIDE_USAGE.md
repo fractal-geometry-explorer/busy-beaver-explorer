@@ -140,7 +140,7 @@ Ordered by how much further DeepMind says it got. On the first 1 that is more th
 | `1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA` | no | no | no | 10^6,000 | 110,000 rounds | 10^332.1 |
 | `1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD` | no | no | no | 10^11,817,000 | 33,554,432 phases | 10^5,411 |
 | `1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB` | no | no | no | 10^30.0 | - | 10^8.2 |
-| `1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA` | no | no | no | 10^11.8 | - | 10^1.1 |
+| `1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA` | no | no | no | 10^12.0 | - | 10^1.1 |
 | `1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB` | no | no | no | 10^14.0 | - | 10^1.9 |
 | `1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC` | no | no | no | 10^2,000 | - | 10^547.5 |
 | `1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA` | no | no | no | 10^(5·10^769) | 3,000 rounds | 10^15,070 |
@@ -170,10 +170,10 @@ Ordered by how much further DeepMind says it got. On the first 1 that is more th
 | `1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC` | yes | short | no | 10^17.4 | - | 10^1,796,808 |
 | `1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE` | yes | short | yes | 10^30,105 | 1,000,000 rounds | 10^108,738 |
 | `1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE` | yes | short | yes | 10^4,117 | - | 10^40,749 |
-| `1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---` | yes | deep | no | 10^165.8 | 46,000 rounds | 10^4,996 |
+| `1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---` | yes | deep | no | 10^165.8 | 5,710,170 rounds | 10^4,996 |
 | `1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC` | yes | short | no | 10^298.1 | - | 10^1,582 |
 | `1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA` | yes | deep | no | 10^219.0 | 30,000,000 overflows | 10^906.2 |
-| `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---` | yes | deep | no | 10^147.3 | 80,000 rounds | 10^573.6 |
+| `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---` | yes | deep | no | 10^147.3 | 99,000,000 rounds | 10^573.6 |
 | `1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---` | yes | deep | no | 10^144.2 | 1,500,000 rounds | 10^438.7 |
 | `1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB` | yes | short | no | 10^19.9 | - | 10^102.5 |
 | `1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB` | yes | deep | no | 10^320.4 | 10^347 steps | 10^425.3 |
