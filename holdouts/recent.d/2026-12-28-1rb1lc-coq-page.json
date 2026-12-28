@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "correction",
+ "title": "1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC: its pages no longer call the halt open, and show how the Coq proof is cut up",
+ "text": "Several passages on the pages of 1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC were written before its halt was found and still called it open; they now say how it halts. The halt page has a new section on the Coq proof: 400 stretches of the run, the checkpoint at each cut, and what each file does. A shorter version of that proof, 18 files and 809 lines instead of 414 files and 3,566 lines, is ready to replace busycoq pull request 120. Its checker and its 400 checks are the same; its sixteen long files have not been run in their new grouping.",
+ "rests": "computation",
+ "machines": [
+  "1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC"
+ ]
+}
