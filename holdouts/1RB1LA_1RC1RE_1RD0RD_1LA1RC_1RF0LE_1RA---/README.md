@@ -750,7 +750,9 @@ The sections above assume that the tapes behind the new levels answer about a qu
 * There are 131 kinds of levels (a marker and the string behind it), and behind each of them stands one of the 131 again (`node_closed`). For each kind and each of the digits 0 to 3 Lean checks what the two words become.
 * On the way back the number of crossings falls by 18 per level, measured with a weight for each kind of level (at most 175). So the steps end after about r / 12 + 15 levels (`hands_levels`). Each level gets a quarter of the packets of the level before it. If enough packets have come, the steps end before they meet a level that is still new.
 
-**How long the blocks must be.** Every block needs 2^(r / 4 + 51) words or more (for `fill`, the packets that its run asks for). Then the string answers up to 4^r / 256 packets, which grows like the eighth power of the length. This is enough for blocks of about 2^61 words or more, if they are not too different in length. The blocks of the simulated run are much shorter, so this is a statement about later rows.
+**How long the blocks must be.** Every block needs 2^(r / 4 + 51) words or more (for `fill`, the packets that its run asks for). Then the string answers up to 4^r / 256 packets, which grows like the eighth power of the length. This is enough for blocks of about 2^61 words or more, if they are not too different in length. 
+
+The real blocks are long enough at all 16 gaps (computed). Digit number j of the old row, counted from its left end, has a block of about 2 * 4^(j - 1) words. At gap 23, the shortest case, the digit behind the gap is number 36 or later, and the erased runs are one to three digits behind it. So each has about 2^67 words or more. At the other 15 gaps the digits have numbers of 92 or more. An earlier version said here that the blocks of the run are much shorter. That is true for the shortened row of `py/after/whole_row.cpp`, but not for the real one.
 
 **The gaps** (`sure_runs`, 52 cases, for all even and odd lengths of long blocks): 23, 41, 206, 261, 312, 341, 359, 363, 382, 576, 728, 800, 1225, 1243, 1324, and half of the cases of 233.
 
@@ -762,13 +764,22 @@ The sections above assume that the tapes behind the new levels answer about a qu
 * The first 11 steps from digit to digit take 220 crossings together (`gap_gain`). This is enough for r up to 79.
 * The stock answers every packet that comes through the 36 digits. For this it needs 75 crossings, and the 35 digits behind it hold these back. So nothing further left is touched (`stock_shield`, `gap_tail`).
 
-`sure_row` is the general theorem, for every counter that starts with digits that have certificates.
+`sure_row` is the general theorem, for every counter that starts with digits that have certificates. `sure_counter` is the same with a stock and a second counter behind it, for every r, and with nothing assumed about the row further left. For longer blocks the first digits must take more crossings, 6 (r / 4) + 102 of them. Two digits that a stock makes in every slow round of 11 words take 50 crossings, so r / 33 + 4 such pairs are enough (`pairs_enough`).
+
+**A real gap where a packet erases a run** (`lean/GrownErasedCells.lean`, `lean/GrownErased.lean`). The 38 gaps above come from the shortened row. The run with the real block lengths was followed for 29 gaps, and at one of them a packet erases a run in this way. The gap has 776,437,293,120,490,309,813,309 cells. Left of the string at the gap stand a run of 194,109,323,280,122,577,453,331 ones, a string of 590 cells, a counter of 33 digits, and a string of 1,820 cells that is neither a digit nor a string with a stock.
+
+* `erased_gap`: five packets erase the run and leave a digit in its place. Then this digit counts on for 5 * 10^23 packets or more. All of these packets come back, so the machine does not halt while they go through. The strings, the run and the counter are the real ones, and nothing is assumed about the row further left.
+* No stock is made here. This is the calm case of `calm_lasts`. `calm_answers` proves its assumption, that the string behind the run answers, in the same way as at the 16 gaps.
+* The string behind the run leads to 6 more kinds of levels, and from there to the 131 known ones (`er_closed`).
+* The 1,820 cells answer 2 * 10^9 packets on their own (`erS_ok`). More do not reach them, because the 23 digits in front of them let only one packet in 4^23 through.
+
+As at the other gaps, the string is taken as it is after the first packet of the gap has gone over it.
 
 *Other gaps.* At a later gap of about 10^35 cells the row has 369 blocks outside the strings with stocks. They show 64 kinds of digits (a marker and the inert strings behind it), and one block has a string of another form. `cellOf` in `py/after/hand_levels.lean` finds certificates for 63 of the 64 kinds (computed, not kept). Every gap has its own counter, so there is no finite list for all of them.
 
 **Correction (28 December 2026).** An earlier version of this section took the counter `midC` of `lean/Shield.lean` as the one behind the string. It stands between the first and the second new stock, so it is not next to a gap once the second stock is there.
 
-**What is still assumed.** At each of the 16 gaps the counter must be of the kind that `sure_row` needs. This is checked for one counter of the real run, at another gap. And the blocks must be as long as described above.
+**What is still assumed.** At each of the 16 gaps the counter must be of the kind that `sure_counter` needs. This is proved for one counter of the real run, at another gap. The run was followed for 29 gaps. At the 16 later ones (12 * 10^21 cells and more) the first 1 to 36 digits behind the string take enough crossings (computed). At six smaller gaps (3 * 10^18 to 3 * 10^21 cells) only 4 digits stand in front of the next long run, and they do not.
 
 *Checks.* `py/after/crossings.cpp` tested the crossings cell by cell before there was a proof, for 41 strings that stand behind the levels, with a made-up counter behind them: 12,956 tests with 60 crossings and 12,792 tests with 600, none fails. The certificates of the levels come from `py/after/hand_levels.lean`; `lean/check_more.sh` checks them.
 

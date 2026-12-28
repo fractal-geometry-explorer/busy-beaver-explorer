@@ -19,6 +19,8 @@
     python3 erased_runs.py seeds plans.txt all.txt mcerts.txt fcerts.txt > seeds.txt ; lean --run hand_levels.lean seeds.txt 0 1 > nodes.txt    -- about 5 minutes
     python3 gap_tape.py > gap_tape.txt ; lean --run hand_levels.lean tape gap_tape.txt 11 > cells.txt ; python3 erased_runs.py row cells.txt    -- about 5 minutes
     python3 erased_runs.py hands nodes.txt      -- the levels of lean/GrownLevels.lean: writes lean/GrownNodesDefs.lean, GrownNodes1.lean ... GrownNodes.lean
+    python3 gap_tape.py erased > erased.txt ; lean --run hand_levels.lean tape erased.txt 11 > cells.txt ; python3 erased_runs.py string erased.txt > string.txt ; lean --run long_strings.lean more string.txt > cert.txt
+    python3 erased_runs.py seed string.txt cert.txt > seed.txt ; lean --run hand_levels.lean seed.txt 0 1 > new.txt ; python3 erased_runs.py erased cells.txt string.txt cert.txt new.txt nodes.txt    -- writes lean/GrownErasedCells.lean
     python3 erased_runs.py levels all.txt mcerts.txt fcerts.txt > levels.txt    -- for crossings.cpp
 """
 import json,os,re,sys
@@ -557,16 +559,9 @@ def namer(names,defs):
         return f".cross {st(e[1])} {e[2]} {st(e[3])} {back(e[4])} {st(e[5])} [{', '.join(map(kop,e[6]))}] {e[7]} {e[8]} {st(e[9])} {st(e[10])} {kd(e[11])}"
     def cell(c): return name('nc','Cell',f"⟨{c[0]}, {c[1]}, {st(c[2])}, {pr(c[3])}, {fin(c[4])}⟩")
     return name,st,pr,ls,cell
-def hands(*files,parts=8):
-    """GrownNodesDefs.lean: the levels, from hand_levels.lean.  GrownNodes1.lean ...: the checks.  GrownNodes.lean: the list is closed"""
-    lean=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../lean/')
-    L={}
-    for f in files:
-        for l in open(f):
-            x=json.loads(l); assert x[1] is True,x[0]
-            L[level(*x[0])]=x
-    w=weights(L); defs=[]; names={}
-    name,st,pr,ls,cell=namer(names,defs)
+def write_nodes(nodes,w,parts):
+    """The definitions of the levels, their checks, and the theorems that put the checks together.  parts: from `namer`"""
+    name,st,pr,ls,cell=parts
     def plan(a): return name('na','SlowC',f"⟨{st(a[0])}, {pr(a[1])}, {a[2]}, {st(a[3])}, {st(a[4])}, {a[5]}, {st(a[6])}, {ls(a[7])}⟩")
     def path(p):
         if p[0]=='dig': return f".dig {pr(p[1])}"
@@ -580,7 +575,7 @@ def hands(*files,parts=8):
         if t not in checks: checks[t]=(f"{p}{sum(n[0][:len(p)]==p for n in checks.values())}",cost)
         return checks[t][0]
     def work(p,s): return len(json.dumps(p))*len(s)
-    for i,x in enumerate(L.values()):
+    for i,x in enumerate(nodes):
         t=f"⟨{key(x[0])}, {plan(x[2])}, {ls(x[3])}, {path(x[4])}, {x[5]}, {key(x[6])}, {', '.join(cell(c) for c in x[7:11])}⟩"
         W=x[4]; I=left(W[1]) if W[0]=='dig' else left(W[1])+lleft(W[7]) if W[0]=='turn' else lleft(W[1])
         v=[check('hs',1,f"node{i}.small {st(I)} = true"),check('hp',work(x[2][1],x[2][0])+30000*x[0][1],f"node{i}.plan = true"),check('hw',work(W[1],x[0][2]),f"node{i}.walk = true")]
@@ -589,6 +584,18 @@ def hands(*files,parts=8):
             v.append(check('hc',work(q,f[2])+5000,f"{cell(c)}.ok (U 2 ++ ({name('nm','Mark',mk(x[0][0]))}.m{d} ++ {st(I)})) = true"))
         whole.append(wrap(f"theorem node{i}_ok : node{i}.ok = true := Node.of {' '.join(v)}"))
         out.append(f"def node{i} : Node :=\n"+wrap("  "+t))
+    return out,checks,whole
+def hands(*files,parts=8):
+    """GrownNodesDefs.lean: the levels, from hand_levels.lean.  GrownNodes1.lean ...: the checks.  GrownNodes.lean: the list is closed"""
+    lean=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../lean/')
+    L={}
+    for f in files:
+        for l in open(f):
+            x=json.loads(l); assert x[1] is True,x[0]
+            L[level(*x[0])]=x
+    w=weights(L); defs=[]; names={}
+    words=namer(names,defs); name=words[0]
+    out,checks,whole=write_nodes(L.values(),w,words)
     fix=lambda t:re.sub(r"\bil(\d+)\b",r"iy\1",re.sub(r"\bml(\d+)\b",r"my\1",t))
     N=range(len(L))
     body=["/-! Strings and programs -/"]+[wrap(d) for d in mdef+idef]+defs+["/-! The levels -/"]+out+[wrap("def nodeList : List Node := ["+", ".join(f"node{i}" for i in N)+"]")]
@@ -674,4 +681,55 @@ theorem sure_runs {x : MoreC × Kind × List Bool} (hx : x ∈ sureList) {M0 : M
     done='Written by `py/after/long_strings.lean` and `py/after/erased_runs.py`; Lean checks every program.  The theorems are in GrownAns.lean, the levels in GrownNodes.lean.'
     with open(lean+'GrownAnswers.lean','w') as f: f.write(header(['GrownAns','GrownMoreRuns','GrownBetweenRuns','GrownTwiceRuns','GrownFirstRuns','GrownNodes'],'The row further back answers',body).replace('WRITTEN',done)+"\n#print axioms H60438.sure_runs\n-- gaps: "+", ".join(f"{g} ({len(v)})" for g,v in sorted(tab.items()))+"\n")
     print(len(L),'cases, gaps',{g:len(v) for g,v in sorted(tab.items())},'not:',skip)
-{'split':split,'write':write,'grown':grown,'segs':segs,'more':more,'last':last,'first':first,'between':between,'levels':levels,'seeds':seeds,'below':below,'answers':answers,'hands':hands,'row':row}[sys.argv[1]](*sys.argv[2:])
+def string(file):
+    """The string at the gap of `gap_tape.py erased`, for `long_strings.lean more`: the first packet of the gap goes over the string without its first cells"""
+    _,n,F,G=open(file).readline().split(); assert F.startswith('1111111101') and int(n)%6==1
+    print(1,'110101'+F[10:],G)
+def one(segfile,file):
+    """The certificate for the gap of the real run (a block with an even number of words), and the cells between it and the counter"""
+    _,F,G=open(segfile).read().split()
+    for l in open(file):
+        if l[0]=='[' and ',null]' not in l:
+            x=json.loads(l)
+            if x[1]==[False]: b=x[9]; assert x[11][0]==5 and b[0]=='lev' and x[5]==F; c=str(int(b[1]))+b[2]; assert G.startswith(c); return x,G[len(c):]
+def seed(segfile,file):
+    """The level behind this string, for hand_levels.lean"""
+    x,rest=one(segfile,file); b=x[9]; print(0,*b[-2],b[-1]+rest)
+def erased(file,segfile,cert,new,old):
+    """GrownErasedCells.lean: the gap of the real run behind which a packet erases a run of ones"""
+    L=[json.loads(l) for l in open(file)]; (_,n,_,G),L=L[0],L[1:]; a=next(i for i,x in enumerate(L) if x[0]!='u'); top,S=L[:a],L[a]; assert S[0]=='s' and n%12==7
+    x,rest=one(segfile,cert); nodes={level(*y[0]):y for f in (new,old) for y in map(json.loads,open(f))}
+    w=weights(nodes); have={level(*json.loads(l)[0]) for l in open(old)}; mine=[y for k,y in nodes.items() if k not in have]; assert all(y[1] is True for y in mine) and max(w.values())<=175
+    defs=[]; names={}; parts=namer(names,defs); name,st,pr,ls,cell=parts; mark=lambda M: name('nm','Mark',mk(M)); ink=lambda I: name('nj','List Bool',bs(I))
+    out,checks,whole=write_nodes(mine,w,parts)
+    b=x[9]; v=x[10]; lev=f".lev {boo(b[1])} ({bs(b[2])}) ({bs(b[3])}) {b[4]} {prog(b[5])} {b[6]} {mark(b[7])} ({bs(b[8])})"
+    def piece(y): return [f".lev {mark(y[3])} {y[2]} {y[1]-1}"]+[f".ink {ink(I)} {m-1}" for I,m in y[4]]
+    g=0; k=0
+    while g<=161: g+=min(c[6]-c[5] for c in top[k][5]); k+=1
+    steps={}; row=[]; ok=[]
+    for y,z in zip(top[:k],top[1:]):
+        t=f"⟨[{', '.join(f'({ink(I)}, {m-1})' for I,m in y[4])}], {mark(z[3])}, {', '.join(map(cell,y[5]))}⟩"
+        if t not in steps: steps[t]=f"eg{len(steps)}"; ok.append(f"theorem {steps[t]}_ok : {steps[t]}.ok {mark(y[3])} = true := by decide +kernel")
+        row.append(steps[t])
+    m0=mark(top[0][3]); rest_=[f".ink {ink(I)} {m-1}" for I,m in top[k][4]]+[p for y in top[k+1:] for p in piece(y)]
+    lists=["def erNodes : List Node := ["+", ".join(f"enode{i}" for i in range(len(mine)))+"]",
+        "/-- The string at the gap, and the packet that erases the run. -/\ndef erC : CalmC :=\n"+f"  ⟨{bs(x[5])}, {prog(x[6])}, {bs(x[7])}, {bs(x[8])}, false, {lev}, {v[0]}, {v[1]}, {bs(v[2])}, {prog(v[3][1])}⟩",
+        f"/-- The cells between the certificate and the counter. -/\ndef erRest : List Bool := {bs(rest)}",
+        f"/-- The string behind the run. -/\ndef erG : List Bool := {bs(G)}",
+        f"/-- The words of the block of the run. -/\ndef erN : Nat := {(n-7)//6}",
+        "def erRow : List Step := ["+", ".join(row)+"]",
+        "/-- The words (less one) and the digits of the row. -/\ndef erAt : List (Nat × Nat) := ["+", ".join(f"({y[1]-1}, {y[2]})" for y in top[1:k+1])+"]",
+        "/-- The rest of the counter. -/\ndef erMore : List Piece := ["+", ".join(rest_)+"]",
+        "/-- The counter in front of the string `erS`. -/\ndef erTop : List Piece := "+f".lev {m0} {top[0][2]} {top[0][1]-1} :: rowP erRow erAt erMore",
+        f"/-- What stands behind the counter: neither a digit nor a string with a stock. -/\ndef erS : List Bool := U {S[1]} ++ {bs(S[2])}",
+        f"/-- What it does with the first packets, before the tape behind it is asked. -/\ndef erP : List Op := {prog(S[3])}"]
+    fix=lambda t:re.sub(r"\bnode(\d+)",r"enode\1",re.sub(r"\bn([a-z])(\d+)\b",r"e\1\2",re.sub(r"\b([im])l(\d+)\b",r"\1z\2",re.sub(r"\bh([spwc])(\d+)\b",r"x\1\2",t))))
+    w2=lambda t:"\n".join(wrap(l) for l in t.split("\n"))
+    body=["/-! Strings and programs -/"]+[w2(d) for d in mdef+idef+defs]+["/-! The new levels -/"]+out+["/-! The first digits -/"]+[wrap(f"def {m} : Step := {t}") for t,m in steps.items()]+["/-! The tape -/"]+[w2(l) for l in lists]
+    body+=["/-! The checks -/"]+[wrap(f"theorem {m} : {t} := by decide +kernel") for t,(m,_) in checks.items()]+whole+ok
+    body+=["theorem erNodes_ok : ∀ N ∈ erNodes, N.ok = true := by\n  simp only [erNodes, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]\n  exact ⟨"+", ".join(f"node{i}_ok" for i in range(len(mine)))+"⟩",
+        "theorem erRow_ok : rowOk "+m0+" erRow := ⟨"+", ".join(m+"_ok" for m in row)+", trivial⟩"]
+    done='Written by `py/after/gap_tape.py`, `py/after/long_strings.lean`, `py/after/hand_levels.lean` and `py/after/erased_runs.py`; Lean checks every step.  The theorems are in GrownErased.lean.'
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../lean/GrownErasedCells.lean'),'w') as f: f.write(header(['GrownCounter','GrownTwice'],'A real gap where a packet erases a run',map(fix,body)).replace('WRITTEN',done))
+    print(len(mine),'new levels,',k,'steps, gain',g,',',len(top),'digits')
+{'split':split,'write':write,'grown':grown,'segs':segs,'more':more,'last':last,'first':first,'between':between,'levels':levels,'seeds':seeds,'below':below,'answers':answers,'hands':hands,'row':row,'string':string,'seed':seed,'erased':erased}[sys.argv[1]](*sys.argv[2:])

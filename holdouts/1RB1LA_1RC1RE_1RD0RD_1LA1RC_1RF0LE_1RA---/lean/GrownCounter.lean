@@ -9,6 +9,7 @@ for a counter of the real run.
 
 * `sure_row`: `sure_runs` for a counter that starts with a row of digits with certificates.
 * `stock_shield`: a stock with a counter behind it answers many packets, whatever stands further left.
+* `sure_counter`: `sure_runs` with a whole counter behind the string, a stock behind it, and any tape further left, for every r.
 * `sure_gap`: `sure_runs` with the counter behind the string that the real run has at a gap of 3 * 10^24 cells.
 -/
 
@@ -71,6 +72,21 @@ theorem stock_shield {p : List LOp} {S e : List Bool} (h : slowP p S = true) (he
   rw [Nat.div_eq_of_lt hv] at h4
   exact stock_answers h (h4 (T := T) (T' := T) rfl) hm hN
 
+/-- **`sure_runs` with a whole counter behind the string, for every r.**  From right to left: the first digit (n0 + 1 words, digit i), the digits of the row l with certificates, the rest c of the counter, a
+stock of m words with slow rounds, a counter e that is not full, and any tape T.  The digits of l take more than 6 (r / 4) + 101 crossings together. -/
+theorem sure_counter {x : MoreC × Kind × List Bool} (hx : x ∈ sureList) {M0 : Mark} (hM : M0.ok = true) {l : List Step} (hl : rowOk M0 l) {ns : List (Nat × Nat)} (h1 : ns.length = l.length) {i n0 r C : Nat} (hi : i < 4)
+    (h2 : ∀ x ∈ ns, x.2 < 4 ∧ 120 * (r / 4) + 22100 ≤ 2 * (x.1 + 1) ∧ 2 * (x.1 + 1) ≤ 7 * C) (hg : 6 * (r / 4) + 101 < gains l) {c e : List Piece} (hc : c.all Piece.ok = true) (he : e.all Piece.ok = true)
+    {p : List LOp} {S E : List Bool} (hS : slowP p S = true) (hE : passX E = true) (hv : value e + (lfars p + (5 * ((r + 1) / 4) + 5)) < 4 ^ lvs e) {m : Nat} (h3 : 7 * r + 1043 ≤ m) (T : Tape)
+    (hk : 2 ^ (r / 4 + 51) ≤ 2 * (n0 + 1)) (hR : 2 * (n0 + 1) + 10 + 2 * 2 ^ (r / 4 + 51) ≤ 12 * C) (hN : 256 * C + 1 ≤ 4 ^ r)
+    {n : Nat} (hn : 2 ^ (r / 4 + 51) ≤ fill n) (ho : n % 2 = x.1.o.toNat) {ms : List Nat} (hm : x.1.x.room (2 ^ (r / 4 + 51)) C ms) (hK : 2 * (x.1.x.top ms + fill n + 7000) ≤ C) :
+    Long C (app x.1.F (rep (6 * n + 7) [true] (x.1.x.tape ms (app x.2.2 (encG (.lev M0 i n0 :: rowP l ns c) (app S (rep m wL (app E (encG e T))))))))) := by
+  have h4 : C / 4 ^ lvs c ≤ C := Nat.div_le_self _ _
+  have h5 : Long C (encG c (app S (rep m wL (app E (encG e T))))) := count_long hc (stock_shield hS hE he hv (by omega) (by
+    have : 0 < 2 ^ (r / 4 + 51) := Nat.pow_pos (by omega)
+    rw [Nat.pow_succ]; omega) T)
+  rw [encG_lev]
+  exact sure_row hx hM hl hi (row_digits h5 l ns h1 h2) hg hk hR hN hn ho hm hK
+
 /-! ## The counter of the real run at a gap -/
 
 /-- The counter in front of the newest stock, at the start of a gap of 3105749172481961237953143 cells. -/
@@ -81,31 +97,43 @@ def gapTail (T : Tape) : Tape := app gapC (rep gapM wL (app gapE (encG gapDeep T
 
 theorem gap_gain : gains gapRow = 220 := by decide +kernel
 
-theorem gap_parts : gapRest.all Piece.ok = true ∧ lvs gapRest = 24 ∧ gapDeep.all Piece.ok = true ∧ lvs gapDeep = 35 ∧ value gapDeep + 1000 < 4 ^ 35 ∧ passX gapE = true ∧ slowP gapL gapC = true ∧ lfars gapL ≤ 50 := by
+theorem gap_parts : gapRest.all Piece.ok = true ∧ gapDeep.all Piece.ok = true ∧ lvs gapDeep = 35 ∧ value gapDeep + 1000 < 4 ^ 35 ∧ passX gapE = true ∧ slowP gapL gapC = true ∧ lfars gapL ≤ 50 := by
   decide +kernel
 
 theorem gap_at : gapAt.length = gapRow.length ∧ ∀ x ∈ gapAt, x.2 < 4 ∧ 24380 ≤ 2 * (x.1 + 1) ∧ 2 * (x.1 + 1) ≤ 2 * 10 ^ 23 := by decide +kernel
-
-/-- The stock answers all packets that come through the counter in front of it. -/
-theorem gap_tail {N : Nat} (hN : N ≤ 4 ^ 51 + 1) (T : Tape) : Long N (gapTail T) := by
-  obtain ⟨-, -, h1, h2, h3, h4, h5, h6⟩ := gap_parts
-  exact stock_shield h5 h4 h1 (r := 56) (by rw [h2]; omega) (by unfold gapM; omega) (by omega) T
 
 /-- **The string in front of the gap answers C packets when the counter of the real run stands behind it**, for r up to 79.  T is the rest of the row, and nothing is assumed about it. -/
 theorem sure_gap {x : MoreC × Kind × List Bool} (hx : x ∈ sureList) {r C : Nat} (hr : r ≤ 79) (hC : 7 * 10 ^ 22 ≤ C) (hN : 256 * C + 1 ≤ 4 ^ r) (T : Tape)
     {n : Nat} (hn : 2 ^ (r / 4 + 51) ≤ fill n) (ho : n % 2 = x.1.o.toNat) {ms : List Nat} (hm : x.1.x.room (2 ^ (r / 4 + 51)) C ms) (hK : 2 * (x.1.x.top ms + fill n + 7000) ≤ C) :
     Long C (app x.1.F (rep (6 * n + 7) [true] (x.1.x.tape ms (app x.2.2 (encG gapTop (gapTail T)))))) := by
-  obtain ⟨h1, h2, -⟩ := gap_parts
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := gap_parts
   have p : 2 ^ (r / 4 + 51) ≤ 2 ^ 70 := Nat.pow_le_pow_right (by omega) (by omega)
-  have q : 4 ^ r ≤ 4 ^ 79 := Nat.pow_le_pow_right (by omega) hr
-  have h3 : Long C (encG gapRest (gapTail T)) := count_long h1 (gap_tail (by rw [h2]; omega) T)
-  have h4 : Digits (7 * C) (120 * (r / 4) + 22100) C gapRow (encG (rowP gapRow gapAt gapRest) (gapTail T)) := row_digits h3 _ _ gap_at.1 fun x hx => by
-    have := gap_at.2 x hx
-    omega
-  rw [gapTop, encG_lev]
-  exact sure_row hx (by decide +kernel) gapRow_ok (by omega) h4 (by rw [gap_gain]; omega) (by omega) (by omega) hN hn ho hm hK
+  exact sure_counter hx (by decide +kernel) gapRow_ok gap_at.1 (by omega) (fun x hx => by have := gap_at.2 x hx; omega) (by rw [gap_gain]; omega) h1 h2 h6 h5 (by rw [h3]; omega) (by unfold gapM; omega) T
+    (by omega) (by omega) hN hn ho hm hK
+
+/-! ## Counters of any length -/
+
+/-- The two digits that a stock with slow rounds of 11 words makes again and again, h times. -/
+def pairs : Nat → List Step
+  | 0 => []
+  | h + 1 => gs0 :: gs8 :: pairs h
+
+theorem pairs_ok : ∀ h : Nat, rowOk gm0 (pairs h)
+  | 0 => trivial
+  | h + 1 => ⟨gs0_ok, gs8_ok, pairs_ok h⟩
+
+theorem pairs_gain : ∀ h : Nat, gains (pairs h) = 50 * h
+  | 0 => rfl
+  | h + 1 => by
+    have h1 : gs0.gain = 5 ∧ gs8.gain = 45 := by decide +kernel
+    simp only [pairs, gains, pairs_gain h, h1.1, h1.2]; omega
+
+/-- About r / 33 + 2 such pairs are enough, for every r. -/
+theorem pairs_enough {r h : Nat} (hh : r + 74 ≤ 33 * h) : 6 * (r / 4) + 101 < gains (pairs h) := by rw [pairs_gain]; omega
 
 end H60438
 
 #print axioms H60438.sure_row
+#print axioms H60438.sure_counter
 #print axioms H60438.sure_gap
+#print axioms H60438.pairs_enough

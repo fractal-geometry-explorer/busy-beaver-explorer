@@ -6,6 +6,7 @@ Certificates for the levels of lean/GrownLevels.lean.  Needs the .olean files of
     python3 erased_runs.py seeds plans.txt all.txt mcerts.txt fcerts.txt > seeds.txt
     lean --run hand_levels.lean seeds.txt 0 4 > nodes0.txt        -- the parts 0 to 3 of 4 can run at the same time, about 2 minutes
     python3 gap_tape.py > gap_tape.txt ; lean --run hand_levels.lean tape gap_tape.txt 11 > cells.txt        -- the counter at a gap of the real run (GrownRowCells.lean)
+    lean --run hand_levels.lean tape erased.txt 11 > cells.txt        -- the same at the gap of GrownErasedCells.lean
 
 One line for each level that a line of seeds.txt leads to (1 in front of a stock, 0 in front of a digit; the marker; the string behind the level): `Node` without the weights.
 -/
@@ -218,10 +219,15 @@ partial def inksOf (s : List Bool) : Option (List (List Bool × Nat)) := if s = 
   let (n, r) := lead s.length s
   if n = 0 then none else (cut (fun I => if inkOk I then some I else none) [] r).bind fun (I, r') => (inksOf r').map ((I, n) :: ·)
 
-/-- The lines of `gap_tape.txt`: a digit with its marker and the inert strings behind it, the stock, and the string in front of the stock.  The first `lim` digits of a row get their cells. -/
+/-- The packets that go through before the string asks the tape behind it. -/
+def quietPart (S : List Bool) : List Op := (planOf 3000 S).prog.takeWhile quiet
+
+/-- The lines of `gap_tape.txt`: a digit with its marker and the inert strings behind it, the stock, and the string in front of the stock.  The first `lim` digits of a row get their cells.
+A string that is neither a digit nor a string with a stock gets its program (`s`). -/
 def tapeMain (file : String) (lim : Nat) : IO Unit := do
   for (l, i) in (← IO.FS.lines file).toList.zipIdx do
     let w := l.splitOn " "
+    if w[0]! == "g" then IO.println s!"[\"g\",{w[1]!},\"{w[2]!}\",\"{w[3]!}\"]" else
     let s := w[2]!.toList.map (· == '1')
     if w[0]! == "w" then IO.println s!"[\"w\",{w[1]!},{jb s}]" else
     match ((List.range s.length).map (· + 1)).findSome? fun k => (orbit (s.take k)).bind fun (M, d) => (inksOf (s.drop k)).map fun l => (M, d, l) with
@@ -230,6 +236,6 @@ def tapeMain (file : String) (lim : Nat) : IO Unit := do
       IO.println s!"[\"u\",{w[1]!},{d},{jM M},{js (fun (x : List Bool × Nat) => s!"[{jb x.1},{x.2}]") l},{(c.map (js jCell)).getD "null"}]"
     | none => match kindOf (U w[1]!.toNat! ++ s) with
       | some (.slow l) => IO.println s!"[\"c\",{w[1]!},{jb s},{js jl l}]"
-      | _ => IO.println "null"
+      | _ => IO.println s!"[\"s\",{w[1]!},{jb s},{js jop (quietPart (U w[1]!.toNat! ++ s))}]"
 end H60438
 def main (a : List String) : IO Unit := if a[0]! == "tape" then H60438.tapeMain a[1]! a[2]!.toNat! else H60438.main a[0]! a[1]!.toNat! a[2]!.toNat!
