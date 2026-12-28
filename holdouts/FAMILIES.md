@@ -47,6 +47,11 @@ Each family now also shows three things read from today's files:
 R00, the outside proofs awaiting compilation, is empty: Compiled on 21 and 22 November 2026 (`tools/coq/busycoq/prs-43-68`): every machine proof in PRs 43 to 68 compiles, including PR 60's 836 native_compute jobs, and all 34 machines moved to decided.
 
 In all: routes hunt 16 · neither 50 · model 36 · proof 280 · decode 57 · none 4; on the board 238 (lemma 45 · pair 22 · orbit 159 · nearly 12); 78 machines have a thread.
+| - | **[F11](#f11-defect-gases-particle-seas-and-cellular-automaton-zones-rest-36-machines)** Defect gases, particle seas and cellular-automaton zones (rest) | 36 | neither 6 · model 5 · proof 11 · decode 14 | lemma 8 · orbit 4 · nearly 1 | 2 on 2 | no shared technique found | |
+
+R00, the outside proofs awaiting compilation, is empty: Compiled on 21 and 22 November 2026 (`tools/coq/busycoq/prs-43-68`): every machine proof in PRs 43 to 68 compiles, including PR 60's 836 native_compute jobs, and all 34 machines moved to decided.
+
+In all: routes hunt 16 · neither 50 · model 39 · proof 284 · decode 57 · none 4; on the board 242 (lemma 45 · pair 22 · orbit 163 · nearly 12); 78 machines have a thread.
 
 ## Recommended next attacks
 
@@ -823,6 +828,7 @@ No technique shared by several of these is in sight; they are listed so that eve
 ### F11 Defect gases, particle seas and cellular-automaton zones (rest) (35 machines)
 
 **Now (9 December 2026).** Routes: neither 6 · model 4 · proof 11 · decode 14. Board: lemma 8 · orbit 4 · nearly 1. Threads: Prove the zone never reaches the right end; Tie the 1010-sea mirror pair.
+**Now (9 December 2026).** Routes: neither 6 · model 5 · proof 11 · decode 14. Board: lemma 8 · orbit 4 · nearly 1. Threads: Prove the zone never reaches the right end; Tie the 1010-sea mirror pair.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
