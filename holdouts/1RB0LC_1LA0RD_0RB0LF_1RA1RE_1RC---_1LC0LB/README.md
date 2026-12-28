@@ -24,7 +24,7 @@ complement the words they cross (`001` <-> `110` and others; these are the Lean 
 
 ## Status (27 December 2026)
 
-Open. This is the table of `1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC` started in state D, and everything proved there applies (that folder's `lean/Siblings.lean`). Lean, kernel: the halting configurations, the sweep rules, the rule for one whole cycle for a list of any length, and **halts if and only if the run with whole cycles jumped stops**. Lean, compiled evaluation: **no halt in the first 10^25 steps**. Trusted: no halt in 3·10^7 cycles, about 10^31 steps (`queue_run.cpp`, using the proved cycle rule). Rough model: a halt needs about 17 rare hits on the last two blocks of the row in one cycle; made-up rows can halt this way, and at the measured rates a halt would come only after about 10^150 steps, or never. Missing: a rule for what the far end of the row can become.
+Open. This is the table of `1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC` started in state D, and everything proved there applies (that folder's `lean/Siblings.lean`). Lean, kernel: the halting configurations, the sweep rules, the rule for one whole cycle for a list of any length, and **halts if and only if the run with whole cycles jumped stops**. Lean, compiled evaluation: **no halt in the first 10^30 steps**. Trusted: no halt in 3·10^7 cycles, about 10^31 steps (`queue_run.cpp`, using the proved cycle rule). Rough model: a halt needs about 17 rare hits on the last two blocks of the row in one cycle; made-up rows can halt this way, and at the measured rates a halt would come only after about 10^150 steps, or never. Missing: a rule for what the far end of the row can become.
 
 ## What is proved
 
@@ -98,7 +98,7 @@ Exact simulation, not proved in Lean.
 
 Inside Lean (`lean/RoundRun.lean` and `lean/Siblings.lean` there): this machine halts if and only if the run with rounds
 jumped stops (`H29687SibD.halts_iff_stops`), and compiled evaluation finds no halt in the first 10^9 steps (`no_halt_D`).
-With the rule for a whole cycle, also proved there (`cycle_rule`, `lean/Queue.lean`), it finds none in the first 10^25 steps (`far_D`, `lean/QueueBlank.lean`).
+With the rule for a whole cycle, also proved there (`cycle_rule`, `lean/Queue.lean`), it finds none in the first 10^30 steps (`far30_D`, `lean/QueueFarD.lean`, 28 December 2026).
 
 <!-- related machines: written by holdouts/related.py -->
 

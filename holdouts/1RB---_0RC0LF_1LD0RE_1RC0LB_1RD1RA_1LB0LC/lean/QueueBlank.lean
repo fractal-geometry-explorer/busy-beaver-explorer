@@ -12,19 +12,6 @@ namespace H29687
 
 open TM
 
-/-- Does the count come to `k` steps or more? -/
-def countsTo (q : St) (goal r k : Nat) : Bool :=
-  match countQ q goal r with
-  | some n => decide (k ≤ n)
-  | none => false
-
-theorem countsTo_spec {q : St} {goal r k : Nat} (h : countsTo q goal r k = true) :
-    ∃ c, steps k (blankCfg q) = some c := by
-  unfold countsTo at h
-  split at h
-  · next n hn => exact countQ_spec hn (of_decide_eq_true h)
-  · cases h
-
 theorem far_A : ∃ c, steps (10 ^ 25) (blankCfg .A) = some c :=
   countsTo_spec (goal := 20834241) (r := 1000000) (by native_decide)
 theorem far_C : ∃ c, steps (10 ^ 25) (blankCfg .C) = some c :=

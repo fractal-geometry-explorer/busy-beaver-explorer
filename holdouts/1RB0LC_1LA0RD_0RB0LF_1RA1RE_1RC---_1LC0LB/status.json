@@ -10,12 +10,12 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 27 December 2026.",
+ "asof": "Status as of 28 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> This is the table of <code>1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC</code> started in another state, and its tape is the same kind of queue: runs of 001 separated by single 0001, rewritten by every sweep, every entry growing by 2 per cycle while new small entries join at the left. Lean proves the sweep rules, the rule for one whole cycle for a list of any length, and that this machine halts if and only if the run of the shared table with whole cycles jumped stops; that run (compiled evaluation) gives no halt in the first 10<sup>25</sup> steps. A halt needs the end of the row to line up in one rare way. Made-up rows can halt like that, and a rough model puts an eventual halt near certain but only after about 10<sup>150</sup> steps or later (not proved)."
+  "<b>The question is open.</b> This is the table of <code>1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC</code> started in another state, and its tape is the same kind of queue: runs of 001 separated by single 0001, rewritten by every sweep, every entry growing by 2 per cycle while new small entries join at the left. Lean proves the sweep rules, the rule for one whole cycle for a list of any length, and that this machine halts if and only if the run of the shared table with whole cycles jumped stops; that run (compiled evaluation) gives no halt in the first 10<sup>30</sup> steps. A halt needs the end of the row to line up in one rare way. Made-up rows can halt like that, and a rough model puts an eventual halt near certain but only after about 10<sup>150</sup> steps or later (not proved)."
  ],
  "halting_odds": {
-  "asof": "27 December 2026",
+  "asof": "Status as of 28 December 2026.",
   "log10_p_ever": null,
   "p_ever": "about 1 in a rough model (extrapolated, not proved)",
   "p_hunt": "negligible",
@@ -24,7 +24,7 @@
   "target": "unknown",
   "model": "Same table as 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC, run from its state D (Lean Siblings.lean in that folder). The tape is a queue of blocks; the cheapest road to a halt found needs 17 hits on the last two blocks in one row of short counters. The spread of the counters is the same at every tape size. In 120 million cycles each further hit was 12, 37, 66 and about 150 times rarer than the one before; with 150 for all later ones a halt comes after about 10^38 cycles or 10^150 steps, and probably later.",
   "proof": "A non-halting proof would have to show that the far end never makes the list of blocks needed; an ordinary-looking list that halts exists.",
-  "basis": "Taken over from 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC, whose measurements cover all three start states: queue_run.cpp: no halt in 3*10^7 cycles (about 10^31 steps, by a rule proved in Lean) for each start state; no halt in 10^25 steps inside Lean; no halt in 1.00*10^15 steps with whole rounds jumped; halt_road.cpp: hits counted in 1.2*10^8 cycles, search for roads not complete",
+  "basis": "Taken over from 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC, whose measurements cover all three start states: queue_run.cpp: no halt in 3*10^7 cycles (about 10^31 steps, by a rule proved in Lean) for each start state; no halt in 10^30 steps inside Lean; no halt in 1.00*10^15 steps with whole rounds jumped; halt_road.cpp: hits counted in 1.2*10^8 cycles, search for roads not complete",
   "confidence": "low"
  },
  "claims": [
@@ -54,9 +54,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>25</sup> steps (whole cycles jumped)",
-   "text": "A run in Lean that does one whole cycle of the machine at a time with the proved rule for the next counter (<code>cycle_rule</code>) and counts steps from below: 1,000,000 cycles, evaluated by compiled code. The statement is about the table of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC started in state D, which is this machine.",
-   "where": "<code>far_D</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/QueueBlank.lean</code>"
+   "title": "No halt in the first 10<sup>30</sup> steps (whole cycles jumped)",
+   "text": "A run in Lean that does one whole cycle of the machine at a time with the proved rule for the next counter (<code>cycle_rule</code>) and counts steps from below: 18,000,000 cycles, evaluated by compiled code. The statement is about the table of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC started in state D, which is this machine.",
+   "where": "<code>far30_D</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/QueueFarD.lean</code>"
   },
   {
    "level": "trusted",
@@ -235,7 +235,7 @@
    }
   ]
  },
- "summary": "A queue of counters, the same table as 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC from another start: runs of 001 separated by 0001, rewritten by every sweep, each entry growing by 2 per cycle and new small entries pushed at the left. Lean proves the cycle rule and no halt in 10^25 steps; a rough model expects a halt only after about 10^150 steps.",
+ "summary": "A queue of counters, the same table as 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC from another start: runs of 001 separated by 0001, rewritten by every sweep, each entry growing by 2 per cycle and new small entries pushed at the left. Lean proves the cycle rule and no halt in 10^30 steps; a rough model expects a halt only after about 10^150 steps.",
  "family": "staircase of run lengths (sweeping counter)",
  "decision": "open"
 }

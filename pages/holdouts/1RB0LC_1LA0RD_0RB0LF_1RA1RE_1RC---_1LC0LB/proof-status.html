@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 27 December 2026.</p>
+    <p class="asof">Status as of 28 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> This is the table of <code>1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC</code> started in another state, and its tape is the same kind of queue: runs of 001 separated by single 0001, rewritten by every sweep, every entry growing by 2 per cycle while new small entries join at the left. Lean proves the sweep rules, the rule for one whole cycle for a list of any length, and that this machine halts if and only if the run of the shared table with whole cycles jumped stops; that run (compiled evaluation) gives no halt in the first 10<sup>25</sup> steps. A halt needs the end of the row to line up in one rare way. Made-up rows can halt like that, and a rough model puts an eventual halt near certain but only after about 10<sup>150</sup> steps or later (not proved).</p>
+      <p><b>The question is open.</b> This is the table of <code>1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC</code> started in another state, and its tape is the same kind of queue: runs of 001 separated by single 0001, rewritten by every sweep, every entry growing by 2 per cycle while new small entries join at the left. Lean proves the sweep rules, the rule for one whole cycle for a list of any length, and that this machine halts if and only if the run of the shared table with whole cycles jumped stops; that run (compiled evaluation) gives no halt in the first 10<sup>30</sup> steps. A halt needs the end of the row to line up in one rare way. Made-up rows can halt like that, and a rough model puts an eventual halt near certain but only after about 10<sup>150</sup> steps or later (not proved).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -154,9 +154,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>no_halt_D</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/RoundBlank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>25</sup> steps (whole cycles jumped)</h3>
-        <p>A run in Lean that does one whole cycle of the machine at a time with the proved rule for the next counter (<code>cycle_rule</code>) and counts steps from below: 1,000,000 cycles, evaluated by compiled code. The statement is about the table of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC started in state D, which is this machine.</p>
-        <p class="where"><code>far_D</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/QueueBlank.lean</code></p>
+        <h3>No halt in the first 10<sup>30</sup> steps (whole cycles jumped)</h3>
+        <p>A run in Lean that does one whole cycle of the machine at a time with the proved rule for the next counter (<code>cycle_rule</code>) and counts steps from below: 18,000,000 cycles, evaluated by compiled code. The statement is about the table of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC started in state D, which is this machine.</p>
+        <p class="where"><code>far30_D</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/QueueFarD.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>

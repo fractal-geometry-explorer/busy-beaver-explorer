@@ -27,7 +27,7 @@ end. The right side is the bouncer (sqrt growth).
 
 ## Status
 
-Open. Lean, kernel: the halting configurations, the six recoding sweeps, **the rule for a whole cycle for a list of any length** (`cycle_rule`), that a cycle whose counter runs out at an even block does not halt, and **halts if and only if the run with whole cycles jumped stops** (also for whole rounds). Lean, compiled evaluation: **no halt in the first 10^25 steps** (10^6 cycles). Trusted: no halt in 3·10^7 cycles, about 10^31 steps (`queue_run.cpp`). A halt needs about 17 rare hits on the last two blocks in one cycle: made-up rows halt (one ordinary row of 200 blocks halts after 338,117,287 steps, in the README below), and at the measured rates a halt would come only after about 10^150 steps, or never (rough model). Missing: a rule for what the far end of the row can become. Item 1 of *For later* is done (`cycle_rule`).
+Open. Lean, kernel: the halting configurations, the six recoding sweeps, **the rule for a whole cycle for a list of any length** (`cycle_rule`), that a cycle whose counter runs out at an even block does not halt, and **halts if and only if the run with whole cycles jumped stops** (also for whole rounds). Lean, compiled evaluation: **no halt in the first 10^30 steps** (1.8·10^7 cycles). Trusted: no halt in 3·10^7 cycles, about 10^31 steps (`queue_run.cpp`). A halt needs about 17 rare hits on the last two blocks in one cycle: made-up rows halt (one ordinary row of 200 blocks halts after 338,117,287 steps, in the README below), and at the measured rates a halt would come only after about 10^150 steps, or never (rough model). Missing: a rule for what the far end of the row can become. Item 1 of *For later* is done (`cycle_rule`).
 
 ## For later
 
@@ -411,12 +411,19 @@ the counter (`conv`, by `round` twice), the round that uses up the counter (`rou
 `QueueRun.lean` repeats the rule on a queue, touching only its two ends, and counts steps from below (`runQ_spec`, `countQ_spec`); this gives about half of the true number.
 By compiled evaluation none of the three machines with this table halts in the first 10^25 steps (`far_A`, `far_C`, `far_D` in `lean/QueueBlank.lean`): 1,000,000 cycles each,
 about 80 seconds each. The counters at the end (6,000,193, 6,000,201 and 6,000,183 for the start states A, C and D) are those of `c/queue_run.cpp`.
+With 18,000,000 cycles each the same run gives **no halt in the first 10^30 steps** (28 December 2026; `far30_A`, `far30_C`, `far30_D` in `lean/QueueFarA.lean`, `QueueFarC.lean`,
+`QueueFarD.lean`; `lean/check_far.sh`, 17 minutes with the three side by side).
 The rule says nothing about whether the machine halts: that is decided at the end of the row, and the start above that halts by itself obeys it too.
 
 **A run to about 10^31 steps** (exact by the rule above, but the C++ program itself is not proved; `c/queue_run.cpp run`). With the rule N' = A + 4B + 13 and "+2 for every block away from the end",
 a cycle needs only the last 14 or so blocks and two numbers from the front, about 15 microseconds. Against the run of the whole tape it is exact in every cycle
 compared: the complete list, counter and end piece in cycles 61 to 700 for the start states A, C and D, and N, the number of blocks and the last 14 blocks up to 10^15 steps (7,637 cycles).
 Run this way for 30 million cycles from each of the three start states (about 1.8·10^31 steps each, by steps ≈ 21.7 × cycles^4), the machine does not halt.
+
+**The queue does not repeat itself** (28 December 2026, observed; `c/queue_words.cpp`). A block goes in at the end of the row and comes out at the front about 5/2 times as many cycles later, so the row
+writes its own future. If long words came back again and again in it, whole stretches of cycles could be stored and done at once, and the run would go exponentially further. They do not. In cycles
+1,000,000 to 2,000,000 from start A, 61,117 of the 62,500 words of 16 reaches are different, and all 7,812 words of 128. The differences of neighbouring blocks repeat a little longer (68,153
+different ones in 375,002 words of 16) but 46,841 of 46,875 words of 128 are different. So a longer run costs time in proportion to its cycles, and ten times the cycles give 10^4 times the steps.
 
 - Rows of cycles with reach −5 or less get longer with time: at most 10 up to 10^15 steps, at most 22 in the 90 million cycles. Beyond length 6, each further cycle is a little less than half as likely.
 - The end piece `(011)^E 0011` (E at least 2) stood at about 44,600 cycle starts. Its last block was 4 at 34,320 of them, 3 at 982 and 2 at 29. It was never 1 or 0, and the form
@@ -474,10 +481,12 @@ g++ -O3 -march=native -o queue_run holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1
 ./queue_run halt                # the start that halts by itself, a second
 ./queue_run check A 700         # queue against the whole tape, 20 seconds
 ./queue_run run A 30000000      # 8 minutes
+g++ -O3 -march=native -o queue_words holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/queue_words.cpp && ./queue_words A 2000000   # 30 seconds
 g++ -O3 -march=native -o halt_road holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/halt_road.cpp
 ./halt_road ends A 100000       # no real end piece halts in one cycle
 ./halt_road map 60 6            # row ends that can halt, with free reaches, a minute
 ./halt_road rows A 3000000      # hits in the real rows of low reaches, a minute
+holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/check_far.sh    # 10^30 steps in Lean for each start state, 17 minutes on three cores, 10 GB
 holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/check_big.sh    # 10^25 steps in Lean for each start state, 4 minutes and a minute to compile
 ```
 
