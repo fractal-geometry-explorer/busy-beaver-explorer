@@ -272,6 +272,36 @@ An earlier version of this page expected bad arrivals to become less and less li
 So the block will probably be missing again at the right end one day. But the head is then about 1,000 times more likely to run to the right for ever (`lean/RightEnd.lean`) than to halt. If the number of
 letters does not grow, this machine should at some time run away for ever, and the chance that it ever halts is about 1 in 1,000.
 
+## The irregular zone is a front of fixed size (28 December 2026)
+
+Measured on runs, not proved. Read the letters `a = 01`, `b = 10` at each visit to the left end (`c/zones.cpp` in the folder of the other machine). The tape is then
+
+`a (abbb)^N · zone · (word of 32 letters)^M · old irregular piece`,
+
+- The first part has period 4 and is the block at the left end.
+- **The zone** has irregular letters. It stays short while the tape grows:
+
+| steps | visits | letters on the tape | mean length of the zone | longest |
+|---|---|---|---|---|
+| 8·10^8 | 10,915 | 11,183 | 132 | 174 |
+| 2·10^9 | 15,540 | 15,808 | 122 | 177 |
+| 6·10^9 | 29,230 | 29,551 | 144 | 203 |
+| 2·10^10 | 57,609 | 57,964 | 135 | 276 |
+| 7·10^10 | 90,687 | 91,042 | 150 | 212 |
+
+- It moves to the right at a fixed speed, 96 letters in 160 visits. In front of it is a regular pattern, the image of an old block, and behind it the zone leaves the block of period 4. When the regular pattern is used up, the zone
+  meets the old irregular piece, a trip comes to the right end, and the block breaks. This is the "collapse" of the zone seen above, and it explains the fixed ratio.
+- A greedy copy count (LZ77) of the whole tape stays near 40 phrases from 10^6 to 6·10^10 steps. So the tape carries only about as much information as the zone and the old piece.
+
+**What this gives.** `c/zones.cpp` keeps the regular parts as powers and crosses each in one move. Its cost per visit does not grow, so 10^13 steps take a few seconds. It gives the same tapes and step counts as `c/two_lists.cpp` at
+visits 777, 5,000, 20,000 and 40,000. In 5.6·10^13 steps no trip came to the right end in state E, and none came there while the block was missing.
+
+**What it does not give.** The zone itself does not repeat. In 28,000 visits no window of 80 letters behind the block came back, except right after a break, when the run repeats an earlier start for 100 to 1,700 visits. Remembering what a
+window of the zone does saves only a constant factor: with 48 letters, 84 of 100 entries from below were new. So the run cannot be jumped over from break to break.
+
+**What to expect (an estimate).** The size of the zone does not grow, so the letters that keep the head from the right end after a break stay few. At a chance of about 3 in 1,000 per break (100 random letters) the
+machine should run away for ever after some hundred breaks. The tape grows about 2.7 times from one collapse to the next, so that would be far beyond 10^100 steps.
+
 ## No halt in the first 10^18 steps, proved in Lean (27 December 2026)
 
 `far_no_halt` (`lean/FarLong.lean`, `native_decide`; `lean/check_far.sh`, about half an hour, not part of `check.sh`). The run reads blocks of 8 cells, takes the block

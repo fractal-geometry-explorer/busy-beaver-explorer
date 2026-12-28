@@ -269,6 +269,17 @@ At the 300 to 600 letters of the real run a halt has, by extrapolation, a chance
 number of steps. If it stays so for ever, the chances do not add up to a small number, and a halt would come some time, after a number of steps that itself has hundreds of millions of digits or more. A proof that
 the machine never halts would have to show that the letters behind the image never fit.
 
+## The irregular zone is a front of fixed size (28 December 2026)
+
+Measured on runs, not proved. At each visit to the left end the tape in letters `a = 01`, `b = 10` begins with the block of period 4. Behind it stands a zone of irregular letters that stays short while the tape grows: its mean length is
+221 letters at 4·10^8 steps and 185 at 6.6·10^10, when the tape has 87,767 letters. The zone moves to the right and eats the pattern that an older time left there. The other machine does the same, and its page has the
+[table](../1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF/README.md#the-irregular-zone-is-a-front-of-fixed-size-28-december-2026).
+
+The difference is what the zone leaves in front of later ones. Here it is not one repeated word: the greedy copy count (LZ77) of the tape swings between 43 and 607 phrases, and is small after each collapse. (In the other machine it stays near 40.)
+
+`c/zones.cpp` keeps repeated words as powers and crosses each in one move. It gives the same tapes and step counts as `c/two_lists.cpp` at visits 777, 5,000, 20,000 and 40,000. In 4.7·10^13 steps there was no halt, and no trip came to the
+right end while the block was missing. The zone does not repeat, so the run cannot be jumped over from break to break.
+
 ## No halt in the first 10^18 steps, proved in Lean (27 December 2026)
 
 `far_no_halt` (`lean/FarLong.lean`, `native_decide`; `lean/check_far.sh`, about half an hour, not part of `check.sh`). The run reads blocks of 8 cells, takes the block
