@@ -1,6 +1,6 @@
 # 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---
 
-bbchallenge id 9146. One of the six-state holdouts whose halting from blank tape is open.
+bbchallenge id 9146. A six-state holdout, decided outside: it never halts (section below).
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -10,6 +10,14 @@ bbchallenge id 9146. One of the six-state holdouts whose halting from blank tape
 | D | 0RA | 1LE |
 | E | 0LA | 0RA |
 | F | 1LA | --- |
+
+## Decided upstream (28 December 2026): never halts
+
+busycoq's maintainer proved it directly in the BB6 branch: [`verify/FIBv8.v`](https://github.com/ccz181078/busycoq/blob/9400a31/verify/FIBv8.v) (commit 9400a31), theorem `TM27.nonhalt`.
+Compiled here the same day (Coq 8.20.1 at 9400a31, 825 s; only these axioms: PrimInt63/Uint63 (machine integers)). The proof turns the run into rows of numbers and bounds each row by inequalities; the certificates for these inequalities are computed and checked inside Coq. The same commit proves 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---, the same table started in another state.
+The proof was not read line by line here, and `coqchk` was not run.
+
+The rest of this file is this repository's own work, written while the question was open.
 
 ## What it does
 
@@ -44,7 +52,7 @@ a 1 92,274,763 times, always with a 0 to its left.
 
 ## Status
 
-Open.
+Never halts (outside proof, section above). From this repository's own work it is open.
 
 - **Lean, kernel** (`lean/Rules.lean`, from `py/rules.py`): `sweep` (the counting phase), `b_run`, `f_run`, `a_run`,
   `halt_shape`, `halt_after_shape`. `lean/Blank.lean`: no halt in 10^7 steps. `lean/Conv.lean` (from `py/round.py`):

@@ -1,6 +1,6 @@
 # 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---
 
-bbchallenge id 130046. One of the six-state holdouts whose halting from blank tape is open. Family: **clock and word map (block grows by 2, the word is rewritten by 2^k excursions)** (with the four other clock machines of this batch).
+bbchallenge id 130046. A six-state holdout, decided outside: it never halts (section below). Family: **clock and word map (block grows by 2, the word is rewritten by 2^k excursions)** (with the four other clock machines of this batch).
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -10,6 +10,14 @@ bbchallenge id 130046. One of the six-state holdouts whose halting from blank ta
 | D | 1RA | 1LC |
 | E | 1LC | 0LF |
 | F | 0LC | --- |
+
+## Decided upstream (28 December 2026): never halts
+
+busycoq's maintainer proved it directly in the BB6 branch: [`verify/SOC5255Group.v`](https://github.com/ccz181078/busycoq/blob/4414527/verify/SOC5255Group.v) (commit 4414527), theorem `TM54.nonhalt`, on the mirror image.
+Compiled here the same day (Coq 8.20.1 at 9400a31, 46 s; no axioms). One file proves four machines, 1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---, 1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---, 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---, 1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---: a few local rules, checked for each table, reduce all four to one counter, and a bound on the counter's gains, checked on finitely many short words, shows that it runs forever.
+The proof was not read line by line here, and `coqchk` was not run.
+
+The rest of this file is this repository's own work, written while the question was open.
 
 ## What it does
 
@@ -928,7 +936,7 @@ at a phase end. In the round view, a halt needs a round whose C-calls die out be
 
 ## Status
 
-Open.
+Never halts (outside proof, section above). From this repository's own work it is open.
 
 - Lean, kernel (`lean/Clock.lean`): `tick` (the clock for every k and every word, for each tick whose 2^k P-steps all come back, with the exact step count),
   `tick_left_end`; from `lean/Rules.lean` (`rule_sweep`, `rule_merge`, written by

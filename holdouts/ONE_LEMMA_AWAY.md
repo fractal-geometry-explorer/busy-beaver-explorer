@@ -8,10 +8,10 @@ Every open holdout whose halting question is reduced to **one stated condition**
 |---|---|---|---|
 | [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 20 | 45 |
 | [Conditions that merge two questions](#conditions-that-merge-two-questions) | One condition makes two open questions one. Proving it does not decide either machine, but halves the work. | 3 | 24 |
-| [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 69 | 197 |
+| [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 68 | 193 |
 | [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 9 | 12 |
 
-In all, 256 of the <!-- n:undecided -->450<!-- /n --> undecided holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
+In all, 252 of the <!-- n:undecided -->444<!-- /n --> undecided holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
 
 **Lemma odds.** The class column says how close each condition comes to failing when the lemma's own model is perturbed ([LEMMA_ODDS.md](LEMMA_ODDS.md)); a dot means not measured.
 
@@ -451,7 +451,6 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 | entry | machines | lemma odds |
 |---|---|---|
-| [The round map is total (potential below 2)](#the-round-map-is-total-potential-below-2) | 1 | M |
 | [The counter is never exactly 2^(B-1) at a one-block anomaly](#the-counter-is-never-exactly-2b-1-at-a-one-block-anomaly) | 5 | V |
 | [No anomaly with a gap 3q pending, and no word-end collision with too much fuel](#no-anomaly-with-a-gap-3q-pending-and-no-word-end-collision-with-too-much-fuel) | 1 | V |
 | [No lone 1 is born in the rule-102 bulk](#no-lone-1-is-born-in-the-rule-102-bulk) | 1 | V |
@@ -505,7 +504,7 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 | [Base-5 wall counters: two mergers close together](#base-5-wall-counters-two-mergers-close-together) | 3 | H |
 | [The stack map reaches a small uncovered case](#the-stack-map-reaches-a-small-uncovered-case) | 4 | V |
 | [A 4/3 round map reaches a halting tail](#a-43-round-map-reaches-a-halting-tail) | 1 | V |
-| [The clock-and-word phase map reaches a halt](#the-clock-and-word-phase-map-reaches-a-halt) | 12 | · |
+| [The clock-and-word phase map reaches a halt](#the-clock-and-word-phase-map-reaches-a-halt) | 9 | · |
 | [The token map stops at a parity defect](#the-token-map-stops-at-a-parity-defect) | 2 | · |
 | [The 33-rule chunk model never gets stuck](#the-33-rule-chunk-model-never-gets-stuck) | 1 | · |
 | [Hole-wandering blocks: the arithmetic machine stays in its domain](#hole-wandering-blocks-the-arithmetic-machine-stays-in-its-domain) | 3 | · |
@@ -520,20 +519,6 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 | [The hole map on block lengths ends](#the-hole-map-on-block-lengths-ends) | 1 | · |
 | [A pass over an odd run meets a run of exactly two 1s](#a-pass-over-an-odd-run-meets-a-run-of-exactly-two-1s) | 2 | · |
 | [A deep carry finds a tail of one exact length](#a-deep-carry-finds-a-tail-of-one-exact-length) | 1 | · |
-
-### The round map is total (potential below 2)
-
-**Condition.** In every round the potential Λ, the sum of 2^-height over the down steps of the round word read as a path, stays below 2, so the calls of the round reach every V and every token they need.
-
-**Machine.** [1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---](1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/)
-
-**Proved.** The clock and the round (Lean, every k and word): the machine never halts if the round map is defined on every round word. The Q-weight law W_Q(next u) = 1 - G(u) and the bound delta_end <= (W_Q + W_K + P)/2 (7 December, PR 855), so a round with W_K + P < 1 always has a next round. 25 December (evening): it also halts exactly when its explicit phase map reaches a halt (Lean, no hypothesis).
-
-**Lemma odds.** class M (mixed: huge margin in the run, but the model is not closed on generic inputs).
-
-**Evidence.** Defined through round 61 (past 10^22,682 steps); in the run Λ = 1 + 3·2^-a. 0 of 997 random round words die in 30 rounds, but hill-climbing finds round words that die, and the dangerous bottom case (no gain before the trailing Q block) occurs on 63 of about 18,000 random rounds and is repaired by the next round only by the orbit's own gains. 14 December (py/descent.py): from every one of the 4,480,813 round words of up to 17 tokens the map dies only at round 0, 1 or 2, never later; random and hill-climbed words agree. 25 December (c/late_death.cpp): longer words do die later, a word of 29 tokens at round 3; no death found after four or more rounds.
-
-**Note.** Moved from the lemma tier on 8 December: the open point (gains before the bottom block, summably often) is the same pseudo-random question as the call counts, and DeepMind's cryptids repository (main 272ee41, 7 December) now classifies this table and its three same-table siblings as odometer cryptids, its formal label for Collatz-like machines. Next lead if picked up again: the bottom block worked out exactly, with a potential over two rounds (project notes t20-roundmap/NOTES.md). New conjecture (14 December), in the reverse direction of busycoq 156: no threefold image of a Dyck-prefix word dies. That is false (25 December, a word of 29 tokens); the version with fourfold images still stands, on a search only. With nonhalt_of_rounds it would settle this machine; the three same-table siblings (1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---, 1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---, 1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---) would need nonhalt_of_rounds ported first. The defect a dying word carries is not described yet.
 
 ### The counter is never exactly 2^(B-1) at a one-block anomaly
 
@@ -1375,7 +1360,7 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Condition.** The orbit of the map from one tick start to the next (every tick the zeros allow, then the stack of a failed tick and a checked plain run) never reaches a halt. Lean proves, with no hypothesis, that each machine halts exactly when it does.
 
-**Machines (12).**
+**Machines (9).**
 
 - [1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE](1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/)
 - [1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---](1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---/)
@@ -1386,9 +1371,6 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 - [1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---](1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---/)
 - [1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---](1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---/)
 - [1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD](1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD/)
-- [1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---](1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---/)
-- [1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---](1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---/)
-- [1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---](1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---/)
 
 **Proved.** halts_iff in each machine's lean/PhaseMap.lean, from the generic tools/lean/TM/ClockPhase.lean (9 December, kernel). New 14 December, for 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE: lean/Letters.lean (kernel) reads the word as busycoq PR 48's call-passing letters 1 x 1^(2j-1) 0 and proves for every j and word that a call is absorbed in phase 1 and passes 2^(j-1) calls on in phase 0; the word is a mixed-radix counter whose capacity gives the number of left-end visits in each phase exactly (all 22 phases to 10^104 steps). 25 December (evening): the same halts-iff, with no hypothesis, for nine more machines, eight of them added here (the ninth, 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---, has its own entry). The 13 machines on four shared tables need only four maps, each started in a different state per machine.
 
@@ -1858,9 +1840,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE](1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/) | The clock-and-word phase map reaches a halt (orbit) | · |
 | [1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---](1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---/) | Every carry comes back with a good signature (lemma) | H |
 | [1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB](1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/) | The head never meets the dangerous block in the bouncing phase (lemma) | · |
-| [1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---](1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/) | The round map is total (potential below 2) (orbit) | M |
 | [1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB](1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB/) | Small reductions to a two- or three-number orbit (orbit) | · |
-| [1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---](1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---/) | The clock-and-word phase map reaches a halt (orbit) | · |
 | [1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE](1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE/) | No block of zeros gets a halting size (orbit) | F |
 | [1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC](1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC/) | Small reductions to a two- or three-number orbit (orbit) | · |
 | [1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA](1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/) | F10's halving map reaches a critical frame (orbit) | V |
@@ -1893,7 +1873,6 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB](1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB/) | Small reductions to a two- or three-number orbit (orbit) | · |
 | [1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA](1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/) | Base-5 wall counters: two mergers close together (orbit) | H |
 | [1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---](1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---/) | The clock-and-word phase map reaches a halt (orbit) | · |
-| [1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---](1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---/) | The clock-and-word phase map reaches a halt (orbit) | · |
 | [1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF](1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF/) | The Pascal list machine never fails (lemma) | H |
 | [1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC](1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC/) | The head never comes back to the right end (nearly) | · |
 | [1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA](1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA/) | The zone never reaches the right end (orbit) | V |
@@ -1903,7 +1882,6 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---](1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---/) | The counter is never exactly 2^(B-1) at a one-block anomaly (orbit) | V |
 | [1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---](1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---/) | The counter is never exactly 2^(B-1) at a one-block anomaly (orbit) | V |
 | [1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---](1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---/) | Every fork is safe (lemma) | · |
-| [1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---](1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---/) | The clock-and-word phase map reaches a halt (orbit) | · |
 | [1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---](1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---/) | The game on two lists never stops (lemma) | · |
 | [1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB](1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB/) | n + 2 a power of two (orbit) | V |
 | [1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE](1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE/) | p + 3 a power of two (orbit) | V |
