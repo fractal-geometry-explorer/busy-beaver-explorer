@@ -244,6 +244,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The tails are not a few families with a free count, and a pushdown closure of the tape language (one half summarised, the other an exact stack) either reports halts the real run does not have or runs out of memory. A proof needs a regular description of all tails that is closed under the round map.</p>
         <p class="where"><code>c/pds.cpp</code>, README</p>
       </div>
+      <div class="card">
+        <h3>After a double zero the machine never got into danger</h3>
+        <p>What follows a double zero depends only on the tape to its right, until the head is back. In 77 million such stretches with random right sides, and in all 2.8 million with at most 72 cells and a first run of 5 or 7, none led towards a halt. If this holds for every right side, and the next run at a new double zero is never a single 1 (never seen either), a halt can only happen at the left end. Tests, not a proof.</p>
+        <p class="where"><code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/calls.cpp</code>, <code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/README.md</code>, "Double zeros as walls"</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

@@ -96,6 +96,36 @@ up to 56 and up to 64 cells.
 
 A proof would leave only the left end: there the blank tape itself is the double zero, so the words above occur there, and the five halts come from them.
 
+## Double zeros as walls (28 December 2026)
+
+A reformulation of the open question away from the left end. Observed and argued by hand, not proved in Lean.
+
+Write both halves as run lengths: closed runs of ones on the left, then the *tail* that touches the head; runs of ones on the right, all odd except the last one.
+Let m be the next run on the right. The short rules become:
+
+- **tail 4 or more** (t): it splits into t-4, 1 and an empty tail, and the head sweeps m+2 ones. t = 4 writes a double zero;
+- **tail 3, 2, 1:** the tail goes, the run below it becomes the tail, one longer if the tail was 2, and m grows by 2. After tail 3 a new run of a single 1 is put in front of it;
+- **tail 1 on a double zero:** both go, the run below grows by 2, and a sweep of m+2 follows.
+
+**A call.** What happens after a split does not depend on anything left of the new 1 until the head comes back to it with a tail of 1, 2 or 3. So it is a call that takes
+the right half and returns a tail and a new right half. A halt away from the left end needs a call after a double zero whose first run ends as a tail of exactly 4.
+Call that *unsafe*. The first run is 2 as soon as m is not 1. To become a tail of 4, a double zero has to be written directly over it first, and removed again. So it is enough to show
+
+1. from m = 0 or m of at least 2 no call is unsafe, for any list on the right;
+2. a new double zero never has m = 1.
+
+**Both hold in every test** (`c/calls.cpp`, whose game agrees with the machine on 300 random lists):
+
+- 77,276,221 calls from random lists of up to 30 runs: none unsafe, no halt. At the 13.8 million new double zeros m was 0, 3, 5, 7 or 10, never 1;
+- all lists of at most 72 cells with odd runs of at least 5: with first run 7, 1,106,981 calls, of which only 54 wrote a double zero over the first run; with first run 5, 1,692,522 calls, none did.
+  With first run 7 the lists that do are few and have no plain pattern, such as (7,5,16), (7,7,5,10) and (7,5,15,9,5,9,12).
+
+A useful fact for a proof: modulo 4, a run on the left changes only when a tail of 2 above it is removed, and then by 1.
+
+**Not proved.** A sweep stops at the first run of length 2 modulo 3, so the number of such runs on the right says how far the last run is. A search with the left half exact and the right
+half known by its first J runs, by that number up to K, and by its last run still reports an unsafe call that does not happen, for (J,K) = (1,1), (1,3), (1,6), (1,12), (2,2), (2,4), (2,8) and (3,3).
+In the false runs the head passes the last run several times in a row, which needs a right half freshly written without such stopping runs. What a trip to the left writes there is the information still missing.
+
 ## Exactly five halting lists up to 72 cells (25 December 2026)
 
 A narrower set than class V (see "A class of tapes the machine stays in"): look only at the visits where the head is in state F on a
@@ -248,6 +278,7 @@ a finite transducer. With inner blocks 5 and 7 only and a last block of at most 
 - `lean/Pairs.lean`: the six short rules and the theorem on the middle of the tape. `c/short_rules.cpp`: the rules as a program, checked against the machine,
   and one visit from every list up to a given length (faster than `c/lists.cpp`).
 - `c/double_zeros.cpp`: counts of the double zeros that a halt away from the left end needs.
+- `c/calls.cpp`: the game on run lengths, checked against the machine; calls from a double zero for all or random right halves.
 - `c/lists.cpp`: one visit from every list up to a given length. `c/closed_set.cpp`: random test of the smaller set. `c/phases.cpp`: the run phase by phase.
 - `c/fives.cpp`: one visit from `5^n X` for several n (section "Behind many fives").
 - `lean/Eleven.lean`: two fives into one eleven, for every tape on both sides.
