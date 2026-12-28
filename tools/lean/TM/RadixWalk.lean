@@ -20,6 +20,8 @@ structure Walk (σ : Type) where
   mul : σ → Nat
   nxt : σ → Nat → Option (σ × Int)
   need : σ → Nat
+  /-- How far a number may fall below 0 when its last digits are looked at alone, in units of the digits read. -/
+  low : Nat := 1
 
 /-- The passes of `W` hand on `P`. -/
 def Rule (W : Walk σ) (P : σ → Nat → Prop) : Prop :=
@@ -66,7 +68,7 @@ def pows (p : Nat) : Nat → List Nat × Nat
     | some o =>
       let v := o.v + (o.M * W.p ^ o.e : Nat) * (v / D)
       let q := v / D
-      if -1 ≤ q then
+      if -(W.low : Int) ≤ q then
         match jump W G ps o.s (v % D) with
         | none => none
         | some o' => some ⟨o'.s, o'.v + (o'.M * W.p ^ o'.e : Nat) * q, o.M * o'.M, o.e + o'.e⟩
@@ -84,7 +86,7 @@ def size (W : Walk σ) (n : Nat) : Nat := ((n.log2 / W.lp - W.gap - 1) / 12).log
     let G := W.p ^ W.gap
     let (ps, D) := pows W.p t
     let q := n / D
-    if q < G + t then none else
+    if q < G + t * W.low then none else
     match jump W G ps s (n % D : Nat) with
     | none => none
     | some o => run W B f o.s (o.v + (o.M * W.p ^ o.e * q : Nat)).toNat
@@ -162,11 +164,12 @@ theorem pows_eq (p : Nat) : ∀ t, (pows p t).2 = p ^ (12 * 2 ^ t) := by
 
 theorem jump_sound (hW : 0 < W.p) (hm : ∀ s, 0 < W.mul s) (hP : Rule W P) :
     ∀ (t : Nat) (s : σ) (v : Int) (o : Out σ), 0 ≤ v → jump W (W.p ^ W.gap) (pows W.p t).1 s v = some o →
-      Good W P t (12 * 2 ^ t) s v o := by
+      Good W P (t * W.low) (12 * 2 ^ t) s v o := by
   intro t
   induction t with
   | zero =>
     intro s v o _ h
+    rw [Nat.zero_mul]
     refine base_sound hW hm hP 0 _ s v 1000 ⟨s, v, 1, 12⟩ o ⟨Nat.one_pos, ?_⟩ h
     intro n k _ hk hp
     exact ⟨n, hp, by rw [hk]; simp⟩
@@ -192,6 +195,7 @@ theorem jump_sound (hW : 0 < W.p) (hm : ∀ s, 0 < W.mul s) (hP : Rule W P) :
     have g₂ := ih _ _ _ (Int.emod_nonneg _ (Int.ne_of_gt tD)) h₂
     refine ⟨Nat.mul_pos g₁.1 g₂.1, ?_⟩
     intro n k h0 hk hp
+    rw [Nat.succ_mul] at h0
     rw [show 12 * 2 ^ (t + 1) = 12 * 2 ^ t + 12 * 2 ^ t by omega, Nat.pow_add] at hk
     have h1 : 0 < W.p ^ W.gap := Nat.pow_pos hW
     have tN : 0 < W.p ^ (12 * 2 ^ t) := Nat.pow_pos hW
@@ -201,7 +205,7 @@ theorem jump_sound (hW : 0 < W.p) (hm : ∀ s, 0 < W.mul s) (hP : Rule W P) :
     generalize hD' : W.p ^ (12 * 2 ^ t) = D at *
     have d1 := Int.mul_ediv_add_emod v D
     obtain ⟨q, hq⟩ := Int.eq_ofNat_of_zero_le (Int.ediv_nonneg hv (Int.le_of_lt tD))
-    obtain ⟨n₁, p₁, e₁⟩ := g₁2 n (q + D * k) (Nat.le_trans (Nat.le_of_succ_le h0) (Nat.le_trans (Nat.le_mul_of_pos_left _ tN) (Nat.le_add_left _ _)))
+    obtain ⟨n₁, p₁, e₁⟩ := g₁2 n (q + D * k) (Nat.le_trans (show W.p ^ W.gap + t * W.low ≤ k by omega) (Nat.le_trans (Nat.le_mul_of_pos_left _ tN) (Nat.le_add_left _ _)))
       (by push_cast at hk ⊢; rw [← hq]; grind) hp
     generalize hV' : o₁.v + (o₁.M * W.p ^ o₁.e : Nat) * (v / D) = V at *
     have d2 := Int.mul_ediv_add_emod V D

@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. This page describes what its run looks like at the level of words and counters, what a halt would need, and what is still missing. The description comes from simulation (first look, about an hour of study); nothing beyond the bounded runs is proved.</p>
-    <p class="asof">Status as of 26 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps, the C simulator none in 1.5&middot;10<sup>11</sup>. The macro structure described below is observed in the simulation, not proved. Lean proves that it can halt only after the regular stretch at the right end of the tape has run out: the block at the right end has to be used up.</p>
+      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>13</sup> steps, and a C++ program finds none in 1.5&middot;10<sup>15</sup>. Both follow the machine on runs of 1s with moves that Lean proves. Lean also proves that it can halt only after the regular stretch at the right end of the tape has run out: the block at the right end has to be used up. That block has 36 million cells by now, and a visit has never taken more than 7 from it. Lean reduces the question to one bound that is not proved: if a left part of n cells never takes more than 3n/11 + 1000 cells from the block in all, the machine never halts.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -168,9 +168,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>11</sup> steps</h3>
-        <p>A run on blocks of 12 cells in one array, changed in place, about 10<sup>9</sup> steps a second. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/FlatRun.lean</code></p>
+        <h3>No halt in the first 10<sup>13</sup> steps</h3>
+        <p>The run as a program on two lists of numbers, the lengths of the runs of 1s on each side of the head; a stretch of single 1s is one entry. The long block at the right end then costs one move and not its length. Lean proves that every move of the program is a run of the machine, for all lengths, and that the counted steps are at most the machine's steps. Compiled code runs the program (about 9 minutes). The kernel alone checks 10<sup>6</sup> steps this way (<code>no_halt_1e6</code>).</p>
+        <p class="where"><code>no_halt_1e13</code>, <code>lean/LongRun.lean</code>; <code>next_spec</code>, <code>go_blank</code>, <code>lean/RunMapProof.lean</code>; program <code>lean/RunMap.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A bound on all losses together would prove that it never halts</h3>
+        <p>Suppose that a left part of n cells, whatever it looks like, never takes more than 3n/11 + 1000 cells from the block over all later visits together. Then the machine never halts from blank tape: at step 2.2&middot;10<sup>10</sup> the real block is longer than that (124,737 cells against 453,692 on its left). Lean proves this implication. <b>The bound itself is not proved.</b></p>
+        <p class="where"><code>never_halts_of_loss_bound</code>, <code>lean/LossBoundRun.lean</code>; <code>LossBound</code>, <code>lean/LossBound.lean</code></p>
       </div>
       <div class="card">
         <h3>A halt needs the regular stretch at the right end to run out first</h3>
@@ -191,6 +196,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF 150000000000</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 1.5&middot;10<sup>15</sup> steps</h3>
+        <p>The same program in C++ with exact step counts: 1.114&middot;10<sup>11</sup> moves in 25 minutes. It agrees with the plain machine, tape for tape, on the first 3&middot;10<sup>7</sup> steps.</p>
+        <p class="where"><code>./runmap run 1500</code>, <code>./runmap check 30000000</code>, <code>c/runmap.cpp</code></p>
+      </div>
+      <div class="card">
         <h3>Regular-language deciders tried (F11)</h3>
         <p>None of these closes: each reaches a halting configuration in its abstraction, which says nothing about whether the machine halts. n-gram CPS (<code>tools/c/ngramcps.c</code>), equal widths on both sides: a halting local configuration is reached with plain up to width 18, history 1 up to width 18, history 2 up to width 13, history 3 up to width 12, LRU history up to width 3 (larger widths ran out of the 150 s or 60 million configuration budget). n-gram CPS with every cell tagged by its position mod p: fails for p = 2 up to width 16, p = 3 up to width 16, p = 4 up to width 16, p = 6 up to width 12. n-gram CPS where each side also carries the state of a small automaton that has read that side from the far end (every automaton with up to 3 states on both sides, or 4 states on one side), with position mod 1..4 and widths 4, 6, 8: no closed set without a halt in all 120 parameter sets. Run-length windows (the K nearest runs of equal macro cells on each side, run lengths kept exactly below T and mod M above): fails for all 72 parameter sets (cells of 1 to 4 bits, K = 2, 4, 6, T = 2, 4, M = 1, 2, 4). Two-automaton closed tape language by SAT (a deterministic automaton reading each side inward, n states each, CaDiCaL): no solution for n = 2..10; n = 11 not finished in 150 s.</p>
         <p class="where">sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet</p>
@@ -204,6 +214,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Every sweep is a small transducer</h3>
         <p>Cut into sweeps (turn = the head moves back more than 8 cells), every sweep in the first 3&middot;10<sup>7</sup> steps is a run of a one-way transducer whose states are crossing sequences: 19 states for rightward sweeps, 22 for leftward ones. All 59 transitions pass an exact cell-by-cell check against the table. Busiest rewrites that change the tape: rightward <code>1010</code> &rarr; <code>0101</code>, leftward <code>11</code> &rarr; <code>10</code> (tape order). A run of 3&middot;10<sup>8</sup> steps meets no new crossing sequence.</p>
         <p class="where"><code>holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code></p>
+      </div>
+      <div class="card">
+        <h3>Prices from finite automata do not prove the bound</h3>
+        <p>Give each cell a price that depends on what an automaton remembers of the cells before it, and ask that the prices pay for every cell the block loses. No such prices exist when the automata on both sides remember the last 2 to 7 cells, nor for 14 pairs of growing automata with up to 293 remembered words. Each failure is checked in whole numbers: a combination of moves that uses up no kind of cell and still takes cells from the block. These combinations need not belong to any real tape, so the bound may still be true.</p>
+        <p class="where"><code>py/automaton_prices.py window 6</code>, <code>py/automaton_prices.py refine 45</code></p>
+      </div>
+      <div class="card">
+        <h3>Keeping only the tapes of the real run does not help such prices</h3>
+        <p>The same search with only the local moves that the run from blank tape makes in its first 10<sup>9</sup> steps. Any set of tapes that contains the run allows at least these moves. No prices exist with a memory of 4, 6, 8, 9, 10 or 11 cells on each side, nor with 6 or 8 cells and two parities on each side; each failure is checked in whole numbers. So no choice of a set of tapes rescues prices with this much memory. The bound may still be true.</p>
+        <p class="where"><code>./real_moves 9 1e9 moves.txt</code>, <code>c/real_moves.cpp</code>; <code>py/real_prices.py moves.txt</code></p>
       </div>
       <div class="card">
         <h3>Do the runs of ones have a limit? Open</h3>
@@ -242,8 +262,24 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>README.md</code>, <code>py/runsim.py zeros</code>, <code>py/runsim.py wall</code></p>
       </div>
       <div class="card">
-        <h3>The block gains 4 per wall visit and loses at most 4</h3>
-        <p>Between two wall visits the block gains exactly 4 cells and loses 1 to 4: one pass and one to three bounces, or one D gap. 21,383 visits in 10<sup>9</sup> steps, no exception (<code>py/budget.py</code>); the block length at a visit never went down. That three bounces are the most is measured, not proved. A closure test with an arbitrary left part without <code>00</code> (<code>py/closure.py</code>) does not close, for a real reason: on small tapes of that kind one visit can cost up to 9 cells (<code>py/visit_loss.py</code>; 32 of 6,800 tapes, all with the runs 5 2 1 before the gap). The real run never has that pattern at the end of a visit (3,061 visits), so the bound rests on the shape of the left part. Random left parts built from the real 16-cell patterns and the real endings still lose 5 to 8 cells in 0.1% of visits (<code>py/random_left.py</code>), so the protection is of longer range than a pattern language of that size.</p>
+        <h3>The block gains 4 per wall visit and loses at most 7 so far</h3>
+        <p>Between two wall visits the block gains exactly 4 cells and loses 1, 2, 3 or 4 almost always. <b>Correction (27 December 2026):</b> 4 is not the most. In 41,468,800 visits (1.5&middot;10<sup>15</sup> steps) it lost 5 cells 43 times, 6 cells 3,023 times and 7 cells once, and never more; the first loss of 6 is visit 35,310 at step 2.09&middot;10<sup>9</sup>, just after the 10<sup>9</sup> steps looked at before. So the block does get shorter now and then, by up to 3 cells, but it grows by 0.87 cells a visit on average. Between two wall visits the block gains exactly 4 cells and loses 1 to 4: one pass and one to three bounces, or one D gap. 21,383 visits in 10<sup>9</sup> steps, no exception (<code>py/budget.py</code>); the block length at a visit never went down. That three bounces are the most is measured, not proved. A closure test with an arbitrary left part without <code>00</code> (<code>py/closure.py</code>) does not close, for a real reason: on small tapes of that kind one visit can cost up to 9 cells (<code>py/visit_loss.py</code>; 32 of 6,800 tapes, all with the runs 5 2 1 before the gap). The real run never has that pattern at the end of a visit (3,061 visits), so the bound rests on the shape of the left part. Random left parts built from the real 16-cell patterns and the real endings still lose 5 to 8 cells in 0.1% of visits (<code>py/random_left.py</code>), so the protection is of longer range than a pattern language of that size.</p>
+        <p class="where"><code>./runmap run 1500</code>, <code>c/runmap.cpp</code>; <code>py/budget.py</code></p>
+      </div>
+      <div class="card">
+        <h3>Bigger losses get rarer by a factor of 2 to 4 per cell</h3>
+        <p>One visit on made-up left parts of 150 runs, each run drawn from the real tape by the one, two or three runs next to it. With one run, 1,500,000 visits took 5, 6, 7, 8, 9, 10, 11, 12 and 14 cells 346, 269, 76, 27, 13, 4, 2, 1 and 1 times. With two or three runs, 5,000,000 visits took 8 cells at most, 6 times. None halted. If losses go on getting rarer like this, a block of 36 million cells is never used up. This is a measurement on typical tapes, not a proof: special tapes do take any number of cells (see below).</p>
+        <p class="where"><code>./runmap losses 1 1500000 20000 7 150</code>, <code>c/runmap.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>No tape found takes more than a quarter of its length plus 5</h3>
+        <p>Every left part of up to 30 cells takes at most 7 cells. Repeated words of up to 28 cells (70,959 words) take at most 3 cells for each 17 cells of tape, about 0.176 a cell (runs 1 2 3 1 5). Searches over irregular tapes of up to 240 cells found 19 cells lost from 60 and 22 from 70 at worst. The real block is 0.278 times as long as the part left of it. The searches are not exhaustive above 30 cells, and longer tapes were searched less well.</p>
+        <p class="where"><code>./total_loss all 24</code>, <code>./total_loss words 18</code>, <code>./total_loss ratio 50</code>, <code>c/total_loss.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>No small automaton gives the worst loss</h3>
+        <p>The worst loss of a tape does not seem to follow from finitely many kinds of far parts. The 1,597 far parts of up to 16 cells behave in 538 different ways in front of 300 near parts, and the number grows by about 1.4 for each further cell. So an exact price for the far part by a small automaton is not to be had this way; an upper bound could still exist.</p>
+        <p class="where">README</p>
       </div>
       <div class="card">
         <h3>A set of visit-end tapes: typical ones are safe, but the set does not close</h3>
@@ -262,11 +298,17 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/lean/check.sh
+holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/lean/check_long.sh      # 10^13 steps, about 9 minutes, needs leanc beside lean
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF 1000000000
 python3 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/py/route.py        # rewrites lean/Route.lean
 python3 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/py/runsim.py 2e7   # the table of moves against the plain machine
 python3 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/py/budget.py 1e8   # gain and loss of the block per wall visit (35 s)
-g++ -O2 -std=c++17 -o /tmp/closure_ngram holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/c/closure_ngram.cpp &amp;&amp; /tmp/closure_ngram 6 6 6 10 3000000   # compiled closure test, small setting (3 s; fails, as it must)</code></pre>
+g++ -O2 -std=c++17 -o /tmp/closure_ngram holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/c/closure_ngram.cpp &amp;&amp; /tmp/closure_ngram 6 6 6 10 3000000   # compiled closure test, small setting (3 s; fails, as it must)
+g++ -O2 -march=native -o runmap holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/c/runmap.cpp &amp;&amp; ./runmap check 30000000 &amp;&amp; ./runmap run 60    # 2*10^12 steps in a minute
+./runmap losses 1 200000 20000 7 150    # losses on made-up tapes, half a minute
+g++ -O2 -march=native -o total_loss holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/c/total_loss.cpp &amp;&amp; ./total_loss all 24 &amp;&amp; ./total_loss words 18 &amp;&amp; ./total_loss ratio 50    # 2 minutes
+python3 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/py/automaton_prices.py window 6    # no prices from automata that remember 6 cells (5 s, needs scipy)
+g++ -O2 -march=native -o real_moves holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/c/real_moves.cpp &amp;&amp; ./real_moves 9 1e9 moves.txt &amp;&amp; python3 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/py/real_prices.py moves.txt    # 20 s, needs scipy</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/status.json</code>; edit that file and rebuild rather than editing this page.</p>

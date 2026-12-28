@@ -397,6 +397,40 @@ With this, the three cells next to the start always answer as the signal says. N
 The theorem says nothing about halting: the 79 cases also allow the halting move. `1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---` has the same
 theorem with left and right exchanged and its own lead-in.
 
+## The stored text does not seem to matter, and the signal settles everywhere (28 December 2026)
+
+Measured, nothing proved. Letters and orientation of this machine; both machines have the same table.
+
+- **Every cell settles on the same period.** The crossings at the start cell repeat after 102 (proved, `lean/Signal.lean`). The same is seen at each of the first
+  2,000 gaps on the irregular side, for both machines: a lead-in, then period 102 up to 10^10 steps. The lead-in grows by about 16 crossings per cell.
+  This is probably the row of `u` at the far end taking over cell after cell; the part before it stays irregular (`tools/signal/depth.cpp`).
+- **What a stage starts from.** Right after an opening the tape is `01001`, the old zone in the opened letters `U = 001011` and `V = 0001001`, a short middle piece, a row
+  `u^n`, and `10101011000101`. At step 70,715,160 that is 577 letters, 602 cells and n = 320. The twin has the same form at step 120,929,777.
+- **The text looks random.** In a zone of 5,357 letters (twin, step 4.8·10^9) every word of up to 6 letters occurs, and nearly every word of 8 (253 of 256). So no rule about short
+  words of letters holds for it, and the way from one text to the next is not a simple substitution.
+- **No text tried leads to a halt** (`c/any_text.cpp`). Without a middle piece: all 98,280 tapes with a text of up to 11 letters and n up to 24, 3·10^5 steps each, and
+  5,564 random texts of 60 letters, 2·10^6 steps each. With the real middle piece: 23,055 random texts of 20 letters (5·10^5 steps) and 10,662 of 60 letters (2·10^6). With the middle
+  piece cut and joined at random places, 4 of 10,604 halt. So a halt needs a bad middle piece, not a bad text.
+- **Forgetting repeats is not enough** (`c/grow_collapsed.cpp`). A description by the last K cells fails up to K = 30 (see above). One idea was that it loses its place in long rows such as
+  `u^n`. So here every repeated word of at most P cells is cut down to C copies first. Every addition to the set is forced, so one halting tape rules the setting out:
+
+| K | C | P | random tapes | halting |
+|---|---|---|---|---|
+| 30 | 2 | 7 | 5,281 | 30 |
+| 40 | 2 | 7 | 4,110 | 30 |
+| 60 | 2 | 7 | 3,584 | 30 |
+| 50 | 2 | 14 | 3,205 | 30 |
+| 24 | 3 | 7 | 14,044 | 30 |
+| 30 | 3 | 14 | 45,100 | 30 |
+| 40 | 3 | 7 | 72,832 | 7 |
+| 30 | 4 | 7 | 82,958 | 0, undecided |
+
+      g++ -O2 -march=native -o any_text c/any_text.cpp && ./any_text all 9 24 3e5 && ./any_text random 5000 60 2e6 8 2        # 1 minute
+      g++ -O2 -march=native -o grow_collapsed c/grow_collapsed.cpp && ./grow_collapsed 30 2 7 50 1                            # 1 minute
+      g++ -O2 -o depth ../../tools/signal/depth.cpp && ./depth 1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC--- L 1e10 2000 102       # 1 minute
+
+Next: what makes a middle piece good. A statement to aim for: `01001`, any text, `u^n`, `10101011000101` never halts, for every text and every n.
+
 ## What is open, next steps
 
 The question itself. The settled zone is understood; the rules of the part between the zone and the right end are not.

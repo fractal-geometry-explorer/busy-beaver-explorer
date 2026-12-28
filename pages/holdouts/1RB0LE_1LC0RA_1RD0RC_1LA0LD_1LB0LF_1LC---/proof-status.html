@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 28 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -320,6 +320,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/copy.cpp</code></p>
       </div>
       <div class="card">
+        <h3>Forgetting repeated words does not give a closed set</h3>
+        <p>Read the tape from its left end, cut every repeated short word down to 2 or 3 copies, and remember the last 24 to 60 cells of what is left. For seven settings of this kind every set of tapes that contains the real ones also contains tapes that halt. With 4 copies and 30 cells no halting tape was found, which decides nothing.</p>
+        <p class="where"><code>c/grow_collapsed.cpp</code>, README</p>
+      </div>
+      <div class="card">
         <h3>Allowed pieces of up to 30 cells cannot exclude a halt</h3>
         <p>Every set of tapes that is described only by its allowed pieces of up to 30 cells, contains the real tapes and is closed under the run also contains a tape that halts. This holds even if the last 60 cells of the tape are kept exactly.</p>
         <p class="where"><code>c/grow.cpp</code> in the folder of <code>1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---</code>; computed, not in Lean</p>
@@ -346,6 +351,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Any text in the zone seems harmless</h3>
         <p>202 tapes whose zone was filled with random letters, each run for 3&middot;10<sup>7</sup> steps and through an opening of the zone, gave no halt. This suggests a closed set of tapes that contains no halt, but automata learnt from which tapes halt grew past 1,000 states without closing, and windows of up to 24 cells did not close either.</p>
         <p class="where">direct runs, 25 December 2026</p>
+      </div>
+      <div class="card">
+        <h3>Every cell settles on the same periodic signal</h3>
+        <p>At each of the first 2,000 gaps on the irregular side the crossings end up repeating after 102, the period proved at the start cell. Seen up to 10<sup>10</sup> steps. The lead-in grows by about 16 crossings per cell, so the regular part spreads but the irregular part in front of it stays.</p>
+        <p class="where"><code>tools/signal/depth.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>No stored text tried leads to a halt</h3>
+        <p>A stage starts from a text in two letters that looks random, a short middle piece and a row of one letter. Other texts without a middle piece: all 98,280 tapes with up to 11 letters and rows up to 24, run for 3&middot;10<sup>5</sup> steps, and 5,564 random texts of 60 letters; none halts. With the middle piece cut and joined at random places 4 of 10,604 halt. So a halt seems to need a bad middle piece, not a bad text.</p>
+        <p class="where"><code>c/any_text.cpp</code> of <code>1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---</code></p>
       </div>
       <div class="card">
         <h3>Only two texts follow 10000 on the real tape</h3>

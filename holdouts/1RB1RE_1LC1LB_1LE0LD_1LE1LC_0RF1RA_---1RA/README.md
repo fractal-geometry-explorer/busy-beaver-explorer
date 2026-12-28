@@ -155,6 +155,11 @@ least 1.5 m^2 steps). The parities are 49.989% odd, the longest run of odd epoch
 of the stack passed by the head in one epoch: 1 in 73.4% of the epochs, 2 in 22.2%, 3 in 4.05%, 4 in 0.26%, 5 in
 0.040%, 6 in 2.0e-5, 7 in 3.9e-6, and 8 and 9 once each, the same shares as in the first 100,000 epochs.
 
+**Lean: many epochs at once, no halt in 10^100,000,000 steps** (`lean/Walk.lean`, `lean/WalkRun.lean`, 27 December 2026). An epoch takes the row of m
+units to 3⌊m/2⌋ + a units, and a and the next stack depend only on the stack and on m modulo 2 (`epoch_rule`, proved with the long run left open). So the last binary digits
+of m decide many epochs, whatever its other digits are, and `tools/lean/TM/RadixWalk.lean` makes them at once. The last row of sweeps alone takes that many steps. Compiled code
+(`native_decide`, 3 minutes, `lean/check_walk.sh`).
+
 **Lean: no halt in 10^506,000 steps** (`lean/Epochs.lean`, `lean/EpochsLong.lean`). The visit map is run on lists with
 counted 1s (`vis_l`: the same map), a whole row of sweeps `[X, 4, 1, 1, ...]` is one move with its exact number of steps
 (`sweeps`: j sweeps from a first run X take j(2X + 32) + 6j(j-1) steps), and the last row alone gives the bound. The kernel
@@ -214,7 +219,7 @@ Open (Collatz-like, with an exact reduced map).
   n are one residue class mod 2^n, for any stack dynamics.
   `halt_needs` (`lean/Bottom.lean`): a halt needs a visit at which every run but the last two is even.
   `no_halt_kernel` (`lean/Epochs.lean`): no halt in 10^2361 steps.
-  **native_decide:** `no_halt_long` (`lean/EpochsLong.lean`, 10^506,000 steps), `blank_runs_native` (10^7 steps).
+  **native_decide:** `no_halt_walk` (`lean/WalkRun.lean`, 10^100,000,000 steps), `no_halt_long` (`lean/EpochsLong.lean`, 10^506,000 steps), `blank_runs_native` (10^7 steps).
 - **Trusted computation:** no halt in 100,000 epochs (about 10^35219 steps; 260,000 epochs, about 10^91568 steps, in a
   longer run) with `py/runstack.py`, an exact simulator checked against direct simulation; **no halt in 10,000,000
   epochs** (more than 10^3,521,825 steps) with `py/adic.py`, checked equal to that simulator for 100,000 epochs; the Python visit map
@@ -264,6 +269,7 @@ holdouts/1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA/lean/check_big.sh      # abou
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA/lean/check.sh
 holdouts/1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA/lean/check_long.sh      # 10^506,000 steps, about six minutes
+holdouts/1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA/lean/check_walk.sh      # 10^100,000,000 steps, 3 minutes
 cd holdouts/1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA
 python3 py/rules.py | diff - lean/Rules.lean
 python3 py/last_step.py        # lists one visit before a halt (about a minute)

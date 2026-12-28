@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "A counter with a stack of slower counters followed many epochs at once: no halt in 10^100,000,000 steps, proved in Lean",
+ "text": "1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA is a counter that grows by 3/2 per epoch and feeds a growing stack of slower counters. An epoch looks only at the parity of the counter and at the stack, so the last binary digits of the counter decide many epochs together. No halt in the first 10^100,000,000 steps from blank tape; before it was 10^506,000. The machine stays open.",
+ "rests": "Lean with native_decide (no_halt_walk)",
+ "machines": [
+  "1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA"
+ ]
+}

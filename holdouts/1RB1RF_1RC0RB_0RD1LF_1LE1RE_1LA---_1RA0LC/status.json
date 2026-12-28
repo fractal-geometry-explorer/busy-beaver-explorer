@@ -17,14 +17,15 @@
  "halting_odds": {
   "asof": "27 December 2026",
   "log10_p_ever": null,
-  "p_ever": "unknown; in all ends seen, runs of pairs match exactly; of 4,500 random tapes 10 halted and 539 went into the endless loop",
-  "p_hunt": "not estimated: deeper runs repeat the same blocked approach, and a halt would need a rare event the near misses do not see",
-  "outlook": "unknown",
+  "p_ever": "small: made-up tapes end less and less often as the runs get longer, and most of the ends seen are endless loops, not halts",
+  "p_hunt": "next to nothing: the run is past 5*10^10 pairs, and of made-up tapes only 2 in 18,000 end while they grow from 10^5 to 10^6 pairs",
+  "outlook": "unlikely",
   "route": "proof",
-  "target": "blocked",
-  "model": "Distance of each state to the map's halting arms (literals and guards relaxed). Closest: stepMacro arm `.mDR, (_ + 1) :: _, (_ + 1) :: _ => none`; the slots (≥1, ≥1) it needs held (0, 1) 474,300 times. A halt needs a value that never appears there, so it can only come from a rare event the near misses do not measure (or an invariant excludes it).",
-  "proof": "No invariant of the form of the tape alone can exclude the halt: random tapes of the same form do halt (Lean: match_halts). From blank tape the run meets a match with nothing behind (never halts) or with a separator 1 behind (halts), or it avoids both for ever (other ends are not excluded); the first is much more common on random tapes.",
-  "basis": "new: DeepMind's computable segmented step map run natively to 1,000,000,000 macro steps with near-miss logging (jobs/dm-stepmaps-nearmiss, tools/deepmind/stepmap-nearmiss/summary.json, entry m068)"
+  "target": "exact",
+  "model": "The run ends when two runs of pairs match exactly. Tapes a^p D> 0 a^11 with random p, followed until they have ten times as many pairs, end in 15% (p from 100), 14% (from 1,000), 0.3% (from 10^4) and 0.01% (from 10^5, 2 of 18,000) of cases, and in none of 800 (from 10^6). Many starts run together, so the first two rates come from only 3 and 4 different ends.",
+  "proof": "No invariant of the form of the tape alone can exclude the halt: tapes of the same form do halt (Lean: match_halts). A proof has to show that the lengths of the runs never match.",
+  "basis": "./rounds odds P N 10 SEED (c/rounds.cpp), 27 December 2026",
+  "confidence": "low"
  },
  "claims": [
   {
@@ -152,15 +153,15 @@
   {
    "level": "trusted",
    "title": "How random tapes of this kind end",
-   "text": "4,500 random tapes <code>a^x 0 a^y D&gt; 0 a^11</code> with x, y between 300 and 2,299, followed for 20,000 frames: 10 halt, 539 run for ever and 3,951 are still open. Many starts run together, so these are only 4 different halts and 16 different endless runs. In all 4 halts the last frames are the match of the Lean theorem. The endless runs seen begin at a match with nothing behind it, or with one more run behind it that is used up exactly as well.",
-   "where": "<code>./rounds ends 0 4500 20000</code>, <code>c/rounds.cpp</code>",
+   "text": "4,500 random tapes <code>a^x 0 a^y D&gt; 0 a^11</code> with x, y between 300 and 2,299, followed for 20,000 frames: 10 halt, 539 run for ever and 3,951 are still open. Many starts run together, so these are only 4 different halts and 16 different endless runs. In all 4 halts the last frames are the match of the Lean theorem. The endless runs seen begin at a match with nothing behind it, or with one more run behind it that is used up exactly as well. Longer runs match far less often. Tapes <code>a^p D&gt; 0 a^11</code>, followed until they are ten times as long, end in 14% of cases for p from 1,000 to 2,000, in 0.3% from 10<sup>4</sup>, in 0.01% from 10<sup>5</sup> (2 of 18,000) and in none of 800 from 10<sup>6</sup>.",
+   "where": "<code>./rounds ends 0 4500 20000</code>, <code>./rounds odds 10000 10000 10 11</code>, <code>c/rounds.cpp</code>",
    "hand": true
   },
   {
    "level": "trusted",
    "title": "Neither end is met from blank tape so far",
-   "text": "A simulator on block lengths follows the run from blank tape through 26,045,991,512 frames <code>L a^p D&gt; 0 a^r R</code>, to a tape with 53,738,104,949 pairs, without a match. For 26,012,398,766 of them (99.87%) the next frame comes from a rule proved in Lean, for the others from the simulator's own steps. It was compared with the plain machine, cell for cell, up to frame 2,007 (3&middot;10<sup>9</sup> steps; a whole chain from <code>a^11</code> counts as one).",
-   "where": "<code>./rounds run 3600 26045991512</code>, <code>./rounds check 3000000000</code>, <code>c/rounds.cpp</code>",
+   "text": "A simulator on block lengths follows the run from blank tape through 26,045,991,512 frames <code>L a^p D&gt; 0 a^r R</code>, to a tape with 53,738,104,949 pairs, without a match. That run used only the first rules. With all rules proved in Lean, a run of 768,540,672 frames needs the simulator's own steps for 51 of them. It was compared with the plain machine, cell for cell, up to frame 2,007 (3&middot;10<sup>9</sup> steps; a whole chain from <code>a^11</code> counts as one).",
+   "where": "<code>./rounds run 100</code>, <code>./rounds check 3000000000</code>, <code>c/rounds.cpp</code>",
    "hand": true
   },
   {
@@ -201,8 +202,9 @@
   "holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/lean/check.sh",
   "holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/lean/check_long.sh      # 10^27 steps, about 7 minutes, needs leanc beside lean",
   "g++ -O2 -std=c++17 -o rounds holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/c/rounds.cpp && ./rounds check 1000000000   # a few seconds",
-  "./rounds ends 0 4500 20000    # 2.5 minutes",
-  "./rounds run 3600 26045991512   # 10 minutes",
+  "./rounds ends 0 4500 20000    # 35 seconds",
+  "./rounds odds 10000 10000 10 11    # 40 seconds",
+  "./rounds run 100",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC 1000000000",
   "python3 holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/py/chains.py 1000000000",
   "python3 holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/py/ends.py 1000000000",
@@ -276,7 +278,7 @@
      "<p>In the middle of the work the head stands between two runs of pairs, with p pairs on its left and r on its right. Each round trip uses up two pairs on each side. Usually one side runs out first, and the machine goes on with the next run. But if both sides run out together, that can decide the run.</p>",
      "<p><b>It halts</b> if p and r are the same odd number, nothing stands further left, and on the right a separator 1 and one more pair follow. Everything between then becomes one single run, the head carries that run over to the left pair by pair, and behind it finds 0 1 1. There it stops.</p>",
      "<p><b>It runs for ever</b> if nothing at all stands behind the two runs, on either side. Then the head sweeps from one end of a single run to the other and back, and the run gets three pairs longer each time.</p>",
-     "<p>Both facts are proved in Lean for every length. In a test with 4,500 random tapes of this kind, 10 halted and 539 fell into the endless loop. From blank tape neither has happened so far. The machine gets longer and longer runs, so an exact match by chance gets rarer and rarer, but nobody knows a reason why it could not come.</p>"
+     "<p>Both facts are proved in Lean for every length. In a test with 4,500 random tapes of this kind, 10 halted and 539 fell into the endless loop. From blank tape neither has happened so far. The machine gets longer and longer runs, so an exact match by chance gets rarer and rarer: of made-up tapes 14% end while they grow from about 1,000 to 10,000 pairs, but only 2 in 18,000 while they grow from 100,000 to a million. The real run is past fifty billion pairs. Still, nobody knows a reason why a match could not come.</p>"
     ]
    },
    {

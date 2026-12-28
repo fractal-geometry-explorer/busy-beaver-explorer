@@ -237,6 +237,11 @@ table halts on 249 of them. So a halt during a visit was seen only after a level
 without that happening (`nest43.py run`, two seconds), with at least 5.3 times the triples used in every visit; the first 1,500 stages of each agree
 with `ladder.py`.
 
+**Many stages at once: no halt in 10^100,000,000 steps, for all three machines** (28 December 2026, `lean/Walk.lean`, `lean/WalkRun.lean`, `WalkRun1.lean`, `WalkRun2.lean`). From stage to stage the main block goes from M to
+4M/3 and a constant, and the prefix climbs or drops one rung. Both depend only on M modulo 3 and on the rung. So the last base-3 digits of M decide many stages, whatever
+its other digits are, and `tools/lean/TM/RadixWalk.lean` makes them at once. The first 81 rungs are computed by the proved rules and kept in a table that Lean checks (`good`).
+The main block then gets longer than 10^100,000,000 cells, which takes at least about as many steps. Compiled evaluation (`native_decide`, 13 minutes a machine, `lean/check_walk.sh`).
+
 **No halt in 10^103,000 steps, for all three machines** (27 December 2026, `lean/NestFast.lean`; `lean/NestLong.lean`, `NestLong1.lean`, `NestLong2.lean`).
 `fast` takes a whole row of trips through a block at once (`row`: q triples take 9q 1s from a block and put 12q on the next, for every junction).
 The steps are not counted: a block of n 1s next to the head cannot be written in fewer than about n steps (`main_steps`), and the main block

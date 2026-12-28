@@ -112,6 +112,10 @@ step later.
   `12 floor((t-4)/4)^2` steps. `py/closed_map.py check 200000` compares `G` with `F`.
 - `lean/ClosedLong.lean` (`lean/check_long.sh`, `native_decide`, 5 minutes): 2,500,000 resets, **no halt in the first
   10^585,000 steps** (t then has 972,351 bits).
+- **Many resets at once: no halt in the first 10^20,000,000 steps (27 December 2026, `lean/Walk.lean`, `lean/WalkRun.lean`).** Next to t the number
+  y = 2^(s+2) is kept. While 2y < t < 4y a reset is one affine map of (t, y), chosen by t mod 4, and above 4y the number y is doubled. So the last digits
+  and the leading digits of t decide many resets, and these together are again one affine map (`tools/lean/TM/EndsWalk.lean`). The machine can halt only from blocks a little
+  longer than 4y, and there the comparison is made on the exact numbers. `native_decide` with compiled code, 32 minutes (`lean/check_walk.sh`).
 - **No halt in the first 10^15300 steps by Lean's kernel alone (27 December 2026).** The kernel runs 65,537 resets from the block `1^44` (`kG` is `G` written for the kernel). About 1 minute, 3 GB. (`long_run`, `lean/LongKernel.lean`)
 - `lean/Rules.lean`: the round-1 sweep rules (`rule0`, `rule1`) from `bbtools.cycles`.
 

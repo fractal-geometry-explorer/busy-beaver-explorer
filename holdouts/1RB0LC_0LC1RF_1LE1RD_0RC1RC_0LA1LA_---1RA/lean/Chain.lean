@@ -119,17 +119,17 @@ theorem rep_zeros_blank (n : Nat) (w : List Bool) (h : app w blank = blank) : re
   | succ n ih => rw [rep_succ, ih, h]
 
 /-- A word repeated `k` times. -/
-def pw : Nat → List Bool → List Bool
+def wpow : Nat → List Bool → List Bool
   | 0, _ => []
-  | k + 1, u => u ++ pw k u
+  | k + 1, u => u ++ wpow k u
 
-theorem app_pw (k : Nat) (u : List Bool) (Y : Tape) : app (pw k u) Y = rep k u Y := by
+theorem app_pw (k : Nat) (u : List Bool) (Y : Tape) : app (wpow k u) Y = rep k u Y := by
   induction k with
   | zero => rfl
-  | succ k ih => simp only [pw, rep_succ]; rw [← app_app, ih]
+  | succ k ih => simp only [wpow, rep_succ]; rw [← app_app, ih]
 
 /-- Regrouping a repeat of a repeated word: `(u^k)^n = u^(kn)`. -/
-theorem rep_pw (n k m : Nat) (u : List Bool) (X : Tape) (h : k * n = m) : rep n (pw k u) X = rep m u X := by
+theorem rep_pw (n k m : Nat) (u : List Bool) (X : Tape) (h : k * n = m) : rep n (wpow k u) X = rep m u X := by
   subst h
   induction n with
   | zero => rfl

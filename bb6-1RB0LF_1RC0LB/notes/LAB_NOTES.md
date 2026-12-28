@@ -647,3 +647,22 @@ off, and `top(P^k S) = 1 + top(rest(P^(k-1) S))` leads back through the run.  Wo
 (`py/normalform.py`, random stacks of 24 numbers): 382,090 tops for `P^22 S` where the direct run does 769,000 `P`, and the ratio
 does not grow with `k`.  So this is no faster than the run, like the memos of 4 and 5 November.  An accelerated run would need a
 relation between different stacks that is not just equality of what is read.
+
+**The map does not commute with its conjugates.**  `1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---` runs fast because its counters
+form a lamplighter group: the conjugates of one element commute, and long runs become polynomial arithmetic.  Here the elements
+would be `g` (add 1 to the top) and `P^i g P^-i`.  `g` and `P g P^-1` commute, but that only restates the definition of `P`.  `g` and `P^i g P^-i`
+differ for i = 2, 3, 4 on almost all of 200 random stacks each (scratch Python).  So that method does not carry over.
+
+## 27 December 2026: 10^13 steps in Lean, for both starts
+
+`lean/Stacks.lean` is the two-stack form as a loop with proved rules.  Besides R1 and R2 it does two frequent sequences of turns in one
+round: a cursor gap of 4 or more with 0 on top of L, and a block of 2 on top.  This saves a third of the rounds.  Each round adds a lower
+bound for its machine steps, 58 on average, so the theorem speaks about steps of the machine and not of the macro machine.  Compiled Lean does
+4·10^9 steps a second on one core; the pieces run side by side.
+
+The table started in state D (`1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF`) is at the same kind of configuration, with everything empty, after 4 steps.
+Generic memoizing (`tools/c/treememo.cpp`) is no help for this table: 2.5·10^8 steps need 1.1·10^7 table entries.
+
+**Hunt.**  `c/stackhunt.c` runs the loop on toward 10^16 steps for both starts (the start in A from 10^13, the start in D from 1.036·10^15, where the
+token map hunt of `1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF` stood).  It is six times as fast as the token map.  A table lookup for all turns that need only the top four
+or five numbers (170 or 228 steps a lookup) was slower than this loop, 8.6 s against 6.0 s for 10^11 steps, so the table was dropped.

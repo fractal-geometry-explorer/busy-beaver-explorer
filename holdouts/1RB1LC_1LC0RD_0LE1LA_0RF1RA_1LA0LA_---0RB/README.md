@@ -71,6 +71,12 @@ compares it with `py/evmap.py` on 1,857 rounds).
 A halt needs a tiny block, so if the power law goes on, the chance of one beyond the 10^1000003 steps already run is far below 10^-100,000
 (heuristic). The machine needs a proof, not a longer run; see [`TRANSFER_SCREEN.md`](../TRANSFER_SCREEN.md).
 
+**No halt in the first 10^10,000,000 steps, proved** (27 December 2026, `lean/Walk.lean`, `lean/WalkRun.lean`). An event only looks at the last two binary digits
+of the blocks and at whether they are small. So all blocks can be kept as m·n + b with one common number n, whose digits are read from the end, two at a time (`ev_ok`);
+when every m is a multiple of the smallest one, that block becomes the new n. This makes the run a walk on one number (`tools/lean/TM/CommonWalk.lean`, shared with the
+other machine of the pair), and `tools/lean/TM/FallWalk.lean` does many events at once: the last half of the digits decides the first half of the events, and so on down.
+The first 30,000 events are made one by one, the rest in jumps, until a block is longer than 10^10,000,000 (`native_decide`, 20 minutes, `lean/check_walk.sh`).
+
 ## What it does
 
 At the moments the head, in A, extends the tape to the right, the tape is two long blocks of 1s with a gap `000`
@@ -112,6 +118,7 @@ Halting. The round rule above is read off the run (heuristic).
 ./tokrun 1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB 400000000 a=10,b=1110 R    # the tape at right extensions
 python3 holdouts/1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB/py/rules.py > lean/Rules.lean
 . /etc/profile.d/lean.sh && holdouts/1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB/lean/check.sh
+holdouts/1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB/lean/check_walk.sh      # 10^10,000,000 steps, 20 minutes
 ```
 
 ## Pages

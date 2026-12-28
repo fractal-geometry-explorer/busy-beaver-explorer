@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "No halt in 9.8*10^17 steps, with every jump proved",
+ "text": "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF is followed by an accelerated simulator whose moves and jumps are all proved in Lean. Its run is now cut into 39 parts that Lean checks at the same time, which takes the proved bound from 10^13 to 9.8*10^17 steps. The machine stays open.",
+ "rests": "Lean's kernel for the simulator and the joining of the parts (far_runs), Lean with native_decide for the run (runs_far)",
+ "machines": [
+  "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF"
+ ]
+}

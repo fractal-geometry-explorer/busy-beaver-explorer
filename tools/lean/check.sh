@@ -156,6 +156,9 @@ build "$HERE" TM/RadixWalk.lean
 # TM.LeadWalk (maps on two numbers that compare them, many steps at once from the leading digits) is imported directly too.
 echo "== tools/lean/TM/LeadWalk.lean"
 build "$HERE" TM/LeadWalk.lean
+# TM.EndsWalk (the same for maps that also read the last digits) is imported directly too.
+echo "== tools/lean/TM/EndsWalk.lean"
+build "$HERE" TM/EndsWalk.lean
 # TM.MovingShield (two runs that differ in a finite part of a growing end halt together) is imported directly too.
 echo "== tools/lean/TM/MovingShield.lean"
 build "$HERE" TM/MovingShield.lean
@@ -217,6 +220,9 @@ echo "== tools/lean/TM/SymFact.lean"
 build "$HERE" TM/SymFact.lean
 echo "== tools/lean/TM/SymRun.lean"
 build "$HERE" TM/SymRun.lean
+# TM.BlockTable (a run on blocks of cells with one table, for machines that leave most of the tape behind) is imported directly too.
+echo "== tools/lean/TM/BlockTable.lean"
+build "$HERE" TM/BlockTable.lean
 # TM.DfaPairExit (the same with exits: a halt comes only after an exit) is imported directly too.
 echo "== tools/lean/TM/DfaPairExit.lean"
 build "$HERE" TM/DfaPairExit.lean
@@ -229,12 +235,18 @@ build "$HERE" TM/DigitRun.lean
 # TM.Signal (the crossings of one cut follow an eventually periodic word) is imported directly too.
 echo "== tools/lean/TM/Signal.lean"
 build "$HERE" TM/Signal.lean
+# TM.Cascade (a half line driven by a long word, in short stretches) is imported directly too.
+echo "== tools/lean/TM/Cascade.lean"
+build "$HERE" TM/Cascade.lean
 # TM.FewStarts (few starts halt when each number has few numbers before it) is imported directly too.
 echo "== tools/lean/TM/FewStarts.lean"
 build "$HERE" TM/FewStarts.lean
 # TM.PowSieve (tripling against thresholds 5·2^k - k - 6, walked backwards by remainders) is imported directly too.
 echo "== tools/lean/TM/PowSieve.lean"
 build "$HERE" TM/PowSieve.lean
+# TM.CommonWalk (maps on several numbers as a walk on one number, needs TM.FallWalk) is imported directly too.
+echo "== tools/lean/TM/CommonWalk.lean"
+build "$HERE" TM/CommonWalk.lean
 # TM.DigitWord (one counter model for two tables: words of digits, trips over them, and a program that answers for a word) likewise.
 echo "== tools/lean/TM/DigitWord.lean"
 build "$HERE" TM/DigitWord.lean
@@ -287,6 +299,9 @@ build "$HERE" TM/PassWord.lean
 # TM.DigitPower (the same with repeated pieces, through the events at the last digit) is imported directly too.
 echo "== tools/lean/TM/DigitPower.lean"
 build "$HERE" TM/DigitPower.lean
+# TM.ScaleWalk (the same with a third number that only doubles) is imported directly too.
+echo "== tools/lean/TM/ScaleWalk.lean"
+build "$HERE" TM/ScaleWalk.lean
 # TM.Dialogue, TM.DialogueFind, TM.Duet (half tapes visited very many times, as short lists of visits) are imported directly too.
 for f in Dialogue DialogueFind Duet; do
   echo "== tools/lean/TM/$f.lean"

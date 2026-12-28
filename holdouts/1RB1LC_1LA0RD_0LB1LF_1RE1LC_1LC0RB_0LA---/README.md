@@ -286,6 +286,14 @@ of `stage32.py`. The main block had at least 15 times the blocks taken from it, 
 **What is still open.** That no level ever runs out of blocks, which is a question about parities under a 3/2 map. What the machine does after a level
 runs out is not worked out; it need not halt.
 
+## Many stages at once: no halt in 10^100,000,000 steps, for all three machines (28 December 2026)
+
+`lean/Walk.lean`, `lean/WalkRun.lean`, `WalkRun1.lean`, `WalkRun2.lean`. From one knee (no level left) to the
+next the main block goes from m to 3m/2 and a constant, and the word right of the head changes. Both depend only on m modulo 2 and on the word. So the last binary digits of m
+decide many stages, whatever its other digits are, and `tools/lean/TM/RadixWalk.lean` makes them at once. The first 45 words are computed by the proved rules and kept in a table
+that Lean checks (`good`). The main block then gets longer than 10^100,000,000 blocks, which takes at least as many steps. Compiled evaluation (`native_decide`, 5 minutes a machine,
+`lean/check_walk.sh`).
+
 ## The stack run far: no halt in 10^200,000 steps (27 December 2026)
 
 `lean/NestFast.lean` runs the proved rules of `Nest.lean`, with whole rows of trips taken as one move. Three trips to a junction take six

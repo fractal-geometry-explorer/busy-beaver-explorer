@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB0RD_0LC1LD: no halt in 10^13 steps, and a halt looks very unlikely",
+ "text": "This machine can halt only when a long block at the right end of its tape is used up. The run is now a program on lists of numbers, proved in Lean: no halt in 10^13 steps. In C++ it reaches 1.5*10^15 steps. Each visit adds 4 cells to the block and takes at most 7, where 4 was thought to be the most. The block has 36 million cells, and bigger losses quickly get rarer. The machine stays open.",
+ "rests": "Lean with native_decide (no_halt_1e13); the losses and the odds are computed",
+ "machines": [
+  "1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF"
+ ]
+}

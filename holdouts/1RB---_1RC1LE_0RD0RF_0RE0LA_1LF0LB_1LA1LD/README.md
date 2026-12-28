@@ -107,6 +107,10 @@ for some k >= 0.
 - Lean, `native_decide` (`lean/LeapLong.lean`, `lean/check_long.sh`, 3.5 minutes): 5,000,009 leaps, more than 615,000
   rounds, so **no halt in the first 10^216,000 steps**. The leaps pass through the same points as `Early.lean` at rounds
   20 and 200.
+- **Many rounds at once: no halt in the first 10^50,000,000 steps (27 December 2026, `lean/Walk.lean`, `lean/WalkRun.lean`).** With g = (m + 7)/2 and
+  V = x + g the steps with m odd are linear and lose no digits, and the parity of V flips at every step, so only the leading digits of g, V and a power of
+  two decide which way the map goes. `tools/lean/TM/ScaleWalk.lean` makes many such steps at once. `native_decide` with compiled code, 19 minutes
+  (`lean/check_walk.sh`). The walk is the one of `1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB` up to the constants.
 - **No halt in the first 10^5659 steps by Lean's kernel alone (27 December 2026).** The kernel runs 131,074 leaps of the map from (7, 1, 0) (`kleap` is `leap` written for the kernel). About 2 minutes, 2 GB. (`long_run`, `lean/LongKernel.lean`)
 - Lean (`lean/Blank.lean`): no halt in 10^4 steps (kernel) and 10^7 (`native_decide`).
 - C + Python (`py/samplemap.py check`): every sample of the first 10^10 steps from step 216 on follows the map

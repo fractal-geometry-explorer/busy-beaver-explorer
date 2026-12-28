@@ -53,12 +53,6 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
-   "level": "native",
-   "title": "No halt in the first 10<sup>13</sup> steps",
-   "text": "A run on blocks of 16 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
-  },
-  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>9</sup> steps",
    "text": "The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 44,247 cells have been visited and 22,110 of them hold a 1.",
@@ -113,6 +107,18 @@
    "where": "<code>lean/Signal.lean</code> (<code>signal</code>, <code>signal_period</code>, <code>again</code>), general part <code>tools/lean/TM/Signal.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The irregular side can be followed alone, in short stretches, on compressed words",
+   "text": "The growing side sends the head back in F and A by turns, so the irregular side gets a word of states that is known in advance. Cut that side into stretches of 12 to 36 cells. If a table says in which state the part behind a stretch returns the head, the stretch alone turns the word it gets into the word for the part behind. Lean proves for any machine that a chain of stretches whose tables agree with each other describes the real run, and that 2<sup>e</sup> rounds of it are at least 8&middot;2<sup>e</sup>(2<sup>e</sup> &minus; 1) steps of this machine.",
+   "where": "<code>Resp</code>, <code>exec</code>, <code>rounds</code>, <code>tools/lean/TM/Cascade.lean</code>; <code>sends</code>, <code>far_ok</code>, <code>lean/Far.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>151</sup> steps",
+   "text": "2<sup>250</sup> rounds of the irregular side at once. The words that pass from stretch to stretch repeat themselves so much that they fit into a few million shared nodes, and what a stretch does with a part of a word is looked up the second time. Where a table fails, the word is halved down to one entry and that entry is followed step by step. Compiled code, about 3 minutes. It says nothing about later steps.",
+   "where": "<code>no_halt</code>, <code>lean/FarRun.lean</code>, by <code>tools/lean/check_native.sh</code>; test program <code>tools/signal/cascade.cpp</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt while the irregular side alone runs 10<sup>11</sup> steps",
    "text": "With the signal proved, the irregular side can be run alone. In 10<sup>11</sup> of its steps (run for 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE; the pair halts together) there is no halt. That is 72,214,711 crossings and about 3&middot;10<sup>15</sup> steps of the full run, estimated.",
@@ -158,6 +164,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/check.sh",
+  "tools/lean/check_native.sh 'holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean' 'Machine.lean Signal.lean Far.lean' FarRun.lean   # no halt in 10^151 steps, about 3 minutes, 7 GB",
   "python3 holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/py/view.py   # the views of the run quoted in the README",
   "python3 holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/py/route.py        # rewrites lean/Route.lean"
  ],

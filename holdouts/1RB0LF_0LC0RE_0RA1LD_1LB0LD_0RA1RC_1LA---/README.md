@@ -8,7 +8,7 @@ all block sizes and all surrounding tapes. The macro run finds no halt in 338,53
 X' = floor(3X/2) + 1 or + 3 is proved in Lean for the head part of the tape (`lean/ResetMap.lean`), so both this
 machine and its twin halt only if a carry into the tail fails to come back. Every carry of the first 130 phases of both runs
 is now checked in Lean (`lean/TailHashLong.lean`, `native_decide`, by Hashlife over the carries): this machine's run reaches the reset with
-X ≈ 3.3·10^24 (about 6·10^49 steps), with no hypothesis. No invariant that excludes the halt in later phases is known The run's own tail makes the machine halt when only the countdown is changed (`Reset 58 T0own` halts, kernel, `lean/NotTailOnly.lean`), so any such invariant must tie the tail to the countdown X.
+X ≈ 3.3·10^24 (about 6·10^49 steps), with no hypothesis, and since 27 December the counter rule of the tail is proved too, which gives **no halt in the first 10^1400 steps of either machine** (`lean/GrayTailRuns.lean`). No invariant that excludes the halt in later phases is known The run's own tail makes the machine halt when only the countdown is changed (`Reset 58 T0own` halts, kernel, `lean/NotTailOnly.lean`), so any such invariant must tie the tail to the countdown X.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -350,8 +350,8 @@ wrong block has to be run cell by cell, with long blocks cut to the same parity;
 
 **Checks.** `py/check_graytail.py`: the same X and the same tail, block for block, as `py/tailhash.py` in phases 1 to
 30 of both runs (one minute; phases 100 and 170 were compared once with a second Python program), and the same result after
-1,000 phases when long blocks are cut at another length. The rule itself was found from the runs and is argued
-above, not proved in Lean.
+1,000 phases when long blocks are cut at another length. The rule was found from the runs; it is proved in Lean
+in the next section.
 
 **The chance of halting falls with X.** The sections below measured 0.3% to 1% per reset in runs whose phase lengths jump
 around, and took from it that the machine probably halts some day. Those runs had X below 4,000, and they also changed the parity of X, which the
@@ -377,6 +377,25 @@ So the earlier reading, a fixed small risk per phase and a halt some day, was wr
 halt after phase 6,800 has a chance below 10^-500, and running further is pointless. What is missing is a proof, and the
 steered runs show what makes that hard: for every size of X some phase lengths do halt, so a proof has to say something
 about the parities of the 3/2 orbit.
+
+## The counter rule in Lean, and no halt in 10^1400 steps (27 December 2026)
+
+`lean/GrayTail.lean` (kernel) proves the rule for every tape beyond the blocks:
+
+- a carry that meets a block with D odd and s = 0 sets s = 1, puts a `10` in front of the next block and turns back (`J_odd`);
+- one that meets D even (at least 2) and s = 1 sets s = 0 and goes on into the next block as the same kind of carry (`J_even`);
+- so n carries of such a block add n to D, flip s n times, and are n/2 carries of the next block (`even_ops`).
+
+The program `go` follows this from block to block. At a block of another kind it runs one carry on the runs of cells with
+the proved simulator of `lean/SymSim.lean`; if that carry does not come back by itself, it is run again from the block before.
+`go_spec` and `phase_spec` prove the program right, with at least 36 j (j - 1) steps in a phase, where j = floor((floor(X/2) - 7) / 2). Evaluated with compiled code
+(`native_decide`, `lean/GrayTailRuns.lean`, 22 minutes for both runs together), 4,000 phases of each run pass:
+
+**neither this machine nor its twin halts in the first 10^1400 steps** (`no_halt_far_own`, `no_halt_far_twin`; the twin on its
+own table).
+
+The Hashlife checker above reached 130 phases. A phase now costs about k additions and 0.2 k simulated carries at phase k.
+Whether every phase passes stays open.
 
 ## Is the tail safe on its own? (22 Nov, heuristic)
 
@@ -520,6 +539,8 @@ which lists the run can reach.
 - `reachF_own40`, `reachF_twin40` (`lean/TailHashRuns.lean`, in CI, 6 s) and `reachF_own130`, `reachF_twin130`
   (`lean/TailHashLong.lean`, by hand): every carry of the first 40 / 130 phases is checked; the runs reach the resets
   with X = 3,335,644,625,007,427,579,461,373 (this machine) and X = 4,321,711,362,379,564,880,782,897 (the twin) at phase 130.
+- `GrayRuns.lean`, `GrayTail.lean` (kernel): the tail as a counter, `even_ops`, `go_spec`, `phase_spec`.
+- `no_halt_far_own`, `no_halt_far_twin` (`lean/GrayTailRuns.lean`, by hand, `native_decide`): no halt in the first 10^1400 steps of either machine.
 
 **Computed (trusted)**:
 - `c/graytail.cpp` (the tail as a Gray-code counter, checked against `py/tailhash.py`): no halt in the first 6,800 phases of
@@ -539,7 +560,7 @@ which lists the run can reach.
 **Heuristic**: that the tail excursions come back as `Good` asks (`py/gen_resetmap.py`); that the tail is not safe by itself, so steered runs with irregular phase lengths halt (`c/perturb.c`, `c/branch.c`); the tail operators (`py/tail_ops.py`), the three record
 patterns, and the 99.99% share of simple sweeps.
 
-**Open**: whether it halts. `GoodN 130` is proved for both runs; the Lean theorem `¬ Halts` is proved only under `∀ k, GoodN k` (`never_halts_own`), that is, if
+**Open**: whether it halts. `GoodN 130` is proved for both runs, and 4,000 phases of each are checked in `lean/GrayTailRuns.lean`; the Lean theorem `¬ Halts` is proved only under `∀ k, GoodN k` (`never_halts_own`), that is, if
 every tail excursion comes back the observed way.
 
 ## Reproduce
@@ -548,6 +569,8 @@ every tail excursion comes back the observed way.
 holdouts/1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---/lean/check.sh
 holdouts/1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---/lean/check_native.sh ResetExcLong.lean   # 36 phases, about an hour per machine
 holdouts/1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---/lean/check_native.sh TailHashLong.lean   # 130 phases by Hashlife, about 12 minutes per machine, 4 GB
+holdouts/1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---/lean/check_native.sh GrayTailRuns.lean   # 10^1400 steps of both machines, 22 minutes
+python3 holdouts/1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---/py/gen_grayruns.py            # rewrites lean/GrayRuns.lean
 python3 holdouts/1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---/py/tailhash.py own 40   # the Python model of the Hashlife checker
 D=holdouts/1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---
 python3 $D/py/gen_rules.py 3e5              # rewrites lean/Rules.lean (a few minutes)
@@ -585,6 +608,7 @@ python3 $D/py/reset_map.py twin3e8.txt       # the countdown map at every reset 
 | `lean/ResetExcRuns.lean`, `lean/ResetExcLong.lean`, `lean/check_native.sh` | the checks of 26 (CI) and 36 (by hand) phases, run as native code |
 | `lean/SymSim.lean`, `lean/TailHash.lean` | the excursion simulator with symbolic counts; Hashlife over the carries of a phase |
 | `lean/TailHashRuns.lean`, `lean/TailHashLong.lean`, `lean/TailHashProgress.lean` | 40 (CI) and 130 (by hand) phases by Hashlife; a phase-by-phase timing run |
+| `lean/GrayRuns.lean`, `lean/GrayTail.lean`, `lean/GrayTailRuns.lean`, `py/gen_grayruns.py` | one carry at one block (generated); many carries as one addition, and the phase program; 4,000 phases of both runs (by hand) |
 | `py/tailhash.py` | the Python model of the Hashlife checker |
 | `c/recp.c`, `c/rec18.c` | direct simulators printing records in P-notation (any start state) / the old notation |
 | `py/accel.py`, `py/run_accel.py` | the carry-skipping run (Hashlife over records on the block macro machine) |

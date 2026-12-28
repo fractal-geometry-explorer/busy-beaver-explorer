@@ -40,7 +40,7 @@ situations, 234 of them exits. In the run all 69 turns occur, and no other situa
 
 ## Status
 
-Open. Lean (`lean/Blank.lean`): the halting configurations, no halt in 10^4 steps (kernel) and 10^7 (`native_decide`). C: no halt in 10^9 steps. Lean (`lean/Rules.lean`, kernel): the shift rules `shiftA` (A over `(1010)^n` leaves `(0101)^n`) and `shiftF` (F over `(0101)^n` leaves `(1010)^n`), for every n and any surrounding tapes. The sweep map is observed, not proved.
+Open. Lean: no halt in 10^13 steps (`lean/LongRun.lean`, `native_decide`). C++: no halt in 1.5·10^15 steps (`c/runmap.cpp`). A halt looks very unlikely: see the last section. `lean/Blank.lean` has the halting configurations. Lean (`lean/Rules.lean`, kernel): the shift rules `shiftA` (A over `(1010)^n` leaves `(0101)^n`) and `shiftF` (F over `(0101)^n` leaves `(1010)^n`), for every n and any surrounding tapes. The sweep map is observed, not proved.
 
 ## Later
 
@@ -117,7 +117,8 @@ Read with the table:
 ## What protects the block at the right end (24 December 2026, night)
 
 `py/budget.py` follows the block between two visits of the right wall (tape ending `N 1 5`). In 1e8 steps there
-are 3,079 visits, and between two of them the block **gains exactly 4 cells and loses 1, 2, 3 or 4**, never more:
+are 3,079 visits, and between two of them the block **gains exactly 4 cells and loses 1, 2, 3 or 4**, never more
+(in longer runs up to 7, see the last section):
 
 | cells lost, in order | visits | N changes by |
 |---|---|---|
@@ -174,7 +175,7 @@ before the gap at the end of a visit. The parity of the runs near the block is t
 
 ## A left part described by cell patterns is not enough either (24 December 2026, later)
 
-- **The bound of four is exact on the real run as far as measured:** `py/budget.py 1e9` gives 21,383 visits, each
+- **The bound of four is exact on the real run for 10^9 steps** (it fails at 2.09·10^9, see the last section): `py/budget.py 1e9` gives 21,383 visits, each
   gaining 4 cells and losing 1 (163 visits), 2 (9,016), 3 (163) or 4 (12,041). The block is 18,737 at the end.
 - **What the real left part never contains** (1,015 visits in 3e7 steps, runs clipped at 9): half of all runs are
   single 1s; two long runs are almost never neighbours (the pairs 4 8, 5 9, 6 8, 6 9, 7 8, 7 9, 8 8, 8 9, 9 8
@@ -358,3 +359,109 @@ Computed, not proved; the machine stays open.
 
       g++ -O3 -march=native -o worst_left_part c/worst_left_part.cpp && ./worst_left_part 80 3e4 55 1500 8     # 1 minute
       python3 py/window_prices.py 8                                                                         # seconds, needs scipy
+
+## The run on lists of numbers, to 10^13 steps in Lean (27 December 2026)
+
+`lean/RunMap.lean` is the table of moves as a program on two lists: the lengths of the runs of 1s left and right of the head, a
+stretch of single 1s as one entry. A visit to the block of N ones then costs a few moves, not N. `next_spec`
+(`lean/RunMapProof.lean`) proves that each move is a run of the machine, and `no_halt_1e13` (`lean/LongRun.lean`, `native_decide`,
+about 9 minutes with `lean/check_long.sh`) that there is **no halt in the first 10^13 steps**. The kernel alone checks 10^6 steps.
+`c/runmap.cpp` is the same program with exact step counts, about 8·10^7 moves a second: no halt in 1.5·10^15 steps.
+
+## A visit can take more than four cells (27 December 2026)
+
+This corrects the bound of four above. In 41,468,800 visits (1.5·10^15 steps) the block, which gains 4 cells a visit, lost
+
+| cells | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|
+| visits | 326,517 | 17,393,325 | 326,449 | 23,419,442 | 43 | 3,023 | 1 |
+
+The first loss of 6 is visit 35,310, at step 2.09·10^9; the earlier counts stopped at 10^9. The block grows by 0.87 cells a visit
+and has 3.6·10^7 cells.
+
+**How likely is a halt?** `./runmap losses K ...` makes one visit on left parts of 150 runs drawn from the real tape, each run by the
+K runs next to it. For K = 1, 1,500,000 visits took 5, 6, 7, 8, 9, 10, 11, 12 and 14 cells 346, 269, 76, 27, 13, 4, 2, 1 and 1 times.
+For K = 2 and 3, 5,000,000 visits took at most 8 cells (6 times). So each further cell is about 2 to 4 times rarer, and if that goes
+on, the block is never used up: below 10^-1,000,000. It is a statement about typical tapes. Rows of `111101011` do take any number
+of cells, so a proof must show that the machine does not build them.
+
+    g++ -O2 -march=native -o runmap holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/c/runmap.cpp
+    ./runmap check 30000000; ./runmap run 60; ./runmap losses 1 200000 20000 7 150
+
+Next: what stands left of the block before the visits that take 6 cells, and how the machine builds it.
+
+## One bound that would settle the machine (27 December 2026)
+
+Count all cells that a left part takes from the block over all later visits together (gains of 4 a visit taken off).
+
+- **What would be enough** (`lean/LossBound.lean`, `lean/LossBoundRun.lean`): `never_halts_of_loss_bound` proves that if a left part of n
+  cells without `00` never takes more than 3n/11 + 1000 cells, the machine never halts from blank tape. The left part may be any
+  tape, so nothing about the real run has to be shown: at step 2.2·10^10 the block has 124,737 cells and the left part 453,692.
+  The ratio is 0.244, 0.268, 0.276 and 0.277 at visits 12,800, 51,200, 204,800 and 819,200, and 0.278 at 1.5·10^15 steps. **The
+  bound (`LossBound`) is not proved.**
+- **What was found** (`c/total_loss.cpp`). All left parts of up to 30 cells: at most 7 cells lost. Repeated words of up to 28 cells
+  (70,959 words): at most 3 cells for each 17 (runs `1 2 3 1 5`, 3k - 1 cells for k copies). Irregular tapes, by random search: 19 from 60
+  (`3 5 3 5 2 2 1 2 6 2 2 3 6 2 1`), 22 from 70 (`4 2 1 3 1 1 1 1 1 1 1 1 2 2 5 2 4 2 3 1 5 2 1`), 32 from 160, 42 from 240. All are
+  within n/4 + 5. The search is weak for long tapes: for 240 cells it only reaches what repeated words of the best kind give.
+- **What failed.** A search that builds the tape as the head reaches it does not get past 24 cells lost: the head first runs down the
+  whole new part and the losses come afterwards, so good beginnings cannot be told from bad ones. An exact rule by an automaton
+  that reads the far part: the far parts of up to 16 cells (1,597) already behave in 538 different ways in front of 300 near
+  parts, and the number grows by about 1.4 a cell.
+
+An earlier section says that a bound in step with the length would not be enough, from losses of 0.3 to 0.4 cells a cell. Those were
+tapes of 20 to 80 cells, where a constant part of about 5 cells counts for much.
+
+    g++ -O2 -march=native -o total_loss holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/c/total_loss.cpp
+    ./total_loss all 24; ./total_loss words 18; ./total_loss ratio 50
+
+Next: prove `LossBound`, or find a family of tapes that takes more than 3 cells in 11.
+
+## Prices from finite automata do not prove the bound either (27 December 2026)
+
+Tried: prove `LossBound` by a weighted automaton. One automaton reads the tape left of the head from its far end, one reads the tape right of
+the head from the block. Each cell has a price of 0 or more given by its automaton state and symbol, and each situation at the head has a
+number. If every move raises the total by no more than the block grows, the largest price bounds the loss per cell of tape. Whether such
+prices exist is a linear program. Moves off the blank left end are left out, so the test is easier than what a proof needs.
+
+- **No prices exist** when both automata remember the last 2 to 7 cells, nor for 14 pairs of growing automata, the last with 213 and 293
+  remembered words of up to 13 and 15 cells and 46,303 situations. The verdicts are exact: for each pair the program finds a combination of moves,
+  counted in whole numbers, that uses up no kind of cell, returns to where it started and still takes cells from the block.
+- **What a finer automaton gains.** The best such combination takes one cell from the block per 16, 18, 18.5, 56, 60.2 and 62.3 moves for 2 to 7 cells,
+  and per 93.7 for the largest pair. The number grows but gives no sign of a limit at which prices appear.
+- **What this does not say.** The combinations live in the finite description. They need not be the run of any tape, and if `LossBound` holds they
+  are not. So the bound may be true; this kind of proof fails for every automaton that remembers no more than the ones tried.
+- 843,826 steps of the real run (up to step 1,200,000, more than 25 cells from the left end and well before the block) use only listed moves.
+
+      python3 py/automaton_prices.py window 6       # 5 s, needs scipy
+      python3 py/automaton_prices.py refine 45      # 1 minute
+
+## Keeping only tapes the machine really makes does not help such prices (27 December 2026)
+
+The search above allows every left part without `00`. A smaller set of tapes that contains the real run allows fewer moves, so prices might
+exist there. Tested from below: `c/real_moves.cpp` records the local moves that the run from blank tape really makes in 10^9 steps, the left
+end included, and `py/real_prices.py` asks for prices that pay for those moves alone. Every set that contains the run allows at least these.
+
+| cells remembered on each side | kinds of move in the run | moves per lost cell |
+|---|---|---|
+| 4 | 972 | 18.0 |
+| 6 | 4,509 | 55.0 |
+| 8 | 19,818 | 63.5 |
+| 9 | 40,959 | 116.4 |
+| 10 | 83,629 | 133.7 |
+| 11 | 167,498 | 174.8 |
+| 6, and parities | 54,085 | 74.9 |
+| 8, and parities | 241,041 | 82.4 |
+
+- **No prices exist in any row**, each time with a combination of moves in whole numbers as the reason. The parities are those of the number of
+  1s and of the number of places where a 0 follows a 1, counted from the far end on the left and from the block on the right.
+- So **no choice of a set of tapes helps** while the price of a cell and the number of a situation depend on this much memory only. The set
+  itself could only help by giving the numbers a longer memory.
+- **A short run misleads.** With 10 cells and only 3·10^8 steps prices do exist (80,415 kinds of move). New kinds of move still turn up at the
+  end of the run of 10^9 steps, so prices found this way for a longer memory would prove nothing by themselves.
+- `LossBound` stays open. The combinations put together moves from different times of the run, so they do not show that the bound is false.
+
+      g++ -O2 -march=native -o real_moves c/real_moves.cpp
+      ./real_moves 9 1e9 moves.txt && python3 py/real_prices.py moves.txt             # 20 s, needs scipy
+      ./real_moves 6 1e9 moves.txt parity && python3 py/real_prices.py moves.txt      # 20 s
+
+Next: a price that depends on more than the cells near by, for example on how often the head still has to pass a place.

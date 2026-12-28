@@ -1,0 +1,16 @@
+import Long
+
+/-! A place on the run from blank tape: `visits9` table visits after the one before.  Found by `c/parts.cpp`, written by `py/parts.py`,
+checked by `Part9.lean`. -/
+
+namespace H180739
+
+open TM
+
+def visits9 : Nat := 62530306048
+
+def place9 : BlockTable.X :=
+  ⟨BlockTable.unpack 16 162 0xb4d24aaab54dad2aaaaab54aaaaa554ab555aaaa4aaaaaad4aaaaaab4aaaad4b4aaaaaadaaaaaad4aaaa54d4aaabd554aaaaaaaad4aaaaaab4aaaaaa4aaaaaabaaaaad54aaaaaaaad4aaaaaa52aaaaadaaaa554aaab5aaaad554aaaa534aaaad5554aab52aaaab4dd2aaaab4d2aaaaaa52aab555aaaa4aaab555aaaad4aaaaaad2aaaab4aaaab4aaaaaab4aaaaaad4aaaaaad2aaaab44aaaab55aaaab4aaaaaad5344aaaad53d4b452aaad532aaad535b4aaaaaad54aaaaa52aaaab5aaaad552aaaab12ab4aaaad4b52aaaaab52aaaaab54a4aaaaad54b4aaad54aaaaad5aaaaaab44aaaaab5ad2a2caa2acbd555aaaa54aaaab5ad555554aaad5aaaaaadab54aaaa554aaaadd2aacb2aaad25554aaad5355aad52aaaad555aaaab552aaab55552aa5555ad55aaaa56aa5555b555552ab5555552ad554aaa2d55d555552ab5555552eaad,
+   BlockTable.unpack 16 35 0x156aaaa556aa95555aa9556aaaa556aaaa95556aaaa95556aa9555555aa5556a9555aab56aab555aaa556aaa955aaa9555aaaa55556aaaaaaaaaaaa5556ab556aa95555aaaa5, 9, 9000676787061⟩
+
+end H180739

@@ -12,20 +12,20 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and now exactly a question about an explicit map.</b> Lean proves no halt in the first 10<sup>330,000</sup> steps (<code>no_halt_long</code>, <code>native_decide</code>: the proved map makes the tape that wide, and a wide tape takes as many steps to write). At every visit of the left end the tape is a list of blocks <code>a<sup>x0</sup> 110 a<sup>x1</sup> 110 &hellip;</code> (<code>a = 01</code>). A round halves blocks from the left as long as a carry survives and pours the halves into the blocks on the right: a single block x becomes (3x+5)/2 when odd and [x/2&minus;1, 0, x] when even, an odd first block x0 becomes (x0&minus;3)/2. Lean proves every phase of the round for every size and the halts-iff (kernel, <code>lean/Map.lean</code>): the machine halts from blank tape if and only if the orbit of the phase map from A [7] stops, which happens exactly when a first block of 1 appears (away from a few small shapes the map steps raw, which the orbit has not met), i.e. when a run of odd rounds starts with x0+3 a power of two. The proved map ran 6,934,011 rounds on the GMP engine (numbers of 2,183,637 bits) without a halt.",
+  "<b>The question is open, and now exactly a question about an explicit map.</b> Lean proves no halt in the first 10<sup>50,000,000</sup> steps (<code>no_halt_walk</code>, <code>native_decide</code>: the proved map makes the tape that wide, and a wide tape takes as many steps to write). At every visit of the left end the tape is a list of blocks <code>a<sup>x0</sup> 110 a<sup>x1</sup> 110 &hellip;</code> (<code>a = 01</code>). A round halves blocks from the left as long as a carry survives and pours the halves into the blocks on the right: a single block x becomes (3x+5)/2 when odd and [x/2&minus;1, 0, x] when even, an odd first block x0 becomes (x0&minus;3)/2. Lean proves every phase of the round for every size and the halts-iff (kernel, <code>lean/Map.lean</code>): the machine halts from blank tape if and only if the orbit of the phase map from A [7] stops, which happens exactly when a first block of 1 appears (away from a few small shapes the map steps raw, which the orbit has not met), i.e. when a run of odd rounds starts with x0+3 a power of two. The proved map ran 6,934,011 rounds on the GMP engine (numbers of 2,183,637 bits) without a halt.",
   "<b>Halting starts are rare, and that is proved.</b> Of the single blocks a below 2<sup>1,000,000</sup>, fewer than one in 10<sup>108,000</sup> halts within 160,000 phases, about 22,000 rounds (Lean, kernel). Whether the real start a = 7 is one of the rare ones stays unknown."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": -657000,
-  "p_ever": "about 10^-657,000",
+  "asof": "27 December 2026",
+  "log10_p_ever": -50000000,
+  "p_ever": "about 10^-50,000,000 (heuristic)",
   "p_hunt": "negligible",
   "outlook": "negligible",
   "route": "proof",
   "target": "power",
   "model": "By the proved halts-iff, the machine halts exactly when a run of odd rounds starts with x0+3 a power of two (or a single block [4] occurs); for a random n-bit x0 that is about 2^-n per run, and x0 has about as many bits as the largest block, which grows 0.31 bits per round.",
   "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible. Lean bounds the number of single blocks A [a] that halt within R + 1 phases by 16^(R + 1) (few, lean/Few.lean); that the start 7 is typical is not proved.",
-  "basis": "Status claims 'The round map and the halts-iff' (Lean) and 'Halting would need an exact power of two'; README: 6,934,011 rounds to numbers of 2,183,637 bits. Own check with py/roundmap.py over 200,000 rounds: the smallest x0+3 at the start of an odd run in each 10,000 rounds is within a few bits of the largest block. So the next chance is about 2^-2,180,000, about 10^-657,000, and later ones are smaller.",
+  "basis": "Same model at the size reached in lean/WalkRun.lean: the tape is more than 10^50,000,000 cells wide there, so the largest block has about 1.66e8 bits, if x0+3 at the start of an odd run stays about as long as the largest block. That was measured only over the first 200,000 rounds (py/roundmap.py: within a few bits in each 10,000 rounds).",
   "confidence": "medium"
  },
  "claims": [
@@ -82,6 +82,12 @@
    "title": "The round map and the halts-iff",
    "text": "Every phase of a round is proved for every size: the round start by the parity of the first block, the carry sweeping through each block (even blocks, blocks 0, 2 and 3, an odd block that stops it, the borrow across a patch with no b, the mode after an empty block), the stopped sweep, the drains of a whole group of b's (one trip proved by induction over the blocks for any number of them, then iterated), and the return to the left end. Shapes no rule covers are stepped one machine step at a time, so no invariant is assumed: the machine halts from blank tape if and only if the orbit of <code>next</code> from A [7] (reached at step 120) stops. Axioms: propext, Classical.choice, Quot.sound.",
    "where": "<code>halts_iff</code>, <code>lean/Map.lean</code> (with <code>lean/MapTrip.lean</code>, <code>lean/MapRules.lean</code>)"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>50,000,000</sup> steps",
+   "text": "The proved phase map, many steps at once. A step only looks at the last binary digit of a block and at whether blocks are small. So all blocks are kept as m n + b with one common number n whose digits are read from the end, and its last digits decide many steps together. Followed until the last 1 of the tape is more than 10<sup>50,000,000</sup> cells out, and writing it takes at least as many steps. Compiled code, 14 minutes. It says nothing about later steps.",
+   "where": "<code>no_halt_walk</code>, <code>lean/WalkRun.lean</code> (<code>lean/check_walk.sh</code>); <code>far_sound</code>, <code>lean/Walk.lean</code>; <code>tools/lean/TM/CommonWalk.lean</code>"
   },
   {
    "level": "native",
@@ -155,6 +161,7 @@
   "holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check.sh",
   "holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check_big.sh      # 10^200 steps, about 2 minutes",
   "holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check_long.sh      # 2.5·10^7 map steps: no halt in 10^330000 steps (compiled, about 15 minutes)",
+  "holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check_walk.sh      # no halt in 10^50,000,000 steps (compiled, 14 minutes)",
   "python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/maprules.py > holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/MapRules.lean",
   "python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/run.py 1e100 > /tmp/rounds.txt",
   "python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/rounds.py /tmp/rounds.txt",
@@ -170,8 +177,8 @@
   "facts": [
    {
     "level": "native",
-    "value": "10<sup>330,000</sup> steps",
-    "text": "No halt, proved in Lean: the proved map makes the tape that wide, and writing it takes that many steps."
+    "value": "10<sup>50,000,000</sup> steps",
+    "text": "No halt, proved in Lean: the proved map, many steps at once, makes the tape that wide (compiled evaluation)."
    },
    {
     "level": "trusted",
@@ -262,6 +269,6 @@
    }
   ]
  },
- "summary": "The tape is a list of blocks a^x; each round halves blocks from the left with a carry and pours the halves to the right (a single block x goes to (3x+5)/2 when odd). Lean proves the phase map, no halt in 10^330000 steps (tape width), and the halts-iff: it halts iff the orbit from A [7] stops, i.e. a first block reaches 1 (x0+3 a power of two at the start of a run of odd rounds). No halt in 6,934,011 rounds of the proved map (GMP engine). Accelerated run: no halt in 6.66e13189 steps.",
+ "summary": "The tape is a list of blocks a^x; each round halves blocks from the left with a carry and pours the halves to the right (a single block x goes to (3x+5)/2 when odd). Lean proves the phase map, no halt in 10^50,000,000 steps (tape width, many map steps at once), and the halts-iff: it halts iff the orbit from A [7] stops, i.e. a first block reaches 1 (x0+3 a power of two at the start of a run of odd rounds). No halt in 6,934,011 rounds of the proved map (GMP engine). Accelerated run: no halt in 6.66e13189 steps.",
  "decision": "open"
 }

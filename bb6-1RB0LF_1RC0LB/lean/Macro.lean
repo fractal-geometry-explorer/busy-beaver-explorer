@@ -123,9 +123,10 @@ theorem unit_cross (m : Nat) (L R : Tape) :
   exact steps_seq trans (gap2 L _) h₂
 
 /-- The leftward run after a pass that ended at a gap of 4 or more cells: E turns, A sweeps the last block into a
-segment, A fills the 0 before it, B erases the block before that and stops on the 0 below it. -/
+segment, A fills the 0 before it, B erases the block before that and stops on the 0 below it.  The step counts here and below are lower bounds, for `Stacks.lean`. -/
 theorem end_big (u m : Nat) (L Q : Tape) :
-    ∃ n, steps n ⟨rep u [true, true] (cons false L), app [false, true] (rep m [false, true] (app [false, false, false, false] Q)), .C⟩ =
+    ∃ n, 4 * m + 2 * u + 13 ≤ n ∧
+      steps n ⟨rep u [true, true] (cons false L), app [false, true] (rep m [false, true] (app [false, false, false, false] Q)), .C⟩ =
       some ⟨L, rep (u + 3) [false, false] (cons true (rep m [false, true] Q)), .B⟩ := by
   have e₁ : app [false, true] (rep m [false, true] (app [false, false, false, false] Q)) =
       app [false, true, false] (rep m [true, false] (app [false, false, false] Q)) := by
@@ -153,12 +154,13 @@ theorem end_big (u m : Nat) (L Q : Tape) :
     rw [← rep_double, ← rep_rotate m [true] [false, true] [true, false] rfl, rep_app_comm]
     rfl
   rw [e₇] at h₇
-  exact ⟨_, steps_seq trans (steps_seq trans (steps_seq trans (steps_seq trans (steps_seq trans (steps_seq trans h₁ h₂) h₃) h₄) h₅) h₆) h₇⟩
+  exact ⟨_, by omega, steps_seq trans (steps_seq trans (steps_seq trans (steps_seq trans (steps_seq trans (steps_seq trans h₁ h₂) h₃) h₄) h₅) h₆) h₇⟩
 
 /-- The leftward run after a pass that ended at two 1s side by side, after a gap of 1 cell: B erases the last block
 and stops on the 0 below it. -/
 theorem end_double (u m : Nat) (L Z : Tape) :
-    ∃ n, steps n ⟨rep u [true, true] (cons false L), app [false, true] (rep (m + 1) [false, true] (cons true Z)), .C⟩ =
+    ∃ n, 4 * m + 6 ≤ n ∧
+      steps n ⟨rep u [true, true] (cons false L), app [false, true] (rep (m + 1) [false, true] (cons true Z)), .C⟩ =
       some ⟨rep (u + 1) [true, true] (cons false L), cons false (cons false (rep (m * 2) [false] (app [false] Z))), .B⟩ := by
   have e₁ : app [false, true] (rep (m + 1) [false, true] (cons true Z)) =
       app [false, true, false] (rep m [true, false] (app [true, true] Z)) := by
@@ -174,7 +176,7 @@ theorem end_double (u m : Nat) (L Z : Tape) :
   rw [← rep_double true m] at h₄
   have h₅ : steps 1 ⟨app [false, true, true] Lc, app [true] (rep (m * 2) [false] (app [false] Z)), .B⟩ =
       some ⟨app [true, true] Lc, cons false (cons false (rep (m * 2) [false] (app [false] Z))), .B⟩ := rfl
-  exact ⟨_, steps_seq trans (steps_seq trans (steps_seq trans (steps_seq trans h₁ h₂) h₃) h₄) h₅⟩
+  exact ⟨_, by omega, steps_seq trans (steps_seq trans (steps_seq trans (steps_seq trans h₁ h₂) h₃) h₄) h₅⟩
 
 /-- The gap of `2h + 2` cells after an erase: `0 0 0^(2m) 0 (0 1) …` is a gap of `2m + 4` cells. -/
 theorem double_gap (m m' : Nat) (W : Tape) :
@@ -188,7 +190,7 @@ theorem double_gap (m m' : Nat) (W : Tape) :
 /-- The pass from B: B fills the first cell of its gap, C, D and E three more, and A sweeps the whole block left of
 them, which ends at the 0 below it, where F starts the next pass. -/
 theorem b_pass (a : Nat) (L Q : Tape) :
-    ∃ n, steps n ⟨rep a [true, true] (cons false L), app [false, false, false, false] Q, .B⟩ =
+    ∃ n, 2 * a + 7 ≤ n ∧ steps n ⟨rep a [true, true] (cons false L), app [false, false, false, false] Q, .B⟩ =
       some ⟨L, rep 1 [false, false] (cons true (rep (a + 1) [false, true] Q)), .F⟩ := by
   have h₁ := start_B (rep a [true, true] (cons false L)) (app [false, false, false] Q)
   have h₂ := gapBig (app [true] (rep a [true, true] (cons false L))) Q
@@ -198,7 +200,7 @@ theorem b_pass (a : Nat) (L Q : Tape) :
   have h₄ : steps 1 ⟨cons false L, app [true] (rep (a + 1) [true, false] (app [true] Q)), .A⟩ =
       some ⟨L, rep 1 [false, false] (cons true (rep (a + 1) [false, true] Q)), .F⟩ := by
     rw [e]; rfl
-  exact ⟨_, steps_seq trans (steps_seq trans (steps_seq trans h₁ h₂) h₃) h₄⟩
+  exact ⟨_, by omega, steps_seq trans (steps_seq trans (steps_seq trans h₁ h₂) h₃) h₄⟩
 
 /-! ## Soundness -/
 
@@ -215,7 +217,7 @@ theorem fscan_sound (ws : List (Nat × Nat)) :
     subst h
     have e : encW [] mt = rep mt [false, true] (app [false, false, false, false] blank) := by
       rw [app_false_blank _ (by decide)]; rfl
-    obtain ⟨n, hn⟩ := end_big u mt (encL S) blank
+    obtain ⟨n, -, hn⟩ := end_big u mt (encL S) blank
     refine ⟨n, ?_⟩
     simp only [cscan, e]
     rw [hn]
@@ -235,7 +237,7 @@ theorem fscan_sound (ws : List (Nat × Nat)) :
       · simp only [g2, ite_true, Option.some.injEq] at h
         subst h
         obtain ⟨g', rfl⟩ : ∃ g', g = g' + 2 := ⟨g - 2, by omega⟩
-        obtain ⟨n, hn⟩ := end_big u m (encL S) (rep g' [false, false] (cons true (encW ws mt)))
+        obtain ⟨n, -, hn⟩ := end_big u m (encL S) (rep g' [false, false] (cons true (encW ws mt)))
         exact ⟨n, hn⟩
       · have g0 : g = 0 := by omega
         subst g0
@@ -244,7 +246,7 @@ theorem fscan_sound (ws : List (Nat × Nat)) :
         · simp [m0] at h
         simp only [m0, ite_false] at h
         obtain ⟨m₁, rfl⟩ : ∃ m₁, m = m₁ + 1 := ⟨m - 1, by omega⟩
-        obtain ⟨n, hn⟩ := end_double u m₁ (encL S) (encW ws mt)
+        obtain ⟨n, -, hn⟩ := end_double u m₁ (encL S) (encW ws mt)
         refine ⟨n, ?_⟩
         show steps n ⟨rep u [true, true] (cons false (encL S)), app [false, true] (rep (m₁ + 1) [false, true] (cons true (encW ws mt))), .C⟩ = _
         rw [hn]
@@ -290,7 +292,7 @@ theorem mstep_sound (M M' : MC) (h : mstep M = some M') : ∃ n, 0 < n ∧ steps
     | nil =>
       simp only [mstep, Nat.add_one_ne_zero, ite_false, Option.some.injEq] at h
       subst h
-      obtain ⟨n, hn⟩ := b_pass 0 blank (rep k [false, false] (cons true (encW ws mt)))
+      obtain ⟨n, -, hn⟩ := b_pass 0 blank (rep k [false, false] (cons true (encW ws mt)))
       refine ⟨n, ?_, ?_⟩
       · rcases n with _ | n
         · simp at hn
@@ -301,7 +303,7 @@ theorem mstep_sound (M M' : MC) (h : mstep M = some M') : ∃ n, 0 < n ∧ steps
     | cons j S =>
       simp only [mstep, Nat.add_one_ne_zero, ite_false, Option.some.injEq] at h
       subst h
-      obtain ⟨n, hn⟩ := b_pass (j + 1) (encL S) (rep k [false, false] (cons true (encW ws mt)))
+      obtain ⟨n, -, hn⟩ := b_pass (j + 1) (encL S) (rep k [false, false] (cons true (encW ws mt)))
       refine ⟨n, ?_, ?_⟩
       · rcases n with _ | n
         · simp at hn
@@ -315,7 +317,7 @@ theorem mstep_sound (M M' : MC) (h : mstep M = some M') : ∃ n, 0 < n ∧ steps
     | nil =>
       simp only [mstep, Option.some.injEq] at h
       subst h
-      obtain ⟨n, hn⟩ := b_pass 0 blank blank
+      obtain ⟨n, -, hn⟩ := b_pass 0 blank blank
       refine ⟨n, ?_, ?_⟩
       · rcases n with _ | n
         · simp at hn
@@ -327,7 +329,7 @@ theorem mstep_sound (M M' : MC) (h : mstep M = some M') : ∃ n, 0 < n ∧ steps
     | cons j S =>
       simp only [mstep, Option.some.injEq] at h
       subst h
-      obtain ⟨n, hn⟩ := b_pass (j + 1) (encL S) blank
+      obtain ⟨n, -, hn⟩ := b_pass (j + 1) (encL S) blank
       refine ⟨n, ?_, ?_⟩
       · rcases n with _ | n
         · simp at hn

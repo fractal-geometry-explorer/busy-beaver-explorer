@@ -208,13 +208,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>How random tapes of this kind end</h3>
-        <p>4,500 random tapes <code>a^x 0 a^y D&gt; 0 a^11</code> with x, y between 300 and 2,299, followed for 20,000 frames: 10 halt, 539 run for ever and 3,951 are still open. Many starts run together, so these are only 4 different halts and 16 different endless runs. In all 4 halts the last frames are the match of the Lean theorem. The endless runs seen begin at a match with nothing behind it, or with one more run behind it that is used up exactly as well.</p>
-        <p class="where"><code>./rounds ends 0 4500 20000</code>, <code>c/rounds.cpp</code></p>
+        <p>4,500 random tapes <code>a^x 0 a^y D&gt; 0 a^11</code> with x, y between 300 and 2,299, followed for 20,000 frames: 10 halt, 539 run for ever and 3,951 are still open. Many starts run together, so these are only 4 different halts and 16 different endless runs. In all 4 halts the last frames are the match of the Lean theorem. The endless runs seen begin at a match with nothing behind it, or with one more run behind it that is used up exactly as well. Longer runs match far less often. Tapes <code>a^p D&gt; 0 a^11</code>, followed until they are ten times as long, end in 14% of cases for p from 1,000 to 2,000, in 0.3% from 10<sup>4</sup>, in 0.01% from 10<sup>5</sup> (2 of 18,000) and in none of 800 from 10<sup>6</sup>.</p>
+        <p class="where"><code>./rounds ends 0 4500 20000</code>, <code>./rounds odds 10000 10000 10 11</code>, <code>c/rounds.cpp</code></p>
       </div>
       <div class="card">
         <h3>Neither end is met from blank tape so far</h3>
-        <p>A simulator on block lengths follows the run from blank tape through 26,045,991,512 frames <code>L a^p D&gt; 0 a^r R</code>, to a tape with 53,738,104,949 pairs, without a match. For 26,012,398,766 of them (99.87%) the next frame comes from a rule proved in Lean, for the others from the simulator's own steps. It was compared with the plain machine, cell for cell, up to frame 2,007 (3&middot;10<sup>9</sup> steps; a whole chain from <code>a^11</code> counts as one).</p>
-        <p class="where"><code>./rounds run 3600 26045991512</code>, <code>./rounds check 3000000000</code>, <code>c/rounds.cpp</code></p>
+        <p>A simulator on block lengths follows the run from blank tape through 26,045,991,512 frames <code>L a^p D&gt; 0 a^r R</code>, to a tape with 53,738,104,949 pairs, without a match. That run used only the first rules. With all rules proved in Lean, a run of 768,540,672 frames needs the simulator's own steps for 51 of them. It was compared with the plain machine, cell for cell, up to frame 2,007 (3&middot;10<sup>9</sup> steps; a whole chain from <code>a^11</code> counts as one).</p>
+        <p class="where"><code>./rounds run 100</code>, <code>./rounds check 3000000000</code>, <code>c/rounds.cpp</code></p>
       </div>
       <div class="card">
         <h3>Jumping over equal rounds does not reach much further</h3>
@@ -258,8 +258,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/lean/check.sh
 holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/lean/check_long.sh      # 10^27 steps, about 7 minutes, needs leanc beside lean
 g++ -O2 -std=c++17 -o rounds holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/c/rounds.cpp &amp;&amp; ./rounds check 1000000000   # a few seconds
-./rounds ends 0 4500 20000    # 2.5 minutes
-./rounds run 3600 26045991512   # 10 minutes
+./rounds ends 0 4500 20000    # 35 seconds
+./rounds odds 10000 10000 10 11    # 40 seconds
+./rounds run 100
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC 1000000000
 python3 holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/py/chains.py 1000000000
 python3 holdouts/1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/py/ends.py 1000000000

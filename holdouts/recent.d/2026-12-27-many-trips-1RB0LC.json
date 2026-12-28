@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "A million round trips at once: no halt in 10^17 steps",
+ "text": "One round trip of this machine's head replaces the word on the tape by its running XOR. Lean now proves, for every tape of this shape, that many round trips can be done as one operation, by running a short tape in which long pieces are replaced by their XOR. Run that way, the machine does not halt in the first 10^17 steps; the bound proved before was 10^12. Whether it ever halts is still open.",
+ "rests": "The method: Lean, kernel only. The run: Lean with native_decide.",
+ "machines": [
+  "1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD"
+ ]
+}

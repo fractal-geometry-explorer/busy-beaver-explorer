@@ -474,6 +474,25 @@ So, on pieces of I0, a turn is now a map on lists that uses only the bulk sweeps
 python3 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/emodel.py /tmp/macro /tmp/arrivals.txt 40000 4   # 5 s
 ```
 
+## Lists of allowed pieces of any length can halt (27 December 2026)
+
+`c/longhalts.c`. This sets a limit to proofs of the form "the tape is always a list of allowed pieces".
+
+Take the tape
+
+`(8, 8) (2, 6) (8, 3) (6, 7) (10, 5) (2, 5)^n (2, 7) (14, 10) 1 00 10 1 B>`
+
+on blank cells. Every piece is of the bulk kind I0, the first piece is of a kind that the run also has at its left end, and the ending occurs in the run. The machine halts on it at the left end, during the first turn, after exactly 4299 + 524 n + 60 n^2 steps. This was checked for every n from 0 to 400 (computed, not proved for all n).
+
+- **Why.** On suitable lists one trip to the left and back folds everything into a single piece. From `(6, 8) ((2, 5) (2, 5))^n` the machine comes back with the single piece (12 n + 12, 8 n + 9) for n = 1, 2, 3. Of the 3,249 lists `(6, 8) (P Q)^10` with P and Q in I0, a at most 16 and k at most 10, 175 come back with fewer than 6 pieces. The single block left over can then have the length 3 mod 4 with 00 on its left that halts.
+- **What it rules out.** A closed set of tapes that contains every list of allowed pieces, does not exist. The same holds for every such list with at least N pieces, up to N = 407, and for every N if the pattern goes on. A proof has to use which lists the run really makes.
+- **How rare it is.** Of 4,000 random lists of allowed pieces (first piece as in the run), this many halted within 3 turns: 564 with 1 piece, 284 with 2, 181 with 3, 97 with 4, 26 with 6 and 7 with 9. The tape of the run has thousands of pieces.
+- **What was tried.** A closure search kept the last 1 to 4 pieces on the left of the head (sizes cut off, with flags for pieces further left that are not allowed) and followed the right side exactly as a stack. Every setting that finished reached a halt, and those with the flags did so at the left end. With 3 or 4 pieces the search ran out of memory first.
+
+```sh
+gcc -O2 -o /tmp/longhalts holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/longhalts.c && /tmp/longhalts 400   # 8 s
+```
+
 ## First look
 
 Growth class **sqrt/sqrt** (left: sqrt, exponent 0.501; right: sqrt,

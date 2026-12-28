@@ -91,6 +91,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       <p><b>The question is open, but the machine almost surely never halts.</b> The run was followed through 6,800 phases of its 3/2 map, about 10<sup>2,390</sup> steps, without a halt, and the chance of halting in a phase falls so fast with the size that less than 10<sup>-500</sup> is left for all later phases together (measured, not proved). The two basic counter increments (lowest digit 0, and lowest digits 1 then 0) are proved in Lean for all block lengths (kernel). The general increment rule matches all 2,282 clean increments of the first 3·10<sup>7</sup> steps, and the C simulator runs 2·10<sup>11</sup> steps without a halt. Carries into the higher separators, the reservoir refills and the <code>1100</code> region are not yet rules.</p>
       <p><b>One counter, two starts</b> (21 November): this machine is the table of <code>1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---</code> started in state D, proved in Lean, and that folder&rsquo;s exact block macro machine reproduces its run; the reset map and the tail operators found there hold here too, so it is open for the same reason.</p>
       <p><b>Phase by phase</b> (24 November): every carry of the first 130 phases of this run is checked in Lean (<code>TailHashLong.lean</code> in the twin's folder, carries skipped 2<sup>j</sup> at a time by proved transforms), so the 3/2 reset map holds there with no assumption, up to X = 4,321,711,362,379,564,880,782,897.</p>
+      <p><b>No halt in the first 10<sup>1400</sup> steps</b> (27 December): the tail is a counter, many carries are one addition, and that is proved in Lean (<code>GrayTail.lean</code> in the twin's folder); 4,000 phases evaluated with compiled code.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -148,6 +149,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---/lean/ResetMap.lean</code></p>
       </div>
       <div class="card">
+        <h3>The tail is a counter: many carries are one addition</h3>
+        <p>For every tape beyond: a carry sets the end cell of an odd block (10)<sup>D</sup> 0 to 1, adds one 10 to the next block and turns; on an even block (10)<sup>D</sup> 1 with D &ge; 2 it sets the end cell to 0 and goes on into the next block as the same kind of carry. So n carries of such a block are one addition there and half as many carries of the next block.</p>
+        <p class="where"><code>J_odd</code>, <code>J_even</code>, <code>even_ops</code>, <code>go_spec</code>, <code>holdouts/1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---/lean/GrayTail.lean</code></p>
+      </div>
+      <div class="card">
         <h3>Its own tail halts with another countdown</h3>
         <p>The tail <code>T0twin</code> of the reset this machine's run reaches (this table started in D, <code>Reset 52 T0twin</code> after 14,638 steps) makes the machine halt when the countdown 52 is replaced by 55 (<code>halts_twin55</code>, at step 81,817); direct runs find 76 such values of X in 36 &hellip; 600. So <code>Good</code> in every phase cannot follow from a property of the tail alone. The carry signatures also do not stay bounded (7,413 by phase 60).</p>
         <p class="where"><code>holdouts/1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---/lean/NotTailOnly.lean</code></p>
@@ -161,11 +167,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>15</sup> steps</h3>
-        <p>A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
-      </div>
-      <div class="card">
         <h3>The reset map without hypotheses: 36 phases</h3>
         <p>Every carry into the tail of the first 36 phases of this machine's run is checked in Lean by a simulator proved for every tape on the left, so the reset map of the twin's folder holds there with no hypothesis: the run reaches the reset with X = 121,081,390 without a halt (<code>reach_twin_phases36</code>; 26 phases, X = 2,099,734, in CI: <code>reach_twin_phases</code>).</p>
         <p class="where"><code>holdouts/1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---/lean/ResetExcLong.lean</code>, <code>ResetExcRuns.lean</code></p>
@@ -174,6 +175,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The reset map without hypotheses: 130 phases</h3>
         <p>Every carry of the first 130 phases of this run is checked in Lean, the carries 2<sup>j</sup> at a time by transforms proved for every tail of their family (<code>cOrbitF_spec</code>): the run reaches the reset with X = 4,321,711,362,379,564,880,782,897 without a halt (<code>reachF_twin130</code>; about 9&middot;10<sup>49</sup> steps by the growth per phase, an estimate). 40 phases are in CI (<code>reachF_twin40</code>).</p>
         <p class="where"><code>holdouts/1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---/lean/TailHashLong.lean</code>, <code>TailHashRuns.lean</code>, <code>TailHash.lean</code>, <code>SymSim.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>1400</sup> steps</h3>
+        <p>4,000 phases, the carries by the counter rule; at the few blocks where the rule does not hold, one carry at a time on runs of cells with a proved simulator. Compiled code, 22 minutes for this machine and its twin together. The bound counts only the last phase.</p>
+        <p class="where"><code>no_halt_far_twin</code>, <code>holdouts/1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---/lean/GrayTailRuns.lean</code>, by <code>check_native.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -262,6 +268,7 @@ holdouts/1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---/lean/check.sh
 python3 holdouts/1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---/py/gen_rules.py
 python3 holdouts/1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---/py/check_increments.py 30000000
 holdouts/1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---/lean/check.sh      # the twin bridge and crossing rules
+holdouts/1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---/lean/check_native.sh GrayTailRuns.lean      # no halt in 10^1400 steps, both machines, about 22 minutes
 python3 holdouts/1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---/py/twin.py twin3e8.txt      # recp ... D output</code></pre>
   </section>
   <footer>

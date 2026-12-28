@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves that, read in pairs, the tape at each turn is a binary word and one round trip of the head is one <i>XOR sweep</i> of it: find the rightmost <code>00</code>, flip the letter left of it, replace every letter right of it by the XOR of itself and its right neighbour, append <code>11</code> (<code>mstep_ok</code>). A halt needs a <code>00</code> only at the very left end. The block of <code>111110</code> words enters the sweep only through its length mod 3 (<code>zone_step</code>), so Lean drops it: the machine halts from blank tape <i>iff</i> the <i>zone orbit</i> halts (<code>halts_iff_zone</code>), and compiled evaluation runs that orbit through the first 1.7&middot;10<sup>15</sup> steps without a halt. Since the last arrival the tape holds a new zone, a stranded block of 8,397 letters and the old zone at the left end. By the Lean lemmas the old zone moves only when a sweep gets through the new zone, and for as long as the block lasts it then moves exactly as it would alone: run alone it first lets a sweep through, a reset, at its tick 9,947. The disturbance from the new zone spreads about two cells per pass, not one, so the block shields the old zone for only about 4,600 passes, not 8,397 (extrapolated from the first 156 cells), and what the old zone does once it is reached is open. In 3&middot;10<sup>10</sup> sweeps from zone step 3&middot;10<sup>7</sup> only 23 sweeps got through (about 7 per factor of 10). Run a whole period at a time (<code>lean/Window.lean</code>), the cascade gives <b>no halt in the first 1.5&middot;10<sup>39</sup> steps</b> (compiled evaluation, <code>lean/WindowRun.lean</code>), and the C engine runs it for 3&middot;2<sup>77</sup> sweeps without a halt or a reset.</p>
+      <p><b>The question is open.</b> Lean proves that, read in pairs, the tape at each turn is a binary word and one round trip of the head is one <i>XOR sweep</i> of it: find the rightmost <code>00</code>, flip the letter left of it, replace every letter right of it by the XOR of itself and its right neighbour, append <code>11</code> (<code>mstep_ok</code>). A halt needs a <code>00</code> only at the very left end. The block of <code>111110</code> words enters the sweep only through its length mod 3 (<code>zone_step</code>), so Lean drops it: the machine halts from blank tape <i>iff</i> the <i>zone orbit</i> halts (<code>halts_iff_zone</code>), and compiled evaluation runs that orbit through the first 1.7&middot;10<sup>15</sup> steps without a halt. Since the last arrival the tape holds a new zone, a stranded block of 8,397 letters and the old zone at the left end. By the Lean lemmas the old zone moves only when a sweep gets through the new zone, and for as long as the block lasts it then moves exactly as it would alone: run alone it first lets a sweep through, a reset, at its tick 9,947. The disturbance from the new zone spreads about two cells per pass, not one, so the block shields the old zone for only about 4,600 passes, not 8,397 (extrapolated from the first 156 cells), and what the old zone does once it is reached is open. In 3&middot;10<sup>10</sup> sweeps from zone step 3&middot;10<sup>7</sup> only 23 sweeps got through (about 7 per factor of 10). Run a whole period at a time (<code>lean/Window.lean</code>), the cascade gives <b>no halt in the first 2.7&middot;10<sup>55</sup> steps</b> (compiled evaluation, <code>lean/PackedRun.lean</code>), which is 3&middot;2<sup>90</sup> sweeps without a halt or a reset.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -180,6 +180,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A cell is back to its bit after a list of events or after two copies of it, so the events that enter cell m during the first 3&middot;2<sup>d</sup> sweeps can be built cell by cell (one or two passes each, d the number of cells that needed two). Run through the rest of the word, they give every event that leaves it in that window.</p>
         <p class="where"><code>wfold_run</code>, <code>window_quiet</code>, <code>window_of_check</code>, <code>lean/Window.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Eight cells and four events at a time</h3>
+        <p>Four events are packed into a byte, and a table does eight cells at once. The check compares every entry of the table and every case of the packing with the definitions, and the theorem uses only that this succeeded. The last stream may be fed to the rest of the word several times, which lengthens the window without storing more.</p>
+        <p class="where"><code>stage_ok</code>, <code>drains_ok</code>, <code>packed_quiet</code>, <code>lean/PackedWindow.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -202,6 +207,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 1.5&middot;10<sup>39</sup> steps</h3>
         <p>At zone step 3&middot;10<sup>7</sup>, the word cut after 135 cells has a window of 3&middot;2<sup>63</sup> sweeps and nothing leaves the word in it: no halt and no reset. Every sweep takes at least 4n steps, n the block count.</p>
         <p class="where"><code>window_runs</code>, <code>blank_runs_window</code>, <code>lean/WindowRun.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 2.7&middot;10<sup>55</sup> steps</h3>
+        <p>At zone step 3&middot;10<sup>6</sup>, the word cut after 184 cells and fed 8 rounds: nothing leaves the word in the next 3&middot;2<sup>90</sup> sweeps, so no halt and no reset.</p>
+        <p class="where"><code>packed_runs</code>, <code>blank_runs_packed</code>, <code>lean/PackedRun.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -259,7 +269,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 holdouts/1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA/lean/check.sh
 gcc -O2 -o snap holdouts/1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA/c/snap.c &amp;&amp; ./snap 1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA 1e8 2e8 1e9
 gcc -O2 -o reduced holdouts/1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA/c/reduced.c &amp;&amp; ./reduced 1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA B 1111 10 1e8 20000
-gcc -O2 -o window holdouts/1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA/c/window.c &amp;&amp; ./window STATE 161 timeline    # STATE from lean/DumpState.lean</code></pre>
+gcc -O2 -o window holdouts/1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA/c/window.c &amp;&amp; ./window STATE 161 timeline    # STATE from lean/DumpState.lean
+tools/lean/check_native.sh holdouts/1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA/lean &quot;Machine.lean Blank.lean Rules.lean Sweep.lean Reduce.lean Xor.lean Bits.lean Zone.lean Cascade.lean ZoneCascade.lean Window.lean PackedWindow.lean&quot; PackedRun.lean    # about 11 minutes, 7 GB</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA/status.json</code>; edit that file and rebuild rather than editing this page.</p>

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: an erased run becomes a new stock",
+ "text": "When a packet erases a long run in the old row, a large digit grows in its place, and a later packet turns this digit into a new stock. Lean proves this for 12 strings of the row and for every block of 3,000 words or more: a block of n words gives a stock of about n/2 words, and this stock is used up only slowly. For 9 of the 12 it is an assumption that the string behind answers enough packets. The other strings were only computed. The machine stays open.",
+ "rests": "Lean, kernel only (lean/Grown.lean, lean/GrownRuns.lean); the list of strings is computed",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

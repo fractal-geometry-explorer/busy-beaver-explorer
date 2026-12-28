@@ -12,19 +12,19 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves that the machine does not halt in its first 10<sup>103,000</sup> steps. The tape is a short word at the left and two big blocks of ones; each round trip moves 3 ones out of one block and 4 into the other, so each regime multiplies the count by about 4/3. Lean proves the 35 one-cycle rules used on the run to 10<sup>15</sup> steps; the accelerated run reaches 10<sup>40</sup> steps without a halt."
+  "<b>The question is open.</b> Lean proves that the machine does not halt in its first 10<sup>100,000,000</sup> steps. The tape is a short word at the left and two big blocks of ones; each round trip moves 3 ones out of one block and 4 into the other, so each regime multiplies the count by about 4/3. Lean proves the 35 one-cycle rules used on the run to 10<sup>15</sup> steps; the accelerated run reaches 10<sup>40</sup> steps without a halt."
  ],
  "halting_odds": {
-  "asof": "24 December 2026",
-  "log10_p_ever": -14000,
-  "p_ever": "about 10^-14,000 or less",
+  "asof": "28 December 2026",
+  "log10_p_ever": -47000000,
+  "p_ever": "about 10^-47,000,000 or less (heuristic)",
   "p_hunt": "negligible",
   "outlook": "unlikely",
   "route": "model",
   "target": "unknown",
   "model": "The run is a walk on a ladder of prefixes: the main block M goes to about 4M/3, the prefix climbs one rung when M is not 0 mod 3 and drops when it is. A halt needs a prefix about as long as M. Rungs grow by about 2.36 each, so with M beyond 10^30,000 that takes about 80,000 climbs nearly without a drop, chance about (2/3)^80,000 if the remainders behave like random digits.",
   "proof": "The map is proved in Lean for every prefix, with a condition for non-halting (the main block stays long enough at every climb). The condition itself would need a bound on runs of non-zero remainders of a 4/3 map, for which no method is known.",
-  "basis": "new: py/ladder.py of 1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB--- (orbit, map, climb)",
+  "basis": "the same model at the size reached in lean/WalkRun.lean, WalkRun1.lean and WalkRun2.lean: with M beyond 10^100,000,000 a halt takes about 268,000,000 climbs nearly without a drop",
   "confidence": "medium"
  },
  "claims": [
@@ -120,6 +120,12 @@
   },
   {
    "level": "native",
+   "title": "No halt in the first 10<sup>100,000,000</sup> steps (many stages at once)",
+   "text": "A stage takes the main block from M to 4M/3 and a constant and the prefix one rung up or down, and both depend only on M mod 3 and on the rung. So the last base-3 digits of M decide many stages together. The first 81 rungs are kept in a table that Lean checks against the proved rules. The main block then gets longer than 10<sup>100,000,000</sup> cells, and a block of n 1s takes about n steps or more to write. Compiled code, 13 minutes. It says nothing about later steps.",
+   "where": "<code>sister2_no_halt_walk</code>, <code>holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/lean/WalkRun2.lean</code>, <code>Walk.lean</code>; <code>tools/lean/TM/RadixWalk.lean</code>"
+  },
+  {
+   "level": "native",
    "title": "No halt in the first 10<sup>103,000</sup> steps (stack of counters)",
    "text": "The proved rules of the stack, with whole rows of trips through a block taken at once (9,000,017 moves), are followed until the main block is longer than 10<sup>103,000</sup> cells. A block of n 1s takes about n steps or more to write, so the machine makes that many steps without a halt. No level runs out of triples on the way. Evaluated by compiled code (about three minutes). It says nothing about later steps.",
    "where": "<code>sister2_no_halt_long</code>, <code>holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/lean/NestLong2.lean</code>, <code>NestFast.lean</code>"
@@ -142,6 +148,7 @@
   "holdouts/1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---/lean/check.sh",
   "holdouts/1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---/lean/check_big.sh      # 10^30000 steps, about 4 minutes",
   "holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/lean/check_nest_long.sh NestLong2.lean      # 10^103,000 steps, about three minutes",
+  "holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/lean/check_walk.sh WalkRun2.lean      # 10^100,000,000 steps, 13 minutes",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD--- 1000000000"
  ],
  "explainer": {
@@ -149,8 +156,8 @@
   "facts": [
    {
     "level": "native",
-    "value": "10<sup>103,000</sup> steps",
-    "text": "No halt, proved in Lean by following the machine's stack of 4/3 counters."
+    "value": "10<sup>100,000,000</sup> steps",
+    "text": "No halt, proved in Lean: the ladder of prefixes, many stages at once (compiled evaluation)."
    },
    {
     "level": "trusted",
@@ -244,7 +251,7 @@
    }
   ]
  },
- "summary": "Two long blocks of ones on the right trade cells, 4 gained for every 3 lost per round trip, so the run is a Collatz-like map n → about 4n/3 (offset set by n mod 3 and a short left-end word); the halting question is not reduced yet. Proved in Lean: no halt in 10^103000 steps.",
+ "summary": "Two long blocks of ones on the right trade cells, 4 gained for every 3 lost per round trip, so the run is a Collatz-like map n → about 4n/3 (offset set by n mod 3 and a short left-end word); the halting question is not reduced yet. Proved in Lean: no halt in 10^100,000,000 steps.",
  "family": "Collatz-like 4n/3 map + prefix",
  "decision": "open"
 }

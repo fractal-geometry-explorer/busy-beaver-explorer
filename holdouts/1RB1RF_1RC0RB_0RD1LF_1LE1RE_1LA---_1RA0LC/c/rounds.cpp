@@ -4,13 +4,14 @@
 //   - a block is crossed at once when the head leaves one copy of its word in the state it came in with;
 //   - when the last turns repeat with constant changes of the counts, the repetition is applied many times, but only
 //     while every shrinking count stays larger than the number of blocks the cycle touches;
-//   - whole frames `L (10)^p D> 0 (10)^r R` go to the next frame by a rule proved in Lean, where one applies (by_rule).
-// `check` compares the frames (a whole chain from (10)^11 counts as one) with the plain machine, cell for cell.
+//   - whole frames `L (10)^p D> 0 (10)^r R` go to the next frame by the rules proved in Lean, where they apply (by_rule).
+// `check` compares the frames with the plain machine, cell for cell.
 //
 //   g++ -O2 -std=c++17 -o rounds rounds.cpp
 //   ./rounds run SECONDS [FRAMES]    from blank tape; prints the frame reached, or HALT / FOREVER
 //   ./rounds hunt DIR PAIRS          the same up to a tape with PAIRS pairs, saving its state in DIR every 5 minutes
 //   ./rounds check STEPS             the frames against the plain machine for STEPS steps
+//   ./rounds odds P N FACTOR SEED    N tapes (10)^p D> 0 (10)^11, P <= p < 2P, until they have FACTOR*P pairs: how many end
 //   ./rounds ends LO HI FRAMES       from random tapes (10)^x 0 (10)^y D> 0 (10)^11, seeds LO..HI-1: how each ends
 #include <algorithm>
 #include <chrono>
@@ -188,119 +189,118 @@ struct Sim {
     return !(L.size() > 1 && L.back().n == 1 && L[L.size() - 2].w == ONE);
   }
 
-  // The frame's successor by the rules proved in lean/UsedUp.lean, lean/RightUp.lean and lean/Carry.lean, if one applies.
+  // The tape of a frame as numbers, as in lean/GoRun.lean.  A left run has the separator above it as a code: 0 for `0`, c for
+  // 1^(2c-1).  `right` holds the separators and runs behind the run of r pairs, nearest last.
+  struct Right { bool one; ll n; };
+  static ll code_of(const Block &b) { return b.w == ZERO ? (b.n == 1 ? 0 : -1) : b.w == ONE && b.n % 2 ? (b.n + 1) / 2 : -1; }
+
+  // The frame's successor by the rules proved in lean/GoProof.lean, if they cover it.
   bool by_rule() {
-    size_t runs = R.size() / 2;  // the right side as runs of pairs with one-cell separators, or not covered
-    if (runs * 2 != R.size()) return false;
+    if (R.size() % 2 || (!L.empty() && L.size() % 2 == 0)) return false;
     for (size_t i = 0; i < R.size(); i++)
-      if (i % 2 ? R[i].n != 1 || R[i].w == PAIR : R[i].w != PAIR) return used_up();
-    if (L.empty()) return carry();
-    ll r = R[2 * runs - 2].n, s = runs > 1 ? R[2 * runs - 4].n : 0;
-    int m = runs > 1 ? R[2 * runs - 3].w : ZERO;
-    if (used_up()) return true;
-    ll &p = L.back().n;
-    if (runs == 1) {
-      if (p < r + 2 + r % 2) return false;
-      if (r == 11) {
-        const ChainStep &c = whole_chain(p);
-        p -= c.used;
-        frames += c.steps - 1;
-        return right_run(c.r);
-      }
-      p -= r + 1 + r % 2;
-      return right_run(2 * r + 5 - r % 2);
+      if (i % 2 ? R[i].n != 1 || R[i].w == PAIR : R[i].w != PAIR) return false;
+    for (size_t i = 0; i < L.size(); i++)
+      if (i % 2 ? code_of(L[i]) < 0 : L[i].w != PAIR) return false;
+    vector<ll> code, left;  // code[i] is the separator below left[i]
+    for (size_t i = 0; i < L.size(); i += 2) {
+      code.push_back(i ? code_of(L[i - 1]) : 0);
+      left.push_back(L[i].n);
     }
-    if (runs > 2) return false;
-    if (m == ZERO ? r % 2 : !(r % 2)) {
-      if (p < r + 4) return false;
-      p -= r + 3;
-      return right_run(2 * r + s + 6);
+    vector<Right> behind;
+    for (size_t i = 0; i + 2 < R.size(); i += 2) behind.push_back({R[i + 1].w == ONE, R[i].n});
+    ll r = R[R.size() - 2].n;
+    if (left.empty() ? !carry(code, left, behind, r, 0, r) : !cycles(code, left, behind, r)) return false;
+    L.clear();
+    for (size_t i = 0; i < left.size(); i++) {
+      if (i) L.push_back(code[i] ? Block{ONE, 2 * code[i] - 1} : Block{ZERO, 1});
+      L.push_back({PAIR, left[i]});
     }
-    if (m == ZERO) {
-      ll used = r + s + 5 - s % 2;
-      if (p < used + 1) return false;
-      p -= used;
-      return right_run(2 * r + 2 * s + 10 + s % 2);
+    R.clear();
+    for (const Right &x : behind) {
+      R.push_back({PAIR, x.n});
+      R.push_back({x.one ? ONE : ZERO, 1});
     }
-    if (p < r + 3 || s < 3) return false;
-    p -= r + 2;
-    L.push_back({ONE, 4 * r + 5});
-    L.push_back({PAIR, s - 2});
-    return right_run(11);
-  }
-
-  // A chain from (10)^11 as far as p pairs on the left pay for it: the steps, the pairs used and the run it ends with.
-  struct ChainStep { ll steps, used, r; };
-  static const ChainStep &whole_chain(ll p) {
-    static const vector<ChainStep> table = [] {
-      vector<ChainStep> t = {{0, 0, 11}};
-      while (t.back().r < (1LL << 60)) {
-        auto [steps, used, r] = t.back();
-        t.push_back({steps + 1, used + r + 1 + r % 2, 2 * r + 5 - r % 2});
-      }
-      return t;
-    }();
-    size_t i = 63 - __builtin_clzll(p) > 4 ? 63 - __builtin_clzll(p) - 4 : 1;  // never too far
-    while (p > table[i + 1].used) i++;
-    return table[i];
-  }
-
-  bool right_run(ll n) {
-    R = {{PAIR, n}, {ZERO, 1}};
+    R.push_back({PAIR, r});
+    R.push_back({ZERO, 1});
     turns.clear();
     return true;
   }
 
-  // Nothing on the left: all runs are carried over and a chain starts at (10)^11 (atC and atA in lean/Carry.lean).
-  bool carry() {
-    ll k = R[R.size() - 2].n, ones = 0;
-    if (k < 3) return false;
-    for (size_t i = 0; i + 2 < R.size(); i += 2)
-      if (R[i].n < 7) return false;
-    for (size_t i = R.size() - 2; i > 0; i -= 2) {
-      int sep = R[i - 1].w;
-      ll s = R[i - 2].n;
-      if (!ones && sep == ZERO) { ones = s + 1; continue; }
-      L.push_back({PAIR, ones ? k - 1 : k + 1});
-      L.push_back({ones ? ONE : ZERO, 1});
-      if (ones && sep == ONE) {
-        L.push_back({PAIR, ones + 3});
-        L.push_back({ZERO, 1});
+  // All inner cycles at once, until one of the runs is used up.
+  static bool cycles(vector<ll> &code, vector<ll> &left, vector<Right> &behind, ll &r) {
+    ll p = left.back(), m = 2;
+    if (p < 2 || r < 1) return false;
+    p -= 2;
+    r -= 1;
+    for (;;) {
+      ll t = std::min(p, r) / 2;
+      p -= 2 * t;
+      r -= 2 * t;
+      m += 4 * t;
+      if (r >= 2) {  // the left run is used up
+        ll c = code.back();
+        if (c == 0 && p == 1 && r < 3) return false;
+        if (c == 0) behind.push_back({p == 0, r - 1 - p}), r = m + 2 + 2 * p;
+        else behind.push_back({p == 1, r - p}), r = m + c + 2 * p;
+        left.pop_back();
+        code.pop_back();
+        return true;
       }
-      k = sep == ZERO ? ones + 2 : ones ? s - 3 : s - 1;
-      ones = sep == ZERO ? s - 1 : 0;
+      if (behind.empty()) {
+        if (p < 2) return false;
+        left.back() = p - 1;
+        r = r ? m + 7 : m + 4;
+        return true;
+      }
+      Right a = behind.back();
+      if (a.one && r == 0) {
+        if (p < 2 || a.n < 4) return false;
+        left.back() = p - 1;
+        behind.pop_back();
+        return carry(code, left, behind, a.n - 1, m + 3, r);
+      }
+      if (behind.size() == 1) {
+        if (p < 4) return false;
+        behind.clear();
+        if (!a.one && r) {
+          p -= 2;
+          m += 4;
+          r = a.n + 2;
+          continue;
+        }
+        left.back() = a.one ? p - 3 : p - 2;
+        r = m + a.n + (a.one ? 8 : 6);
+        return true;
+      }
+      Right b = behind[behind.size() - 2];
+      if (b.n < 3 || p < 5) return false;
+      behind.resize(behind.size() - 2);
+      static const int less_p[8] = {3, 2, 0, 0, 1, 2, 4, 3}, more_m[8] = {6, 4, 0, 0, 5, 7, 8, 6}, less_r[8] = {2, 1, 0, 0, 2, 3, 2, 1};
+      int k = 4 * (int)r + 2 * a.one + b.one;
+      p -= less_p[k];
+      m += a.n + more_m[k];
+      r = b.n - less_r[k];
     }
-    L.push_back({PAIR, ones ? k + ones + 1 : k - 1});
-    return right_run(11);
   }
 
-  // The left run is used up first: `L m (10)^p | (10)^r` becomes `L | (10)^a sep (10)^b`, with a separator m below
-  // that is 0 (or nothing at all) or an odd number of ones.
-  bool used_up() {
-    ll p = L.empty() ? 0 : L.back().n;
-    if (p < 2 || R.size() < 2 || R[R.size() - 2].w != PAIR) return false;
-    ll r = R[R.size() - 2].n;
-    if (p >= r || L.size() == 2 || (L.size() > 2 && L[L.size() - 3].w != PAIR)) return false;
-    ll a = 2 * p, b = r - p;
-    int sep = p % 2 ? ZERO : ONE;
-    if (L.size() > 1) {
-      const Block &below = L[L.size() - 2];
-      if (below.w == ZERO && below.n != 1) return false;
-      if (below.w == ONE) {
-        if (below.n % 2 == 0) return false;
-        a += (below.n - 1) / 2 - 1;
-        b++;
-        sep = p % 2 ? ONE : ZERO;
+  // The head is just after a run of k pairs on the left, with the separator `below` under it: the runs on the right are carried over.
+  static bool carry(vector<ll> &code, vector<ll> &left, vector<Right> &behind, ll k, ll below, ll &r) {
+    if (k < 3) return false;
+    for (const Right &x : behind) if (x.n < 7) return false;
+    ll ones = 0;
+    auto put = [&](ll n, ll next) { left.push_back(n), code.push_back(below), below = next; };
+    for (; !behind.empty(); behind.pop_back()) {
+      auto [one, s] = behind.back();
+      if (!ones && !one) ones = s + 1;
+      else if (!ones) put(k + 1, 0), k = s - 1;
+      else {
+        put(k - 1, 1);
+        if (one) put(ones + 3, 0), k = s - 3, ones = 0;
+        else k = ones + 2, ones = s - 1;
       }
-      L.pop_back();
     }
-    L.pop_back();
-    R.pop_back();
-    R.back().n = b;
-    R.push_back({sep, 1});
-    R.push_back({PAIR, a});
-    R.push_back({ZERO, 1});
-    turns.clear();
+    put(ones ? k + ones + 1 : k - 1, 0);
+    r = 11;
     return true;
   }
 
@@ -458,6 +458,26 @@ static int ends(ll lo, ll hi, ll frames) {
   return 0;
 }
 
+static int odds(ll least, int n, ll factor, int seed) {
+  std::mt19937_64 g(seed);
+  std::map<string, int> count, last;
+  ll frames = 0;
+  for (int i = 0; i < n; i++) {
+    Sim s;
+    s.state = 3;
+    s.L = {{PAIR, least + (ll)(g() % least)}};
+    s.R = {{PAIR, 11}, {ZERO, 1}};
+    ll pairs = 0;
+    while (s.next_frame() && (pairs = s.pairs()) <= factor * least && s.frames <= 100 * least + 100000);
+    frames += s.frames;
+    count[ended(s)]++;
+    if (s.halt || s.forever) last[ended(s) + (" at " + std::to_string(pairs))]++;
+  }
+  for (auto &c : count) printf("%s %d\n", c.first.c_str(), c.second);
+  printf("%zu different ends, %lld frames\n", last.size(), frames);
+  return 0;
+}
+
 int main(int argc, char **argv) {
   for (int q = 0; q < 6; q++)
     for (int d = 0; d < 2; d++)
@@ -467,6 +487,7 @@ int main(int argc, char **argv) {
   if (mode == "hunt" && argc > 3) return hunt(argv[2], atoll(argv[3]));
   if (mode == "check") return check(atoll(argv[2]));
   if (mode == "ends" && argc > 4) return ends(atoll(argv[2]), atoll(argv[3]), atoll(argv[4]));
-  fprintf(stderr, "usage: rounds run SECONDS [FRAMES] | hunt DIR PAIRS | check STEPS | ends LO HI FRAMES\n");
+  if (mode == "odds" && argc > 5) return odds(atoll(argv[2]), atoi(argv[3]), atoll(argv[4]), atoi(argv[5]));
+  fprintf(stderr, "usage: rounds run SECONDS [FRAMES] | hunt DIR PAIRS | check STEPS | ends LO HI FRAMES | odds P N FACTOR SEED\n");
   return 2;
 }

@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves that the machine does not halt in its first 10<sup>103,000</sup> steps. The tape is a short word at the left and two big blocks of ones; each round trip moves 3 ones out of one block and 4 into the other, so each regime multiplies the count by about 4/3. Lean proves the 35 one-cycle rules used on the run to 10<sup>15</sup> steps; the accelerated run reaches 10<sup>40</sup> steps without a halt.</p>
+      <p><b>The question is open.</b> Lean proves that the machine does not halt in its first 10<sup>100,000,000</sup> steps. The tape is a short word at the left and two big blocks of ones; each round trip moves 3 ones out of one block and 4 into the other, so each regime multiplies the count by about 4/3. Lean proves the 35 one-cycle rules used on the run to 10<sup>15</sup> steps; the accelerated run reaches 10<sup>40</sup> steps without a halt.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -153,6 +153,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>A stack of 4/3 counters: it never halts unless a level runs out of triples</h3>
         <p>The prefix is a list of blocks, and the head treats a block it goes into by the same rules as the main block, so the tape is a stack of counters. Each of the rules is proved for all lengths. From the stage with prefix 1 and main block 167 (20,026 steps from blank tape) on, the machine never halts if the rules always have an answer, that is, if no level needs a triple when it has none and the main block keeps at least 12 cells. That this holds at every stage is open; it holds at the 30,000 stages computed. The rules are checked by the kernel, the first stage by compiled evaluation.</p>
         <p class="where"><code>rule_ok</code>, <code>not_halts_sister2_rules</code>, <code>holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/lean/Nest.lean</code> and <code>Rungs.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>100,000,000</sup> steps (many stages at once)</h3>
+        <p>A stage takes the main block from M to 4M/3 and a constant and the prefix one rung up or down, and both depend only on M mod 3 and on the rung. So the last base-3 digits of M decide many stages together. The first 81 rungs are kept in a table that Lean checks against the proved rules. The main block then gets longer than 10<sup>100,000,000</sup> cells, and a block of n 1s takes about n steps or more to write. Compiled code, 13 minutes. It says nothing about later steps.</p>
+        <p class="where"><code>sister2_no_halt_walk</code>, <code>holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/lean/WalkRun2.lean</code>, <code>Walk.lean</code>; <code>tools/lean/TM/RadixWalk.lean</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 10<sup>103,000</sup> steps (stack of counters)</h3>
@@ -220,6 +225,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 holdouts/1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---/lean/check.sh
 holdouts/1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---/lean/check_big.sh      # 10^30000 steps, about 4 minutes
 holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/lean/check_nest_long.sh NestLong2.lean      # 10^103,000 steps, about three minutes
+holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/lean/check_walk.sh WalkRun2.lean      # 10^100,000,000 steps, 13 minutes
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD--- 1000000000</code></pre>
   </section>
   <footer>

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "negative",
+ "title": "A bouncer can halt from arbitrarily long lists of allowed pieces",
+ "text": "The tape of 1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB is a list of pieces of a few allowed kinds. A computed family of such lists, with any number of pieces, folds into one block during a single turn and halts at the left end after 4299 + 524 n + 60 n^2 steps. So a proof that it never halts cannot rest on the kinds of pieces alone. From blank tape no halt is known, and the machine stays open.",
+ "rests": "exact simulation for every n from 0 to 400; not proved for all n",
+ "machines": [
+  "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB"
+ ]
+}

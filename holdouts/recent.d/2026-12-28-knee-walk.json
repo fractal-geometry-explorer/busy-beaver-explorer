@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "bound",
+ "title": "Three more machines with one table followed many stages at once: no halt in 10^100,000,000 steps, proved in Lean",
+ "text": "1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---, 1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA and 1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB--- have one table up to names and a mirror and start in different states. From stage to stage a long block grows by about 3/2, and only its parity and a short word decide what comes next. So the last binary digits of its length decide many stages together. No halt in the first 10^100,000,000 steps from blank tape for each of the three; before it was 10^200,000. All three stay open.",
+ "rests": "Lean with native_decide (no_halt_walk, no_halt_walk1, no_halt_walk2)",
+ "machines": [
+  "1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---",
+  "1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA",
+  "1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---"
+ ]
+}

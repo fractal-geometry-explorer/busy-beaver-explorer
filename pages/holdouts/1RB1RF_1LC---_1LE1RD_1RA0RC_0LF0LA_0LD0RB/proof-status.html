@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and Collatz-like.</b> Each time the head turns at the left end the tape is <code>1<sup>n</sup> (01)<sup>k</sup> 111</code> (or all ones), and the next such state is given by an explicit map on (state, n, k): while n is odd the ones are doubled at the cost of (n+5)/2 pairs <code>01</code>, or the pairs are doubled when that cannot be paid; when n is even the pairs are drained into ones. Lean's kernel proves that this map is what the machine does and that the machine halts if and only if the orbit of D(3, 0) reaches the halting row, a state with n odd and k = 1; along the orbit that means a doubling in state D leaving exactly one pair, D(n, k) with n odd and 2k = n+7. In Lean the map has been followed through more than 375,000 epochs, which gives no halt in the first 10<sup>269,000</sup> steps.</p>
+      <p><b>The question is open, and Collatz-like.</b> Each time the head turns at the left end the tape is <code>1<sup>n</sup> (01)<sup>k</sup> 111</code> (or all ones), and the next such state is given by an explicit map on (state, n, k): while n is odd the ones are doubled at the cost of (n+5)/2 pairs <code>01</code>, or the pairs are doubled when that cannot be paid; when n is even the pairs are drained into ones. Lean's kernel proves that this map is what the machine does and that the machine halts if and only if the orbit of D(3, 0) reaches the halting row, a state with n odd and k = 1; along the orbit that means a doubling in state D leaving exactly one pair, D(n, k) with n odd and 2k = n+7. In Lean the map has been followed through more than 375,000 epochs, which gives no halt in the first 10<sup>50,000,000</sup> steps.</p>
       <p><b>Halting lengths are rare, and that is proved.</b> Of the odd block lengths below 2<sup>450,000</sup>, about the size reached in the longest run, fewer than one in 10<sup>11,000</sup> halts within 20,000 rounds (Lean, kernel). Which kind the real length is stays unknown.</p>
     </div>
   </section>
@@ -175,6 +175,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>50,000,000</sup> steps</h3>
+        <p>The proved left-end map, many epochs at once. With h = (n + 7)/2 and W = h + k its steps for odd n are linear and lose no digits, and the parity of W flips at every step, so only the leading digits decide which way the map goes; they decide many steps together. Draining j pairs takes at least 6j<sup>2</sup> steps (proved), which gives the time. Compiled code, 18 minutes. It says nothing about later steps.</p>
+        <p class="where"><code>no_halt_walk</code>, <code>lean/WalkRun.lean</code> (<code>lean/check_walk.sh</code>); <code>no_halt_of_far</code>, <code>lean/Walk.lean</code>; <code>tools/lean/TM/ScaleWalk.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>269,000</sup> steps</h3>
         <p>7,000,003 leaps from D(3, 0), which is more than 375,000 epochs, do not halt; the tape then has a length of about 447,000 bits, and since draining j pairs takes at least 6j<sup>2</sup> steps (proved), the drain that follows is still running at step 10<sup>269,000</sup>. Evaluated by <code>native_decide</code> with compiled code loaded. This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>leap_long</code>, <code>lean/LeapLong.lean</code> (<code>lean/check_long.sh</code>)</p>
@@ -249,7 +254,8 @@ python3 holdouts/1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/py/epoch.py scan 1 30
 python3 holdouts/1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/py/leftcheck.py
 python3 holdouts/1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/py/orbit.py 60
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB 1000000000
-holdouts/1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/lean/check_long.sh</code></pre>
+holdouts/1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/lean/check_long.sh
+holdouts/1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/lean/check_walk.sh      # no halt in 10^50,000,000 steps (compiled, 18 minutes)</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/status.json</code>; edit that file and rebuild rather than editing this page.</p>

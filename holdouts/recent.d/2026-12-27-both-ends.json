@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "A two-number map followed from both ends of the numbers: no halt in 10^50,000,000 steps, proved in Lean",
+ "text": "1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA is a proved map on two numbers a and b: a Collatz step mixed with a step of Euclid's algorithm. A pass reads the last digits and compares the numbers, so the last and the leading digits decide many passes at once. A new Lean library finds them by halving both ends and proves every jump. The orbit from blank tape is followed until both numbers have 25 million decimal digits: no halt in the first 10^50,000,000 steps. Before, Lean had 10^25,384 and a program 10^253,351. The machine stays open.",
+ "rests": "Lean with native_decide (no_halt_far)",
+ "machines": [
+  "1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA"
+ ]
+}

@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 28 December 2026.",
  "verdict": [
   "<b>The question is open.</b> When the head steps off the left end the tape is <code>1 000 (10)^3 010 (01)^5 (10)^N</code> followed by an irregular part made mostly of runs of <code>01</code> and <code>10</code> with single extra 0s or 1s between them. The sea <code>(10)^N</code> gains 3 copies per left turn (N = 3,696 after 1,241 left turns, 10<sup>9</sup> steps). The irregular part is not a bounded zone: it has 861 cells at 2.7&middot;10<sup>6</sup> steps, 4,092 at 6.4&middot;10<sup>7</sup> and 15,560 at 10<sup>9</sup>. So the closed-set method (a bounded engine between two periodic runs) does not apply as it stands.",
   "Lean proves (kernel) that a halt can only come from state A on a 1 with a 1 to its right, and that the machine never halts if that never appears. The C simulator sees no halt in 5&middot;10<sup>10</sup> steps. Unlike its group mate 1RB1RA_0LC0RA&hellip;, this machine is fragile: of 3,000 copies of its own tapes with a small change, 260 halt (83 of 600 with one cell flipped).",
@@ -299,6 +299,18 @@
    "title": "One side only sends a fixed periodic signal",
    "text": "List the head's crossings of the gap between the cells &minus;1 and 0, each with its direction and state. After the first 204 the list repeats the same 102 crossings for as long as the head keeps coming back. The left side is a fixed end, one word of six cells repeated n times and a fixed rest, and n grows by 1 in each period. So only the right side is irregular, and its input is known. This does not decide halting.",
    "where": "<code>lean/Signal.lean</code> (<code>signal</code>, <code>signal_period</code>, <code>again</code>), general part <code>tools/lean/TM/Signal.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Every cell settles on the same periodic signal",
+   "text": "At each of the first 2,000 gaps on the irregular side the crossings end up repeating after 102, the period proved at the start cell. Seen up to 10<sup>10</sup> steps. The lead-in grows by about 16 crossings per cell, so the regular part spreads but the irregular part in front of it stays.",
+   "where": "<code>tools/signal/depth.cpp</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "No stored text tried leads to a halt",
+   "text": "A stage starts from a text in two letters that looks random, a short middle piece and a row of one letter. Other texts without a middle piece: all 98,280 tapes with up to 11 letters and rows up to 24, run for 3&middot;10<sup>5</sup> steps, and 5,564 random texts of 60 letters; none halts. With the middle piece cut and joined at random places 4 of 10,604 halt. So a halt seems to need a bad middle piece, not a bad text.",
+   "where": "<code>c/any_text.cpp</code> of <code>1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---</code>"
   },
   {
    "level": "trusted",

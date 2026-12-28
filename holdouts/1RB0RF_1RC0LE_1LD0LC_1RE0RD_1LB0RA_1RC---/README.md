@@ -428,6 +428,12 @@ With this, the three cells next to the start always answer as the signal says. N
 The theorem says nothing about halting: the 79 cases also allow the halting move. `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---` has the same
 theorem with left and right exchanged and its own lead-in.
 
+## The stored text does not seem to matter (28 December 2026)
+
+Measured, for both machines of this table; the details are in the README of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`. Each of the first 2,000 gaps on the irregular side ends
+up with the same period of 102 crossings. A stage starts from a random-looking text in two letters, a short middle piece and a row `u^n`. None of 98,280 short and
+5,564 longer random texts without a middle piece leads to a halt. A description that forgets repeated words does not close either.
+
 ## For later
 
 Find the rules that rewrite the irregular part (what a zigzag does to runs `(01)^k 0 (01)^m`), and the property the real

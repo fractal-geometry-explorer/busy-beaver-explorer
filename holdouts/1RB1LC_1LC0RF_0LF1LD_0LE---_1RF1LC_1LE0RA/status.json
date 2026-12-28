@@ -15,16 +15,16 @@
   "<b>The question is open, and looks hard.</b> The run is a sequence of <em>phases</em>. A phase starts with a block of l cells, mostly ones, followed by a short tail; rounds turn the ones into words <code>110</code>, four ones for two words (proved in Lean for any size), and at the end of the phase the block is about 3l/2 long. Jumping over the rounds with the Lean rule, the run is followed exactly through 47 phases, to about 3.4&middot;10<sup>18</sup> steps and a block of 2.39&middot;10<sup>9</sup> cells, without a halt; the tail is always one of five, and on them the phase map is an exact 3/2 map whose parities steer the tail. The tail's own block of ones is processed like a small copy of the main run, so the tails that can arise are not a finite family: a reduction to a halting condition on the map stops there."
  ],
  "halting_odds": {
-  "asof": "24 December 2026",
-  "log10_p_ever": -12000,
-  "p_ever": "about 10^-12,000 or less",
+  "asof": "28 December 2026",
+  "log10_p_ever": -60000000,
+  "p_ever": "about 10^-60,000,000 or less (heuristic)",
   "p_hunt": "negligible",
   "outlook": "unlikely",
   "route": "model",
   "target": "unknown",
   "model": "The run is a walk on a ladder of prefixes: on a branch rung the main block M goes to about 3M/2, an odd M climbs and an even M drops to an early rung. A halt needs a prefix about as long as M. A branch climb makes the prefix about 4.8 times as long, so with M beyond 10^20,000 that takes about 40,000 odd values in a row, chance about 2^-40,000 if the parities behave like coin flips.",
   "proof": "The map is proved in Lean for every prefix, with a condition for non-halting (the main block is long enough at every stage). The condition itself would need a bound on runs of odd values of a 3/2 map, for which no method is known.",
-  "basis": "new: py/ladder32.py of 1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA--- (orbit, map, climb, edge)",
+  "basis": "the same model (py/ladder32.py of 1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---) at the size reached in lean/WalkRun.lean, WalkRun1.lean and WalkRun2.lean: with M beyond 10^100,000,000 a halt takes about 200,000,000 climbs nearly without a drop",
   "confidence": "medium"
  },
  "claims": [
@@ -156,6 +156,12 @@
   },
   {
    "level": "native",
+   "title": "No halt in the first 10<sup>100,000,000</sup> steps (many stages at once)",
+   "text": "A stage takes the main block from m to 3m/2 and a constant and changes the word right of the head, and both depend only on the parity of m and on the word. So the last binary digits of m decide many stages together. The first 45 words are kept in a table that Lean checks against the proved rules. The main block then gets longer than 10<sup>100,000,000</sup> blocks, and a row that long takes at least as many steps to write. Compiled code, 5 minutes. It says nothing about later steps.",
+   "where": "<code>no_halt_walk1</code>, <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/WalkRun1.lean</code> (<code>check_walk.sh</code>); <code>stage_rule</code>, <code>lean/Walk.lean</code>; <code>tools/lean/TM/RadixWalk.lean</code>"
+  },
+  {
+   "level": "native",
    "title": "No halt in the first 10<sup>200,000</sup> steps (stack of counters)",
    "text": "The same with 9,751,070 moves, evaluated by compiled code (about two minutes). It says nothing about later steps.",
    "where": "<code>no_halt_long1</code>, <code>far_ok</code>, <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/NestLong1.lean</code> (<code>check_nest_long.sh</code>)"
@@ -184,15 +190,16 @@
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA R A 0 orbit 189",
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA R A 0 bfs 22",
   "holdouts/1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA/lean/check_big.sh",
-  "holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/check_nest_long.sh NestLong1.lean      # 10^200,000 steps, about two minutes"
+  "holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/check_nest_long.sh NestLong1.lean      # 10^200,000 steps, about two minutes",
+  "holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/check_walk.sh WalkRun1.lean      # 10^100,000,000 steps, 5 minutes"
  ],
  "explainer": {
   "lede": "Nobody knows. Each phase of this machine multiplies the length of a block of ones by about 3/2, and whether the length is even or odd decides what happens to a few cells at the end of the tape. Questions of that kind, about the parities of numbers growing by 3/2, are famously out of reach.",
   "facts": [
    {
     "level": "native",
-    "value": "10<sup>200,000</sup> steps",
-    "text": "No halt, proved in Lean by following the machine's stack of 3/2 counters."
+    "value": "10<sup>100,000,000</sup> steps",
+    "text": "No halt, proved in Lean: the stack of 3/2 counters, many stages at once (compiled evaluation)."
    },
    {
     "level": "trusted",
@@ -297,6 +304,6 @@
   ]
  },
  "family": "3/2 Collatz-like map with a tail of digits",
- "summary": "Phases: a block of l cells becomes about 3l/2, the parity of l steering a tail of digits whose own block is processed like a small copy of the run; 47 phases (3.4·10^18 steps) without a halt. Open. Deepest run so far: no halt in 1.22&middot;10<sup>175,810</sup> steps (region-memo accelerator).",
+ "summary": "Phases: a block of l cells becomes about 3l/2, the parity of l steering a tail of digits whose own block is processed like a small copy of the run; 47 phases (3.4·10^18 steps) without a halt. Open. Deepest run so far: no halt in 1.22&middot;10<sup>175,810</sup> steps (region-memo accelerator). Proved in Lean: no halt in the first 10^100,000,000 steps.",
  "decision": "open"
 }

@@ -13,7 +13,7 @@
  "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The machine's two bulk phases are proved in Lean for every length (<code>growth_phase</code>, <code>stall_phase</code> in <code>lean/Phase.lean</code>): they cannot halt. What is left is the short zone at the left end of the tape, which the head rewrites in every round; it is the only place a halt could happen.",
-  "The rule for a whole round is now computed directly (27 December): the next zone depends only on the zone and on the length modulo 8. Followed this way, the real run makes 3,082,551 rounds without a halt, about 10<sup>1,085,600</sup> steps. That rule is checked against direct simulation. In Lean, with every round proved, the run is followed for 200,000 rounds, more than 10<sup>35,190</sup> steps.",
+  "The rule for a whole round is now computed directly (27 December): the next zone depends only on the zone and on the length modulo 8. Many rounds can be made at once from the last digits of the length: the real run makes 603,979,400 rounds without a halt, about 10<sup>212,700,000</sup> steps. That program is checked against direct simulation. In Lean, with every kind of round proved, the run is followed for 37.7 million rounds, more than 10<sup>13,280,000</sup> steps.",
   "The zone keeps coming back to a few short shapes, so it behaves like a random walk that starts again and again. Some zones do make the machine halt; the simplest, an empty zone with a length 1 mod 4, is proved in Lean (<code>pure_halts</code>). Whether the run can ever reach one is not known. A round only rewrites the right end of the zone, like a stack, so all reachable zones can be followed at once: no halt is possible before some round reads more than 220 cells of the zone (by program; Lean proves the same for 160 cells)."
  ],
  "halting_odds": {
@@ -24,9 +24,9 @@
   "outlook": "unknown",
   "route": "decode",
   "target": "unknown",
-  "model": "Each round maps (zone, length mod 8) to the next zone and fixes the next length mod 4; one bit is new in every round. With that bit drawn at random the zone returns to a few short shapes again and again, and zones with k blocks other than 11 get about two times rarer for each extra block (two rounds in a thousand have 13 or more). A weighted simulation that keeps as many varied zones as plain ones met no halt in 12,340,800 rounds either. About 4 rounds in 1,000 read more than 220 cells of the zone, and only those can halt. No halt in 12,111,786 random rounds, so the chance of a halt is below about 2.5*10^-7 per round (95%).",
+  "model": "Each round maps (zone, length mod 8) to the next zone and fixes the next length mod 4; one bit is new in every round. With that bit drawn at random the zone returns to a few short shapes again and again, and zones with k blocks other than 11 get about two times rarer for each extra block (two rounds in a thousand have 13 or more). A weighted simulation that keeps as many varied zones as plain ones met no halt in 12,340,800 rounds either. About 4 rounds in 1,000 read more than 220 cells of the zone, and only those can halt. No halt in 12,111,786 random rounds, so the chance of a halt is below about 2.5*10^-7 per round (95%). The real run itself: no halt in 603,979,400 rounds, so below about 9*10^-9 per round.",
   "proof": "Rules on 4 or 5 neighbouring blocks, as learned from sampled zones, allow zones that halt. A round that starts with an empty zone halts for every length 1 mod 4 (proved). A proof needs a property of the whole zone. Followed as a stack, no reachable zone halts as long as no round reads more than 220 cells of it (proved in Lean for 160), but the list of cases keeps growing with the limit, so this does not close. A rule about the last 122 cells of the zone cannot be enough: the machine builds such endings, and they halt behind other left parts.",
-  "basis": "c/round_map.cpp (real run and random rounds), c/zone_search.cpp (aimed search), c/local_rule.cpp (local rules), README 'Whole rounds in one step', c/zone_stack.cpp (all reachable zones, README 'The zone is a stack'), c/halting_zones.cpp (halting zones compared with reachable ones), c/halt_rate.cpp (weighted random rounds, README 'How likely is a halt?'), lean/Stack160.lean",
+  "basis": "c/round_map.cpp (real run and random rounds), c/zone_search.cpp (aimed search), c/local_rule.cpp (local rules), README 'Whole rounds in one step', c/zone_stack.cpp (all reachable zones, README 'The zone is a stack'), c/halting_zones.cpp (halting zones compared with reachable ones), c/halt_rate.cpp (weighted random rounds, README 'How likely is a halt?'), lean/Stack160.lean, c/many_rounds.cpp (real run, many rounds at once)",
   "confidence": "low"
  },
  "claims": [
@@ -157,6 +157,12 @@
    "where": "<code>c/round_map.cpp</code> (<code>./round_map real 540 \"6 3\" 35</code>)"
   },
   {
+   "level": "trusted",
+   "title": "No halt in 603,979,400 rounds, about 10<sup>212,700,000</sup> steps (many rounds at once)",
+   "text": "A round reads one binary digit of the length and the last blocks of the zone. So the last K digits decide the next K rounds, and these are computed as two halves with products of long numbers. Each kind of round is simulated once and kept in a table. The real run was followed for 603,979,400 rounds, 2.6 hours on one core; the length then has more than 353,305,306 binary digits. The program agrees with the first 17 rounds of the direct run from blank tape. It would have stopped at a halt.",
+   "where": "<code>c/many_rounds.cpp</code>; README, &ldquo;Many rounds at once&rdquo;"
+  },
+  {
    "level": "heuristic",
    "title": "The zone returns to short shapes; no halt in 12 million random rounds",
    "text": "A round fixes the next length modulo 4. With the rest of the length drawn at random every round, three walks of about 4 million rounds each (12,111,786 in all) met no halt. In 47% of the rounds the zone has at most three blocks other than <code>11</code>; each extra block makes a zone about two times rarer, and the most seen is 24. (An earlier version drew the length modulo 8 freely and called varied zones much rarer than they are.) A search that takes the richest zones first, with all 8 remainders allowed (up to 33 such blocks), met no halt either in about 1.5 million rounds.",
@@ -164,8 +170,8 @@
   },
   {
    "level": "heuristic",
-   "title": "A halt, if possible at all, is rarer than about 1 in 4 million rounds",
-   "text": "With the new bit of the length drawn at random, no halt came in 12,111,786 plain rounds, nor in 12,340,800 rounds of a weighted simulation that gives zones with up to 29 blocks other than <code>11</code> as much work as common ones. About 4 rounds in 1,000 read more than 220 cells of the zone, and by the complete search only those can halt. If some reachable zone halts, the machine halts with probability 1 in this model, typically after more than 10<sup>1,000,000</sup> steps; if none does, never. The estimate does not favour either.",
+   "title": "A halt, if possible at all, is rarer than about 1 in 117 million rounds",
+   "text": "With the new bit of the length drawn at random, no halt came in 12,111,786 plain rounds, nor in 12,340,800 rounds of a weighted simulation that gives zones with up to 29 blocks other than <code>11</code> as much work as common ones. The real run has made 603,979,400 rounds without a halt. About 4 rounds in 1,000 read more than 220 cells of the zone, and by the complete search only those can halt. If some reachable zone halts, the machine halts with probability 1 in this model, typically after more than 10<sup>41,000,000</sup> steps; if none does, never. The estimate does not favour either.",
    "where": "<code>c/halt_rate.cpp</code>; README, &ldquo;How likely is a halt?&rdquo;"
   },
   {
@@ -182,9 +188,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>35,190</sup> steps (200,000 proved rounds)",
-   "text": "The same proved round, repeated 200,000 times on the real run from blank tape. The body then has more than 2<sup>116,900</sup> units, and a run needs more steps than the tape it has written has cells on one side, so the machine makes at least 2<sup>116,900</sup> steps without a halt. This is a bounded run and says nothing about later steps.",
-   "where": "<code>long_200000</code>, <code>lean/RealRunLong.lean</code>; <code>long_run</code>, <code>lean/RealRun.lean</code>"
+   "title": "No halt in the first 10<sup>13,280,000</sup> steps (37.7 million proved rounds)",
+   "text": "Lean follows the real run from blank tape for 37.7 million rounds, many at once from the last digits of the length. Each kind of round that occurs is proved when it is first met (<code>Entry.ok</code>), for every tape left of the blocks it reads. The length ends with more than 6.64 million decimal digits, and a run needs at least the square of it in steps. This is a bounded run and says nothing about later steps.",
+   "where": "<code>no_halt_far</code>, <code>lean/FarRun.lean</code> (<code>lean/check_far.sh</code>); <code>no_halt_of_far</code>, <code>lean/Far.lean</code>; <code>tools/lean/TM/MixedWalk.lean</code>"
   },
   {
    "level": "heuristic",
@@ -223,15 +229,17 @@
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA 1000000000",
   "PYTHONPATH=tools/py python3 holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/py/gen_rules.py     # regenerates lean/Rules.lean",
   "holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/lean/check_big.sh",
-  "g++ -O2 -o round_map holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/c/round_map.cpp -lgmpxx -lgmp && ./round_map check 1 45 && ./round_map real 60 \"6 3\" 35     # needs libgmp-dev"
+  "g++ -O2 -o round_map holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/c/round_map.cpp -lgmpxx -lgmp && ./round_map check 1 45 && ./round_map real 60 \"6 3\" 35     # needs libgmp-dev",
+  "holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/lean/check_far.sh     # 10^13,280,000 steps, compiled code, 27 minutes",
+  "g++ -O2 -std=c++17 -o many_rounds holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/c/many_rounds.cpp -lgmpxx -lgmp && ./many_rounds 12     # needs libgmp-dev"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
    {
     "level": "trusted",
-    "value": "10<sup>1,085,600</sup> steps",
-    "text": "No halt in 3,082,551 rounds, each computed in one step from the zone and the length modulo 8 (checked against direct simulation, not proved)."
+    "value": "10<sup>212,700,000</sup> steps",
+    "text": "No halt in 603,979,400 rounds of the real run, many at once from the last digits of the length (checked against direct simulation, not proved)."
    },
    {
     "level": "kernel",
@@ -245,8 +253,8 @@
    },
    {
     "level": "native",
-    "value": "10<sup>35,190</sup> steps",
-    "text": "No halt, proved in Lean: 200,000 rounds of the run, each with a proved whole-round rule (compiled evaluation)."
+    "value": "10<sup>13,280,000</sup> steps",
+    "text": "No halt, proved in Lean: 37.7 million rounds of the run, each kind of round with its proof (compiled evaluation)."
    },
    {
     "level": "kernel",
@@ -306,8 +314,8 @@
     "heading": "Only the zone could stop it",
     "html": [
      "<p>The machine stops only in state E reading a 1, that is when the right-moving zigzag, coming out of C on a 1, finds a second 1 right after it. In the 3-periodic body the cell after is always the 0 of a <code>110</code>, which is what the proved phase rules say. So a halt can only come from the zone.</p>",
-     "<p>One round (a growth phase and a stall phase) turns the zone into the next zone, and the result depends only on the zone and on the length modulo 8. That makes it possible to compute a whole round in one step. The real run has been followed for 3,082,551 rounds this way, about 10<sup>1,085,600</sup> steps, without a halt.</p>",
-     "<p>The zone does not build up. It keeps falling back to a few short shapes, such as <code>1110</code> alone, and long complicated zones are rare. Some complicated zones do make the machine halt in the next round. If the run can reach one of them, it should halt some day, though far beyond any simulation; if it cannot, it runs forever. Which of the two holds is open. In random trials about 4 rounds in 1,000 read more than 220 cells of the zone, and only such a round could halt; none did in over 12 million rounds. The simplest one is the empty zone: the tape <code>(110)<sup>n</sup> 01</code> halts whenever n is one more than a multiple of 4, which is proved in Lean. Simple rules on up to five neighbouring blocks of the zone still allow a zone that halts.</p>"
+     "<p>One round (a growth phase and a stall phase) turns the zone into the next zone, and the result depends only on the zone and on the length modulo 8. That makes it possible to compute a whole round in one step. The last digits of the length even decide many rounds at once. The real run has been followed for 603,979,400 rounds this way, about 10<sup>212,700,000</sup> steps, without a halt.</p>",
+     "<p>The zone does not build up. It keeps falling back to a few short shapes, such as <code>1110</code> alone, and long complicated zones are rare. Some complicated zones do make the machine halt in the next round. If the run can reach one of them, it should halt some day, though far beyond any simulation; if it cannot, it runs forever. Which of the two holds is open. In random trials about 4 rounds in 1,000 read more than 220 cells of the zone, and only such a round could halt; none did in over 12 million random rounds, nor in the 352 million rounds of the real run. The simplest one is the empty zone: the tape <code>(110)<sup>n</sup> 01</code> halts whenever n is one more than a multiple of 4, which is proved in Lean. Simple rules on up to five neighbouring blocks of the zone still allow a zone that halts.</p>"
     ]
    },
    {

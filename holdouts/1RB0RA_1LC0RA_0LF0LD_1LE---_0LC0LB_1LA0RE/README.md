@@ -152,6 +152,28 @@ out of room at 64. What is missing is a rule for one level: how a part with peri
 the block lengths, and what happens at the far end when a new level starts. `1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE`
 has the same picture.
 
+## Many sweeps at once: no halt in 10^151 steps (28 December 2026)
+
+**Proved** (`lean/FarRun.lean`, `native_decide`, about 3 minutes and 7 GB): no halt in the first 10^151 steps. Before, the longest run in
+Lean had 10^13 steps.
+
+**How.** The growing side sends the head back in D and B by turns (`sends` in `lean/Far.lean`, with its number of steps), so the irregular side gets a
+word of states that is known in advance. That side is cut into stretches of 12 to 36 cells.
+
+- For each stretch a table says in which state the part behind it returns the head. With the table, the stretch alone turns the word it gets
+  into a word for the part behind. That word goes to the next stretch, which also checks the table.
+- A word is a tree whose equal parts are shared, and what a stretch does with a part is remembered. The words repeat themselves so much that
+  2^250 rounds need only a few million nodes and about 6,000 cells of tape.
+- Where a table fails, the word is halved down to one entry. The single entry is followed step by step, and the table is changed. A stretch whose table
+  changes too often is joined to the next one. For 2^100 rounds this happens at some 330 entries.
+
+The general part is `tools/lean/TM/Cascade.lean`, for any machine: `Resp` (a half line answers a word), `exec` (a whole word, with its proof) and
+`rounds` (both sides together, in steps of the machine). `tools/signal/cascade.cpp` is the test program: its tape after 2^6, 2^10, 2^14 and 2^17
+rounds is the one of a plain simulation, and it goes to 2^241 rounds in 66 seconds without a halt.
+
+**What it does not give.** This is a longer run and not a proof that the machine never halts. New stretches at the far end keep changing the
+tables, about three times for each doubling of the number of rounds.
+
 ## A simple class of tapes that never halted in tests (26 December 2026)
 
 Read the tape as the gaps between neighbouring 1s: 2 inside a block, 3 between two blocks. At many sweep starts of the real run every gap is 2 or 3
