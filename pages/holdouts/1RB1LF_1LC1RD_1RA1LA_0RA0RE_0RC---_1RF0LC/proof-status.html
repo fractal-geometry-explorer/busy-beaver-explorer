@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and reduced to an orbit.</b> A step takes <code>W A&gt; 0 b^N 1</code> (b = 110) to <code>W' A&gt; 0 b^N' 1</code> with N' = (3N + c)/2, where the new wall W' and c are computed from the wall W and the parity of N. Lean proves the transfer loop behind the 3/2, the step map for every wall on which its simulator answers, and that, as long as it answers along the orbit, the machine halts from blank tape exactly when the orbit reaches a halting step. Since 22 November non-halting follows from a statement about integers alone: if the integer counter-stack recursion from the step start never makes a count negative (or zero off the pile of empty counters), the machine never halts. Lean runs that recursion for 3,000,000 steps, which proves that there is no halt in the first 10<sup>528,000</sup> steps. The map has been iterated for 40,000 steps without a halt (the plain-simulation map for 300,000), and no wall with a halting step occurs in a search of the walls reachable with either parity. Such walls exist, though (26 November): from <code>1 K(24) K(7) K(1) A&gt; 0 b^N 1</code> the machine halts for every odd N from 252 on (Lean), because two counts of the stack fail together. So the machine has a halting mechanism, of the kind the other 3/2-map cryptids have; no wall of that kind is known to be reachable, and no invariant excluding them is proved.</p>
+      <p><b>The question is open, and reduced to an orbit.</b> A step takes <code>W A&gt; 0 b^N 1</code> (b = 110) to <code>W' A&gt; 0 b^N' 1</code> with N' = (3N + c)/2, where the new wall W' and c are computed from the wall W and the parity of N. Lean proves the transfer loop behind the 3/2, the step map for every wall on which its simulator answers, and that, as long as it answers along the orbit, the machine halts from blank tape exactly when the orbit reaches a halting step. Since 22 November non-halting follows from a statement about integers alone: if the integer counter-stack recursion from the step start never makes a count negative (or zero off the pile of empty counters), the machine never halts. Lean follows that recursion many steps at once, which proves that there is no halt in the first 10<sup>100,000,000</sup> steps. The map has been iterated for 40,000 steps without a halt (the plain-simulation map for 300,000), and no wall with a halting step occurs in a search of the walls reachable with either parity. Such walls exist, though (26 November): from <code>1 K(24) K(7) K(1) A&gt; 0 b^N 1</code> the machine halts for every odd N from 252 on (Lean), because two counts of the stack fail together. So the machine has a halting mechanism, of the kind the other 3/2-map cryptids have; no wall of that kind is known to be reachable, and no invariant excluding them is proved.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -197,6 +197,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>100,000,000</sup> steps (many steps of the integer model at once)</h3>
+        <p>A step of the integer model takes the block of N copies of 110 to 3N/2 and a constant and rewrites the wall, and both depend only on the parity of N and on the wall. So the last binary digits of N decide many steps together, and every check the reduction asks for is made. The block then has more than 10<sup>100,000,000</sup> copies, and it takes at least as many steps to reach its far end. Compiled code, 6 minutes. It says nothing about later steps.</p>
+        <p class="where"><code>no_halt_walk</code>, <code>holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/lean/WalkRun.lean</code> (<code>check_walk.sh</code>); <code>model_rule</code>, <code>lean/Walk.lean</code>; <code>tools/lean/TM/RadixWalk.lean</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 10<sup>528,000</sup> steps (integer model)</h3>
@@ -317,6 +322,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/lean/check.sh
 holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/lean/check_model_long.sh ModelLong.lean      # 10^528,000 steps, about nine minutes
+holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/lean/check_walk.sh WalkRun.lean      # 10^100,000,000 steps, 6 minutes
 python3 holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/py/modelorbit.py 100000
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC 1000000000
 python3 holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/py/zonemap.py check 1500

@@ -310,6 +310,12 @@ python3 py/pairs.py rho 0 3000
   `lean/check_model_long.sh`). The steps are not counted: N copies of 110 reach at least N cells from the head, which takes at least N
   steps. The kernel alone checks 10,000 steps of the model, 10^1760 steps of the machine (`no_halt_kernel`).
 
+**Many steps at once: no halt in 10^100,000,000 steps** (28 December 2026; `lean/Walk.lean`, `lean/WalkRun.lean`; `WalkRunB.lean` and `WalkRunC.lean` for the two machines with the same table). A step of the
+integer model takes the block of N copies to 3N/2 and a constant and rewrites the wall. The new wall and the constant depend only on the parity of N and on the wall. So the
+last binary digits of N decide many steps, whatever its other digits are, and `tools/lean/TM/RadixWalk.lean` makes them at once, with every check the reduction asks for.
+The block then gets longer than 10^100,000,000 copies, which takes at least as many steps to reach. Compiled evaluation (`native_decide`, 6 minutes a machine,
+`lean/check_walk.sh`). It says nothing about later steps.
+
 **The 5x bound.** Along those 3,000,000 steps every open counter is at least 5 times the open counter under it
 (the least ratio, exactly 5, is the pair K(2) K(10)), as in the free-parity walls. If that held forever no count
 could fail. But it is not an inductive invariant, and not a sufficient local condition either:
