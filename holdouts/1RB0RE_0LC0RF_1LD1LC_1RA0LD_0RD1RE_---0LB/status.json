@@ -13,9 +13,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 27 December 2026.",
+ "asof": "Status as of 28 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The run is a sequence of <em>levels</em>, each about 2 to 6.6 times as long as the one before. Every single visit of the left end in the common phases is a Lean theorem for all block sizes, and for the four common level types the map from one level to the next is an exact formula. But some levels contain a binary counter, and what follows them depends on the binary digits of a block length; no closed description of those levels has been found. The machine halts exactly when the head, in state A, stands on a 0 followed by 1 0; that has not happened in 5.6&middot;10<sup>15</sup> steps. <b>One rare outcome of the counter levels leads to a halt</b> (27 December 2026): if the digits of the counters behave like random digits, the machine halts, but only after hundreds of millions of levels."
+  "<b>The question is open.</b> The run is a sequence of <em>levels</em>, each about 2 to 6.6 times as long as the one before. Every single visit of the left end in the common phases is a Lean theorem for all block sizes, and for the four common level types the map from one level to the next is an exact formula. But some levels contain a binary counter, and what follows them depends on the binary digits of a block length; no closed description of those levels has been found. The machine halts exactly when the head, in state A, stands on a 0 followed by 1 0; that has not happened in 5.6&middot;10<sup>15</sup> steps. <b>One rare outcome of the counter levels leads to a halt</b> (27 December 2026): if the digits of the counters behave like random digits, the machine halts, but only after hundreds of millions of levels. <b>Lean proves that it does not halt in the first 10<sup>1000</sup> steps</b> (28 December 2026)."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -54,6 +54,18 @@
    "title": "No halt in the first 10<sup>15</sup> steps, in Lean",
    "text": "The checked accelerated simulator of the shared library, in which every move and every jump is proved, runs this machine from blank tape past 10<sup>15</sup> steps without a halt, evaluated by compiled code.",
    "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Counting from zeros to ones at once",
+   "text": "In a counter level <code>100</code> is the digit 0 and <code>11100</code> the digit 1; marks <code>111100</code> between the digits are skipped, and words further left are passed unchanged. One increment takes 4 visits of the left end and one more for each 1 that becomes 0 (for any row of digits, no two marks side by side). So a row of z zeros counts up to z ones in exactly 5&middot;2<sup>z</sup> &minus; z &minus; 5 visits and uses up 2<sup>z</sup> &minus; 1 blocks. Proved for both right ends met in the run: <code>1 (110011)<sup>k</sup> 11</code> and <code>100 111100 1100 (111100)<sup>k</sup> 111</code>. This is about the count itself; which digits a level ends with still depends on the block length.",
+   "where": "<code>fill</code>, <code>counterA</code>, <code>counterB</code>, <code>lean/Sweeps.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>1000</sup> steps, in Lean",
+   "text": "A program that takes many visits of the left end at once: whole counts (above), the pour, words <code>10111</code> that become zeros, and any cycle of visits that eats equal words. Every move is proved right; Lean evaluates it from blank tape with compiled code, about a minute. Before, the bound in Lean was 10<sup>15</sup>. A larger bound (more than 10<sup>14,000,000</sup> steps) is known from a program that is not checked by Lean.",
+   "where": "<code>runs_1e1000</code>, <code>lean/Long.lean</code>, on <code>lean/Levels.lean</code>; <code>lean/check_long.sh</code>"
   },
   {
    "level": "trusted",
@@ -192,7 +204,8 @@
   "python3 holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/py/cmpc.py 50000000000   # EQUAL (about 4 min)",
   "g++ -O2 -o hsim2 holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/c/hsim2.cpp && LEVELS=1 ./hsim2 1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB 30 6000000000000000 540 100",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB 1000000000",
-  "g++ -O3 -std=c++20 -march=native -pthread -o hunt holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/c/hunt.cpp -lgmpxx -lgmp && ./hunt check   # the levels against plain simulation, 1 minute, 10 GB, AVX-512"
+  "g++ -O3 -std=c++20 -march=native -pthread -o hunt holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/c/hunt.cpp -lgmpxx -lgmp && ./hunt check   # the levels against plain simulation, 1 minute, 10 GB, AVX-512",
+  "holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/check_long.sh   # 10^1000 steps for the three machines with this table, 2 to 4 min"
  ],
  "explainer": {
   "lede": "Nobody knows yet. This machine works in levels: it moves a long block of the tape to the left one word at a time, drains what it built, and starts again with a block 2 to 6.6 times as long. Most levels follow an exact formula; some contain a binary counter and are not understood.",
@@ -216,6 +229,11 @@
     "level": "open",
     "value": "2 types",
     "text": "Levels with a binary counter inside: no closed description."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>1000</sup> steps",
+    "text": "No halt, proved in Lean by a program that takes whole counts of the binary counter in one move."
    }
   ],
   "presets": [
@@ -299,6 +317,16 @@
      "<p>Words: <code>a = 11100</code>, <code>b = 100</code>, <code>c = 10110</code>, <code>d = 11110</code>, <code>e = 111100</code>, <code>f = 111010</code>, <code>g = 1</code>, <code>h = 0</code>, <code>i = 01</code>, <code>j = 110</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
      "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>6884</td><td>L D→D</td><td>N2 a, N5 b, N7 d</td><td></td><td>x0 at N2 → x0 + 1; x1 at N5 → x1 + 1; x2 at N7 → x2 − 1</td></tr><tr><td>921</td><td>R A→E</td><td>N2 b</td><td>at N1: <code>10 f^*</code> &rarr; <code>g^* 0 f^* g^* 0</code></td><td>x0 at N2 → x0 − 1; z0 → 2; z1 → -1/2·x0 + 2701; z2 → 2</td></tr><tr><td>920</td><td>L D→D</td><td>N2 a, N5 b</td><td>at N6: <code>∅</code> &rarr; <code>10 g^* h^*</code></td><td>x0 at N2 → x0 + 1; x1 at N5 → x1 − 3; z0 → 7; z1 → 2</td></tr><tr><td>920</td><td>L D→D</td><td>N2 a, N5 b, F1 e</td><td>at N6: <code>10 g^* h^*</code> &rarr; <code>∅</code></td><td>x0 at N2 → x0 + 1; x1 at N5 → x1 + 1; x2 at F1 → x2 + 1</td></tr><tr><td>920</td><td>R E→A</td><td>F0 c, N5 b</td><td>at N4: <code>g^* 0 f^* g^* 0</code> &rarr; <code>10 f^*</code></td><td>x0 at F0 → x0 + 2; x1 at N5 → x1 − 1; z0 → ? (no small affine law)</td></tr><tr><td>762</td><td>L D→D</td><td>N2 a, N5 b, N7 g</td><td>at N6: <code>10</code> &rarr; <code>∅</code></td><td>x0 at N2 → x0 + 1; x1 at N5 → x1 + 1; x2 at N7 → x2 − 3</td></tr></tbody></table></div>",
      "<p><b>Proved in Lean</b> (<code>lean/VisitRules.lean</code>, every value of the variables, any tape beyond the window): 2 visit rules, which apply to 377 of the 19113 observed consecutive visits.</p>"
+    ]
+   },
+   {
+    "id": "counting",
+    "eyebrow": "Proved",
+    "heading": "Counting without counting",
+    "html": [
+     "<p>In some levels the tape holds a binary number: <code>100</code> is the digit 0 and <code>11100</code> the digit 1. Each increment uses up one block at the right end of the tape. The head sweeps over the whole number each time, but it changes only the last 0 and the 1s behind it, exactly as in counting on paper.</p>",
+     "<p>Lean proves this for a number of any length. From there the rest is induction: counting z zeros up to z ones is counting z&minus;1 zeros up to ones, one carry, and counting z&minus;1 zeros up again. That takes 5&middot;2<sup>z</sup> &minus; z &minus; 5 visits of the left end, and a program can take them in one move, however large z is.</p>",
+     "<p>With this and three simpler shortcuts a proved program goes through 10<sup>1000</sup> steps in about a minute. It meets no halt. It follows the run and does not predict it: the question stays open.</p>"
     ]
    },
    {

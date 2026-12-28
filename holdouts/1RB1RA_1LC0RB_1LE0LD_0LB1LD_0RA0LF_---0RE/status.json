@@ -13,9 +13,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 27 December 2026.",
+ "asof": "Status as of 28 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The run is a sequence of levels (b, tail); the level map is known symbolically for twelve of the fourteen level types met (trusted code, no halting case), the four cycles it uses are proved in Lean, and the run from blank tape passes nine levels in 1.6 × 10<sup>15</sup> steps without halting. Two level types contain a counter, and there the next level depends on the digits of a block length. <b>One rare outcome of the counter levels leads to a halt</b> (27 December 2026): if the digits of the counters behave like random digits, the machine halts, but only after hundreds of millions of levels."
+  "<b>The question is open.</b> The run is a sequence of levels (b, tail); the level map is known symbolically for twelve of the fourteen level types met (trusted code, no halting case), the four cycles it uses are proved in Lean, and the run from blank tape passes nine levels in 1.6 × 10<sup>15</sup> steps without halting. Two level types contain a counter, and there the next level depends on the digits of a block length. <b>One rare outcome of the counter levels leads to a halt</b> (27 December 2026): if the digits of the counters behave like random digits, the machine halts, but only after hundreds of millions of levels. <b>Lean proves that it does not halt in the first 10<sup>1000</sup> steps</b> (28 December 2026)."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -54,6 +54,18 @@
    "title": "No halt in the first 10<sup>15</sup> steps, in Lean",
    "text": "The checked accelerated simulator of the shared library, in which every move and every jump is proved, runs this machine from blank tape past 10<sup>15</sup> steps without a halt, evaluated by compiled code.",
    "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Counting from zeros to ones at once",
+   "text": "In a counter level <code>100</code> is the digit 0 and <code>11100</code> the digit 1; marks <code>111100</code> between the digits are skipped, and words further left are passed unchanged. One increment takes 4 visits of the left end and one more for each 1 that becomes 0 (for any row of digits, no two marks side by side). So a row of z zeros counts up to z ones in exactly 5&middot;2<sup>z</sup> &minus; z &minus; 5 visits and uses up 2<sup>z</sup> &minus; 1 blocks. Proved for both right ends met in the run: <code>1 (110011)<sup>k</sup> 11</code> and <code>100 111100 1100 (111100)<sup>k</sup> 111</code>. This is about the count itself; which digits a level ends with still depends on the block length.",
+   "where": "<code>fill</code>, <code>counterA</code>, <code>counterB</code>, <code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/Sweeps.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>1000</sup> steps, in Lean",
+   "text": "A program that takes many visits of the left end at once: whole counts (above), the pour, words <code>10111</code> that become zeros, and any cycle of visits that eats equal words. Every move is proved right; Lean evaluates it from blank tape with compiled code, about a minute. This machine is the mirror image of the table of <code>1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB</code> started in state C, and the proof is about that table (<code>mirror_long</code> carries it over). Before, the bound in Lean was 10<sup>15</sup>. A larger bound (more than 10<sup>14,000,000</sup> steps) is known from a program that is not checked by Lean.",
+   "where": "<code>mirror_runs_1e1000</code>, <code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/LongMirror.lean</code>, on <code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/Levels.lean</code>; <code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/check_long.sh</code>"
   },
   {
    "level": "trusted",
@@ -186,7 +198,8 @@
   "python3 holdouts/1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE/py/cmpc.py 5e10      # hsim2 against plain simulation, cell for cell (about 4 min)",
   "python3 holdouts/1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE/py/closure.py   # level map, about 1 min: 14 types, 89 cases, 2 failed, NOT CLOSED",
   "python3 holdouts/1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE/py/visits.py    # writes lean/Visits.lean",
-  "g++ -O3 -std=c++20 -march=native -pthread -o hunt holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/c/hunt.cpp -lgmpxx -lgmp && ./hunt check   # the levels against plain simulation, 1 minute, 10 GB, AVX-512"
+  "g++ -O3 -std=c++20 -march=native -pthread -o hunt holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/c/hunt.cpp -lgmpxx -lgmp && ./hunt check   # the levels against plain simulation, 1 minute, 10 GB, AVX-512",
+  "holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/check_long.sh   # 10^1000 steps for the three machines with this table, 2 to 4 min"
  ],
  "explainer": {
   "lede": "Nobody knows yet. This machine keeps a few long blocks on its tape and works like a nested counter: it pours blocks of <code>010</code> into one big block of <code>01011</code>, a little per sweep, and each time everything is poured it copies the big block back out as new <code>010</code> blocks, about eight times larger than the last round.",
@@ -215,6 +228,11 @@
     "level": "heuristic",
     "value": "sqrt/sqrt",
     "text": "The growth shape of the two sides of the tape (see below)."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>1000</sup> steps",
+    "text": "No halt, proved in Lean by a program that takes whole counts of the binary counter in one move."
    }
   ],
   "presets": [
@@ -282,6 +300,16 @@
      "<p>Call a <em>level</em> the moment the final block has just been rewritten as <code>(01111)^b</code>, with a tail T of other cells to its left. A symbolic run with b left free gives the next level for each kind of tail:</p>",
      "<table><thead><tr><th>tail</th><th>next b</th></tr></thead><tbody><tr><td>plain (P)</td><td>b + 4, and a copy <code>(100)^(b−5)</code> joins the tail</td></tr><tr><td>with a copy <code>(100)^c</code></td><td>about 4.5 b + 3.5 c (exact formula per residue of b and c mod 4)</td></tr><tr><td>five short tails</td><td>b = 4k + r → 18k + const (× 4.5); r picks the next tail</td></tr><tr><td>doubling tail</td><td>2b + 1, and a block of m ≈ b/2 six-cell words appears</td></tr><tr><td>with <code>(011110)^m</code> or <code>(110011)^m</code></td><td>not known in general: a counter runs between the blocks</td></tr></tbody></table>",
      "<p>None of the 89 cases halts. The last row is why the machine is still open: with b = 400, the lengths m = 13, 14, 15 give b = 2048, 2441, 1862 next, so the result depends on the digits of m and no finite list of shapes covers it. From blank tape the run passes b = 906, 910, 7,265, 14,531, about 83,546, 375,960, 375,965, 3,007,734, 6,015,471 in 1.6 × 10<sup>15</sup> steps.</p>"
+    ]
+   },
+   {
+    "id": "counting",
+    "eyebrow": "Proved",
+    "heading": "Counting without counting",
+    "html": [
+     "<p>In some levels the tape holds a binary number: <code>100</code> is the digit 0 and <code>11100</code> the digit 1. Each increment uses up one block at the right end of the tape. The head sweeps over the whole number each time, but it changes only the last 0 and the 1s behind it, exactly as in counting on paper.</p>",
+     "<p>Lean proves this for a number of any length. From there the rest is induction: counting z zeros up to z ones is counting z&minus;1 zeros up to ones, one carry, and counting z&minus;1 zeros up again. That takes 5&middot;2<sup>z</sup> &minus; z &minus; 5 visits of the left end, and a program can take them in one move, however large z is.</p>",
+     "<p>With this and three simpler shortcuts a proved program goes through 10<sup>1000</sup> steps in about a minute. It meets no halt. It follows the run and does not predict it: the question stays open.</p>"
     ]
    },
    {

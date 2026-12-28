@@ -194,6 +194,12 @@ digits of b. [`hunt.cpp`](../1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/c/hunt.cp
 digits, so there is no halt in the first 10^15,700,000 steps (trusted code, not Lean). The chance of a halt was about 6·10^-9 per level, some
 6 in 100 for the whole run. Method, tests and limits: [`LEVELS.md`](../1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/LEVELS.md).
 
+## No halt in 10^1000 steps, in Lean (28 December 2026)
+
+Proved for the table this machine shares with `1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB`, started in state C and mirrored:
+`mirror_runs_1e1000`, [`LongMirror.lean`](../1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/LongMirror.lean). The method, with a theorem on whole
+counts of the binary counter, is described in [that machine's README](../1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/README.md).
+
 ## Check
 
 ```sh
