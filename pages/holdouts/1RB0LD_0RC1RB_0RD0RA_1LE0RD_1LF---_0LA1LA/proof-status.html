@@ -202,7 +202,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Halt hunt on the round map</h3>
-        <p><code>c/hunt_fast.c</code> iterates the round map in the variables S = x + c and d = c &minus; 2x + 2 with a branch-free select (6.5&middot;10<sup>8</sup> rounds a second, 5 times <code>c/hunt.c</code>, which it matches on 10<sup>10</sup> rounds from round 2.03&middot;10<sup>13</sup>) as a resumable job toward 10<sup>15</sup> rounds: 2.08&middot;10<sup>13</sup> rounds done, no halt, on 9 December. The wiki's analysis reports no halt in 8.9&middot;10<sup>12</sup>. If the model is right, the stretch from 8.9&middot;10<sup>12</sup> to 10<sup>15</sup> holds a halt with probability about 0.5.</p>
+        <p><code>c/hunt_fast.c</code> iterates the round map in the variables S = x + c and d = c &minus; 2x + 2 with a branch-free select (6.5&middot;10<sup>8</sup> rounds a second, 5 times <code>c/hunt.c</code>, which it matches on 10<sup>10</sup> rounds from round 2.03&middot;10<sup>13</sup>) as a resumable job toward 10<sup>15</sup> rounds: 2.08&middot;10<sup>13</sup> rounds done, no halt, on 9 December. The wiki's analysis reports no halt in 8.9&middot;10<sup>12</sup>. If the model is right, the stretch from 8.9&middot;10<sup>12</sup> to 10<sup>15</sup> holds a halt with probability about 0.5. <b>28 December 2026:</b> no halt in 8.93&middot;10<sup>14</sup> rounds. <code>c/hunt_jump.c</code> does about eight rounds per step, 2.1 times as fast; it ends in the same state after 10<sup>11</sup> rounds of the real run.</p>
         <p class="where"><code>c/hunt_fast.c</code>, <code>c/hunt.c</code>, <code>py/hunt_verify.py</code></p>
       </div>
     </div>
@@ -233,7 +233,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The round map and the expanding map of the split point are worked out (above); whether the split point ever lands exactly on 1/3 is a question about one chaotic orbit. <b>Next step (9 December 2026).</b> Finish the halt hunt to 10<sup>15</sup> rounds (at 2.08&middot;10<sup>13</sup> on 9 December; about 17 core-days at 6.5&middot;10<sup>8</sup> rounds a second). The round map is proved from the machine itself, so a halt found there is a halt of the machine.</p>
+        <p>Not known. The round map and the expanding map of the split point are worked out (above); whether the split point ever lands exactly on 1/3 is a question about one chaotic orbit. <b>Next step (28 December 2026).</b> Carry the halt hunt from 8.93&middot;10<sup>14</sup> to 4&middot;10<sup>15</sup> rounds with <code>c/hunt_jump.c</code> (about 27 core-days, a halt with probability about 0.2 in the model). The round map is proved from the machine itself, so a halt found there is a halt of the machine.</p>
       </div>
     </div>
   </section>

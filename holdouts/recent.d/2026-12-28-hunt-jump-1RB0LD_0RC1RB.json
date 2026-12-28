@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "tool",
+ "title": "Halt hunt of a round map runs twice as fast, eight rounds at a time",
+ "text": "1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA halts exactly when its round map stops, and a random model gives the map about a one in three chance per tenfold of rounds. A new program does about eight rounds in one step, 1.4*10^9 rounds a second on one core, 2.1 times as fast as before. It ends in the same state as the old program after 10^11 rounds of the real run and finds all 350 halts planted for a test. The hunt stands at 8.93*10^14 rounds, with no halt.",
+ "rests": "trusted C (c/hunt_jump.c), compared with c/hunt_fast.c",
+ "machines": [
+  "1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA"
+ ]
+}
