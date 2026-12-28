@@ -72,6 +72,30 @@ right half known by its first 1 to 7 runs, a lower bound on the rest (up to 60 c
 still report a halt that does not happen. After a long trip to the left they no longer know what the head wrote on the right,
 and so allow a right half that begins the next long trip at once.
 
+## What a halt away from the left end needs (28 December 2026)
+
+This follows the shifted cut of the section above away from the left end. A halt is an anchor with a 0 just left of the head. After four of the five anchor
+rules, and after every sweep that ends in an anchor, there is a 1 there. Only the rule `0111` can uncover a 0, so a halt needs the word `00111` at the end
+of the left half. Start with no `00` in the left half. Then (by hand, from the rules):
+
+1. `00` is written only by the rule `1111` after a 0: `0 1111` becomes `0 010`, a *double zero* followed by `10`.
+2. The rule `001` removes a double zero again. It leaves `00 11` only from `00 1001`, that is, from `0010 010`, which is written from `0010 1111`.
+3. So a halt needs the word `0010 1111` at an anchor: a double zero right after an older one.
+
+**It was never seen.** `c/double_zeros.cpp` follows one visit from random lists of up to 61 blocks: 312,790,472 lists, 219,297,102 double zeros away
+from the left end. None stood on `0010`, `0010 110` or `0010 110 110`, and only the five known lists halted, all at the left end itself. What stands to the
+right just after a double zero is very limited: a last run 2 (65%) or 12 (12%), or a run of 7 (in 23%), rarely 5 or 9. With the next two
+runs there are 31 patterns in all. The left half is limited too: away from the end it has only 734 different words of 16 cells, the same for lists
+up to 56 and up to 64 cells.
+
+**Not proved.** With a wall in place of the left end and any list to the right, these searches do not show it:
+
+- the left half exact, the right half by its first 1 to 6 runs, with rows of the same run shortened or a lower bound on the rest: they report a halt that does not happen;
+- the nearest K cells on the left with the nearest J runs on the right: K = 8, 12, 16 with J = 2 or 3 report such a halt; K = 16 with J = 6, K = 24
+  with J = 4 and K = 28 with J = 3 were still growing at 4 to 9 million configurations.
+
+A proof would leave only the left end: there the blank tape itself is the double zero, so the words above occur there, and the five halts come from them.
+
 ## Exactly five halting lists up to 72 cells (25 December 2026)
 
 A narrower set than class V (see "A class of tapes the machine stays in"): look only at the visits where the head is in state F on a
@@ -223,6 +247,7 @@ a finite transducer. With inner blocks 5 and 7 only and a last block of at most 
 
 - `lean/Pairs.lean`: the six short rules and the theorem on the middle of the tape. `c/short_rules.cpp`: the rules as a program, checked against the machine,
   and one visit from every list up to a given length (faster than `c/lists.cpp`).
+- `c/double_zeros.cpp`: counts of the double zeros that a halt away from the left end needs.
 - `c/lists.cpp`: one visit from every list up to a given length. `c/closed_set.cpp`: random test of the smaller set. `c/phases.cpp`: the run phase by phase.
 - `c/fives.cpp`: one visit from `5^n X` for several n (section "Behind many fives").
 - `lean/Eleven.lean`: two fives into one eleven, for every tape on both sides.
