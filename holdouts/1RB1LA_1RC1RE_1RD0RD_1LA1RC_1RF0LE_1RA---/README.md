@@ -735,7 +735,7 @@ The steady rounds of 6 words for 11 packets are no danger. Three to five levels 
 
 ### The row further back answers (Lean, 28 December 2026)
 
-The sections above assume that the tapes behind the new levels answer about a quarter of the packets that come to a level. For a block of n words these are about n / 2 packets. At 16 gaps this is now proved for very long blocks, if the first digit of the new counter behaves (`lean/GrownAns.lean`, `lean/GrownAnswers.lean`).
+The sections above assume that the tapes behind the new levels answer about a quarter of the packets that come to a level. For a block of n words these are about n / 2 packets. At 16 gaps this is now proved for very long blocks (`lean/GrownAns.lean`, `lean/GrownAnswers.lean`, `lean/GrownCounter.lean`).
 
 **The idea.** Behind each new level stands a string, and behind that string a large digit. The string turns this digit into a stock with slow rounds, just as at the gap itself.
 
@@ -754,7 +754,14 @@ The sections above assume that the tapes behind the new levels answer about a qu
 
 **The gaps** (`sure_runs`, 52 cases, for all even and odd lengths of long blocks): 23, 41, 206, 261, 312, 341, 359, 363, 382, 576, 728, 800, 1225, 1243, 1324, and half of the cases of 233.
 
-**What is still assumed.** The first digit of the new counter behind the string has a long block and passes on enough packets. When this digit has become a stock itself, its last two or three words let 6 (r / 4) + 101 crossings through (`hH` in `sure_runs`).
+**The first digit of the new counter** (`lean/GrownRow.lean`, `lean/GrownRowCells.lean`, `lean/GrownCounter.lean`). In `sure_runs` it was an assumption that the last words of this digit let 6 (r / 4) + 101 crossings through (`hH`). Now this is proved for the counter of the real run (`midC` in `lean/Shield.lean`, as it stands after 60 digits of the old row):
+
+* The digits of the counter play the part of the levels. When the first digit has become a stock, its last two words turn the next digit into a stock too, and so on (`row_hands`). Lean checks what the two words become, for each digit 0 to 3.
+* The blocks of the counter are long from the start. So nothing has to be known about the packets that came before.
+* Each digit takes some of the crossings. The first four steps take 8, 5, 17 and 4,330 of them, 4,360 together (`mid_gain`). This is enough for every r up to 2,800. Further left the counter repeats two digits 14 times, and each pair takes 50 crossings (`pairs_gain`).
+* `sure_start` is the theorem for the 16 gaps with such a counter behind the string, at any digits and with any long blocks. `sure_mid` is the same for the counter with its real numbers and any tape T behind it.
+
+**What is still assumed.** The counter between the string and the old stock still starts with these five digits when the gap is reached. The tape behind the counter answers a few packets: C / 4^30 + 1 in `sure_mid`, if the string answers C packets. And the blocks must be as long as described above.
 
 *Checks.* `py/after/crossings.cpp` tested the crossings cell by cell before there was a proof, for 41 strings that stand behind the levels, with a made-up counter behind them: 12,956 tests with 60 crossings and 12,792 tests with 600, none fails. The certificates of the levels come from `py/after/hand_levels.lean`; `lean/check_more.sh` checks them.
 

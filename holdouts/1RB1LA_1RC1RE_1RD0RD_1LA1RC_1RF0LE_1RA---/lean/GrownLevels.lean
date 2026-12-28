@@ -329,7 +329,7 @@ theorem fars_long {p E S : List Bool} (h1 : S = p ++ E) (hp : passX p = true) {J
 /-- **From one digit to the next.**  Two words and the marker are left of a digit; then come some inert cells and the next digit, with k / 2 words.  J packets that cross the new stock get through, if the
 next digit lets J + ex - red packets through when it has become a stock itself. -/
 theorem Cell.fars {c : Cell} {l : List Bool} (h : c.ok l = true) {M : Mark} (hM : M.ok = true) {W Y : Tape} {k n C J E : Nat} (hY : Own M W k n Y) (hC : Long C W)
-    (hH : c.red ≤ J → Hands M W (J + c.ex - c.red) C E) (hk : 20 * J + 20000 ≤ k) (hE : 4 * 2 ^ E + 3 ≤ n) (hR : 3 * n + k + 12 * (J + c.ex) + 20000 ≤ 12 * C) :
+    (hH : c.red ≤ J → Hands M W (J + c.ex - c.red) C E) (hk : 20 * J + 20000 ≤ k) (hE : 4 * 2 ^ E + 3 ≤ n + 4000) (hR : 3 * n + k + 12 * (J + c.ex) + 20000 ≤ 12 * C) :
     ∃ A B, Ends (app l Y) A ∧ Fars J A B := by
   simp only [Cell.ok, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
   obtain ⟨⟨h1, h2⟩, h3, h4⟩ := h

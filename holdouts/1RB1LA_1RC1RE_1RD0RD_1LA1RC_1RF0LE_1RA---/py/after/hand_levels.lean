@@ -5,6 +5,7 @@ Certificates for the levels of lean/GrownLevels.lean.  Needs the .olean files of
 
     python3 erased_runs.py seeds plans.txt all.txt mcerts.txt fcerts.txt > seeds.txt
     lean --run hand_levels.lean seeds.txt 0 4 > nodes0.txt        -- the parts 0 to 3 of 4 can run at the same time, about 2 minutes
+    python3 erased_runs.py rowlines > row.txt ; lean --run hand_levels.lean cells row.txt > cells.txt        -- the digits of a row (GrownRowCells.lean)
 
 One line for each level that a line of seeds.txt leads to (1 in front of a stock, 0 in front of a digit; the marker; the string behind the level): `Node` without the weights.
 -/
@@ -202,5 +203,14 @@ def main (file : String) (p n : Nat) : IO Unit := do
       IO.println s!"[{jK K},{N.right},{jA N.A},{js jl N.l},{jPath N.way},{N.k},{jK N.K1},{jCell N.c0},{jCell N.c1},{jCell N.c2},{jCell N.c3}]"
       todo := todo ++ [N.K1]
     (← IO.getStdout).flush
+
+/-- The cells of a digit in a row: each line has the marker (digits 0 to 3) and the inert cells behind it, or `-`. -/
+def cellsMain (file : String) : IO Unit := do
+  for l in ← IO.FS.lines file do
+    let w := l.splitOn " "
+    let I := if w[4]! == "-" then [] else w[4]!.toList.map (· == '1')
+    match (w.take 4).mapM fun m => cellOf (U 2 ++ (m.toList.map (· == '1') ++ I)) with
+    | some cs => IO.println (js jCell cs)
+    | none => IO.println "null"
 end H60438
-def main (a : List String) : IO Unit := H60438.main a[0]! a[1]!.toNat! a[2]!.toNat!
+def main (a : List String) : IO Unit := if a[0]! == "cells" then H60438.cellsMain a[1]! else H60438.main a[0]! a[1]!.toNat! a[2]!.toNat!
