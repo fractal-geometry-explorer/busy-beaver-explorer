@@ -1,0 +1,36 @@
+28 December 2026, Lean 4.34.0.  The 16 parts (native_decide) and the axioms of the theorem.
+part 1: 1 to 10^4640, proved in 2456 s
+part 2: 10^4640 to 10^6562, proved in 2882 s
+part 3: 10^6562 to 10^8037, proved in 3461 s
+part 4: 10^8037 to 10^9280, proved in 3757 s
+part 5: 10^9280 to 10^10375, proved in 3924 s
+part 6: 10^10375 to 10^11366, proved in 4025 s
+part 7: 10^11366 to 10^12276, proved in 4496 s
+part 8: 10^12276 to 10^13124, proved in 4637 s
+part 9: 10^13124 to 10^13920, proved in 4547 s
+part 10: 10^13920 to 10^14673, proved in 5230 s
+part 11: 10^14673 to 10^15389, proved in 5626 s
+part 12: 10^15389 to 10^16073, proved in 5383 s
+part 13: 10^16073 to 10^16730, proved in 5974 s
+part 14: 10^16730 to 10^17361, proved in 5838 s
+part 15: 10^17361 to 10^17971, proved in 5806 s
+part 16: 10^17971 to the halt, proved in 5760 s
+'H29825.halts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ TM.ReturnWalk.p1._native.native_decide.ax_1_1,
+ TM.ReturnWalk.p10._native.native_decide.ax_1_1,
+ TM.ReturnWalk.p11._native.native_decide.ax_1_1,
+ TM.ReturnWalk.p12._native.native_decide.ax_1_1,
+ TM.ReturnWalk.p13._native.native_decide.ax_1_1,
+ TM.ReturnWalk.p14._native.native_decide.ax_1_1,
+ TM.ReturnWalk.p15._native.native_decide.ax_1_1,
+ TM.ReturnWalk.p16._native.native_decide.ax_1_1,
+ TM.ReturnWalk.p2._native.native_decide.ax_1_1,
+ TM.ReturnWalk.p3._native.native_decide.ax_1_1,
+ TM.ReturnWalk.p4._native.native_decide.ax_1_1,
+ TM.ReturnWalk.p5._native.native_decide.ax_1_1,
+ TM.ReturnWalk.p6._native.native_decide.ax_1_1,
+ TM.ReturnWalk.p7._native.native_decide.ax_1_1,
+ TM.ReturnWalk.p8._native.native_decide.ax_1_1,
+ TM.ReturnWalk.p9._native.native_decide.ax_1_1]

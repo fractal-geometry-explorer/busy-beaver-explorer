@@ -1,6 +1,9 @@
 # 1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB
 
-bbchallenge id 29825. A six-state holdout of group G05 (growth class fixed/sqrt). **Open.** It is
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a Lean proof that uses native_decide. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
+bbchallenge id 29825. A six-state holdout of group G05 (growth class fixed/sqrt). **It halts** (Lean with `native_decide`, 28 December 2026). It is
 [1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF](../1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF/README.md) (bbchallenge
 id 147837) in a mirror, started one step later, and its run is that machine's run with one extra 1 at the far wall;
 the analysis is in that machine's folder.
@@ -13,6 +16,16 @@ the analysis is in that machine's folder.
 | D | 1RD | 1RE |
 | E | 1LF | 0LE |
 | F | --- | 0LB |
+
+## It halts (28 December 2026)
+
+`halts : HaltsFromBlank`, Lean with `native_decide`. The head returns to the blank end of the tape N times, where N has 18,559 digits (`lean/halt/returns.txt`), and the next pass halts.
+
+- The evaluator, its fourteen rules and the bridge to this machine: `tools/lean/TM/Return*.lean`, `lean/Returns.lean` (kernel).
+- The run, in 16 parts: `lean/halt/run.sh DIR`. `states.sh` writes the word on the tape after 10^e returns for 15 values of e (not trusted, up to 340 MB each), `parts.sh` proves each part with `native_decide`, `chain.py` puts them together. The check took 20.5 hours of one core (times and axioms: `checked.txt`); in that run the words 7 to 15 came from `c/returns.cpp`, which writes the same files.
+- The same halt in C++: `c/returns.cpp`.
+
+It is the recursion of busycoq's `Return436.v`, which proves the halt of `1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF`, the same table started in another state. That halt comes after a count of 380 digits; the two runs part at return 1,995,189,120.
 
 ## The same table as 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF
 
@@ -68,13 +81,11 @@ evaluator on compressed words. This machine fits the same evaluator without Good
   count) follows this machine's run as far as the proven reductions reach. One return near 10^1021 crosses the whole
   tape and needs 164,226 evaluator steps (later ones up to 212,402), against the 2,000 that `single` allows in
   Return436.v. Raising that fuel is a 4-line change, and the other machine's proof still checks in 2m52s. With large
-  fuel the run continues: **no halt up to 10^6248 returns** (longrun job
-  `1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB-halt-count3`, still running). If it halts, the Coq proof is the
-  wrapper plus that count.
+  fuel the run continues: **no halt up to 10^6248 returns** (19 December). The halt is at a count with 18,559 digits (above).
 
 ## Status
 
-Open. GoodPair is false (see above), so `halt_together` does not decide this machine. The Return436 evaluator finds no halt up to 10^6248 returns. Lean: `halt_together` with the other machine under `GoodPair` (kernel, the other machine's folder); `halt_needs_erun` (kernel, `lean/Halt.lean`); the halting configurations (`step_none_iff`), no halt in
+It halts (Lean with `native_decide`, see above). GoodPair is false, so `halt_together` does not carry the other machine's halt over. Lean: `halt_together` with the other machine under `GoodPair` (kernel, the other machine's folder); `halt_needs_erun` (kernel, `lean/Halt.lean`); the halting configurations (`step_none_iff`), no halt in
 10,000 steps by the kernel, in 10,000,000 by `native_decide` (`lean/Blank.lean`). C: no halt in 10^9 steps
 (`tools/c/triage.c`); the comparison with the other machine over 10^9 steps (`c/twin.c`, trusted). The cycle rules
 and the long runs are in the other machine's folder.
