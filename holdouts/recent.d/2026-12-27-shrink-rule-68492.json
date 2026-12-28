@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "finding",
+ "title": "How a large block of the tape becomes small",
+ "text": "A halt of this machine seems to need several small blocks side by side. We hoped that small blocks which start apart always stay apart. That is false: an explicit tape brings two of them together in two passes. But we found how a large block shrinks: by about a factor 4 at a time, and at least every second time it has to swallow a block behind it. So with only a few blocks and huge counts, as in the real run, two small neighbours can hardly appear. The rule held in all 11,123 cases tested, but it is not proved.",
+ "rests": "computed runs",
+ "machines": [
+  "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA"
+ ]
+}

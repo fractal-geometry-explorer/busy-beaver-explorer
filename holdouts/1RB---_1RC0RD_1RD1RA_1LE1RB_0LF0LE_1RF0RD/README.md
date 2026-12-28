@@ -202,6 +202,19 @@ at least 2^(M-2) steps (`chain`). The overflow then needs no loop over the strin
 `round_spec` proves this from `phase`. Lean's kernel then runs 32,769 rounds from phase 66, (45, 46, 35183822576035),
 to M = 168,112 (46 s, 3.7 GB at most), so (`long_run`) **the machine does not halt in the first 10^50606 steps**.
 
+**A much longer run with a queue (27 December 2026, `lean/QueueRun.lean`, `lean/FarRun.lean`).** Write D = 2^(d+1) - Y and
+e = M - (d+1). In these terms a round never looks at the middle of the number:
+
+- D even: D - 1, and a new digit 1 at position M (with e zeros below it); then e = 0;
+- D odd: `kgo` eats a few low digits of D + 1, a small number is subtracted from the rest, and the new digit 1 goes to
+  position M minus the number of digits eaten, again with e zeros below it.
+
+So D is a queue: digits leave at the low end, and `0^e 1` comes in at the top. `loc` is one round on a window of low digits, `loc_sound` proves that it
+agrees with the round map whatever stands above the window (kernel), and `tools/lean/TM/BlockQueue.lean` (shared with
+`1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA`) runs it in about a microsecond per round. 200,000,000 rounds with compiled code
+(`native_decide`, `lean/check_far.sh`, 4 minutes) give: **no halt in the first 2^1,019,000,000 steps**, more than 10^306,749,000. The queue does not
+decide the question: a halt needs one round to eat the whole queue, and how much is eaten depends on digits written long before.
+
 So the whole halting question is now a question about the integer map `phase`: does its orbit from (0, 2, 2) ever
 reach (m, m + 2, 2^(m+1) + 1)? In the README's event terms that is the all-ones string with j = M, the pattern of
 `Shapes.lean`. The map behaves like a random process on growing strings; a halt needs k >= M/2 and the k seen thin
@@ -217,7 +230,8 @@ halt in 10^7 steps), `lean/Rules.lean` (shift rules `erase`, `fill`, `pairs`, `s
 `lean/Orbit.lean` (the overflow phase for every size and `not_halts_of_orbit`, kernel), `lean/OrbitCheck.lean` (the
 first 9 overflows, `#guard`), `lean/Invariant.lean`, `lean/Start.lean`, `lean/Family.lean`, `lean/Converse.lean`
 (**`halts_iff_stuck`, `halts_iff_family`**, kernel),
-`lean/LongRun.lean`, `lean/LongRunCheck.lean` (`long_run`: no halt in the first 10^50606 steps, kernel). Not proved: that the orbit never meets the family.
+`lean/LongRun.lean`, `lean/LongRunCheck.lean` (`long_run`: no halt in the first 10^50606 steps, kernel), `lean/QueueRun.lean` (the round map on a queue, kernel), `lean/FarRun.lean`
+(`no_halt_far`: no halt in the first 2^1,019,000,000 steps, compiled code). Not proved: that the orbit never meets the family.
 Computed: no halt in 4·10^11 steps (`tools/c/tmrun.c`); 10^10 phases of the map (`c/phasefast.c`, which agrees with
 `py/macro.py`, which agrees with `phase`) without meeting it or getting stuck, about 10^(1.5·10^10) steps.
 

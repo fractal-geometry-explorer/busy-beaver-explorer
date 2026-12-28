@@ -233,6 +233,22 @@ predict` on the events of an epoch whose marker is in the periodic tail) the end
 from its last two events, since each further event is one doubling (D' = 2D + 2); the restructure itself is not
 predicted, so the macro run stops at the end of the current epoch.
 
+## A long proved run (27 December 2026)
+
+**No halt in the first 2^6,000 steps** (more than 10^1,806), proved in Lean with `native_decide` (`runs_far`, `lean/LongRun.lean`, 5 minutes,
+1 GB). Computed runs had reached 4.14·10^347 steps, and Lean 1.2·10^70.
+
+The program is `tools/lean/TM/Stream.lean`. It works for any machine and is proved in the kernel; nothing about this machine is given to it. It
+cuts the tape into blocks and looks at the states in which the head crosses each cut.
+
+- A half of the tape gets a list of crossings "in with state q, back with state t", a *stream*, and a block turns its stream into the stream
+  for the cells behind it. Streams repeat, so they are kept as shared terms with powers, and 2^k equal crossings cost about k terms.
+- Which answers come back is guessed from earlier crossings at the same block. A wrong guess costs time only: the program puts the head where
+  the guess first fails and goes on from there.
+- When the two halves have answered each other in a cycle, the cycle is repeated as often as both sides allow, at once.
+
+This is a bound. Whether the machine ever halts stays open.
+
 ## What is established
 
 **Proved in Lean, kernel only** (`lean/Blank.lean`): the halting configurations (`step_none_iff`); no halt in 10,000
@@ -337,6 +353,7 @@ To accept `B d` the checker trusts nothing from the simulator:
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/lean/check.sh
+holdouts/1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/lean/check_long.sh     # the long run with compiled code (5 minutes, 1 GB)
 gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB 100000000000 records 100000
 ./tmrun 1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB 2000000000 at C L 1000 > ev.txt
 python3 holdouts/1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/py/overflows.py check ev.txt

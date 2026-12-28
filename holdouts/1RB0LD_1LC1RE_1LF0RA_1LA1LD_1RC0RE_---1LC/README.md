@@ -132,6 +132,22 @@ Each of them lets in an unsafe right end such as `...10111` or `...10011`. Such 
 - Replacing the front by the last K crossings of the head at the cut does not work either: with K = 8 a halt appears after 1.5 million cases, with K = 4 to 7 within 250. Doing this at every spot at once, with K up to 16, also leads to a halt each time
   (`tools/oneside/histories.cpp`; 16 is without the nearest cells and with a learned automaton of 9 states instead). It is always the same one, at a right end `0111`, after a history that looks like a real one.
 
+## A long proved run (27 December 2026)
+
+**No halt in the first 2^6,000 steps** (more than 10^1,806), proved in Lean with `native_decide` (`runs_far`, `lean/LongRun.lean`, 7 minutes,
+1 GB). Computed runs had reached 1.67·10^188 steps, and Lean 10^9.
+
+The program is `tools/lean/TM/Stream.lean`. It works for any machine and is proved in the kernel; nothing about this machine is given to it. It
+cuts the tape into blocks and looks at the states in which the head crosses each cut.
+
+- A half of the tape gets a list of crossings "in with state q, back with state t", a *stream*, and a block turns its stream into the stream
+  for the cells behind it. Streams repeat, so they are kept as shared terms with powers, and 2^k equal crossings cost about k terms.
+- Which answers come back is guessed from earlier crossings at the same block. A wrong guess costs time only: the program puts the head where
+  the guess first fails and goes on from there.
+- When the two halves have answered each other in a cycle, the cycle is repeated as often as both sides allow, at once.
+
+This is a bound. Whether the machine ever halts stays open.
+
 ## Files
 
 - `py/rules.py` writes `lean/Counter.lean` (`tools/py/bbtools/hubrules.py`).
@@ -158,6 +174,7 @@ Older: Fit the four-turn layout after step 1.34·10^11 (a period-4 hub with the 
 ```sh
 . /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC/lean/check.sh
+holdouts/1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC/lean/check_long.sh     # the long run with compiled code (7 minutes, 1 GB)
 gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC 20000000000
 gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c && ./ctxcount 1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC 1e9 C 2 -1
 python3 tools/py/bbtools/cjump.py 1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC 1e3000 1800      # accelerated, 30 minutes

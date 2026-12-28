@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Open, and probably never halting.</b> From step 18 the run is the orbit of an explicit map on (tail, n). The tail is 1, X<sub>k</sub>, Y<sub>k</sub> or Z<sub>k</sub>, and n is multiplied by 3/2 or 9/8 per pass. <b>The map is proved in Lean's kernel</b> for every tail and every n, except Z<sub>k</sub> with n &lt; 12k+12, the only place where a halt can come from. <b>That region is now mapped in Lean as well</b>: from Z<sub>k</sub> with n &lt; 12k+12 the machine halts in the pass exactly when k is odd and n = 12k+9, and otherwise reaches a next E-event with an explicit tail, which is in general a new word (a block followed by a short end word). Lean also checks the orbit: the first 3,000 passes from blank tape stay in the proved region (kernel; no halt in the first 10<sup>450</sup> steps), and so do the first 10<sup>5</sup> (native_decide; 10<sup>16000</sup> steps). The closest approach to the bad region was at pass 28 (n = 3,989, k = 5), still 55 times above the bound. <b>The exits of the region are closed for k &lt; 20</b> (native): each of the 2,502 starts halts (7 do) or reaches a tail of the map again within 12 passes, so halting is exactly the orbit of the extended map up to region starts with k &ge; 20. A non-halting proof would need a bound on k in terms of n along the whole orbit, which is a Collatz-type question.</p>
+      <p><b>Open, and probably never halting.</b> From step 18 the run is the orbit of an explicit map on (tail, n). The tail is 1, X<sub>k</sub>, Y<sub>k</sub> or Z<sub>k</sub>, and n is multiplied by 3/2 or 9/8 per pass. <b>The map is proved in Lean's kernel</b> for every tail and every n, except Z<sub>k</sub> with n &lt; 12k+12, the only place where a halt can come from. <b>That region is now mapped in Lean as well</b>: from Z<sub>k</sub> with n &lt; 12k+12 the machine halts in the pass exactly when k is odd and n = 12k+9, and otherwise reaches a next E-event with an explicit tail, which is in general a new word (a block followed by a short end word). Lean also checks the orbit: the first 3,000 passes from blank tape stay in the proved region (kernel; no halt in the first 10<sup>450</sup> steps), and so do more than 750 million passes, computed many at once from the low digits of n (native_decide; no halt in the first 10<sup>149,000,000</sup> steps). The closest approach to the bad region was at pass 28 (n = 3,989, k = 5), still 55 times above the bound. <b>The exits of the region are closed for k &lt; 20</b> (native): each of the 2,502 starts halts (7 do) or reaches a tail of the map again within 12 passes, so halting is exactly the orbit of the extended map up to region starts with k &ge; 20. A non-halting proof would need a bound on k in terms of n along the whole orbit, which is a Collatz-type question.</p>
       <p><b>Catching up is rare, and that is proved.</b> Counted over blocks of starting numbers of size n with the shortest tail, at most a share of 100/n ever leaves the map within the number of passes that the block controls (Lean, kernel). For numbers as large as the one after 3&middot;10<sup>7</sup> passes that is at most one in 10<sup>2,411,280</sup>. Which kind the real number is stays unknown.</p>
     </div>
   </section>
@@ -158,6 +158,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>10<sup>5</sup> passes, no halt in 10<sup>16000</sup> steps</h3>
         <p>The same orbit check for the first 10<sup>5</sup> passes, evaluated by compiled code: no halt in the first 10<sup>16000</sup> steps.</p>
         <p class="where"><code>orbit_100k</code>, <code>no_halt_100k</code>, <code>lean/Orbit.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>149,000,000</sup> steps</h3>
+        <p>A pass reads only the last one or three binary digits of n, so the passes on the last 2<sup>t</sup> digits can be computed on short numbers and combined by halving. <code>rule</code> proves that the map has this form, <code>run_sound</code> that the halving is right. 264 such jumps, evaluated by compiled code in 16 minutes, read 2.4 billion digits (more than 750 million passes); n then has more than 74.5 million decimal digits, and the last pass alone takes at least n<sup>2</sup> steps.</p>
+        <p class="where"><code>no_halt_far</code>, <code>lean/FarRun.lean</code>, <code>lean/Walk.lean</code>, <code>tools/lean/TM/MixedWalk.lean</code></p>
       </div>
       <div class="card">
         <h3>The exits of the region, for k &lt; 20</h3>
@@ -248,6 +253,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD/lean/check.sh      # about 17 minutes
+holdouts/1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD/lean/check_far.sh      # 10^149,000,000 steps, about 18 minutes
 python3 holdouts/1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD/py/gen_map.py &amp;&amp; python3 holdouts/1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD/py/gen_mapdef.py   # regenerate Cases.lean, Map.lean
 python3 holdouts/1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD/py/gen_zreg.py &amp;&amp; python3 holdouts/1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD/py/gen_zmapdef.py   # regenerate ZRegion*.lean, ZMap.lean
 python3 holdouts/1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD/py/zmap.py check 36

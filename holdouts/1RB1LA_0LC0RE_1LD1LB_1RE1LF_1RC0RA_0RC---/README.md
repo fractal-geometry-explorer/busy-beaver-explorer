@@ -391,6 +391,28 @@ python3 holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/event_hunt.py test
 python3 holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/event_hunt.py run m1 1000 600  # top events, ~1 min
 ```
 
+## 10^6000 steps in Lean, for both starts of this table (27 December 2026)
+
+**Lean, compiled code: no halt in the first 10^6000 steps**, for this machine (`blank_runs_long`) and for
+`1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA` (`sib_runs_long`). `lean/Run.lean` is a proved program on the list of digits (wall, run),
+seen from the right end. One round is two moves.
+
+- **Many sweeps at once** (`prep`, `adv`, `many_ge`). The number shown by the digits S0..S3 goes up to the largest value at which no
+  carry has met a digit without a run or a wall of another kind. The run left of a digit whose own number goes from `v` to `u` loses
+  `(u + 2)/4 - (v + 2)/4` copies. `n` sweeps take at least 2n² steps, because the last run gains a copy in each.
+- **One sweep of any kind** (`turn`, `turn_spec`). Read an S3 = `1010` as two words `10`. Going left, the head passes any number of `10`
+  without a run and one `10` with a run in one rule (`down`). Where it meets another wall it turns, and that is run cell by
+  cell in a window of 3, 6 or 12 digits, whatever stands outside (`win_spec`). Going right, the head is in state E or in state A,
+  and **every `10` it passes switches the two; a switch from A to E leaves an S0** (`upE`, `upA`, `pass_spec`). At the right end
+  state E makes the last run longer, and state A leaves a new digit S1: a birth (`fin_spec`).
+
+So one function covers every sweep the run has met, for chains of any length, and S3 digits of run 0 need no rules of their own (the gap
+named in point 3 of the notes on closed sets above). In 110,000 rounds from each start the window always was large enough. The bound counts only
+the last run's part of each sweep, so it is a little below the true step count.
+
+`lean/Sibling.lean` carries the count over to the other machine: one of its steps is one step here or three (`sib_sim`).
+`lean/check_long.sh` checks both runs, about 9 minutes each; the time grows a little faster than the square of the number of rounds.
+
 ## Pages
 
 - [`pages/holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/explainer.html`](../../pages/holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/explainer.html)
@@ -400,4 +422,5 @@ python3 holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/event_hunt.py run 
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/lean/check.sh
+holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/lean/check_long.sh   # no halt in 10^6000 steps for both machines, compiled code, 9 min each
 ```

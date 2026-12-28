@@ -115,11 +115,41 @@ Seen from the left end the tape is stretches `(10)^k` separated by single 1s, an
 
 Next step: A particle table: the kinds of walls between the two backgrounds, how a sweep moves each and what happens when two meet.
 
+## The middle of the tape is a queue (27 December 2026)
+
+Proved in Lean (`lean/Crossings.lean`, `lean/Middle.lean`). Far from both ends the tape is a row of pieces `0101101 (01010101)^u`, that is, stretches of
+8u+7 cells cut four cells before their end.
+
+- Going right in state B the head crosses the pieces two at a time and leaves `0111 (01110111)^u 011` for each. Two pieces u, v take 68u + 8v + 74 steps.
+- Going left in state A it crosses one piece at a time, in 12u + 9 steps, and discharges it.
+- After both crossings the row is the same list of numbers, six cells further left.
+
+So the row is a queue: the right end gains six cells on every trip and forms new pieces, the left end loses six and uses pieces up.
+`lean/QueueRun.lean` is a program that keeps the two ends as cells and the middle as a list of numbers with their sum. `lean/QueueProof.lean` proves that it
+follows the machine. `lean/LongBound.lean` runs it: **no halt in the first 10^15 steps** (`lean/check_long.sh`, compiled code). The steps at the two ends
+are not counted, so the true number is larger.
+
+## Looking for a closed set (27 December 2026)
+
+None found; the machine stays open. Computed, not proved:
+
+- `c/random_lists.cpp`: 110,000 random lists of the form (4j+1; 4u-1, ...) run for up to 2*10^6 steps, none halts. With any odd lengths 47 of 3,000 halt,
+  with any lengths 32 of 3,000.
+- At the visits of the left end the lists seem to form a simple set: allowed pairs of neighbouring stretches (exact up to 8 cells, then mod 4) close at 230
+  pairs in 80,000 samples, and nothing halts. This is a sample.
+- A set that holds at every single step needs more. Each side of the head was described by its nearest stretches. With 15 stretches on the left a false halt
+  comes after 3.2*10^7 tapes, with 17 after 7.5*10^7, with 21 none up to 9*10^7, but the set was still growing.
+- With one side kept exactly and the other described by up to 4 stretches (right) or 13 (left), all of about 16 descriptions contain a false halt.
+- The false halts have one cause: D runs left to the end of the tape after the head has already turned there, and reads a blank. In the real run a `1111`
+  stops it before. The description has to remember what the current trip has done, so a proof should go from one visit of the left end to the next.
+
 ## Check
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC/lean/check.sh
 python3 holdouts/1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC/py/rules.py     # rewrites lean/Rules.lean
+python3 holdouts/1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC/py/crossings.py     # rewrites lean/Crossings.lean
+LEAN=/opt/lean-4.34.0/bin/lean holdouts/1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC/lean/check_long.sh   # no halt in 10^15 steps, compiled code
 python3 holdouts/1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC/py/turns.py 3e6 50   # the list at the left end
 (cd holdouts/1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC/decode && g++ -O2 -o rounds rounds.cpp && python3 rounds.py rule 1 && python3 rounds.py real 3e9 && python3 rounds.py halt)   # the round rule, seeds 1 to 5 in the table; under a minute
 ```

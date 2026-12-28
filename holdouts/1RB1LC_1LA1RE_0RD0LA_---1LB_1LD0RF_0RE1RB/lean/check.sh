@@ -5,7 +5,7 @@
 # (or a failed build) leaves the evaluation to Lean's interpreter (much slower).
 set -e
 cd "$(dirname "$0")"
-../../../tools/lean/check.sh . Machine.lean Blank.lean Edge.lean EdgeHalt.lean Tick.lean Cert.lean
+../../../tools/lean/check.sh . Machine.lean Blank.lean Edge.lean EdgeHalt.lean Tick.lean Cert.lean Stream.lean
 HERE="$(pwd)"
 T="$(cd ../../../tools/lean && pwd)"
 LEAN=${LEAN:-lean}

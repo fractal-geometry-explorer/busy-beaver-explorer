@@ -218,7 +218,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#blocks">Blocks and digits</a><a href="#change">How the list changes</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#draft-rules">Draft rule table</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#blocks">Blocks and digits</a><a href="#change">How the list changes</a><a href="#walls-live">The walls, visit by visit</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#draft-rules">Draft rule table</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -308,6 +308,105 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <p>The separators are the ten walls of the partner machine <a href="../1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/explainer.html"><code>1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD</code></a>, seen in a mirror, and a sweep changes them by the same proved map: the head passes walls with digit 0, 3 or 5 and turns at any other, and every wall it reaches goes to the next digit. That page has the table of walls.</p>
 <p>The model gives the exact tape at all 22,056 visits to the growing end up to step 4&middot;10<sup>8</sup>.</p>
 <p>Lean exhibits wall lists that halt: four touching walls (digits 8, 2, 5, 0 from the left) when a birth starts halt after 3,572 steps, and ten touching walls halt after 6,851 steps without a birth. So <em>no wall list halts</em> is false, and a proof that the machine runs forever has to use the distances between walls. In the run, at the 28 births up to 1.4&middot;10<sup>10</sup> steps, four neighbouring walls are never closer than 104 blocks.</p>
+</section>
+<section id="walls-live">
+  <span class="eyebrow">Try it</span>
+  <h2>The walls, visit by visit</h2>
+<div class="col"><p>This panel runs the machine in your browser, cell by cell from blank tape, and stops at each visit
+to the growing end (the head on a new cell in state A). The tape is drawn mirrored, with the growing end on the right,
+and then has the same form as a record of the partner machine: grey numbers count copies of the block
+<code>0101111</code>, and between them stand the walls, shown by their digit in the partner's table (hover for the
+cells). Light walls (digits 0, 3, 5) let a sweep through; dark walls turn it. Each sweep moves every wall it reaches
+to the next digit, so watch the digits tick over and the walls near the right end change most often. Dashed chips are
+the two ends of the tape, and a coloured chip is a stretch that is not one of the ten walls, which happens only for a
+short while around a birth or a merge (and in the first few hundred visits). Visit 22,157 is at step 399,962,650; the browser gets there in a few seconds.</p></div>
+<div class="panel" id="wlw"></div>
+<div class="col"><p class="small">The panel uses only the machine's table. <code>py/widget.py check</code> compares
+the step count of every visit, and the tape at the last one, with a plain Python run.</p></div>
+<script>
+var WL_M = "1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD";
+var wlW = [], wlD = [], wlN = [];
+WL_M.split("_").forEach(function (r, s) {
+  for (var b = 0; b < 2; b++) { var c = r.substr(3 * b, 3), i = 2 * s + b;
+    if (c[2] === "-") { wlW[i] = 0; wlD[i] = 0; wlN[i] = -1; } else { wlW[i] = +c[0]; wlD[i] = c[1] === "R" ? 1 : -1; wlN[i] = c.charCodeAt(2) - 65; } }
+});
+function wlNew() { var n = 1 << 12; return {t: new Uint8Array(n), p: n - 8, lo: n - 8, hi: n - 8, s: 0, steps: 0, visits: 0, halted: false}; }
+function wlGrow(m) {
+  var n = m.t.length, add = n, t = new Uint8Array(n + add); t.set(m.t, add);
+  m.t = t; m.p += add; m.lo += add; m.hi += add;
+}
+function wlRun(m) {
+  var t = m.t, p = m.p, s = m.s, lo = m.lo, hi = m.hi, steps = m.steps, i;
+  for (;;) {
+    if (p < 2) { m.p = p; m.s = s; m.lo = lo; m.hi = hi; m.steps = steps; wlGrow(m); t = m.t; p = m.p; lo = m.lo; hi = m.hi; }
+    if (p >= t.length - 2) { var t2 = new Uint8Array(t.length * 2); t2.set(t); m.t = t = t2; }
+    i = 2 * s + t[p];
+    if (wlN[i] < 0) { m.p = p; m.s = s; m.lo = lo; m.hi = hi; m.steps = steps; m.halted = true; return false; }
+    t[p] = wlW[i]; p += wlD[i]; s = wlN[i]; steps++;
+    if (p > hi) hi = p;
+    if (p < lo) { lo = p; if (s === 0) { m.p = p; m.s = s; m.lo = lo; m.hi = hi; m.steps = steps; m.visits++; return true; } }
+  }
+}
+function wlTape(m) { var a = []; for (var j = m.hi; j > m.p; j--) a.push(m.t[j]); return a.join(""); }
+
+(function () {
+  var box = document.getElementById("wlw"), m, busy = false;
+  var P = "0101111", WALLS = ["01011", "01111", "0101101", "11", "01", "1111", "0101", "011111", "1", "011"];
+  function rl(s) {
+    // run-length form of a short literal, e.g. 0 1^9 0
+    var out = [], i = 0;
+    while (i < s.length) { var j = i; while (j < s.length && s[j] === s[i]) j++; out.push(j - i > 1 ? s[i] + "<sup>" + (j - i) + "</sup>" : s[i]); i = j; }
+    return out.join(" ");
+  }
+  function parts(s) {
+    var out = [], lit = "", i = 0;
+    while (i < s.length) {
+      var k = i; while (s.startsWith(P, k)) k += 7;
+      var n = (k - i) / 7;
+      if (n >= 2) { out.push(["w", lit]); lit = ""; out.push(["p", n]); i = k; }
+      else { lit += s[i]; i++; }
+    }
+    out.push(["w", lit]);
+    if (out.length > 1) { out[0][0] = "end"; out[out.length - 1][0] = "end"; }
+    return out;
+  }
+  var CH = "display:inline-block;margin:2px;padding:2px 6px;border-radius:5px;font:13px ui-monospace,monospace;";
+  function chip(x) {
+    if (x[0] === "p") return '<span style="' + CH + 'background:var(--sunk);color:var(--muted)">' + x[1].toLocaleString("en") + "</span>";
+    if (x[0] === "end") return x[1] ? '<span style="' + CH + 'border:1px dashed var(--line-strong);color:var(--muted)">' + rl(x[1]) + "</span>" : "";
+    var d = WALLS.indexOf(x[1]);
+    if (d < 0) return '<span title="not one of the ten walls" style="' + CH + 'background:var(--heur-bg);color:var(--heur);font-weight:700">' + rl(x[1]) + "</span>";
+    var pass = d === 0 || d === 3 || d === 5;
+    return '<span title="wall ' + d + ': ' + x[1] + '" style="' + CH + "font-weight:700;" +
+      (pass ? "background:var(--kernel-bg);color:var(--ink)" : "background:var(--ink);color:var(--surface)") + '">' + d + "</span>";
+  }
+  function reset() { m = wlNew(); draw(); }
+  function go(k) {
+    if (busy || m.halted) return;
+    busy = true;
+    var target = m.visits + k, t0 = Date.now();
+    (function slice() {
+      while (m.visits < target && wlRun(m)) { if (Date.now() - t0 > 40) { t0 = Date.now(); draw(true); setTimeout(slice, 0); return; } }
+      busy = false; draw();
+    })();
+  }
+  function draw(running) {
+    var ps = parts(wlTape(m)), walls = ps.filter(function (x) { return x[0] === "w"; }).length;
+    var odd = ps.filter(function (x) { return x[0] === "w" && WALLS.indexOf(x[1]) < 0; }).length;
+    var h = '<div style="line-height:2;padding:6px 0;word-break:break-all">' + ps.map(chip).join("") +
+      '<span style="display:inline-block;margin:2px 6px;padding:2px 6px;border-radius:5px;background:var(--ink);color:var(--surface);font:700 13px ui-monospace,monospace">' +
+      (m.halted ? "HALT" : String.fromCharCode(65 + m.s)) + "&gt;</span></div>";
+    h += '<p class="small">Visit <b>' + m.visits.toLocaleString("en") + "</b> to the growing end &middot; step <b>" + m.steps.toLocaleString("en") +
+      "</b> &middot; " + walls + " walls" + (odd ? " (" + odd + " not yet one of the ten)" : "") + (running ? " &middot; running&hellip;" : "") + (m.halted ? " &middot; <b>the machine halts</b>" : "") + "</p>";
+    h += '<div class="controls">' + [[1, "Next visit"], [10, "&times;10"], [100, "&times;100"], [1000, "&times;1,000"], [10000, "&times;10,000"]].map(function (b) {
+      return '<button type="button" data-k="' + b[0] + '">' + b[1] + "</button>"; }).join("") + '<button type="button" data-reset="1">Start over</button></div>';
+    box.innerHTML = h;
+    box.querySelectorAll("button[data-k]").forEach(function (b) { b.onclick = function () { go(+b.dataset.k); }; });
+    box.querySelector("[data-reset]").onclick = function () { if (!busy) reset(); };
+  }
+  reset();
+})();
+</script>
 </section>
 <section id="next">
   <span class="eyebrow">Next</span>

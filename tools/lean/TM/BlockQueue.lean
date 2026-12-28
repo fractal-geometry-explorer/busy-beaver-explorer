@@ -1,28 +1,28 @@
-import TM
-
 /-!
 # Maps that read the low digits and write one digit at the top, run with a queue of blocks
 
-A step of the map takes a number `N` of `n + 1` binary digits, replaces its low digits by fewer ones, and writes one new
-digit 1 at position `n' = n + P`, the new top.  `N` is kept as a window of low digits (`w`, `L` digits) and a queue: gaps
-(`0^g 1`, the digits written by earlier steps) and numbers with their lengths.
+A step of the map takes a number `N` of `n + 1` binary digits, replaces its low digits by fewer ones, and writes `0^g 1` above
+the top.  `N` is kept as a window of low digits (`w`, `L` digits) and a queue: gaps (`0^g 1`, the digits written by
+earlier steps) and numbers with their lengths.
 
-`loc fl L w` is the step on the window: `ok fl' P L' w'`, or `no` if it needs more digits.  Here a step may eat millions
-of digits at once, so a window that is too short is doubled (`pull`: `gather` takes the blocks, `merge` puts them
+`loc fl L w` is the step on the window: `ok fl' g L' w'`, or `no` if it needs more digits.  A step may eat millions of
+digits at once, so a window that is too short is doubled (`pull`: `gather` takes the blocks, `merge` puts them
 together in rounds), and what a step leaves over goes back to the queue as one block, which `gather` halves again when
 only a piece of it is wanted.
 
 `run_sound`: a statement `P fl N n` that `loc` preserves, whatever stands above the window, holds after any run.
 -/
 
-namespace H132322.Queue
+namespace TM.BlockQueue
 
 theorem pow_pos' (n : Nat) : 0 < 2 ^ n := Nat.two_pow_pos n
 
 /-- The answer of a step on the window. -/
-inductive Loc
+inductive Loc (F : Type)
   | no
-  | ok (fl : Bool) (P L w : Nat)
+  | ok (fl : F) (g L w : Nat)
+
+variable {F : Type}
 
 /-- The digits above the window, lowest first. -/
 inductive Q
@@ -238,23 +238,23 @@ theorem merge_ok : ∀ (f : Nat) (l : List (Nat × Nat)), ROk l →
 /-! ## The state and one step -/
 
 /-- Flag, n, the window, and the queue: `front`, then the gaps `back` in reverse order. -/
-structure St where
-  fl : Bool
+structure St (F : Type) where
+  fl : F
   n : Nat
   w : Nat
   L : Nat
   front : Q
   back : List Nat
 
-def St.q (s : St) : Q := s.front.app s.back.reverse
+def St.q (s : St F) : Q := s.front.app s.back.reverse
 
 /-- The number N of a state. -/
-def St.N (s : St) : Nat := s.w + 2 ^ s.L * s.q.val
+def St.N (s : St F) : Nat := s.w + 2 ^ s.L * s.q.val
 
-def St.Ok (s : St) : Prop := s.w < 2 ^ s.L ∧ s.front.Ok ∧ s.L + s.q.len = s.n + 1
+def St.Ok (s : St F) : Prop := s.w < 2 ^ s.L ∧ s.front.Ok ∧ s.L + s.q.len = s.n + 1
 
 /-- Make the window at least twice as long (or shorter at the end of `front`). -/
-def pull : St → Option St
+def pull : St F → Option (St F)
   | ⟨_, _, _, _, .nil, []⟩ => none
   | ⟨fl, n, w, L, .nil, g :: b⟩ => some ⟨fl, n, w, L, Q.ofBack (g :: b) .nil, []⟩
   | ⟨fl, n, w, L, f, b⟩ =>
@@ -263,26 +263,25 @@ def pull : St → Option St
     some ⟨fl, n, w + m.2 <<< L, L + m.1, r.2, b⟩
 
 /-- Leave at most 2000 digits in the window. -/
-def cut (s : St) : St :=
+def cut (s : St F) : St F :=
   if 3000 < s.L then
     ⟨s.fl, s.n, s.w &&& (1 <<< 2000 - 1), 2000, .num (s.L - 2000) (s.w >>> 2000) s.front, s.back⟩
   else s
 
 /-- One step of the map, with at most `k` pulls. -/
-def step (loc : Bool → Nat → Nat → Loc) : Nat → St → Option St
+def step (loc : F → Nat → Nat → Loc F) : Nat → St F → Option (St F)
   | 0, _ => none
   | k + 1, s =>
     match loc s.fl s.L s.w with
-    | .ok fl P L w =>
-      if L ≤ s.L ∧ 1 ≤ P ∧ w >>> L = 0 then
-        some (cut ⟨fl, s.n + P, w, L, s.front, (P - 1 + (s.L - L)) :: s.back⟩)
+    | .ok fl g L w =>
+      if L ≤ s.L ∧ w >>> L = 0 then some (cut ⟨fl, s.n + 1 + g - (s.L - L), w, L, s.front, g :: s.back⟩)
       else none
     | .no => match pull s with
       | some s' => step loc k s'
       | none => none
 
 /-- `m` steps. -/
-def run (loc : Bool → Nat → Nat → Loc) : Nat → St → Option St
+def run (loc : F → Nat → Nat → Loc F) : Nat → St F → Option (St F)
   | 0, s => some s
   | m + 1, s => match step loc 200 s with
     | some s' => run loc m s'
@@ -303,9 +302,9 @@ theorem val_app_congr {a b : Q} (l : List Nat) (x k : Nat)
     refine ⟨by omega, ?_⟩
     rw [Nat.add_assoc k, Nat.pow_add 2 k]; grind
 
-theorem pull_sound (s s' : St) (h : s.Ok) (hp : pull s = some s') :
+theorem pull_sound (s s' : St F) (h : s.Ok) (hp : pull s = some s') :
     s'.Ok ∧ s'.fl = s.fl ∧ s'.n = s.n ∧ s'.N = s.N := by
-  have main : ∀ (fl : Bool) (n w L : Nat) (f : Q) (b : List Nat), (St.mk fl n w L f b).Ok →
+  have main : ∀ (fl : F) (n w L : Nat) (f : Q) (b : List Nat), (St.mk fl n w L f b).Ok →
       some (St.mk fl n (w + (merge 64 (gather (2 ^ 60) (max L 500) f []).1).2 <<< L)
         (L + (merge 64 (gather (2 ^ 60) (max L 500) f []).1).1) (gather (2 ^ 60) (max L 500) f []).2 b) = some s' →
       s'.Ok ∧ s'.fl = fl ∧ s'.n = n ∧ s'.N = (St.mk fl n w L f b).N := by
@@ -347,7 +346,7 @@ theorem pull_sound (s s' : St) (h : s.Ok) (hp : pull s = some s') :
   | num a x t => exact main _ _ _ _ _ _ h hp
 
 set_option exponentiation.threshold 3000 in
-theorem cut_sound (s : St) (h : s.Ok) : (cut s).Ok ∧ (cut s).fl = s.fl ∧ (cut s).n = s.n ∧ (cut s).N = s.N := by
+theorem cut_sound (s : St F) (h : s.Ok) : (cut s).Ok ∧ (cut s).fl = s.fl ∧ (cut s).n = s.n ∧ (cut s).N = s.N := by
   unfold cut
   split
   · rename_i hL
@@ -365,12 +364,12 @@ theorem cut_sound (s : St) (h : s.Ok) : (cut s).Ok ∧ (cut s).fl = s.fl ∧ (cu
   · exact ⟨h, rfl, rfl, rfl⟩
 
 /-- `loc` preserves `P`, whatever number `Z` stands above the window. -/
-def Sound (loc : Bool → Nat → Nat → Loc) (P : Bool → Nat → Nat → Prop) : Prop :=
-  ∀ fl L w fl' p L' w' Z n, loc fl L w = .ok fl' p L' w' → w < 2 ^ L → L ≤ n + 1 → Z < 2 ^ (n + 1 - L) → 1 ≤ p →
-    L' ≤ L → P fl (w + 2 ^ L * Z) n → P fl' (w' + 2 ^ L' * Z + 2 ^ (n + p)) (n + p)
+def Sound (loc : F → Nat → Nat → Loc F) (P : F → Nat → Nat → Prop) : Prop :=
+  ∀ fl L w fl' g L' w' Z n, loc fl L w = .ok fl' g L' w' → w < 2 ^ L → L ≤ n + 1 → Z < 2 ^ (n + 1 - L) → L' ≤ L →
+    P fl (w + 2 ^ L * Z) n → P fl' (w' + 2 ^ L' * Z + 2 ^ (n + 1 + g - (L - L'))) (n + 1 + g - (L - L'))
 
-theorem step_sound {loc : Bool → Nat → Nat → Loc} {P : Bool → Nat → Nat → Prop} (hl : Sound loc P) :
-    ∀ (k : Nat) (s s' : St), s.Ok → P s.fl s.N s.n → step loc k s = some s' → s'.Ok ∧ P s'.fl s'.N s'.n := by
+theorem step_sound {loc : F → Nat → Nat → Loc F} {P : F → Nat → Nat → Prop} (hl : Sound loc P) :
+    ∀ (k : Nat) (s s' : St F), s.Ok → P s.fl s.N s.n → step loc k s = some s' → s'.Ok ∧ P s'.fl s'.N s'.n := by
   intro k
   induction k with
   | zero => intro s s' _ _ h; simp [step] at h
@@ -378,10 +377,10 @@ theorem step_sound {loc : Bool → Nat → Nat → Loc} {P : Bool → Nat → Na
     intro s s' hok hP h
     rw [step] at h
     split at h
-    · rename_i fl p L w hloc
+    · rename_i fl g L w hloc
       split at h
       · rename_i hc
-        obtain ⟨hL, hp, hw⟩ := hc
+        obtain ⟨hL, hw⟩ := hc
         simp only [Option.some.injEq] at h
         subst h
         obtain ⟨o1, o2, o3⟩ := hok
@@ -390,10 +389,10 @@ theorem step_sound {loc : Bool → Nat → Nat → Loc} {P : Bool → Nat → Na
           exact (Nat.div_eq_zero_iff_lt (pow_pos' L)).mp hw
         have hz : s.q.val < 2 ^ s.q.len := Q.val_lt _ (Q.ok_app _ _ o2)
         rw [show s.q.len = s.n + 1 - s.L by omega] at hz
-        have := hl s.fl s.L s.w fl p L w s.q.val s.n hloc o1 (by omega) hz hp hL hP
-        have hq : St.q ⟨fl, s.n + p, w, L, s.front, (p - 1 + (s.L - L)) :: s.back⟩
-            = s.front.app (s.back.reverse ++ [p - 1 + (s.L - L)]) := by simp [St.q]
-        obtain ⟨c1, c2, c3, c4⟩ := cut_sound ⟨fl, s.n + p, w, L, s.front, (p - 1 + (s.L - L)) :: s.back⟩ (by
+        have := hl s.fl s.L s.w fl g L w s.q.val s.n hloc o1 (by omega) hz hL hP
+        have hq : St.q ⟨fl, s.n + 1 + g - (s.L - L), w, L, s.front, g :: s.back⟩
+            = s.front.app (s.back.reverse ++ [g]) := by simp [St.q]
+        obtain ⟨c1, c2, c3, c4⟩ := cut_sound ⟨fl, s.n + 1 + g - (s.L - L), w, L, s.front, g :: s.back⟩ (by
           refine ⟨hw', o2, ?_⟩
           rw [hq, Q.len_snoc]
           show L + (s.q.len + _ + 1) = _
@@ -401,8 +400,8 @@ theorem step_sound {loc : Bool → Nat → Nat → Loc} {P : Bool → Nat → Na
         refine ⟨c1, ?_⟩
         rw [c2, c3, c4]
         simp only [St.N, hq, Q.val_snoc]
-        show P fl (w + 2 ^ L * (s.q.val + 2 ^ (s.q.len + _))) (s.n + p)
-        rw [Nat.mul_add, ← Nat.pow_add, show L + (s.q.len + (p - 1 + (s.L - L))) = s.n + p by omega, ← Nat.add_assoc]
+        show P fl (w + 2 ^ L * (s.q.val + 2 ^ (s.q.len + _))) (s.n + 1 + g - (s.L - L))
+        rw [Nat.mul_add, ← Nat.pow_add, show L + (s.q.len + g) = s.n + 1 + g - (s.L - L) by omega, ← Nat.add_assoc]
         exact this
       · cases h
     · split at h
@@ -411,8 +410,8 @@ theorem step_sound {loc : Bool → Nat → Nat → Loc} {P : Bool → Nat → Na
         exact ih s1 s' h1 (by rw [h2, h3, h4]; exact hP) h
       · cases h
 
-theorem run_sound {loc : Bool → Nat → Nat → Loc} {P : Bool → Nat → Nat → Prop} (hl : Sound loc P) :
-    ∀ (m : Nat) (s s' : St), s.Ok → P s.fl s.N s.n → run loc m s = some s' → s'.Ok ∧ P s'.fl s'.N s'.n := by
+theorem run_sound {loc : F → Nat → Nat → Loc F} {P : F → Nat → Nat → Prop} (hl : Sound loc P) :
+    ∀ (m : Nat) (s s' : St F), s.Ok → P s.fl s.N s.n → run loc m s = some s' → s'.Ok ∧ P s'.fl s'.N s'.n := by
   intro m
   induction m with
   | zero => intro s s' h1 h2 h; simp only [run, Option.some.injEq] at h; subst h; exact ⟨h1, h2⟩
@@ -425,4 +424,4 @@ theorem run_sound {loc : Bool → Nat → Nat → Loc} {P : Bool → Nat → Nat
       exact ih s1 s' a b h
     · cases h
 
-end H132322.Queue
+end TM.BlockQueue

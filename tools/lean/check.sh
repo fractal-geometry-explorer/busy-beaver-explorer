@@ -144,6 +144,9 @@ echo "== tools/lean/TM/RuleTable.lean"
 build "$HERE" TM/RuleTable.lean
 echo "== tools/lean/TM/RuleTableText.lean"
 build "$HERE" TM/RuleTableText.lean
+# TM.MixedWalk (walks on a growing number with several kinds of passes, many passes at once) is imported directly too.
+echo "== tools/lean/TM/MixedWalk.lean"
+build "$HERE" TM/MixedWalk.lean
 # TM.MovingShield (two runs that differ in a finite part of a growing end halt together) is imported directly too.
 echo "== tools/lean/TM/MovingShield.lean"
 build "$HERE" TM/MovingShield.lean
@@ -186,6 +189,12 @@ build "$HERE" TM/DfaPair.lean
 # TM.CarryRun (a fast run on blocks of cells, one block carried behind the head) is imported directly too.
 echo "== tools/lean/TM/CarryRun.lean"
 build "$HERE" TM/CarryRun.lean
+# TM.RightMemo (a run that remembers what whole right parts of the tape do) is imported directly too.
+echo "== tools/lean/TM/RightMemo.lean"
+build "$HERE" TM/RightMemo.lean
+# TM.FlatRun (a fast run on blocks of cells in one flat array, for irregular tapes) is imported directly too.
+echo "== tools/lean/TM/FlatRun.lean"
+build "$HERE" TM/FlatRun.lean
 # TM.Memo (a memoized run on a tree of blocks, for counters nested in counters) is imported directly too.
 echo "== tools/lean/TM/Memo.lean"
 build "$HERE" TM/Memo.lean
@@ -215,9 +224,15 @@ build "$HERE" TM/PowSieve.lean
 # TM.DigitWord (one counter model for two tables: words of digits, trips over them, and a program that answers for a word) likewise.
 echo "== tools/lean/TM/DigitWord.lean"
 build "$HERE" TM/DigitWord.lean
+# TM.Stream (two halves of the tape that answer each other: a program for any machine, and its proof) likewise.
+echo "== tools/lean/TM/Stream.lean"
+build "$HERE" TM/Stream.lean
 # TM.CarryWave (a row of digits, each fed by the one below and settled for all time) is imported directly too.
 echo "== tools/lean/TM/CarryWave.lean"
 build "$HERE" TM/CarryWave.lean
+# TM.BlockQueue (maps that eat low digits and write one digit at the top, run with a queue) is imported directly too.
+echo "== tools/lean/TM/BlockQueue.lean"
+build "$HERE" TM/BlockQueue.lean
 # TM.PlaneWalk (walks on two growing numbers steered by n mod 4, many rounds at once) is imported directly too.
 echo "== tools/lean/TM/PlaneWalk.lean"
 build "$HERE" TM/PlaneWalk.lean
@@ -225,6 +240,10 @@ build "$HERE" TM/PlaneWalk.lean
 echo "== tools/lean/TM/Meet.lean, TM/MeetFind.lean"
 build "$HERE" TM/Meet.lean
 build "$HERE" TM/MeetFind.lean
+# TM.Span and TM.SpanFind (the same for any repeated words between the spots) are imported directly too.
+echo "== tools/lean/TM/Span.lean, TM/SpanFind.lean"
+build "$HERE" TM/Span.lean
+build "$HERE" TM/SpanFind.lean
 # TM.FuelRun (a machine that burns fuel cannot halt before the fuel is gone) is imported directly too.
 echo "== tools/lean/TM/FuelRun.lean"
 build "$HERE" TM/FuelRun.lean

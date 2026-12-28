@@ -48,6 +48,11 @@ None closes. Each reaches a halting configuration in its abstraction, which says
 `lean/Route.lean` (kernel, written by `py/route.py`): `halt_route`, two steps before any halt the machine is in one
 of: E with 0 two left, 0 left, 1 under the head.
 
+## No halt in 10¹² steps (27 December 2026)
+
+`tools/lean/far/Runs.lean`, by the run of `tools/lean/TM/FlatRun.lean` (blocks of 12 cells in a flat array, `native_decide`, 14 minutes):
+the machine makes 10¹² steps from blank tape without halting.
+
 ## Check
 
 ```sh
@@ -149,7 +154,7 @@ So words of letters disturb the end far less than the random cells of the earlie
 A proof by a closed set of left windows therefore fails here too, and has to say which walls can arrive one after another. The picture is that of
 `1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB`: walls that drift to the left end, with contents that behave like coin flips.
 
-**Next.** Find the rule by which a wall moves.
+**Next.** Find the rule by which a wall moves; see "How one pass acts on the letters" below.
 
 ```sh
 g++ -O2 -o letters holdouts/1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA/c/letters.cpp && ./letters 1e9 2000 && ./letters random 1 1500
@@ -170,3 +175,23 @@ saturation computes exactly, as for pushdown systems. It has 15 states here. The
 
 **What it does not do.** The set allows every word of letters, and some words halt (`BB`, `aB`). Remembering more of the cells next to the head (up to 26 were tried) does not
 exclude the halt.
+
+## How one pass acts on the letters, and why this is no proof (27 December 2026, `c/pass.cpp`)
+
+Take a cut and look at one trip of the head to the right of it and back. The program records the state going out, the first L cells beyond the cut, and what comes back
+(the state and the next three cells), over 62 cuts, for trips that go more than 40 cells beyond the cut (46,885 trips up to step 8·10^7; measured).
+
+* Where the cells beyond the cut are letters mixed as usual (20,291 trips), the answer is nearly always fixed by few of them: with the first 12 cells known 1,009 trips
+  differ from the commonest answer, with 18 cells 289, with 24 cells 74.
+* Where they alternate, `1010…` (26,594 trips, mostly the stretch `BBBB…` at the right end), 24 cells do not help: half of the trips differ. The answer depends on what comes after the stretch.
+
+So a pass acts on the mixed part of the tape almost as a local rule. What is not local is how many passes a place gets, because passes turn back at the walls. That is the picture of
+`1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB`, where the same two facts are proved.
+
+Between long visits the word behind `ccaaBc` starts with a fixed pattern (`aaaaaac aaaB c aac …`, the wall is the `aaa`) and behind it letters that repeat with period 2, 4, 8, … visits;
+beyond the next walls the letters look random. Closing "a word over 100, 1010, 1110" under the moves is proved (`word_at_left_end`), but it does not decide the machine, since
+words such as `BB…` and `aB…` halt. A finer closed form would have to say which walls can reach the left end, and no such form was found.
+
+```sh
+g++ -O2 -o pass holdouts/1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA/c/pass.cpp && ./pass
+```

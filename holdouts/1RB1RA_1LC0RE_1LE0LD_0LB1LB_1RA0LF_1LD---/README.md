@@ -266,6 +266,19 @@ of: C with 1 two left, 1 left, 0 under the head.
 - [`pages/holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/explainer.html`](../../pages/holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/explainer.html)
 - [`pages/holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/proof-status.html`](../../pages/holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/proof-status.html)
 
+## A long run in Lean: no halt in 10^27 steps (27 December 2026)
+
+`no_halt_27` ([`lean/SpanRun.lean`](lean/SpanRun.lean), `native_decide` with compiled code, `lean/check_spans.sh`): the machine makes
+10^27 steps from blank tape without a halt (Lean had 10^23). The tape is a list of irregular spots and of stretches between them,
+each one word repeated many times. What the head does at a spot depends only on the spot, the side, the state and a few copies of
+the words around it, so each meeting is run once and remembered. When the last meetings repeat the ones before them, the cycle is
+run once more with the lengths of the stretches as variables, and then all the cycles that the lengths allow are done at once.
+
+The program is [`tools/lean/TM/Span.lean`](../../tools/lean/TM/Span.lean) and `TM/SpanFind.lean`, `TM/Meet.lean` extended from the pattern `0101...` to any
+repeated words. Every move is proved for every machine (`move_ok`, `moveRest_ok`, `jump_more`, `far_sound`, kernel). Only the
+choice of the meetings, words and cycles is unproved, and a wrong choice can only make the check fail. A bounded run says nothing
+about later steps.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

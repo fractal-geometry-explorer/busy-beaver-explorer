@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "Two binary counters, the sister: 2^1,019,000,000 steps proved",
+ "text": "The round map of 1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD is also a queue: a round eats a few low digits of one number and writes a digit 1 at its top. The queue program made for 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA is now a shared Lean file and runs this map too: 200,000,000 rounds with compiled code, no halt in the first 2^1,019,000,000 steps. The bound before was 10^50,606 steps. It stays open.",
+ "rests": "Lean, with compiled code (native_decide) for the 200,000,000 rounds; the kernel alone gives 10^50,606 steps",
+ "machines": [
+  "1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD"
+ ]
+}

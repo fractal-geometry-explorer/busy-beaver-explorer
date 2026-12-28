@@ -12,7 +12,7 @@
   "<p>Seen when the head reaches a new cell on the right, the tape is often a list of numbers m written as blocks <code>1^(4m+2) 0</code>: two more than a multiple of four ones, each followed by a single 0. In the run of 2·10<sup>10</sup> steps 57 of the 143 new right cells reached in state D have exactly this form. The numbers range from 0 to about 10 with no evident order, and the last block grows by one 1 at each new right cell (four new cells per visit, in states A, B, C, D). The left end is short and changes little.</p>",
   "<p>The head works in sweeps. Moving right in states A and B (or E, B, C) it turns the alternation <code>1 0 1 0 1</code> back into solid blocks; moving left in E and F it turns a solid block into an alternation <code>1 0 1 0 ...</code>, and A erases runs of 1s. Between sweeps the tape left of the head is a list of blocks <code>0 1^a</code> of even length (mostly 2 mod 4) and right of the head a list of alternations <code>1 (0 1)^k</code> separated by gaps <code>0^(4j+2)</code>, with a few irregular cells at the two ends. The halt needs a right-moving A or B to land at the start of a gap of the wrong length: a gap of length 3 in front of A, or 2 in front of B.</p>"
  ],
- "asof": "2026-12-25",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The machine halts exactly from <code>C&gt; 0 1</code> (both directions proved in Lean); the moves before it are fixed, so it halts from blank tape if and only if, moving right, B meets <code>0 0 1</code> (proved in Lean, both directions, <code>halts_blank_iff_B</code>; A on <code>0 0 0 1</code> is one step before). Counting every time the head moves right from a 1 onto a 0 over 3·10<sup>9</sup> steps: A always finds a single 0 or a run of 0s of even length, B a single 0 or a run of odd length (293 million and 145 million times). Halting is a break of this parity law, which nothing has broken; no proof of the law has been found. Since 9 December the law is reduced to one race on the token machine (Lean, <code>lean/Tokens.lean</code>): the irregular lengths behave as conserved charges born only at the left end, and a halt needs a charge to arrive next to a rare lone 1 (a scar) before the head closes it. On 14 December the race turned out not to be won by structure: scars planted at real defect events (one alternation right of the head cut short) reach that shape about 1% of the time, and 10 of the 11 that did then halt on the real machine. The law holds in the run because scar births are rare (five by 10<sup>15</sup> steps of the token machine). On 23 December a potential in two counters (visits a scar has left, distance of the nearest charge) was ruled out. The halt needs three charges in one place: two make a scar and a third must reach it while it is open. Three charges have met twice, at steps 1,876,022,816,647 and 31,291,792,309,902, and both times the next chain was too long to make a scar at once. From 4,679 random starts that obey the same rules, 247 halt within 10<sup>10</sup> or 10<sup>11</sup> steps, at a rate that grows from 0.6% to 1.9% per factor of 10. So the machine probably halts, but far beyond any run (a heuristic, not a proof)."
  ],
@@ -47,12 +47,6 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
-  },
-  {
-   "level": "native",
-   "title": "No halt in the first 10<sup>9</sup> steps",
-   "text": "A run on blocks of 9 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
   },
   {
    "level": "trusted",
@@ -147,8 +141,26 @@
   {
    "level": "kernel",
    "title": "The parity law can break only through one shape",
-   "text": "On the token machine (a Lean function, not yet linked to the Turing machine): if closed blocks and gaps are even, c is odd at S and g is odd at D, the next stop has the same property, unless the step starts from S at a defect (k &ge; 2, 0) whose next chain is a lone 1 followed by a finite gap; and such a configuration does not halt at the next stop. So, given the token replay (checked, not proved), the machine can halt only after reaching that shape.",
+   "text": "On the token machine (a Lean function; <code>lean/Replay.lean</code> links its moves to the Turing machine): if closed blocks and gaps are even, c is odd at S and g is odd at D, the next stop has the same property, unless the step starts from S at a defect (k &ge; 2, 0) whose next chain is a lone 1 followed by a finite gap; and such a configuration does not halt at the next stop. So, given the token replay (checked, not proved), the machine can halt only after reaching that shape.",
    "where": "<code>Tok.good_step</code>, <code>Tok.good_no_halt</code>, <code>lean/Tokens.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The block rules are what the machine does",
+   "text": "Away from the blank ends the tape is a list of blocks of 1s on the left and chains <code>1 (0 1)&hellip;</code> with gaps on the right. A small table of moves on this list says what happens next. Lean proves that the Turing machine makes exactly these moves, with exactly the step counts given.",
+   "where": "<code>next_sound</code>, <code>lean/Replay.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The machine can halt only after one shape has come up",
+   "text": "The shape: moving right, C stands on a chain of two or more 1s that touches a single 1 with a gap behind it. If the run from blank tape never comes to it, the machine never halts. In simulations nearly every such shape led to a halt; that direction is not proved.",
+   "where": "<code>no_halt_without_danger</code>, <code>lean/Law.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 1.115&middot;10<sup>12</sup> steps",
+   "text": "The proved block moves, run from blank tape by compiled code in nine legs of 8&middot;10<sup>9</sup> moves.",
+   "where": "<code>blank_runs_long</code>, <code>lean/Long.lean</code>, <code>lean/check_long.sh</code>"
   },
   {
    "level": "trusted",
@@ -189,7 +201,7 @@
   {
    "level": "trusted",
    "title": "Five scars, two triples, no halt to 10<sup>15</sup> steps",
-   "text": "The token machine, run with checkpoints to step 1,000,000,000,000,025, never reaches the law-breaking shape and does not halt (this rests on the token rules, checked against the tape to 3&middot;10<sup>8</sup> steps). It made 2,267 stops at a defect, 29 of them with a pair of charges and 8 with a charged open block. Two more scars were born, at steps 4,136,645,775,715 and 31,292,405,146,860, and both closed safely. The fourth scar shows that the two charges need not come together: a single charge left a chain of 2 with a gap of 14, and the second reached it 2,916,475,548 steps later. Three charges met a second time at step 31,291,792,309,902, this time away from the right end, at a chain of 5.",
+   "text": "The token machine, run with checkpoints to step 1,000,000,000,000,025, never reaches the law-breaking shape and does not halt (this rests on the token rules, proved in <code>lean/Replay.lean</code>). It made 2,267 stops at a defect, 29 of them with a pair of charges and 8 with a charged open block. Two more scars were born, at steps 4,136,645,775,715 and 31,292,405,146,860, and both closed safely. The fourth scar shows that the two charges need not come together: a single charge left a chain of 2 with a gap of 14, and the second reached it 2,916,475,548 steps later. Three charges met a second time at step 31,291,792,309,902, this time away from the right end, at a chain of 5.",
    "where": "<code>c/hunt.c</code> (<code>LR_CKPT=dir ./hunt 1e15</code>), <code>py/hunt_verify.py</code>; README \"The long run\""
   },
   {
@@ -208,6 +220,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE/lean/check.sh",
+  "holdouts/1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE/lean/check_long.sh   # the long run",
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE 20000000000",
   "gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c && ./ctxcount 1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE 1e9 C 2",
   "gcc -O2 -o gaps holdouts/1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE/c/gaps.c && ./gaps 1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE 3000000000"
@@ -227,7 +240,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>9</sup> steps",
+    "value": "1.1&middot;10<sup>12</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
    },
    {

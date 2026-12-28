@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves the halting configurations, that the machine follows a rule on lists of units and the chain of units built on it, sweep for sweep, that a halt needs the last long unit to be used up first, and no halt in the first 9.8&middot;10<sup>10</sup> steps. What is left is to show that the long unit never runs out.</p>
+      <p><b>The question is open.</b> Lean proves the halting configurations, that the machine follows a rule on lists of units, the chain of units built on it and the chain of groups built on that, that a halt needs the last long unit to be used up first, and no halt in the first 10<sup>17</sup> steps. What is left is to show that the long unit never runs out.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -150,6 +150,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>cstep_ok</code>, <code>halt_needs_chain_case</code>, <code>lean/Chain.lean</code></p>
       </div>
       <div class="card">
+        <h3>The machine follows the chain of groups, round for round</h3>
+        <p>Two neighbouring units make a group, and only three letters pass between groups. One round of this rule is a run of the chain of units, for any number of groups of any size. 58 sweeps after step 18,219 the tape is such a list of eight groups, so a halt from blank tape needs the groups to reach a state without a next round: the long unit is used up, a letter r gets past all groups, or a letter arrives that the rule leaves out.</p>
+        <p class="where"><code>round_ok</code>, <code>halt_needs_stuck_groups</code>, <code>lean/Groups.lean</code></p>
+      </div>
+      <div class="card">
         <h3>A halt needs the last long unit to be used up first</h3>
         <p>If the machine halts from blank tape, then at some sweep after step 18,219 the tape has only boundaries up to its right end, and either at most two units, or a last unit before the end one of size 3 or less (<code>halt_needs_short</code>). Until then every sweep keeps a pattern: any three neighbouring units are among 836 triples (<code>sweep_inv</code>).</p>
         <p class="where"><code>lean/Closed.lean</code></p>
@@ -161,6 +166,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>17</sup> steps (from the proved chain of groups)</h3>
+        <p>60,100,000 rounds of the chain of groups, each counted as at least twice the length of all units left of the long one, which its first sweep crosses, sum to 100,557,445,671,708,615 steps. Every round is a theorem; only the run of the rule is evaluated by compiled code (2 minutes).</p>
+        <p class="where"><code>runs_far</code>, <code>lean/FarBound.lean</code> (with <code>runs_of_boundF</code>, <code>lean/GroupBound.lean</code>)</p>
       </div>
       <div class="card">
         <h3>No halt in the first 9.8&middot;10<sup>10</sup> steps (from the proved sweep rule)</h3>

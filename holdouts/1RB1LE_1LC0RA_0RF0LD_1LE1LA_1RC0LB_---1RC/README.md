@@ -74,7 +74,8 @@ A start is not the normal one when x stays just below a power of two, about one 
 
 **How far this goes.**
 
-- Lean's kernel: no halt in 2·10^70 steps (`short_run`). With compiled code: no halt in 2·10^39,000 steps (`long_run`, 150 s).
+- Lean's kernel: no halt in 2·10^70 steps (`short_run`). With compiled code: no halt in **2·10^30,000,000 steps**
+  (`far_run`, level 100,000,001, 25 minutes on four cores), and 2·10^39,000 on full numbers (`long_run`, 150 s).
 - A program (`c/levels.cpp`, with `py/levels_far.py`): one unbroken run from level 1,001 to level 25,769,803,877 without a halt. It has
   8,310,368,630 long levels; 474,729 did not fit the fast program and were redone exactly. The tape is then longer than 2^(2.5·10^10) cells, so
   this is more than 10^(7.7 billion) steps. The part beyond level 2,147,483,588 took about four hours on three cores (`py/levels_far.py 35` does the
@@ -134,6 +135,15 @@ say whether that is one of the rare ones. The machine stays open.
 - `lean/LongRun.lean`: a run that uses them, each jump checked against the theorems, and `short_run`: no halt in 2·10^70 steps.
 - `lean/LongBound.lean`: `long_run`, no halt in 2·10^39,000 steps (`native_decide`; not part of `check.sh`, use `lean/check_long.sh`).
 - **No halt in the first 2·10^229 steps by Lean's kernel alone (27 December 2026).** The kernel runs 16,385 jumps along the map (`kadv` is `advance` written for the kernel). About 1 minute, 2 GB. (`long_run`, `lean/LongKernel.lean`)
+- `lean/ShortDef.lean`, `lean/Short.lean`: **a level on short numbers.** A program that takes a level i from 2,000 on and its start to the
+  next odd level and its start, and the proof that whatever it answers is right (`level_to`). A number N is kept as K·N = y·2^E + r with
+  E = i − 30 (or i − 62, i − 200, i − 800 when that is not enough) and small K, y, r. During a round T = a + b stays about the same and a is doubled again and
+  again modulo T; when the large part y of a comes back, the same steps repeat until the small part has grown to the size of 2^E. They are
+  done at once by a closed form (`jump_sound`). About 0.1 ms for a long level, and no answer was missing in the run below.
+- `lean/LevelRun.lean`, `lean/Far/`: `reaches`, the run from the blank tape comes to level 100,000,001 with the start 34,217,725, and `far_run`, no halt in
+  2·10^30,000,000 steps (`native_decide` with compiled code, eight parts; not part of `check.sh`, use `lean/check_far.sh`).
+- `even_exit` now also has the levels i = 2^m − m − 4 (m even), where the last round meets a = b in a state B, which does not halt. The start
+  of the next level is given by the same formula. In the run to level 100,000,001 this happens a few times, for instance at level 2^26 − 30.
 
 ## Checked, not proved
 
@@ -153,8 +163,8 @@ say whether that is one of the rare ones. The machine stays open.
 - Halting: whether the orbit of `[1, 1, 1]` ever meets `[k, k]`.
 - The block-list map above is still not a theorem, but DeepMind's map is (`lean/DMMap.lean`), so halting is now
   exactly a question about the orbit of that map: does it reach some A(a, a)?
-- Next step: a law for the rounds at the end of a long odd level. With it, "level I halts" would be a condition on the number I alone for normal
-  starts, and one could look for a reason why it never holds. In the run a halt at an odd level never came close.
+- "Level I halts" is now a proved computation on short numbers (`lean/ShortDef.lean`), for normal starts a condition on the number I alone.
+  Next step: a reason why it never holds. In the run a halt at an odd level never came close.
 
 ## Reproduce
 
@@ -164,6 +174,7 @@ python3 holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/py/map.py table
 python3 holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/py/map.py check 4e7
 python3 holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/py/map.py far 3e8
 holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/lean/check_long.sh                                  # 150 s
+holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/lean/check_far.sh                                   # 25 minutes, 4 cores
 python3 holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/py/levels.py check                          # 16 s
 python3 holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/py/levels_far.py 23                         # 10 s; 31 for the long run: 15 minutes, 4 cores
 ./tokrun 1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC 1000000000 a=10,b=110 L     # the tape at left extensions

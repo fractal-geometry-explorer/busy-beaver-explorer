@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "One proved program that finds the jumps of a counter by itself: no halt in 2^6,000 steps",
+ "text": "1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC and 1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB do not halt in their first 2^6,000 steps (more than 10^1,806). Before, Lean had 10^9 and 10^70, and computed runs 10^188 and 10^347. The program is proved once for every machine and gets no rules: it cuts the tape into blocks, follows the states in which the head crosses each cut, and repeats whole cycles of crossings at once. On 101 open machines with short tapes, 37 got past 10^60 steps in 5 to 8 seconds. For the others among them that count, longer runs were known already. Both machines stay open.",
+ "rests": "Lean with native_decide (runs_far); the program is proved in the kernel (run_ok, tools/lean/TM/Stream.lean). The test on 101 machines used the first version in Python, checked against direct simulation",
+ "machines": [
+  "1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC",
+  "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB"
+ ]
+}

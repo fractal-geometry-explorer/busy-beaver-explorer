@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 26 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Each lap copies the tape 5 cells further left, and all change happens in an irregular zone at the right end where the lap turns. Both sweeps are proved in Lean as transducers (the right sweep over any accepted token list, the left sweep over blocks of every length from two of its three states); no halt in the first 2&middot;10<sup>9</sup> steps (C) and 10<sup>7</sup> (Lean, <code>native_decide</code>). The wall-carry signature that suggested the busycoq #115 method is an artefact of the copying. A halt can only happen at the left end, every lap so far meets it in the same phase (B, 8,280 arrivals to 2&middot;10<sup>9</sup> steps), Lean proves that turn safe, and one phase off (D or A) it halts within 8 steps: the question is a mod-3 invariant of the left sweep.</p>
+      <p><b>The question is open.</b> Each lap copies the tape 5 cells further left, and all change happens in an irregular zone at the right end where the lap turns. Both sweeps are proved in Lean as transducers (the right sweep over any accepted token list, the left sweep over blocks of every length from two of its three states); no halt in the first 10<sup>15</sup> steps (Lean, <code>native_decide</code>). The wall-carry signature that suggested the busycoq #115 method is an artefact of the copying. A halt can only happen at the left end, every lap so far meets it in the same phase (B, 8,280 arrivals to 2&middot;10<sup>9</sup> steps), Lean proves that turn safe, and one phase off (D or A) it halts within 8 steps: the question is a mod-3 invariant of the left sweep.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -159,9 +159,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>10</sup> steps</h3>
-        <p>A run on blocks of 9 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 10<sup>15</sup> steps</h3>
+        <p>Each trip leaves the left part of the tape unchanged, only 5 cells further out. The simulator writes down what a trip through such a part does, with a proof for any tape on the other side, and crosses it in one move from then on: 5.6 billion moves make 10<sup>15</sup> steps. Compiled evaluation.</p>
+        <p class="where"><code>no_halt_far</code>, <code>lean/FarRun.lean</code> (<code>lean/MemoRun.lean</code>, <code>tools/lean/TM/RightMemo.lean</code>; <code>check_far.sh</code>)</p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>

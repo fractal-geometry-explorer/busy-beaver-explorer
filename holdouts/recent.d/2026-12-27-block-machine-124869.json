@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "A block machine proved, and run for 10^12 steps",
+ "text": "Lean now proves that a short list of moves on blocks and gaps is exactly what 1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE does, and that it can halt only after one particular shape has come up. The same moves, compiled, give no halt within 1.1·10^12 steps (before: 10^9). The machine stays open; a model from random starts expects it to halt, but far out of reach.",
+ "rests": "Lean; the long run also on Lean's compiler",
+ "machines": [
+  "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE"
+ ]
+}

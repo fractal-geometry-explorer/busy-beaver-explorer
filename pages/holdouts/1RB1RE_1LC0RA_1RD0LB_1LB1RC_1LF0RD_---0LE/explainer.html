@@ -254,7 +254,7 @@ Start: C1(3), reached after 8 raw TM steps</pre>
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#tape">One number, and a ruler</a><a href="#map">Triple, and subtract a power of two</a><a href="#rules">Exact tapes, exact step counts</a><a href="#halt">Only by landing exactly on a threshold</a><a href="#backwards">Walking backwards from a halt</a><a href="#few">Few starts halt, and three runs never meet</a><a href="#shape">The shape of the run</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#tape">One number, and a ruler</a><a href="#map">Triple, and subtract a power of two</a><a href="#ruler-live">The ruler, round by round</a><a href="#rules">Exact tapes, exact step counts</a><a href="#halt">Only by landing exactly on a threshold</a><a href="#backwards">Walking backwards from a halt</a><a href="#few">Few starts halt, and three runs never meet</a><a href="#shape">The shape of the run</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -354,6 +354,96 @@ Start: C1(3), reached after 8 raw TM steps</pre>
 <p>Lean defines the map one bounce at a time and proves the machine follows it; the closed form above is proved from that definition for every n. The orbit of 1, which matches the machine's samples exactly:</p>
 <table><tr><th>k</th><th>n</th><th>level i</th></tr><tr><td>0</td><td>1</td><td>−1</td></tr><tr><td>1</td><td>7</td><td>0</td></tr><tr><td>2</td><td>18</td><td>1</td></tr><tr><td>3</td><td>34</td><td>2</td></tr><tr><td>4</td><td>45</td><td>2</td></tr><tr><td>5</td><td>78</td><td>3</td></tr><tr><td>6</td><td>100</td><td>3</td></tr><tr><td>7</td><td>166</td><td>4</td></tr><tr><td>8</td><td>207</td><td>4</td></tr><tr><td>9</td><td>330</td><td>5</td></tr><tr><td>10</td><td>382</td><td>5</td></tr><tr><td>11</td><td>538</td><td>5</td></tr><tr><td>12</td><td>1006</td><td>6</td></tr><tr><td>13</td><td>1773</td><td>7</td></tr></table>
 <p>The left end of the tape moves once per round while n roughly triples, so the left side grows like the logarithm of time; the head sweeps the whole block, so the right side grows like its square root.</p>
+</section>
+<section id="ruler-live">
+  <span class="eyebrow">Try it</span>
+  <h2>The ruler, round by round</h2>
+<div class="col"><p>This panel runs the map in your browser. The bar is the current level, from the threshold
+c<sub>i</sub> on the left to c<sub>i+1</sub> on the right, and the line is where n sits. Each round triples n and
+takes off a power of two, so n climbs through a level in a few rounds and then jumps into the next one. The machine
+halts only if n lands <em>exactly</em> on the right end. The plot keeps the position of every round: the points come
+near the top line again and again, but never onto it. The menu switches to the two other machines that follow
+this same map from another start; because the map is one-to-one, at most one of the three can ever halt.</p></div>
+<div class="panel" id="rlw"></div>
+<div class="col"><p class="small">The panel uses the closed form <code>next(n) = 3n &minus; 2c<sub>i</sub> + i + 3</code>,
+proved in Lean for every n (<code>next_closed</code>, <code>next_halt</code>), and Lean proves that the machine follows
+the map from S 1 (<code>halts_iff</code>). <code>py/widget.py check</code> compares the panel's code with
+<code>py/orbit.py</code>.</p></div>
+<script>
+function rlC(i) { return (i >= 0n ? (10n << i) : 5n) - i - 7n; }
+function rlLevel(n) {
+  var i = BigInt(Math.max(-1, n.toString(2).length - 5));
+  while (rlC(i + 1n) < n) i += 1n;
+  while (rlC(i) >= n) i -= 1n;
+  return i;
+}
+// [next n or null for a halt, level i]
+function rlNext(n) {
+  var i = rlLevel(n);
+  if (n === rlC(i + 1n)) return [null, i];
+  return [3n * n - 2n * rlC(i) + i + 3n, i];
+}
+
+(function () {
+  var box = document.getElementById("rlw");
+  var STARTS = [["1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE (this machine)", 1n],
+                ["1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE", 4n],
+                ["1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE", 10n]];
+  var which = 0, n, k, pts, halted, best;
+  function fmt(x) { var s = x.toString(); return s.length > 40 ? s.slice(0, 12) + "&hellip;" + s.slice(-12) + " (" + s.length + " digits)" : s.replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function frac(n, i) {  // where n sits between c_i and c_(i+1), as a number in (0, 1]
+    var lo = rlC(i), w = rlC(i + 1n) - lo;
+    return Number(((n - lo) * 1000000n) / w) / 1000000;
+  }
+  function reset() { n = STARTS[which][1]; k = 0; pts = [frac(n, rlLevel(n))]; halted = false; best = null; draw(); }
+  function go(m) {
+    for (var j = 0; j < m && !halted; j++) {
+      var r = rlNext(n);
+      if (r[0] === null) { halted = true; break; }
+      n = r[0]; k++;
+      var p = frac(n, rlLevel(n)); pts.push(p);
+      if (best === null || p > best[1]) best = [k, p];
+    }
+    draw();
+  }
+  function plot() {
+    var W = 640, H = 170, P = 30, m = Math.max(pts.length - 1, 1), s = "";
+    s += '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;max-width:640px;height:auto;font:11px ui-monospace,monospace">';
+    s += '<line x1="' + P + '" y1="18" x2="' + (W - 6) + '" y2="18" stroke="var(--open)" stroke-dasharray="4 3"/>';
+    s += '<text x="' + (W - 6) + '" y="11" text-anchor="end" fill="var(--open)">the next threshold: landing exactly here halts</text>';
+    s += '<line x1="' + P + '" y1="' + (H - 20) + '" x2="' + (W - 6) + '" y2="' + (H - 20) + '" stroke="var(--line-strong)"/>';
+    s += '<text x="2" y="22" fill="var(--muted)">1</text><text x="2" y="' + (H - 17) + '" fill="var(--muted)">0</text>';
+    var step = Math.max(1, Math.floor(pts.length / 2000));
+    for (var j = 0; j < pts.length; j += step) {
+      var x = P + (W - 6 - P) * j / m, y = (H - 20) - (H - 38) * pts[j];
+      s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (pts.length > 300 ? 1.2 : 2.2) + '" fill="var(--fg2)"/>';
+    }
+    s += '<text x="' + P + '" y="' + (H - 4) + '" fill="var(--muted)">round 0</text><text x="' + (W - 6) + '" y="' + (H - 4) + '" fill="var(--muted)" text-anchor="end">round ' + (pts.length - 1) + "</text></svg>";
+    return s;
+  }
+  function draw() {
+    var i = rlLevel(n), lo = rlC(i), hi = rlC(i + 1n), p = pts[pts.length - 1], h = "";
+    h += '<p><label>Machine: <select data-m="1">' + STARTS.map(function (s, j) {
+      return '<option value="' + j + '"' + (j === which ? " selected" : "") + ">" + s[0] + " (from n = " + s[1] + ")</option>"; }).join("") + "</select></label></p>";
+    h += '<div style="position:relative;height:46px;margin:10px 0 4px;border-radius:6px;background:var(--sunk);border:1px solid var(--line)">' +
+      '<div style="position:absolute;left:0;top:0;bottom:0;width:' + (100 * p).toFixed(2) + '%;background:var(--kernel-bg);border-radius:6px 0 0 6px"></div>' +
+      '<div style="position:absolute;top:-4px;bottom:-4px;left:calc(' + (100 * p).toFixed(2) + '% - 1px);width:2px;background:var(--ink)"></div>' +
+      '<div style="position:absolute;right:-1px;top:-4px;bottom:-4px;width:3px;background:var(--open)"></div></div>';
+    h += '<div class="small" style="display:flex;justify-content:space-between"><span>c<sub>' + i + "</sub> = " + fmt(lo) + "</span><span>c<sub>" + (i + 1n) + "</sub> = " + fmt(hi) + " (halt)</span></div>";
+    h += '<p class="small">Round <b>' + k + "</b> &middot; n = <b>" + fmt(n) + "</b> &middot; level " + i + " &middot; " + (100 * p).toFixed(3) +
+      "% of the way to the threshold, " + fmt(hi - n) + " short" + (halted ? " &middot; <b>it landed on the threshold: the machine halts</b>" : "") +
+      (best ? " &middot; closest so far: " + (100 * best[1]).toFixed(3) + "% in round " + best[0] : "") + "</p>";
+    h += plot();
+    h += '<div class="controls">' + [[1, "Next round"], [10, "&times;10"], [100, "&times;100"], [1000, "&times;1,000"]].map(function (b) {
+      return '<button type="button" data-k="' + b[0] + '">' + b[1] + "</button>"; }).join("") + '<button type="button" data-reset="1">Start over</button></div>';
+    box.innerHTML = h;
+    box.querySelectorAll("button[data-k]").forEach(function (b) { b.onclick = function () { go(+b.dataset.k); }; });
+    box.querySelector("[data-reset]").onclick = reset;
+    box.querySelector("select").onchange = function (e) { which = +e.target.value; reset(); };
+  }
+  reset();
+})();
+</script>
 </section>
 <section id="rules">
   <span class="eyebrow">The recursion, rule by rule</span>

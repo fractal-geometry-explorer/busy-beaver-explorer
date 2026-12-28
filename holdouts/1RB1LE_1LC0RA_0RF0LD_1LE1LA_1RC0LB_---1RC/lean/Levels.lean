@@ -106,6 +106,10 @@ theorem next_back {a b c : Nat} (h : b < a) : next (.B a b c) = some (.A 2 (2 * 
   simp only [next]
   rw [ite_eq_right (by omega), ite_eq_right (by omega)]
 
+theorem next_meet (a c : Nat) : next (.B a a c) = some (.A 2 (4 * a + 2 * c + 6)) := by
+  simp only [next]
+  rw [ite_eq_right (by omega), ite_eq_left trivial]
+
 /-- A round from `A(2, b)` with an odd rest: `n` and then `m` doublings. -/
 theorem round_odd (n m b v r P Q : Nat) (hP : P = 2 ^ (n + 2)) (hQ : Q = 2 ^ (m + 2)) (h₁ : v + P = b + n + 4) (h₂ : v + 3 ≤ P)
     (ho : (P - 3 - v) % 2 = 1) (h₃ : r + Q = P - 3 - v + m + 4) (h₄ : r + 2 < Q) : To (.A 2 b) (.A 2 (2 * Q + 2 * v)) := by
@@ -177,7 +181,7 @@ theorem even_level (i : Nat) (hi : i % 2 = 0) (k : Nat) : ∀ (T x : Nat), T + k
       exact Nat.mul_dvd_mul_left 2 (Nat.dvd_sub hd (Nat.pow_dvd_pow 2 hTp))
 
 /-- **The start of the level after an even one** depends on `i` alone. -/
-theorem even_exit (i q : Nat) (hi : i % 2 = 0) (h₁ : 2 ^ (q + 2) ≤ i + q + 5) (h₂ : i + q + 8 ≤ 2 ^ (q + 3)) :
+theorem even_exit (i q : Nat) (hi : i % 2 = 0) (h₁ : 2 ^ (q + 2) ≤ i + q + 6) (h₂ : i + q + 8 ≤ 2 ^ (q + 3)) :
     To (Top i 0) (Lev (i + 1) (2 ^ (q + 3) - i - 3)) := by
   have e2 := pow_step (q + 2)
   have e4 : 2 ^ (i + 2) % 2 = 0 := by rw [pow_step (i + 1)]; omega
@@ -190,6 +194,21 @@ theorem even_exit (i q : Nat) (hi : i % 2 = 0) (h₁ : 2 ^ (q + 2) ≤ i + q + 5
   rw [show q + 3 = q + 2 + 1 by omega] at *
   generalize hP : 2 ^ (i + 2) = P at *
   generalize hQ : 2 ^ (q + 2) = Q at *
+  rcases Nat.lt_or_eq_of_le h₁ with h₁ | h₁
+  case inr =>
+    -- the two counters meet, in a state `B`
+    obtain ⟨m, rfl⟩ : ∃ m, q = m + 1 := by
+      rcases q with _ | m
+      · have : 2 ^ (0 + 2) = 4 := rfl
+        omega
+      · exact ⟨m, rfl⟩
+    have e5 := pow_step (m + 2)
+    have e6 := lt_pow (m + 2)
+    rw [show m + 1 + 2 = m + 2 + 1 by omega, e5] at hQ
+    generalize hR : 2 ^ (m + 2) = R at *
+    refine (leapA2 i _ (P - 4 - i) P hP.symm (by omega)).trans (.step (next_odd (by omega) (by omega)) ?_)
+    refine (leapB2 m _ (P - 4 - i + 1) (R - 2) R hR.symm (by omega)).trans (.step (next_meet _ _) ?_)
+    exact (To.refl _).eq (by congr 1; omega)
   refine (round_odd i q _ (P - 4 - i) (i + q + 5 - Q) P Q hP.symm hQ.symm ?_ ?_ ?_ ?_ ?_).eq ?_
   all_goals first | omega | (congr 1; omega)
 
@@ -273,7 +292,7 @@ theorem odd_run (i : Nat) (h1 : i % 2 = 1) (t : Nat) : ∀ (v u : Nat), v % 2 = 
 /-- **Two levels at once, on small numbers.**  From an odd level `i` with a start `3v ≤ i` the map comes to level `i + 2`, with a start that
 depends on `i` alone. -/
 theorem two_levels (i v q T : Nat) (hi : i % 2 = 1) (hv : v % 2 = 1) (h : 3 * v ≤ i) (hT : 2 * i + 10 ≤ 2 ^ T)
-    (hr : (4 * v + 2 * i + 14) * 2 ^ T ≤ 2 ^ (i + 3)) (h₁ : 2 ^ (q + 2) ≤ i + q + 6) (h₂ : i + q + 9 ≤ 2 ^ (q + 3)) :
+    (hr : (4 * v + 2 * i + 14) * 2 ^ T ≤ 2 ^ (i + 3)) (h₁ : 2 ^ (q + 2) ≤ i + q + 7) (h₂ : i + q + 9 ≤ 2 ^ (q + 3)) :
     To (Lev i v) (Lev (i + 2) (2 ^ (q + 3) - i - 4)) := by
   refine (odd_short i v hv h).trans ?_
   refine (even_start (i + 1) (4 * v + 2 * i + 14) (by omega) (by omega) (by omega) T hr).trans ?_

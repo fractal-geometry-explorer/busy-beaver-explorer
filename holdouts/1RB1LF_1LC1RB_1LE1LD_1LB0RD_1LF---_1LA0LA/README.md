@@ -108,7 +108,7 @@ two halting questions stay apart.
 
 ## Status
 
-* **Lean (native)**: no halt in the first 10^4450 steps (`lean/Far.lean`, see "The long run in Lean").
+* **Lean (native)**: no halt in the first 10^4471 steps (`lean/Far.lean`, see "The long run in Lean").
 * **Lean (kernel)**, `lean/Rules.lean` (written by `py/rules.py`), for every count and every surrounding tape:
   the pair moves `reflect`, `flipX0/1`, `flipY0/1`, `turn0/1`, `digit1`, `digit`; the wall moves `bounce`,
   `cross`; the counter phases `phase1`, `phase2`, `phase4_in`, `phase4_out`; and `pure_tape_halts`.
@@ -527,23 +527,29 @@ halting is one of them. Next steps:
 
 ## The long run in Lean (27 December 2026)
 
-**No halt in the first 10^4450 steps** (`no_halt_10_4450`, `lean/Far.lean`, `native_decide`, two minutes; not in CI, run
+**No halt in the first 10^4471 steps** (`no_halt_10_4471`, `lean/Far.lean`, `native_decide`, a quarter of a minute; run
 `lean/check_far.sh`).
 
-The program (`tools/lean/TM/DigitVisit.lean`, kernel, one file for both machines) works on words of digits with the units
-`1 0` counted. `Hit.nil`, `Hit.zero` and `Hit.pos` prove the recursion for every word and every tape to the left, from the
-head moves in `Rules.lean`. On top of that it knows a few short words that come back after 1 or 4 hits, with new units in
-front of them and one hit passed on; each is found by any search and checked by running the recursion on the short word
-alone, with the rest unknown (`Rule.many`). So a level takes any number of hits in one step, and a quarter of them go to the
-next level: 2^e visits cost one pass over the levels, whatever e is. `hits_sound` says that the result is a run of the
-machine, with a lower bound for its steps. No rules for fuel, eaters or phases are needed as long as the fuel is a list
-that can be written out.
+One run from blank tape, through the reset at step 19,979,462,790 and all visits up to the seventh right-end event, which the
+accelerated run above puts at visit 6.354·10^2236, step 6.999·10^4473.
 
-The run has four parts: 38,496 steps cell by cell; 107,335 visits by the program, up to step 19,979,462,790; 1,109,563,795
-steps cell by cell through the reset, which the recursion does not cover; then more than 2^7405 visits by the program, in
-about ten seconds. This confirms the accelerated run above up to there (it puts the next event at visit 6.354·10^2236, about
-2^7430.5). Going past that event in Lean needs a proved simulator for cells and words together. A Python draft of one
-passes the reset in under a second.
+The program is `tools/lean/TM/DigitPower.lean` (kernel, one file for this machine, [`1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA`](../1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA/README.md) and
+[`1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF`](../1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF/README.md)). It works on cells and runs of words while the head
+is inside the tape, and on the word of digits while the end grows, and changes between the two by itself. `Hit.nil`, `Hit.zero`
+and `Hit.pos` prove the recursion for every word and every tape to the left, from the head moves in `Rules.lean`. On top of
+that the program finds its rules while it runs, and each is checked before it is used:
+
+* *levels* (`learn`, `Rule.many`): a short word that comes back after 1, 4 or a few more hits with new units `1 0` in front.
+  2^e visits cost one pass over the levels, whatever e is;
+* *eaters* (`eat`, `Eater.many`): `pre w^n post` that comes back after p hits with fewer or more copies of w, any fixed word
+  left in front, and c hits passed on. This is the eater of the fuel `(1 0 0)^n`, now for any run and any number of hits;
+* *nested frames* (`findN`, `Nest.many`): a hit of `pre w^m T` that opens m frames one inside the other, done in one step;
+* *how many hits are possible* (`hits`): where a hit would reach the last digit, the program gives back the most that can be
+  done, so the exact visit of an overflow costs one pass and no search.
+
+What stops the run is the way out of that event. The ladder has 3,713 levels then, and the head comes back through them one by
+one: more than 400 short stops at the growing end in three minutes, each with hits that go down through the whole ladder, and by
+the pattern of the twin (15 times fewer levels, 1,000 stops) there are more than 10,000. A rule for the way back as a whole is missing.
 
 ## Pages
 

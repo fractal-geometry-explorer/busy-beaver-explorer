@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Two base-4 wall counters: no halt in 10^6000 steps, proved in Lean",
+ "text": "These two machines share a table up to one entry and count in base 4, with walls on the tape as digits. A program that keeps the tape as a list of numbers is now proved right in Lean: it makes any number of plain sweeps in one move and every other sweep by one general rule. It gives 10^6000 steps without a halt for both machines; before, Lean had 10^15, and unproved programs 10^5723 and 10^503. Whether they ever halt stays open.",
+ "rests": "Lean, compiled evaluation (native_decide)",
+ "machines": [
+  "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---",
+  "1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA"
+ ]
+}

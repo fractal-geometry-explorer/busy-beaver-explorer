@@ -97,7 +97,7 @@ phases and their step counts are the same for both; the right-end events differ.
 
 ## Status
 
-* **Lean (native)**: no halt in the first 10^295 steps (`lean/Far.lean`, see "The long run in Lean").
+* **Lean (native)**: no halt in the first 10^24000 steps (`lean/Far.lean`, see "The long run in Lean").
 * **Lean (kernel)**, `lean/Rules.lean` (written by `py/rules.py`), for every count and every surrounding tape:
   the pair moves `reflect`, `flipX0/1`, `flipY0/1`, `turn0/1`, `digit1`, `digit`; the wall moves `bounce`,
   `cross`; the counter phases `phase1`, `phase2`, `phase4_in`, `phase4_out`; and `pure_tape_halts`.
@@ -607,22 +607,28 @@ laws between phases, the law phases and the emitter jumps are observations, chec
 
 ## The long run in Lean (27 December 2026)
 
-**No halt in the first 10^295 steps** (`no_halt_10_295`, `lean/Far.lean`, `native_decide`, a few seconds; run
+**No halt in the first 10^24000 steps** (`no_halt_10_24000`, `lean/Far.lean`, `native_decide`, five minutes; run
 `lean/check_far.sh`).
 
-The program (`tools/lean/TM/DigitVisit.lean`, kernel, one file for both machines) works on words of digits with the units
-`1 0` counted. `Hit.nil`, `Hit.zero` and `Hit.pos` prove the recursion for every word and every tape to the left, from the
-head moves in `Rules.lean`. On top of that it knows a few short words that come back after 1 or 4 hits, with new units in
-front of them and one hit passed on; each is found by any search and checked by running the recursion on the short word
-alone, with the rest unknown (`Rule.many`). So a level takes any number of hits in one step, and a quarter of them go to the
-next level: 2^e visits cost one pass over the levels, whatever e is. `hits_sound` says that the result is a run of the
-machine, with a lower bound for its steps. No rules for fuel, eaters or phases are needed as long as the fuel is a list
-that can be written out.
+One run from blank tape. It goes through all seven right-end events of the accelerated run above, also the seventh, after about
+3·10^297 steps, with the whole way of the head back out of it (about a thousand short stops at the growing end, up to 497,000
+runs of cells), and then makes 2^40000 visits at a time. The theorem before this one ended at that event, at 10^295 steps.
 
-The run is 48,766,073 steps cell by cell, to the first word of pairs after the last early event, then more than 2^493
-visits. The program stops at the seventh right-end event: the hit that reaches the last digit comes within 2^494 visits, which
-agrees with the accelerated run above (visit 4.1·10^148). Beyond it Lean would need the event itself (a proved simulator for
-cells and words together) and a counted token for the fuel `(1 0 0)^m`, which is then about 10^147 long.
+The program is `tools/lean/TM/DigitPower.lean` (kernel, one file for this machine, [`1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA`](../1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA/README.md) and
+[`1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF`](../1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF/README.md)). It works on cells and runs of words while the head
+is inside the tape, and on the word of digits while the end grows, and changes between the two by itself. `Hit.nil`, `Hit.zero`
+and `Hit.pos` prove the recursion for every word and every tape to the left, from the head moves in `Rules.lean`. On top of
+that the program finds its rules while it runs, and each is checked before it is used:
+
+* *levels* (`learn`, `Rule.many`): a short word that comes back after 1, 4 or a few more hits with new units `1 0` in front.
+  2^e visits cost one pass over the levels, whatever e is;
+* *eaters* (`eat`, `Eater.many`): `pre w^n post` that comes back after p hits with fewer or more copies of w, any fixed word
+  left in front, and c hits passed on. This is the eater of the fuel `(1 0 0)^n`, now for any run and any number of hits;
+* *nested frames* (`findN`, `Nest.many`): a hit of `pre w^m T` that opens m frames one inside the other, done in one step;
+* *how many hits are possible* (`hits`): where a hit would reach the last digit, the program gives back the most that can be
+  done, so the exact visit of an overflow costs one pass and no search.
+
+The accelerated runs above go much further (no event before wall visit 10^(8.73·10^146)), but they are not proved.
 
 ## Pages
 

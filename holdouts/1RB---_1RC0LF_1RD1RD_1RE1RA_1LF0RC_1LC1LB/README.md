@@ -187,6 +187,18 @@ without a halt, with the tape 1,286 cells wide. There it stops gaining: blocks o
 clock of 62 bits, and the model above does not cover them. A blind search for a finite scan over all block lengths
 1 to 9 found 459 suffix classes and no closed table, so the other residues need a rule of their own.
 
+## A long proved run (27 December 2026)
+
+**No halt in the first 2^4,000 steps** (more than 10^1,204), proved in Lean with `native_decide` (`runs_far`, `lean/LongRun.lean`, 7 minutes,
+1 GB). The block-list simulator had reached 2^2026 steps (computed, not proved), and Lean 10^10.
+
+The run does not use the block lists. It is the program of `tools/lean/TM/Stream.lean`, which is proved for every machine and gets no rules:
+it cuts the tape into blocks of 8 cells, follows the states in which the head crosses each cut, and repeats whole cycles of crossings at once. The
+[README](../1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC/README.md) of `1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC` says how. The settings matter here: with 8 cells and guesses that look 12 crossings back
+it runs far, while most other settings are stuck early.
+
+This is a bound. Whether the machine ever halts stays open.
+
 ## Files
 
 - `lean/HaltPred.lean` (every configuration that halts after exactly k more steps, k = 1, 2, 3, both directions) is written by
@@ -222,6 +234,7 @@ would give an accelerated simulator through many phases and say whether `C> x 1 
 ```sh
 . /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB/lean/check.sh
+holdouts/1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB/lean/check_long.sh     # the long run with compiled code (7 minutes, 1 GB)
 gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB 100000000000
 gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c && ./ctxcount 1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB 1e10 E 4
 ```

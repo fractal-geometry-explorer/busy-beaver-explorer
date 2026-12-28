@@ -330,6 +330,12 @@ Reproduce: `cd tools/py && python3 -m bbtools.front_end near 1RB0LE_1LC0RE_0RA0L
 
 <!-- end sweeper end -->
 
+### The low ends of the word (27 December 2026)
+
+**Computed, not proved** (`tools/tail-check/`, with the method and all 11 machines). An exhaustive check of the low ends of the word, with the digits farther up left free, does find ends that stop the program here, even with the
+number of visits within 1% + 1 of its expected size: after 10 rounds in a row whose front gets down to the same low level. The run is not known to do
+that. For seven of the 11 related machines the same check finds no stop; for this one a proof has to know more about the digits.
+
 ## Scripts
 
 - `holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/events.py MACHINE NAMESPACE > lean/Events.lean`: the event rules (shared by the family).

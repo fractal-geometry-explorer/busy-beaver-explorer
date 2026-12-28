@@ -10,6 +10,10 @@ an event is a run of the machine itself, and it leaves words with long runs of `
 * counts repeated pieces of any kind (`PW`), and
 * adds *frames*: a hit walks through a long run of a word `w` behind a short word `pre`, and `Frame.ok` checks, once for all
   lengths, what `c` copies of `w` become (`Frame.many`);
+* finds rules while it runs, each checked before it is used: for short words (`learn`), for words that live on a long run
+  (`eat`, `Eater.many`), and for hits that open many frames one inside the other (`findN`, `Nest.many`);
+* tells how many hits are possible when a word has fewer than asked for (`hits`), so that the visit of an overflow is found in
+  one pass;
 * gives the visits as a jump (`leap`) for the run-length simulator of `TM/RLE.lean`: the cells to the right are read as a word
   of digits (`parse`), the visits are made over the blank cells to the left (all of them blank: as many as the word allows),
   and the word is written back (`render`).
@@ -164,6 +168,9 @@ end
 
 /-! ## Words -/
 
+/-- A hit passes the word. -/
+def frozen (w : List Nat) : Bool := decide (feed 1000 w = some (w, 1))
+
 /-- A word of digits with repeated pieces. -/
 inductive PW where
   | nil
@@ -186,7 +193,7 @@ def join (w : List Nat) (n : Nat) (W : PW) : PW :=
   | W => p w n W
 
 /-- The same, with `(1 0)^n 0 (1 0 0)^m` as `(1 0)^(n - 1) (1 0 0)^(m + 1)`. -/
-def pushP (w : List Nat) (n : Nat) (W : PW) : PW :=
+def pushU (w : List Nat) (n : Nat) (W : PW) : PW :=
   match n, W with
   | n + 1, d 0 (p w' m W') =>
     if w = [1, 0] ∧ w' = [1, 0, 0] then join w n (p w' (m + 1) W')
@@ -195,18 +202,12 @@ def pushP (w : List Nat) (n : Nat) (W : PW) : PW :=
       | _, _ => join w (n + 1) W
   | n, W => join w n W
 
-def pushD (a : Nat) (W : PW) : PW :=
+def pushA (a : Nat) (W : PW) : PW :=
   match a, W with
-  | 1, d 0 W => pushP [1, 0] 1 W
-  | 1, p w (n + 1) W' => if w = [0] then pushP [1, 0] 1 (join w n W') else d 1 W
+  | 1, d 0 W => pushU [1, 0] 1 W
+  | 1, p w (n + 1) W' => if w = [0] then pushU [1, 0] 1 (join w n W') else d 1 W
   | 0, p w n W' => if w = [0] then p w (n + 1) W' else d 0 W
   | a, W => d a W
-
-def pushL : List Nat → PW → PW
-  | [], W => W
-  | a :: l, W => (pushL l W).pushD a
-
-def zeros (a : Nat) (W : PW) : PW := if a < 12 then pushL (List.replicate a 0) W else join [0] a W
 
 def raw : List Nat → PW → PW
   | [], W => W
@@ -228,6 +229,36 @@ def strip : List Nat → PW → Option PW
     | none => none
     | some (b, W) => if a = b then strip l W else none
 
+/-- The words that are counted from their first digit only. -/
+def plainW (w : List Nat) : Bool := w = [0] || w = [1, 0] || w = [1, 0, 0]
+
+/-- Copies in front of `W` one by one. -/
+def absorb (w : List Nat) : Nat → Nat → PW → Nat × PW
+  | 0, n, W => (n, W)
+  | t + 1, n, W =>
+    match (match W with
+      | p w' m _ => if w' = w ∨ 8 < m then none else strip w W
+      | _ => strip w W) with
+    | some T => absorb w t (n + 1) T
+    | none => (n, W)
+
+/-- `n` copies in front, with the copies there. -/
+def pushP (w : List Nat) (n : Nat) (W : PW) : PW :=
+  if plainW w then pushU w n W else join w (absorb w 64 n W).1 (absorb w 64 n W).2
+
+/-- A digit in front; `a (w a)^n` is `(a w)^n a` when that may be a word that hits pass. -/
+def pushD (a : Nat) : PW → PW
+  | p w n W =>
+    if plainW w || frozen w || decide (w ≠ w.dropLast ++ [a]) then pushA a (p w n W)
+    else pushP (a :: w.dropLast) n (pushD a W)
+  | W => pushA a W
+
+def pushL : List Nat → PW → PW
+  | [], W => W
+  | a :: l, W => (pushL l W).pushD a
+
+def zeros (a : Nat) (W : PW) : PW := if a < 12 then pushL (List.replicate a 0) W else join [0] a W
+
 theorem pow_nil (n : Nat) (T : List Nat) : pow n [] T = T := by
   induction n with
   | zero => rfl
@@ -246,8 +277,8 @@ theorem digits_join (w : List Nat) (n : Nat) (W : PW) : (join w n W).digits = po
 theorem units_zero (n m : Nat) (T : List Nat) : pow (n + 1) [1, 0] (0 :: pow m [1, 0, 0] T) = pow n [1, 0] (pow (m + 1) [1, 0, 0] T) := by
   rw [pow_add]; rfl
 
-theorem digits_pushP (w : List Nat) (n : Nat) (W : PW) : (pushP w n W).digits = pow n w W.digits := by
-  unfold pushP
+theorem digits_pushU (w : List Nat) (n : Nat) (W : PW) : (pushU w n W).digits = pow n w W.digits := by
+  unfold pushU
   split
   · split
     · rename_i h
@@ -262,28 +293,17 @@ theorem digits_pushP (w : List Nat) (n : Nat) (W : PW) : (pushP w n W).digits = 
       · rw [digits_join]
   · rw [digits_join]
 
-theorem digits_pushD (a : Nat) (W : PW) : (W.pushD a).digits = a :: W.digits := by
-  unfold pushD
+theorem digits_pushA (a : Nat) (W : PW) : (W.pushA a).digits = a :: W.digits := by
+  unfold pushA
   split
-  · rw [digits_pushP]; rfl
+  · rw [digits_pushU]; rfl
   · split
-    · rename_i h; rw [digits_pushP, digits_join, h]; rfl
+    · rename_i h; rw [digits_pushU, digits_join, h]; rfl
     · rfl
   · split
     · rename_i h; rw [h]; rfl
     · rfl
   · rfl
-
-theorem digits_pushL (l : List Nat) (W : PW) : (pushL l W).digits = l ++ W.digits := by
-  induction l with
-  | nil => rfl
-  | cons a l ih => rw [pushL, digits_pushD, ih]; rfl
-
-theorem digits_zeros (a : Nat) (W : PW) : (zeros a W).digits = List.replicate a 0 ++ W.digits := by
-  unfold zeros
-  split
-  · exact digits_pushL _ _
-  · rw [digits_join, pow_zero_eq]
 
 theorem digits_raw (l : List Nat) (W : PW) : (raw l W).digits = l ++ W.digits := by
   induction l with
@@ -324,9 +344,735 @@ theorem digits_strip (l : List Nat) : ∀ {W T : PW}, strip l W = some T → W.d
       · rename_i e'; rw [digits_pop e, ih h, e']; rfl
       · cases h
 
+theorem digits_absorb (w : List Nat) (t : Nat) : ∀ (n : Nat) (W : PW), pow (absorb w t n W).1 w (absorb w t n W).2.digits = pow n w W.digits := by
+  induction t with
+  | zero => intro n W; rfl
+  | succ t ih =>
+    intro n W
+    unfold absorb
+    split
+    · rename_i T h
+      have h : strip w W = some T := by
+        split at h
+        · split at h
+          · cases h
+          · exact h
+        · exact h
+      rw [ih, pow_add, digits_strip _ h]; rfl
+    · rfl
+
+theorem digits_pushP (w : List Nat) (n : Nat) (W : PW) : (pushP w n W).digits = pow n w W.digits := by
+  unfold pushP
+  split
+  · exact digits_pushU _ _ _
+  · rw [digits_join, digits_absorb]
+
+theorem pow_turn (a : Nat) (v : List Nat) (n : Nat) (T : List Nat) : pow n (a :: v) (a :: T) = a :: pow n (v ++ [a]) T := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [pow, ih, pow]; simp
+
+theorem digits_pushD (a : Nat) (W : PW) : (W.pushD a).digits = a :: W.digits := by
+  induction W with
+  | nil => exact digits_pushA a _
+  | d b W _ => exact digits_pushA a _
+  | p w n W ih =>
+    unfold pushD
+    split
+    · exact digits_pushA a _
+    · rename_i h
+      simp only [Bool.or_eq_true, decide_eq_true_eq, not_or, Decidable.not_not] at h
+      rw [digits_pushP, ih, pow_turn, ← h.2]; rfl
+
+theorem digits_pushL (l : List Nat) (W : PW) : (pushL l W).digits = l ++ W.digits := by
+  induction l with
+  | nil => rfl
+  | cons a l ih => rw [pushL, digits_pushD, ih]; rfl
+
+theorem digits_zeros (a : Nat) (W : PW) : (zeros a W).digits = List.replicate a 0 ++ W.digits := by
+  unfold zeros
+  split
+  · exact digits_pushL _ _
+  · rw [digits_join, pow_zero_eq]
+
 end PW
 
 open PW
+
+section
+variable {Q : Type} {δ : Q → Bool → Option (Bool × Dir × Q)} {F B : Q}
+
+theorem Hit.to0 {s : Nat} {T T' : List Nat} (h : Hit δ F B s T T') : Hit δ F B 0 T T' :=
+  ⟨h.1, fun b L => (h.2 b L).le (Nat.zero_le _)⟩
+
+theorem Hits.one' {s : Nat} {T T' : List Nat} (h : Hits δ F B s 1 T T') : Hit δ F B 0 T T' := by
+  obtain ⟨_, _, _, _, h, rfl, rfl⟩ := h
+  exact Hit.to0 h
+
+end
+
+/-! ## Eaters: a run of a short word `w` behind another short word that takes many hits -/
+
+/-- A digit, or the run of `w` with `u` copies less than at the start. -/
+inductive It where
+  | d (a : Nat)
+  | h (u : Nat)
+  deriving DecidableEq
+
+/-- The digits, for a run of `n` copies and a rest `X`. -/
+def conc (w : List Nat) (n : Nat) : List It → List Nat → List Nat
+  | [], X => X
+  | .d a :: P, X => a :: conc w n P X
+  | .h u :: P, X => pow (n - u) w (conc w n P X)
+
+/-- At most this many copies are taken off in one round. -/
+def low : Nat := 48
+
+/-- A copy taken off when the run is in front. -/
+def unroll (w : List Nat) : List It → List It
+  | .h u :: P => if u < low then w.map .d ++ .h (u + 1) :: P else .h u :: P
+  | P => P
+
+theorem conc_append (w : List Nat) (n : Nat) (P S : List It) (X : List Nat) : conc w n (P ++ S) X = conc w n P (conc w n S X) := by
+  induction P with
+  | nil => rfl
+  | cons i P ih => cases i <;> simp only [List.cons_append, conc, ih]
+
+theorem conc_digits (w : List Nat) (n : Nat) (l X : List Nat) : conc w n (l.map .d) X = l ++ X := by
+  induction l with
+  | nil => rfl
+  | cons a l ih => simp only [List.map_cons, conc, ih, List.cons_append]
+
+theorem conc_unroll {w : List Nat} {n : Nat} (hn : low ≤ n) (X : List Nat) : ∀ P : List It, conc w n (unroll w P) X = conc w n P X
+  | [] => rfl
+  | .d _ :: _ => rfl
+  | .h u :: P => by
+    show conc w n (if u < low then _ else _) X = _
+    by_cases h : u < low
+    · rw [ite_eq_left h, conc_append, conc_digits]
+      simp only [conc]
+      rw [show n - u = (n - (u + 1)) + 1 by omega]; rfl
+    · rw [ite_eq_right h]
+
+def walkV (w : List Nat) (H : List It → Option (List It × Nat)) : Nat → List It → Option (List It × Nat)
+  | 0, S => some (S, 0)
+  | k + 1, S =>
+    match unroll w S with
+    | .d a :: T =>
+      match H T with
+      | none => none
+      | some (T', c) => (walkV w H k ((List.replicate a 0).map .d ++ T')).map fun x => (x.1, c + x.2)
+    | _ => none
+
+/-- One hit, as `feed`; a hit of `3` walks through the run. -/
+def walk (w : List Nat) : Nat → List It → Option (List It × Nat)
+  | 0, _ => none
+  | f + 1, P =>
+    match unroll w P with
+    | [] => some ([], 1)
+    | .d a :: T =>
+      match (if a = 3 ∧ w = [1, 0, 0] then T else []) with
+      | .h u :: T => (walk w f (.d 3 :: T)).map fun x => (.h u :: x.1, x.2)
+      | _ =>
+      match unroll w T with
+      | .d b :: T =>
+        match a with
+        | 0 => some (.d (3 + b) :: T, 0)
+        | k + 1 =>
+          match walkV w (walk w f) (k + 1) (.d (2 + b) :: T) with
+          | none => none
+          | some (S, c) =>
+            match unroll w S with
+            | .d e :: S => some (.d (e + 1) :: S, c)
+            | _ => none
+      | _ => none
+    | _ => none
+
+/-- `p` hits. -/
+def walks (w : List Nat) : Nat → List It → Option (List It × Nat)
+  | 0, P => some (P, 0)
+  | k + 1, P =>
+    match walk w 1000 P with
+    | none => none
+    | some (P', c) => (walks w k P').map fun x => (x.1, c + x.2)
+
+/-- After `p` hits `pre w^n post` is `E pre w^(n - u + v + v') post`, and `c` hits have gone on. -/
+structure Eater where
+  w : List Nat
+  pre : List Nat
+  post : List Nat
+  p : Nat
+  E : List Nat
+  u : Nat
+  v : Nat
+  v' : Nat
+  c : Nat
+
+def Eater.ok (r : Eater) : Bool :=
+  decide (0 < r.p) && (decide (r.E = []) || frozen r.E) &&
+  decide (walks r.w r.p (r.pre.map .d ++ .h 0 :: r.post.map .d) =
+    some ((r.E ++ (r.pre ++ pow r.v r.w [])).map .d ++ .h r.u :: (pow r.v' r.w r.post).map .d, r.c)) &&
+  decide (r.u ≤ low)
+
+section
+variable {Q : Type} {δ : Q → Bool → Option (Bool × Dir × Q)} {F B : Q} (M : Moves δ F B)
+
+theorem walkV_sound {w : List Nat} {n : Nat} (hn : low ≤ n) {H : List It → Option (List It × Nat)}
+    (G : ∀ P P' c, H P = some (P', c) → ∀ X X', Hits δ F B 0 c X X' → Hit δ F B 0 (conc w n P X) (conc w n P' X')) (k : Nat) :
+    ∀ P P' c, walkV w H k P = some (P', c) → ∀ X X', Hits δ F B 0 c X X' → Viss δ F B 0 k (conc w n P X) (conc w n P' X') := by
+  induction k with
+  | zero =>
+    intro P P' c e X X' hX
+    simp only [walkV, Option.some.injEq, Prod.mk.injEq] at e
+    obtain ⟨rfl, rfl⟩ := e
+    obtain ⟨_, rfl⟩ := hX
+    exact ⟨rfl, rfl⟩
+  | succ k ih =>
+    intro P P' c e X X' hX
+    simp only [walkV] at e
+    split at e
+    · rename_i a T e₀
+      split at e
+      · cases e
+      · rename_i T' c₁ e₁
+        simp only [Option.map_eq_some_iff, Prod.mk.injEq] at e
+        obtain ⟨⟨S, c₂⟩, e₂, rfl, rfl⟩ := e
+        obtain ⟨s₁, s₂, U, _, g₁, g₂⟩ := hX.split
+        have h₁ := G _ _ _ e₁ _ _ (g₁.le (Nat.zero_le _))
+        have h₂ := ih _ _ _ e₂ _ _ (g₂.le (Nat.zero_le _))
+        rw [conc_append, conc_digits] at h₂
+        rw [← conc_unroll hn, e₀]
+        exact ⟨0, 0, _, by omega, ⟨a, _, _, rfl, rfl, h₁⟩, h₂⟩
+    · cases e
+
+include M
+
+theorem walk_sound {w : List Nat} {n : Nat} (hn : low ≤ n) (f : Nat) : ∀ P P' c, walk w f P = some (P', c) → ∀ X X', Hits δ F B 0 c X X' →
+    Hit δ F B 0 (conc w n P X) (conc w n P' X') := by
+  induction f with
+  | zero => intro P P' c e; cases e
+  | succ f ih =>
+    intro P P' c e X X' hX
+    rw [← conc_unroll hn]
+    simp only [walk] at e
+    split at e
+    · rename_i e₀
+      simp only [Option.some.injEq, Prod.mk.injEq] at e
+      obtain ⟨rfl, rfl⟩ := e
+      rw [e₀]
+      exact Hits.one' hX
+    · rename_i a T e₀
+      rw [e₀]
+      split at e
+      · rename_i u T' e₂
+        split at e₂
+        · rename_i hw
+          obtain ⟨rfl, rfl⟩ := hw
+          subst e₂
+          simp only [Option.map_eq_some_iff, Prod.mk.injEq] at e
+          obtain ⟨⟨S, c'⟩, e₁, rfl, rfl⟩ := e
+          have h := ih _ _ _ e₁ _ _ hX
+          have := Frame.many M (r := ⟨[3], [1, 0, 0], 1, 1, [1, 0, 0], 0⟩) (by decide) (n - u) (Y := conc [1, 0, 0] n T' X)
+            (Y' := conc [1, 0, 0] n T' X) (V := conc [1, 0, 0] n S X') (by rw [Nat.mul_zero]; exact ⟨rfl, rfl⟩) h
+          rw [Nat.mul_one] at this
+          exact this
+        · cases e₂
+      split at e
+      · rename_i b T' e₁
+        have hT : conc w n T X = b :: conc w n T' X := by rw [← conc_unroll hn, e₁]; rfl
+        show Hit δ F B 0 (a :: conc w n T X) _
+        rw [hT]
+        split at e
+        · simp only [Option.some.injEq, Prod.mk.injEq] at e
+          obtain ⟨rfl, rfl⟩ := e
+          obtain ⟨_, rfl⟩ := hX
+          exact Hit.zero M _ _
+        · rename_i k _
+          split at e
+          · cases e
+          · rename_i S c' e₂
+            split at e
+            · rename_i g S' e₃
+              simp only [Option.some.injEq, Prod.mk.injEq] at e
+              obtain ⟨rfl, rfl⟩ := e
+              have h := walkV_sound hn ih _ _ _ _ e₂ _ _ hX
+              rw [← conc_unroll hn X' S, e₃] at h
+              have h := Hit.pos M h
+              exact ⟨h.1, fun b L => (h.2 b L).le (by omega)⟩
+            · cases e
+      · cases e
+    · cases e
+
+theorem walks_sound {w : List Nat} {n : Nat} (hn : low ≤ n) (k : Nat) : ∀ P P' c, walks w k P = some (P', c) → ∀ X X', Hits δ F B 0 c X X' →
+    Hits δ F B 0 k (conc w n P X) (conc w n P' X') := by
+  induction k with
+  | zero =>
+    intro P P' c e X X' hX
+    simp only [walks, Option.some.injEq, Prod.mk.injEq] at e
+    obtain ⟨rfl, rfl⟩ := e
+    obtain ⟨_, rfl⟩ := hX
+    exact ⟨rfl, rfl⟩
+  | succ k ih =>
+    intro P P' c e X X' hX
+    simp only [walks] at e
+    split at e
+    · cases e
+    · rename_i P₁ c₁ e₁
+      simp only [Option.map_eq_some_iff, Prod.mk.injEq] at e
+      obtain ⟨⟨S, c₂⟩, e₂, rfl, rfl⟩ := e
+      obtain ⟨s₁, s₂, U, _, g₁, g₂⟩ := hX.split
+      exact ⟨0, 0, _, by omega, walk_sound M hn _ _ _ _ e₁ _ _ (g₁.le (Nat.zero_le _)), ih _ _ _ e₂ _ _ (g₂.le (Nat.zero_le _))⟩
+
+theorem Hits.frozen {w : List Nat} (hw : frozen w = true) (m : Nat) {k : Nat} : ∀ {s : Nat} {T T' : List Nat}, Hits δ F B s k T T' →
+    Hits δ F B s k (pow m w T) (pow m w T') := by
+  have one : ∀ {s : Nat} {T T' : List Nat}, Hit δ F B s T T' → Hit δ F B s (w ++ T) (w ++ T') := fun h =>
+    feed_sound M 1000 _ _ _ (of_decide_eq_true hw) _ _ _ (Chain.one h)
+  have all : ∀ {s : Nat} {T T' : List Nat}, Hit δ F B s T T' → Hit δ F B s (pow m w T) (pow m w T') := by
+    intro s T T' h
+    induction m with
+    | zero => exact h
+    | succ m ih => exact one ih
+  induction k with
+  | zero => intro s T T' h; obtain ⟨rfl, rfl⟩ := h; exact ⟨rfl, rfl⟩
+  | succ k ih =>
+    intro s T T' h
+    obtain ⟨s₁, s₂, U, l, h₁, h₂⟩ := h
+    exact ⟨s₁, s₂, _, l, all h₁, ih h₂⟩
+
+/-- `j` rounds. -/
+theorem Eater.many {r : Eater} (ok : r.ok = true) (j : Nat) : ∀ {n : Nat} {X X' : List Nat}, low ≤ n →
+    low + j * r.u ≤ n + j * (r.v + r.v') → Hits δ F B 0 (j * r.c) X X' →
+    Hits δ F B 0 (j * r.p) (r.pre ++ pow n r.w (r.post ++ X))
+      (pow j r.E (r.pre ++ pow (n + j * (r.v + r.v') - j * r.u) r.w (r.post ++ X'))) := by
+  simp only [Eater.ok, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at ok
+  obtain ⟨⟨⟨_, hE⟩, hw⟩, hu⟩ := ok
+  induction j with
+  | zero =>
+    intro n X X' _ _ h
+    simp only [Nat.zero_mul] at h ⊢
+    obtain ⟨_, rfl⟩ := h
+    exact ⟨rfl, rfl⟩
+  | succ j ih =>
+    intro n X X' hn hl h
+    rw [Nat.succ_mul, Nat.add_comm] at h
+    obtain ⟨s₁, s₂, U, _, g₁, g₂⟩ := h.split
+    have h₁ := walks_sound M hn _ _ _ _ hw _ _ (g₁.le (Nat.zero_le _))
+    rw [conc_append, conc_append, conc_digits, conc_digits] at h₁
+    simp only [conc] at h₁
+    rw [conc_digits, conc_digits, Nat.sub_zero, List.append_assoc, List.append_assoc, pow_append, List.nil_append, pow_append,
+      ← pow_add, ← pow_add] at h₁
+    rw [Nat.succ_mul, Nat.succ_mul] at hl ⊢
+    have hj : low ≤ n + (r.v + r.v') - r.u ∧ low + j * r.u ≤ n + (r.v + r.v') - r.u + j * (r.v + r.v') := by
+      rcases Nat.le_total r.u (r.v + r.v') with hc | hc
+      · have := Nat.mul_le_mul_left j hc
+        omega
+      · have := Nat.mul_le_mul_left j hc
+        omega
+    have h₂ := ih hj.1 hj.2 (g₂.le (Nat.zero_le _))
+    have h₃ : Hits δ F B 0 (j * r.p) (r.E ++ (r.pre ++ pow (n + (r.v + r.v') - r.u) r.w (r.post ++ U)))
+        (pow (j + 1) r.E (r.pre ++ pow (n + (r.v + r.v') - r.u + j * (r.v + r.v') - j * r.u) r.w (r.post ++ X'))) := by
+      rcases hE with e | e
+      · rw [e] at h₂ ⊢
+        rw [PW.pow_nil] at h₂ ⊢
+        exact h₂
+      · exact Hits.frozen M e 1 h₂
+    rw [show r.v + (n - r.u) + r.v' = n + (r.v + r.v') - r.u by omega] at h₁
+    have := h₁.add h₃
+    rw [Nat.succ_mul, Nat.add_comm (j * r.p)]
+    rw [show n + (j * (r.v + r.v') + (r.v + r.v')) - (j * r.u + r.u) = n + (r.v + r.v') - r.u + j * (r.v + r.v') - j * r.u by omega]
+    exact this
+
+end
+
+/-! ### Search for an eater -/
+
+/-- The digits in front of the run, the copies taken off, and the items behind it. -/
+def cut : List It → Option (List Nat × Nat × List It)
+  | [] => none
+  | .h u :: P => some ([], u, P)
+  | .d a :: P => (cut P).map fun x => (a :: x.1, x.2)
+
+def plain : List It → Option (List Nat)
+  | [] => some []
+  | .h _ :: _ => none
+  | .d a :: P => (plain P).map (a :: ·)
+
+/-- `A` without `l` at its end. -/
+def chop (A l : List Nat) : Option (List Nat) :=
+  let n := A.length - l.length
+  if l.length ≤ A.length ∧ A.drop n = l then some (A.take n) else none
+
+/-- `E` and `v` when `A` is `E pre w^v`, `v < t`. -/
+def tail (w pre : List Nat) : Nat → List Nat → Nat → Option (List Nat × Nat)
+  | 0, _, _ => none
+  | t + 1, A, v =>
+    match (chop A pre).filter fun E => E = [] || frozen E with
+    | some E => some (E, v)
+    | none =>
+      match chop A w with
+      | some A => tail w pre t A (v + 1)
+      | none => none
+
+/-- The eater after `p` hits that made `P`, if `pre` and `post` are there again. -/
+def again (w pre post : List Nat) (p : Nat) (P : List It) (c : Nat) : Option Eater :=
+  match cut P with
+  | none => none
+  | some (A, u, S) =>
+    match plain S with
+    | none => none
+    | some S =>
+      let v' := (S.length - post.length) / w.length
+      if low < u ∨ S ≠ pow v' w post then none else
+      (tail w pre 8 A 0).map fun x => ⟨w, pre, post, p, x.1, u, x.2, v', c⟩
+
+/-- Up to `t` hits more; `none` when the rest must be known. -/
+def seek (w pre post : List Nat) : Nat → Nat → List It → Nat → Option (Option Eater)
+  | 0, _, _, _ => some none
+  | t + 1, q, P, c =>
+    match walk w 1000 P with
+    | none => none
+    | some (P, c') =>
+      if 300 < P.length then some none else
+      match again w pre post (q + 1) P (c + c') with
+      | some r => some (some r)
+      | none => seek w pre post t (q + 1) P (c + c')
+
+/-- The digits in front of a long run (last one first), its word, its length and what follows. -/
+def ahead : PW → List Nat → Option (List Nat × List Nat × Nat × PW)
+  | .nil, _ => none
+  | .d a W, l => if 12 < a ∨ 24 < l.length then none else ahead W (a :: l)
+  | .p w n W, l =>
+    if 64 ≤ n then (if l = [] then none else some (l, w, n, W))
+    else if 8 < n ∨ 24 < l.length then none else ahead W ((pow n w []).reverse ++ l)
+
+/-- `post` (last digit first) is made longer until the eater shows. -/
+def seeks (w pre : List Nat) : Nat → List Nat → PW → Option (Eater × PW)
+  | 0, _, _ => none
+  | t + 1, post, X =>
+    match seek w pre post.reverse 24 0 (pre.map .d ++ .h 0 :: post.reverse.map .d) 0 with
+    | some (some r) => some (r, X)
+    | some none => none
+    | none =>
+      match X.pop with
+      | none => none
+      | some (a, X) => if 12 < a then none else seeks w pre t (a :: post) X
+
+/-- The rounds for `k` hits and `n` copies. -/
+def Eater.rounds (r : Eater) (k n : Nat) : Nat :=
+  if r.u ≤ r.v + r.v' then k / r.p else min (k / r.p) ((n - low) / (r.u - (r.v + r.v')))
+
+/-- An eater in front of `W`, the length of its run, the rounds for `k` hits, and what follows. -/
+def eat (k : Nat) (W : PW) : Option (Eater × Nat × Nat × PW) :=
+  if k < 1000 then none else
+  match ahead W [] with
+  | none => none
+  | some (l, w, _, X) =>
+    if 3 < w.length ∨ frozen w = true then none else
+    match seeks w l.reverse 48 [] X with
+    | none => none
+    | some (r, _) =>
+      match strip r.pre W with
+      | some (p w' n T) =>
+        match strip r.post T with
+        | none => none
+        | some X =>
+          if w' = r.w ∧ r.ok = true ∧ low ≤ n ∧ low + r.rounds k n * r.u ≤ n + r.rounds k n * (r.v + r.v') ∧
+            r.rounds k n * r.p ≤ k ∧ 0 < r.rounds k n then some (r, n, r.rounds k n, X) else none
+      | _ => none
+
+theorem eat_spec {k : Nat} {W X : PW} {r : Eater} {n j : Nat} (h : eat k W = some (r, n, j, X)) :
+    W.digits = r.pre ++ pow n r.w (r.post ++ X.digits) ∧ r.ok = true ∧ low ≤ n ∧
+      low + j * r.u ≤ n + j * (r.v + r.v') ∧ j * r.p ≤ k ∧ 0 < j := by
+  unfold eat at h
+  split at h
+  · cases h
+  · split at h
+    · cases h
+    · split at h
+      · cases h
+      split at h
+      · cases h
+      · split at h
+        · rename_i e₁
+          split at h
+          · cases h
+          · rename_i e₂
+            split at h
+            · rename_i hc
+              simp only [Option.some.injEq, Prod.mk.injEq] at h
+              obtain ⟨rfl, rfl, rfl, rfl⟩ := h
+              rw [digits_strip _ e₁, digits, hc.1, digits_strip _ e₂]
+              exact ⟨rfl, hc.2⟩
+            · cases h
+        · cases h
+
+/-! ## Nested frames: a hit of `pre w T` that comes to a hit of `pre T` and goes on with what that leaves -/
+
+/-- The hits that go on to the rest before the inner hit, and those that go on to what it leaves behind `U`; `none` without the
+inner hit. -/
+abbrev Ev := Nat × Option Nat
+
+def Ev.add : Ev → Ev → Option Ev
+  | (c, none), (c', o) => some (c + c', o)
+  | (c, some a), (c', none) => some (c, some (a + c'))
+  | _, _ => none
+
+def nestV (H : List Nat → Option (List Nat × Ev)) : Nat → List Nat → Option (List Nat × Ev)
+  | 0, S => some (S, 0, none)
+  | _ + 1, [] => none
+  | k + 1, a :: T =>
+    match H T with
+    | none => none
+    | some (T', e) =>
+      match nestV H k (List.replicate a 0 ++ T') with
+      | none => none
+      | some (S, e') => (e.add e').map fun e => (S, e)
+
+/-- One hit, as `feed`, where a hit of `pre` leaves `U`; not at the start (`top`). -/
+def nest (pre U : List Nat) : Nat → Bool → List Nat → Option (List Nat × Ev)
+  | 0, _, _ => none
+  | f + 1, top, P =>
+    if top = false ∧ P = pre then some (U, 0, some 0) else
+    match P with
+    | [] => some ([], 1, none)
+    | 0 :: a :: T => some ((3 + a) :: T, 0, none)
+    | (k + 1) :: a :: T =>
+      match nestV (nest pre U f false) (k + 1) ((2 + a) :: T) with
+      | some (b :: T, e) => some ((b + 1) :: T, e)
+      | _ => none
+    | _ => none
+
+/-- If a hit of `pre T'` leaves `U Y`, a hit of `pre w^m T` leaves `U V^m Y'`: `T` has had `m c` hits and `Y` `m a`. -/
+structure Nest where
+  pre : List Nat
+  w : List Nat
+  U : List Nat
+  V : List Nat
+  c : Nat
+  a : Nat
+
+def Nest.ok (r : Nest) : Bool :=
+  decide (nest r.pre r.U 1000 true (r.pre ++ r.w) = some (r.U ++ r.V, r.c, some r.a)) &&
+  (decide (r.c = 0) || frozen r.w) && (decide (r.a = 0) || frozen r.V)
+
+section
+variable {Q : Type} {δ : Q → Bool → Option (Bool × Dir × Q)} {F B : Q}
+
+/-- What `Ev` says of the rest. -/
+def Goes (δ : Q → Bool → Option (Bool × Dir × Q)) (F B : Q) (pre U : List Nat) : Ev → List Nat → List Nat → Prop
+  | (c, none), T, T' => Hits δ F B 0 c T T'
+  | (c, some a), T, T' => ∃ T₁ Y, Hits δ F B 0 c T T₁ ∧ Hit δ F B 0 (pre ++ T₁) (U ++ Y) ∧ Hits δ F B 0 a Y T'
+
+theorem Goes.split {pre U : List Nat} {e e' g : Ev} (h : e.add e' = some g) {T T' : List Nat} (hg : Goes δ F B pre U g T T') :
+    ∃ S, Goes δ F B pre U e T S ∧ Goes δ F B pre U e' S T' := by
+  match e, e', h with
+  | (c, none), (c', none), h =>
+    simp only [Ev.add, Option.some.injEq] at h
+    subst h
+    obtain ⟨_, _, S, _, h₁, h₂⟩ := Chain.split hg
+    exact ⟨S, h₁.le (Nat.zero_le _), h₂.le (Nat.zero_le _)⟩
+  | (c, none), (c', some a), h =>
+    simp only [Ev.add, Option.some.injEq] at h
+    subst h
+    obtain ⟨T₁, Y, h₀, h₃, h₄⟩ := hg
+    obtain ⟨_, _, S, _, h₁, h₂⟩ := h₀.split
+    exact ⟨S, h₁.le (Nat.zero_le _), T₁, Y, h₂.le (Nat.zero_le _), h₃, h₄⟩
+  | (c, some a), (c', none), h =>
+    simp only [Ev.add, Option.some.injEq] at h
+    subst h
+    obtain ⟨T₁, Y, h₀, h₃, h₄⟩ := hg
+    obtain ⟨_, _, S, _, h₁, h₂⟩ := h₄.split
+    exact ⟨S, ⟨T₁, Y, h₀, h₃, h₁.le (Nat.zero_le _)⟩, h₂.le (Nat.zero_le _)⟩
+  | (c, some a), (c', some b), h => cases h
+
+theorem nestV_sound {pre U : List Nat} {H : List Nat → Option (List Nat × Ev)}
+    (G : ∀ P P' e, H P = some (P', e) → ∀ T T', Goes δ F B pre U e T T' → Hit δ F B 0 (P ++ T) (P' ++ T')) (k : Nat) :
+    ∀ P P' e, nestV H k P = some (P', e) → ∀ T T', Goes δ F B pre U e T T' → Viss δ F B 0 k (P ++ T) (P' ++ T') := by
+  induction k with
+  | zero =>
+    intro P P' e h T T' hT
+    simp only [nestV, Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    obtain ⟨_, rfl⟩ := hT
+    exact ⟨rfl, rfl⟩
+  | succ k ih =>
+    intro P P' e h T T' hT
+    cases P with
+    | nil => cases h
+    | cons a P =>
+      simp only [nestV] at h
+      split at h
+      · cases h
+      · rename_i P₁ e₁ h₁
+        split at h
+        · cases h
+        · rename_i P₂ e₂ h₂
+          simp only [Option.map_eq_some_iff, Prod.mk.injEq] at h
+          obtain ⟨g, hg, rfl, rfl⟩ := h
+          obtain ⟨S, s₁, s₂⟩ := Goes.split hg hT
+          exact ⟨0, 0, _, by omega, ⟨a, P ++ T, P₁ ++ S, rfl, by rw [List.append_assoc], G _ _ _ h₁ _ _ s₁⟩, ih _ _ _ h₂ _ _ s₂⟩
+
+variable (M : Moves δ F B)
+include M
+
+theorem nest_sound {pre U : List Nat} (f : Nat) : ∀ top P P' e, nest pre U f top P = some (P', e) → ∀ T T',
+    Goes δ F B pre U e T T' → Hit δ F B 0 (P ++ T) (P' ++ T') := by
+  induction f with
+  | zero => intro top P P' e h; cases h
+  | succ f ih =>
+    intro top P P' e h T T' hT
+    simp only [nest] at h
+    split at h
+    · rename_i hp
+      simp only [Option.some.injEq, Prod.mk.injEq] at h
+      obtain ⟨rfl, rfl⟩ := h
+      obtain ⟨T₁, Y, ⟨_, rfl⟩, h₁, _, rfl⟩ := hT
+      rw [hp.2]; exact h₁
+    · split at h
+      · simp only [Option.some.injEq, Prod.mk.injEq] at h
+        obtain ⟨rfl, rfl⟩ := h
+        exact Hits.one' hT
+      · simp only [Option.some.injEq, Prod.mk.injEq] at h
+        obtain ⟨rfl, rfl⟩ := h
+        obtain ⟨_, rfl⟩ := hT
+        exact Hit.zero M _ _
+      · split at h
+        · rename_i e₁
+          simp only [Option.some.injEq, Prod.mk.injEq] at h
+          obtain ⟨rfl, rfl⟩ := h
+          have h := Hit.pos M (nestV_sound (ih false) _ _ _ _ e₁ _ _ hT)
+          exact ⟨h.1, fun b L => (h.2 b L).le (by omega)⟩
+        · cases h
+      · cases h
+
+theorem Nest.many {r : Nest} (ok : r.ok = true) (m : Nat) : ∀ {T T' Y Y' : List Nat}, Hits δ F B 0 (m * r.c) T T' →
+    Hit δ F B 0 (r.pre ++ T') (r.U ++ Y) → Hits δ F B 0 (m * r.a) Y Y' →
+    Hit δ F B 0 (r.pre ++ pow m r.w T) (r.U ++ pow m r.V Y') := by
+  simp only [Nest.ok, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at ok
+  have pass : ∀ {w : List Nat} {c : Nat}, c = 0 ∨ frozen w = true → ∀ (m : Nat) {T T' : List Nat}, Hits δ F B 0 c T T' →
+      Hits δ F B 0 c (pow m w T) (pow m w T') := by
+    intro w c h m T T' hT
+    rcases h with rfl | h
+    · obtain ⟨_, rfl⟩ := hT; exact ⟨rfl, rfl⟩
+    · exact Hits.frozen M h m hT
+  induction m with
+  | zero =>
+    intro T T' Y Y' h₁ h₂ h₃
+    rw [Nat.zero_mul] at h₁ h₃
+    obtain ⟨_, rfl⟩ := h₁
+    obtain ⟨_, rfl⟩ := h₃
+    exact h₂
+  | succ m ih =>
+    intro T T' Y Y' h₁ h₂ h₃
+    rw [Nat.succ_mul, Nat.add_comm] at h₁
+    rw [Nat.succ_mul] at h₃
+    obtain ⟨_, _, S, _, g₁, g₂⟩ := h₁.split
+    obtain ⟨_, _, Z, _, k₁, k₂⟩ := h₃.split
+    have g := ih (g₂.le (Nat.zero_le _)) h₂ (k₁.le (Nat.zero_le _))
+    have := nest_sound M _ _ _ _ _ ok.1.1 (pow m r.w T) (pow m r.V Y')
+      ⟨_, _, pass ok.1.2 m (g₁.le (Nat.zero_le _)), g, pass ok.2 m (k₂.le (Nat.zero_le _))⟩
+    rw [List.append_assoc, List.append_assoc] at this
+    exact this
+
+end
+
+/-! ### Search for a nested frame -/
+
+/-- The rule for given `U`, if `pre w` shows it. -/
+def Nest.of (pre w U : List Nat) : Option Nest :=
+  match nest pre U 1000 true (pre ++ w) with
+  | some (S, c, some a) => if S.take U.length = U then some ⟨pre, w, U, S.drop U.length, c, a⟩ else none
+  | _ => none
+
+/-- How many digits the words have in common. -/
+def same : List Nat → List Nat → Nat
+  | a :: l, b :: m => if a = b then same l m + 1 else 0
+  | _, _ => 0
+
+/-- `U` is found where the hits of `pre w^4 post` and `pre w^5 post` part. -/
+def Nest.guess (pre w post : List Nat) : Option (Option Nest) :=
+  match feed 1000 (pre ++ pow 4 w post), feed 1000 (pre ++ pow 5 w post) with
+  | some (R, _), some (R', _) =>
+    if R'.length ≤ R.length then some none else
+    let i := R.length - same R.reverse R'.reverse
+    some ((List.range (same R R' + 1 - i)).findSome? fun j => (Nest.of pre w (R.take (i + j))).filter Nest.ok)
+  | _, _ => none
+
+def Nest.guesses (pre w : List Nat) : Nat → List Nat → PW → Option Nest
+  | 0, _, _ => none
+  | t + 1, post, X =>
+    match Nest.guess pre w post.reverse with
+    | some r => r
+    | none =>
+      match X.pop with
+      | none => none
+      | some (a, X) => if 40 < a then none else Nest.guesses pre w t (a :: post) X
+
+/-- A nested frame in front of `W`, with the length of its run and what follows. -/
+def findN (W : PW) : Option (Nest × Nat × PW) :=
+  match ahead W [] with
+  | none => none
+  | some (l, w, _, X) =>
+    let pre := l.reverse
+    if w = [1, 0] ∨ pre.head? = some 0 then none else
+    match (match (Nest.of pre w []).filter Nest.ok with
+      | some r => some r
+      | none => Nest.guesses pre w 48 [] X) with
+    | none => none
+    | some r =>
+      match strip r.pre W with
+      | some (p w' n T) => if w' = r.w ∧ r.ok = true ∧ 4 ≤ n then some (r, n, T) else none
+      | _ => none
+
+theorem findN_spec {W T : PW} {r : Nest} {n : Nat} (h : findN W = some (r, n, T)) :
+    W.digits = r.pre ++ pow n r.w T.digits ∧ r.ok = true ∧ 4 ≤ n := by
+  unfold findN at h
+  split at h
+  · cases h
+  · simp only at h
+    split at h
+    · cases h
+    · split at h
+      · cases h
+      · split at h
+        · rename_i e₁
+          split at h
+          · rename_i hc
+            simp only [Option.some.injEq, Prod.mk.injEq] at h
+            obtain ⟨rfl, rfl, rfl⟩ := h
+            rw [digits_strip _ e₁, digits, hc.1]
+            exact ⟨rfl, hc.2⟩
+          · cases h
+        · cases h
+
+/-- The shortest word that `V` is a power of, and the power. -/
+def root (V : List Nat) : List Nat × Nat :=
+  match (List.range V.length).find? fun i => V = pow (V.length / (i + 1)) (V.take (i + 1)) [] with
+  | some i => (V.take (i + 1), V.length / (i + 1))
+  | none => (V, 1)
+
+theorem root_spec (V : List Nat) : pow (root V).2 (root V).1 [] = V := by
+  unfold root
+  split
+  · rename_i h
+    have := List.find?_some h
+    simp only [decide_eq_true_eq] at this
+    exact this.symm
+  · simp [pow]
+
+theorem pow_mul (m e : Nat) (v T : List Nat) : pow (m * e) v T = pow m (pow e v []) T := by
+  induction m with
+  | zero => rw [Nat.zero_mul]; rfl
+  | succ m ih => rw [Nat.succ_mul, Nat.add_comm, pow_add, ih, pow, pow_append, List.nil_append]
+
+/-- `m` copies of `V` in front. -/
+def pushR (V : List Nat) (m : Nat) (W : PW) : PW := if V = [] then W else pushP (root V).1 (m * (root V).2) W
+
+theorem digits_pushR (V : List Nat) (m : Nat) (W : PW) : (pushR V m W).digits = pow m V W.digits := by
+  unfold pushR
+  split
+  · rename_i h; rw [h, PW.pow_nil]
+  · rw [digits_pushP, pow_mul, root_spec]
 
 /-! ## The program -/
 
@@ -367,6 +1113,18 @@ def hit (frames : List Frame) (H : Nat → PW → Option PW) (W : PW) : Option P
     | none => none
     | some X => (H 1 (PW.pushL r.pre (pushP r.w (n - m * r.c) X))).map (pushP r.E m)
   | none =>
+    match findN W with
+    | some (r, n, T) =>
+      match H ((n - 4) * r.c) (pushP r.w 4 T) with
+      | none => none
+      | some T =>
+        match H 1 (PW.pushL r.pre T) with
+        | none => none
+        | some R =>
+          match strip r.U R with
+          | none => none
+          | some Y => (H ((n - 4) * r.a) Y).map fun Y => PW.pushL r.U (pushR r.V (n - 4) Y)
+    | none =>
     match W.pop with
     | none => some (d 2 nil)
     | some (a, T) =>
@@ -452,37 +1210,108 @@ theorem find_sound (k : Nat) (W : PW) (l : List Rule) : l.all Rule.ok = true →
       · exact il h.2 r T e
     · exact il h.2 r T e
 
-/-- `k` hits, and a lower bound of the steps. -/
-def hits (rules : List Rule) (frames : List Frame) : Nat → Nat → PW → Option (PW × Nat)
-  | 0, _, _ => none
+/-- The runs of `H` that end early leave what they came to: the word, how many hits, and a lower bound of the steps. -/
+abbrev Part := Nat → PW → Option (PW × Nat × Nat)
+
+/-- Only the runs that make all hits. -/
+def whole (H : Part) (k : Nat) (W : PW) : Option PW :=
+  match H k W with
+  | some (W', j, _) => if j = k then some W' else none
+  | none => none
+
+/-- `m` rounds of `c` hits, or as many whole rounds as there are. -/
+def rounds (H : Part) (m c : Nat) (T : PW) : Option (PW × Nat × Nat) :=
+  match H (m * c) T with
+  | none => none
+  | some (T', j, s) =>
+    if j = m * c then some (T', m, s) else
+    if j / c * c = j then some (T', j / c, s) else
+    match H (j / c * c) T with
+    | none => none
+    | some (T', i, s) => if i = j / c * c then some (T', j / c, s) else some (T, 0, 0)
+
+/-- One hit, and at most `p` more. -/
+def single (frames : List Frame) (H : Bool → Part) (e : Bool) (p k : Nat) (W : PW) : Option (PW × Nat × Nat) :=
+  match hit frames (whole (H false)) W with
+  | none => some (W, 0, 0)
+  | some W' => (H e (min p (k - 1)) W').map fun x => (x.1, 1 + x.2.1, x.2.2)
+
+/-- `k` hits one by one, or fewer where one of them goes more than `f` digits deep. -/
+def few (frames : List Frame) : Nat → Part
+  | 0, _, W => some (W, 0, 0)
   | f + 1, k, W =>
-    if k = 0 then some (W, 0) else
-    let go := fun (_ : Unit) =>
-      match findL k W rules with
-      | some (r, T) =>
-        match hits rules frames f (k / r.p * r.c) T with
-        | none => none
-        | some (T', s) =>
-          match hits rules frames f (k % r.p) (PW.pushL r.pre T') with
-          | none => none
-          | some (W', s') => some (pushP [1, 0] (k / r.p * r.u) W', s + s')
-      | none =>
-        match hit frames (fun k W => (hits rules frames f k W).map (·.1)) W with
-        | none => none
-        | some W' => hits rules frames f (k - 1) W'
+    if k = 0 then some (W, 0, 0) else
     match W with
-    | .p w n T => if w = [1, 0] then (hits rules frames f k T).map fun x => (pushP w n x.1, x.2 + k * n) else go ()
-    | _ => go ()
+    | .p w n T =>
+      if w = [1, 0] then (few frames f k T).map fun x => (pushP w n x.1, x.2.1, x.2.2 + x.2.1 * n)
+      else if frozen w = true then (few frames f k T).map fun x => (pushP w n x.1, x.2)
+      else single frames (fun _ => few frames f) true k k W
+    | _ => single frames (fun _ => few frames f) true k k W
+
+/-- `k` hits, with an eater, a rule, or one by one: as many as there are (`e`), or none if there are fewer. -/
+def more (rules : List Rule) (frames : List Frame) (H : Bool → Part) (e : Bool) (k : Nat) (W : PW) : Option (PW × Nat × Nat) :=
+  match eat k W with
+  | some (r, n, j, X) =>
+    match rounds (H e) j r.c X with
+    | none => none
+    | some (X', q, _) =>
+      if e = false ∧ q ≠ j then some (W, 0, 0) else
+      if q = 0 ∨ n + q * (r.v + r.v') < low + q * r.u then (if r.c = 1 then few frames (r.p + 64) (min (r.p - 1) k) W else single frames H e (r.p - 1) k W) else
+      ((if q = j then H e (k - j * r.p) else few frames (r.p + 64) (r.p - 1)) (PW.pushL r.pre (pushP r.w (n + q * (r.v + r.v') - q * r.u)
+        (PW.pushL r.post X')))).map fun x => (pushR r.E q x.1, q * r.p + x.2.1, x.2.2)
+  | none =>
+  match findL k W rules with
+  | some (r, T) =>
+    match rounds (H e) (k / r.p) r.c T with
+    | none => none
+    | some (T', q, s) =>
+      if e = false ∧ q ≠ k / r.p then some (W, 0, 0) else
+      if q = 0 then (if r.c = 1 then few frames (r.p + 64) (min (r.p - 1) k) W else single frames H e (r.p - 1) k W) else
+      ((if q = k / r.p then H e (k % r.p) else few frames (r.p + 64) (r.p - 1)) (PW.pushL r.pre T')).map fun x =>
+        (pushP [1, 0] (q * r.u) x.1, q * r.p + x.2.1, s + x.2.2)
+  | none => single frames H e k k W
+
+/-- `k` hits, or as many as there are before one reaches the last digit (`e`), else maybe fewer. -/
+def hits (rules : List Rule) (frames : List Frame) : Nat → Bool → Part
+  | 0, _, _, _ => none
+  | f + 1, e, k, W =>
+    if k = 0 then some (W, 0, 0) else
+    match W with
+    | .p w n T =>
+      if w = [1, 0] then (hits rules frames f e k T).map fun x => (pushP w n x.1, x.2.1, x.2.2 + x.2.1 * n)
+      else if frozen w = true then (hits rules frames f e k T).map fun x => (pushP w n x.1, x.2)
+      else more rules frames (hits rules frames f) e k W
+    | _ => more rules frames (hits rules frames f) e k W
+
+theorem upto {p q m k i : Nat} (hp : 0 < p) (hq : q ≤ m) (hm : m * p ≤ k) (hi : q = m ∧ i ≤ k - m * p ∨ q ≠ m ∧ i ≤ p - 1) :
+    q * p + i ≤ k := by
+  rcases hi with ⟨h, hi⟩ | ⟨h, hi⟩
+  · subst h; omega
+  · have := Nat.mul_le_mul_right p (show q + 1 ≤ m by omega)
+    rw [Nat.succ_mul] at this
+    omega
+
+theorem findL_sound {k : Nat} {W T : PW} {l : List Rule} {r : Rule} (h : l.all Rule.ok = true) (e : findL k W l = some (r, T)) :
+    r.ok = true ∧ W.digits = r.pre ++ T.digits := by
+  unfold findL at e
+  split at e
+  · rename_i x e₁
+    simp only [Option.some.injEq] at e
+    rw [e] at e₁
+    exact find_sound k W l h r T e₁
+  · split at e
+    · cases e
+    · split at e
+      · cases e
+      · split at e
+        · rename_i hr
+          simp only [Option.map_eq_some_iff, Prod.mk.injEq] at e
+          obtain ⟨T', e, rfl, rfl⟩ := e
+          exact ⟨hr, digits_strip _ e⟩
+        · cases e
 
 section
 variable {Q : Type} {δ : Q → Bool → Option (Bool × Dir × Q)} {F B : Q} (M : Moves δ F B)
-
-theorem Hit.to0 {s : Nat} {T T' : List Nat} (h : Hit δ F B s T T') : Hit δ F B 0 T T' :=
-  ⟨h.1, fun b L => (h.2 b L).le (Nat.zero_le _)⟩
-
-theorem Hits.one' {s : Nat} {T T' : List Nat} (h : Hits δ F B s 1 T T') : Hit δ F B 0 T T' := by
-  obtain ⟨_, _, _, _, h, rfl, rfl⟩ := h
-  exact Hit.to0 h
 
 /-- What is asked of the hits given. -/
 def Good (δ : Q → Bool → Option (Bool × Dir × Q)) (F B : Q) (H : Nat → PW → Option PW) : Prop :=
@@ -581,6 +1410,28 @@ theorem hit_sound {frames : List Frame} (ok : frames.all Frame.ok = true) {H : N
       rw [hW, digits_pushP]
       exact this
   · split at e
+    · rename_i r n T e₁
+      obtain ⟨hW, hr, hn⟩ := findN_spec e₁
+      split at e
+      · cases e
+      · rename_i T₁ e₂
+        split at e
+        · cases e
+        · rename_i R e₃
+          split at e
+          · cases e
+          · rename_i Y e₄
+            simp only [Option.map_eq_some_iff] at e
+            obtain ⟨Y', e₅, rfl⟩ := e
+            have h₂ := G _ _ _ e₂
+            have h₃ := Hits.one' (G _ _ _ e₃)
+            rw [digits_pushP] at h₂
+            rw [digits_pushL, digits_strip _ e₄] at h₃
+            have := Nest.many M hr (n - 4) h₂ h₃ (G _ _ _ e₅)
+            rw [← pow_add, show n - 4 + 4 = n by omega] at this
+            rw [hW, digits_pushL, digits_pushR]
+            exact this
+    split at e
     · rename_i e₁
       simp only [Option.some.injEq] at e
       rw [digits_none e₁, ← e]
@@ -621,94 +1472,233 @@ theorem hit_sound {frames : List Frame} (ok : frames.all Frame.ok = true) {H : N
               rw [digits_pushD, digits_zeros]
               exact hit_tail M h (Hits.one' (G _ _ _ e))
 
-theorem hits_sound {rules : List Rule} {frames : List Frame} (ok : rules.all Rule.ok = true) (ok' : frames.all Frame.ok = true)
-    (f : Nat) : ∀ k W W' s, hits rules frames f k W = some (W', s) → Hits δ F B s k W.digits W'.digits := by
-  have okf : ∀ (k : Nat) (W : PW) (l : List Rule), l.all Rule.ok = true → ∀ r T, findL k W l = some (r, T) →
-      r.ok = true ∧ W.digits = r.pre ++ T.digits := by
-    intro k W l h r T e
-    unfold findL at e
+end
+
+section
+variable {Q : Type} {δ : Q → Bool → Option (Bool × Dir × Q)} {F B : Q} (M : Moves δ F B)
+
+/-- What is asked of the runs given. -/
+def Fair (δ : Q → Bool → Option (Bool × Dir × Q)) (F B : Q) (H : Part) : Prop :=
+  ∀ k W W' j s, H k W = some (W', j, s) → j ≤ k ∧ Hits δ F B s j W.digits W'.digits
+
+theorem whole_good {H : Part} (G : Fair δ F B H) : Good δ F B (whole H) := by
+  intro k W W' e
+  unfold whole at e
+  split at e
+  · rename_i e₁
     split at e
-    · rename_i x e₁
+    · rename_i hj
       simp only [Option.some.injEq] at e
-      rw [e] at e₁
-      exact find_sound k W l h r T e₁
-    · split at e
-      · cases e
+      obtain ⟨_, h⟩ := G _ _ _ _ _ e₁
+      rw [← e, ← hj]
+      exact h.le (Nat.zero_le _)
+    · cases e
+  · cases e
+
+theorem rounds_sound {H : Part} (G : Fair δ F B H) {m c q s : Nat} {T T' : PW} (e : rounds H m c T = some (T', q, s)) :
+    q ≤ m ∧ Hits δ F B s (q * c) T.digits T'.digits := by
+  unfold rounds at e
+  split at e
+  · cases e
+  · rename_i e₁
+    obtain ⟨hj, h⟩ := G _ _ _ _ _ e₁
+    split at e
+    · rename_i hc
+      simp only [Option.some.injEq, Prod.mk.injEq] at e
+      obtain ⟨rfl, rfl, rfl⟩ := e
+      exact ⟨Nat.le_refl _, hc ▸ h⟩
+    · have hq := Nat.div_le_of_le_mul (Nat.mul_comm m c ▸ hj)
+      split at e
+      · rename_i hc
+        simp only [Option.some.injEq, Prod.mk.injEq] at e
+        obtain ⟨rfl, rfl, rfl⟩ := e
+        exact ⟨hq, by rw [hc]; exact h⟩
       · split at e
         · cases e
-        · split at e
-          · rename_i hr
-            simp only [Option.map_eq_some_iff, Prod.mk.injEq] at e
-            obtain ⟨T', e, rfl, rfl⟩ := e
-            exact ⟨hr, digits_strip _ e⟩
-          · cases e
-  induction f with
-  | zero => intro k W W' s e; cases e
-  | succ f ih =>
-    intro k W W' s e
-    have G : Good δ F B (fun k W => (hits rules frames f k W).map (·.1)) := by
-      intro k W W' e
-      simp only [Option.map_eq_some_iff] at e
-      obtain ⟨⟨V, s⟩, e, rfl⟩ := e
-      exact (ih _ _ _ _ e).le (Nat.zero_le _)
-    simp only [hits] at e
-    split at e
-    · rename_i h0
-      simp only [Option.some.injEq, Prod.mk.injEq] at e
-      obtain ⟨rfl, rfl⟩ := e
-      rw [h0]
-      exact ⟨rfl, rfl⟩
-    · rename_i h0
-      have go : (match findL k W rules with
-        | some (r, T) =>
-          match hits rules frames f (k / r.p * r.c) T with
-          | none => none
-          | some (T', s) =>
-            match hits rules frames f (k % r.p) (PW.pushL r.pre T') with
-            | none => none
-            | some (W', s') => some (pushP [1, 0] (k / r.p * r.u) W', s + s')
-        | none =>
-          match hit frames (fun k W => (hits rules frames f k W).map (·.1)) W with
-          | none => none
-          | some W' => hits rules frames f (k - 1) W') = some (W', s) → Hits δ F B s k W.digits W'.digits := by
-        intro e
-        split at e
-        · rename_i r T e₁
-          obtain ⟨hr, hW⟩ := okf _ _ _ ok _ _ e₁
+        · rename_i e₂
           split at e
-          · cases e
-          · rename_i T' s₁ e₂
-            split at e
-            · cases e
-            · rename_i V s₂ e₃
-              simp only [Option.some.injEq, Prod.mk.injEq] at e
-              obtain ⟨rfl, rfl⟩ := e
-              have h₁ := Rule.many M hr _ (ih _ _ _ _ e₂)
-              have h₂ := Hits.units M (k / r.p * r.u) (ih _ _ _ _ e₃)
-              rw [digits_pushL] at h₂
-              rw [hW, digits_pushP, ← units_eq]
-              have h := h₁.add h₂
-              rw [Nat.mul_comm (k / r.p) r.p, Nat.div_add_mod] at h
-              exact h.le (by omega)
-        · split at e
-          · cases e
-          · rename_i V e₂
-            have h := (Chain.one (hit_sound M ok' G e₂)).add (ih _ _ _ _ e)
-            rw [show 1 + (k - 1) = k by omega] at h
-            exact h.le (by omega)
+          · rename_i hc
+            simp only [Option.some.injEq, Prod.mk.injEq] at e
+            obtain ⟨rfl, rfl, rfl⟩ := e
+            exact ⟨hq, hc ▸ (G _ _ _ _ _ e₂).2⟩
+          · simp only [Option.some.injEq, Prod.mk.injEq] at e
+            obtain ⟨rfl, rfl, rfl⟩ := e
+            rw [Nat.zero_mul]
+            exact ⟨Nat.zero_le _, rfl, rfl⟩
+
+include M
+
+theorem single_sound {frames : List Frame} (ok : frames.all Frame.ok = true) {H : Bool → Part} (G : ∀ b, Fair δ F B (H b)) {b : Bool} {p k j s : Nat}
+    {W W' : PW} (hk : k ≠ 0) (e : single frames H b p k W = some (W', j, s)) : j ≤ k ∧ Hits δ F B s j W.digits W'.digits := by
+  unfold single at e
+  split at e
+  · simp only [Option.some.injEq, Prod.mk.injEq] at e
+    obtain ⟨rfl, rfl, rfl⟩ := e
+    exact ⟨Nat.zero_le _, rfl, rfl⟩
+  · rename_i e₁
+    simp only [Option.map_eq_some_iff, Prod.mk.injEq] at e
+    obtain ⟨⟨V, i, t⟩, e, rfl, rfl, rfl⟩ := e
+    obtain ⟨hi, h⟩ := G _ _ _ _ _ _ e
+    have := (Chain.one (hit_sound M ok (whole_good (G _)) e₁)).add h
+    rw [Nat.zero_add] at this
+    exact ⟨by simp only at hi ⊢; omega, this⟩
+
+theorem fair_units {H : Part} (G : Fair δ F B H) {k n j s : Nat} {T W' : PW}
+    (e : ((H k T).map fun x => (pushP [1, 0] n x.1, x.2.1, x.2.2 + x.2.1 * n)) = some (W', j, s)) :
+    j ≤ k ∧ Hits δ F B s j (PW.p [1, 0] n T).digits W'.digits := by
+  simp only [Option.map_eq_some_iff, Prod.mk.injEq] at e
+  obtain ⟨⟨T', i, s'⟩, e, rfl, rfl, rfl⟩ := e
+  obtain ⟨hi, h⟩ := G _ _ _ _ _ e
+  rw [digits_pushP, digits, ← units_eq, ← units_eq]
+  exact ⟨hi, Hits.units M n h⟩
+
+theorem fair_frozen {H : Part} {w : List Nat} (hw : frozen w = true) (G : Fair δ F B H) {k n j s : Nat} {T W' : PW}
+    (e : ((H k T).map fun x => (pushP w n x.1, x.2)) = some (W', j, s)) :
+    j ≤ k ∧ Hits δ F B s j (PW.p w n T).digits W'.digits := by
+  simp only [Option.map_eq_some_iff, Prod.mk.injEq] at e
+  obtain ⟨⟨T', i, s'⟩, e, rfl, e'⟩ := e
+  obtain ⟨rfl, rfl⟩ := e'
+  obtain ⟨hi, h⟩ := G _ _ _ _ _ e
+  rw [digits_pushP, digits]
+  exact ⟨hi, Hits.frozen M hw n h⟩
+
+theorem few_sound {frames : List Frame} (ok : frames.all Frame.ok = true) (f : Nat) : Fair δ F B (few frames f) := by
+  induction f with
+  | zero =>
+    intro k W W' j s e
+    simp only [few, Option.some.injEq, Prod.mk.injEq] at e
+    obtain ⟨rfl, rfl, rfl⟩ := e
+    exact ⟨Nat.zero_le _, rfl, rfl⟩
+  | succ f ih =>
+    intro k W W' j s e
+    simp only [few] at e
+    split at e
+    · simp only [Option.some.injEq, Prod.mk.injEq] at e
+      obtain ⟨rfl, rfl, rfl⟩ := e
+      exact ⟨Nat.zero_le _, rfl, rfl⟩
+    · rename_i h0
       split at e
       · rename_i w n T
         split at e
         · rename_i hw
           subst hw
-          simp only [Option.map_eq_some_iff] at e
-          obtain ⟨⟨T', s'⟩, e, e'⟩ := e
-          simp only [Prod.mk.injEq] at e'
-          obtain ⟨rfl, rfl⟩ := e'
-          rw [digits_pushP, digits, ← units_eq, ← units_eq]
-          exact Hits.units M n (ih _ _ _ _ e)
-        · exact go e
-      · exact go e
+          exact fair_units M ih e
+        · split at e
+          · rename_i hw
+            exact fair_frozen M hw ih e
+          · exact single_sound M ok (fun _ => ih) h0 e
+      · exact single_sound M ok (fun _ => ih) h0 e
+
+/-- What is left of a rule: the hits that it leaves over, or a few. -/
+theorem fair_rest {H : Bool → Part} (G : ∀ b, Fair δ F B (H b)) {frames : List Frame} (ok : frames.all Frame.ok = true)
+    {b : Bool} {q m r f p i s : Nat} {W W' : PW} (e : (if q = m then H b r else few frames f p) W = some (W', i, s)) :
+    (q = m ∧ i ≤ r ∨ q ≠ m ∧ i ≤ p) ∧ Hits δ F B s i W.digits W'.digits := by
+  split at e
+  · rename_i h
+    obtain ⟨h₁, h₂⟩ := G _ _ _ _ _ _ e
+    exact ⟨.inl ⟨h, h₁⟩, h₂⟩
+  · rename_i h
+    obtain ⟨h₁, h₂⟩ := few_sound M ok _ _ _ _ _ _ e
+    exact ⟨.inr ⟨h, h₁⟩, h₂⟩
+
+theorem more_sound {rules : List Rule} {frames : List Frame} (ok : rules.all Rule.ok = true) (ok' : frames.all Frame.ok = true)
+    {H : Bool → Part} (G : ∀ b, Fair δ F B (H b)) {b : Bool} {k j s : Nat} {W W' : PW} (hk : k ≠ 0) (e : more rules frames H b k W = some (W', j, s)) :
+    j ≤ k ∧ Hits δ F B s j W.digits W'.digits := by
+  unfold more at e
+  split at e
+  · rename_i r n m X e₁
+    obtain ⟨hW, hr, h₁, _, h₃, _⟩ := eat_spec e₁
+    split at e
+    · cases e
+    · rename_i X' q s₁ e₂
+      obtain ⟨hq, g₀⟩ := rounds_sound (G _) e₂
+      split at e
+      · simp only [Option.some.injEq, Prod.mk.injEq] at e
+        obtain ⟨rfl, rfl, rfl⟩ := e
+        exact ⟨Nat.zero_le _, rfl, rfl⟩
+      split at e
+      · split at e
+        · obtain ⟨h₁, h₂⟩ := few_sound M ok' _ _ _ _ _ _ e
+          exact ⟨Nat.le_trans h₁ (Nat.min_le_right _ _), h₂⟩
+        · exact single_sound M ok' G hk e
+      · rename_i hc
+        simp only [Option.map_eq_some_iff, Prod.mk.injEq] at e
+        obtain ⟨⟨V, i, s₂⟩, e₃, rfl, rfl, rfl⟩ := e
+        obtain ⟨hi, g₂⟩ := fair_rest M G ok' e₃
+        have g₁ := Eater.many M hr q h₁ (by omega) (g₀.le (Nat.zero_le _))
+        rw [digits_pushL, digits_pushP, digits_pushL] at g₂
+        have hE : r.E = [] ∨ frozen r.E = true := by
+          simp only [Eater.ok, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at hr
+          exact hr.1.1.2
+        have hp : 0 < r.p := by
+          simp only [Eater.ok, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at hr
+          exact hr.1.1.1
+        have g₃ : Hits δ F B s₂ i (pow q r.E (r.pre ++ pow (n + q * (r.v + r.v') - q * r.u) r.w
+            (r.post ++ X'.digits))) (pushR r.E q V).digits := by
+          rw [digits_pushR]
+          rcases hE with e | e
+          · rw [e, PW.pow_nil, PW.pow_nil]; exact g₂
+          · exact Hits.frozen M e q g₂
+        have := g₁.add g₃
+        rw [Nat.zero_add] at this
+        rw [hW]
+        refine ⟨?_, this⟩
+        exact upto hp hq h₃ hi
+  · split at e
+    · rename_i r T e₁
+      obtain ⟨hr, hW⟩ := findL_sound ok e₁
+      have hp : 0 < r.p := by
+        simp only [Rule.ok, Bool.and_eq_true, decide_eq_true_eq] at hr
+        exact hr.1
+      split at e
+      · cases e
+      · rename_i T' q s₁ e₂
+        obtain ⟨hq, g₀⟩ := rounds_sound (G _) e₂
+        split at e
+        · simp only [Option.some.injEq, Prod.mk.injEq] at e
+          obtain ⟨rfl, rfl, rfl⟩ := e
+          exact ⟨Nat.zero_le _, rfl, rfl⟩
+        split at e
+        · split at e
+          · obtain ⟨h₁, h₂⟩ := few_sound M ok' _ _ _ _ _ _ e
+            exact ⟨Nat.le_trans h₁ (Nat.min_le_right _ _), h₂⟩
+          · exact single_sound M ok' G hk e
+        · simp only [Option.map_eq_some_iff, Prod.mk.injEq] at e
+          obtain ⟨⟨V, i, s₂⟩, e₃, rfl, rfl, rfl⟩ := e
+          obtain ⟨hi, g₂⟩ := fair_rest M G ok' e₃
+          have h₁ := Rule.many M hr _ g₀
+          have h₂ := Hits.units M (q * r.u) g₂
+          rw [digits_pushL] at h₂
+          rw [hW, digits_pushP, ← units_eq]
+          have h₂ := h₂.le (Nat.le_add_right s₂ (i * (q * r.u)))
+          refine ⟨?_, h₁.add h₂⟩
+          rw [Nat.mod_eq_sub_mul_div, Nat.mul_comm] at hi
+          exact upto hp hq (Nat.div_mul_le_self _ _) hi
+    · exact single_sound M ok' G hk e
+
+theorem hits_sound {rules : List Rule} {frames : List Frame} (ok : rules.all Rule.ok = true) (ok' : frames.all Frame.ok = true)
+    (f : Nat) : ∀ b, Fair δ F B (hits rules frames f b) := by
+  induction f with
+  | zero => intro b k W W' j s e; cases e
+  | succ f ih =>
+    intro b k W W' j s e
+    simp only [hits] at e
+    split at e
+    · simp only [Option.some.injEq, Prod.mk.injEq] at e
+      obtain ⟨rfl, rfl, rfl⟩ := e
+      exact ⟨Nat.zero_le _, rfl, rfl⟩
+    · rename_i h0
+      split at e
+      · rename_i w n T
+        split at e
+        · rename_i hw
+          subst hw
+          exact fair_units M (ih _) e
+        · split at e
+          · rename_i hw
+            exact fair_frozen M hw (ih _) e
+          · exact more_sound M ok ok' ih h0 e
+      · exact more_sound M ok ok' ih h0 e
 
 end
 
@@ -859,11 +1849,45 @@ theorem halve_rep (w : List Bool) (n : Nat) (s : Tape) : rep (halve w n).2 (halv
   · rename_i h; rw [rep_double, h.2]
   · rfl
 
-/-- The digits `l` and the number of cells `i` such that `w` is the word of `l` read from its cell `i` on: the repeated words are
-`1 0` and `1 0 0`. -/
+/-- `w` is the word of cells of the digits `x.1` read from its cell `x.2` on. -/
+def turned (w : List Bool) (x : List Nat × Nat) : Bool := decide ((cellsX x.1).drop x.2 ++ (cellsX x.1).take x.2 = w)
+
+/-- The digits of cells that end with a digit. -/
+def digitsX : Nat → List Bool → Option (List Nat)
+  | 0, [] => some []
+  | a, true :: true :: l => digitsX (a + 1) l
+  | a, true :: false :: l => (digitsX 0 l).map (a :: ·)
+  | _, _ => none
+
+/-- The digits `l` and the number of cells `i` such that `w` is the word of `l` read from its cell `i` on: `1 0`, `1 0 0`, or any
+digits, a word that hits pass (`frozen`) if there is one. -/
 def phase (w : List Bool) : Option (List Nat × Nat) :=
-  [([1, 0], 0), ([1, 0], 2), ([1, 0], 4), ([1, 0, 0], 0), ([1, 0, 0], 2), ([1, 0, 0], 4), ([1, 0, 0], 6)].find? fun x =>
-    (cellsX x.1).drop x.2 ++ (cellsX x.1).take x.2 = w
+  match [([1, 0], 0), ([1, 0], 2), ([1, 0], 4), ([1, 0, 0], 0), ([1, 0, 0], 2), ([1, 0, 0], 4), ([1, 0, 0], 6)].find? (turned w) with
+  | some x => some x
+  | none =>
+    if w.length < 8 ∨ 1000 < w.length then none else
+    match (List.range 12).findSome? fun b => digitsX 0 (w.drop (w.length - 2 * b) ++ w.take (w.length - 2 * b)) with
+    | none => none
+    | some l =>
+      let v := ((List.range l.length).map fun r => l.drop r ++ l.take r).find? frozen
+      let l := v.getD l
+      ((List.range (w.length / 2)).map fun i => (l, 2 * i)).find? (turned w)
+
+theorem phase_spec {w : List Bool} {l : List Nat} {i : Nat} (h : phase w = some (l, i)) :
+    (cellsX l).drop i ++ (cellsX l).take i = w := by
+  unfold phase at h
+  split at h
+  · rename_i e
+    simp only [Option.some.injEq] at h
+    rw [h] at e
+    have g : turned w (l, i) = true := List.find?_some e
+    exact of_decide_eq_true g
+  · split at h
+    · cases h
+    · split at h
+      · cases h
+      · have g : turned w (l, i) = true := List.find?_some h
+        exact of_decide_eq_true g
 
 /-- `n` copies of a word of cells in front, from the first cell of a pair on. -/
 def even (w : List Bool) (n : Nat) (W : PW) : Option PW :=
@@ -888,9 +1912,7 @@ theorem even_reads {w : List Bool} {n : Nat} {W V : PW} {s : Tape} (h : Reads W 
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
     split at e
     · rename_i l i hp
-      have hw : (cellsX l).drop i ++ (cellsX l).take i = w := by
-        have := List.find?_some hp
-        simpa using this
+      have hw := phase_spec hp
       simp only [Option.bind_eq_some_iff] at e
       obtain ⟨U, e₁, e₂⟩ := e
       have g := lits_reads (token_reads (l := l) (n := m) (lits_reads h e₁)) e₂
@@ -1109,24 +2131,23 @@ theorem den_render : ∀ W : PW, den (render W) = dw W.digits
 
 /-! ## The jump -/
 
-/-- Visits, as many as the word allows but at most `m`: `k` at a time, `2^g` times more while that works, with `g` halved when it
-does not, and by halves of `k` in the end.  The result is the word, how many, and a lower bound of the steps. -/
-def many (rules : List Rule) (frames : List Frame) (f : Nat) : Nat → Nat → Nat → Nat → PW → Option (PW × Nat × Nat)
-  | 0, _, _, _, S => some (S, 0, 0)
-  | t + 1, g, k, m, S =>
+/-- Visits, as many as the word allows but at most `m`: `k` at a time, `2^g` times more while that works, and from two on again
+where it does not.  The result is the word, how many, and a lower bound of the steps. -/
+def many (rules : List Rule) (frames : List Frame) (f g : Nat) : Nat → Nat → Nat → PW → Option (PW × Nat × Nat)
+  | 0, _, _, S => some (S, 0, 0)
+  | t + 1, k, m, S =>
     let k := min k m
     if k = 0 then some (S, 0, 0) else
     match (if k = 1 then none else strip [0, 0, 0] S) with
     | some T =>
-      match hits rules frames f (k / 2) T with
-      | some (T, s) => (many rules frames f t g (k <<< g) (m - 2 * (k / 2)) (PW.pushL [0, 0, 0] T)).map
-          fun x => (x.1, 2 * (k / 2) + x.2.1, s + x.2.2)
-      | none =>
-        let j := k >>> ((g + 1) / 2)
-        if g = 0 ∨ j = 0 then many rules frames f t 0 (k / 2) m S else many rules frames f t (g / 2) j m S
+      match hits rules frames f true (k / 2) T with
+      | some (T, j, s) =>
+        (many rules frames f g t (if j = k / 2 then k <<< g else if j = 0 then 1 else 2) (m - 2 * j) (PW.pushL [0, 0, 0] T)).map
+          fun x => (x.1, 2 * j + x.2.1, s + x.2.2)
+      | none => some (S, 0, 0)
     | none =>
-      match visit (fun k W => (hits rules frames f k W).map (·.1)) S with
-      | some S => (many rules frames f t g k (m - 1) S).map fun x => (x.1, 1 + x.2.1, x.2.2)
+      match visit (whole (hits rules frames f false)) S with
+      | some S => (many rules frames f g t (max k 2) (m - 1) S).map fun x => (x.1, 1 + x.2.1, x.2.2)
       | none => some (S, 0, 0)
 
 /-- The blank cells in front of a side, and what is behind them. -/
@@ -1161,7 +2182,7 @@ def leap {Q : Type} [DecidableEq Q] (F : Q) (rules : List Rule) (frames : List F
       match parse r none with
       | none => none
       | some W =>
-        match many rules frames x.f x.t x.g x.k m W with
+        match many rules frames x.f x.g x.t x.k m W with
         | none => none
         | some (S, j, s) =>
           if j = 0 then none else
@@ -1301,22 +2322,18 @@ variable {Q : Type} {δ : Q → Bool → Option (Bool × Dir × Q)} {F B : Q} (M
 include M
 
 theorem many_sound {rules : List Rule} {frames : List Frame} (ok : rules.all Rule.ok = true)
-    (ok' : frames.all Frame.ok = true) (f t : Nat) : ∀ (g k m : Nat) (S S' : PW) (j s : Nat),
-    many rules frames f t g k m S = some (S', j, s) → j ≤ m ∧ Viss δ F B s j S.digits S'.digits := by
-  have G : Good δ F B (fun k W => (hits rules frames f k W).map (·.1)) := by
-    intro k W W' e
-    simp only [Option.map_eq_some_iff] at e
-    obtain ⟨⟨V, s⟩, e, rfl⟩ := e
-    exact (hits_sound M ok ok' _ _ _ _ _ e).le (Nat.zero_le _)
+    (ok' : frames.all Frame.ok = true) (f g t : Nat) : ∀ (k m : Nat) (S S' : PW) (j s : Nat),
+    many rules frames f g t k m S = some (S', j, s) → j ≤ m ∧ Viss δ F B s j S.digits S'.digits := by
+  have G := whole_good (hits_sound M ok ok' f false)
   have z : ∀ {S S' : PW} {j s m : Nat}, some (S, 0, 0) = some (S', j, s) → j ≤ m ∧ Viss δ F B s j S.digits S'.digits := by
     intro S S' j s m e
     simp only [Option.some.injEq, Prod.mk.injEq] at e
     obtain ⟨rfl, rfl, rfl⟩ := e
     exact ⟨Nat.zero_le _, rfl, rfl⟩
   induction t with
-  | zero => intro g k m S S' j s e; exact z e
+  | zero => intro k m S S' j s e; exact z e
   | succ t ih =>
-    intro g k m S S' j s e
+    intro k m S S' j s e
     simp only [many] at e
     split at e
     · exact z e
@@ -1327,26 +2344,25 @@ theorem many_sound {rules : List Rule} {frames : List Frame} (ok : rules.all Rul
         · cases e₁
         · have e₁ := digits_strip _ e₁
           split at e
-          · rename_i T' s₁ e₂
+          · rename_i T' i s₁ e₂
             simp only [Option.map_eq_some_iff] at e
             obtain ⟨⟨V, j', s'⟩, e, e'⟩ := e
             simp only [Prod.mk.injEq] at e'
             obtain ⟨rfl, rfl, rfl⟩ := e'
-            obtain ⟨g₁, g₂⟩ := ih _ _ _ _ _ _ _ e
-            have h := viss_top M (hits_sound M ok ok' _ _ _ _ _ e₂)
+            obtain ⟨g₁, g₂⟩ := ih _ _ _ _ _ _ e
+            obtain ⟨hi, h⟩ := hits_sound M ok ok' _ _ _ _ _ _ _ e₂
+            have h := viss_top M h
             rw [digits_pushL] at g₂
             rw [e₁]
             exact ⟨by omega, h.add g₂⟩
-          · split at e
-            · exact ih _ _ _ _ _ _ _ e
-            · exact ih _ _ _ _ _ _ _ e
+          · exact z e
       · split at e
         · rename_i S₁ e₁
           simp only [Option.map_eq_some_iff] at e
           obtain ⟨⟨V, j', s'⟩, e, e'⟩ := e
           simp only [Prod.mk.injEq] at e'
           obtain ⟨rfl, rfl, rfl⟩ := e'
-          obtain ⟨g₁, g₂⟩ := ih _ _ _ _ _ _ _ e
+          obtain ⟨g₁, g₂⟩ := ih _ _ _ _ _ _ e
           exact ⟨by omega, ((Chain.one (visit_sound G e₁)).add g₂).le (by omega)⟩
         · exact z e
 

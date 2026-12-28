@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "The proved simulator now follows any repeated words, and 10^14 to 10^35 steps for four holdouts",
+ "text": "The Lean simulator for tapes made of the pattern 0101... now handles stretches of any repeated words, which it finds by itself. Every move is proved for every machine. From blank tape it shows no halt in the first 10^35 steps for 1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF (Lean had 10^25), 10^27 for 1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE--- (10^15) and 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD--- (10^23), and 10^14 for 1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE--- (10^7). Tried on the roughly 160 open machines with a proved bound below 10^60, it goes clearly further only on these four and on two more that are being worked on separately. A version that also treats groups of stretches and cycles inside cycles as one step took eleven of the twelve cursor machines to 10^42 to 10^52, far below the 10^1000 already proved for them, so it is not included. All four stay open.",
+ "rests": "Lean with native_decide (SpanRun.lean); the program itself by the kernel (TM/Span.lean, TM/SpanFind.lean)",
+ "machines": [
+  "1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF",
+  "1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---",
+  "1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---"
+ ]
+}

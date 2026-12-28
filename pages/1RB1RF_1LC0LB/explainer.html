@@ -448,6 +448,12 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
    "where": "<code>blank_runs_10M<\/code>, <code>lean/Blank.lean<\/code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>14<\/sup> steps",
+   "text": "The tape is a list of irregular spots and of stretches between them, each one word repeated many times. Each meeting of the head with a spot is run once and remembered, and when the head repeats a cycle, the cycle is run once with the lengths as variables and then all the cycles that the lengths allow are done at once. The program that does this is proved right for every machine by the kernel. Evaluated by <code>native_decide<\/code> with compiled code loaded. This is a bounded run and says nothing about later steps.",
+   "where": "<code>no_halt_14<\/code>, <code>lean/SpanRun.lean<\/code> (<code>lean/check_spans.sh<\/code>); <code>Span.far_sound<\/code>, <code>tools/lean/TM/SpanFind.lean<\/code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>10<\/sup> steps",
    "text": "The C simulator <code>tools/c/tmrun.c<\/code> (tested against the Python reference simulator) runs 10<sup>10<\/sup> steps from blank tape without a halt, in under a minute. At that point 258,671 cells are visited and 129,335 of them are 1.",

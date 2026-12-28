@@ -517,9 +517,8 @@ From three digits on, a small block always has large neighbours: the passes make
 blank tape also has at most three blocks. So a halt would need several coincidences whose chance falls like a power of the
 size, and the size is now 10^13,165. Unless a halt can come about in a way not seen so far, it will not come.
 
-**What a proof would need** is now one statement about large counts: from a tape in which no two neighbouring blocks are both small, a
-pass leads to such a tape again. The step that adds a block and the merges write their small counts next to large ones, which
-fits. But it is measured, not proved, and it fails when a count happens to come out small, so it needs a condition on the counts of the run.
+**What a proof would need:** see the next section. The first guess, "from a tape in which no two neighbouring blocks are both small, a pass
+leads to such a tape again", is false.
 
 ```sh
 cd holdouts/1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA/c/pass
@@ -528,6 +527,64 @@ python3 check_fastrun.py                       # against the plain simulator, a 
 ./fastrun run 520                              # from blank tape
 ./fastrun random 10000 3 4 0 200               # tapes without ordinary blocks: how many loop for ever
 ./fastrun random 60000 1 3 5 60                # five ordinary blocks, counts of 3 digits
+```
+
+## How a large block becomes small (27 December 2026)
+
+A halt seems to need several small blocks side by side. Can they come together? Written here as `0 a b^y a^z`, a = `10`, b = `110`.
+
+**Two small blocks that start apart can meet.** `shrink_rule.py meet`: the tape has the small blocks `b^5` and `b^2` with counts of 15 and 97
+million between them. Two passes later they are neighbours, `... a^166968087 0 a b^2 a^2 0 a b^2`: everything between them has moved into the a's in
+front. In 32,000 random tapes with large blocks and separated small ones about 1 in 1,000 does this within 40 passes. So "no two small
+neighbours" is not kept from pass to pass, and a proof has to use more.
+
+**The total is not lost.** A merge adds neighbouring blocks up in groups: each group, counted as 1.5 y + (a's in front of it), goes on whole, apart from a small constant. What
+shrinks is only the share of the b's: a block can turn from `b^w` into `a^(9w/8) 0 a b^(w/4)`, and the a's are then used up by the main loop.
+
+**The shrink rule** (measured here; the single pass behind it is proved, see the end of this section). Take a tape of the main loop, `a^(6j+4) 0 a b^j a^z` with z = 0 or 1, and behind it `0 a b^w a^v 0 a b^u ...` with v >= 8, where
+j is much larger than w and w much larger than the rest. When `b^w` changes, one of three things happens:
+
+| | what becomes of `b^w` | blocks behind it |
+|---|---|---|
+| w = 5 mod 8 | `a^g 0 a b^((w+3)/4) a^(v-4)`, g = (9w+11)/8 or (9w+27)/8 | all stay |
+| any w | about a quarter of the b's (between 0.18 and 0.26 of w) | at least one is swallowed |
+| any w | it is swallowed by the block before it | |
+
+In 160,000 random tapes `b^w` shrank 11,123 times, 3,746 times by the first line, always with w = 5 mod 8, and 7,377 times by the second line, never
+with w = 5 mod 8. No exception. (With v < 8 there are some.)
+
+In the first line the new count (w+3)/4 is even, so the next shrink of that block is of the second kind. **A block therefore
+swallows a block behind it at least at every second shrink**, as long as the gaps are 8 or more. A block of size w with M blocks behind it can shrink at most
+about 2M+1 times, by about 4^(2M+1), before it is the last block of the tape. For it to become small while something is still left behind
+it, w must be below about 4^(2M). The run from blank tape has never had more than three ordinary blocks, and its counts are now
+about 4^21,866.
+
+This explains why two small neighbours were never seen with large counts. It is not a proof that they never come:
+
+- the rule as a whole, over many passes, is measured on random counts; proved is what one pass does to the block;
+- gaps below 8 are not covered, and neither is a tape in which small blocks already stand near each other, as in `meet`;
+- the last block can shrink without limit, and nothing here bounds the number of blocks. If each new block goes with a front that is a
+  fixed factor larger, the number of blocks can grow like the logarithm of the size, the same order as the bound.
+
+**Where the rule comes from** (`lean/Merge.lean`, kernel only, for all sizes and any tape behind). Only one kind of pass enters the block behind the
+first segment: x odd (x = 2n+1), no a's left in the first segment, and y+n even. It runs the usual rounds a second time, inside itself, on that block, and the
+count w decides how the inner rounds end. With x = 2m+15 and y+m+7 = 2Y+4 (this Y only fixes the size of the front) and a gap `a^v`:
+
+| theorem | w | after the pass, behind the new front |
+|---|---|---|
+| `shrink_keep` | 8e+5, v >= 5 | `a^(9e+9) 0 a b^(2e+2) a^(v-4)`, everything behind it stays |
+| `shrink_swallow` | 8e+9, v >= 5, next block `b^(u+2)` | `a^(9e+v+11) 0 a b^(u+2e+5)`: the next block is joined to it |
+| `grow_keep` | 4d+7, v >= 2 | the block has become part of the front, whose count is 4d+9 larger; `a^(v-2)` and everything behind it stay |
+| `merge_even` | 2c+2, any v | only the start of the inner pass: the block and its gap have become one run of a's in front of the next block |
+
+So `shrink_keep` is the only way for a block to become small in such a pass and keep its gap. It leaves an even count, and `merge_even` says that the
+next merge of an even block removes the gap behind it. Not proved: how the inner pass ends for even w, gaps below 5, and the
+step from one pass to many. The three complete theorems were also compared with a direct simulation on 217 random tapes.
+
+```sh
+cd holdouts/1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA/c/pass
+python3 shrink_rule.py meet          # two separated small blocks become neighbours
+python3 shrink_rule.py 2000          # the rule on random tapes, 20 seconds; "RUNS SEED", seeds 2 to 5 with 40,000 runs for the table
 ```
 
 ## The main loop in Lean (27 December 2026)
@@ -562,6 +619,7 @@ around them, and the closed form of one pass built from them.
   for all `L`, `R`: `eats` (j eat rounds), `close_round` (r = 2), `convE_round` and `convO_round` (r = 1, the b-block
   even or odd: `b^(2Y+4)` in front of `a^(z+3)` becomes `a^(3Y+10)`, and `b^(2Y+5) a^(z+3) 0 a b^(w+2)` becomes
   `a^(3Y+z+14) 0 a b^(w+3)`), and `unwinds` (three 1s become one b per round).
+- `lean/Merge.lean`: what a pass does to the block behind the front, see "How a large block becomes small".
 - `lean/PassForm.lean`: the pass from a left-end tape `0^inf B> 0 a^x 0 a b^y R`. `pass_even` (x = 2n+2, n >= 6),
   `pass_oddE` and `pass_oddO` (x = 2n+1, n >= 7, Y = y+n even or odd) give the next left-end tape with the counts
   of `c/pass/pass_model.py`: with k = n-4 (even) or n-5 (odd) = 3q+r, the b-count y+n+q+3 for even x, the new head

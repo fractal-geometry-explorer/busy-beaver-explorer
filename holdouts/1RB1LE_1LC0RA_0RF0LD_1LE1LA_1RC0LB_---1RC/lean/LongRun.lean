@@ -66,7 +66,7 @@ theorem evenJump_to {i v q : Nat} {t : State} (h : evenJump i v q = some t) : To
     cases h
     have e : Lev i v = Top i (2 ^ (i + 2) - 4 - i - v) := by unfold Lev Top; congr 1; omega
     rw [e]
-    exact (even_level i hi _ _ _ (Nat.add_sub_cancel' hT) h8 (Nat.dvd_of_mod_eq_zero hd) hx).trans (even_exit i q hi h₁ h₂)
+    exact (even_level i hi _ _ _ (Nat.add_sub_cancel' hT) h8 (Nat.dvd_of_mod_eq_zero hd) hx).trans (even_exit i q hi (by omega) h₂)
   · cases h
 
 /-- Two levels from a small start of an odd one. -/
@@ -81,7 +81,7 @@ theorem pairJump_to {i v q : Nat} {t : State} (h : pairJump i v q = some t) : To
   · next c =>
     obtain ⟨hi, hv, h3, hT, hr, h₁, h₂⟩ := c
     cases h
-    exact two_levels i v q _ hi hv h3 hT hr h₁ h₂
+    exact two_levels i v q _ hi hv h3 hT hr (by omega) h₂
   · cases h
 
 /-- Many rounds at the start of an odd level. -/
@@ -244,9 +244,8 @@ theorem enc_far (a b : Nat) : (enc (.A a b)).r (2 * a + 2 * b + 2) = true := by
     | zero => rfl
     | succ b ih => exact ih
 
-/-- **A run of jumps to some `A(a, b)` with `N ≤ b`**: the machine does not halt in its first `2N` steps. -/
-theorem no_halt_of_far {N n : Nat} (h : far N n start = true) : ∃ c, steps (2 * N) init = some c := by
-  obtain ⟨a, b, hb, k⟩ := far_to N n h
+/-- **If the map leads to some `A(a, b)` with `N ≤ b`**, the machine does not halt in its first `2N` steps. -/
+theorem no_halt_of_to {N a b : Nat} (hb : N ≤ b) (k : To start (.A a b)) : ∃ c, steps (2 * N) init = some c := by
   obtain ⟨m, hm⟩ := steps_of_to k
   have h0 : steps 15 init = some (enc start) := by
     rw [show init = ⟨blank, blank, .A⟩ from rfl, blank_A]
@@ -261,6 +260,11 @@ theorem no_halt_of_far {N n : Nat} (h : far N n start = true) : ∃ c, steps (2 
   obtain ⟨k, hk⟩ : ∃ k, 15 + m = 2 * N + k := ⟨15 + m - 2 * N, by omega⟩
   rw [hk] at h1
   exact steps_le trans h1
+
+/-- A run of jumps to some `A(a, b)` with `N ≤ b`. -/
+theorem no_halt_of_far {N n : Nat} (h : far N n start = true) : ∃ c, steps (2 * N) init = some c := by
+  obtain ⟨a, b, hb, k⟩ := far_to N n h
+  exact no_halt_of_to hb k
 
 /-- No halt in the first `10^70` steps, by the kernel alone. -/
 theorem short_run : ∃ c, steps (2 * 10 ^ 70) init = some c := no_halt_of_far (n := 5000) (by decide +kernel)

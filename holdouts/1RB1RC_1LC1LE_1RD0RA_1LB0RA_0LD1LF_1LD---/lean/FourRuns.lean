@@ -131,31 +131,35 @@ theorem drain_rename : ∀ q b, drain (toDrain q) b = (trans q b).map (fun t => 
 
 /-! ## The four theorems -/
 
+theorem twin_start : TM.steps trans 28 (blankCfg .A) = some (V 2 [(false, 2)]) :=
+  blank_reaches trans (q := St.A) (n := 28) (c := ⟨[false, true, false, true, false, false, true, false, true], [], .A⟩) (by decide +kernel)
+
 theorem twin_halts_iff : HaltsFromBlank ↔ ∃ n, orbit n (.go 2 [(false, 2)]) = .halt := by
-  have h : TM.steps trans 28 (blankCfg .A) = some (V 2 [(false, 2)]) :=
-    blank_reaches trans (q := St.A) (n := 28) (c := ⟨[false, true, false, true, false, false, true, false, true], [], .A⟩) (by decide +kernel)
-  exact (halts_from h).trans (halts_iff 2 _ (by omega) ⟨fun _ h => (by cases h), trivial⟩)
+  exact (halts_from twin_start).trans (halts_iff 2 _ (by omega) ⟨fun _ h => (by cases h), trivial⟩)
+
+theorem solid_start : TM.steps solid 3 (blankCfg .A) = some (mirrorCfg toSolid (V 1 [])) :=
+  blank_reaches solid (q := St.A) (n := 3) (c := ⟨[], [false, false, true], .D⟩) (by decide +kernel)
 
 theorem solid_halts_iff : TM.Halts solid (blankCfg .A) ↔ ∃ n, orbit n (.go 1 []) = .halt := by
-  have h : TM.steps solid 3 (blankCfg .A) = some (mirrorCfg toSolid (V 1 [])) :=
-    blank_reaches solid (q := St.A) (n := 3) (c := ⟨[], [false, false, true], .D⟩) (by decide +kernel)
-  exact (halts_from h).trans ((halts_map _ (step_mirrorCfg trans solid toSolid solid_mirror) _).trans
+  exact (halts_from solid_start).trans ((halts_map _ (step_mirrorCfg trans solid toSolid solid_mirror) _).trans
     (halts_iff 1 [] (by omega) trivial))
 
+theorem sweep_start : TM.steps sweep 15 (blankCfg .A) = some (mirrorCfg toSweep (V 2 [])) := by
+  have h := blank_reaches sweep (q := St.A) (n := 15) (c := ⟨[], [false, false, true, false, true, false], .D⟩)
+    (by decide +kernel)
+  rw [h]
+  show some (⟨blank, cons false (cons false (cons true (cons false (cons true (cons false blank))))), .D⟩ : Cfg St) = _
+  rw [cons_false_blank]; rfl
+
 theorem sweep_halts_iff : TM.Halts sweep (blankCfg .A) ↔ ∃ n, orbit n (.go 2 []) = .halt := by
-  have h : TM.steps sweep 15 (blankCfg .A) = some (mirrorCfg toSweep (V 2 [])) := by
-    have h := blank_reaches sweep (q := St.A) (n := 15) (c := ⟨[], [false, false, true, false, true, false], .D⟩)
-      (by decide +kernel)
-    rw [h]
-    show some (⟨blank, cons false (cons false (cons true (cons false (cons true (cons false blank))))), .D⟩ : Cfg St) = _
-    rw [cons_false_blank]; rfl
-  exact (halts_from h).trans ((halts_map _ (step_mirrorCfg trans sweep toSweep sweep_mirror) _).trans
+  exact (halts_from sweep_start).trans ((halts_map _ (step_mirrorCfg trans sweep toSweep sweep_mirror) _).trans
     (halts_iff 2 [] (by omega) trivial))
 
+theorem drain_start : TM.steps drain 22 (blankCfg .A) = some (renameCfg toDrain (V 4 [])) :=
+  blank_reaches drain (q := St.A) (n := 22) (c := ⟨[false, true, false, true, false, true, false, true], [], .E⟩) (by decide +kernel)
+
 theorem drain_halts_iff : TM.Halts drain (blankCfg .A) ↔ ∃ n, orbit n (.go 4 []) = .halt := by
-  have h : TM.steps drain 22 (blankCfg .A) = some (renameCfg toDrain (V 4 [])) :=
-    blank_reaches drain (q := St.A) (n := 22) (c := ⟨[false, true, false, true, false, true, false, true], [], .E⟩) (by decide +kernel)
-  exact (halts_from h).trans ((halts_map _ (step_renameCfg trans drain toDrain drain_rename) _).trans
+  exact (halts_from drain_start).trans ((halts_map _ (step_renameCfg trans drain toDrain drain_rename) _).trans
     (halts_iff 4 [] (by omega) trivial))
 
 /-- 1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC--- never halts if its run never shows the trigger of `Trigger.lean`. -/

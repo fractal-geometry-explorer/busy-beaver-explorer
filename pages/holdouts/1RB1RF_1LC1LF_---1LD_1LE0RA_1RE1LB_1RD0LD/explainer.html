@@ -255,7 +255,7 @@ Start: EL(1, [], 1, []), reached after 5 raw TM steps</pre>
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#digits">A list of digits, and markers crawling through it</a><a href="#signal">Signals rebuild the tape, and can stop the machine</a><a href="#shape">The shape of the run</a><a href="#draft-rules">Draft rule table</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#digits">A list of digits, and markers crawling through it</a><a href="#digits-live">The digits, operation by operation</a><a href="#signal">Signals rebuild the tape, and can stop the machine</a><a href="#shape">The shape of the run</a><a href="#draft-rules">Draft rule table</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -344,6 +344,141 @@ Start: EL(1, [], 1, []), reached after 5 raw TM steps</pre>
 <p>A marker 3 moves one digit right every two sweeps, passing through the form 6 (the same six cells with the 0 filled in). This motion is proved in Lean for blocks of any length. When a marker catches the next one they merge and decay: <code>3 3 &rarr; 7 &rarr; 2 4 &rarr; 2 2 1</code>; a 1 is a fast signal that crosses a whole block of 2s in a single sweep and becomes a new marker at its end. Every rule keeps the number of cells.</p>
 <p>Every so often a long block at the left end is rebuilt at once (an <em>epoch</em>); the block sizes at the epochs are 2, 8, 214, 1220, 2528, 7645. What decides them is not yet understood, so there is no map from one epoch to the next, and no estimate of whether the machine halts.</p>
 <h3>Where it could halt</h3><p>Only by arriving at the blank left end of the tape in state B. In the run the head always arrives there in state D, E or F.</p>
+</section>
+<section id="digits-live">
+  <span class="eyebrow">Try it</span>
+  <h2>The digits, operation by operation</h2>
+<div class="col"><p>This panel runs the machine in your browser as the map on its two lists of digits, from blank
+tape. Each chip is a digit, the length of a run of 1s; a small raised number counts equal digits in a row, so
+2<sup>30</sup> is thirty 2s. Markers (every digit other than 2) are coloured, and the dark chip is the head with its
+mode. One click is one operation: a single move of the map, a 1 crossing a whole block of 2s, a marker walking
+or eating its way through a block, or a whole passage of the map on sizes. Watch markers crawl right through the
+2s and merge, and every so often the long block at the left end being cut up and rebuilt.</p></div>
+<div class="panel" id="dgw"></div>
+<div class="col"><p class="small">The single moves are the map of <code>lean/StackMap.lean</code>, which Lean proves
+the machine follows (it halts iff the orbit stops); the passages are the map on sizes of <code>lean/SizeMap.lean</code>,
+proved for all sizes. <code>py/sizes.py check</code> compares the operations with single moves, and
+<code>py/widget.py check</code> compares the panel's code with <code>py/sizes.py</code>.</p></div>
+<script>
+function dPush(X, v, c) { if (c === undefined) c = 1n; if (c > 0n) { if (X.length && X[X.length - 1][0] === v) X[X.length - 1][1] += c; else X.push([v, c]); } }
+function dPop(X) { var t = X[X.length - 1], v = t[0]; if (t[1] === 1n) X.pop(); else t[1] -= 1n; return v; }
+function dBump(X, n) { if (n === undefined) n = 1n; dPush(X, X.length ? dPop(X) + n : n - 1n); }
+function dSeat(X, c) { dBump(X); dPush(X, 1n, c - 1n); dPush(X, 0n); }
+function dMove(mode, L, R) {
+  var v;
+  if (mode === "A") { dBump(L); return "R"; }
+  if ((mode === "B" || mode === "R") && !R.length) { dBump(L); return "C"; }
+  if (mode === "B") { v = dPop(R); dBump(L); dPush(L, 0n); if (v >= 2n) dPush(R, v - 2n); return v === 1n ? "B" : "R"; }
+  if (mode === "R") {
+    v = dPop(R);
+    if (v === 0n) { dBump(L); return "E"; }
+    dBump(L, 2n);
+    if (v === 1n) return "C";
+    dPush(L, 0n); if (v >= 4n) dPush(R, v - 4n); return v === 3n ? "B" : "R";
+  }
+  if (mode === "C") {
+    dBump(R);
+    if (!L.length) return "A";
+    v = dPop(L);
+    if (v === 0n) { dPush(L, L.length ? 0n : 2n); return "R"; }
+    if (v === 1n) { dPush(R, 0n); return "C"; }
+    if (v === 2n) dBump(L, 3n); else { dPush(L, v - 3n); dPush(L, 0n); }
+    return "B";
+  }
+  if (!R.length) return null;
+  v = dPop(R);
+  if (v === 0n) { dBump(L, 2n); return "A"; }
+  if (v === 1n) { dPush(L, L.length ? 1n : 3n); return "C"; }
+  dPush(L, L.length ? 0n : 2n); dPush(R, v - 2n); return "B";
+}
+function dEq(a, b) { return a && b && a[0] === b[0] && a[1] === b[1]; }
+function dPassage(L, R) {
+  var nL = L.length, nR = R.length;
+  if (nL < 3 || !nR || !dEq(L[nL - 1], [2n, 1n]) || L[nL - 2][0] !== 1n || R[nR - 1][0] !== 1n) return null;
+  var x = L[nL - 2][1], b = R[nR - 1][1], k = b / 4n, r = b % 4n;
+  if (k < x) {
+    if (nR < 2 || !dEq(R[nR - 2], [2n, 1n]) || (r % 2n === 1n && (nR < 3 || R[nR - 3][0] !== 1n))) return null;
+    R.splice(nR - 2, 2); L.splice(nL - 2, 2);
+    if (r % 2n === 1n) dPop(R);
+    dPush(L, 1n, x - k - 1n); dPush(L, r > 1n ? 2n : 5n); dPush(L, 1n, 5n * k + [0n, 2n, 3n, 5n][Number(r)]); dPush(L, 2n);
+    return "stop" + r;
+  }
+  var m = L[nL - 3][0], copies = L[nL - 3][1], left = b - 4n * x - 2n * (m / 3n) - 6n;
+  if (copies !== 1n || m % 3n !== 2n || left < 0n || nL < 4) return null;
+  L.splice(nL - 3, 3); R.pop();
+  dPush(L, 2n); dPush(R, 1n, left); dBump(R); dPush(R, 1n, 5n * x + m + 5n);
+  return "pass";
+}
+function dOperation(mode, L, R) {
+  var name, a, x, k;
+  if (mode === "C") {
+    name = dPassage(L, R);
+    if (name) return ["C", name];
+    if (L.length > 1 && L[L.length - 1][0] === 1n && dEq(L[L.length - 2], [2n, 1n])) {
+      a = L.pop()[1];
+      if (L.length > 1 && L[L.length - 2][0] === 1n) {
+        x = L[L.length - 2][1];
+        k = !R.length ? x : (R[R.length - 1][0] === 1n ? (x < R[R.length - 1][1] / 4n ? x : R[R.length - 1][1] / 4n) : 0n);
+        if (k) {
+          L.pop();
+          if (L[L.length - 1][1] === k) L.pop(); else L[L.length - 1][1] -= k;
+          dPush(L, 2n);
+          if (!R.length) { dPush(L, 1n, a + 3n * k); return ["C", "walk"]; }
+          if (R[R.length - 1][1] === 4n * k) R.pop(); else R[R.length - 1][1] -= 4n * k;
+          dPush(L, 1n, a + 5n * k);
+          return ["C", "eat"];
+        }
+      }
+      dSeat(R, a);
+      return ["C", "cross"];
+    }
+    if (L.length && L[L.length - 1][0] === 1n) { dSeat(R, L.pop()[1]); return ["C", "cross"]; }
+  }
+  if (mode === "B" && R.length && R[R.length - 1][0] === 1n) { dSeat(L, R.pop()[1]); return ["B", "cross"]; }
+  return [dMove(mode, L, R), "move"];
+}
+
+(function () {
+  var box = document.getElementById("dgw");
+  var mode, L, R, n, last, counts, halted;
+  var NAMES = {move: "single move", cross: "a 1 crosses a block", walk: "a marker walks", eat: "a marker eats",
+               pass: "passage: the marker gets through", stop0: "passage: the block is used up", stop1: "passage: the block is used up",
+               stop2: "passage: the block is used up", stop3: "passage: the block is used up"};
+  function fmt(x) { var s = x.toString(); return s.length > 12 ? s.slice(0, 4) + "&hellip;(" + s.length + " digits)" : s.replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function reset() { mode = "E"; L = []; R = [[0n, 1n]]; n = 0; last = ""; counts = {}; halted = false; draw(); }
+  function go(k) {
+    for (var j = 0; j < k && !halted; j++) {
+      var r = dOperation(mode, L, R); n++; last = r[1]; counts[r[1]] = (counts[r[1]] || 0) + 1;
+      if (r[0] === null) { halted = true; break; }
+      mode = r[0];
+    }
+    draw();
+  }
+  function chip(run) {
+    var d = run[0] + 1n, c = run[1], mark = d !== 2n;
+    return '<span style="display:inline-block;margin:2px;padding:2px 6px;border-radius:5px;font:13px ui-monospace,monospace;' +
+      (mark ? "background:var(--heur-bg);color:var(--heur);font-weight:700" : "background:var(--sunk);color:var(--fg)") + '">' +
+      d + (c > 1n ? "<sup>" + fmt(c) + "</sup>" : "") + "</span>";
+  }
+  function draw() {
+    var h = '<div style="line-height:2;padding:6px 0;word-break:break-all">', i;
+    for (i = 0; i < L.length; i++) h += chip(L[i]);
+    h += '<span style="display:inline-block;margin:2px 6px;padding:2px 6px;border-radius:5px;background:var(--ink);color:var(--surface);font:700 13px ui-monospace,monospace">' + (halted ? "HALT" : mode) + "</span>";
+    for (i = R.length - 1; i >= 0; i--) h += chip(R[i]);
+    h += "</div>";
+    var tot = 0; for (var k in counts) tot += counts[k];
+    h += '<p class="small">Operation <b>' + n.toLocaleString("en") + "</b>" + (last ? " &middot; last: " + NAMES[last] : "") +
+      " &middot; passages so far: " + ((counts.pass || 0) + (counts.stop0 || 0) + (counts.stop1 || 0) + (counts.stop2 || 0) + (counts.stop3 || 0)) +
+      (halted ? " &middot; <b>the machine halts</b>" : "") + "</p>";
+    h += '<div class="controls">' + [[1, "Next operation"], [10, "&times;10"], [1000, "&times;1,000"], [100000, "&times;100,000"]].map(function (b) {
+      return '<button type="button" data-k="' + b[0] + '">' + b[1] + "</button>"; }).join("") + '<button type="button" data-reset="1">Start over</button></div>';
+    box.innerHTML = h;
+    box.querySelectorAll("button[data-k]").forEach(function (b) { b.onclick = function () { go(+b.dataset.k); }; });
+    box.querySelector("[data-reset]").onclick = reset;
+  }
+  reset();
+})();
+</script>
 </section>
 <section id="signal">
   <span class="eyebrow">The rare events</span>

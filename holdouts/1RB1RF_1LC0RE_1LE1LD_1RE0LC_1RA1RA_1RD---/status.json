@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 26 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> A two-level counter, now decoded as calls on a list of blocks. The two call rules are proved in Lean for all sizes, and so is the head cycle: fifteen calls fill the head <code>6 2 6 5 5 5 5</code> to <code>6 2 30</code>, and the sixteenth rebuilds it without a halt when the two pending blocks behind it are an 8 and a longer block. A block-list simulator follows 13,591 rounds, more than 2<sup>1732</sup> steps, with no halt. In tests on made-up lists that begin like the run's, every halt came in a round where the head collapsed twice; that has not happened in the run. The frozen left part alone does not exclude it (Lean checks a list that begins with 20 blocks of such a part and halts). Missing for a proof: a bound on the calls a round makes after its collapse."
+  "<b>The question is open.</b> Lean proves that it does not halt in the first 2<sup>8,000</sup> steps (more than 10<sup>2,408</sup>), with compiled code. A two-level counter, now decoded as calls on a list of blocks. The two call rules are proved in Lean for all sizes, and so is the head cycle: fifteen calls fill the head <code>6 2 6 5 5 5 5</code> to <code>6 2 30</code>, and the sixteenth rebuilds it without a halt when the two pending blocks behind it are an 8 and a longer block. A block-list simulator follows 13,591 rounds, more than 2<sup>1732</sup> steps, with no halt. In tests on made-up lists that begin like the run's, every halt came in a round where the head collapsed twice; that has not happened in the run. The frozen left part alone does not exclude it (Lean checks a list that begins with 20 blocks of such a part and halts). Missing for a proof: a bound on the calls a round makes after its collapse."
  ],
  "halting_odds": {
   "asof": "26 December 2026",
@@ -39,6 +39,13 @@
    "title": "No halt in the first 10,000 steps",
    "text": "The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.",
    "where": "<code>blank_runs_kernel</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 2<sup>8,000</sup> steps (more than 10<sup>2,408</sup>)",
+   "text": "A program for any machine, with compiled code (9 minutes, 1 GB). It cuts the tape into blocks and follows the states in which the head crosses each cut. Long lists of crossings repeat, so they are kept as shared terms with powers, and whole cycles are repeated at once. The program is proved in the kernel; the evaluation uses <code>native_decide</code>.",
+   "where": "<code>runs_far</code>, <code>lean/LongRun.lean</code>, <code>lean/check_long.sh</code>; <code>lean/Stream.lean</code>; <code>run_ok</code>, <code>tools/lean/TM/Stream.lean</code>",
+   "hand": true
   },
   {
    "level": "native",
@@ -164,11 +171,17 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---/lean/check.sh",
+  "holdouts/1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---/lean/check_long.sh     # the long run with compiled code (9 minutes, 1 GB)",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD--- 1000000000"
  ],
  "explainer": {
   "lede": "Nobody knows. This machine is a two-level counter: a fast counter at the right end of the tape needs twice as long for each round, and each round makes one small change in a slow list of blocks on its left; rarely the slow list is rebuilt. This page runs the machine and shows the rounds.",
   "facts": [
+   {
+    "level": "native",
+    "value": "2<sup>8,000</sup> steps",
+    "text": "No halt, proved in Lean with compiled code."
+   },
    {
     "level": "heuristic",
     "value": "2<sup>1732</sup> steps",
@@ -261,6 +274,6 @@
   ]
  },
  "family": "two-level block counter (fast tail of 2s, walker in a list of 5s, rebuilds)",
- "summary": "A two-level counter decoded as calls on a list of blocks. Proved in Lean for all sizes: the two call rules, their bulk forms, and the head cycle (15 calls fill 6 2 6 5^4 to 6 2 30; the 16th rebuilds it without a halt when an 8 and a longer block are pending). Block-list simulator: 13,591 rounds, more than 2^1732 steps, no halt; open. Accelerated run: no halt in 1.27e10 steps.",
+ "summary": "A two-level counter decoded as calls on a list of blocks. Proved in Lean for all sizes: the two call rules, their bulk forms, and the head cycle (15 calls fill 6 2 6 5^4 to 6 2 30; the 16th rebuilds it without a halt when an 8 and a longer block are pending). Block-list simulator: 13,591 rounds, more than 2^1732 steps, no halt; open. Accelerated run: no halt in 1.27e10 steps. Lean (native_decide): no halt in 2^8000 steps.",
  "decision": "open"
 }

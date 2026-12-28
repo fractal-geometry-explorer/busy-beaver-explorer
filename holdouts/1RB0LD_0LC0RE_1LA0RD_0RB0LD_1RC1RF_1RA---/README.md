@@ -1070,6 +1070,36 @@ Reproduce: `cd tools/py && python3 -m bbtools.front_end near 1RB0LD_0LC0RE_1LA0R
 
 <!-- end sweeper end -->
 
+### A single deep front does not halt it (27 December 2026)
+
+**Computed (exhaustive, not in Lean).** The section above asks that no front ever gets close to the end of the word. That is more
+than needed. This check takes the idea of cryptids PR 123: prove a bound for a whole class of words, here with every digit
+farther up the word left free.
+
+- **Weights.** Give the front of the word weight 1, double it at a separator, divide it by 3 at a digit. The weight `w` of a place is
+  about the number of visits that reach it in front mode; behind an extra cell, or back in step, the same holds with the weight in the new word. One round multiplies the weight of a place by 1, 6 or 36.
+- **Low pieces.** Cut the word wherever the weight falls below 39 and again where it rises to 39. Only in such a piece can the
+  visits run out.
+- **The closed set.** `tools/tail-check/tail.cpp` starts from the low pieces of the words after rounds 40 to 44 and applies every round that could
+  reach them, in every mode, with every number of visits within 6% + 1 of the weight. It finds 32,625 pieces (long runs of one
+  digit are kept as "any length"), no new ones after that, and **no stop**. Finer weights and a cut at 60 give the same answer.
+
+So: **if this machine halts, then in some round after round 40 the number of visits at a place of weight 39 or more differs from its
+weight by more than 6% + 1.** One front that goes all the way to the end does not do that. In rounds 10 to 700 the difference was at most
+1 + 0.0032% at 791,150 places.
+
+**What is open.** Each digit rounds the count by less than one visit. Such errors add up to 6% only if the weight stays near one low
+level over many tokens. The way we see for that to arise is that front after front gets down to the same level, each leaving a few
+tokens there. No argument is known that excludes it: a separator followed by a single digit lets every front through, so
+the digits of such a stretch need not be special. With 10% in place of 6% the check does find stops, so the bound on the error is needed.
+
+This does not change how unlikely a halt is, since the first deep front is already the rare part. It changes what a proof has to
+show: a bound on rounding errors, and no longer that the digits never line up.
+
+The check is now shared by the 11 related machines: see `tools/tail-check/`. Reproduce:
+
+    cd tools/tail-check && g++ -O2 -o tail tail.cpp && python3 test_tail.py && python3 test_tail.py all
+
 ## Scripts
 
 - `py/rules.py` writes `lean/Rules.lean`; `py/events.py` writes `lean/Events.lean`;

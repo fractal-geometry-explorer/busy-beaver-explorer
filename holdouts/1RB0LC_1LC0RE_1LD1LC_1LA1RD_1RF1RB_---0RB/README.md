@@ -22,6 +22,8 @@ steps, about 1.2·10^62).** See "The era map" below.
 **27 December 2026: a halt needs a tape of seven blocks or more, and there are at most five for every tape below size 2^120
 (no halt in the first 3·2^118 ≈ 10^36 eras, about 10^108 steps).** See "Why the last block does not run out" below.
 
+**27 December 2026: no halt in the first 10^105 steps, now a Lean proof** (`lean/check_far.sh`). See "The same in Lean" below.
+
 ## What it does
 
 At the left end the tape is two to four blocks of 1s split by single 0s, with lengths cut in halves and
@@ -109,7 +111,7 @@ of odd weight first, i.e. a scan that crosses an odd block and stops on a block 
   trunk pattern, `native_decide`); for the nine classes closing at modulus ≤ 2^6, one lemma per era for every u
   (`era_step`: unfold the scan one block at a time, `omega` decides each comparison) and `cls_p_q`:
   C0(p + q·u) → C0(p + q·u + d) in 27d eras; `returns`: every k ≥ 64 not ≡ 35, 49, 99, 113 mod 128 returns to the
-  trunk (kernel). The link to the machine stays DeepMind's (`step_mode0_exact`); a larger K only adds lemmas
+  trunk (kernel). The link to the machine is DeepMind's (`step_mode0_exact`), or `era_sound` in `lean/EraRun.lean`; a larger K only adds lemmas
   (K = 6: 270 lemmas, 2.5 minutes).
 - **What a proof needs.** The classes still open shrink in measure (3.9·10^-8 at 2^32, 4.7·10^-16 at 2^64) but grow
   in number (336, then 17,248): the jump d grows without bound along 2-adic limits of k, so finitely many
@@ -151,6 +153,14 @@ bounded, so nothing is claimed there. This is a computer-checked argument on pap
 **The sizes covered.** `c/classes.cpp K` follows every [2B + D, B], D in [-5, 21], W = 0 mod 4, B < 2^K, to the next two-block
 list by residue classes of B. K = 120 (30 s, 4 cores): all return, D again in [-5, 21], at most 171 eras, at most five blocks. Only D = 0, 8,
 16 branch. Tapes with B < 2^25 that lose a block are skipped there (B <= 6 only) and belong to the start of the run, which is run directly.
+
+**The same in Lean.** `lean/EraRun.lean` proves that one era is a run of the machine (`era_sound`, kernel; before, this rested on
+DeepMind's proof in their repository) and that it takes at least (m0/2 - 1)^2 steps, with m0 the first block. `lean/EraClasses.lean`
+has a program that follows whole classes a + b u of two-block tapes, as `c/classes.cpp` does, and proves it right (`check_sound`).
+`climb` adds up the trips: each makes the tape at most 1000 cells longer and pays at least (y - 4)^2 steps, y the second block, so
+w^3 <= w0^3 + 40000 * steps for the size w. `lean/EraFar.lean` runs the program for all y from 1024 to 2^120:
+**`no_halt_10_105`: no halt in the first 10^105 steps** (`native_decide`; ten minutes on 4 cores, in `check_far.sh`, not in
+`check.sh`). The work grows about tenfold for every 20 binary digits, and the exponent of the step bound by 18.
 
 **Self-similarity.** Let T([r, ...]) = [4, r + 3, ...]. Then next(T(R)) = T(next(R)). A list [4 + 2^s·odd, ...] follows such a copy for s
 eras, and the copies met are T of the run itself, extended backwards: [4, 2] = T([-1]), [-1] -> [3, -1] -> [5, 1] -> [8, 2]. So the

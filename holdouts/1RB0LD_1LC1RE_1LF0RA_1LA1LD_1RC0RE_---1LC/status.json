@@ -11,9 +11,9 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "<p>The tape is made of the words <code>10</code> and <code>1110</code> (runs of one or three 1s, each followed by a single 0), with a few longer runs of 1s; at the left end it begins with a run of <code>11010</code> (7 copies around step 1.9·10<sup>9</sup>) followed by one long run of 1s (47 of them). Both ends grow logarithmically. No exact rule has been found.</p>"
  ],
- "asof": "Status as of 26 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, but one tested guess would settle it.</b> Whenever the tape grows on the right, its last six cells are one of six words. In about 21 million tests with other tapes to the left of such a word, the machine never halted and always came back to one of the six. If that holds for every tape, the machine never halts. It is not proved. Lean proves the exact condition for a halt. An exact accelerated run reaches 1.67&middot;10<sup>188</sup> steps without a halt."
+  "<b>The question is open, but one tested guess would settle it.</b> Whenever the tape grows on the right, its last six cells are one of six words. In about 21 million tests with other tapes to the left of such a word, the machine never halted and always came back to one of the six. If that holds for every tape, the machine never halts. It is not proved. Lean proves the exact condition for a halt, and that there is none in the first 2<sup>6,000</sup> steps (more than 10<sup>1,806</sup>; compiled code). An exact accelerated run reaches 1.67&middot;10<sup>188</sup> steps without a halt."
  ],
  "halting_odds": {
   "asof": "26 December 2026",
@@ -43,15 +43,16 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>7</sup> steps",
-   "text": "The same run, evaluated by compiled code.",
-   "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+   "title": "No halt in the first 2<sup>6,000</sup> steps (more than 10<sup>1,806</sup>)",
+   "text": "A program for any machine, with compiled code (7 minutes, 1 GB). It cuts the tape into blocks and follows the states in which the head crosses each cut. Long lists of crossings repeat, so they are kept as shared terms with powers, and a block turns the list that it gets into the list for the cells behind it. Answers are guessed from earlier crossings, and the run goes on from the place where a guess first fails. The program is proved in the kernel; the evaluation uses <code>native_decide</code>.",
+   "where": "<code>runs_far</code>, <code>lean/LongRun.lean</code>, <code>lean/check_long.sh</code>; <code>lean/Stream.lean</code>; <code>run_ok</code>, <code>tools/lean/TM/Stream.lean</code>",
+   "hand": true
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>403</sup> steps",
-   "text": "A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code>"
+   "title": "No halt in the first 10<sup>7</sup> steps",
+   "text": "The same run, evaluated by compiled code.",
+   "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
    "level": "trusted",
@@ -171,6 +172,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC/lean/check.sh",
+  "holdouts/1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC/lean/check_long.sh     # the long run with compiled code (7 minutes, 1 GB)",
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC 20000000000",
   "gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c && ./ctxcount 1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC 1e9 C 2 -1",
   "python3 tools/py/bbtools/cjump.py 1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC 1e3000 1800",
@@ -179,6 +181,11 @@
  "explainer": {
   "lede": "Nobody knows whether it halts. Each time its tape grows on the right, the last six cells are one of six words, and in about 21 million tests this never led to a halt. If it holds for every tape, the machine never halts.",
   "facts": [
+   {
+    "level": "native",
+    "value": "2<sup>6,000</sup> steps",
+    "text": "No halt, proved in Lean with compiled code: a program that works out by itself how the two halves of the tape answer each other."
+   },
    {
     "level": "trusted",
     "value": "6 words",
@@ -301,7 +308,7 @@
    }
   ]
  },
- "summary": "Two binary counters at a hub (left counts down, right counts up; counting rules proved in Lean); accelerated run to 3.09·10^11 steps, no halt; overflows not decoded. Accelerated run: no halt in 2.37e22 steps.",
+ "summary": "Two binary counters at a hub (left counts down, right counts up; counting rules proved in Lean); accelerated run to 3.09·10^11 steps, no halt; overflows not decoded. Accelerated run: no halt in 2.37e22 steps. Lean (native_decide): no halt in 2^6000 steps.",
  "family": "10 and 1110 words, two-ended",
  "decision": "open"
 }

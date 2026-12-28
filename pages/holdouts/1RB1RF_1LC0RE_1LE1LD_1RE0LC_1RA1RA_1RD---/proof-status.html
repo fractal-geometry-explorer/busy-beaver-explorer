@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 26 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> A two-level counter, now decoded as calls on a list of blocks. The two call rules are proved in Lean for all sizes, and so is the head cycle: fifteen calls fill the head <code>6 2 6 5 5 5 5</code> to <code>6 2 30</code>, and the sixteenth rebuilds it without a halt when the two pending blocks behind it are an 8 and a longer block. A block-list simulator follows 13,591 rounds, more than 2<sup>1732</sup> steps, with no halt. In tests on made-up lists that begin like the run's, every halt came in a round where the head collapsed twice; that has not happened in the run. The frozen left part alone does not exclude it (Lean checks a list that begins with 20 blocks of such a part and halts). Missing for a proof: a bound on the calls a round makes after its collapse.</p>
+      <p><b>The question is open.</b> Lean proves that it does not halt in the first 2<sup>8,000</sup> steps (more than 10<sup>2,408</sup>), with compiled code. A two-level counter, now decoded as calls on a list of blocks. The two call rules are proved in Lean for all sizes, and so is the head cycle: fifteen calls fill the head <code>6 2 6 5 5 5 5</code> to <code>6 2 30</code>, and the sixteenth rebuilds it without a halt when the two pending blocks behind it are an 8 and a longer block. A block-list simulator follows 13,591 rounds, more than 2<sup>1732</sup> steps, with no halt. In tests on made-up lists that begin like the run's, every halt came in a round where the head collapsed twice; that has not happened in the run. The frozen left part alone does not exclude it (Lean checks a list that begins with 20 blocks of such a part and halts). Missing for a proof: a bound on the calls a round makes after its collapse.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -153,6 +153,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
+      <div class="card">
+        <h3>No halt in the first 2<sup>8,000</sup> steps (more than 10<sup>2,408</sup>)</h3>
+        <p>A program for any machine, with compiled code (9 minutes, 1 GB). It cuts the tape into blocks and follows the states in which the head crosses each cut. Long lists of crossings repeat, so they are kept as shared terms with powers, and whole cycles are repeated at once. The program is proved in the kernel; the evaluation uses <code>native_decide</code>.</p>
+        <p class="where"><code>runs_far</code>, <code>lean/LongRun.lean</code>, <code>lean/check_long.sh</code>; <code>lean/Stream.lean</code>; <code>run_ok</code>, <code>tools/lean/TM/Stream.lean</code></p>
+      </div>
       <div class="card">
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
@@ -242,6 +247,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---/lean/check.sh
+holdouts/1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---/lean/check_long.sh     # the long run with compiled code (9 minutes, 1 GB)
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD--- 1000000000</code></pre>
   </section>
   <footer>

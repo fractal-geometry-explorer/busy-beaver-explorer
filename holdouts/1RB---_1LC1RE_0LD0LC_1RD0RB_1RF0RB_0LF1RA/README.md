@@ -87,7 +87,8 @@ very unlikely, but this is a count, not a proof.
 overflow looks at nothing in between. In overflows 1 to 2,999 `e` is always odd and `M` grows by `(3e + 1)/2`: the top gets `(5e - 1)/2` zeros and a 1
 (measured, not proved for all sizes). `H` has few ones, about 1,900 among 250,000 digits at overflow 3,000. A halt needs one overflow to eat the whole
 queue. That is why `lean/QueueRun.lean` can run the map in nearly constant time per overflow: `loc` is one overflow on a window of low digits,
-`loc_sound` proves that it agrees with `phase` whatever stands above the window, and `Queue.lean` feeds the window and takes the new gaps. When a
+`loc_sound` proves that it agrees with `phase` whatever stands above the window, and `tools/lean/TM/BlockQueue.lean` (shared with
+`1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD`) feeds the window and takes the new gaps. When a
 window might be all of `H = 2^(M-1)`, `loc` refuses, so a run that comes back has met no halt.
 
 The queue does not decide the question. How much an overflow eats depends on the gaps written long before. At overflow 40 the rest of the queue

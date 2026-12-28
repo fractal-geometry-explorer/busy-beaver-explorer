@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The tape is a list of blocks <code>(01)^b</code>. Their parities count in binary: each trip of the head crosses the odd blocks at the right end, takes one copy from the block left of the first even one, and adds three copies to the last block. Eight rules cover every trip, including those where a block is empty or a separator is 1; all eight are proved in Lean and together they run 10<sup>11</sup> trips. One shape of the list halts (an empty block between two separators 1 when the counter arrives). It is only reached after a rebuild next to a block that has run out. None of the 69 rebuilds of the first 10<sup>11</sup> trips is such (the closest had 6 copies there), but no bound proves it stays so.</p>
+      <p><b>The question is open.</b> The tape is a list of blocks <code>(01)^b</code>. Their parities count in binary: each trip of the head crosses the odd blocks at the right end, takes one copy from the block left of the first even one, and adds three copies to the last block. Eight rules cover every trip, including those where a block is empty or a separator is 1; all eight are proved in Lean and together they run 10<sup>11</sup> trips. One shape of the list halts (an empty block between two separators 1 when the counter arrives). It is only reached after a rebuild next to a block that has run out. None of the 69 rebuilds of the first 10<sup>11</sup> trips is such (the closest had 6 copies there), but no bound proves it stays so. Lean shows no halt in the first 10<sup>2500</sup> steps, by a run of the list map with a proved closed form.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -169,9 +169,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>117</sup> steps</h3>
-        <p>A run that keeps the lengths of long runs of equal blocks as unknowns. What the head does between two visits of the same place is worked out once, for all lengths that meet its conditions, and used again whenever they are met; a pattern that only changes the lengths by fixed amounts is taken as many times as it fits in one step. Blocks of 4 cells. Every such rule carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/SymFact.lean</code>, <code>tools/lean/TM/SymRun.lean</code></p>
+        <h3>No halt in the first 10<sup>2500</sup> steps</h3>
+        <p>The counter-list map that decides this machine, run in Lean with all visits between two rebuilds made at once. Between rebuilds the counters are a binary odometer: each counter is reached by half of the carries that reach its right neighbour and loses one at the other half, so the effect of any number of visits has a closed form. Lean's kernel proves the closed form for every list and every number of visits (<code>adv_orbit</code>) and that <i>n</i> visits take at least <i>n</i> steps (<code>steps_of_orbit</code>). The evaluation is compiled code (<code>native_decide</code>, about 16 minutes); 10<sup>12</sup> steps are checked by the kernel alone. It says nothing about later steps.</p>
+        <p class="where"><code>drain_long</code>, <code>LongDrain.lean</code>; <code>drain_kernel</code>, <code>adv_orbit</code>, <code>sim_sound</code>, <code>Jump.lean</code>, both in <code>holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/lean</code>; checked by <code>check_long.sh LongDrain</code> there</p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -256,6 +256,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/lean/check.sh
+holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/lean/check_long.sh LongDrain     # 10^2500 steps, about 16 minutes
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB--- 1000000000</code></pre>
   </section>
   <footer>

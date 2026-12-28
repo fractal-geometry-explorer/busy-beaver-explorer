@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and the run is decoded.</b> At the growing end the tape is a list of numbers (blocks of 1s between single 0s), and one bounce of the head changes a few of them by a fixed rule table, the same as for the mirror twin <code>1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC</code> with one rule added. The table equals the machine at every bounce of the first 30,000 where it has a rule (all but 10, near the start). On its own it runs 2.1 billion bounces, about 1.7&middot;10<sup>19</sup> steps by estimate, without a halt. Nothing of the table is proved. A halt would need several markers close together; this run keeps two, far apart.</p>
+      <p><b>The question is open, and the run is decoded.</b> At the growing end the tape is a list of numbers (blocks of 1s between single 0s), and one bounce of the head changes a few of them by a fixed rule table, the same as for the mirror twin <code>1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC</code> with one rule added. The table equals the machine at every bounce of the first 30,000 where it has a rule (all but 10, near the start). On its own it runs 2.1 billion bounces, about 1.7&middot;10<sup>19</sup> steps by estimate, without a halt. The rows of the table are proved in Lean, and with them that the machine does not halt in its first 10<sup>30</sup> steps. A halt would need several markers close together; this run keeps two, far apart.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -144,9 +144,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>12</sup> steps</h3>
-        <p>A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 10<sup>30</sup> steps</h3>
+        <p>A program that runs the proved rule table on runs of equal values, and takes a whole pass over the long regular part of the tape in one move. Lean's kernel proves that every move stands for the machine's own steps, at least as many as it counts; the program itself is evaluated by compiled code. It starts from the tape after 246,875 steps and never meets a tape without a proved rule. It says nothing about later steps.</p>
+        <p class="where"><code>twin_runs_long</code>, <code>holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/lean/LongTwin.lean</code> (<code>check_long.sh</code> there)</p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>

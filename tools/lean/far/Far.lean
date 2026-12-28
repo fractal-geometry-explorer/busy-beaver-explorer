@@ -1,4 +1,5 @@
 import TM.CarryRun
+import TM.FlatRun
 import TM.Memo
 import TM.SymRun
 
@@ -11,6 +12,8 @@ tree of blocks of `B` cells, and what the head does in a part of the tape it has
 For machines whose long runs repeat a pattern it is `far` of `TM/SymRun.lean`: blocks of `K` cells again, but with the lengths of long
 runs as unknowns, so that a pattern is followed once and then taken as often as it fits (so many calls of the outermost loop; `true`:
 left and right exchanged).
+For machines with an irregular tape it is `far` of `TM/FlatRun.lean`: blocks of 12 cells in an array of `size` blocks,
+changed in place.
 `Runs.lean` has one theorem for each machine.
 -/
 
@@ -39,5 +42,9 @@ theorem no_halt_sym {m : String} {e : Nat} (K : Nat) (mirrored : Bool) (rounds :
   split at h
   · exact Sym.far_mir_ok h
   · exact Sym.far_ok h
+
+def reachesFlat (m : String) (size e : Nat) : Bool := FlatRun.far (CarryRun.ofText m) size (10 ^ e) (10 ^ e)
+
+theorem no_halt_flat {m : String} {e : Nat} (size : Nat) (h : reachesFlat m size e = true) : NoHalt m e := FlatRun.far_ok h
 
 end Far

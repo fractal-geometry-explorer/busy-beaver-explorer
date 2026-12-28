@@ -59,6 +59,12 @@
    "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>27</sup> steps",
+   "text": "The tape is a list of irregular spots and of stretches between them, each one word repeated many times. Each meeting of the head with a spot is run once and remembered, and when the head repeats a cycle, the cycle is run once with the lengths as variables and then all the cycles that the lengths allow are done at once. The program that does this is proved right for every machine by the kernel. Evaluated by <code>native_decide</code> with compiled code loaded. This is a bounded run and says nothing about later steps.",
+   "where": "<code>no_halt_27</code>, <code>lean/SpanRun.lean</code> (<code>lean/check_spans.sh</code>); <code>Span.far_sound</code>, <code>tools/lean/TM/SpanFind.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>9</sup> steps",
    "text": "The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 32,248 cells have been visited and 21,407 of them hold a 1.",
@@ -158,6 +164,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---/lean/check.sh",
+  "holdouts/1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---/lean/check_spans.sh   # 10^27 steps, compiled code, 2 min",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE--- 1000000000",
   "python3 holdouts/1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---/py/rules.py | diff - holdouts/1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---/lean/Rules.lean   # the rules file is current",
   "python3 holdouts/1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---/py/route.py        # rewrites lean/Route.lean",
@@ -185,7 +192,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>15</sup> steps",
+    "value": "10<sup>27</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
    },
    {

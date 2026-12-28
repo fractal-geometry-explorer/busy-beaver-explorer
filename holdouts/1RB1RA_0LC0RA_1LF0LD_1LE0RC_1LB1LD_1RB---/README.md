@@ -218,6 +218,14 @@ contacts are local events run on the machine. Checked on this machine's run (`py
 for cell in 90% (3·10^8) and 95% (10^10) of the cases and never differs; the rest (a second wall reaching the left end during an absorption,
 sweeps to the right end, rare contacts) it flags as not covered yet. The Lean row rules are proved for the unmirrored table (1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE and the twin); this machine runs the same table with left and right exchanged.
 
+## A proved fast run: no halt in 10^16 steps (27 December 2026)
+
+The particle picture of the shared table is now a program with a proof (`WallRows.lean`, described in the
+[README of `1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE`](../1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/README.md#a-proved-fast-run-no-halt-in-1016-steps-27-december-2026)): rows
+of walls of any length and flights of the runner are one move each, and all meetings are computed on the machine. This machine is
+state D of that table, the states renamed and left and right exchanged; Lean transfers the run (`noHalt_mirror`). Result: no halt in the first 10^16 steps
+(`far_D`, `WallRunD.lean` in that folder, `native_decide`; check with `check_far.sh WallRunD.lean` there).
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

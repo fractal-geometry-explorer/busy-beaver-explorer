@@ -15,7 +15,7 @@
  "verdict": [
   "<b>The question is open, but very probably the machine never halts.</b> An exact accelerated run finds no halt until the tape is about 10<sup>13,165</sup> cells long. The known halting tapes need several neighbouring blocks with small counts, and with counts of three digits or more not even two such neighbours were seen in more than 10 million passes (measured, not proved). Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps.",
   "<b>Where a halt would come from.</b> The machine halts only in state A reading 1, which needs C to read a 1 followed by three more 1s: C, E, F and A then each read a 1 in turn. A tape made of <code>10</code> and <code>110</code> never has three 1s in a row; only the transition phases write longer blocks of 1s, and C has never met one.",
-  "<b>What a proof needs.</b> The main loop and a single pass are proved in Lean for all sizes. Missing is a proof that passes over large counts never leave two small neighbouring blocks, together with a condition on the counts that keeps a large one from coming out small."
+  "<b>What a proof needs.</b> The main loop and a single pass are proved in Lean for all sizes. It is not true that small blocks which start apart stay apart: two passes can bring them together. But a large block shrinks only by about a factor 4 at a time, and at least every second time it swallows a block behind it (measured, no exception in 11,123 cases; what a single pass does to the block is proved in Lean). Missing are the step from one pass to many and a bound on the number of blocks."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -26,7 +26,7 @@
   "route": "proof",
   "target": "power",
   "model": "The known halting tapes have four or five neighbouring blocks with small counts. Passes over large counts make small ones only one at a time, so a second small neighbour needs a large count to hit a small value exactly, with a chance that falls like a power of the size; the size grows for ever.",
-  "proof": "Show that a pass over a tape without two neighbouring small blocks leads to such a tape again, with a condition on the counts of the run. A tape without ordinary blocks can also lock into a loop that grows for ever, but the run is now too large for that to be likely.",
+  "proof": "Extend the shrink rule from a single pass, where it is proved, to the whole run (a block loses a factor 4 at a time and swallows a block behind it at least every second time), and bound the number of blocks by the size of the counts. The plain statement that small blocks stay apart is false.",
   "basis": "c/pass/fastrun.cpp: 8,356,608 passes from blank tape without a halt or an unsafe birth; 163,000 random tapes, none halts; two small neighbours in 5,256 of 3.6 million tapes with 2-digit counts, in none of 10.5 million with 3, 5 or 40 digits. The value is a deliberately cautious reading of size^(-power) at 10^13,165; the model is not proved.",
   "confidence": "medium"
  },
@@ -75,6 +75,12 @@
   },
   {
    "level": "heuristic",
+   "title": "A large block shrinks by a factor 4 at a time and has to swallow others",
+   "text": "When a large block behind the front shrinks, all blocks behind it stay only if its count is 5 mod 8, and the new count is then even; otherwise it swallows at least one of them. No exception in 11,123 shrinks on random tapes. So a block with few others behind it cannot become small next to one of them. Small blocks that start apart can meet, though: an explicit tape does it in two passes.",
+   "where": "<code>c/pass/shrink_rule.py</code>"
+  },
+  {
+   "level": "heuristic",
    "title": "Some tapes lock into a loop that grows for ever",
    "text": "A tape <code>0 (10)^x 0 10 (110)^c 1</code> can end in the loop (x, c) to (x + 6, c + 1), in which no count shrinks: 547 of 10,000 random tapes with 2-digit counts do, 26 of 10,000 with 6 digits. The run from blank tape was not caught.",
    "where": "<code>c/pass/fastrun.cpp</code> (<code>random</code> with 0 blocks)"
@@ -102,6 +108,12 @@
    "title": "One pass, proved",
    "text": "Lean proves the rounds of a pass (eat, close, convert with an even or odd block of words 110, unwind) for any tape around them, and the closed form of one pass from a left-end tape <code>B&gt;0 (10)^x 0 10 (110)^y R</code> for every long head: x = 2n+2 with n &ge; 6, and x = 2n+1 with n &ge; 7 for both parities of y+n, all three endings, every tape <i>R</i> beyond. The counts are those of <code>c/pass/pass_model.py</code>. Short heads, the heads <code>(10)^2 (110)^m (10)^x</code>, the tail as first block and the nested passes of the transitions are not covered.",
    "where": "<code>lean/Rounds.lean</code>, <code>lean/PassForm.lean</code> (<code>pass_even</code>, <code>pass_oddE</code>, <code>pass_oddO</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "What a pass does to the block behind the front, proved",
+   "text": "For all sizes and any tape further right: a block of count 8e+5 is cut to 2e+2 and everything behind it stays; with count 8e+9 it is cut and the next block is joined to it; with count 4d+7 it becomes part of the front; with an even count the gap behind it disappears at once. Gaps of at least 5 (2 for the third case, any for the last). For even counts only the first part of the pass is proved.",
+   "where": "<code>lean/Merge.lean</code> (<code>shrink_keep</code>, <code>shrink_swallow</code>, <code>grow_keep</code>, <code>merge_even</code>)"
   },
   {
    "level": "kernel",

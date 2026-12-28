@@ -41,6 +41,7 @@ cc() {  # cc SRC_DIR FILE NAME
   fi
 }
 if (cd "$DIR" && grep -q "^import TM.MeetFind" $MODS); then for f in Meet MeetFind; do cc "$HERE" "TM/$f.lean" "TM_$f"; done; fi
+if (cd "$DIR" && grep -q "^import TM.SpanFind" $MODS); then for f in Meet Span SpanFind; do cc "$HERE" "TM/$f.lean" "TM_$f"; done; fi
 if (cd "$DIR" && grep -q "^import TM.DigitRun" $MODS); then cc "$HERE" TM/DigitRun.lean TM_DigitRun; fi
 if (cd "$DIR" && grep -q "^import TM.GapQueue" $MODS); then cc "$HERE" TM/GapQueue.lean TM_GapQueue; fi
 if (cd "$DIR" && grep -q "^import TM.GapQueueLong" $MODS); then cc "$HERE" TM/GapQueueLong.lean TM_GapQueueLong; fi
@@ -51,14 +52,19 @@ if (cd "$DIR" && grep -q "^import TM.D[iu][ae][lt]" $MODS); then for f in Dialog
 if (cd "$DIR" && grep -q "^import TM.PairBlocks" $MODS); then cc "$HERE" TM/PairBlocks.lean TM_PairBlocks; fi
 if (cd "$DIR" && grep -q "^import TM.ResidueWalk" $MODS); then cc "$HERE" TM/ResidueWalk.lean TM_ResidueWalk; fi
 if (cd "$DIR" && grep -q "^import TM.WordCounter" $MODS); then cc "$HERE" TM/WordCounter.lean TM_WordCounter; fi
+if (cd "$DIR" && grep -q "^import TM.MixedWalk" $MODS); then cc "$HERE" TM/MixedWalk.lean TM_MixedWalk; fi
+if (cd "$DIR" && grep -q "^import TM.FairShare" $MODS); then cc "$HERE" TM/FairShare.lean TM_FairShare; fi
 if (cd "$DIR" && grep -q "^import TM.Multiplier" $MODS); then cc "$HERE" TM/Multiplier.lean TM_Multiplier; fi
 if (cd "$DIR" && grep -q "^import TM.MultiplierBlocks" $MODS); then cc "$HERE" TM/MultiplierBlocks.lean TM_MultiplierBlocks; fi
 if (cd "$DIR" && grep -q "^import TM.Hybrid" $MODS); then cc "$HERE" TM/Hybrid.lean TM_Hybrid; fi
 if (cd "$DIR" && grep -q "^import TM.PowSieve" $MODS); then cc "$HERE" TM/PowSieve.lean TM_PowSieve; fi
-if (cd "$DIR" && grep -q "^import TM.Hybrid" $MODS); then cc "$HERE" TM/Hybrid.lean TM_Hybrid; fi
 if (cd "$DIR" && grep -q "^import TM.CarryRun" $MODS); then cc "$HERE" TM/CarryRun.lean TM_CarryRun; fi
+if (cd "$DIR" && grep -q "^import TM.RightMemo" $MODS); then cc "$HERE" TM/RightMemo.lean TM_RightMemo; fi
+if (cd "$DIR" && grep -q "^import TM.FlatRun" $MODS); then cc "$HERE" TM/FlatRun.lean TM_FlatRun; fi
 if (cd "$DIR" && grep -q "^import TM.Tiling" $MODS); then cc "$HERE" TM/Tiling.lean TM_Tiling; fi
 if (cd "$DIR" && grep -q "^import TM.DigitWord" $MODS); then cc "$HERE" TM/DigitWord.lean TM_DigitWord; fi
+if (cd "$DIR" && grep -q "^import TM.BlockQueue" $MODS); then cc "$HERE" TM/BlockQueue.lean TM_BlockQueue; fi
+if (cd "$DIR" && grep -q "^import TM.Stream" $MODS); then cc "$HERE" TM/Stream.lean TM_Stream; fi
 if (cd "$DIR" && grep -q "^import TM.CarryWave" $MODS); then cc "$HERE" TM/CarryWave.lean TM_CarryWave; fi
 if (cd "$DIR" && grep -q "^import TM.WallBlocks" $MODS); then cc "$HERE" TM/WallBlocks.lean TM_WallBlocks; fi
 if (cd "$DIR" && grep -q "^import TM.SameTable" $MODS); then cc "$HERE" TM/SameTable.lean TM_SameTable; fi

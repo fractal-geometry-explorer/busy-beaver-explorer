@@ -53,6 +53,11 @@ of 3, and recurses (O(M(T) log T)). It agrees with plain iteration on epochs up 
   loops (`T (a+1) b ↦ T a (b+1)`, lemmas `i7` … `i296`) and outer loops (two from c, three to b: `o77`, `o231`, `o75`,
   `o230`) add up between two of them to one case of the table (`ch0a` … `ch3b`, eight cases). So the macro rules hold
   for every n and m, and the halt happens only at `X(n, 0)` with n ≡ 2 (mod 4). Same axioms as `deepmind_halts_iff`.
+* Lean (`lean/Fourth.lean`, kernel; `lean/FourthRun.lean`, `native_decide`, `lean/check_far.sh`): **no halt in the first 2^(2^82,000,000) steps**
+  (`no_halt_far`), more than 10^(10^24,684,459). The third epoch (140,180,848 rounds) is evaluated with `tools/lean/TM/ResidueWalk.lean` in 27 s. The
+  fourth starts with a count m of 82,000,544 binary digits. An epoch cannot stop while m ≥ 3, and a round takes at most 2 from m and
+  makes n larger by a half or more, so after m/4 rounds n is above 2^(2^82,000,000) (`round`, `grow`). There is a 1 on the tape beyond
+  cell n, and the head needs at least one step per cell.
 * Heuristic: with fair-coin parities an epoch halts with probability 1/3, so the machine halts with probability 1,
   after about 10^(10^7.39) macro steps or more.
 * Open: the fourth epoch's end.
@@ -98,6 +103,7 @@ Done: "halts iff DeepMind's map stops" (`lean/DMMap.lean`) and "halts iff the ep
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/lean/check.sh
+holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/lean/check_far.sh   # the third epoch, 1 minute
 python3 holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/py/macro.py check && python3 holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/py/macro.py epochs
 pip install gmpy2; python3 holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/py/epoch.py 210273201 22
 ```

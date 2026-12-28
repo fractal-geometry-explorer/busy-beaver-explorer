@@ -60,6 +60,10 @@ For every even F from 6 on, and for F = 5, the list halts within 234 visits (Lea
 found in 2<sup>24</sup> visits. A halt comes from two small counters side by side right after a rebuild. The
 chance of one still to come is estimated there at about 10<sup>-4</sup>.
 
+**No halt in the first 10^2500 steps** (Lean, `native_decide`; `solid_long` in `holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/lean/LongSolid.lean`, about 16 minutes). It is a
+run of the common map in which all visits between two rebuilds are one operation; the closed form behind it is proved in `Jump.lean` there
+and described in that machine's README.
+
 ## Next steps
 
 Show that at every rebuild at an empty counter the neighbour has a separator 0 behind it (then `solid_no_halt` applies). A separator

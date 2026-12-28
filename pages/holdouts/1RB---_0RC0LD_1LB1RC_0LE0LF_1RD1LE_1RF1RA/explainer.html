@@ -245,7 +245,7 @@ Start: CR(0, 0, [], 0, []), reached after 5 raw TM steps</pre>
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#split">Cutting a block to two thirds</a><a href="#right">Merging at the right end</a><a href="#blocks">The machine as arithmetic on a list of blocks</a><a href="#sweeps">Where it could halt: only at the start of a sweep</a><a href="#pair">Where it could halt, exactly: a block of 3 next to a block of 8</a><a href="#growth">Why the width grows like t&lt;sup&gt;1/3&lt;/sup&gt;</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#split">Cutting a block to two thirds</a><a href="#right">Merging at the right end</a><a href="#blocks">The machine as arithmetic on a list of blocks</a><a href="#blockmap-live">The block map, frame by frame</a><a href="#sweeps">Where it could halt: only at the start of a sweep</a><a href="#pair">Where it could halt, exactly: a block of 3 next to a block of 8</a><a href="#growth">Why the width grows like t&lt;sup&gt;1/3&lt;/sup&gt;</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -344,6 +344,98 @@ Start: CR(0, 0, [], 0, []), reached after 5 raw TM steps</pre>
 <p>From such a moment the machine always reaches another one, and the new lists are given by a short formula on the first one or two numbers of each list. For example, with E on a 0, i ones on its left and a block of m ≥ 2 ones on its right, the machine moves two cells of that block to the left block and stands in state C at the end of what remains: <code>1^i E&gt;0 1^m 0</code> becomes <code>1^(i+2) 0 1^(m−2) C&gt;0</code>. With C after a block of a ≥ 3 ones, the 0 under the head moves one cell left and C runs on over the next block: <code>1^a C&gt;0 1^r 0</code> becomes <code>1^(a−1) 0 1^(r+1) C&gt;0</code>. With C after a block of exactly one 1, the machine turns round and E runs back to the previous 0. There are 16 such cases. Lean proves each one for all block lengths and all surroundings (<code>next_sound</code>).</p>
 <p>Three situations have no next frame: <code>0 1 1 C&gt;0 1</code> (C after a block of exactly two 1s, and a 1 two cells ahead), <code>0 1 B&gt;1 1 1</code> and <code>F&gt;1 1</code>. In each the machine halts within 8 steps, and these are the only ways it can halt: Lean proves that the machine halts from blank tape if and only if the block map, started from the frame after the first step, ever reaches one of these three (<code>halts_iff_critical</code>). The first 10<sup>8</sup> frames, 3.0·10<sup>11</sup> steps, do not.</p>
 <p>The cut of the section above is three of the cases in a row; a sweep to the right is the second example repeated. Two of the three patterns are excluded for good by an invariant (next section); whether the third is ever reached is the open part.</p>
+</section>
+<section id="blockmap-live">
+  <span class="eyebrow">Try it</span>
+  <h2>The block map, frame by frame</h2>
+<div class="col"><p>This panel runs the block map in your browser, one frame per click. Each bar is a block of 1s
+(height grows with the logarithm of its length, the number below is the length), drawn in tape order with the head
+and its state in the middle. Blocks shorter than 20 cells are coloured: a halt needs two of them side by side, a block
+cut to exactly 3 cells next to a block of exactly 8. Watch the left end: a zigzag cuts the first block to about two
+thirds again and again, the cut cells move to its neighbour, and then the head sweeps right and every block moves.</p></div>
+<div class="panel" id="bmw"></div>
+<div class="col"><p class="small">The rules in the panel are the 16 cases of the block map, proved in Lean for every
+list of blocks (<code>next_sound</code>, <code>lean/Blocks.lean</code>); the frame count and step count follow the map,
+which <code>py/blockmap.py check</code> compares with the machine step by step, and <code>py/widget.py check</code>
+compares the panel's code with <code>py/blockmap.py</code>. It starts one step after blank tape.</p></div>
+<script>
+function bmNext(f) {
+  var q = f[0], L = f[1], R = f[2];
+  function hd(X) { return X.length ? X[0] : 0n; }
+  function tl(X) { return X.slice(1); }
+  var i, m, r, a, b, s, L1, R1, L2, R2;
+  if (q === "E") {
+    i = hd(L); L1 = tl(L); m = hd(R); R1 = tl(R);
+    if (m === 0n) return [["E", L1, [i + 1n].concat(R1)], i + 3n];
+    if (m === 1n) { r = hd(R1); R2 = tl(R1); return [["C", [r, i + 2n].concat(L1), R2], r + 5n]; }
+    return [["C", [m - 2n, i + 2n].concat(L1), R1], m + 7n];
+  }
+  if (q === "C") {
+    a = hd(L); L1 = tl(L); r = hd(R); R1 = tl(R);
+    if (a === 0n) return [["C", [r + 1n].concat(L1), R1], r + 3n];
+    if (a === 1n) { b = hd(L1); L2 = tl(L1); return [["E", L2, [b, 0n, r + 1n].concat(R1)], b + 3n]; }
+    if (a === 2n) { if (r >= 1n) return null; b = hd(L1); L2 = tl(L1); return [["B", [b + 5n].concat(L2), R1], 8n]; }
+    return [["C", [r + 1n, a - 1n].concat(L1), R1], r + 7n];
+  }
+  if (q === "B") {
+    a = hd(L); L1 = tl(L); r = hd(R); R1 = tl(R);
+    if (r === 0n) { s = hd(R1); R2 = tl(R1); return [["C", [s, a].concat(L1), R2], s + 1n]; }
+    if (a === 0n) { b = hd(L1); L2 = tl(L1); return [["E", L2, [b, 0n, r - 1n].concat(R1)], b + 2n]; }
+    if (a === 1n) {
+      b = hd(L1); L2 = tl(L1);
+      if (r === 1n) return [["F", [b + 4n].concat(L2), R1], 6n];
+      if (r === 2n) return [["B", [b + 5n].concat(L2), R1], 7n];
+      return null;
+    }
+    return [["C", [r - 1n, a].concat(L1), R1], r + 4n];
+  }
+  a = hd(L); L1 = tl(L); r = hd(R); R1 = tl(R);
+  if (r === 0n) return [["F", [a + 1n].concat(L1), R1], 1n];
+  if (r === 1n) return [["B", [a + 2n].concat(L1), R1], 2n];
+  return null;
+}
+
+(function () {
+  var box = document.getElementById("bmw");
+  var f, n, t, stop;
+  function fmt(x) { return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function reset() { f = ["B", [1n], []]; n = 0n; t = 1n; stop = ""; draw(); }
+  function go(k) {
+    for (var j = 0; j < k && !stop; j++) {
+      var g = bmNext(f);
+      if (g === null) { stop = "critical frame: the machine halts here"; break; }
+      f = g[0]; t += g[1]; n += 1n;
+    }
+    draw();
+  }
+  function bar(v, side) {
+    var x = Number(v), h = 6 + 14 * Math.log2(1 + x);
+    var small = x < 20;
+    return '<div title="' + side + ' block of ' + fmt(v) + ' cells" style="display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:30px;margin:0 1px">' +
+      '<div style="width:14px;height:' + h.toFixed(0) + 'px;border-radius:3px 3px 0 0;background:' + (small ? "var(--heur)" : "var(--fg2)") + '"></div>' +
+      '<div style="font:11px/1.2 ui-monospace,monospace;color:var(--muted)">' + fmt(v) + "</div></div>";
+  }
+  function draw() {
+    var q = f[0], L = f[1], R = f[2], i, h = "", ones = 0n;
+    L.forEach(function (v) { ones += v; }); R.forEach(function (v) { ones += v; });
+    h += '<div style="display:flex;align-items:flex-end;overflow-x:auto;padding:8px 0 4px;min-height:150px">';
+    for (i = L.length - 1; i >= 0; i--) h += bar(L[i], "left");
+    h += '<div style="display:flex;flex-direction:column;align-items:center;margin:0 6px"><div style="font-weight:700;color:var(--ink)">' + q + '</div>' +
+      '<div style="width:2px;height:90px;background:var(--ink)"></div><div style="font:11px ui-monospace,monospace;color:var(--muted)">head</div></div>';
+    for (i = 0; i < R.length; i++) h += bar(R[i], "right");
+    h += "</div>";
+    h += '<div class="small" style="margin:6px 0">Frame <b>' + fmt(n) + "</b> &middot; machine step <b>" + fmt(t) + "</b> &middot; " +
+      fmt(BigInt(L.length + R.length)) + " blocks, " + fmt(ones) + " ones" + (stop ? " &middot; <b>" + stop + "</b>" : "") + "</div>";
+    h += '<div class="controls">' + [[1, "Next frame"], [10, "&times;10"], [100, "&times;100"], [10000, "&times;10,000"], [1000000, "&times;1,000,000"]].map(function (b) {
+      return '<button type="button" data-k="' + b[0] + '">' + b[1] + "</button>"; }).join("") +
+      '<button type="button" data-reset="1">Start over</button></div>';
+    box.innerHTML = h;
+    box.querySelectorAll("button[data-k]").forEach(function (b) { b.onclick = function () { go(+b.dataset.k); }; });
+    box.querySelector("[data-reset]").onclick = reset;
+  }
+  reset();
+})();
+</script>
 </section>
 <section id="sweeps">
   <span class="eyebrow">What is proved</span>

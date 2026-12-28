@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The machine is a base-4 counter of walls in a sea of <code>100</code>. Lean proves that it is the holdout <code>1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---</code> started in another state, although the two tables differ in one place, and proves one sweep for every carry chain of any length. An exact digit model ran past 10<sup>503</sup> steps without a halt.</p>
+      <p><b>The question is open.</b> The machine is a base-4 counter of walls in a sea of <code>100</code>. Lean proves that it is the holdout <code>1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---</code> started in another state, although the two tables differ in one place, and proves one sweep for every carry chain of any length. A run proved in Lean covers the first 10<sup>6000</sup> steps without a halt.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -149,9 +149,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>171</sup> steps</h3>
-        <p>A run that keeps the lengths of long runs of equal blocks as unknowns. What the head does between two visits of the same place is worked out once, for all lengths that meet its conditions, and used again whenever they are met; a pattern that only changes the lengths by fixed amounts is taken as many times as it fits in one step. Blocks of 3 cells. Every such rule carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/SymFact.lean</code>, <code>tools/lean/TM/SymRun.lean</code></p>
+        <h3>No halt in the first 10<sup>6000</sup> steps</h3>
+        <p>One step of this machine is one step or three of 1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---, so the proved run of that table, started in state E, counts here with a third of its steps. The tape at each return to the right end is kept as a list of exact integers, one digit for each wall. All sweeps that change only the four usual digits are made in one move, a base-4 addition, proved for any number of digits together with a minimum number of steps (2n<sup>2</sup> for n sweeps). Any other sweep goes left by a proved rule, runs cell by cell in a small window at the digit where the head turns, and goes right again by a proved rule. 110,000 rounds, about 9 minutes of compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/</code>: <code>sib_runs_long</code>, <code>lean/SiblingLong.lean</code>; <code>many_ge</code>, <code>one_spec</code>, <code>count_sound</code>, <code>lean/Run.lean</code>; <code>count_sib</code>, <code>lean/Sibling.lean</code>; checked by <code>lean/check_long.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -226,6 +226,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/lean/check.sh
+holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/lean/check_long.sh   # 10^6000 steps, compiled code, 9 min per machine
 python3 holdouts/1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/py/digits.py check 1e7
 python3 holdouts/1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/py/hunt.py run 45 1e5
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA 1000000000</code></pre>

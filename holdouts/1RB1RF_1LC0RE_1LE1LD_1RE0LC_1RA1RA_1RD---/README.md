@@ -105,6 +105,18 @@ protects the run instead: the number of calls the list takes before the head is 
 
 **Odds** (rough, not a proof). By that measure, worked out on the other machine's run on the same rules, a halt is well below 10^-20.
 
+## A long proved run (27 December 2026)
+
+**No halt in the first 2^8,000 steps** (more than 10^2,408), proved in Lean with `native_decide` (`runs_far`, `lean/LongRun.lean`, 9 minutes,
+1 GB). The block-list simulator had reached 2^1732 steps (computed, not proved), and Lean 10^9.
+
+The run does not use the block lists. It is the program of `tools/lean/TM/Stream.lean`, which is proved for every machine and gets no rules:
+it cuts the tape into blocks of 6 cells, follows the states in which the head crosses each cut, and repeats whole cycles of crossings at once. The
+[README](../1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC/README.md) of `1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC` says how. The settings matter here: with 6 cells and guesses that look 12 crossings back
+it runs far, while most other settings are stuck early.
+
+This is a bound. Whether the machine ever halts stays open.
+
 ## What is established
 
 **Proved in Lean, kernel only** — The halting configurations: The machine stops exactly when it reads the symbol of a halting transition (F1); the generated statement covers every configuration. (`step_none_iff`, `lean/Blank.lean`)
@@ -140,6 +152,7 @@ Bound the calls that a round sends to the left after its collapse, and compare w
 ```sh
 . /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---/lean/check.sh
+holdouts/1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---/lean/check_long.sh     # the long run with compiled code (9 minutes, 1 GB)
 gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD--- 1000000000
 python3 holdouts/1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---/py/blocksim.py check        # also: selftest 100, rules, halts, collapse, run 600
 ```

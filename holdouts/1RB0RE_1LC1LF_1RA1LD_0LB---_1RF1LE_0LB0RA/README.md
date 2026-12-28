@@ -177,7 +177,9 @@ rule the halt out. The smallest |d| with x = 1 mod 4 is 498, at an early visit.
 
 Open. Lean: the halting configurations and no halt in 10^7 steps (`lean/Blank.lean`), the two shift rules of a sweep
 (`lean/Rules.lean`), the 17 sweep rules (`lean/Sweeps.lean`) and the tie to `1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---`
-(`lean/Twin.lean`). Exact digit model: no halt in 10^503 steps. Left end followed alone: no halt for 1.6·10^27 overflows.
+(`lean/Twin.lean`). No halt in the first 10^6000 steps (Lean,
+compiled code: `sib_runs_long`, `lean/SiblingLong.lean` in the folder of `1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---`, whose proved run
+on lists of digits holds for this start too). Exact digit model: no halt in 10^503 steps. Left end followed alone: no halt for 1.6·10^27 overflows.
 
 ## For later
 

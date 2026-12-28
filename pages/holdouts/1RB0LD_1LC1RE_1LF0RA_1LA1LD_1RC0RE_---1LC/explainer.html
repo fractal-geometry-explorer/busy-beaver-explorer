@@ -186,13 +186,13 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 26 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
   <div class="col"><p class="lede">Nobody knows whether it halts. Each time its tape grows on the right, the last six cells are one of six words, and in about 21 million tests this never led to a halt. If it holds for every tape, the machine never halts.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>403</sup> steps</b><span class="small">No halt, proved in Lean; the deepest Lean bound in the ledger below.</span></div>
+    <div class="fact"><span class="ev n">native_decide</span><b>2<sup>6,000</sup> steps</b><span class="small">No halt, proved in Lean with compiled code: a program that works out by itself how the two halves of the tape answer each other.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>6 words</b><span class="small">At the right end whenever the tape grows there; no halt in about 21 million tests with other left parts.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b><code>00 E&gt; 00</code></b><span class="small">The machine halts exactly when it reaches this.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>1.67&middot;10<sup>188</sup> steps</b><span class="small">No halt (chain2x, F08/shift-overflow screen); the deepest run in the ledger below.</span></div>
@@ -344,7 +344,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 26 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -355,8 +355,8 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   </div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>step_none_iff</code>, <code>lean/Blank.lean</code></div></div><div><b>The halting configurations</b><p>The machine stops exactly when it reads the symbol of a halting transition (F0); the generated statement covers every configuration.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10,000 steps</b><p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p></div></div>
+    <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>runs_far</code>, <code>lean/LongRun.lean</code>, <code>lean/check_long.sh</code>; <code>lean/Stream.lean</code>; <code>run_ok</code>, <code>tools/lean/TM/Stream.lean</code></div></div><div><b>No halt in the first 2<sup>6,000</sup> steps (more than 10<sup>1,806</sup>)</b><p>A program for any machine, with compiled code (7 minutes, 1 GB). It cuts the tape into blocks and follows the states in which the head crosses each cut. Long lists of crossings repeat, so they are kept as shared terms with powers, and a block turns the list that it gets into the list for the cells behind it. Answers are guessed from earlier crossings, and the run goes on from the place where a guess first fails. The program is proved in the kernel; the evaluation uses <code>native_decide</code>.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10<sup>7</sup> steps</b><p>The same run, evaluated by compiled code.</p></div></div>
-    <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code></div></div><div><b>No halt in the first 10<sup>403</sup> steps</b><p>A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/triage.json</code></div></div><div><b>No halt in the first 10<sup>9</sup> steps</b><p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 298 cells have been visited and 182 of them hold a 1.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>tools/py/bbtools/triage.py</code></div></div><div><b>Growth shape: exp/exp</b><p>Left of the start, the visited part of the tape grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a <em>counter</em> or of a Collatz-like map whose values are written on the tape (fitted exponent 0.102). Right of the start it grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a <em>counter</em> or of a Collatz-like map whose values are written on the tape (fitted exponent 0.037).</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>halt_ctx</code>, <code>lean/Rules.lean</code></div></div><div><b>The halt from the halting context</b><p>From <code>0 C&gt; 0</code> the machine reaches its halting transition (proved step by step, then <code>step_none_iff</code>). The halting transition is F reading a 0. F is entered only from C reading a 0 (C writes 1 and moves left), so the machine halts exactly when C reads a 0 with a 0 on its left. Lean (<code>halt_ctx</code>) proves only that from this context the machine halts; the exact condition is in the claim on what a halt needs.</p></div></div>
@@ -382,6 +382,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <h2>Commands</h2>
   <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC/lean/check.sh
+holdouts/1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC/lean/check_long.sh     # the long run with compiled code (7 minutes, 1 GB)
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC 20000000000
 gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c &amp;&amp; ./ctxcount 1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC 1e9 C 2 -1
 python3 tools/py/bbtools/cjump.py 1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC 1e3000 1800

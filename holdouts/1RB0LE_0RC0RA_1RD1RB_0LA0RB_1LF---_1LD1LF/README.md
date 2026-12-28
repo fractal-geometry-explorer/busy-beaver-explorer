@@ -36,8 +36,9 @@ end is one long growing run, `... (01)^3 0 (01)^126 (10)^16 1 D>0` at step 2·10
 
 The generated `lean/Blank.lean` (the halting configurations, no halt in 10^4 steps by the kernel and 10^7 by
 `native_decide`); the sweep rule on lists of units (`lean/SweepRule.lean`); that a halt needs the long unit to be used
-up (`lean/Closed.lean`); no halt in the first 9.8·10^10 steps (`lean/Bound.lean`, `native_decide`); and that
-the machine follows the chain of units sweep for sweep (`lean/Chain.lean`). See the
+up (`lean/Closed.lean`); no halt in the first 10^17 steps (`lean/FarBound.lean`, `native_decide`); that
+the machine follows the chain of units sweep for sweep (`lean/Chain.lean`); and that it follows the chain of groups
+round for round, so that a halt needs the groups to get stuck (`lean/Groups.lean`). See the
 sections of 24 and 27 December below.
 
 ## Computed / observed
@@ -365,7 +366,7 @@ longer rests on anything measured.
 is fed by the units that arrive from the left; see "An exact count for the supply" and "Can the incoming tape
 starve the long unit?".
 
-### No halt in the first 9.8·10^10 steps: proved from the sweep rule (Lean, 27 December 2026)
+### No halt in the first 9.8·10^10 steps: proved from the sweep rule (Lean, 27 December 2026; now 10^17, see the end)
 
 `lean/SweepRule.lean` now also counts steps: `sweep_steps` says that a sweep takes at least as many steps as the cells
 it crosses on its way right through the leading units that end with a boundary (`idist`; the proof threads the exact
@@ -430,8 +431,72 @@ its right is gone, so the group is now the first.
   the long unit, no group with d < 0). Rounds 400 to 3,000 stay inside the closed set. 12 seconds.
 - So in the chain of groups 3 and 21 alternate for ever unless an r reaches the left end.
 
-What this does not cover. That the chain of groups describes the proved chain of units (`lean/Chain.lean`) is checked
-on 375 rounds, not proved. That no r reaches the left end is open: an r passes one group per letter behind it and dies
+What this does not cover. (That the chain of groups describes the proved chain of units is proved since, see the next
+section.) That no r reaches the left end is open: an r passes one group per letter behind it and dies
 at a group with b = 1 when that letter is a; whether that always happens before the left end compares the letters now
 with the groups written from the letters thousands of rounds ago, and no closed pattern of neighbouring units or groups
 captures that (states stitched from windows of up to 12 units of the run break the left end in 23 to 55% of trials).
+
+### The chain of groups, proved round for round (Lean, 27 December 2026)
+
+`lean/Groups.lean` proves the table of "Groups of two units" for the machine, for any number of groups with any b and d.
+A state (`GS`) is the long unit x in threes, the groups (b, d, holds an r) and one of five states of the left end.
+`Send` is the table: a letter a, b or r travels left through the groups. `First` is the long unit sending its r, and
+`Round` is one round, which needs x > 0 and takes 1 from it.
+
+- **`round_ok`**: a round of the groups is a run of at least one step of the chain of units, from the units that the one
+  state stands for to those of the other. By `cstep_ok` each of these steps is a sweep of the machine.
+- **`halt_needs_stuck_groups`**: 58 sweeps after step 18,219 the tape is the state `groupStart` (x = 12 and eight
+  groups; checked by the kernel). If the machine halts from blank tape, then after some number of rounds from there the groups come to
+  a state that has no next round. Kernel only, no `native_decide`.
+- **The start matters.** A few rounds earlier an `r` still meets the left end, which `Send` leaves out. From `groupStart` on
+  the rule runs freely (20 million rounds in C from step 20,520, 1,000 rounds with the definitions of the Lean file).
+- **When there is no next round.** By the definition of `Send`: x is used up, an r reaches the left end, the last group vanishes, or a
+  letter arrives that the table leaves out (r at a group that holds one, b twice in a row at the left end).
+  `py/group_streams.py` rules out the letters of the last kind by a closure, not in Lean. So the question is down to a
+  deterministic rule on a list of small numbers: does x run out, or does an r get past all groups?
+
+How the proof goes: a letter between groups is two letters between units, and a unit deals with the first one completely
+before the second one comes. So for every letter there is a list of units "in the middle", and `Sends` says that the
+first half leads to it and the second half from it, whatever stands to the right. The only thing on the right that
+matters is the unit that a vanishing one merges into (`Tl`).
+
+### Is there a score that every generation keeps positive? (27 December 2026)
+
+A search, no proof. It is one way to state the two-generation property as a finite problem.
+
+- **What an r does, in blocks.** Write 0 for `ba` and 1 for `baa`. An r that reads p blocks 0 and q blocks 1 rewrites each 0 to 1 and each
+  1 to 10 and adds one 0 where it dies. By the count 5B - 7E > 2n above, its share of the gain is 5p - 2q - 2. So a fresh 0 that is
+  rewritten once pays, an r that dies at once costs 2, and one that runs
+  very far gains little for the size it takes from the groups.
+- **The question.** Give a weight to every word of neighbouring gaps (between groups of size 1). A score H of tapes would
+  settle the supply if, up to constants, H(tape written) >= mu H(tape read) + d n and gain(tape written) >= H(tape read) + d n
+  for some mu, d > 0 and every tape. `py/gap_score.py` looks for H: a linear program proposes the weights, and a beam search over all
+  tapes (`c/gap_beam.cpp`) looks for one that breaks the two lines.
+- **Weights on pairs of gaps do not seem to do it.** For mu = 0.4, 0.6 and 0.8 the program ends without a solution after 300 to 800 bad
+  pieces of tape; for 0.1 and 0.25 a margin of 0.016 per round was left when the time ran out. In every case scores that a narrow search
+  could not break were broken by a wider one, so the margins seen with narrow searches mean nothing. The pieces are 300
+  rounds long and their ends are not accounted for, so "no solution" is itself a measurement. Weights on single gaps
+  fail at once (mu = 0.8).
+- **Triples of gaps** (217 weights, mu = 0.8) are not settled: after about 45 minutes the program still allowed a margin of
+  0.013 per round, falling, and each score it proposed was broken.
+- Even a score that no search breaks would need a proof for tapes of any depth, since an r can go arbitrarily far.
+
+Check: `lean/check.sh` (includes `Groups.lean`, 5 seconds).
+
+### No halt in the first 10^17 steps: proved from the groups (Lean, 27 December 2026)
+
+`lean/GroupBound.lean` runs the chain of groups fast and counts steps; `lean/FarBound.lean` evaluates 60,100,000 rounds
+with `native_decide`. The sum is 100,557,445,671,708,615, so
+
+    theorem runs_far : ∃ c, steps (10 ^ 17) init = some c
+
+- **The count.** The first sweep of a round crosses every group, so a round takes at least twice as many steps as all units left of
+  the long one are long (`idist_enc`, `round_steps`). The tape grows by about 28 cells per round, so n rounds give about
+  28 n^2 steps. The other sweeps of the round are left out.
+- **The speed.** No letter changes a group behind the last one that holds an `r`. So `frun` keeps the groups up to that
+  one as a list and the rest as a queue, whose total length it carries along. A round takes 1.7 microseconds and the whole
+  run 2 minutes; the queue takes 44 bytes per round, which is what limits the bound. `fsend_ok` and
+  `ffirst_ok` prove that these rounds are the rounds of `Groups.lean`.
+
+Check: `lean/check.sh` (includes `GroupBound.lean`), `lean/check_far.sh` (about 3 minutes, 3 GB).

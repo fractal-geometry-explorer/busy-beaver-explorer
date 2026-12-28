@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Equal-blocks machine: no halt in 2·10^30,000,000 steps, proved in Lean",
+ "text": "Every doubling of the tape is now a proved computation on short numbers. With it Lean follows the run to a tape of about 2^100,000,000 cells (before: 10^39,000 steps). Whether the machine halts later stays open.",
+ "rests": "Lean, with compiled code for the run",
+ "machines": [
+  "1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC"
+ ]
+}

@@ -1,6 +1,6 @@
 # 1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB
 
-bbchallenge id 87181. One of the six-state holdouts (group G02). Its macro rule is known since 25 December 2026: the rule table of its mirror twin, see "The rule table" below.
+bbchallenge id 87181. One of the six-state holdouts (group G02). Its macro rule is known since 25 December 2026: the rule table of its mirror twin, see "The rule table" below. **No halt in the first 10^30 steps from blank tape**, proved in Lean (27 December 2026): `twin_runs_long` in `../1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/lean/LongTwin.lean`, by the program described in that folder's README, section "No halt in 10^30 steps, in Lean".
 
 | state | read 0 | read 1 |
 |---|---|---|

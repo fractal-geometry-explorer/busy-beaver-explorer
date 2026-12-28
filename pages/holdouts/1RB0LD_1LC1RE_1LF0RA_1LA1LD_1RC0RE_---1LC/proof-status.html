@@ -84,12 +84,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p><p>The tape is made of the words <code>10</code> and <code>1110</code> (runs of one or three 1s, each followed by a single 0), with a few longer runs of 1s; at the left end it begins with a run of <code>11010</code> (7 copies around step 1.9·10<sup>9</sup>) followed by one long run of 1s (47 of them). Both ends grow logarithmically. No exact rule has been found.</p></p>
-    <p class="asof">Status as of 26 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, but one tested guess would settle it.</b> Whenever the tape grows on the right, its last six cells are one of six words. In about 21 million tests with other tapes to the left of such a word, the machine never halted and always came back to one of the six. If that holds for every tape, the machine never halts. It is not proved. Lean proves the exact condition for a halt. An exact accelerated run reaches 1.67&middot;10<sup>188</sup> steps without a halt.</p>
+      <p><b>The question is open, but one tested guess would settle it.</b> Whenever the tape grows on the right, its last six cells are one of six words. In about 21 million tests with other tapes to the left of such a word, the machine never halted and always came back to one of the six. If that holds for every tape, the machine never halts. It is not proved. Lean proves the exact condition for a halt, and that there is none in the first 2<sup>6,000</sup> steps (more than 10<sup>1,806</sup>; compiled code). An exact accelerated run reaches 1.67&middot;10<sup>188</sup> steps without a halt.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -155,14 +155,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
       <div class="card">
+        <h3>No halt in the first 2<sup>6,000</sup> steps (more than 10<sup>1,806</sup>)</h3>
+        <p>A program for any machine, with compiled code (7 minutes, 1 GB). It cuts the tape into blocks and follows the states in which the head crosses each cut. Long lists of crossings repeat, so they are kept as shared terms with powers, and a block turns the list that it gets into the list for the cells behind it. Answers are guessed from earlier crossings, and the run goes on from the place where a guess first fails. The program is proved in the kernel; the evaluation uses <code>native_decide</code>.</p>
+        <p class="where"><code>runs_far</code>, <code>lean/LongRun.lean</code>, <code>lean/check_long.sh</code>; <code>lean/Stream.lean</code>; <code>run_ok</code>, <code>tools/lean/TM/Stream.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
-      </div>
-      <div class="card">
-        <h3>No halt in the first 10<sup>403</sup> steps</h3>
-        <p>A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -248,6 +248,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC/lean/check.sh
+holdouts/1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC/lean/check_long.sh     # the long run with compiled code (7 minutes, 1 GB)
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC 20000000000
 gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c &amp;&amp; ./ctxcount 1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC 1e9 C 2 -1
 python3 tools/py/bbtools/cjump.py 1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC 1e3000 1800

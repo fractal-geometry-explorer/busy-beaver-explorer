@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB0LD_1RC1RB: the middle of the tape is a queue, no halt in 10^15 steps",
+ "text": "The head carries the quiet middle of the tape six cells to the left on every trip and leaves its list of numbers as it was. Lean proves this for a middle of any length. A program built on it shows that the machine does not halt in its first 10^15 steps; the proved bound was 10^9. None of 110,000 random lists of the right form halts, but no closed set of tapes was found. The machine stays open.",
+ "rests": "native",
+ "machines": [
+  "1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC"
+ ]
+}

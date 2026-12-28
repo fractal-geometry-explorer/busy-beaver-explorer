@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> From step 396,499 on the run is a rewriting system on words over two 4-cell letters, <code>x = 1111</code> and <code>y = 1010</code>: one double bounce of the head finds the rightmost <code>y y</code>, removes three <code>y</code> there (or rewrites <code>y x<sup>i</sup> y y x</code> to <code>x y<sup>i</sup></code>), and appends <code>y x y x</code>. That rule is exact, tested against the machine, and proved in Lean in seven instances. It never halts. What looked like a counter at the left wall is a second copy of the same system: written as block sizes, the wall makes one step of the same rule at each turn of the head. A halt, if there is one, has to happen in the few boundary cases not yet described (zeros next to the marker between wall and word, or at the left end of the tape). No halt in the first 6.92&middot;10<sup>15</sup> steps (exact block macro run)."
+  "<b>The question is open.</b> From step 396,499 on the run is a rewriting system on words over two 4-cell letters, <code>x = 1111</code> and <code>y = 1010</code>: one double bounce of the head finds the rightmost <code>y y</code>, removes three <code>y</code> there (or rewrites <code>y x<sup>i</sup> y y x</code> to <code>x y<sup>i</sup></code>), and appends <code>y x y x</code>. That rule is exact, tested against the machine, and proved in Lean in seven instances. It never halts. What looked like a counter at the left wall is a second copy of the same system: written as block sizes, the wall makes one step of the same rule at each turn of the head. A halt, if there is one, has to happen in the few boundary cases not yet described (zeros next to the marker between wall and word, or at the left end of the tape). No halt in the first 10<sup>30</sup> steps, proved in Lean."
  ],
  "halting_odds": {
   "asof": "24 December 2026",
@@ -72,9 +72,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>12</sup> steps",
-   "text": "A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+   "title": "No halt in the first 10<sup>30</sup> steps",
+   "text": "A program that runs the proved rule table on runs of equal values, and takes a whole pass over the long regular part of the tape in one move. Lean's kernel proves that every move stands for the machine's own steps, at least as many as it counts; the program itself is evaluated by compiled code. It starts from the tape after 291,058 steps and never meets a tape without a proved rule. It says nothing about later steps.",
+   "where": "<code>blank_runs_long</code>, <code>holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/lean/LongBound.lean</code> (<code>check_long.sh</code> there)"
   },
   {
    "level": "trusted",
@@ -284,6 +284,6 @@
   ]
  },
  "family": "Two-level bouncer: a rewriting system on words, with a second copy of the same texture as its wall",
- "summary": "One double bounce of the head is one step of an exact rewriting rule (tested; seven instances in Lean), and the wall at the left, which looked like a counter, makes one step of the same rule per turn. The boundary cases between wall and word are the open part.",
+ "summary": "One double bounce of the head is one step of an exact rewriting rule (tested; seven instances in Lean), and the wall at the left, which looked like a counter, makes one step of the same rule per turn. The boundary cases between wall and word are the open part. No halt in 10^30 steps, in Lean.",
  "decision": "open"
 }

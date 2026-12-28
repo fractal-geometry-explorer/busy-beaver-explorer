@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves two crossings the run uses and the situations that lead to a halt (kernel), and no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>); the C simulator finds no halt in 10<sup>9</sup> steps.",
+  "<b>The question is open.</b> Lean proves two crossings the run uses and the situations that lead to a halt (kernel), and no halt in the first 10<sup>12</sup> steps (<code>native_decide</code>).",
   "<b>What it does.</b> The head moves back and forth between the two ends, but turns back many times at irregular places in between. Whenever it reaches a new cell at the left end, the whole tape is a word over three letters, <code>100</code>, <code>1010</code> and <code>1110</code> (proved in Lean). Runs of <code>100</code> have even length, except at a few walls, which come up near the right end and drift to the left end.",
   "<b>Where a halt would come from.</b> Only D reading a 0 halts; D is entered from C reading a 0, so <code>0 C&gt;0</code> halts. In 2&middot;10<sup>8</sup> steps D always reads a 1.",
   "<b>The left end repeats, but that is not a proof.</b> A halt can only happen at the left end, where the first 64 cells alternate between two words. Lean proves that both words can still lead to a halt with another tape behind them, so the cells near the end do not decide the machine (<code>lean/LeftEnd.lean</code>)."
@@ -57,9 +57,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>9</sup> steps",
-   "text": "A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+   "title": "No halt in the first 10<sup>12</sup> steps",
+   "text": "A run on blocks of 12 cells in one array, changed in place, about 10<sup>9</sup> steps a second. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
+   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/FlatRun.lean</code>"
   },
   {
    "level": "trusted",
@@ -192,7 +192,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>9</sup> steps",
+    "value": "10<sup>12</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
    },
    {

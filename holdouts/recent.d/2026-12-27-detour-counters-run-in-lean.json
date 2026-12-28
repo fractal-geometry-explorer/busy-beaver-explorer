@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Three marker counters with a detour: no halt in 10^5000 steps, proved in Lean",
+ "text": "These three machines share a table that differs from the forty-machine block counter in one place: on a 1, the head looks one cell to the right before it goes on, and halts if it finds another 1. The proved fast run of the forty machines now covers this table too, and shows no halt in 10^5000 steps for each of the three. Before, Lean had 10^100 for two of them and 10^600 for the third, and an unproved run about 10^904. Whether they ever halt stays open.",
+ "rests": "Lean, compiled evaluation (native_decide)",
+ "machines": [
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---",
+  "1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB---",
+  "1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---"
+ ]
+}
