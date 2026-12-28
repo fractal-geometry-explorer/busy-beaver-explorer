@@ -214,6 +214,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Left of it is a slow list of blocks of length 1 mod 4 (1, 5, 9, 13, …) behind a leading 2. In each round one walker moves one or two blocks to the left through the 1s, often growing by 4 as it swallows them (<code>1 1 x → x+4</code>), or a pair <code>5 5</code> moves left; when the walker reaches the leading part the list is rebuilt, the fast counter's cells becoming many new short blocks, and the walks start over. Not shown for all sizes.</p>
         <p class="where"><code>README.md</code></p>
       </div>
+      <div class="card">
+        <h3>Damaged tapes halt early or not at all</h3>
+        <p>One to three random cells of the tape are flipped after 10<sup>5</sup> to 10<sup>6</sup> steps. Of 280 such tapes 23 halt, the last after 2<sup>16</sup> steps; 257 run on to 2<sup>200</sup> steps. This says how the machine treats a damaged tape; it is not a proof for the real one.</p>
+        <p class="where"><code>tools/c/damage.c</code>, <code>holdouts/1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/runs/damaged_tapes.tsv</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

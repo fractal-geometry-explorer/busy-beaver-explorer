@@ -275,6 +275,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Right of the centre the tape is a chain of segments, each a binary counter with 3-cell digits (one of <code>100</code>, <code>010</code>, <code>001</code> for a one, depending on the segment, and <code>000</code> for a zero), least significant digit nearest the centre, separated by short markers such as <code>101</code> and <code>010 100</code>. The lowest segment changes on every round trip; a segment that overflows carries into the next one. At each growth of the left end the lowest segments are re-laid (one segment gains a digit and changes its phase). The right end grows at irregular values of T (974, 1277, 1405, 1903, ..., 8,360,447, 14,168,192), not at powers of 2. The rule for the re-laying has not been found.</p>
         <p class="where"><code>c/rightgrow.c</code>; read off snapshots, not checked mechanically</p>
       </div>
+      <div class="card">
+        <h3>Damaged tapes: no late halt seen</h3>
+        <p>One to three random cells of the tape are flipped after 10<sup>5</sup> to 10<sup>6</sup> steps. Of 250 such tapes 62 halt, the last after 2<sup>21</sup> steps; 0 run on to 2<sup>200</sup> steps, and 188 are undecided, half of them past 2<sup>72</sup> steps. This says how the machine treats a damaged tape; it is not a proof for the real one.</p>
+        <p class="where"><code>tools/c/damage.c</code>, <code>holdouts/1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/runs/damaged_tapes.tsv</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

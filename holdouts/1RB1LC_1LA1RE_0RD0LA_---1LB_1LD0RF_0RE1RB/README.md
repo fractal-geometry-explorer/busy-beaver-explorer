@@ -272,6 +272,41 @@ python3 holdouts/1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/py/similar.py random 
 python3 holdouts/1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/py/similar.py real 100 | tools/lean/stream/many.sh 1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB 6 8 400 12000     # about 20 minutes each on one core
 ```
 
+## Damaged tapes: a halt can take longer, but it stays tied to the damage (28 December 2026)
+
+The tapes above start with short counters. A harder test (`tools/c/damage.c`, as in part 4 of `holdouts/SHAPE_SCREENS.md`): stop the machine at a random
+step t, flip one to three random cells, and follow the tape for 2^200 more steps. Now halts come later than step 2^17:
+
+| t | tapes | halt | last halt | no halt in 2^200 steps | undecided |
+|---|---|---|---|---|---|
+| 10^5 to 10^6 | 800 | 152 | after 2^27 steps | 646 | 2 |
+| 10^7 to 10^8 | 320 | 63 | after 2^34 steps | 252 | 5 |
+
+A typical t is 2^19 in the first row and 2^26 in the second. So the last halts come after about 2^8 t steps in both, within the next few rebuilds, and none of the 898
+tapes that got past that halted on the way to 2^200 steps. A shorter test, which stops at 100 t, sees halts up to its end and cannot tell whether they
+go on. **The damage halts the machine within a few rebuilds or not at all.** A plain simulator, run for 3·10^8 steps on 200 of these tapes, finds the same 37 halts.
+
+The same test on eight other machines whose chance of a halt was not known (t from 10^5 to 10^6):
+
+| machine | tapes | halt | log2 of the step of the last halt | no halt in 2^200 steps | undecided |
+|---|---|---|---|---|---|
+| `1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---` | 280 | 23 | 16 | 257 | 0 |
+| `1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---` | 280 | 23 | 19 | 257 | 0 |
+| `1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD` | 280 | 24 | 17 | 256 | 0 |
+| `1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF` | 280 | 24 | 16 | 256 | 0 |
+| `1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---` | 250 | 23 | 20 | 143 | 84 |
+| `1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---` | 250 | 62 | 21 | 0 | 188 |
+| `1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---` | 250 | 118 | 21 | 0 | 132 |
+| `1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---` | 250 | 8 | 18 | 0 | 242 |
+
+Undecided tapes are those on which the program found no more jumps; half of them had passed 2^70 steps or more. No halt came after 2^22 steps on any of the eight machines. All counts are in
+`runs/damaged_tapes.tsv`. This says how the machines treat a damaged tape. It is not a proof for the real one.
+
+```sh
+gcc -O2 -o damage tools/c/damage.c
+./damage 1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB 100 1 1e5 1e6 | tools/lean/stream/many.sh 1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB 6 8 200 6000     # about 2 minutes
+```
+
 ## What is established
 
 **Proved in Lean, kernel only** (`lean/Blank.lean`): the halting configurations (`step_none_iff`); no halt in 10,000

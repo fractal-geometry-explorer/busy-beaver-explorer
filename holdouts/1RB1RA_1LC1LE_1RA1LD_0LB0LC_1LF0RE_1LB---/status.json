@@ -18,16 +18,16 @@
   "<b>Why it is hard.</b> The restructure that follows an overflow of <code>W</code> (at steps 1,354,998, 1.509&middot;10<sup>11</sup>, 1.944&middot;10<sup>15</sup>, 3.362&middot;10<sup>23</sup>) is not decoded: it rebuilds the tape with nested inner counters. A halt needs the head in B on a 1 with <code>1 0</code> on its left; no tick can make it, and in the first 1.6·10<sup>11</sup> steps the head was never even in B on a 1 with a 0 on its left."
  ],
  "halting_odds": {
-  "asof": "25 December 2026",
+  "asof": "28 December 2026",
   "log10_p_ever": null,
-  "p_ever": "unknown: no halt seen, but words of the language L1 that contain the real words can halt (shortest 47 cells), and nothing known keeps the run away from them",
+  "p_ever": "probably small: damaged tapes halt early or run on to 2^200 steps. Not excluded: words of the language L1 that contain the real words can halt (shortest 47 cells), and nothing known keeps the run away from them",
   "p_hunt": "negligible: a hunt through the next restructures (at about 10^23 and beyond) has no near miss to aim at",
-  "outlook": "unknown",
+  "outlook": "unlikely",
   "route": "proof",
   "target": "word",
-  "model": "Decoded (9 December 2026): two binary counters on one tick; the left one's period doubles and the long counter W gains 2^(j-1) per period (Lean: tick, tick_overflow, period). Halting is possible only outside regular ticks, i.e. in the restructure after W overflows (one per epoch; epochs end near steps 1.4·10^6, 1.5·10^11, 1.9·10^15, 3.4·10^23 with j up to 14, 32, 47, 73). A random model would give each restructure some chance of writing 1 0 B>1, but the run never comes near that word: B never stands on a 1 with a 0 on its left.",
+  "model": "Decoded (9 December 2026): two binary counters on one tick; the left one's period doubles and the long counter W gains 2^(j-1) per period (Lean: tick, tick_overflow, period). Halting is possible only outside regular ticks, i.e. in the restructure after W overflows (one per epoch; epochs end near steps 1.4·10^6, 1.5·10^11, 1.9·10^15, 3.4·10^23 with j up to 14, 32, 47, 73). A random model would give each restructure some chance of writing 1 0 B>1, but the run never comes near that word: B never stands on a 1 with a 0 on its left. Damaged tapes (28 December 2026): of 280 tapes with one to three cells flipped after 10^5 to 10^6 steps, 23 halt, the last after 2^19 steps; 257 run on to 2^200 steps.",
   "proof": "A language smaller than L1 that holds the words of the run and is kept by trips and failed ticks. The two lemmas for the whole of L1 are false.",
-  "basis": "status claims 'One tick of the two counters' and 'From one overflow to the next' (kernel), 'The restructures' and 'No near miss of the halting word' (computed); R02-clock-word/automata/README.md, 'Halting words in L1'",
+  "basis": "status claims 'One tick of the two counters' and 'From one overflow to the next' (kernel), 'The restructures' and 'No near miss of the halting word' (computed); R02-clock-word/automata/README.md, 'Halting words in L1'; holdouts/1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/runs/damaged_tapes.tsv",
   "confidence": "low"
  },
  "claims": [
@@ -158,6 +158,12 @@
    "title": "What the December screens found",
    "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 7.2&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 4 never halt (off the lattice 62% halt); 100% of the 38 gaps between defects of its own tape are multiples of 2 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).",
    "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
+   "level": "heuristic",
+   "title": "Damaged tapes halt early or not at all",
+   "text": "One to three random cells of the tape are flipped after 10<sup>5</sup> to 10<sup>6</sup> steps. Of 280 such tapes 23 halt, the last after 2<sup>19</sup> steps; 257 run on to 2<sup>200</sup> steps. This says how the machine treats a damaged tape; it is not a proof for the real one.",
+   "where": "<code>tools/c/damage.c</code>, <code>holdouts/1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/runs/damaged_tapes.tsv</code>"
   },
   {
    "level": "trusted",
