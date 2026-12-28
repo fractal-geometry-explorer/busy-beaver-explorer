@@ -17,6 +17,8 @@
 //   omegafast words N            the word after each of N rounds, from blank tape
 //   omegafast hash STATE         round, length and a hash of the word in a saved state
 //   omegafast from FILE N        rounds from the word in FILE
+//   omegafast prefix STATE CELLS the first cells of the word in a saved state
+//   omegafast row N W SEED S     a random row of counters (N = sum of their sizes) reads 2^W * 64 letters at once and one by one; S > 0: fewer Gs
 //   omegafast run CELLS [K]      from blank tape until the word is CELLS long, K rounds at a time (default 8); the state is saved in $LR_CKPT (or .) every 4 minutes and at the end
 #include <chrono>
 #include <condition_variable>
@@ -455,7 +457,15 @@ static inline void getbits(const V &L, u64 off, u64 *dst, size_t w) {
     dst[i] = b ? a >> b | c << (64 - b) : a;
   }
 }
-static const u64 MIN = 64;
+// sizes that must not change the result; the second run from blank tape used -DMINSEG=128 -DLETTERS=2 -DWIDE=3 -DSMALL=128 -DPIECES=200
+#ifndef MINSEG
+#define MINSEG 64
+#define LETTERS 3
+#define WIDE 2
+#define SMALL 64
+#define PIECES 128
+#endif
+static const u64 MIN = MINSEG;
 static void pushRaw(Word &w, const string &r) {
   if (r.empty()) return;
   if (w.size() && !w.back().reg)
@@ -747,7 +757,7 @@ static void split(std::vector<u32> &v, Chain &X, std::vector<u32> &d, Chain &Y) 
   d.assign(v.begin() + a, v.begin() + b);
 }
 // memo: a short row of elements (by number) reads up to CH letters
-static const int CH = 3;
+static const int CH = LETTERS;
 struct Res {
   int st;
   u64 L;
@@ -830,7 +840,7 @@ static void push0(Chain &Y, const Chain &f) {
   Y.n += f.n;
   Y.P.resize((Y.n + 63) / 64);
 }  // f in front of Y
-static const u64 WF = 2, BASE = 64;
+static const u64 WF = WIDE, BASE = SMALL;
 // defect d followed by Y reads letters: afterwards X, d, Y; x becomes what leaves Y. Fail: what leaves is not a row of letters
 static void defect(Chain &X, u32 &d, Chain &Y, Bits &x) {
   if (!d) {
@@ -1426,7 +1436,7 @@ struct Pool {
     u64 tl = 0;
     for (auto &x : W) tl += x.len;
     PIECE = 1 << 16;
-    while (PIECE < tl / 128) PIECE *= 2;
+    while (PIECE < tl / PIECES) PIECE *= 2;
     std::vector<Chan> c(K + 1);
     ch.clear();
     for (auto &x : c) ch.push_back(&x);
@@ -1500,9 +1510,10 @@ static string flatten(const Word &w) {
   o.resize(e == string::npos ? 0 : e + 1);
   return o;
 }
+// a state is a file "state" with the round number and parts of 100 MB (a plain state file is read too)
 static int save(const char *p, const Word &W, u64 r) {
-  string t = string(p) + ".tmp";
-  FILE *f = fopen(t.c_str(), "wb");
+  string t = string(p) + "." + std::to_string(r);
+  FILE *f = popen(("split -b 100M -d - " + t + ".").c_str(), "w");
   if (!f) return 1;
   u64 h[3] = {0x4f4d45474131ull, r, W.size()};
   fwrite(h, 8, 3, f);
@@ -1517,12 +1528,31 @@ static int save(const char *p, const Word &W, u64 r) {
     } else
       fwrite(s.raw.data(), 1, s.raw.size(), f);
   }
-  if (ferror(f) | fclose(f)) return 1;
-  return rename(t.c_str(), p);
+  if (ferror(f) | pclose(f)) return 1;
+  FILE *q = fopen((string(p) + ".tmp").c_str(), "w");
+  fprintf(q, "%llu\n", r);
+  if (fclose(q) || rename((string(p) + ".tmp").c_str(), p)) return 1;
+  static u64 old = 0;
+  if (old && old != r)
+    for (int i = 0; i < 20; i++) {
+      char b[4];
+      snprintf(b, 4, "%02d", i);
+      unlink((string(p) + "." + std::to_string(old) + "." + b).c_str());
+    }
+  old = r;
+  return 0;
 }
 static int load(const char *p, Word &W, u64 &r) {
-  FILE *f = fopen(p, "rb");
+  FILE *f = fopen(p, "r");
   if (!f) return 0;
+  u64 at;
+  if (fscanf(f, "%llu", &at) == 1 && fgetc(f) == '\n') {
+    fclose(f);
+    f = popen(("cat " + string(p) + "." + std::to_string(at) + ".??").c_str(), "r");
+  } else {
+    fclose(f);
+    f = popen(("cat " + string(p)).c_str(), "r");
+  }
   u64 h[3];
   if (fread(h, 8, 3, f) != 3 || h[0] != 0x4f4d45474131ull) return -1;
   r = h[1];
@@ -1542,8 +1572,30 @@ static int load(const char *p, Word &W, u64 &r) {
     }
     W.push_back(s);
   }
-  fclose(f);
+  pclose(f);
   return 1;
+}
+static u64 hashW(const Word &W, u64 &n0) {
+    u64 h = 1, n = 0, z = 0;
+    auto put = [&](int b) {
+      if (!b) {
+        z++;
+        return;
+      }
+      n += z + 1;
+      h = (h ^ z) * 0x9e3779b97f4a7c15ull;
+      h ^= h >> 29;
+      z = 0;
+    };
+    for (auto &s : W) {
+      if (!s.reg)
+        for (char x : s.raw) put(x - '0');
+      else
+        for (u64 i = 0; i < s.len; i++)
+          for (const char *q = LB[(*s.L)[(s.off + i) >> 6] >> ((s.off + i) & 63) & 1]; *q; q++) put(*q - '0');
+    }
+    n0 = n;
+    return h;
 }
 int main(int c, char **v) {
   string m = c > 1 ? v[1] : "";
@@ -1571,27 +1623,50 @@ int main(int c, char **v) {
     if (m == "from") printf("no halt in %d rounds\n", N);
     return 0;
   }
+  if (m == "prefix") { 
+    u64 r = 0, left = strtoull(v[3], 0, 10);
+    if (load(v[2], W, r) != 1) return 9;
+    Word T;
+    for (auto &s : W) {
+      if (!left) break;
+      if (!s.reg) {
+        Seg x = s;
+        if (x.raw.size() > left) x.raw.resize(left);
+        left -= x.raw.size();
+        T.push_back(x);
+        continue;
+      }
+      u64 i = 0;
+      Seg x = s;
+      for (; i < s.len; i++) {
+        u64 w = ((*s.L)[(s.off + i) >> 6] >> ((s.off + i) & 63) & 1) ? 8 : 4;
+        if (w > left) break;
+        left -= w;
+      }
+      x.len = i;
+      if (i) T.push_back(x);
+      if (i < s.len) break;
+    }
+    W.swap(T);
+    puts(flatten(W).c_str());
+    return 0;
+  }
+  if (m == "row") {
+    u64 n = strtoull(v[2], 0, 10); size_t w = (size_t)1 << atoi(v[3]); std::mt19937_64 g(atoi(v[4]));
+    int sparse = atoi(v[5]);
+    auto rnd = [&] { u64 x = g(); for (int i = 0; i < sparse; i++) x &= g(); return x; };
+    Chain a; a.n = n; a.P.resize((n + 63) / 64); for (auto &x : a.P) x = rnd(); a.P[0] |= 1; if (n & 63) a.P.back() &= (1ull << (n & 63)) - 1;
+    Chain b = a; V in(w), o1(w), o2(w, 0); for (auto &x : in) x = rnd();
+    block(a, in.data(), o1.data(), w);
+    for (u64 i = 0; i < 64 * w; i++) o2[i >> 6] |= (u64)law1(b, in[i >> 6] >> (i & 63) & 1) << (i & 63);
+    bool ok = o1 == o2 && a.n == b.n && a.P == b.P;
+    printf("lamps %llu, %zu letters, seed %s, sparse %d: %s (lamps after: %llu)\n", n, 64 * w, v[4], sparse, ok ? "equal" : "DIFFERENT", a.n);
+    return ok ? 0 : 1;
+  }
   if (m == "hash") {
     u64 r = 0;
     if (load(v[2], W, r) != 1) return 9;
-    u64 h = 1, n = 0, z = 0;
-    auto put = [&](int b) {
-      if (!b) {
-        z++;
-        return;
-      }
-      n += z + 1;
-      h = (h ^ z) * 0x9e3779b97f4a7c15ull;
-      h ^= h >> 29;
-      z = 0;
-    };
-    for (auto &s : W) {
-      if (!s.reg)
-        for (char x : s.raw) put(x - '0');
-      else
-        for (u64 i = 0; i < s.len; i++)
-          for (const char *q = LB[(*s.L)[(s.off + i) >> 6] >> ((s.off + i) & 63) & 1]; *q; q++) put(*q - '0');
-    }
+    u64 n, h = hashW(W, n);
     printf("round %llu: %llu cells, hash %016llx\n", r, n, h);
     return 0;
   }
@@ -1625,6 +1700,11 @@ int main(int c, char **v) {
     }
     r += K;
     b = bitsOf(W);
+    if (r % 512 == 0 || r == 2560 || r == 2752) {
+      u64 n, h = hashW(W, n);
+      printf("CHECK round %llu: %llu cells, hash %016llx\n", r, n, h);
+      fflush(stdout);
+    }
     double t = now();
     if (t - lp > 60) {
       line(stdout);

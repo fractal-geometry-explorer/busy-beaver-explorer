@@ -8,24 +8,25 @@
  "home": "../index.html",
  "source": "holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine is one of the holdouts left open by the bbchallenge project. An exact computation finished on 28 December 2026 finds that it halts from blank tape; a proof is still missing. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 26 December 2026.",
+ "asof": "Status as of 28 December 2026.",
  "verdict": [
-  "<b>The question is open, and a halt looks possible but not likely soon.</b> Left of the head the tape is a stack of blocks <code>00 (10)^a 1^m</code>; right of it is a word made of <code>G = 10101011</code> and <code>Z = 0000</code>. On this regular tape three rules and a parity law (proved in Lean) mean that no halt can happen. The left end produces irregular blocks that do not obey the law. A halt needs the word <code>1^5</code> written behind a gap of length 1 mod 4. That has not happened in about 1.1&middot;10<sup>20</sup> steps. Tapes that differ from the real one in a single block do halt, about 3 percent of them per tenfold of steps."
+  "<b>An exact program finds that this machine halts, after about 4.8&middot;10<sup>20</sup> steps. This is not proved yet.</b> Two runs from blank tape, with different settings, both reach the halt in round 2,774. The last part, about a million steps from the front of the tape, was repeated with the machine table alone and halts as well. The program computes whole rounds with polynomial arithmetic that was derived by hand and tested against slower simulators, not proved in Lean.",
+  "Left of the head the tape is a stack of blocks <code>00 (10)^a 1^m</code>; right of it is a word made of <code>G = 10101011</code> and <code>Z = 0000</code>. On this regular tape three rules and a parity law (proved in Lean) mean that no halt can happen. The left end produces irregular blocks that do not obey the law, and one of them leads to the halt."
  ],
  "halting_odds": {
-  "asof": "27 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "unknown; about 3 percent per tenfold of steps if the rate of nearby tapes holds",
-  "p_hunt": "low: a few percent per tenfold of steps; the run stopped at about 1.1e20 steps",
-  "outlook": "unknown",
+  "asof": "28 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "practically certain (not proved)",
+  "p_hunt": "halt in round 2,774, about 4.8*10^20 steps, in two runs of an exact program; unconfirmed by a proof",
+  "outlook": "halts, not proved",
   "route": "hunt",
-  "target": "word",
-  "model": "A halt needs 1^5 written behind a gap of 1 mod 4. The gap depends on irregular blocks born at the left end; random starts halt at a roughly constant rate per tenfold of steps from 10^2 to 10^9.",
-  "proof": "No local invariant on windows of up to 80 bits: real words with a piece cut out reach the halt.",
-  "basis": "c/rulesim.cpp --survive; c/perturb.cpp; run from blank tape to about 1.1e20 steps (c/omegafast.cpp); c/omega.cpp splice",
-  "confidence": "low"
+  "target": "a Lean proof of the map Omega and of the polynomial law, or an independent second program",
+  "model": "Whole rounds computed exactly by polynomial arithmetic over F2. The halt depends only on the first few hundred cells of the word after round 2,752.",
+  "proof": "The rules for single letters and the map of one counter are proved (lean/Counter.lean); the arithmetic for whole rows of counters is not.",
+  "basis": "c/omegafast.cpp, two runs with different sizes; c/plainhalt.cpp on c/word2752.txt; equal words in c/rulesim.cpp at step 8,610,933,146,699",
+  "confidence": "high"
  },
  "claims": [
   {
@@ -108,9 +109,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in about 1.1&middot;10<sup>20</sup> steps",
-   "text": "The program <code>c/omegafast.cpp</code> computes whole rounds of the map &Omega; below. It finds no halt from blank tape in 2,560 rounds; the word then has 15,536,689,159 cells, and the step number is estimated from that length. Its words equal those of <code>c/omega.cpp</code> in the first 330 rounds, and the tape of <code>c/rulesim.cpp</code> at step 294,420,070,683. It also finds known halts: four altered tapes, each confirmed by plain simulation.",
-   "where": "<code>c/omegafast.cpp</code>; README, &ldquo;Rounds as polynomial arithmetic&rdquo;"
+   "title": "It halts in round 2,774, after about 4.8&middot;10<sup>20</sup> steps (computed, not proved)",
+   "text": "The program <code>c/omegafast.cpp</code> computes whole rounds of the map &Omega; below. From blank tape it reaches the halt in round 2,774; the word after round 2,768 has 32,130,296,343 cells, and the step number is estimated from that length. A second run from blank tape with other block sizes, table size and pipeline length gives the same words after rounds 2,560 and 2,752 and the same halt. The first 1,000 cells of the word after round 2,752 are enough: from them <code>c/plainhalt.cpp</code>, which knows only the machine table, halts after 1,028,688 steps. The words equal those of <code>c/omega.cpp</code> in the first 330 rounds and the tape of <code>c/rulesim.cpp</code> at step 8,610,933,146,699 (4,315,015 cells). All 51 irregular places of the late word were run for 80 rounds against a plain simulation, without a difference.",
+   "where": "<code>c/omegafast.cpp</code>, <code>c/plainhalt.cpp</code>, <code>c/word2752.txt</code>; README, &ldquo;The halt&rdquo;"
   },
   {
    "level": "heuristic",
@@ -121,7 +122,7 @@
   {
    "level": "trusted",
    "title": "What a halt needs",
-   "text": "The halt is B on <code>011</code>. The only word starting with two 1s that the rules write is <code>1^5</code>, written when an open block <code>(a, m)</code> reads <code>000</code>, behind a gap of m &minus; 2 zeros (m &minus; 1 if a = 0). The rules only use up gaps four zeros at a time, so a halt needs a gap of 1 mod 4. Up to 1.5&middot;10<sup>15</sup> steps the gaps mod 4 were 0, 1, 2, 3 in 209, 0, 4,740,207 and 1,161 cases. (The four-at-a-time argument is by hand, not in Lean.)",
+   "text": "The halt is B on <code>011</code>. The only word starting with two 1s that the rules write is <code>1^5</code>, written when an open block <code>(a, m)</code> reads <code>000</code>, behind a gap of m &minus; 2 zeros (m &minus; 1 if a = 0). The rules only use up gaps four zeros at a time, so a halt needs a gap of 1 mod 4. From blank tape, up to 1.5&middot;10<sup>15</sup> steps the gaps mod 4 were 0, 1, 2, 3 in 209, 0, 4,740,207 and 1,161 cases. (The four-at-a-time argument is by hand, not in Lean.)",
    "where": "<code>c/rulesim.cpp</code>"
   },
   {
@@ -168,8 +169,8 @@
   },
   {
    "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known. The regular tape is understood; what is left is the irregular part near the left end. Since similar tapes do halt, a proof of non-halting would need a property of this one run, and running further has only a chance of a few percent per tenfold of steps. The irregular left end has been studied (26 December 2026): it keeps receiving new bits from ever deeper in the tape, at a halting rate of roughly 10<sup>-4</sup> per round for nearby words, and nothing found so far makes that rate drop. <b>Next step.</b> None that is likely to decide the machine; a proof would need a property of the word that windows of 80 bits do not see.",
+   "title": "A proof that it halts",
+   "text": "The halt is computed, not proved. Missing are Lean proofs that the map &Omega; with its element rules follows the machine on every word, and that a row of counters obeys the polynomial law. <b>Next step.</b> Prove these two, or repeat the run with an independently written program.",
    "where": ""
   }
  ],
@@ -181,15 +182,17 @@
   "python3 holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/py/observe.py 1e7 B 6      # the tape at the last moments each end grew",
   "python3 holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/py/route.py        # rewrites lean/Route.lean",
   "g++ -O3 -march=native -o rulesim holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c/rulesim.cpp && ./rulesim 1e9 state && ./rulesim --tape state      # rule simulator; compare the line with a direct run",
-  "g++ -O2 -march=native -o omega holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c/omega.cpp && ./omega cut 150 180 3244 | ./omega direct 100000000      # a real word with one piece cut out halts"
+  "g++ -O2 -march=native -o omega holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c/omega.cpp && ./omega cut 150 180 3244 | ./omega direct 100000000      # a real word with one piece cut out halts",
+  "cd holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c && g++ -O2 -o plainhalt plainhalt.cpp && ./plainhalt < word2752.txt      # the last million steps, by the machine table: halts",
+  "cd holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c && g++ -O3 -march=native -w -pthread -o omegafast omegafast.cpp && ./omegafast run 4e10 32      # the whole run: HALT in round 2774, about 100 minutes on 4 cores"
  ],
  "explainer": {
-  "lede": "Nobody knows. This machine is a counter built from a stack of number pairs. Its regular part can never halt, and that is proved. The irregular blocks that keep appearing at the left end can.",
+  "lede": "It halts, after about 4.8&middot;10<sup>20</sup> steps, says an exact computation; a proof is still missing. The machine is a counter built from a stack of number pairs. Its regular part can never halt, and that is proved. The irregular blocks that keep appearing at the left end can, and one of them does.",
   "facts": [
    {
     "level": "trusted",
-    "value": "about 1.1&middot;10<sup>20</sup> steps",
-    "text": "No halt, computed a whole round at a time. The tapes equal those of a slower simulator wherever both were compared."
+    "value": "about 4.8&middot;10<sup>20</sup> steps",
+    "text": "The halt, in round 2,774: found by an exact program that computes a whole round at a time, in two runs from blank tape with different settings. Not proved."
    },
    {
     "level": "kernel",
@@ -234,17 +237,17 @@
     "html": [
      "<p>The machine halts when B reads <code>011</code>. The regular tape never offers this. Near the left end the stack runs out, and the machine writes blocks and words that break the pattern, such as <code>1010111</code> and <code>1^5</code>. A halt needs <code>1^5</code> behind a gap of 1, 5, 9, … zeros.</p>",
      "<p>In 1.5&middot;10<sup>15</sup> steps <code>1^5</code> was written 4,741,577 times. The gap was 2 mod 4 in 4,740,207 cases, 3 mod 4 in 1,161, 0 mod 4 in 209, and never 1 mod 4.</p>",
-     "<p>That is not a law. Of 1,000 random short words around the head, 441 were still running at 10<sup>4</sup> steps, 291 at 10<sup>6</sup>, 183 at 10<sup>8</sup> and 141 at 10<sup>9</sup>: about one in five of the survivors halts per tenfold of steps. The real tape is calmer. With one block of it changed, about 3 percent of the tapes halt per tenfold of steps. So a halt from blank tape is possible, but there is no sign that it is close.</p>"
+     "<p>That is not a law. Of 1,000 random short words around the head, 441 were still running at 10<sup>4</sup> steps, 291 at 10<sup>6</sup>, 183 at 10<sup>8</sup> and 141 at 10<sup>9</sup>: about one in five of the survivors halts per tenfold of steps. The real tape is calmer. With one block of it changed, about 3 percent of the tapes halt per tenfold of steps. So a halt from blank tape was always possible, and it comes in the end: the next section.</p>"
     ]
    },
    {
     "id": "next",
     "eyebrow": "Next",
-    "heading": "Why the left end is hard",
+    "heading": "How the halt was found",
     "html": [
-     "<p>The stack of counters turns out to be simple arithmetic with polynomials whose coefficients are 0 and 1. With that, a program computes whole rounds at once, and a tenfold of steps takes three times as long instead of ten. It ran 2,560 rounds, about 1.1&middot;10<sup>20</sup> steps, to a tape of 15,536,689,159 cells, without a halt. Each further tenfold has a chance of only a few percent.</p>",
-     "<p>The left end has a clean description: the whole machine is one fixed map &Omega; on words, applied over and over to the blank word. That does not make it predictable. The front of the word uses up what it knows: the first 10,000 bits last about 218 rounds, and after that only 12 to 17 bits are certain. All the rest arrives from deeper in the tape.</p>",
-     "<p>Words cut together from the real one, in which every window of 81 bits is genuine, can halt. So a proof that the machine never halts would need a property that short patterns do not show, and none is in sight.</p>"
+     "<p>The stack of counters turns out to be simple arithmetic with polynomials whose coefficients are 0 and 1. With that, a program computes whole rounds at once, and a tenfold of steps takes three times as long instead of ten. In round 2,774, about 4.8&middot;10<sup>20</sup> steps after the start, with 32,130,296,343 cells on the tape a few rounds before, B reads <code>011</code> and the machine stops.</p>",
+     "<p>The halt happens near the front of the tape. The first 1,000 cells of the word 22 rounds earlier already force it: a plain simulation from those cells stops after 1,028,688 steps, and it still stops when the rest of the tape is replaced by random letters. But where those 1,000 cells come from is the whole story. The front of the word uses up what it knows: the first 10,000 bits last about 218 rounds, and all the rest arrives from deeper in the tape. So only the full run could show it.</p>",
+     "<p>The run was done twice, with different settings, and the words of up to 29,262,600,135 cells agree. Smaller words agree with two slower simulators. What is missing is a proof in Lean that the polynomial arithmetic follows the machine.</p>"
     ]
    },
    {
@@ -274,5 +277,5 @@
  },
  "family": "two-stack counter: a stack of number pairs, a word in G = 10101011 and Z = 0000, irregular blocks from the left end",
  "decision": "open",
- "summary": "The tape is a stack of number pairs (a, m) = 00 (10)^a 1^m left of the head and a word right of it. On the regular part of the tape three rules and a parity law, proved in Lean, keep the machine from halting; irregular blocks born at the left end can cause a halt, and random starting tapes keep halting at a steady rate. No halt in about 1.1·10^20 steps."
+ "summary": "The tape is a stack of number pairs (a, m) = 00 (10)^a 1^m left of the head and a word right of it. On the regular part of the tape three rules and a parity law, proved in Lean, keep the machine from halting; irregular blocks born at the left end can cause a halt, and random starting tapes keep halting at a steady rate. An exact program finds a halt in round 2,774, after about 4.8·10^20 steps, in two runs with different settings (computed, not proved)."
 }

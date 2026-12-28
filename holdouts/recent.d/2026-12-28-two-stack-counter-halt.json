@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "finding",
+ "title": "A computation finds that an open machine halts after about 4.8*10^20 steps (unconfirmed by a proof)",
+ "text": "1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB--- is a stack of nested counters, and many counters together are arithmetic with polynomials over 0 and 1. A program that computes whole rounds this way reaches a halt in round 2,774 from blank tape, after about 4.8*10^20 steps, on a tape of about 32,130,296,343 cells. A second run with other settings gives the same words and the same halt. The last million steps were repeated with the machine table alone, and the program's words agree with an exact simulator after 8,610,933,146,699 steps. The arithmetic was derived by hand and tested, not proved in Lean, so the machine stays listed as open.",
+ "rests": "exact C++ program (c/omegafast.cpp), two runs; the law it uses is proved by hand and tested, not in Lean",
+ "machines": [
+  "1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---"
+ ]
+}
