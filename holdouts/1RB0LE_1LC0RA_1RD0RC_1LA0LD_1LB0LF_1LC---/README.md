@@ -471,7 +471,23 @@ and no rule for it was found.** Tools: `c/stages.cpp`, `c/closure_repeats.cpp`.
       g++ -O2 -march=native -o closure_repeats c/closure_repeats.cpp && ./closure_repeats 30 3 30 3 60                                        # 10 s
       ./grow_collapsed 30 3 6 50 1 6                                                                                                       # 1 minute
 
-Next: the first passage. What does one way of the head out and back leave behind on any tape, and which stored words can it never leave?
+Is it the first passage of the head that makes a tape safe? The next section says no.
+
+## Tapes that the head has worked over can still halt (28 December 2026)
+
+Measured and computed, nothing proved.
+
+- **No number of passes seen makes a tape safe** (`c/worked_over.cpp`). Of 60,000 random tapes of 60 cells with blank outside, 36,885 halt within 10^5 steps, and 36,060 of those while some cell of the tape has not been
+  visited yet. But some halt later, one after every cell had been visited at least 39 times (step 10,594). So "what the head leaves behind after n passes" still contains
+  halting tapes for n up to 39, and the first passage only explains most halts, not all.
+- **Remembering who wrote a cell does not close either.** `c/closure_repeats.cpp` with a last argument H lets each cell carry the last H states that wrote it. All 12 settings tried reach
+  a halt: H = 1 with the nearest 6, 8 and 12 cells exactly, and with 12, 18 and 24 cells and 1 copy of a repeat kept, 18 cells and 2 copies, 24 cells and 3 copies; H = 2 with 8 cells exactly, 12 and 18 cells and 1 copy; H = 3 with
+  12 cells and 1 copy.
+
+      g++ -O2 -march=native -o worked_over c/worked_over.cpp && ./worked_over 60 60000 1 1e5
+      ./closure_repeats 18 2 18 2 60 1
+
+The random tapes here have no row `u^n` at the far end. Whether that row is what protects the real run is not known.
 
 ## What is open, next steps
 

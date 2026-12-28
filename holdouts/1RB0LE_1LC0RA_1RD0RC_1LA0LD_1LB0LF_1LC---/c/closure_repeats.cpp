@@ -3,9 +3,9 @@
 // (so a repeated word of 1, 2, 3 or 6 cells loses 6 cells at a time); of what is left the last K cells are kept.
 // The set starts from blank tape and takes in everything the moves can reach when a side may be any tape seen with that memory.
 // Every situation in it is forced for this K and C, so HALT rules the setting out; CLOSED would prove that the machine never halts.
-//   g++ -O2 -march=native -o closure_repeats closure_repeats.cpp && ./closure_repeats KL CL KR CR LIMIT(millions of situations)
+//   g++ -O2 -march=native -o closure_repeats closure_repeats.cpp && ./closure_repeats KL CL KR CR LIMIT(millions of situations) [H]
+// With H > 0 every cell also carries the last H states that wrote it.
 #include <algorithm>
-#include <array>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -17,17 +17,18 @@ typedef unsigned u32;
 const char *M = "1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---";
 const u32 NONE = ~0u;
 int W[6][2], D[6][2], Q[6][2];
+int HIST = 1, SYM = 2;                              // number of histories, of symbols (cell + 2 * history)
 
 struct Side {
   int K, C;
   vector<string> name;
   unordered_map<string, int> number;
-  vector<array<int, 2>> after;
-  vector<vector<int>> into;                         // 2 * memory before the nearest cell + that cell
+  vector<vector<int>> after;
+  vector<vector<int>> into;                         // SYM * memory before the nearest cell + that cell
   vector<u32> waiting;                              // first situation that reads this memory
   int memory(const string &s) {
     auto r = number.emplace(s, name.size());
-    if (r.second) { name.push_back(s); after.push_back({-1, -1}); into.push_back({}); waiting.push_back(NONE); }
+    if (r.second) { name.push_back(s); after.push_back(vector<int>(SYM, -1)); into.push_back({}); waiting.push_back(NONE); }
     return r.first->second;
   }
   int next(int a, int cell) {
@@ -45,18 +46,20 @@ struct Side {
   }
 };
 
-int main(int, char **v) {
+int main(int c, char **v) {
   for (int s = 0; s < 6; s++) for (int b = 0; b < 2; b++) {
     const char *p = M + 7 * s + 3 * b;
     W[s][b] = p[0] == '1'; D[s][b] = p[1] == 'R' ? 1 : -1; Q[s][b] = p[2] == '-' ? -1 : p[2] - 'A';
   }
+  for (int i = 0; c > 6 && i < atoi(v[6]); i++) HIST *= 7;
+  SYM = 2 * HIST;
   Side S[2];
   int blank[2];
   for (int d = 0; d < 2; d++) {
     S[d].K = atoi(v[1 + 2 * d]); S[d].C = atoi(v[2 + 2 * d]);
     blank[d] = S[d].memory("");
     for (int i = 0; i < 200; i++) blank[d] = S[d].next(blank[d], 0);
-    S[d].into[blank[d]].push_back(2 * blank[d]);
+    S[d].into[blank[d]].push_back(SYM * blank[d]);
   }
   const size_t limit = atof(v[5]) * 1e6;
   size_t size = 1;
@@ -74,7 +77,7 @@ int main(int, char **v) {
   };
   vector<pair<u64, int>> pending;
   auto push = [&](int d, int a, int cell) {
-    const int n = S[d].next(a, cell), e = 2 * a + cell;
+    const int n = S[d].next(a, cell), e = SYM * a + cell;
     auto &I = S[d].into[n];
     if (find(I.begin(), I.end(), e) == I.end()) {
       I.push_back(e);
@@ -84,12 +87,12 @@ int main(int, char **v) {
   };
   bool halt = false;
   auto read = [&](u64 k, int e) {
-    const int q = k >> 1 & 7, d = k & 1, cell = e & 1;
+    const int q = k >> 1 & 7, d = k & 1, cell = e % SYM & 1, past = e % SYM / 2;
     int m[2] = {(int)(k >> 34), (int)(k >> 4 & ((1 << 30) - 1))};
     if (Q[q][cell] < 0) { halt = true; return; }
-    m[d] = e >> 1;
+    m[d] = e / SYM;
     const int to = D[q][cell] > 0 ? 0 : 1;          // the written cell goes to the side the head leaves behind
-    m[to] = push(to, m[to], W[q][cell]);
+    m[to] = push(to, m[to], W[q][cell] + 2 * ((past * 7 + q + 1) % HIST));
     add(Q[q][cell], 1 - to, m[0], m[1]);
   };
   add(0, 1, blank[0], blank[1]);
