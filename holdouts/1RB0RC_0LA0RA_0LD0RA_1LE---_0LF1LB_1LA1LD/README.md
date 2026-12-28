@@ -101,6 +101,7 @@ of: E with 1 two left, 1 left, 0 under the head.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD/lean/check.sh
+holdouts/1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD/lean/check_zone.sh    # a halt needs 303 copy bits in a row (native, minutes)
 ```
 
 ## The zone and the 303 copy bits (4 December 2026)
@@ -240,3 +241,27 @@ prove nothing; that did not happen.
 
 **What this does not do.** It is a bound, not a step towards an answer. A halt needs 303 copy bits in a row, and the 4.5·10^8 round
 trips of this run are nothing beside 2^303.
+
+## A halt needs more than 302 copy bits in a row, in Lean (28 December 2026)
+
+The zone half of the 4 December result is now a theorem, so the whole conditional result is proved: **the machine halts
+only if the bulk sends 303 or more copy bits in a row**. Which bits come is still up to the Pascal triangle, so the machine
+stays open.
+
+`lean/Zones.lean` (for any table with the rule of `Sea.lean`, so for 1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC too) follows
+the run one round trip at a time: the slots become their running parities (`Sea.trip`), the zone takes the move from a
+checked table (`Tab.ok`, as in `SeaRun.lean`), and a counter keeps the number of copy bits in a row (`mstep`). A second
+check (`closed`) gives each zone of the table an age, the fewest copy bits in a row with which it comes up, and asks: a
+cycle bit from any zone leads to a zone of age 0, and a copy bit from a zone of age below R to a zone at most one older.
+Then the run of round trips can only stop before an (R+1)-th copy bit in a row, and while it goes on the machine keeps
+stepping (`halt_needs_copies`). `lean/ZoneRun.lean` applies it to this machine from step 31,006 (`start_ok`); the table
+is `Sea.build` for R, the ages come from a search (`ages`), and Lean checks both.
+
+| R | zones | largest zone | checks | where |
+|---|---|---|---|---|
+| 40 | | | pass | `ZoneRun.lean` (`check.sh`, seconds) |
+| 302 | 100,010 | 3,475 cells | pass | `ZoneLong.lean` (`check_zone.sh`, native, about 3 minutes) |
+| 303 | 100,643 | | fail | |
+
+The counts differ from the explorer's table above (115,252 at R = 302) because the run starts at step 31,006, not at
+sweep 200; the limit R = 302 is the same.

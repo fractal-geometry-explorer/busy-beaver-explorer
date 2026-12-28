@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "proof",
+ "title": "The Pascal pair: a halt needs 303 copy bits in a row, now in Lean",
+ "text": "For 1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD and 1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC the zone half of their conditional result is now a theorem. Lean follows the run one round trip at a time, the zone through a checked table of 100,010 zones, and shows that the machine can halt only after the bulk sends 303 or more copy bits in a row. Whether that ever happens is a question about a Pascal triangle mod 2, so both stay open.",
+ "rests": "Lean, with compiled evaluation of the R = 302 table checks (about 3 and 4 minutes)",
+ "machines": [
+  "1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD",
+  "1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC"
+ ]
+}

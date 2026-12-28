@@ -91,6 +91,7 @@ of: A with 1 under the head, 1 right.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC/lean/check.sh
+holdouts/1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC/lean/check_zone.sh    # a halt needs 303 copy bits in a row (native, minutes)
 ```
 
 ## The zone and the 303 copy bits (4 December 2026)
@@ -203,3 +204,12 @@ prove nothing; that did not happen.
 
 **What this does not do.** It is a bound, not a step towards an answer. A halt needs 303 copy bits in a row, and the 4.5·10^8 round
 trips of this run are nothing beside 2^303.
+
+## A halt needs more than 302 copy bits in a row, in Lean (28 December 2026)
+
+The zone half of the 4 December result is now a theorem, as for
+[`1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD`](../1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD/README.md) (see the same section
+there): **the machine halts only if the bulk sends 303 or more copy bits in a row**. `lean/Zones.lean` is the same file as
+there; `lean/ZoneRun.lean` applies it to the mirrored table from step 34,604, with R = 40 in `check.sh`, and
+`lean/ZoneLong.lean` has R = 302 (`check_zone.sh`, native, about 4 minutes: 100,010 zones of up to 3,480 cells). The
+machine stays open.

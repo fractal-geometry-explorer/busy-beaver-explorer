@@ -127,6 +127,12 @@
    "where": "<code>holdouts/1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD/py/zone.py bfs 302</code> and <code>bfs 303</code> with <code>sibling</code>"
   },
   {
+   "level": "native",
+   "title": "A halt needs more than 302 copy bits in a row, in Lean",
+   "text": "The zone half of the conditional result, now a theorem; with the bulk lemma it gives the whole conditional result. From step 34,604 on, Lean follows the run one round trip at a time: the slots become their running parities (<code>Sea.trip</code>) and the zone takes one move, looked up in a table of zones. A search builds the table of all zones that come up with at most R copy bits in a row; Lean checks every move by running the machine on the zone alone (<code>Tab.ok</code>), and checks that the zones close up: a cycle bit always leads to a zone of age 0, and a copy bit from a zone of age below R to one at most one older (<code>closed</code>). Then the machine can halt only after a round trip that brings the (R+1)-th copy bit in a row (<code>halt_needs_copies</code>, for any table with the same rule). For R = 302 the table has 100,010 zones (up to 3,480 cells) and the checks pass, by compiled evaluation in about 4 minutes; for R = 303 they fail. R = 40 is checked with the rest of the folder. Which bits come is still up to the Pascal bulk, so the machine stays open.",
+   "where": "<code>H172963.halt_needs_303_copies</code>, <code>lean/ZoneLong.lean</code>, <code>lean/ZoneRun.lean</code>, <code>lean/Zones.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "A clean tape that halts",
    "text": "Solving 328 parity conditions over GF(2) gives a bulk (3,603 pairs, all on one lattice) that delivers the halting bit sequence. With the real zone in front of it, the real machine halts after 327 sweeps (16,660,229 steps). So no argument that treats the bulk as an arbitrary lattice can prove non-halting.",
@@ -147,7 +153,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. It halts if and only if the run reaches a halting zone state, and that needs 303 or more copy bits in a row from the Pascal bulk (above). Whether that ever happens is a Collatz-type question about running parities of a Pascal triangle mod 2 fed by the zone. Still to do in Lean: the zone half of the conditional result (the 115,252-state closed set).",
+   "text": "Not known. It halts if and only if the run reaches a halting zone state, and that needs 303 or more copy bits in a row from the Pascal bulk (above). Whether that ever happens is a Collatz-type question about running parities of a Pascal triangle mod 2 fed by the zone. The conditional result is now a theorem in Lean (above): a halt needs 303 or more copy bits in a row. Whether they ever come is the open question.",
    "where": ""
   }
  ],
