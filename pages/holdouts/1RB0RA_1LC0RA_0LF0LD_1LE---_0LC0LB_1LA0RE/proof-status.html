@@ -224,6 +224,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
       </div>
       <div class="card">
+        <h3>None of 2,000 changed tapes halts</h3>
+        <p>The far end of the tape after 10<sup>6</sup> steps was replaced by 1s at random distances of 2 and 3 cells, with up to 20 percent of distances 4 and 5. 1,870 of the 2,000 tapes were followed for 2<sup>24</sup> rounds and 130 less far; none halted. With fully random cells nearly every tape halts within 40 rounds. A late halt looks unlikely, but this is a test and not a proof.</p>
+        <p class="where"><code>ALTER</code> in <code>tools/signal/cascade.cpp</code></p>
+      </div>
+      <div class="card">
         <h3>Periods double with depth</h3>
         <p>In 2&middot;10<sup>8</sup> steps of the irregular side, the crossings of every gap down to about 310 cells become periodic, and the period doubles from level to level, from 4 to 131,072 and beyond. A halt can then only come from the far end that has not settled. No rule for one level is proved.</p>
         <p class="where"><code>tools/signal/depth.cpp</code>; measured</p>

@@ -174,6 +174,12 @@ rounds is the one of a plain simulation, and it goes to 2^241 rounds in 66 secon
 **What it does not give.** This is a longer run and not a proof that the machine never halts. New stretches at the far end keep changing the
 tables, about three times for each doubling of the number of rounds.
 
+**Late halts look rare (measured).** The same program ran 2,000 changed copies of the tape after 10^6 steps: its last 25 or 60 cells were replaced
+by 1s at random distances of 2 and 3 cells, with 0, 5 or 20 percent of distances 4 and 5. None halted. 1,870 were followed for 2^24 rounds; the other
+130 were given up earlier because they need too many single steps. With fully random cells at the far end nearly every tape halts within 40 rounds.
+So the tapes that the run makes are far from the ones that halt, which speaks for a rule that nobody has found yet.
+(`ALTER=500:60:0.05:2 ./cascade 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE L 24 1e6 2`.)
+
 ## A simple class of tapes that never halted in tests (26 December 2026)
 
 Read the tape as the gaps between neighbouring 1s: 2 inside a block, 3 between two blocks. At many sweep starts of the real run every gap is 2 or 3
