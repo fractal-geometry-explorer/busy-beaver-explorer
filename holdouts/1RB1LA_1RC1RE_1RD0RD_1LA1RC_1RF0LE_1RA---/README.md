@@ -754,14 +754,21 @@ The sections above assume that the tapes behind the new levels answer about a qu
 
 **The gaps** (`sure_runs`, 52 cases, for all even and odd lengths of long blocks): 23, 41, 206, 261, 312, 341, 359, 363, 382, 576, 728, 800, 1225, 1243, 1324, and half of the cases of 233.
 
-**The first digit of the new counter** (`lean/GrownRow.lean`, `lean/GrownRowCells.lean`, `lean/GrownCounter.lean`). In `sure_runs` it was an assumption that the last words of this digit let 6 (r / 4) + 101 crossings through (`hH`). Now this is proved for the counter of the real run (`midC` in `lean/Shield.lean`, as it stands after 60 digits of the old row):
+**The counter behind the string** (`lean/GrownRow.lean`, `lean/GrownRowCells.lean`, `lean/GrownCounter.lean`). In `sure_runs` it was an assumption that the last words of the first digit behind the string let 6 (r / 4) + 101 crossings through (`hH`), and that the tape behind this digit answers. Now both are proved for a counter of the real run (`sure_gap`), and nothing has to be assumed about the row further left.
 
 * The digits of the counter play the part of the levels. When the first digit has become a stock, its last two words turn the next digit into a stock too, and so on (`row_hands`). Lean checks what the two words become, for each digit 0 to 3.
 * The blocks of the counter are long from the start. So nothing has to be known about the packets that came before.
-* Each digit takes some of the crossings. The first four steps take 8, 5, 17 and 4,330 of them, 4,360 together (`mid_gain`). This is enough for every r up to 2,800. Further left the counter repeats two digits 14 times, and each pair takes 50 crossings (`pairs_gain`).
-* `sure_start` is the theorem for the 16 gaps with such a counter behind the string, at any digits and with any long blocks. `sure_mid` is the same for the counter with its real numbers and any tape T behind it.
+* The example is the real row at the start of a gap of 3,105,749,172,481,961,237,953,143 cells (`py/after/gap_tape.py`). Left of the string at this gap stand 36 digits, then a stock of 80,878,884,700,051,073,938,702 words, then 35 more digits. The first digit has 388,218,646,560,245,154,906,624 words.
+* The first 11 steps from digit to digit take 220 crossings together (`gap_gain`). This is enough for r up to 79.
+* The stock answers every packet that comes through the 36 digits. For this it needs 75 crossings, and the 35 digits behind it hold these back. So nothing further left is touched (`stock_shield`, `gap_tail`).
 
-**What is still assumed.** The counter between the string and the old stock still starts with these five digits when the gap is reached. The tape behind the counter answers a few packets: C / 4^30 + 1 in `sure_mid`, if the string answers C packets. And the blocks must be as long as described above.
+`sure_row` is the general theorem, for every counter that starts with digits that have certificates.
+
+*Other gaps.* At a later gap of about 10^35 cells the row has 369 blocks outside the strings with stocks. They show 64 kinds of digits (a marker and the inert strings behind it), and one block has a string of another form. `cellOf` in `py/after/hand_levels.lean` finds certificates for 63 of the 64 kinds (computed, not kept). Every gap has its own counter, so there is no finite list for all of them.
+
+**Correction (28 December 2026).** An earlier version of this section took the counter `midC` of `lean/Shield.lean` as the one behind the string. It stands between the first and the second new stock, so it is not next to a gap once the second stock is there.
+
+**What is still assumed.** At each of the 16 gaps the counter must be of the kind that `sure_row` needs. This is checked for one counter of the real run, at another gap. And the blocks must be as long as described above.
 
 *Checks.* `py/after/crossings.cpp` tested the crossings cell by cell before there was a proof, for 41 strings that stand behind the levels, with a made-up counter behind them: 12,956 tests with 60 crossings and 12,792 tests with 600, none fails. The certificates of the levels come from `py/after/hand_levels.lean`; `lean/check_more.sh` checks them.
 

@@ -17,7 +17,7 @@
     python3 erased_runs.py below all.txt mcerts.txt fcerts.txt > below.txt ; lean --run long_strings.lean below below.txt > plans.txt
     python3 erased_runs.py answers plans.txt all.txt mcerts.txt fcerts.txt      -- the row further back answers: writes lean/GrownAnswers.lean
     python3 erased_runs.py seeds plans.txt all.txt mcerts.txt fcerts.txt > seeds.txt ; lean --run hand_levels.lean seeds.txt 0 1 > nodes.txt    -- about 5 minutes
-    python3 erased_runs.py rowlines > row.txt ; lean --run hand_levels.lean cells row.txt > cells.txt ; python3 erased_runs.py row cells.txt    -- one minute
+    python3 gap_tape.py > gap_tape.txt ; lean --run hand_levels.lean tape gap_tape.txt 11 > cells.txt ; python3 erased_runs.py row cells.txt    -- about 5 minutes
     python3 erased_runs.py hands nodes.txt      -- the levels of lean/GrownLevels.lean: writes lean/GrownNodesDefs.lean, GrownNodes1.lean ... GrownNodes.lean
     python3 erased_runs.py levels all.txt mcerts.txt fcerts.txt > levels.txt    -- for crossings.cpp
 """
@@ -608,26 +608,33 @@ theorem node_closed : Closed nodeList := fun N hN => ⟨node_ok N hN, by
   obtain ⟨N1, h1, h2⟩ := List.any_eq_true.mp (List.all_eq_true.mp node_next N hN)
   exact ⟨N1, h1, of_decide_eq_true h2⟩⟩""",f"theorem node_weight : (nodeList.all fun N => decide (N.K.w ≤ {top})) = true := by decide +kernel"])
     print(len(L),'levels, the largest weight is',top)
-# The digits of the new counter in the real run (`midC` in Shield.lean): the marker of a digit, the inert strings behind it with the words between them, the marker of the next digit.
-rowsteps=[('ms0',[],'ms1'),('ms1',[],'ms1'),('ms1',[('is0',0),('is1',0),('is2',1)],'ms2'),('ms2',[('is3',1),('is4',0),('is5',1),('is6',1)],'ms3'),('ms1',[('is9',0),('is7',1),('is8',0)],'ms1')]
-def shield():
-    """The strings of Shield.lean, nearest cell first"""
-    s=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../lean/Shield.lean')).read()
-    return {n:[''.join('01'[int(x,16)>>i&1] for i in range(int(k))) for k,x in re.findall(r'bs\s+(\d+)\s+0x([0-9a-f]+)',t)] for n,t in re.findall(r'^def ([mi]s\d) : \w+(?: Bool)? := (.*(?:\n    .*)?)',s,re.M)}
-def rowlines():
-    """The digits of `rowsteps`, for `hand_levels.lean cells`"""
-    D=shield()
-    for m,I,_ in rowsteps: print(*D[m],''.join('110101'*(n+1)+D[i][0] for i,n in I) or '-')
 def row(file):
-    """GrownRowCells.lean: what the last two words of the digits of `rowsteps` become, from hand_levels.lean"""
-    defs=[]; steps=[]; checks=[]; names={}; cell=namer(names,defs)[-1]
-    for t,(l,(m,I,n)) in enumerate(zip(map(json.loads,open(file)),rowsteps)):
-        steps.append(wrap(f"def step{t} : Step := ⟨[{', '.join(f'({i}, {k})' for i,k in I)}], {n}, {', '.join(map(cell,l))}⟩"))
-        checks.append(f"theorem step{t}_ok : step{t}.ok {m} = true := by decide +kernel")
-    text=[re.sub(r"\bn([a-z])(\d+)\b",r"r\1\2",re.sub(r"\b([im])l(\d+)\b",r"\1w\2",x)) for x in [wrap(d) for d in mdef+idef+defs]+steps]
-    out=header(['GrownRow','Shield'],'The digits of the new counter',["/-! Strings and programs -/"]+text+["/-! The checks -/"]+checks)
-    done='Written by `py/after/hand_levels.lean` and `py/after/erased_runs.py`; Lean checks every step.  The theorems are in GrownRow.lean and GrownCounter.lean.'
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../lean/GrownRowCells.lean'),'w') as f: f.write(out.replace('WRITTEN',done))
+    """GrownRowCells.lean: the counter at a gap of the real run, from gap_tape.py and hand_levels.lean"""
+    L=[json.loads(l) for l in open(file)]; assert None not in L
+    a=next(i for i,x in enumerate(L) if x[0]=='c'); top,(_,n0,C,prog),(_,m,E),deep=L[:a],L[a],L[a+1],L[a+2:]
+    defs=[]; names={}; cell=namer(names,defs)[-1]; marks={}; inks={}; steps={}; checks=[]
+    def nm(D,p,ty,x,t): return D.setdefault(x,(f"{p}{len(D)}",f"def {p}{len(D)} : {ty} := {t}"))[0]
+    mark=lambda M: nm(marks,'gm','Mark',tuple(M),mk(M))
+    ink=lambda I: nm(inks,'gi','List Bool',I,bs(I))
+    def piece(x): return [f".lev {mark(x[3])} {x[2]} {x[1]-1}"]+[f".ink {ink(I)} {n-1}" for I,n in x[4]]
+    k=sum(bool(x[5]) for x in top); row=[]
+    for x,y in zip(top[:k],top[1:]):
+        t=f"⟨[{', '.join(f'({ink(I)}, {n-1})' for I,n in x[4])}], {mark(y[3])}, {', '.join(map(cell,x[5]))}⟩"
+        if t not in steps: steps[t]=f"gs{len(steps)}"; checks.append(f"theorem {steps[t]}_ok : {steps[t]}.ok {mark(x[3])} = true := by decide +kernel")
+        row.append(steps[t])
+    fix=lambda t:re.sub(r"\bn([a-z])(\d+)\b",r"r\1\2",re.sub(r"\b([im])l(\d+)\b",r"\1w\2",t))
+    lists=["def gapRow : List Step := ["+", ".join(row)+"]",
+        "/-- The words (less one) and the digits of the row. -/\ndef gapAt : List (Nat × Nat) := ["+", ".join(f"({x[1]-1}, {x[2]})" for x in top[1:k+1])+"]",
+        "/-- The rest of the counter in front of the stock. -/\ndef gapRest : List Piece := ["+", ".join([f".ink {ink(I)} {n-1}" for I,n in top[k][4]]+[p for x in top[k+1:] for p in piece(x)])+"]",
+        "/-- The counter behind the stock. -/\ndef gapDeep : List Piece := ["+", ".join(p for x in deep for p in piece(x))+"]",
+        f"/-- The string right of the stock. -/\ndef gapC : List Bool := U {n0} ++ {bs(C)}",f"def gapL : List LOp := {lops(prog)}",
+        f"/-- The string left of the stock. -/\ndef gapE : List Bool := {bs(E)}",f"def gapM : Nat := {m}"]
+    body=["/-! Strings and programs -/"]+[fix(wrap(d)) for d in mdef+idef+defs]+[wrap(d) for D in (marks,inks) for _,d in D.values()]+["/-! The first digits -/"]
+    body+=[fix(wrap(f"def {n} : Step := {t}")) for t,n in steps.items()]+["/-! The tape -/"]+[wrap(fix(l)) for l in lists]
+    body+=["/-! The checks -/"]+checks+["theorem gapRow_ok : rowOk "+mark(top[0][3])+" gapRow := ⟨"+", ".join(n+"_ok" for n in row)+", trivial⟩"]
+    done='Written by `py/after/gap_tape.py`, `py/after/hand_levels.lean` and `py/after/erased_runs.py`; Lean checks every step.  The theorems are in GrownRow.lean and GrownCounter.lean.'
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../lean/GrownRowCells.lean'),'w') as f: f.write(header(['GrownRow','Shield'],'The real counter at a gap',body).replace('WRITTEN',done))
+    print(k,'steps of',len(steps),'kinds; the first digit:',top[0][1]-1,'words + 1, digit',top[0][2],', digits in the counter:',len(top),', behind the stock:',len(deep))
 def answers(file,segfile,mc,mf):
     """GrownAnswers.lean: the certificates whose row further back answers (lean/GrownAns.lean)"""
     lean=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../lean/')
@@ -667,4 +674,4 @@ theorem sure_runs {x : MoreC × Kind × List Bool} (hx : x ∈ sureList) {M0 : M
     done='Written by `py/after/long_strings.lean` and `py/after/erased_runs.py`; Lean checks every program.  The theorems are in GrownAns.lean, the levels in GrownNodes.lean.'
     with open(lean+'GrownAnswers.lean','w') as f: f.write(header(['GrownAns','GrownMoreRuns','GrownBetweenRuns','GrownTwiceRuns','GrownFirstRuns','GrownNodes'],'The row further back answers',body).replace('WRITTEN',done)+"\n#print axioms H60438.sure_runs\n-- gaps: "+", ".join(f"{g} ({len(v)})" for g,v in sorted(tab.items()))+"\n")
     print(len(L),'cases, gaps',{g:len(v) for g,v in sorted(tab.items())},'not:',skip)
-{'split':split,'write':write,'grown':grown,'segs':segs,'more':more,'last':last,'first':first,'between':between,'levels':levels,'seeds':seeds,'below':below,'answers':answers,'hands':hands,'rowlines':rowlines,'row':row}[sys.argv[1]](*sys.argv[2:])
+{'split':split,'write':write,'grown':grown,'segs':segs,'more':more,'last':last,'first':first,'between':between,'levels':levels,'seeds':seeds,'below':below,'answers':answers,'hands':hands,'row':row}[sys.argv[1]](*sys.argv[2:])

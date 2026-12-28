@@ -5,7 +5,7 @@ Certificates for the levels of lean/GrownLevels.lean.  Needs the .olean files of
 
     python3 erased_runs.py seeds plans.txt all.txt mcerts.txt fcerts.txt > seeds.txt
     lean --run hand_levels.lean seeds.txt 0 4 > nodes0.txt        -- the parts 0 to 3 of 4 can run at the same time, about 2 minutes
-    python3 erased_runs.py rowlines > row.txt ; lean --run hand_levels.lean cells row.txt > cells.txt        -- the digits of a row (GrownRowCells.lean)
+    python3 gap_tape.py > gap_tape.txt ; lean --run hand_levels.lean tape gap_tape.txt 11 > cells.txt        -- the counter at a gap of the real run (GrownRowCells.lean)
 
 One line for each level that a line of seeds.txt leads to (1 in front of a stock, 0 in front of a digit; the marker; the string behind the level): `Node` without the weights.
 -/
@@ -204,13 +204,32 @@ def main (file : String) (p n : Nat) : IO Unit := do
       todo := todo ++ [N.K1]
     (← IO.getStdout).flush
 
-/-- The cells of a digit in a row: each line has the marker (digits 0 to 3) and the inert cells behind it, or `-`. -/
-def cellsMain (file : String) : IO Unit := do
-  for l in ← IO.FS.lines file do
+/-- The marker that has a as one of its strings, and the digit. -/
+def orbit (a : List Bool) : Option (Mark × Nat) :=
+  let step (x : List Bool) := (runS 0 [] x pk .E).bind fun y => let (n, r) := lead 3 y; if n = 0 then none else some r
+  let rec go : Nat → List Bool → Nat → Option (List Bool × Nat)
+    | 0, _, _ => none
+    | f + 1, x, k => match step x with | some y => go f y (k + 1) | none => some (x, k)
+  (go 5 a 0).bind fun (d3, k) => if k > 3 then none else
+    (runS 0 [1] d3 pk .E).bind fun y => (splitPre (U 2) y).bind fun m0 => (markOf m0).bind fun M => if M.dig (3 - k) == a then some (M, 3 - k) else none
+
+/-- Inert strings, each with the words in front of it. -/
+partial def inksOf (s : List Bool) : Option (List (List Bool × Nat)) := if s = [] then some [] else
+  let (n, r) := lead s.length s
+  if n = 0 then none else (cut (fun I => if inkOk I then some I else none) [] r).bind fun (I, r') => (inksOf r').map ((I, n) :: ·)
+
+/-- The lines of `gap_tape.txt`: a digit with its marker and the inert strings behind it, the stock, and the string in front of the stock.  The first `lim` digits of a row get their cells. -/
+def tapeMain (file : String) (lim : Nat) : IO Unit := do
+  for (l, i) in (← IO.FS.lines file).toList.zipIdx do
     let w := l.splitOn " "
-    let I := if w[4]! == "-" then [] else w[4]!.toList.map (· == '1')
-    match (w.take 4).mapM fun m => cellOf (U 2 ++ (m.toList.map (· == '1') ++ I)) with
-    | some cs => IO.println (js jCell cs)
-    | none => IO.println "null"
+    let s := w[2]!.toList.map (· == '1')
+    if w[0]! == "w" then IO.println s!"[\"w\",{w[1]!},{jb s}]" else
+    match ((List.range s.length).map (· + 1)).findSome? fun k => (orbit (s.take k)).bind fun (M, d) => (inksOf (s.drop k)).map fun l => (M, d, l) with
+    | some (M, d, l) =>
+      let c := if i < lim then (List.range 4).mapM fun e => cellOf (U 2 ++ (M.dig e ++ s.drop (M.dig d).length)) else some []
+      IO.println s!"[\"u\",{w[1]!},{d},{jM M},{js (fun (x : List Bool × Nat) => s!"[{jb x.1},{x.2}]") l},{(c.map (js jCell)).getD "null"}]"
+    | none => match kindOf (U w[1]!.toNat! ++ s) with
+      | some (.slow l) => IO.println s!"[\"c\",{w[1]!},{jb s},{js jl l}]"
+      | _ => IO.println "null"
 end H60438
-def main (a : List String) : IO Unit := if a[0]! == "cells" then H60438.cellsMain a[1]! else H60438.main a[0]! a[1]!.toNat! a[2]!.toNat!
+def main (a : List String) : IO Unit := if a[0]! == "tape" then H60438.tapeMain a[1]! a[2]!.toNat! else H60438.main a[0]! a[1]!.toNat! a[2]!.toNat!

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: a real counter behind the string answers",
+ "text": "At 16 of the 38 gaps where a packet erases a long run, the row behind it must answer many packets. Lean now proves this for very long blocks with a counter of the real run behind the string: 36 digits, a stock and 35 more digits. Nothing is assumed about the row further left. This corrects the entry before: the counter used there stands between two old stocks and not next to a gap. Still assumed: at each of the 16 gaps the counter is of the same kind. The machine stays open.",
+ "rests": "Lean, kernel only (lean/GrownCounter.lean); the tape of the real run is computed by jumps",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}
