@@ -83,12 +83,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB</p>
     <p class="stand here"><b>Decided: it halts</b><span>Proved in this repository, checked by Lean. The ledger below says what each part rests on.</span></p>
     <p>This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 25 December 2026 it was settled here: it halts when started on a blank tape. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 28 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>It halts</b> (Lean theorem, 25 December 2026: kernel-checked lemmas plus one long calculation and three bit identities evaluated by compiled Lean code). The left half of the tape is a block of ones that only grows, so the right half receives the same kind of visit again and again. Each pair of cells there turns the visits it receives into the visits it passes on by a running parity, which is linear arithmetic modulo 2. So the visits received 80 million levels deep can be computed in seconds, and there the machine reads the fatal 1.</p>
+      <p>The halt is also proved in Coq, on busycoq's definitions (25 December 2026; <a href="https://github.com/ccz181078/busycoq/pull/165">busycoq pull request 165</a>, opened 28 December, not merged). Coq's kernel does the calculation itself, so no compiler is trusted; the proof assumes Coq's built-in 63-bit integers and functional extensionality. By an equivalence already in busycoq, <code>1RB1RD_0LC---_1LD1LC_1RE0RE_0RF0LA_1RA0RE</code> halts too.</p>
       <p>The halting step is number 29,551,751,003,255,464, about 2.96&middot;10<sup>16</sup> (exact count by a program, not part of the Lean proof). The head reads the fatal 1 more than 111 million cells to the right of the start.</p>
     </div>
   </section>
@@ -123,6 +124,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     </div>
     <h3><span class="tag t-kernel">kernel</span> Proved in Lean, kernel-checked</h3>
     <div class="cards">
+      <div class="card">
+        <h3>The machine halts: a second proof, in Coq (busycoq pull request 165, not merged)</h3>
+        <p><code>halt : halts tm c0</code> on the definitions of busycoq's BB6 branch, in one file of 860 lines with no certificate data. The same linear arithmetic as the Lean proof, with two differences: there is no table of the 713 short words, whose visits are run directly, and up to 63 letters at a time are followed in one machine word. That is doubled 20 times, up to 2<sup>26</sup> letters. The run is evaluated inside Coq's kernel by <code>vm_compute</code>: about 4 minutes with Coq 8.20.1. Nothing is admitted, but <code>Print Assumptions halt</code> lists Coq's primitive 63-bit integers with their specifications, and functional extensionality. The halting step is not counted there.</p>
+        <p class="where"><code>verify/M_1RB0RF_1RC1RE_0LDHHH_1LE1LD_1RF0RF_0RA0LB.v</code>, <a href="https://github.com/ccz181078/busycoq/pull/165">busycoq pull request 165</a></p>
+      </div>
+      <div class="card">
+        <h3>1RB1RD_0LC---_1LD1LC_1RE0RE_0RF0LA_1RA0RE halts too</h3>
+        <p>busycoq proves in Coq that <code>1RB1RD_0LC---_1LD1LC_1RE0RE_0RF0LA_1RA0RE</code> halts if and only if this machine does (<code>TM42.eqv</code>). With the halt above, it halts. The two statements are not combined into one theorem.</p>
+        <p class="where"><code>verify/Eqv_Misc.v</code>, module <code>TM42</code>, in ccz181078/busycoq (merged); <a href="https://github.com/ccz181078/busycoq/pull/165">busycoq pull request 165</a></p>
+      </div>
       <div class="card">
         <h3>A pair of cells passes on a running parity</h3>
         <p>Seen from the right side, a visit is one of two tokens: <code>a</code> (in by A, out by D) or <code>e</code> (in by F, then once or twice more, out by D). A pair <code>10</code> or <code>11</code> in front of any tape turns a word W of tokens into O<sub>0</sub>(W) or O<sub>1</sub>(W), with (1+x) O<sub>0</sub>(W) = 1 + x W and (1+x) O<sub>1</sub>(W) = W as power series modulo 2 (<code>a</code> = 1). If the tape behind the pair halts on that word, so does the tape with the pair.</p>

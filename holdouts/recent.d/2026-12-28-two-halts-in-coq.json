@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "halts",
+ "title": "Two halts proved a second time, in Coq",
+ "text": "The halts of 1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB--- and 1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB, Lean theorems since 25 December, are now proved in Coq as well (busycoq pull requests <a href=\"https://github.com/ccz181078/busycoq/pull/164\">164</a> and <a href=\"https://github.com/ccz181078/busycoq/pull/165\">165</a>, not merged). Coq's kernel does both calculations itself, in 3 and 4 minutes, so neither proof trusts a compiler. The first follows the word of visits as a list of runs and jumps over 6.4 billion blank cells in 133 checked jumps. The second also settles 1RB1RD_0LC---_1LD1LC_1RE0RE_0RF0LA_1RA0RE, which busycoq had proved equivalent to it.",
+ "rests": "Coq 8.20.1 with <code>vm_compute</code>; the first with no axioms, the second with Coq's 63-bit integers and functional extensionality",
+ "machines": [
+  "1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---",
+  "1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB"
+ ]
+}
