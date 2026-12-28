@@ -199,14 +199,13 @@
    ]
   },
   "1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---": {
-   "kind": "exact-run",
-   "ran": "here",
-   "text": "Whole rounds, proved in Lean to follow the machine for every tape (round_ok, round_halts, halts_of_rounds), with the polynomial law for rows of counters (RowLaw.law, rows_ok), run exactly in C++ from blank tape to the halt in round 2,774, twice with different block sizes; the last rounds again with the machine table alone.",
+   "kind": "proof",
+   "text": "Lean theorem halts_from_blank : HaltsFromBlank (28 December 2026). A Lean program that computes whole rounds, proved in the kernel to follow the machine (iter_ok, run_ok, last_ok), runs all 2,774 rounds from blank tape to the halt in ten statements evaluated by compiled Lean code (native_decide). c/omegafast.cpp, run twice from blank tape with different settings, halts in the same round; the step count, about 4.8*10^20, is an estimate and not part of the proof.",
    "where": [
+    "holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/lean/End.lean",
+    "holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/lean/FastWord.lean",
+    "holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/lean/long.sh",
     "holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/lean/Words.lean",
-    "holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/lean/RowLaw.lean",
-    "holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/lean/Rows.lean",
-    "holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/lean/Halt.lean",
     "holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c/omegafast.cpp",
     "holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c/plainhalt.cpp"
    ]

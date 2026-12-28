@@ -4,8 +4,8 @@ import Rows
 # From blank tape to the halt of 1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---, round by round
 
 Written by hand.  `halts_of_rounds`: if the rounds computed by `feedX` from the blank word reach `Res.halt`, the machine halts from blank
-tape.  `c/omegafast.cpp` runs these rounds (rows of counters by `RowLaw.law`) and reaches the halt in round 2,774; that run is too long
-for Lean.  `late_halts` is the end of it on a short tape, evaluated by compiled code.
+tape.  `c/omegafast.cpp` runs these rounds (rows of counters by `RowLaw.law`) and reaches the halt in round 2,774; that run
+in Lean, with a faster proved program, is `End.lean`.  `late_halts` is the end of it on a short tape, evaluated by compiled code.
 -/
 
 namespace H103399

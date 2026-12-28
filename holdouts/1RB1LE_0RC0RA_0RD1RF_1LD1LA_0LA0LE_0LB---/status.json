@@ -8,27 +8,20 @@
  "home": "../index.html",
  "source": "holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/status.json",
  "intro": [
-  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 28 December 2026 an exact computation in this repository found that it halts from blank tape, after about 4.8&middot;10<sup>20</sup> steps. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. It halts from blank tape, after about 4.8&middot;10<sup>20</sup> steps: found by an exact computation in this repository and proved in Lean, both on 28 December 2026. This page lists what has been established about it, sorted by what each result rests on."
  ],
  "asof": "Status as of 28 December 2026.",
  "verdict": [
-  "<b>It halts, after about 4.8&middot;10<sup>20</sup> steps (computed, not proved).</b> An exact program runs whole rounds of the machine, by rules that Lean proves for every tape: how each kind of block reads a word, and a polynomial law for long rows of counters. Two runs from blank tape, with different settings, both reach the halt in round 2,774. The last part, about a million steps from the front of the tape, was repeated with the machine table alone and halts as well. The run itself, 100 minutes on 4 cores, was done in C++ and not inside Lean.",
+  "<b>It halts</b> (Lean theorem, 28 December 2026: kernel-checked lemmas plus ten statements evaluated by compiled Lean code). Whole rounds of the machine are computed at once, by rules that Lean proves for every tape: how each kind of block reads a word, and a polynomial law for long rows of counters. The proved Lean program runs all 2,774 rounds, from blank tape to the halt. The number of steps, about 4.8&middot;10<sup>20</sup>, is estimated from the length of the tape and is not part of the theorem. The halt was first found by a C++ program, in two runs with different settings.",
   "Left of the head the tape is a stack of blocks <code>00 (10)^a 1^m</code>; right of it is a word made of <code>G = 10101011</code> and <code>Z = 0000</code>. On this regular tape three rules and a parity law (proved in Lean) mean that no halt can happen. The left end produces irregular blocks that do not obey the law, and one of them leads to the halt."
  ],
- "halting_odds": {
-  "asof": "28 December 2026",
-  "log10_p_ever": 0,
-  "p_ever": "1 (computed)",
-  "p_hunt": "halt in round 2,774, about 4.8*10^20 steps, in two runs",
-  "outlook": "halt-found",
-  "route": "hunt",
-  "target": "the 2,774 rounds inside a proof assistant",
-  "model": "Whole rounds computed exactly by polynomial arithmetic over F2. The halt depends only on the first few hundred cells of the word after round 2,752.",
-  "proof": "lean/Words.lean, RowLaw.lean, Rows.lean, Halt.lean: the rules of the program follow the machine for every tape; the run is C++.",
-  "basis": "c/omegafast.cpp, two runs with different sizes; c/plainhalt.cpp on c/word2752.txt; equal words in c/rulesim.cpp at step 8,610,933,146,699",
-  "confidence": "high"
- },
  "claims": [
+  {
+   "level": "native",
+   "title": "The machine halts from blank tape (Lean theorem, 28 December 2026)",
+   "text": "<code>theorem halts_from_blank : HaltsFromBlank</code>. A program written in Lean computes whole rounds: rows of counters read up to a million letters at once, irregular blocks read three letters at a time with a table whose entries carry their proofs, and many rounds run side by side. That its rounds are rounds of the machine is proved in the kernel (<code>read_ok</code>, <code>iter_ok</code>, <code>run_ok</code>, <code>last_ok</code>). Ten statements, from blank tape over nine saved words of up to 29,262,600,135 cells to the halt in round 2,774, are evaluated by compiled Lean code; they took 4.6 hours on 4 cores. The saved words are only values: each statement proves that the machine gets from one to the next. Axioms: <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code> and the ten <code>native_decide</code> axioms.",
+   "where": "<code>lean/End.lean</code>, <code>lean/FastWord.lean</code>, <code>lean/Part1.lean</code> to <code>Part10.lean</code>; run <code>c/run_states.sh</code>, then <code>lean/long.sh</code>"
+  },
   {
    "level": "kernel",
    "title": "The halting configurations",
@@ -109,7 +102,7 @@
   },
   {
    "level": "trusted",
-   "title": "It halts in round 2,774, after about 4.8&middot;10<sup>20</sup> steps",
+   "title": "How the halt was found: a C++ run to round 2,774, after about 4.8&middot;10<sup>20</sup> steps",
    "text": "The program <code>c/omegafast.cpp</code> computes whole rounds of the map &Omega; below. From blank tape it reaches the halt in round 2,774; the word after round 2,768 has 32,130,296,343 cells, and the step number is estimated from that length. A second run from blank tape with other block sizes, table size and pipeline length gives the same words after rounds 2,560 and 2,752 and the same halt. The first 1,000 cells of the word after round 2,752 are enough: from them <code>c/plainhalt.cpp</code>, which knows only the machine table, halts after 1,028,688 steps. The words equal those of <code>c/omega.cpp</code> in the first 330 rounds and the tape of <code>c/rulesim.cpp</code> at step 8,610,933,146,699 (4,315,015 cells). All 51 irregular places of the late word were run for 80 rounds against a plain simulation, without a difference. The seven blocks above the halting one all end, so the machine does get there (<code>omegafast above</code>).",
    "where": "<code>c/omegafast.cpp</code>, <code>c/plainhalt.cpp</code>, <code>c/word2752.txt</code>; README, &ldquo;The halt&rdquo;"
   },
@@ -187,8 +180,8 @@
   },
   {
    "level": "open",
-   "title": "The run inside a proof assistant",
-   "text": "The rules are proved, the 2,774 rounds are computed in C++. <b>Next step.</b> Prove the halving step for many letters at once and evaluate the rounds with a proved program in Lean or Rocq.",
+   "title": "The exact number of steps",
+   "text": "The theorem says that the machine halts, not when. About 4.8&middot;10<sup>20</sup> steps is an estimate from the length of the tape. <b>Next step.</b> Count the steps of each rule along with the rounds.",
    "where": ""
   }
  ],
@@ -202,15 +195,21 @@
   "g++ -O3 -march=native -o rulesim holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c/rulesim.cpp && ./rulesim 1e9 state && ./rulesim --tape state      # rule simulator; compare the line with a direct run",
   "g++ -O2 -march=native -o omega holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c/omega.cpp && ./omega cut 150 180 3244 | ./omega direct 100000000      # a real word with one piece cut out halts",
   "cd holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c && g++ -O2 -o plainhalt plainhalt.cpp && ./plainhalt < word2752.txt      # the last million steps, by the machine table: halts",
-  "cd holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c && g++ -O3 -march=native -w -pthread -o omegafast omegafast.cpp && ./omegafast run 4e10 32      # the whole run: HALT in round 2774, about 100 minutes on 4 cores"
+  "cd holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c && g++ -O3 -march=native -w -pthread -o omegafast omegafast.cpp && ./omegafast run 4e10 32      # the whole run: HALT in round 2774, about 100 minutes on 4 cores",
+  "holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c/run_states.sh /tmp/states && holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/lean/long.sh /tmp/states      # the Lean theorem: all 2,774 rounds, about 2 hours for the words and 4.6 hours for the proof on 4 cores"
  ],
  "explainer": {
   "lede": "It halts, after about 4.8&middot;10<sup>20</sup> steps. The machine is a counter built from a stack of number pairs. Its regular part can never halt, and that is proved. The irregular blocks that keep appearing at the left end can, and in round 2,774 one of them does.",
   "facts": [
    {
+    "level": "native",
+    "value": "halts",
+    "text": "Lean theorem: kernel-checked lemmas and ten statements evaluated by compiled Lean code, all 2,774 rounds from blank tape to the halt."
+   },
+   {
     "level": "trusted",
     "value": "about 4.8&middot;10<sup>20</sup> steps",
-    "text": "The halt, in round 2,774: found by an exact program that computes a whole round at a time, in two runs from blank tape with different settings. Its rules are proved in Lean; the run is not."
+    "text": "Estimated from the length of the tape, 32,130,296,343 cells a few rounds before the halt."
    },
    {
     "level": "kernel",
@@ -265,7 +264,7 @@
     "html": [
      "<p>The stack of counters turns out to be simple arithmetic with polynomials whose coefficients are 0 and 1. With that, a program computes whole rounds at once, and a tenfold of steps takes three times as long instead of ten. In round 2,774, about 4.8&middot;10<sup>20</sup> steps after the start, with 32,130,296,343 cells on the tape a few rounds before, B reads <code>011</code> and the machine stops.</p>",
      "<p>The halt happens near the front of the tape. The first 1,000 cells of the word 22 rounds earlier already force it: a plain simulation from those cells stops after 1,028,688 steps, and it still stops when the rest of the tape is replaced by random letters. But where those 1,000 cells come from is the whole story. The front of the word uses up what it knows: the first 10,000 bits last about 218 rounds, and all the rest arrives from deeper in the tape. So only the full run could show it.</p>",
-     "<p>The run was done twice, with different settings, and both times the machine halts in the same round; the words of 29,262,600,135 cells, 22 rounds before, are the same. Smaller words agree with two slower simulators. Lean proves the rules the program uses, for every tape; the run itself is too long for it so far.</p>"
+     "<p>The C++ run was done twice, with different settings, and both times the machine halts in the same round. Then the whole run was repeated inside Lean: a second program, proved to follow the machine on every tape, computes all 2,774 rounds from blank tape to the halt. So the halt is a theorem.</p>"
     ]
    },
    {
@@ -295,6 +294,6 @@
  },
  "family": "two-stack counter: a stack of number pairs, a word in G = 10101011 and Z = 0000, irregular blocks from the left end",
  "decision": "halts",
- "summary": "The tape is a stack of number pairs (a, m) = 00 (10)^a 1^m left of the head and a word right of it. On the regular part of the tape three rules and a parity law, proved in Lean, keep the machine from halting; irregular blocks born at the left end can cause a halt, and random starting tapes keep halting at a steady rate. It halts in round 2,774, after about 4.8·10^20 steps: an exact C++ program, its rules proved in Lean, run twice with different settings (computed, not proved).",
- "decision_level": "trusted"
+ "summary": "The tape is a stack of number pairs (a, m) = 00 (10)^a 1^m left of the head and a word right of it. On the regular part of the tape three rules and a parity law, proved in Lean, keep the machine from halting; irregular blocks born at the left end can cause a halt, and random starting tapes keep halting at a steady rate. It halts in round 2,774, after about 4.8·10^20 steps: a Lean theorem since 28 Dec 2026 (kernel-checked lemmas, ten statements evaluated by compiled Lean code); found by an exact C++ program.",
+ "decision_level": "native"
 }
