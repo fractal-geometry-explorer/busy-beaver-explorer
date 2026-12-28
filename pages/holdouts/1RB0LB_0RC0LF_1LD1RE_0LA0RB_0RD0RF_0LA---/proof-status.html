@@ -174,9 +174,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>94</sup> steps</h3>
-        <p>A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code></p>
+        <h3>No halt in the first 10<sup>6,020</sup> steps (40,000 rounds)</h3>
+        <p>The word program is run in Lean for 40,000 rounds from blank tape. It keeps the number of visits as 2<sup>e</sup> &minus; c, as the deficit form does, and passes over the word once a round. In the last rounds some places of the word are visited 2<sup>19,999</sup> times, and every visit takes a step. Evaluated by <code>native_decide</code> with compiled code loaded; the program is proved right by the kernel. This is a bounded run and says nothing about later rounds.</p>
+        <p class="where"><code>still_running</code>, <code>lean/FarRun.lean</code> (<code>lean/check_far.sh</code>); <code>rounds_sound</code>, <code>tools/lean/TM/PassWord.lean</code>; <code>lean/Far.lean</code></p>
       </div>
       <div class="card">
         <h3>The first 2,000 rounds</h3>
@@ -302,6 +302,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---/lean/check.sh
+holdouts/1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---/lean/check_far.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA--- 1000000000
 python3 holdouts/1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---/py/visit.py 1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA--- H112145 /dev/stdout | diff - holdouts/1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---/lean/Visit.lean
 gcc -O2 -o vis holdouts/1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---/c/vis.c &amp;&amp; (ulimit -s unlimited; ./vis 1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA--- 400000)   # accelerated run to round 200,000, about 45 minutes

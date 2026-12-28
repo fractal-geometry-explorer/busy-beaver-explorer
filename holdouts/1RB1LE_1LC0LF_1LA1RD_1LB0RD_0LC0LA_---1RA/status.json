@@ -11,9 +11,9 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "It is a binary counter in disguise. At the left end a solid block of 1s grows by four cells per overflow, and each overflow comes about twice as many steps after the previous one. The rest of the tape is a word of blocks <code>1^k</code> separated by <code>110</code> and runs of <code>10</code>, which changes slowly. Around step 3.8&middot;10<sup>8</sup> the word was used up and the run restarted with a longer one."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The exact halting condition is proved in Lean, with a token model that covers every case. No halt in the first 2<sup>83</sup> steps by the kernel alone, in the first 2<sup>455</sup> with <code>native_decide</code>, and in the first 2<sup>25036</sup> in C++.",
+  "<b>The question is open.</b> The exact halting condition is proved in Lean, with a token model that covers every case. No halt in the first 2<sup>83</sup> steps by the kernel alone, and in the first 2<sup>817,512</sup> with <code>native_decide</code>.",
   "<b>Where a halt would come from.</b> State E meets a gap of exactly one 0 with another 0 behind the next 1. The digits of the counter forbid this. The odd block made each time the right end is used up does no harm by itself, which is now proved: a halt needs an irregular list of gaps at such a time, later than step 2<sup>83</sup>.",
   "<b>What a proof needs.</b> A measured law says when the odd block disappears in time: always, unless a small number m at the right end has counted down to 1. The law holds only for lists with a long right end, and it is not proved. Half of it is: once the tape holds only digits right of the head and no nonzero gap left of it, the next list is regular. What is missing is that such a moment is always reached. After m = 1 the list is irregular, and short lists exist that halt then, but with the right end of the real run none of 935,523 random visits halted. A long right end alone is not enough, which is proved: a list with the right end of the real run and a heavy run of gaps further left leads to an irregular one. The real run has stayed far from that shape."
  ],
@@ -54,6 +54,13 @@
    "title": "No halt in the first 2<sup>83</sup> steps",
    "text": "The accelerated token simulator, proved to be a run of the machine (<code>go_sound</code>), evaluated by Lean's kernel.",
    "where": "<code>runs_kernel</code>, <code>lean/FastRun.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 2<sup>817,512</sup> steps (more than 10<sup>246,095</sup>)",
+   "text": "A program that does whole counts at once, with compiled code (1 minute, 5 GB). A digit crosses a whole stretch of gaps at once, because the trips it asks of the word behind it add up to one number. When the word can make only part of them, that part is made at once and leaves one gap for each binary digit 1. The program is proved in the kernel and shared with four machines of another table; the evaluation uses <code>native_decide</code>.",
+   "where": "<code>runs_far</code>, <code>lean/LongRun.lean</code>, <code>lean/check_long.sh</code>; <code>lean/Runs.lean</code>; <code>ask_ok</code>, <code>tools/lean/TM/DigitWord.lean</code>",
+   "hand": true
   },
   {
    "level": "native",
@@ -126,12 +133,6 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
-  },
-  {
-   "level": "native",
-   "title": "No halt in the first 10<sup>311</sup> steps",
-   "text": "A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code>"
   },
   {
    "level": "trusted",
@@ -215,11 +216,17 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA/lean/check.sh",
+  "holdouts/1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA/lean/check_long.sh     # the long run with compiled code (1 minute, 5 GB)",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA 1000000000"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine runs a binary counter whose digits merge in powers of two. This page runs the real machine in your browser and lists what is known.",
   "facts": [
+   {
+    "level": "native",
+    "value": "2<sup>817,512</sup> steps",
+    "text": "No halt, proved in Lean with compiled code: a program that does whole counts of the word at once."
+   },
    {
     "level": "kernel",
     "value": "if and only if",
@@ -370,6 +377,6 @@
   ]
  },
  "family": "binary counter with epochs",
- "summary": "A binary counter in epochs with a complete token model proved in Lean: it halts exactly when state E meets a gap 1 with a gap of at least 1 behind it. Digits 1^(4d+1) merge in 2^d trips, which gives exponential jumps. No halt in 2^83 steps (kernel), 2^455 (native), 2^25036 (C++).",
+ "summary": "A binary counter in epochs with a complete token model proved in Lean: it halts exactly when state E meets a gap 1 with a gap of at least 1 behind it. Digits 1^(4d+1) merge in 2^d trips, which gives exponential jumps. No halt in 2^83 steps (kernel), 2^455 (native), 2^25036 (C++). Lean (native_decide): no halt in 2^817512 steps.",
  "decision": "open"
 }

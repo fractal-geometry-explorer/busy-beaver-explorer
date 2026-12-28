@@ -31,6 +31,7 @@ Fonts and fall back to system fonts offline. `index.html` is a landing page that
 | [`champion-rule-map.html`](champion-rule-map.html) | the BB(6) champion `1RB1RA_1RC1RZ_1LD0RF_1RA0LE_0LD1RC_1RA0RE` (mxdys, 2025) | what each of the champion's twelve rules does, sorted into routines |
 | [`champion-explorer.html`](champion-explorer.html) | the BB(6) champion | runs the champion step by step and decodes its tape into a countdown, a phase, a middle counter and a pile |
 | [`deciders.html`](deciders.html) | the BB(5) proof (Coq-BB5) | the deciders that settled S(5) = 47,176,870: the pipeline's counts, then loops, n-gram CPS, RepWL, FAR, weighted FAR, the long halters, the sporadic machines, the 1RB reduction and the earlier bbchallenge deciders, each run in the browser on examples from the papers and on the parameters and certificates Coq-BB5 hardcodes |
+| [`halving-cascade/tidy-signal.html`](holdouts/halving-cascade/tidy-signal.html) | nine open BB(6) machines with one core | send heads into a row of walls: a tidy signal only moves the row (proved), a free one can halt the machine; how the walls remove the irregular places of the signal. One hand-written file |
 
 The champion is a different machine from the holdout. Its two pages came first, and the holdout pages share their
 design.

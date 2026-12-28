@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD: no halt in 10^10000 steps, proved in Lean",
+ "text": "This machine works in rounds, and each round is one walk over a word that acts like a chain of gears. The rules of all the gears were already proved in Lean; now a simulator that makes whole rounds with them is proved too. In 3.5 minutes it covers 16,700 rounds, more than 10^10000 steps, where Lean had 10^10 and an unproved program 10^4809. Whether the machine ever halts stays open.",
+ "rests": "Lean, compiled evaluation (native_decide)",
+ "machines": [
+  "1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD"
+ ]
+}

@@ -162,8 +162,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Not every new stock would last long</h3>
-        <p>There is a string that turns the block left of a gap into a stock and then uses this stock up at a steady rate: 6 words for every 11 packets, with no new digit. A stock like that is gone before the gap ends. In random tests 10 of 1,169 strings that make a stock behave like this. In the real run and in 264 random rows with real strings K none did. Why the machine does not make such strings is not known, so the old row could in principle still use up a new stock.</p>
+        <p>There is a string that turns the block left of a gap into a stock and then uses this stock up at a steady rate: 6 words for every 11 packets, with no new digit. A stock like that is gone before the gap ends. In random tests 10 of 1,169 strings that make a stock behave like this. In the real run and in 264 random rows with real strings K none did. That the machine never makes such a string is not proved, so the old row could in principle still use up a new stock.</p>
         <p class="where"><code>steady</code>, <code>steady_gap</code>, <code>lean/Steady.lean</code>; the counts are computed; README section 'A string that uses its stock up at a steady rate'</p>
+      </div>
+      <div class="card">
+        <h3>Strings made of the machine's own pieces give stocks that last</h3>
+        <p>What the head leaves next to a gap is put together from a few fixed pieces: a start that depends on the last string crossed, and one of two short pieces for every digit that is swept. Lean proves for the 12 shortest combinations after a string K that their stock lasts: at most 7 words for each new digit. All 1,016 combinations with up to 6 swept digits were computed, and each stock is used up in one of the two slow rounds. In the real row about 27 digits are swept between two strings K, and a proof for rows of any length is missing.</p>
+        <p class="where"><code>swept_calm</code>, <code>piece_life</code>, <code>runs_life</code>, <code>lean/Pieces.lean</code>, <code>lean/PieceRuns.lean</code>; the 1,016 are computed with <code>py/after/pieces.lean</code>; README section 'The machine's strings are made of a few pieces'</p>
       </div>
       <div class="card">
         <h3>Two kinds of rounds, over any tape on the left</h3>

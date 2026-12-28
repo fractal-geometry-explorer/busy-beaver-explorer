@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Halting starts are rare for a fourth machine that works on a growing list",
+ "text": "The machine 1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC halves the last block of a growing list. Take blocks as in the real run and vary the length of one block. Lean now proves that two starts with the same history cannot both halt. Of the lengths below 2^1,000,000, fewer than one in 10^30,000 halts within 450,000 halvings.",
+ "rests": "The halving map, proved in Lean before (kernel only). It counts starts and does not decide the machine.",
+ "machines": [
+  "1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC"
+ ]
+}

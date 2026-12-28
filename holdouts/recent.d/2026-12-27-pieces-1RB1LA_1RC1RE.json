@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: the machine's own strings give stocks that last, as far as checked",
+ "text": "Some made-up strings next to a gap would use a new stock up fast. The machine cannot leave any string it likes: what it leaves is put together from a few fixed pieces. All 1,016 combinations with up to 6 swept digits were computed, and each gives a stock that is used up slowly. Lean proves it for the 12 shortest ones after a string K. The real row has about 27 swept digits between two such strings, so a rule for long rows is the next step. The machine stays open.",
+ "rests": "Lean, kernel only (lean/Pieces.lean, lean/PieceRuns.lean); the 1,016 combinations are computed",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

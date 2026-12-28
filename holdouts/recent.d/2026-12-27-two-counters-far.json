@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Three two-counter holdouts: no halt in 10^6,020 steps, in Lean",
+ "text": "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---, 1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA--- and 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD--- make rounds of nested visits over a word that grows by about six cells a round. A Lean program, proved right once for all three, now runs 40,000 rounds and counts the steps: no halt in the first 10^6,020 steps (10^10 and 10^9 before). Unchecked runs had gone 15 to 20 million rounds. The three machines stay open.",
+ "rests": "Lean with native_decide (FarRun.lean); the program itself by the kernel (TM/PassWord.lean)",
+ "machines": [
+  "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---",
+  "1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---",
+  "1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---"
+ ]
+}

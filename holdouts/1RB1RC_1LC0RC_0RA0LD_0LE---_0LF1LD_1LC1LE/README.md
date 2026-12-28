@@ -198,6 +198,17 @@ at 10^87 and 10^107. So the number still running falls slowly, roughly like (log
 If the two real runs behave like these starts, each halts at some time with probability near 1, but every tenfold increase of the *exponent* catches only about a third of the runs that are left. This is a heuristic estimate.
 
 
+## The hunt, continued with a faster simulator (27 December 2026)
+
+[`wallfast.cpp`](../1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE/c/wallfast.cpp) applies the same rules as `wallev.cpp`, but keeps the gaps in chunks of up to 256: a bounce then changes one number for a
+whole chunk (gaps in even places grow, those in odd places shrink, all by the same amount). It handles about 10^6 collisions per
+second, five times as many as before. Checks: after 3·10^7 collisions from blank tape, and after another 1.4·10^7 from a state saved
+at 4.1·10^9, it has exactly the same list as `wallev.cpp`; on 60 random starting lists it gives the same result, ten of them halts.
+
+**No halt in the first 10^890 sweeps** (1.53·10^10 collisions; before: 10^550). Every wall met so far was `00` or `001`. The last
+state, 0.8 GB, is kept in the longrun job `1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE-wall-hunt3`; the hunt is stopped there because larger states
+do not fit the project's storage. This is a trusted computation, not a proof.
+
 ## Pages
 
 - [`pages/holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/explainer.html`](../../pages/holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/explainer.html)

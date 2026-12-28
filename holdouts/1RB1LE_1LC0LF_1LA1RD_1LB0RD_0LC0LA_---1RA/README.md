@@ -16,7 +16,8 @@ bbchallenge id 5088. One of the six-state holdouts whose halting from blank tape
 Open. Lean (`lean/`): a token model that covers every case (`Tokens.lean`): **the machine halts if and only if the token
 run reaches an E frame whose first gap is 1 and whose second gap is not 0** (`halts_iff`, `mstep_none_iff`); the laws
 that let it jump exponentially far (`Jumps.lean`); a checked simulator built on them, with no halt in 2^83 steps by the
-kernel and in 2^455 steps by `native_decide` (`FastRun.lean`). A regular list of gaps is safe until the word on the
+kernel and in 2^455 steps by `native_decide` (`FastRun.lean`); a faster one, with no halt in 2^817,512 steps by `native_decide`
+(`Runs.lean`, `LongRun.lean`). A regular list of gaps is safe until the word on the
 right is used up again, so **a halt needs an irregular list at such a time, later than step 2^83** (`Safety.lean`), and with only digits
 right of the head and no nonzero gap left of it, the next such list is regular (`Digits.lean`). C++
 (`c/tokens.cpp`): no halt in 2^25036 steps. The overflow and epoch laws below are measured, not proved.
@@ -188,11 +189,30 @@ steps to 419 at 10^9.
 
 **Halting.** Only F0 halts; F is entered only from B1 (`0LF`), 11,363,688 times in 10^8 steps, always onto a 1.
 
+## A faster proved run (27 December 2026)
+
+**No halt in the first 2^817,512 steps** (more than 10^246,095), proved in Lean with `native_decide` (`runs_far`, `lean/LongRun.lean`,
+1 minute, 5 GB). The C++ simulator stopped at 2^25,036. The kernel alone now gives 2^233 steps (`runs_kernel2`, `lean/Runs.lean`).
+
+The program is `tools/lean/TM/DigitWord.lean`, proved in the kernel. It also runs the four machines with the table of
+[`1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF`](../1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/README.md), whose rules are the token rules above except near the ends of the tape.
+`lean/Runs.lean` shows that the token rules here contain the ones it needs. It adds four things to the jumps of `Jumps.lean`:
+
+- a digit crosses a whole stretch of gaps at once, because the trips it asks of the word behind add up to one number (`eat_sound`,
+  `climb0`), and beyond the last gap it climbs for as long as the word behind allows (`climb_inf`);
+- when the word behind can make only T of the 2^a trips a digit asks for, those T trips are made at once, and every binary digit 1 of T
+  leaves one gap (`desc_sound`);
+- `ask n s` answers n trips over a word s, or says after how many the word fails and in what frame; when a trip fails inside a digit,
+  the rest of it is run on the spot, so no word is read again to find out how far it goes (`ask_ok`);
+- equal neighbours in the lists of gaps and blocks are kept as one run.
+
+The run takes 70 laps, a lap being one stay away from the blank left end.
+
 ## How far it was run
 
 Token simulator (`c/tokens.cpp`, `py/tokens.py`): 2^25036 steps in 16 minutes, 2^4211 in 16
 seconds; the same simulator checked in Lean:
-2^455 steps. C cell by cell (`tools/c/tmrun.c`): 10^10 steps (n = 105 at step 6,419,556,126).
+2^455 steps. The faster simulator in Lean (section above): 2^817,512 steps in 1 minute. C cell by cell (`tools/c/tmrun.c`): 10^10 steps (n = 105 at step 6,419,556,126).
 
 ## Open questions
 
@@ -243,4 +263,5 @@ start, 50 right), 244 ones.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA/lean/check.sh
+holdouts/1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA/lean/check_long.sh     # the long run with compiled code (1 minute, 5 GB)
 ```

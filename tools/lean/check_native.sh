@@ -55,16 +55,19 @@ if (cd "$DIR" && grep -q "^import TM.Hybrid" $MODS); then cc "$HERE" TM/Hybrid.l
 if (cd "$DIR" && grep -q "^import TM.PowSieve" $MODS); then cc "$HERE" TM/PowSieve.lean TM_PowSieve; fi
 if (cd "$DIR" && grep -q "^import TM.CarryRun" $MODS); then cc "$HERE" TM/CarryRun.lean TM_CarryRun; fi
 if (cd "$DIR" && grep -q "^import TM.Tiling" $MODS); then cc "$HERE" TM/Tiling.lean TM_Tiling; fi
+if (cd "$DIR" && grep -q "^import TM.DigitWord" $MODS); then cc "$HERE" TM/DigitWord.lean TM_DigitWord; fi
 if (cd "$DIR" && grep -q "^import TM.CarryWave" $MODS); then cc "$HERE" TM/CarryWave.lean TM_CarryWave; fi
 if (cd "$DIR" && grep -q "^import TM.WallBlocks" $MODS); then cc "$HERE" TM/WallBlocks.lean TM_WallBlocks; fi
 if (cd "$DIR" && grep -q "^import TM.SameTable" $MODS); then cc "$HERE" TM/SameTable.lean TM_SameTable; fi
 if (cd "$DIR" && grep -q "^import TM.Memo" $MODS); then cc "$HERE" TM/Memo.lean TM_Memo; fi
 if (cd "$DIR" && grep -q "^import TM.ClimbRun" $MODS); then cc "$HERE" TM/SameTable.lean TM_SameTable; cc "$HERE" TM/ClimbRun.lean TM_ClimbRun; fi
 if (cd "$DIR" && grep -q "^import TM.SymRun" $MODS); then cc "$HERE" TM/SymFact.lean TM_SymFact; cc "$HERE" TM/SymRun.lean TM_SymRun; fi
+if (cd "$DIR" && grep -q "^import TM.PassWord" $MODS); then cc "$HERE" TM/PassWord.lean TM_PassWord; fi
 for f in $MODS; do m="${f%.lean}"; cc "$DIR" "$f" "M_${m//\//_}"; done
 if (cd "$DIR" && grep -q "^import TM.PlaneWalk" $MODS); then cc "$HERE" TM/PlaneWalk.lean TM_PlaneWalk; fi
 if (cd "$DIR" && grep -q "^import TM.FuelRun" $MODS); then cc "$HERE" TM/PairBlocks.lean TM_PairBlocks; cc "$HERE" TM/FuelRun.lean TM_FuelRun; fi
 if (cd "$DIR" && grep -q "^import TM.DigitVisit" $MODS); then cc "$HERE" TM/DigitVisit.lean TM_DigitVisit; fi
+if (cd "$DIR" && grep -q "^import TM.DigitPower" $MODS "$@"); then cc "$HERE" TM/DigitVisit.lean TM_DigitVisit; cc "$HERE" TM/DigitPower.lean TM_DigitPower; fi
 "$LEANC" -shared -o "$NAT/lib.so" "$NAT"/*.o -Wl,--no-gc-sections
 for f in "$@"; do
   echo "== $f (compiled code loaded)"

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "search",
+ "title": "1RB0RE_1LC0LE: three bounds that would settle it",
+ "text": "In the run, zeros behind the front come in pairs. For lists like that a big front seems to grow by a fixed factor; each exception costs a fixed amount, and one visit adds at most one. Measured, not proved; if proved, neither this machine nor its twin halts. The machine stays open.",
+ "rests": "computed",
+ "machines": [
+  "1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA"
+ ]
+}

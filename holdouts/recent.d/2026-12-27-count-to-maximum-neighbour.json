@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA: no halt in 10^165 steps, proved in Lean",
+ "text": "The counting lemma proved for the neighbour 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA holds for this machine too: its counter counts to its maximum from any state it can be in. The proved simulator that uses this as one move covers 10^165 steps in 4.5 minutes, where Lean had 10^10. Whether the machine ever halts stays open.",
+ "rests": "Lean, compiled evaluation (native_decide)",
+ "machines": [
+  "1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA"
+ ]
+}

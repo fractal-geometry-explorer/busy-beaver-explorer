@@ -13,7 +13,8 @@ bbchallenge id 68492. One of the six-state holdouts whose halting from blank tap
 
 ## Status
 
-Open. Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10,000 steps by the kernel, in 10,000,000 by `native_decide`. C (`tools/c/tmrun.c`): no halt in 1,000,000,000 steps.
+Open, and very probably it never halts: no halt until the tape is about 10^13,165 cells long, and what a halt seems to need does
+not occur once the counts are large (section "How likely is a halt?"; measured, not proved). Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10,000 steps by the kernel, in 10,000,000 by `native_decide`. C (`tools/c/tmrun.c`): no halt in 1,000,000,000 steps.
 
 ## What it does
 
@@ -474,6 +475,59 @@ echo 'x5 0 5 1 2a1 0 c6' | ./standard_tapes run 1000000                     # th
 ./standard_tapes search 1 100 14                                         # random tapes, one pass each: a few unsafe births
 g++ -O2 -o one_step ../fourones/one_step.cpp && python3 fast_run.py plain   # the accelerated run against the plain one
 python3 fast_run.py run 60; python3 fast_run.py rule 400                 # the third block (pass 39,600); the step that adds a block
+```
+
+## How likely is a halt? (27 December 2026)
+
+`c/pass/fastrun.cpp` is the accelerated run of `fast_run.py` in C++, about 20 times as many passes per second. A count is a
+shared large number plus a small offset, so a step costs the same for every size. It gives the same tapes as the plain simulator of `fast_run.py` on 2,000
+random standard tapes (`check_fastrun.py`), and builds its third ordinary block at the same pass 39,600. The rule for skipping loops
+is still not proved.
+
+**The run from blank tape: no halt until the largest count has 43,733 binary digits**, a tape of about 10^13,165 cells
+(8,356,608 passes, 520 s; `fast_run.py` had reached 10^649). All 32,066 births of three 1s are the safe episode at the left
+end. The tapes never have more than three ordinary blocks; 7,818 of them have three.
+
+**There is a second way out: a loop that grows for ever.** With no ordinary block the machine can lock into the tail loop of "The pass, decoded",
+(x, c) -> (x+6, c+1) in seven passes. No count shrinks there, so nothing ends it: such a tape never halts. Tapes
+`0 a^x 0 a b^c 1` with random x, c of exactly D digits, 10,000 each:
+
+| D | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|
+| end in this loop | 547 | 342 | 255 | 100 | 26 |
+
+(within 60, 100, 200, 300 and 400 passes). The run from blank tape has had a tape without ordinary blocks 1,865,767 times and was not caught. The
+share falls quickly with the size, because every round on the way into the loop needs the right parities.
+
+**No random tape halted**: 0 of 163,000 tapes with 5 or 12 ordinary blocks and counts of 2, 3, 5 or 40 digits, over 14 million
+passes, and none had an unsafe birth. The known halting tapes ("Tapes of the standard form can halt") have four or five
+neighbouring blocks with small counts, such as `b^5`, `b`, `b^2 a`. So the program counts rows of neighbouring blocks `0 a b^y a^z` in which y and z
+are all below 28:
+
+| tapes | passes | one such block | two in a row | three in a row |
+|---|---|---|---|---|
+| 5 blocks, 2 digits | 3,583,819 | 267,326 | 5,143 | 113 |
+| 5 blocks, 3 digits | 3,598,198 | 110,487 | 0 | 0 |
+| 5 blocks, 5 digits | 2,399,971 | 73,405 | 0 | 0 |
+| 12 blocks, 40 digits | 4,500,000 | 64,147 | 0 | 0 |
+| the run from blank tape, to 2^6950 | 1,320,192 | 17,986 | 0 | 0 |
+
+From three digits on, a small block always has large neighbours: the passes make small counts one at a time (`b^3 a^N`, `b a^N`,
+`b^N a^z` while z runs down), and a second one next to it would need a large count to hit a small value exactly. The run from
+blank tape also has at most three blocks. So a halt would need several coincidences whose chance falls like a power of the
+size, and the size is now 10^13,165. Unless a halt can come about in a way not seen so far, it will not come.
+
+**What a proof would need** is now one statement about large counts: from a tape in which no two neighbouring blocks are both small, a
+pass leads to such a tape again. The step that adds a block and the merges write their small counts next to large ones, which
+fits. But it is measured, not proved, and it fails when a count happens to come out small, so it needs a condition on the counts of the run.
+
+```sh
+cd holdouts/1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA/c/pass
+g++ -O2 -march=native -o fastrun fastrun.cpp -lgmp
+python3 check_fastrun.py                       # against the plain simulator, a few seconds
+./fastrun run 520                              # from blank tape
+./fastrun random 10000 3 4 0 200               # tapes without ordinary blocks: how many loop for ever
+./fastrun random 60000 1 3 5 60                # five ordinary blocks, counts of 3 digits
 ```
 
 ## The main loop in Lean (27 December 2026)

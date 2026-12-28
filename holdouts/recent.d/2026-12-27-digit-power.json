@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A holdout runs past its overflow: no halt in 10^24000 steps, in Lean",
+ "text": "The counter of 1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF overflows at about 1.37·10^15 steps, and a halt needs the head back at the right end of the tape, which is what an overflow does. A new proved program switches between two views of the tape, single cells while the head works inside it and a word of digits while the end grows. So one run goes from blank tape through every overflow and on to 10^24000 steps, in half a minute. The best before was 1.57·10^20 steps, not proved. After the overflow at 1.37·10^15 steps none follows in the next 2^40000 visits of the growing end. The machine stays open.",
+ "rests": "Lean with native_decide (no_halt_10_24000); the program is proved in the kernel",
+ "machines": [
+  "1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF"
+ ]
+}

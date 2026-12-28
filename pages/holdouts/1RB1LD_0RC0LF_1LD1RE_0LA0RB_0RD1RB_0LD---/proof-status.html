@@ -180,9 +180,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>99</sup> steps</h3>
-        <p>A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code></p>
+        <h3>No halt in the first 10<sup>6,020</sup> steps (40,000 rounds)</h3>
+        <p>The word program is run in Lean for 40,000 rounds from blank tape. It keeps the number of visits as 2<sup>e</sup> &minus; c, as the deficit form does, and passes over the word once a round. In the last rounds some places of the word are visited 2<sup>19,999</sup> times, and every visit takes a step. Evaluated by <code>native_decide</code> with compiled code loaded; the program is proved right by the kernel. This is a bounded run and says nothing about later rounds.</p>
+        <p class="where"><code>still_running</code>, <code>lean/FarRun.lean</code> (<code>lean/check_far.sh</code>); <code>rounds_sound</code>, <code>tools/lean/TM/PassWord.lean</code>; <code>lean/Far.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -288,6 +288,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---/lean/check.sh
+holdouts/1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---/lean/check_far.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD--- 1000000000
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD--- 10000000000
 cd tools/py &amp;&amp; python3 -m bbtools.ctl 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD--- 5

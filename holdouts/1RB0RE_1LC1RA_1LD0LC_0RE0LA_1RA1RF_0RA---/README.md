@@ -74,6 +74,7 @@ Describe the carry as a rule on the word (which digit change happens for which t
 ```sh
 . /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---/lean/check.sh
+holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/lean/check_long.sh     # the long runs of the three machines with compiled code (90 seconds, 8 GB)
 gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA--- 1000000000
 g++ -O2 -o transcount holdouts/1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---/c/transcount.cpp && ./transcount 1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA--- 10000000000 D0
 ```
@@ -114,6 +115,13 @@ python3 holdouts/R02-clock-word/py/farend.py check 1RB0RE_1LC1RA_1LD0LC_0RE0LA_1
 python3 holdouts/R02-clock-word/py/farend.py orbit 1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA--- 600 words.txt
 python3 holdouts/R02-clock-word/py/farend.py digits words.txt
 ```
+
+## A long proved run (27 December 2026)
+
+**No halt in the first 2^126,976 steps** (more than 10^38,223), proved in Lean with `native_decide` (`runs_E`,
+[`lean/LongRun.lean`](../1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/lean/LongRun.lean) of `1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE`). The run is that of the shared table from state E, carried over
+by `runs_mirror`. The simulator behind it is proved in the kernel: a digit asks the word behind it for 2^c calls at once, and a failed count
+is turned into gaps in one go. The method is explained in the [README](../1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/README.md) of that machine. The question stays open.
 
 <!-- related machines: written by holdouts/related.py -->
 

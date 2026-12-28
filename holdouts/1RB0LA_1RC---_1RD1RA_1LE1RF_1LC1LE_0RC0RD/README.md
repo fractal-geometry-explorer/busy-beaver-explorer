@@ -102,6 +102,7 @@ of invariant that closes there (a word language with a rational potential).
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD/lean/check.sh
+holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/check_long.sh     # the long runs of the four machines with compiled code (2 minutes, 5 GB)
 ```
 
 ## The clock (21 November 2026)
@@ -120,6 +121,13 @@ This table is the table of `1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF` with the 
 - **Odds.** At a failed tick nothing nearby can halt: re-drawn stacks (0 of 400), and random word fronts of 8 or 30 cells (no 8-cell front halts at any of the first 8 failed ticks; 0 of 200 with 30 cells).
 
 Tools and the four machines together: [`../R02-clock-word/README.md`](../R02-clock-word/README.md).
+
+## A long proved run (27 December 2026)
+
+**No halt in the first 2^258,047 steps** (more than 10^77,679), proved in Lean with `native_decide` (`runs_F`,
+[`lean/LongRun.lean`](../1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/LongRun.lean) of `1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF`). The run is that of the shared table from state F of its mirror
+image, carried over to this machine. A digit of the word asks for 2^c trips of the head at once, and the program behind this is proved in the
+kernel. The method is explained in the [README](../1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/README.md) of that machine. The question stays open.
 
 <!-- related machines: written by holdouts/related.py -->
 

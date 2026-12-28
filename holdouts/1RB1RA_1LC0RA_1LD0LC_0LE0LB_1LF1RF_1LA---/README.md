@@ -370,8 +370,14 @@ start, 23,839 right), 18,189 ones.
 - right, step 970,811,908: `1^4 0 1 0 1 0 1^2 0 1 0 1^2 0 1 0 1 0 1^2 0 1 0 1^2 0 1 0 1 0^2 1 0 1 0 1^2 0 1 0 1 0 1 0^2 1 0 1^4 0 1 0 1 0 1^2 0 1 0 1^2 0 1 0 1 0 1^2 0 1 0 1^2 0 1 0 1 0^2 1 0 1 0 1^2 0 1 0 1 0 1 0 1^2 0 1^2 0 1 0 1 0 1 0 1^2 0 1^2 0 1 0 1 0 1 0^2 1 0 1^4 0 1 0 1^4 0 1 0 1 0^2 1 0 1 0 1^2 0 1 0 1 0 1 0 1^2 0 1^`
 - right, step 986,443,316: `1^4 0 1 0 1 0 1^2 0 1 0 1^2 0 1 0 1 0 1^2 0 1 0 1^2 0 1 0 1 0^2 1 0 1 0 1^2 0 1 0 1 0 1 0^2 1 0 1^4 0 1 0 1 0 1^2 0 1 0 1^2 0 1 0 1 0 1^2 0 1 0 1^2 0 1 0 1 0^2 1 0 1 0 1^2 0 1 0 1 0 1 0 1^2 0 1^2 0 1 0 1 0 1 0 1^2 0 1^2 0 1 0 1 0 1 0^2 1 0 1^4 0 1 0 1^4 0 1 0 1 0^2 1 0 1 0 1^2 0 1 0 1 0 1 0 1^2 0 1^`
 
+## The signal tidies itself (27 December 2026)
+
+A wall learns only the word of phases in which the heads arrive, and hands on a word to its right. In the run of `1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC`, which has the same core, every 19 walls or so halve the number of
+places where that word falls out of its rhythm of threes, and it consists more and more of stretches of `bbbaaabbbaaa…`. Lean proves (kernel only) that such a tidy signal moves a row of walls, however many, four cells to the left per period and changes nothing else, so the machine cannot halt while the signal is tidy (`H25733_tidy`, `holdouts/halving-cascade/lean/TidyNine.lean`). A second theorem (`holdouts/halving-cascade/lean/Charge.lean`, kernel only) sets a limit: the number of `b` less the number of `a`, modulo 3, passes every row of walls, so an irregular place that carries such a charge is never tidied away by walls. What stays open is whether the irregular places that get through can halt it. A new simulator built on this went to 2^32.2 sweeps, about 9·10^19 steps, without a halt (C++, unproved). Details: `holdouts/halving-cascade/README.md`, sections 15 and 16.
+
 ## Pages
 
+- [`pages/holdouts/halving-cascade/tidy-signal.html`](../../pages/holdouts/halving-cascade/tidy-signal.html)
 - [`pages/holdouts/1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---/explainer.html`](../../pages/holdouts/1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---/explainer.html)
 - [`pages/holdouts/1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---/proof-status.html`](../../pages/holdouts/1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---/proof-status.html)
 

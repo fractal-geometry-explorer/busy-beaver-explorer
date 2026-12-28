@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Same table as 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE (renamed, mirrored): a clock at the right end, block +2 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 3.64·10<sup>202</sup> steps, no halt. A halt can only come at a phase end. Lean (kernel): it halts exactly when the phase map of this table, shared by three holdouts, reaches a halt from state C. The run now passes 10<sup>3,130</sup> steps. By computation, the word is the count itself written in blocks, and a halt needs a running sum over the blocks to fall back to about 3; it is 920 now and grows, so the machine almost surely never halts."
+  "<b>The question is open.</b> Same table as 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE (renamed, mirrored): a clock at the right end, block +2 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 3.64·10<sup>202</sup> steps, no halt. A halt can only come at a phase end. Lean (kernel): it halts exactly when the phase map of this table, shared by three holdouts, reaches a halt from state C. Lean proves that it does not halt in the first 2<sup>126,976</sup> steps (more than 10<sup>38,223</sup>), with compiled code. A computed run followed the word itself past 10<sup>3,130</sup> steps. By computation, the word is the count itself written in blocks, and a halt needs a running sum over the blocks to fall back to about 3; it is 920 now and grows, so the machine almost surely never halts."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -42,15 +42,16 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>7</sup> steps",
-   "text": "The same run, evaluated by compiled code.",
-   "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+   "title": "No halt in the first 2<sup>126,976</sup> steps (more than 10<sup>38,223</sup>)",
+   "text": "A simulator that jumps over whole counts, with compiled code (80 seconds and 8 GB for the three machines with this table). The tape is written as gaps on one side of the head and blocks of 1s on the other. A block 2c + 1 is a digit, which goes up by calling the word behind it 2<sup>c</sup> times; when the word stops answering, the calls made so far are written as gaps, one for each binary digit 1. The jumps and the simulator are proved in the kernel; the evaluation uses <code>native_decide</code>.",
+   "where": "<code>runs_C</code>, <code>holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/lean/LongRun.lean</code>, <code>holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/lean/check_long.sh</code>; <code>exit</code>, <code>climb</code>, <code>desc_one</code>, <code>holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/lean/Tokens.lean</code>; <code>ask_ok</code>, <code>runs_of_reaches</code>, <code>holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/lean/Runs.lean</code>",
+   "hand": true
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>430</sup> steps",
-   "text": "A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code>"
+   "title": "No halt in the first 10<sup>7</sup> steps",
+   "text": "The same run, evaluated by compiled code.",
+   "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
    "level": "kernel",
@@ -158,12 +159,18 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---/lean/check.sh",
+  "holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/lean/check_long.sh     # the long runs of the three machines with compiled code (90 seconds, 8 GB)",
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB--- 20000000000 at B R 100000",
   "g++ -O2 -o transcount holdouts/1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---/c/transcount.cpp && ./transcount 1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB--- 10000000000 E0"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine writes a word of blocks of 1s whose last block grows by 2 at every record while the time between records doubles; it could only stop during rare rebuilds of the left end of the word, and none of the few seen so far did.",
   "facts": [
+   {
+    "level": "native",
+    "value": "2<sup>126,976</sup> steps",
+    "text": "No halt, proved in Lean with compiled code: a simulator that does whole counts of the word at once."
+   },
    {
     "level": "trusted",
     "value": "2&middot;10<sup>10</sup> steps",
@@ -261,6 +268,6 @@
   ]
  },
  "family": "G12 word with two counters, 1RB?RF_1RC0RA_1LD1RB_1LE0LD_?L?0LB_0RB---",
- "summary": "Same table as 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE (renamed, mirrored): a clock at the right end, block +2 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 3.64·10<sup>202</sup> steps, no halt. A halt can only come at a phase end. Lean (kernel): it halts exactly when the phase map of this table, shared by three holdouts, reaches a halt from state C. The run now passes 10<sup>3,130</sup> steps; the word is the count written in blocks, and a halt needs a running sum of block weights (now 920) to fall back to about 3.",
+ "summary": "Same table as 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE (renamed, mirrored): a clock at the right end, block +2 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 3.64·10<sup>202</sup> steps, no halt. A halt can only come at a phase end. Lean (kernel): it halts exactly when the phase map of this table, shared by three holdouts, reaches a halt from state C. The run now passes 10<sup>3,130</sup> steps; the word is the count written in blocks, and a halt needs a running sum of block weights (now 920) to fall back to about 3. Lean (native_decide): no halt in 2^126976 steps.",
  "decision": "open"
 }

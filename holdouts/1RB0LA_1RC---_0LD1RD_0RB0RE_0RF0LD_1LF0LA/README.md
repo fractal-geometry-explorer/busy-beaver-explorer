@@ -65,7 +65,15 @@ kept by every step from a non-critical configuration (`safe_step`).
 ## Status
 
 Open. Lean (`lean/Blank.lean`): the halting configurations, no halt in 10^4 steps (kernel) and 10^7 steps
-(`native_decide`). Lean (`lean/HaltIff.lean`, kernel): the machine halts iff the run reaches D>0 1. C: no halt in 10^9 steps. The pass map: trusted computation for 10^9 steps, not proved.
+(`native_decide`), and none in 10^165 steps (`lean/CountLong.lean`, `native_decide`, see below). Lean (`lean/HaltIff.lean`, kernel): the machine halts iff the run reaches D>0 1. C: no halt in 10^9 steps. The pass map: trusted computation for 10^9 steps, not proved.
+
+### No halt in 10^165 steps, in Lean (27 December 2026)
+
+`lean/Count.lean` and `lean/CountRun.lean` are the files of the neighbour `1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA` with this
+machine's table: every tape rule of the counting lemma holds here as well, with the same words and other step counts, so
+`count_max` (the counter always counts to its maximum, kernel) and the simulator that uses it as one move (`go_sound`) carry
+over unchanged. `lean/CountLong.lean` (`check_long.sh`, 4.5 minutes): 2.65 billion moves, 7.8*10^165 steps when only the
+increments of the jumps are counted.
 
 ## Later
 
@@ -328,7 +336,7 @@ counter of `n` digits reaches its maximum it records the distance to a halt: `|d
 What stays open is how each new level starts and fills: no filling may start at `J = 2`, and no odd gap may give `d = 3`. The steady part of every level is proved. No
 invariant of shape can settle the rest, since stacks of the same shape with other gap sizes do halt.
 
-### No halt in the first 400 rounds, proved in Coq (27 December 2026)
+### No halt in the first 1,500 rounds, proved in Coq (27 December 2026)
 
 `busycoq/parametric/Chain.v` (built by `busycoq/parametric/check_chain.sh` after `check_parametric.sh`, Coq 8.18.0, no
 axioms) turns `Round.round` into a checker that runs by computation. A packet is a run-length list of bits with counts
@@ -338,11 +346,11 @@ of the last gap. `chk_round` checks every side condition of `Round.Run` in N and
 proves that an accepted certificate gives `RS W -->* RS W'`. `from_blank` starts from blank tape (`ritual` writes the
 first restart with an empty packet), and `good_reach` gives the bound.
 
-`busycoq/parametric/emit_chain.py` writes the certificates from the round model of `py/round_check.py`. With 400 rounds
-(about 6 minutes) Coq proves `reaches`: **from blank tape the machine reaches, without halting, a restart whose packet
-spans more than 10^1516 cells.** The head moves one cell per step, so that is more than 10^1516 steps with no halt.
-The checking time grows about with the cube of the number of rounds (120 rounds 13 s, 400 rounds 6 minutes), and the
-bound only grows when a new level is born (600 rounds give the same 10^1516), so the next step up needs about 3,000 rounds.
+`busycoq/parametric/emit_chain.py` writes the certificates from the round model of `py/round_check.py`. With 1,500 rounds
+(about 4 minutes; 400 rounds take 17 s) Coq proves `reaches`: **from blank tape the machine reaches, without halting, a
+restart whose packet spans more than 10^5653 cells.** The head moves one cell per step, so that is more than 10^5653
+steps with no halt. The bound grows only when a new level is born (400 rounds give 10^1516, and rounds 1,500 to 3,200
+all give 10^5653).
 
 ## Pages
 
@@ -354,6 +362,7 @@ bound only grows when a new level is born (600 rounds give the same 10^1516), so
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/lean/check.sh
+holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/lean/check_long.sh   # no halt in 10^165 steps, compiled code, 5 min
 sh holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/busycoq/check.sh /path/to/busycoq      # Coq: exhaust and 31 rules, ~8 min
 python3 holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py/packets.py laws 2e7       # restart seed, descent and trail laws, ~10 s
 python3 holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py/packets.py restarts 2e7   # the packet stack at every restart

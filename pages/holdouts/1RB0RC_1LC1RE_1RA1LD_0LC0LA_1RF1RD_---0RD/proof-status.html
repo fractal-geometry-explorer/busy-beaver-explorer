@@ -90,6 +90,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="verdict">
       <p><b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 2 cells) finds no halt in the first 10<sup>15</sup> steps; the jump map in C finds no halt in the first 8.1&middot;10<sup>29</sup> steps, and the pass map in C none in the first 6.5&middot;10<sup>32</sup>, and the closed pass map in C none in the first 3.7&middot;10<sup>41</sup> (1.5&middot;10<sup>14</sup> passes).</p>
       <p><b>What Lean proves.</b> The whole frame map: 8 tape shapes, 78 cases, each proved for all sizes by a symbolic run (<code>next_sound</code>), and the cases where the map is undefined halt (<code>none_halts</code>). So the machine halts from blank tape if and only if the map, iterated from the frame the run reaches after 2 steps, reaches one of those cases (<code>halts_iff</code>). By <code>native_decide</code> the first 10<sup>8</sup> frames (about 4.5&middot;10<sup>11</sup> machine steps) do not. With whole sweeps taken as one jump (<code>lean/Jump.lean</code>), <code>native_decide</code> extends this to 1.5&middot;10<sup>14</sup> frames, and five halting rows are proved: a halt needs a zigzag to start exactly on one of them. <code>lean/Pass.lean</code> proves the whole pass from one zigzag start to the next as one affine map away from those rows, and extends the check to 3.9&middot;10<sup>15</sup> frames. <code>lean/Close.lean</code> closes the pass map: every pass near the boundary is one of 89 more affine cases or a halting row, so <b>the machine halts iff the orbit of <code>y(3, 0, 5)</code> under one total map on three numbers lands on <code>y(a, j, a/3 + 2)</code> or <code>Y(a, j, a/3 + 3)</code> with <code>a &equiv; 1 mod 3</code></b> (<code>halts_iff_row</code>). Whether it ever does is open.</p>
+      <p><b>Halting starts are rare, and that is proved.</b> Of the zigzag starts y(a, 0, 5) with a below 2<sup>1,000,000</sup>, fewer than one in 10<sup>14,000</sup> halts within 300,000 passes (Lean, kernel). The blank tape gives a = 3, and the theorem does not decide that one.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -160,6 +161,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Halting is landing on one of two lines</h3>
         <p><code>halts_iff_row</code>: the machine halts from blank tape iff the orbit of <code>y(3, 0, 5)</code> under the closed pass map reaches <code>y(a, j, r)</code> with <code>a &equiv; 1 (mod 3)</code>, <code>r = &lfloor;a/3&rfloor; + 2</code> or <code>Y(a, j, r)</code> with <code>a &equiv; 1 (mod 3)</code>, <code>r = &lfloor;a/3&rfloor; + 3</code>.</p>
         <p class="where"><code>lean/Close.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Few starts halt: fewer than 9<sup>R + 1</sup> of all a</h3>
+        <p>For every r &ge; 2, fewer than 9<sup>R + 1</sup> of all a halt from the zigzag start y(a, 0, r) within R + 1 passes of the closed map. Two starts whose passes have the same kinds stay comparable, and a halt needs r = &lfloor;a/3&rfloor; + 2 or + 3, which cannot hold in both. The blank tape gives y(3, 0, 5). This counts starts and does not decide the machine.</p>
+        <p class="where"><code>few</code>, <code>halts</code>, <code>runs</code>, <code>lean/Few.lean</code>; <code>count_all</code>, <code>tools/lean/TM/History.lean</code>; counts in <code>py/few.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -287,7 +293,8 @@ gcc -O2 -o frun holdouts/1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/c/frun.c &amp
 gcc -O3 -o prun holdouts/1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/c/prun.c &amp;&amp; ./prun check 2000000000
 python3 holdouts/1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/py/gen_pass.py ./prun holdouts/1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/lean/Pass.lean &amp;&amp; git diff --exit-code holdouts/1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/lean
 ./prun run 4000000000000 10000000000 16    # the long run (c/run_pass.txt)
-g++ -O3 -march=native -I tools/c -o hunt holdouts/1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/c/hunt.cpp &amp;&amp; echo &quot;0 95036009611036 0 216502457343130 150000000000000&quot; &gt; hunt.txt &amp;&amp; ./hunt run 1000000000000000 hunt.txt   # goes on from 1.5e14 passes</code></pre>
+g++ -O3 -march=native -I tools/c -o hunt holdouts/1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/c/hunt.cpp &amp;&amp; echo &quot;0 95036009611036 0 216502457343130 150000000000000&quot; &gt; hunt.txt &amp;&amp; ./hunt run 1000000000000000 hunt.txt   # goes on from 1.5e14 passes
+python3 holdouts/1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/py/few.py bound</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/status.json</code>; edit that file and rebuild rather than editing this page.</p>

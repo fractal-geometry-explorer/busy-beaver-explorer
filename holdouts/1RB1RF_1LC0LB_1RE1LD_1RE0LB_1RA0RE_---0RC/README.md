@@ -676,11 +676,13 @@ and trying every remainder of the unknown number of looks gives a closed list of
 computation and not a proof, the machine does not halt before the new block fills, near width 2^64,543,873,030.
 
 **The closed list is now a proof.** `second_block_runs` in [`Behind.lean`](../../tools/trio/lean/Behind.lean) (checked by the kernel, nothing compiled): from any tape of the
-form that comes after the filling, whichever of the forms stands behind the new long block, the machine does not halt before that block fills. 
-**From blank tape to that list, in Lean, with 15 computed numbers.** `blank_reaches_list` in [`Passage.lean`](../../tools/trio/lean/Passage.lean): the run from blank tape comes to a
-tape of the closed list, whatever the state of the counter, and `blank_runs`: no halt in the first 2^(2^64,543,873,018) steps. Both assume `WipeFacts`, 15 statements that say how
-many looks clear the long block in 15 widths. Each depends on 4·10^10 digits; `pow3` has computed them, Lean has not. So the whole statement rests on that computation and is
-not a complete proof. After the second long block fills nothing is known. Details:
+form that comes after the filling, whichever of the forms stands behind the new long block, the machine does not halt before that block fills.
+
+**From blank tape to that list, in Lean, with 14 computed numbers.** `blank_reaches_list` in [`Passage.lean`](../../tools/trio/lean/Passage.lean): the run from blank tape comes to a
+tape of the closed list, whatever the state of the counter, and `blank_runs`: no halt in the first 2^(2^64,543,873,018) steps. Both assume `Counts`, 14 statements that say how
+many looks clear the long block in 14 widths, 13 of them only modulo 54. Each depends on 4·10^10 digits; `pow3` has computed them, Lean has not. So the whole statement rests on that
+computation and is not a complete proof. The numbers cannot simply be dropped: with other values the machine would halt in width 64,543,873,020 (`values.py`, a model). The 7 of the
+widths 018 to 024 seem to be enough. After the second long block fills nothing is known. Details:
 [`tools/trio/`](../../tools/trio/README.md#from-blank-tape-to-the-closed-list-in-lean-27-december-2026).
 
 ## Pages

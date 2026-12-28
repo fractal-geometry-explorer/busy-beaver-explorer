@@ -58,6 +58,24 @@ start, 3,953 right), 4,922 ones.
 
 Lean proves it for this machine and for `1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA` in one theorem (`F10.long_run`, `native_decide`), by running their common map on block lengths. See
 [`F10-doubling`](../F10-doubling/README.md).
+## Few starting lists halt (27 December 2026)
+
+The run follows the list map `nxt` of `../F10-doubling/lean/Doubling.lean`, shared with `1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA`. From blank tape it comes to the record [3, 1] (the first entry is the block next to the head). One can vary
+**any one entry** of such a list, keep the others fixed, and ask how many values lead to a halt.
+
+**Lean (`F10.Few.few`, `../F10-doubling/lean/Few.lean`, kernel).** For all lists A and B of positive numbers and every R: of **all** x, fewer than **4^(R + 1)** lead
+from the record A ++ (x + 2) :: B to a halt within R + 1 halvings of a block. The machine does the same (`haltsX`, `haltsY`, `runsX`, `runsY`). For example, of
+the x below 2^1,000,000 fewer than one in 10^30,000 halts within 450,000 halvings. The real run has A = [], x = 1, B = [1].
+
+**Why few halt.** Take two starts whose halvings have the same kinds: an odd rest, an even rest of at least 2, or a rest of 0. Then the two lists always have the same length,
+and every entry of the first is at most the entry of the second (`Ord`). They never become equal, because halving a block hands the difference on to the block on its left.
+A halt needs the last halving at the wall to end with exactly one 1, so all numbers still to be halved are fixed. Both starts cannot do that. So at most one start belongs to each
+history.
+
+**Counts** (`../F10-doubling/py/few.py late`). Of the 4,096 records [x + 2, 1] with x < 2^12, 15, 68, 296 and 822 halt within 10, 100, 1,000 and 10,000 halvings.
+
+A record makes the list longer by only two 1s in total, so the bound speaks about the early part of a run with one long block. It counts starts and does not say whether x = 1 is one
+of the rare ones. The machine stays open.
 
 ## Pages
 

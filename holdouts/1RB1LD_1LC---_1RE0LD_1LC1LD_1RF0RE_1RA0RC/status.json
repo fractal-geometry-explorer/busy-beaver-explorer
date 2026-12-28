@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 24 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>Open.</b> Decoded on 9 December 2026: the head is a ray bouncing among walls (two equal neighbouring cells) in alternating tape; each wall lets it through or turns it back according to the ray's phase. The walls form a counter whose low levels are exactly periodic (2, 8, 32 sweeps) and whose high part is chaotic. Since 24 December Lean proves that the low part goes round for ever, for every tape beyond it, unless the ray is lost out there; so a halt can only come from the high part. A halt needs a zero run 000 met in the wrong phase, which can only follow a turn on 1100; the random model expects about 0.05 halts per doubling of the sweep count, so a halt is plausible but far. A hunt on 9 December reached 3.17&middot;10<sup>15</sup> steps with no halt and no new turn on 1100; the wall count grows with the sweeps, so going further costs weeks of compute."
+  "<b>Open.</b> Decoded on 9 December 2026: the head is a ray bouncing among walls (two equal neighbouring cells) in alternating tape; each wall lets it through or turns it back according to the ray's phase. The walls form a counter whose low levels are exactly periodic (2, 8, 32 sweeps) and whose high part is chaotic. Since 24 December Lean proves that the low part goes round for ever, for every tape beyond it, unless the ray is lost out there; so a halt can only come from the high part. A halt needs a zero run 000 met in the wrong phase, which can only follow a turn on 1100. The visits before a halt get rarer as the run goes on, because the walls tidy the signal that reaches the far end, so a halt is unlikely. No halt in 7.5&middot;10<sup>9</sup> sweeps, about 2&middot;10<sup>20</sup> steps (unproved program)."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -140,7 +140,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The decode reduces it to whether a turn on <code>1100</code> ever comes back in phase E, which depends on the chaotic high part. <b>Next step.</b> A halt hunt with <code>c/raysim.cpp</code> past 10<sup>15</sup> steps (cheap: hours for 10<sup>17</sup>); and the same ray picture should be tried on 1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA and 1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD.",
+   "text": "Not known. The decode reduces it to whether a turn on <code>1100</code> ever comes back in phase E, which depends on the chaotic high part. <b>Next step.</b> A bound on the irregular places of the signal that reach the far end of the tape (see the claim on the tidy signal).",
    "where": ""
   },
   {
@@ -198,6 +198,30 @@
    "where": "<code>holdouts/halving-cascade/README.md</code>, section 8; <code>tools/c/meetrun.cpp</code>, <code>stages</code>"
   },
   {
+   "level": "kernel",
+   "title": "A tidy signal cannot halt the machine",
+   "text": "The heads that come to a wall (two equal neighbouring cells) arrive in one of two phases, b or a. If they come in the order bbbaaabbbaaa&hellip;, every period moves a whole row of walls, however many and at any distances, four cells to the left and changes nothing else, and the far end of the tape grows by a fixed block. So the machine does not halt while that order lasts. It holds for walls that stand in the right phase to the signal; the signal of the run is not perfectly tidy.",
+   "where": "<code>H5380_tidy</code>, <code>holdouts/halving-cascade/lean/TidyNine.lean</code>; <code>Tidy.lean</code>; <a href=\"../halving-cascade/tidy-signal.html\">interactive page</a>"
+  },
+  {
+   "level": "kernel",
+   "title": "A charge that no row of walls can remove",
+   "text": "Count each head in phase b as 1 and each in phase a as &minus;1, modulo 3. For any row of the walls <code>11</code>, <code>00</code>, <code>1111</code> and any order of heads, this charge comes out behind the row, up to a sign and the change of the walls, as long as the walls stay apart. So an irregular place in the signal that carries a charge, such as one missing b, can never be tidied away by walls. This limits what a proof that the machine runs for ever can use.",
+   "where": "<code>charge</code>, <code>charge_comes_out</code>, <code>run_sound</code>, <code>H5380_walls</code>, <code>holdouts/halving-cascade/lean/Charge.lean</code>; section 16 of the README there"
+  },
+  {
+   "level": "trusted",
+   "title": "Walls tidy the rhythm of the signal",
+   "text": "In this run the places where the order of the heads (threes bbb or aaa) falls out of step halve about every 19 walls. In samples of the same share of the run, 25 of them came through all single walls near sweep 2<sup>20</sup>, 21 near 2<sup>24</sup> and 4 near 2<sup>28</sup>. This may be why the visits before a halt get rarer. The order of the threes among themselves does not become tidier. A measurement, not a theorem.",
+   "where": "<code>holdouts/halving-cascade/c/front.cpp</code> (<code>slips</code>), section 15 of the README there; <a href=\"../halving-cascade/tidy-signal.html\">interactive page</a>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in about 2&middot;10<sup>20</sup> steps (chain of walls)",
+   "text": "A simulator that lets one wall read the letters of millions of sweeps at once went to 7.5&middot;10<sup>9</sup> sweeps without a halt. The step count is an estimate from 3.6 steps per sweep squared.",
+   "where": "<code>holdouts/halving-cascade/c/front.cpp</code> (<code>run</code>), section 15 of the README there"
+  },
+  {
    "level": "trusted",
    "title": "Related holdouts",
    "text": "The same table as 1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.",
@@ -214,8 +238,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "10<sup>15</sup> steps",
-    "text": "No halt in the exact ray simulator <code>c/raysim.cpp</code>."
+    "value": "2&middot;10<sup>20</sup> steps",
+    "text": "No halt, in the simulator <code>holdouts/halving-cascade/c/front.cpp</code> (estimated step count)."
    },
    {
     "level": "kernel",
@@ -234,8 +258,8 @@
    },
    {
     "level": "heuristic",
-    "value": "~0.05",
-    "text": "Chance of a halt per doubling of the sweep count, in the random model."
+    "value": "about 1 in 1,000 or less",
+    "text": "Chance that it ever halts, if the visits before a halt keep getting rarer."
    }
   ],
   "presets": [
@@ -273,7 +297,7 @@
     "heading": "What a halt needs",
     "html": [
      "<p>Only B on 1 halts; B comes only from A on 0, A only from F on 0. So a halt is a rightward ray meeting <code>0001</code> with E on the first 0 (or <code>00001</code> with C). A run <code>000</code> stands ahead of a rightward ray only after the ray turned back on <code>1100</code>, which leaves <code>1000</code>; that happened 3 times in 2.5&middot;10<sup>14</sup> steps, and each time the returning ray read the cell in the safe phase C, because it retraced the first ray's phases. It can come back in E when the leftward ray between crossed 1-runs, which move one cell as it does; small wall clusters doing exactly that exist.</p>",
-     "<p><b>Random model.</b> For ordinary turns the return is in E 35% of the time; turns on <code>1100</code> come about 0.15 per doubling of the sweep count. So about 0.05 halts per doubling: likely in the end, but the median is near 10<sup>22</sup> steps. A hunt to 10<sup>17</sup> steps with the ray simulator (hours) has about a 20% chance.</p>"
+     "<p><b>How likely.</b> A model with a steady rate of turns on <code>1100</code> would make a halt certain in the end. The rate is not steady: every wall removes part of the irregular places in the signal, about half every 19 walls, and fewer and fewer reach the far end, where a halt would have to be made. <a href=\"../halving-cascade/tidy-signal.html\">Try it on an interactive page</a>. With a perfectly tidy signal a halt is impossible (proved in Lean).</p>"
     ]
    },
    {

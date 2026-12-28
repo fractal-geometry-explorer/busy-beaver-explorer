@@ -12,9 +12,9 @@
   "<p>Seen at the moments the head, in state E, reaches a new cell on the right, the tape is a row of digits: <code>1^a 0 1^(4m<sub>1</sub>+1) 0 1^(4m<sub>2</sub>+1) 0 &hellip; 1^(4m<sub>k</sub>+1) 0 1^b E&gt;0</code>, blocks of 1s one more than a multiple of four, each followed by a single 0 (and a last run of b ones, b = 1 since step 877,024,800). In the 10<sup>11</sup>-step run 73 of the 82 such moments have exactly this form. Most digits are 0 or 1. The last digit grows by one at each new right cell (its block by four ones), and the time to the next new right cell doubles; meanwhile a 1 or a 2 walks left through the 0s, one digit per record. When it reaches the left part of the tape, the head visits the left end, the digits are rewritten and a new phase starts, with a new last digit.</p>",
   "<p>At each new cell on the right in state E the tape reads <code>1^2 0</code>, then digits <code>1^(4m+1) 0</code> (most of them 0 or 1), then a last digit that grows by one at each record, then <code>0 1 E&gt;0</code>. Between two records the head runs over the list many times; the time between records doubles. The visible change from one record to the next is a disturbance that moves one digit to the left: in the current phase a single digit 1 walking left through 0s.</p>"
  ],
- "asof": "Status as of 9 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The machine can halt only from <code>B&gt; 1 0 1</code> (both directions in Lean). Its run is a clock at the right end of the tape: a block of 1s grows by four cells per tick and tick k sends the word beside it through 2<sup>k</sup> trips of the head — proved in Lean for every k and every word, whenever the 2<sup>k</sup> trips all return. Between clock phases a second clock, on the next block in, takes over; it is not yet proved. An exact accelerated run follows the machine to step 2.39·10<sup>248</sup> without a halt. A later run on an exact machine of two lists goes past step 10<sup>280</sup> without a halt."
+  "<b>The question is open.</b> Lean proves that it does not halt in the first 2<sup>258,047</sup> steps (more than 10<sup>77,679</sup>), with compiled code. The machine can halt only from <code>B&gt; 1 0 1</code> (both directions in Lean). Its run is a clock at the right end of the tape: a block of 1s grows by four cells per tick and tick k sends the word beside it through 2<sup>k</sup> trips of the head — proved in Lean for every k and every word, whenever the 2<sup>k</sup> trips all return. Between clock phases a second clock, on the next block in, takes over; it is not yet proved. An exact accelerated run follows the machine to step 2.39·10<sup>248</sup> without a halt. A later run on an exact machine of two lists goes past step 10<sup>280</sup> without a halt."
  ],
  "halting_odds": {
   "asof": "25 December 2026",
@@ -44,15 +44,23 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>7</sup> steps",
-   "text": "The same run, evaluated by compiled code.",
-   "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+   "title": "No halt in the first 2<sup>258,047</sup> steps (more than 10<sup>77,679</sup>)",
+   "text": "A program that does whole counts at once, with compiled code (80 seconds and 5 GB for the four machines with this table). The tape is read as gaps on one side of the head and blocks of 1s on the other. A block of 4d + 1 ones is a digit d, and one trip of the head over a word of digits applies a fixed map to it, so 2<sup>d</sup> trips over one digit are 2<sup>c</sup> trips over the word behind the next. When the word stops answering, the trips made so far are written as gaps, one for each binary digit 1. The map, the jumps and the program are proved in the kernel; the evaluation uses <code>native_decide</code>.",
+   "where": "<code>runs_A</code>, <code>holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/LongRun.lean</code>, <code>holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/check_long.sh</code>; <code>holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/Digits.lean</code>; <code>ask_ok</code>, <code>tools/lean/TM/DigitWord.lean</code>",
+   "hand": true
+  },
+  {
+   "level": "kernel",
+   "title": "No halt in the first 2<sup>65</sup> steps",
+   "text": "The same program, evaluated by Lean's kernel alone.",
+   "where": "<code>kernel_A</code>, <code>holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/Runs.lean</code>",
+   "hand": true
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>422</sup> steps",
-   "text": "A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code>"
+   "title": "No halt in the first 10<sup>7</sup> steps",
+   "text": "The same run, evaluated by compiled code.",
+   "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
    "level": "trusted",
@@ -214,6 +222,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/check.sh",
+  "holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/check_long.sh     # the long runs of the four machines with compiled code (2 minutes, 5 GB)",
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF 100000000000",
   "gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c && ./ctxcount 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF 1e10 F 2",
   "./tmrun 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF 30000000000 records 100000 > rec.txt && python3 holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/py/digits.py rec.txt 34"
@@ -221,6 +230,11 @@
  "explainer": {
   "lede": "Nobody knows whether it halts. Started on a blank tape, this machine runs a clock at the right end of its tape: a block of 1s grows by four cells per tick and tick k applies one map P to the word beside it 2<sup>k</sup> times. The clock is proved in Lean for every tick whose 2<sup>k</sup> trips all return; an exact accelerated run follows it to 2.39·10<sup>248</sup> steps.",
   "facts": [
+   {
+    "level": "native",
+    "value": "2<sup>258,047</sup> steps",
+    "text": "No halt, proved in Lean with compiled code: a program that does whole counts of the word at once."
+   },
    {
     "level": "kernel",
     "value": "2<sup>k</sup> trips",
@@ -329,7 +343,7 @@
    }
   ]
  },
- "summary": "A clock at the right end: at each visit the block 1^(1+4k) has grown by 4 and the word beside it has gone through 2^k applications of one map P (one trip of the head) — proved in Lean for every k whenever the 2^k trips all return, on the mirror image of the machine. Between clock phases a second clock runs one block further in. Exact accelerated run to 2.39·10<sup>248</sup> steps, no halt; halting needs B&gt; 1 0 1.",
+ "summary": "A clock at the right end: at each visit the block 1^(1+4k) has grown by 4 and the word beside it has gone through 2^k applications of one map P (one trip of the head) — proved in Lean for every k whenever the 2^k trips all return, on the mirror image of the machine. Between clock phases a second clock runs one block further in. Exact accelerated run to 2.39·10<sup>248</sup> steps, no halt; halting needs B&gt; 1 0 1. Lean (native_decide): no halt in 2^258047 steps.",
  "family": "clock and word map (block grows by 4, right end)",
  "decision": "open"
 }

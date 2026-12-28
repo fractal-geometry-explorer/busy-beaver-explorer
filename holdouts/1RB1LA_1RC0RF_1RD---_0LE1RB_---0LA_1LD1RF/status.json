@@ -10,9 +10,10 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 26 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>Open, and it probably halts in the end.</b> The tape is a short list of blocks of 1s, and one simple rule on their lengths gives the whole run. Lean proves that the machine halts exactly when a single block whose length is a power of two (at least 2) stands alone on the left of the head with something on the right. Nothing seems to protect these lengths: runs from random starts halt at about 80% of the rate the lengths alone suggest. The chance is only a few percent for each factor 10 of moves. No halt in the first 10<sup>13</sup> moves, about 5&middot;10<sup>36</sup> machine steps (estimated)."
+  "<b>Open, and it probably halts in the end.</b> The tape is a short list of blocks of 1s, and one simple rule on their lengths gives the whole run. Lean proves that the machine halts exactly when a single block whose length is a power of two (at least 2) stands alone on the left of the head with something on the right. With the exact step count of every move it proves no halt in the first 4&middot;10<sup>25</sup> steps (<code>native_decide</code>). Nothing seems to protect these lengths: runs from random starts halt at about 80% of the rate the lengths alone suggest. The chance is only a few percent for each factor 10 of moves. No halt in the first 10<sup>13</sup> moves, about 5&middot;10<sup>36</sup> machine steps (estimated).",
+  "<b>Halting starts are rare, and that is proved.</b> Take any starting lists and vary the length of one block on the left. Of the lengths below 2<sup>1,000,000</sup>, fewer than one in 10<sup>21,000</sup> halts within 400,000 moves of the map (Lean, kernel). The theorem does not decide the lists of the real run."
  ],
  "halting_odds": {
   "asof": "26 December 2026",
@@ -23,7 +24,7 @@
   "route": "hunt",
   "target": "power",
   "model": "The left half is regularly reduced to one block; the machine halts exactly when its length is then 2^k (Lean, halts_iff_mersenne). Block lengths grow in proportion to the number of moves n, and lone blocks appear after about 1 move in 60, so the expected number of halts per factor 10 of n is about 0.95/(digits of n), times 0.8 for repeated chances of the same block.",
-  "proof": "A proof of never halting would have to show that these lone blocks avoid the powers of two; random starts show no such protection.",
+  "proof": "A proof of never halting would have to show that these lone blocks avoid the powers of two; random starts show no such protection. Lean bounds the number of values of one left block that halt within n + 1 moves by 5^(n + 1) (few, lean/Few.lean); nothing is proved about the start ([2], []) of the real run.",
   "basis": "halts_iff_mersenne (kernel); expected halts per decade measured to 10^9 moves: 0.201, 0.179, 0.154, (0.384), 0.119, 0.106 from 10^3 on (in the bracketed decade one lone block of length 5 alone adds 0.25); random starts: 3112 of 20000 halted against 3739 expected, 514 against 634, 48 against 81",
   "confidence": "medium"
  },
@@ -45,12 +46,6 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
-  },
-  {
-   "level": "native",
-   "title": "No halt in the first 10<sup>12</sup> steps",
-   "text": "A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
   },
   {
    "level": "trusted",
@@ -109,6 +104,24 @@
    "where": "<code>lean/BlockMap.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The exact step count of every move",
+   "text": "Each move of the block map is a run of the machine of a known length: halving a left block of 2q + e + 1 ones takes 2q<sup>2</sup> + (2e + 9)q steps, and pouring the right half back to the left takes 1 + &Sigma;(e + 4) over its blocks. Adding the counts along the orbit from blank tape gives a run of the machine of that length (<code>runs_of_go</code>).",
+   "where": "<code>mcost</code>, <code>cost_rel</code>, <code>halveC</code>, <code>pourC</code>, <code>runs_of_go</code>, <code>lean/Cost.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 4&middot;10<sup>25</sup> steps",
+   "text": "2&middot;10<sup>9</sup> moves of the block map from blank tape, with their exact step counts added up, evaluated by compiled code: 41,583,223,558,633,825,637,555,658 steps (4.16&middot;10<sup>25</sup>), all without a halt. About 8 minutes; not part of <code>check.sh</code>.",
+   "where": "<code>no_halt_long</code>, <code>lean/Long.lean</code>, <code>lean/check_long.sh</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Few starting lists halt: fewer than 5<sup>n + 1</sup> of all lengths of a left block",
+   "text": "For every state of the block map with one number of the left list varied and all others fixed, fewer than 5<sup>n + 1</sup> of all its values halt within n + 1 moves. Two starts whose moves have the same kinds stay in order entry by entry with different left lists, and a halt needs the left list [0]. The blank tape gives ([2], []). This counts starts and does not decide the machine.",
+   "where": "<code>few</code>, <code>halts</code>, <code>runs</code>, <code>right_free</code>, <code>lean/Few.lean</code>; <code>count_all</code>, <code>tools/lean/TM/History.lean</code>; counts in <code>py/few.py</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>13</sup> moves (about 5&middot;10<sup>36</sup> steps, estimated)",
    "text": "<code>hunt/hunt.cpp</code> runs the map at about 200 million moves a second. Its state after 3,000,000,017 moves is the same as that of a slow program that uses only the plain rules. The rest of the run, to 10<sup>13</sup> moves (finished 26 December 2026), was not repeated by a second program. The map was compared with the machine cell by cell for the first 5&middot;10<sup>9</sup> steps (7,109 moves). The earlier run of 1.94&middot;10<sup>22</sup> steps ends after about 1.5&middot;10<sup>8</sup> moves.",
@@ -130,12 +143,19 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF/lean/check.sh",
+  "holdouts/1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF/lean/check_long.sh   # about 8 minutes",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF 1000000000",
-  "cd tools/py && python3 -m bbtools.ctl 1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF 6 lean H118184 > ../../holdouts/1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF/lean/EdgeCert.lean   # then add set_option maxRecDepth 100000 before the namespace"
+  "cd tools/py && python3 -m bbtools.ctl 1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF 6 lean H118184 > ../../holdouts/1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF/lean/EdgeCert.lean   # then add set_option maxRecDepth 100000 before the namespace",
+  "python3 holdouts/1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF/py/few.py bound"
  ],
  "explainer": {
   "lede": "Nobody knows. This page runs the machine in your browser and describes the structure seen in its run.",
   "facts": [
+   {
+    "level": "native",
+    "value": "4&middot;10<sup>25</sup> steps",
+    "text": "No halt, proved in Lean: 2&middot;10<sup>9</sup> moves of the block map with their exact step counts."
+   },
    {
     "level": "trusted",
     "value": "1.94&middot;10<sup>22</sup> steps",
@@ -182,6 +202,17 @@
     ]
    },
    {
+    "id": "few",
+    "eyebrow": "27 December 2026",
+    "heading": "Few starting lists lead to a halt",
+    "html": [
+     "<p>The run works on two lists of blocks, one on each side of the head. One can take any starting lists, change the length of any one block on the left, and ask how many lengths lead to a halt.</p>",
+     "<p>Take two starts whose moves have the same kinds. Both runs then always have equally many blocks, and each block of the first is at most as long as the block of the second. The left lists stay different, because a halved block hands its difference on to the block on its left. A halt needs exactly one left block of one 1. This cannot happen in both runs, so each history belongs to at most one halting start.</p>",
+     "<p>There are four kinds of moves, so there are few histories. Lean adds them up. Of the lengths below 2<sup>1,000,000</sup>, fewer than one in 10<sup>21,000</sup> halts within 400,000 moves.</p>",
+     "<p>A computer count finds that 300 of the 4,096 shortest starts halt within 1,000 moves. This counts starts. The machine itself comes from one fixed list, and no proof says that it is not one of the rare ones.</p>"
+    ]
+   },
+   {
     "id": "halting",
     "eyebrow": "Halting",
     "heading": "Where it could halt",
@@ -224,7 +255,7 @@
    }
   ]
  },
- "summary": "A short list of blocks of 1s with one simple halving rule, proved in Lean; it halts exactly when a block of length 2^k stands alone on the left. Nothing seems to protect these lengths, so it probably halts, at a chance of a few percent per factor 10 of moves. No halt in 10^13 moves (about 5*10^36 steps, estimated).",
+ "summary": "A short list of blocks of 1s with one simple halving rule, proved in Lean (with exact step counts: no halt in the first 4e25 steps); it halts exactly when a block of length 2^k stands alone on the left. Nothing seems to protect these lengths, so it probably halts, at a chance of a few percent per factor 10 of moves. No halt in 10^13 moves (about 5*10^36 steps, estimated).",
  "family": "halving list of blocks, halts at a power of two (probviously halting)",
  "decision": "open"
 }

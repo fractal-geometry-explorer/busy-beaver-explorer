@@ -36,17 +36,37 @@ inductive Seg where
   | pass (N : Nat)
   deriving Repr
 
-/-- Trailing zeros of `n` (at most `f`). -/
-def tzc : Nat → Nat → Nat
-  | 0, _ => 0
-  | f + 1, n => if n % 2 = 1 then 0 else tzc f (n / 2) + 1
+/-- Read `b` bits of `c`, lowest first: `z` zeros so far, the digits before them in `acc` (last first). -/
+def scan : Nat → Nat → Nat → List Nat → Nat × List Nat
+  | 0, _, z, acc => (z, acc)
+  | b + 1, c, z, acc => if c % 2 = 1 then scan b (c / 2) 0 (z :: acc) else scan b (c / 2) (z + 1) acc
 
-/-- The digits with time left `n` (the binary expansion of `n`, `f` digits at most). -/
-def tinv : Nat → Nat → List Nat
-  | 0, _ => []
-  | f + 1, n => if n = 0 then [] else tzc n n :: tinv f (n / 2 ^ (tzc n n + 1))
+/-- The digits with time left `n` (the binary expansion of `n`), read 48 bits at a time.  Not proved: `segStep` checks
+the time left of the result. -/
+def tinvF : Nat → Nat → Nat → List Nat → List Nat
+  | 0, _, _, acc => acc.reverse
+  | f + 1, n, z, acc =>
+    if n = 0 then acc.reverse else
+    let s := scan 48 (n % 2 ^ 48) z acc
+    tinvF f (n / 2 ^ 48) s.1 s.2
+
+def tinv (f n : Nat) : List Nat := tinvF (f + 1) n 0 []
 
 def fd (d : Nat) : Nat := 3 * d + 2
+
+/-- Cut a list after its first digits with at least `b` bits and one digit more: an advance by `M < 2^(b - 1)` changes
+only these. -/
+def cutF : Nat → List Nat → List Nat × List Nat
+  | _, [] => ([], [])
+  | b, d :: F => if b = 0 then ([d], F) else (d :: (cutF (b - (d + 1)) F).1, (cutF (b - (d + 1)) F).2)
+
+theorem cutF_append : ∀ (F : List Nat) (b : Nat), (cutF b F).1 ++ (cutF b F).2 = F
+  | [], _ => by simp [cutF]
+  | d :: F, b => by
+    unfold cutF
+    split
+    · rfl
+    · simp [cutF_append F]
 
 /-- One stretch on the prefixes.  With `top` there is nothing further out on the right of the zone, so the counter
 is evaluated exactly (`gfast`) and the pass machine may read the zone to its end. -/
@@ -54,8 +74,9 @@ def segStep (fuel : Nat) (top : Bool) : Seg → List Nat × (Nat × List Nat) �
   | .adv M, (F, x) =>
     match (if top then gfast fuel M x else gfastF fuel M x) with
     | some y =>
-      let F' := tinv (F.length + sig F) (T F - M)
-      if M ≤ T F ∧ T F' + M = T F ∧ sig F' = sig F then some (F', y) else none
+      let (F₁, F₂) := cutF (M.log2 + 2) F
+      let F' := tinv (F₁.length + sig F₁) (T F₁ - M)
+      if M ≤ T F₁ ∧ T F' + M = T F₁ ∧ sig F' = sig F₁ then some (F' ++ F₂, y) else none
     | none => none
   | .pass N, (F, (l, Z)) =>
     match subsF top fuel N (F.map fd) l Z with
@@ -88,7 +109,9 @@ theorem segStep_sound (fuel : Nat) (top : Bool) (g : Seg) (F F' : List Nat) (x y
         · rename_i hc
           simp only [Option.some.injEq, Prod.mk.injEq] at h
           obtain ⟨rfl, rfl⟩ := h
-          exact advance_frame fuel M q F _ X x y' R (by omega) hc.2.2 e
+          have := advance_frame fuel M q (cutF (M.log2 + 2) F).1 _ ((cutF (M.log2 + 2) F).2 ++ X) x y' R (by omega) hc.2.2 e
+          rw [← List.append_assoc, cutF_append, ← List.append_assoc] at this
+          exact this
         · simp at h
     | true =>
       obtain rfl := ht rfl
@@ -103,8 +126,13 @@ theorem segStep_sound (fuel : Nat) (top : Bool) (g : Seg) (F F' : List Nat) (x y
           simp only [Option.some.injEq, Prod.mk.injEq] at h
           obtain ⟨rfl, rfl⟩ := h
           simp only [List.append_nil]
-          exact advance_to M q q (F ++ X) (_ ++ X) x y' (by rw [T_append, T_append, hc.2.2]; omega)
-            (by rw [mass_append, mass_append, hc.2.2]) (gfast_sound fuel M x y' e)
+          have := advance_to M q q ((cutF (M.log2 + 2) F).1 ++ ((cutF (M.log2 + 2) F).2 ++ X))
+            (tinv ((cutF (M.log2 + 2) F).1.length + sig (cutF (M.log2 + 2) F).1) (T (cutF (M.log2 + 2) F).1 - M) ++
+              ((cutF (M.log2 + 2) F).2 ++ X)) x y'
+            (by rw [T_append, T_append (cutF (M.log2 + 2) F).1, hc.2.2]; omega)
+            (by rw [mass_append, mass_append q (cutF (M.log2 + 2) F).1, hc.2.2]) (gfast_sound fuel M x y' e)
+          rw [← List.append_assoc, cutF_append, ← List.append_assoc] at this
+          exact this
         · simp at h
   | pass N =>
     obtain ⟨l, Z⟩ := x
@@ -255,7 +283,7 @@ theorem finish (fuel : Nat) (top : Bool) (segs : List Seg) (k c m₁ r₁ m' : N
     (hj : ((czb L').1, (czb L').2 ++ R) = cz m₁ r₁) (hr1 : 1 ≤ r₁) (hr2 : r₁ ≤ 2 ^ m₁)
     (hV1 : 2 ^ m' ≤ 2 ^ (m₁ + 1) - r₁ + (T F' + 2 ^ sig F' * (2 ^ (k - c) - 1)))
     (hV2 : 2 ^ (m₁ + 1) - r₁ + (T F' + 2 ^ sig F' * (2 ^ (k - c) - 1)) < 2 ^ (m' + 1)) :
-    ∃ n, steps n (enc (k + 1) [] x₀.1 (x₀.2 ++ R)) =
+    ∃ n, T F' + 2 ^ sig F' * (2 ^ (k - c) - 1) ≤ n ∧ steps n (enc (k + 1) [] x₀.1 (x₀.2 ++ R)) =
       some (rcfg (sig F' + (k - c)) m' (2 ^ (m' + 1) - (2 ^ (m₁ + 1) - r₁ + (T F' + 2 ^ sig F' * (2 ^ (k - c) - 1))))) := by
   obtain ⟨n₁, h₁⟩ := startT_sound _ _ e1 k R
   obtain ⟨n₂, h₂⟩ := runT_sound fuel top segs k c F' R x₁ y hc ht e2
@@ -265,17 +293,25 @@ theorem finish (fuel : Nat) (top : Bool) (segs : List Seg) (k c m₁ r₁ m' : N
   have hT : T (F' ++ List.replicate (k - c) 0) = T F' + 2 ^ sig F' * (2 ^ (k - c) - 1) := by
     rw [T_append, T_replicate']
   have hg := giter_cz (T F' + 2 ^ sig F' * (2 ^ (k - c) - 1)) m₁ r₁ m' hr1 hr2 hV1 hV2
-  obtain ⟨n₃, h₃⟩ := collapse _ 1 (F' ++ List.replicate (k - c) 0) _ _ hT hg
+  obtain ⟨n₃, hn, h₃⟩ := collapse_long _ 1 (F' ++ List.replicate (k - c) 0) _ _ hT hg
   rw [mass_append, sig_replicate] at h₃
-  refine ⟨n₁ + n₂ + n₃, ?_⟩
+  refine ⟨n₁ + n₂ + n₃, by omega, ?_⟩
   unfold rcfg
   refine steps_seq trans (steps_seq trans h₁ h₂) ?_
   rw [show sig F' + (k - c) + 1 = 1 + sig F' + (k - c) by omega]
   exact h₃
 
-/-- **The rebuild map is sound**: from a rebuild state, the run reaches the rebuild state `rstep` computes. -/
-theorem rstep_sound (fuel : Nat) (hh : Hint) (k m r k' m' r' : Nat) (h : rstep fuel hh k m r = some (k', m', r')) :
-    ∃ n, steps n (rcfg k m r) = some (rcfg k' m' r') := by
+theorem half_le (s K : Nat) (h : 1 ≤ K) : 2 ^ (s + K - 1) ≤ 2 ^ s * (2 ^ K - 1) := by
+  rw [show s + K - 1 = s + (K - 1) by omega, Nat.pow_add]
+  apply Nat.mul_le_mul_left
+  have h1 : 2 ^ K = 2 * 2 ^ (K - 1) := by rw [← Nat.pow_succ']; congr 1; omega
+  have := Nat.two_pow_pos (K - 1)
+  omega
+
+/-- **The rebuild map is sound**: from a rebuild state, the run reaches the rebuild state `rstep` computes, and it
+takes at least `2^(k' - 1)` steps when the transient leaves a digit of the list alone. -/
+theorem rstep_long (fuel : Nat) (hh : Hint) (k m r k' m' r' : Nat) (h : rstep fuel hh k m r = some (k', m', r')) :
+    ∃ n, (hh.c < k → 2 ^ (k' - 1) ≤ n) ∧ steps n (rcfg k m r) = some (rcfg k' m' r') := by
   unfold rstep at h
   split at h
   case isFalse => simp at h
@@ -317,10 +353,10 @@ theorem rstep_sound (fuel : Nat) (hh : Hint) (k m r k' m' r' : Nat) (h : rstep f
     have hcut : cz hh.p r = ((czb (bits hh.p r)).1, (czb (bits hh.p r)).2 ++ []) := by simp [cz]
     have hj : ((czb (decode y)).1, (czb (decode y)).2 ++ []) = cz (decode y).length (valB (decode y)) := by
       simp [cz, bits_valB]
-    obtain ⟨n, hn⟩ := finish fuel _ hh.segs k hh.c _ _ hh.m' _ x₁ y F' [] (decode y) hck
+    obtain ⟨n, hl, hn⟩ := finish fuel _ hh.segs k hh.c _ _ hh.m' _ x₁ y F' [] (decode y) hck
       (fun _ => rfl) e1 e2 hy1 hj hv1
       (by omega) hV.1 hV.2
-    refine ⟨n, ?_⟩
+    refine ⟨n, fun hc => Nat.le_trans (half_le _ _ (by omega)) (Nat.le_trans (Nat.le_add_left _ _) hl), ?_⟩
     unfold rcfg
     rw [hcut]
     exact hn
@@ -347,13 +383,17 @@ theorem rstep_sound (fuel : Nat) (hh : Hint) (k m r k' m' r' : Nat) (h : rstep f
       generalize a * 2 * H = P at this ⊢
       generalize a * 2 * b = Q at this ⊢
       omega
-    obtain ⟨n, hn⟩ := finish fuel _ hh.segs k hh.c _ _ hh.m' _ x₁ y F' _ (decode y) hck
+    obtain ⟨n, hl, hn⟩ := finish fuel _ hh.segs k hh.c _ _ hh.m' _ x₁ y F' _ (decode y) hck
       (fun ht => absurd (of_decide_eq_true ht) htop) e1 e2 hy1 hjoin
       (by omega) hr₂ hV.1 hV.2
-    refine ⟨n, ?_⟩
+    refine ⟨n, fun hc => Nat.le_trans (half_le _ _ (by omega)) (Nat.le_trans (Nat.le_add_left _ _) hl), ?_⟩
     unfold rcfg
     rw [hcut]
     exact hn
+
+theorem rstep_sound (fuel : Nat) (hh : Hint) (k m r k' m' r' : Nat) (h : rstep fuel hh k m r = some (k', m', r')) :
+    ∃ n, steps n (rcfg k m r) = some (rcfg k' m' r') :=
+  (rstep_long fuel hh k m r k' m' r' h).imp fun _ h => h.2
 
 /-- Rebuild after rebuild. -/
 def rrun (fuel : Nat) : List Hint → Nat × Nat × Nat → Option (Nat × Nat × Nat)

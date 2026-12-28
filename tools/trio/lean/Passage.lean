@@ -1,4 +1,4 @@
-import OpenRun
+import Lead
 
 /-!
 # From the blank tape to the closed list
@@ -11,8 +11,9 @@ there the forms of `Behind.lean`.
 * `blank_reaches_list`: the run from the blank tape comes to a tape of `Form4`;
 * `blank_runs`: it does not halt in its first `2 ^ 2 ^ 64543873018` steps.
 
-Both have one hypothesis, `WipeFacts`: 15 statements about numbers, each saying how many looks clear a block of 4·10^10 digits. The
-kernel cannot work them out (a number takes 8 GB); `tools/trio/wipes15.py` does, with `pow3`. They are a hypothesis, not an axiom.
+Both have one hypothesis, `Counts`: 14 statements about how many looks clear a block of 4·10^10 digits, 13 of them only modulo 54. The
+kernel cannot work them out (a number takes 8 GB); `tools/trio/wipes.py` does, with `pow3`. They are a hypothesis, not an axiom. How many
+visits such a wipe sends on is not assumed: the leading digits decide it (`Lead.lean`).
 -/
 
 set_option exponentiation.threshold 5000
@@ -24,7 +25,7 @@ open TM
 
 /-! ## The twelve widths in which the counter breaks -/
 
-/-- What is put in for one width: `2^k` modulo 2187, the looks and the glider of the wipe, and the quotients of the block's visits by `3^M`
+/-- What is put in for one width: `2^k` modulo 2187, the looks of the wipe modulo 54, the visits it sends on, and the quotients of the block's visits by `3^M`
 before and after it. -/
 structure WD where
   ρ : Nat
@@ -33,8 +34,8 @@ structure WD where
   q0 : Nat
   q : Nat
 
-def Cond (M k : Nat) (d : WD) : Prop := 2 ^ k % 2187 = d.ρ ∧ 8 ≤ d.ρ ∧ wc M (shown M k) = (d.c, d.e) ∧
-  Fr (3 ^ M) (2 ^ k) d.q0 ∧ Fr (3 ^ M) (2 ^ (k + 1)) d.q ∧ 1000 * d.c + 100000 ≤ 2 ^ k ∧ d.c ≤ 53000000000
+def Cond (M k : Nat) (d : WD) : Prop := 2 ^ k % 2187 = d.ρ ∧ 8 ≤ d.ρ ∧ (wc M (shown M k)).1 % 54 = d.c ∧ (wc M (shown M k)).2 = d.e ∧
+  Fr (3 ^ M) (2 ^ k) d.q0 ∧ Fr (3 ^ M) (2 ^ (k + 1)) d.q ∧ 2000 * M + 100000 ≤ 2 ^ k
 
 def Good (M : Nat) : Nat → List WD → Prop
   | _, [] => True
@@ -43,7 +44,7 @@ def Good (M : Nat) : Nat → List WD → Prop
 /-- What the word becomes. -/
 def words : List WD → List Bool → Option (List Bool)
   | [], w => some w
-  | d :: l, w => match stepC w d.e ((8 * (ev d.ρ).2.1 + 53999999936 - d.c) % 54) d.q with
+  | d :: l, w => match stepC w d.e ((8 * (ev d.ρ).2.1 + 476 - d.c) % 54) d.q with
     | none => none
     | some (w2, j) => if 12 ≤ j ∧ j ≤ 36 then words l w2 else none
 
@@ -53,7 +54,8 @@ theorem words_ok {M : Nat} (l : List WD) : ∀ {k : Nat} {w w' : List Bool} {R :
   | nil => intro k w w' R _ _ h hR; simp only [words, Option.some.injEq] at h; subst h; exact ⟨R, hR, .refl _ _⟩
   | cons d l ih =>
     intro k w w' R hk hg h hR
-    obtain ⟨⟨g1, g2, g3, g4, g5, g6, g7⟩, hg'⟩ := hg
+    obtain ⟨⟨g1, g2, g3, g3', g4, g5, g6⟩, hg'⟩ := hg
+    have g7 := looks_le M (shown M k)
     unfold words at h
     split at h
     · cases h
@@ -63,48 +65,58 @@ theorem words_ok {M : Nat} (l : List WD) : ∀ {k : Nat} {w w' : List Bool} {R :
       have g8 : d.ρ < 2187 := by rw [← g1]; exact Nat.mod_lt _ (by decide)
       generalize hev : ev d.ρ = t at hs
       obtain ⟨l1, b1, c1⟩ := t
-      obtain ⟨R1, p1, z1⟩ := pass_step (u := 2 ^ k / 2187) hR (arith_div g1) ⟨g2, g8⟩ hev g3 g4 g5 g6 (by clear hev; simp only; omega) hs hj.1 hj.2
+      have g9 : (8 * (324 * (2 ^ k / 2187) + b1 - 8) - (wc M (shown M k)).1) % 54 = (8 * b1 + 476 - d.c) % 54 := by clear hev hs; omega
+      have g10 : wc M (shown M k) = ((wc M (shown M k)).1, d.e) := Prod.ext_iff.mpr ⟨rfl, g3'⟩
+      obtain ⟨R1, p1, z1⟩ := pass_step (u := 2 ^ k / 2187) hR (arith_div g1) ⟨g2, g8⟩ hev g10 g4 g5
+        (by omega) g9 hs hj.1 hj.2
       obtain ⟨R2, p2, z2⟩ := ih (by omega) hg' h p1
       have e : k + 1 + l.length = k + (d :: l).length := by rw [List.length_cons]; omega
       rw [e] at p2 z2
       exact ⟨R2, p2, (reach3 (by omega) z1).trans z2⟩
     · cases h
 
-def data : List WD := [⟨1475, 40722620030, 5, 0, 0⟩, ⟨763, 40722950250, 0, 0, 0⟩, ⟨1526, 40722875459, 0, 0, 0⟩,
-  ⟨865, 40722864527, 0, 0, 0⟩, ⟨1730, 40722624420, 1, 0, 0⟩, ⟨1273, 40722686723, 1, 0, 0⟩, ⟨359, 40722777346, 5, 0, 0⟩,
-  ⟨718, 40722849598, 0, 0, 0⟩, ⟨1436, 40722652962, 1, 0, 1⟩, ⟨685, 40722542656, 1, 1, 2⟩, ⟨1370, 40722604008, 2, 2, 5⟩,
-  ⟨553, 40722775703, 0, 5, 10⟩]
+def data : List WD := [⟨1475, 8, 5, 0, 0⟩, ⟨763, 18, 0, 0, 0⟩, ⟨1526, 17, 0, 0, 0⟩,
+  ⟨865, 47, 0, 0, 0⟩, ⟨1730, 24, 1, 0, 0⟩, ⟨1273, 11, 1, 0, 0⟩, ⟨359, 22, 5, 0, 0⟩,
+  ⟨718, 22, 0, 0, 0⟩, ⟨1436, 0, 1, 0, 1⟩, ⟨685, 16, 1, 1, 2⟩, ⟨1370, 24, 2, 2, 5⟩,
+  ⟨553, 53, 0, 5, 10⟩]
 
 /-- **The state of the counter does not matter**: all nine come to the same word. -/
 theorem words_data : A5.all (fun w => words data w == some w23) = true := by decide +kernel
 
 /-! ## The numbers -/
 
-/-- What only a computation on all digits of the long block can tell: how many looks clear it in 15 widths, and what goes on behind it.
-An entry `(M, k, c, e)` says that the number `shown M k` in a block of `M` digits is cleared by `c` looks, which send on `e` visits. -/
-def wipeData : List (Nat × Nat × Nat × Nat) := [
-  (40722649898, 64543873011, 40722620030, 5), (40722649898, 64543873012, 40722950250, 0), (40722649898, 64543873013, 40722875459, 0),
-  (40722649898, 64543873014, 40722864527, 0), (40722649898, 64543873015, 40722624420, 1), (40722649898, 64543873016, 40722686723, 1),
-  (40722649898, 64543873017, 40722777346, 5), (40722649898, 64543873018, 40722849598, 0), (40722649898, 64543873019, 40722652962, 1),
-  (40722649898, 64543873020, 40722542656, 1), (40722649898, 64543873021, 40722604008, 2), (40722649898, 64543873022, 40722775703, 0),
-  (40722649898, 64543873023, 40722721870, 0), (40722649897, 64543873024, 40722828117, 1), (40722649897, 64543873027, 40722461460, 0)]
+/-- What only a computation on all digits of the long block can tell, for 14 widths. An entry `(M, k, n, r)` says that the number of looks
+that clear `shown M k` in a block of `M` digits is `r` modulo `n`. One entry is the whole number, for it is less than `10^11`. -/
+def countData : List (Nat × Nat × Nat × Nat) := [
+  (40722649898, 64543873011, 54, 8), (40722649898, 64543873012, 54, 18), (40722649898, 64543873013, 54, 17),
+  (40722649898, 64543873014, 54, 47), (40722649898, 64543873015, 54, 24), (40722649898, 64543873016, 54, 11),
+  (40722649898, 64543873017, 54, 22), (40722649898, 64543873018, 54, 22), (40722649898, 64543873019, 54, 0),
+  (40722649898, 64543873020, 54, 16), (40722649898, 64543873021, 54, 24), (40722649898, 64543873022, 54, 53),
+  (40722649898, 64543873023, 100000000000, 40722721870), (40722649897, 64543873024, 54, 33)]
 
-def WipeFacts : Prop := ∀ t ∈ wipeData, wc t.1 (shown t.1 t.2.1) = t.2.2
+def Counts : Prop := ∀ t ∈ countData, (wc t.1 (shown t.1 t.2.1)).1 % t.2.2.1 = t.2.2.2
 
 /-- The same with `m = 40722649897` and `k = 64543873011` left open, so that nothing tries to compute the powers. -/
 def Facts (m k : Nat) : Prop :=
-  wc (m + 1) (shown (m + 1) k) = (40722620030, 5) ∧ wc (m + 1) (shown (m + 1) (k + 1)) = (40722950250, 0) ∧
-  wc (m + 1) (shown (m + 1) (k + 2)) = (40722875459, 0) ∧ wc (m + 1) (shown (m + 1) (k + 3)) = (40722864527, 0) ∧
-  wc (m + 1) (shown (m + 1) (k + 4)) = (40722624420, 1) ∧ wc (m + 1) (shown (m + 1) (k + 5)) = (40722686723, 1) ∧
-  wc (m + 1) (shown (m + 1) (k + 6)) = (40722777346, 5) ∧ wc (m + 1) (shown (m + 1) (k + 7)) = (40722849598, 0) ∧
-  wc (m + 1) (shown (m + 1) (k + 8)) = (40722652962, 1) ∧ wc (m + 1) (shown (m + 1) (k + 9)) = (40722542656, 1) ∧
-  wc (m + 1) (shown (m + 1) (k + 10)) = (40722604008, 2) ∧ wc (m + 1) (shown (m + 1) (k + 11)) = (40722775703, 0) ∧
-  wc (m + 1) (shown (m + 1) (k + 12)) = (40722721870, 0) ∧ wc m (shown m (k + 13)) = (40722828117, 1) ∧
-  wc m (shown m (k + 16)) = (40722461460, 0)
+  (wc (m + 1) (shown (m + 1) (k + 0))).1 % 54 = 8 ∧
+  (wc (m + 1) (shown (m + 1) (k + 1))).1 % 54 = 18 ∧
+  (wc (m + 1) (shown (m + 1) (k + 2))).1 % 54 = 17 ∧
+  (wc (m + 1) (shown (m + 1) (k + 3))).1 % 54 = 47 ∧
+  (wc (m + 1) (shown (m + 1) (k + 4))).1 % 54 = 24 ∧
+  (wc (m + 1) (shown (m + 1) (k + 5))).1 % 54 = 11 ∧
+  (wc (m + 1) (shown (m + 1) (k + 6))).1 % 54 = 22 ∧
+  (wc (m + 1) (shown (m + 1) (k + 7))).1 % 54 = 22 ∧
+  (wc (m + 1) (shown (m + 1) (k + 8))).1 % 54 = 0 ∧
+  (wc (m + 1) (shown (m + 1) (k + 9))).1 % 54 = 16 ∧
+  (wc (m + 1) (shown (m + 1) (k + 10))).1 % 54 = 24 ∧
+  (wc (m + 1) (shown (m + 1) (k + 11))).1 % 54 = 53 ∧
+  (wc (m + 1) (shown (m + 1) (k + 12))).1 % 100000000000 = 40722721870 ∧
+  (wc m (shown m (k + 13))).1 % 54 = 33
 
 /-- What is needed of the sizes and residues of the powers. -/
 structure Nums (m k Z : Nat) : Prop where
   big : 10 ^ 30 ≤ Z
+  size : 47 ≤ m ∧ m ≤ 49000000000
   pow : 2 ^ k = 2 ^ 94 * Z
   lo : 1059519655430480975061165334069 * Z ≤ 3 ^ m
   hi : 3 ^ m ≤ 1059519655430480975062226480533 * Z
@@ -141,32 +153,97 @@ theorem Nums.fr3 {m k Z : Nat} (h : Nums m k Z) (i q : Nat)
   rw [e, pow3_succ, ← Nat.mul_assoc 32, ← Nat.mul_assoc 81, ← Nat.mul_assoc 81, ← Nat.mul_assoc (81 * q), ← Nat.mul_assoc (81 * (q + 1))]
   exact ⟨by omega, by omega⟩
 
+/-- The leading digits of the number of a width, from the bounds on `3^m`: `tops` of the highest `b` of them decides what is sent on. -/
+theorem Nums.lead {m k Z : Nat} (h : Nums m k Z) (g : Nat) (hg : g ≤ 47) (hm : g ≤ m) (i Q b e : Nat)
+    (hc : (81 * Q * 1059519655430480975062226480533 + 1 ≤ 32 * 2 ^ (94 + i) * 3 ^ g ∧
+      32 * 2 ^ (94 + i) * 3 ^ g + 1 ≤ 81 * (Q + 1) * 1059519655430480975061165334069) ∧ tops b (Q % 3 ^ b) e = true) :
+    (wc (m - g + b) (shown (m - g + b) (k + i))).2 = e := by
+  obtain ⟨⟨h1, h2⟩, h3⟩ := hc
+  have e2 : 2 ^ (k + i) = 2 ^ (94 + i) * Z := by rw [Nat.pow_add, h.pow, Nat.pow_add 2 94]; ac_rfl
+  have e3 : 3 ^ m = 3 ^ g * 3 ^ (m - g) := by rw [← Nat.pow_add]; congr 1; omega
+  have F : Fr (3 ^ (m - g)) (2 ^ (k + i)) Q := by
+    have lo := h.lo
+    have hi := h.hi
+    have hz : 4000 * 3 ^ g ≤ Z := Nat.le_trans (Nat.mul_le_mul_left 4000 (Nat.pow_le_pow_right (by decide) hg)) (Nat.le_trans (by decide) h.big)
+    rw [e3] at lo hi
+    unfold Fr
+    rw [e2, ← Nat.mul_assoc 32]
+    exact lead_arith h1 h2 lo hi hz
+  have hk : 4 ≤ 2 ^ (k + i) := by
+    rw [e2]
+    have : 1 * Z ≤ 2 ^ (94 + i) * Z := Nat.mul_le_mul_right _ (Nat.pow_pos (by decide))
+    have : 4 ≤ Z := Nat.le_trans (by decide) h.big
+    omega
+  obtain ⟨hl, _⟩ := looks_bounds (k + i)
+  obtain ⟨f1, f2, f3, f4⟩ := fr_low hk F hl
+  have hp := pow3_pos (m - g)
+  have ed : (low (k + i) + 8 * (W3 (vst (2 ^ (k + i + 1)))).length) / 3 ^ (m - g) = Q := by
+    rw [Nat.div_eq_iff hp]
+    omega
+  refine glider_of (t := Q % 3 ^ b) (Nat.mod_lt _ (pow3_pos _)) ?_ h3
+  rw [shown, Nat.pow_add 3 (m - g) b, Nat.mod_mul_right_div_self, ed]
+
 theorem res_next {k r : Nat} (h : 2 ^ k % 2187 = r) (i : Nat) {s : Nat} (hs : r * 2 ^ i % 2187 = s) : 2 ^ (k + i) % 2187 = s := by
   rw [Nat.pow_add, Nat.mul_mod, h, ← hs, Nat.mul_mod_mod]
 
+/-- `lead` for blocks of `m + 1` digits. -/
+theorem Nums.lead1 {m k Z : Nat} (h : Nums m k Z) (g : Nat) (hg : g ≤ 47) (i Q e : Nat)
+    (hc : (81 * Q * 1059519655430480975062226480533 + 1 ≤ 32 * 2 ^ (94 + i) * 3 ^ g ∧
+      32 * 2 ^ (94 + i) * 3 ^ g + 1 ≤ 81 * (Q + 1) * 1059519655430480975061165334069) ∧ tops (g + 1) (Q % 3 ^ (g + 1)) e = true) :
+    (wc (m + 1) (shown (m + 1) (k + i))).2 = e := by
+  have hm := h.size.1
+  have := h.lead g hg (by omega) i Q (g + 1) e hc
+  rwa [(by omega : m - g + (g + 1) = m + 1)] at this
+
+theorem Nums.lead0 {m k Z : Nat} (h : Nums m k Z) (g : Nat) (hg : g ≤ 47) (i Q e : Nat)
+    (hc : (81 * Q * 1059519655430480975062226480533 + 1 ≤ 32 * 2 ^ (94 + i) * 3 ^ g ∧
+      32 * 2 ^ (94 + i) * 3 ^ g + 1 ≤ 81 * (Q + 1) * 1059519655430480975061165334069) ∧ tops g (Q % 3 ^ g) e = true) :
+    (wc m (shown m (k + i))).2 = e := by
+  have hm := h.size.1
+  have := h.lead g hg (by omega) i Q g e hc
+  rwa [(by omega : m - g + g = m)] at this
+
+theorem Nums.room {m k Z : Nat} (h : Nums m k Z) (i : Nat) : 1000000000100000 ≤ 2 ^ (k + i) := by
+  have h1 : 2 ^ k ≤ 2 ^ (k + i) := Nat.pow_le_pow_right (by decide) (by omega)
+  have h2 : 1 * Z ≤ 2 ^ k := by rw [h.pow]; exact Nat.mul_le_mul_right _ (by decide)
+  exact Nat.le_trans (Nat.le_trans (by decide) h.big) (Nat.le_trans (by omega) h1)
+
+theorem Nums.digits {m k Z : Nat} (h : Nums m k Z) : m ≤ 49000000000 := h.size.2
+
 theorem Nums.good {m k Z : Nat} (h : Nums m k Z) (f : Facts m k) : Good (m + 1) k data := by
   obtain ⟨f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, -⟩ := f
-  have hb : ∀ i c, c ≤ 53000000000 → 1000 * c + 100000 ≤ 2 ^ (k + i) := by
-    intro i c hc
-    have h1 : 2 ^ k ≤ 2 ^ (k + i) := Nat.pow_le_pow_right (by decide) (by omega)
-    have h2 : 1 * Z ≤ 2 ^ k := by rw [h.pow]; exact Nat.mul_le_mul_right _ (by decide)
-    have h3 : 54000000100000 ≤ Z := Nat.le_trans (by decide) h.big
+  have hb : ∀ i, 2000 * (m + 1) + 100000 ≤ 2 ^ (k + i) := by
+    intro i
+    have h1 := h.room i
+    have h2 := h.digits
     omega
   have hf : ∀ i q, 81 * q * 3 * 1059519655430480975062226480533 + 1 ≤ 32 * 2 ^ (94 + i) ∧
       32 * 2 ^ (94 + i) + 1 ≤ 81 * (q + 1) * 3 * 1059519655430480975061165334069 → Fr (3 ^ (m + 1)) (2 ^ (k + i)) q :=
     fun i q hh => h.fr3 i q hh.1 hh.2
-  exact ⟨⟨res_next h.r1 0 (by decide), by decide, f1, hf 0 _ (by decide), hf 1 _ (by decide), hb 0 _ (by decide), by decide⟩,
-    ⟨res_next h.r1 1 (by decide), by decide, f2, hf 1 _ (by decide), hf 2 _ (by decide), hb 1 _ (by decide), by decide⟩,
-    ⟨res_next h.r1 2 (by decide), by decide, f3, hf 2 _ (by decide), hf 3 _ (by decide), hb 2 _ (by decide), by decide⟩,
-    ⟨res_next h.r1 3 (by decide), by decide, f4, hf 3 _ (by decide), hf 4 _ (by decide), hb 3 _ (by decide), by decide⟩,
-    ⟨res_next h.r1 4 (by decide), by decide, f5, hf 4 _ (by decide), hf 5 _ (by decide), hb 4 _ (by decide), by decide⟩,
-    ⟨res_next h.r1 5 (by decide), by decide, f6, hf 5 _ (by decide), hf 6 _ (by decide), hb 5 _ (by decide), by decide⟩,
-    ⟨res_next h.r1 6 (by decide), by decide, f7, hf 6 _ (by decide), hf 7 _ (by decide), hb 6 _ (by decide), by decide⟩,
-    ⟨res_next h.r1 7 (by decide), by decide, f8, hf 7 _ (by decide), hf 8 _ (by decide), hb 7 _ (by decide), by decide⟩,
-    ⟨res_next h.r1 8 (by decide), by decide, f9, hf 8 _ (by decide), hf 9 _ (by decide), hb 8 _ (by decide), by decide⟩,
-    ⟨res_next h.r1 9 (by decide), by decide, f10, hf 9 _ (by decide), hf 10 _ (by decide), hb 9 _ (by decide), by decide⟩,
-    ⟨res_next h.r1 10 (by decide), by decide, f11, hf 10 _ (by decide), hf 11 _ (by decide), hb 10 _ (by decide), by decide⟩,
-    ⟨res_next h.r1 11 (by decide), by decide, f12, hf 11 _ (by decide), hf 12 _ (by decide), hb 11 _ (by decide), by decide⟩, trivial⟩
+  exact ⟨⟨res_next h.r1 0 (by decide), by decide, f1, h.lead1 35 (by decide) 0 369504259562898 _ (by decide +kernel),
+      hf 0 _ (by decide), hf 1 _ (by decide), hb 0⟩,
+    ⟨res_next h.r1 1 (by decide), by decide, f2, h.lead1 35 (by decide) 1 739008519125796 _ (by decide +kernel),
+      hf 1 _ (by decide), hf 2 _ (by decide), hb 1⟩,
+    ⟨res_next h.r1 2 (by decide), by decide, f3, h.lead1 35 (by decide) 2 1478017038251593 _ (by decide +kernel),
+      hf 2 _ (by decide), hf 3 _ (by decide), hb 2⟩,
+    ⟨res_next h.r1 3 (by decide), by decide, f4, h.lead1 35 (by decide) 3 2956034076503187 _ (by decide +kernel),
+      hf 3 _ (by decide), hf 4 _ (by decide), hb 3⟩,
+    ⟨res_next h.r1 4 (by decide), by decide, f5, h.lead1 35 (by decide) 4 5912068153006375 _ (by decide +kernel),
+      hf 4 _ (by decide), hf 5 _ (by decide), hb 4⟩,
+    ⟨res_next h.r1 5 (by decide), by decide, f6, h.lead1 45 (by decide) 5 698203424733746963903 _ (by decide +kernel),
+      hf 5 _ (by decide), hf 6 _ (by decide), hb 5⟩,
+    ⟨res_next h.r1 6 (by decide), by decide, f7, h.lead1 35 (by decide) 6 23648272612025503 _ (by decide +kernel),
+      hf 6 _ (by decide), hf 7 _ (by decide), hb 6⟩,
+    ⟨res_next h.r1 7 (by decide), by decide, f8, h.lead1 35 (by decide) 7 47296545224051006 _ (by decide +kernel),
+      hf 7 _ (by decide), hf 8 _ (by decide), hb 7⟩,
+    ⟨res_next h.r1 8 (by decide), by decide, f9, h.lead1 35 (by decide) 8 94593090448102012 _ (by decide +kernel),
+      hf 8 _ (by decide), hf 9 _ (by decide), hb 8⟩,
+    ⟨res_next h.r1 9 (by decide), by decide, f10, h.lead1 35 (by decide) 9 189186180896204024 _ (by decide +kernel),
+      hf 9 _ (by decide), hf 10 _ (by decide), hb 9⟩,
+    ⟨res_next h.r1 10 (by decide), by decide, f11, h.lead1 35 (by decide) 10 378372361792408048 _ (by decide +kernel),
+      hf 10 _ (by decide), hf 11 _ (by decide), hb 10⟩,
+    ⟨res_next h.r1 11 (by decide), by decide, f12, h.lead1 35 (by decide) 11 756744723584816096 _ (by decide +kernel),
+      hf 11 _ (by decide), hf 12 _ (by decide), hb 11⟩, trivial⟩
 
 /-! ## From width 13 to the filling, and through it -/
 
@@ -199,16 +276,32 @@ theorem through {m k Z : Nat} (h : Nums m k Z) (f : Facts m k) (hk : 100 * m + 1
   have hw' := List.all_eq_true.mp words_data w hw
   rw [beq_iff_eq] at hw'
   obtain ⟨R1, p1, r1⟩ := words_ok data h7 (h.good f) hw' hR
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, f1, f2, f3⟩ := f
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, f1, f2⟩ := f
   have hbig : 10 ^ 40 ≤ 2 ^ (k + 12) := by
     rw [Nat.pow_add, h.pow]
     exact Nat.le_trans (by decide) (Nat.mul_le_mul_right (2 ^ 12) (Nat.mul_le_mul_left (2 ^ 94) h.big))
   have hdiv := Nat.div_add_mod (2 ^ (k + 12)) (3 ^ 66)
   rw [h.r2, (by decide : 3 ^ 66 = 30903154382632612361920641803529)] at hdiv
-  obtain ⟨R2, p2, r2⟩ := pass24 (k := k + 12) p1 hdiv.symm f1 f2 (h.fr3 12 10 (by decide) (by decide)) (h.fr3 13 20 (by decide) (by decide))
+  have hs := h.digits
+  have hc : (wc (m + 1) (shown (m + 1) (k + 12))).1 = 40722721870 := by
+    have := looks_le (m + 1) (shown (m + 1) (k + 12))
+    omega
+  have e13 : wc m (shown m (k + 13)) = ((wc m (shown m (k + 13))).1, 1) :=
+    Prod.ext_iff.mpr ⟨rfl, h.lead0 35 (by decide) 13 3026978894339264386 1 (by decide +kernel)⟩
+  have e16 : wc m (shown m (k + 16)) = ((wc m (shown m (k + 16))).1, 0) :=
+    Prod.ext_iff.mpr ⟨rfl, h.lead0 35 (by decide) 16 24215831154714115092 0 (by decide +kernel)⟩
+  have s16 : 1000 * (wc m (shown m (k + 16))).1 + 100000 ≤ 2 ^ (k + 16) := by
+    have := looks_le m (shown m (k + 16)); have := h.room 16; omega
+  obtain ⟨R2, p2, r2⟩ := pass24 (k := k + 12) p1 hdiv.symm
+    (Prod.ext_iff.mpr ⟨hc, h.lead1 35 (by decide) 12 1513489447169632193 _ (by decide +kernel)⟩)
+    e13 f2
+    (Nat.le_trans (looks_le _ _) (Nat.le_trans (by omega : _ ≤ 200000000000) (by decide)))
+    (h.fr3 12 10 (by decide) (by decide)) (h.fr3 13 20 (by decide) (by decide))
     (h.fr 13 60 (by decide) (by decide)) (h.fr 14 121 (by decide) (by decide)) hbig hk2
   obtain ⟨a, D, R3, a1, a2, a3, a4, p3, r3⟩ := pass26 (k := k + 12) (by omega) hk (Nat.le_trans (by decide) hbig) p2
-    (res_next h.r1 16 (by decide)) f3 (h.fr 16 484 (by decide) (by decide)) (h.fr 17 968 (by decide) (by decide))
+    (res_next h.r1 16 (by decide)) e16
+    s16
+    (h.fr 16 484 (by decide) (by decide)) (h.fr 17 968 (by decide) (by decide))
   exact ⟨a, D, R3, a1, a2, a3, a4, p3, (r1.trans r2).trans r3⟩
 
 theorem nums_ok {m k s : Nat} (hm : m = 40722649897) (hk : k = 64543873011) (hs : s = 64543872917) : Nums m k (2 ^ s) := by
@@ -216,16 +309,30 @@ theorem nums_ok {m k s : Nat} (hm : m = 40722649897) (hk : k = 64543873011) (hs 
     subst hm; subst hs; decide +kernel
   have h := enc_ok 36 (n := m) (by subst hm; decide)
   rw [e] at h
-  refine ⟨?_, by rw [← Nat.pow_add]; congr 1; omega, h.1, h.2, ?_, ?_⟩
+  refine ⟨?_, by subst hm; decide, by rw [← Nat.pow_add]; congr 1; omega, h.1, h.2, ?_, ?_⟩
   · exact Nat.le_trans (by decide : 10 ^ 30 ≤ 2 ^ 100) (Nat.pow_le_pow_right (by decide) (by omega))
   · rw [← pm_ok 36 (by subst hk; decide)]; subst hk; decide +kernel
   · rw [← pm_ok 36 (by subst hk; decide)]; subst hk; decide +kernel
 
-theorem facts_of (h : WipeFacts) {m k : Nat} (hm : m = 40722649897) (hk : k = 64543873011) : Facts m k := by
-  subst hm; subst hk
-  unfold WipeFacts wipeData at h
-  simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true] at h
-  exact h
+theorem Counts.pick (h : Counts) {M k n r m' k' : Nat} (ht : (M, k, n, r) ∈ countData) (hm : m' = M) (hk : k' = k) :
+    (wc m' (shown m' k')).1 % n = r := by
+  subst hm; subst hk; exact h _ ht
+
+theorem facts_of (h : Counts) {m k : Nat} (hm : m = 40722649897) (hk : k = 64543873011) : Facts m k :=
+  ⟨h.pick (M := 40722649898) (k := 64543873011) (by decide) (by omega) (by omega),
+    h.pick (M := 40722649898) (k := 64543873012) (by decide) (by omega) (by omega),
+    h.pick (M := 40722649898) (k := 64543873013) (by decide) (by omega) (by omega),
+    h.pick (M := 40722649898) (k := 64543873014) (by decide) (by omega) (by omega),
+    h.pick (M := 40722649898) (k := 64543873015) (by decide) (by omega) (by omega),
+    h.pick (M := 40722649898) (k := 64543873016) (by decide) (by omega) (by omega),
+    h.pick (M := 40722649898) (k := 64543873017) (by decide) (by omega) (by omega),
+    h.pick (M := 40722649898) (k := 64543873018) (by decide) (by omega) (by omega),
+    h.pick (M := 40722649898) (k := 64543873019) (by decide) (by omega) (by omega),
+    h.pick (M := 40722649898) (k := 64543873020) (by decide) (by omega) (by omega),
+    h.pick (M := 40722649898) (k := 64543873021) (by decide) (by omega) (by omega),
+    h.pick (M := 40722649898) (k := 64543873022) (by decide) (by omega) (by omega),
+    h.pick (M := 40722649898) (k := 64543873023) (by decide) (by omega) (by omega),
+    h.pick (M := 40722649897) (k := 64543873024) (by decide) (by omega) (by omega)⟩
 
 /-- With `m = 40722649897` and `k = 64543873011`: from the blank tape to the closed list, and on to width `2^(k+7)`. -/
 theorem passage {m k s : Nat} (hm : m = 40722649897) (hk : k = 64543873011) (hs : s = 64543872917) (f : Facts m k) :
@@ -268,7 +375,7 @@ theorem passage {m k s : Nat} (hm : m = 40722649897) (hk : k = 64543873011) (hs 
   exact ⟨a, D, R, 31860224 + n, R', 31860224 + n', a1, a2, a3, a4, h2, steps_seq trans start13 e1, h3,
     add_steps b1 (by decide), steps_seq trans start13 e2⟩
 
-theorem reaches_list (h : WipeFacts) {m A B C : Nat} (hm : m = 40722649897) (hA : A = 64543873023) (hB : B = 64543873022)
+theorem reaches_list (h : Counts) {m A B C : Nat} (hm : m = 40722649897) (hA : A = 64543873023) (hB : B = 64543873022)
     (hC : C = 64543873018) :
     (∃ a D R n, 64543873027 ≤ a ∧ a ≤ 64543873029 ∧ 2 ^ A ≤ 16 * D ∧ Form4 m D (2 ^ B) a R ∧
       steps n (blankCfg .A) = some ⟨counter a 0, front3 a R, .A⟩) ∧
@@ -282,21 +389,21 @@ theorem reaches_list (h : WipeFacts) {m A B C : Nat} (hm : m = 40722649897) (hA 
   exact ⟨⟨a, D, R, n, by rw [hk] at h1; exact h1, by rw [hk] at h2; exact h2, h3, h5, h6⟩, n', _, h8, h9⟩
 
 /-- **The run of `1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC` from the blank tape comes to the closed list**, at one of the widths
-64,543,873,027 to 029, if the 15 wipes of `wipeData` are as stated: `(011)^6`, 40,722,649,897 digits, `(011)^6`, a second long block of
+64,543,873,027 to 029, if the 14 counts of `countData` are as stated: `(011)^6`, 40,722,649,897 digits, `(011)^6`, a second long block of
 `D ≥ 2^64543873019` digits, and behind it one of the forms of `Behind`. -/
-theorem blank_reaches_list (h : WipeFacts) : ∃ a D R n, 64543873027 ≤ a ∧ a ≤ 64543873029 ∧ 2 ^ 64543873023 ≤ 16 * D ∧
+theorem blank_reaches_list (h : Counts) : ∃ a D R n, 64543873027 ≤ a ∧ a ≤ 64543873029 ∧ 2 ^ 64543873023 ≤ 16 * D ∧
     Form4 40722649897 D (2 ^ 64543873022) a R ∧ steps n (blankCfg .A) = some ⟨counter a 0, front3 a R, .A⟩ :=
   (reaches_list h rfl rfl rfl rfl).1
 
 /-- **Then it does not halt in its first `2 ^ 2 ^ 64543873018` steps.** -/
-theorem blank_runs (h : WipeFacts) (t : Nat) (ht : t ≤ 2 ^ 2 ^ 64543873018) : steps t (blankCfg .A) ≠ none :=
+theorem blank_runs (h : Counts) (t : Nat) (ht : t ≤ 2 ^ 2 ^ 64543873018) : steps t (blankCfg .A) ≠ none :=
   let ⟨_, _, _, hn, e⟩ := reaches_list h rfl rfl rfl rfl
   no_halt_before e hn t ht
 
-/-! ## The 15 wipes in plain numbers
+/-! ## The 14 wipes in plain numbers
 
 `shown M k` is `(32 · 2^k + B) / 81`, an exact quotient, cut to its lowest `M` digits, where `B` depends only on `2^k` modulo 2187.
-`tools/trio/wipes15.py` puts these numbers to `pow3`. -/
+`tools/trio/wipes.py` puts these numbers to `pow3`. -/
 
 /-- `B` as a sum and what is taken off it. -/
 def plus (ρ : Nat) : Nat := 648 * (W3 ((4 * ρ - 2 * f (2 * ρ % 27)) % 81)).length
@@ -320,8 +427,8 @@ theorem shown_eq {M k ρ : Nat} (h : 2 ^ k % 2187 = ρ) (hρ : 8 ≤ ρ) :
   rw [e4]
   exact ⟨Nat.dvd_mul_right _ _, by rw [Nat.mul_div_cancel_left _ (by decide)]; rfl⟩
 
-/-- `B` for the 15 entries of `wipeData`, in their order. -/
-theorem wipe_offsets : ([1475, 763, 1526, 865, 1730, 1273, 359, 718, 1436, 685, 1370, 553, 1106, 25, 200].map fun ρ => (plus ρ : Int) - minus ρ) =
-    [2048, 208, 2360, 2776, -280, 2032, 176, -296, 2000, 112, 224, 448, 2192, 496, 80] := by decide +kernel
+/-- `B` for the 14 entries of `countData`, in their order. -/
+theorem wipe_offsets : ([1475, 763, 1526, 865, 1730, 1273, 359, 718, 1436, 685, 1370, 553, 1106, 25].map fun ρ => (plus ρ : Int) - minus ρ) =
+    [2048, 208, 2360, 2776, -280, 2032, 176, -296, 2000, 112, 224, 448, 2192, 496] := by decide +kernel
 
 end Trio

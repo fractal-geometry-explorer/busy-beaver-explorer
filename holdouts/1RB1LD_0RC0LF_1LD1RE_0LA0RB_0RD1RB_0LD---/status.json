@@ -73,9 +73,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>99</sup> steps",
-   "text": "A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code>"
+   "title": "No halt in the first 10<sup>6,020</sup> steps (40,000 rounds)",
+   "text": "The word program is run in Lean for 40,000 rounds from blank tape. It keeps the number of visits as 2<sup>e</sup> &minus; c, as the deficit form does, and passes over the word once a round. In the last rounds some places of the word are visited 2<sup>19,999</sup> times, and every visit takes a step. Evaluated by <code>native_decide</code> with compiled code loaded; the program is proved right by the kernel. This is a bounded run and says nothing about later rounds.",
+   "where": "<code>still_running</code>, <code>lean/FarRun.lean</code> (<code>lean/check_far.sh</code>); <code>rounds_sound</code>, <code>tools/lean/TM/PassWord.lean</code>; <code>lean/Far.lean</code>"
   },
   {
    "level": "kernel",
@@ -219,6 +219,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---/lean/check.sh",
+  "holdouts/1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---/lean/check_far.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD--- 1000000000",
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD--- 10000000000",
   "cd tools/py && python3 -m bbtools.ctl 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD--- 5",
@@ -235,6 +236,11 @@
  "explainer": {
   "lede": "Nobody knows. This machine is a small rewriting system: blocks <code>000</code>/<code>100</code> that act as binary digits and blocks <code>1010</code> that double the visits passing through. Three sister machines with the same four rules are proved to halt in round 161,211 on the block <code>1011</code>; this one rewrites that block and runs on. Proved: a visit can meet <code>1011</code> or the halting block <code>111</code> only at the right end of the word, from two cells before the place where the previous round's visits stopped.",
   "facts": [
+   {
+    "level": "native",
+    "value": "10<sup>6,020</sup> steps",
+    "text": "No halt, proved in Lean: 40,000 rounds of the word program (compiled evaluation)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>710</sup> steps",

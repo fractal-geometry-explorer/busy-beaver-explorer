@@ -48,9 +48,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>13</sup> steps",
-   "text": "A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+   "title": "No halt in the first 10<sup>7000</sup> steps",
+   "text": "A simulator of the block-list rule that makes many visits in one move, on runs of equal blocks with lengths of any size: the target eats its neighbour, or a whole run of equal blocks, for as long as the fuel lasts. Each kind of move is proved for every block list, with a lower bound on its steps. 51 million moves, 3 minutes of compiled code. It says nothing about later steps.",
+   "where": "<code>blank_runs_long</code>, <code>lean/FuelLong.lean</code>; <code>bites</code>, <code>drains</code>, <code>eats</code>, <code>fronts</code>, <code>mv_sound</code>, <code>run_sound</code>, <code>lean/FuelRun.lean</code>; checked by <code>lean/check_long.sh</code>"
   },
   {
    "level": "trusted",
@@ -152,6 +152,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE/lean/check.sh",
+  "holdouts/1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE/lean/check_long.sh   # 10^7000 steps, compiled code, 3 min",
   "cd holdouts/1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE/py",
   "python3 blocks.py random 20000 && python3 blocks.py run 20000 && python3 blocks.py lean 100000",
   "python3 fastrun.py check 60000 && python3 fastrun.py far 1000 300",
@@ -173,9 +174,9 @@
     "text": "If the rule never fails from [1], the machine never halts (Lean)."
    },
    {
-    "level": "trusted",
-    "value": "10<sup>4000</sup> steps",
-    "text": "No halt in an exact accelerated run of the rule."
+    "level": "native",
+    "value": "10<sup>7000</sup> steps",
+    "text": "No halt, proved in Lean: a run of the rule that makes many visits in one move."
    },
    {
     "level": "trusted",

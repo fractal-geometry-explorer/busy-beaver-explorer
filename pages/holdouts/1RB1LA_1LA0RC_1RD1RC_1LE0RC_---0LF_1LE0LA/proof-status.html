@@ -90,6 +90,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="verdict">
       <p><b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>31</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 2 cells) finds no halt in the first 10<sup>15</sup> steps.</p>
       <p>Lean proves that this machine halts from blank tape if and only if <a href="../1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/explainer.html"><code>1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA</code></a> does (<code>F10.halts_iff</code>): both reduce to the same map on lists of block lengths, so the two holdouts are one open question, and halting of both is reduced in Lean to a question about that map.</p>
+      <p><b>Halting starts are rare, and that is proved.</b> Take any starting list of blocks and vary the length of one block. Of the lengths below 2<sup>1,000,000</sup>, fewer than one in 10<sup>30,000</sup> halts within 450,000 halvings (Lean, kernel). The theorem does not decide the list of the real run.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -134,6 +135,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Halts if and only if 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA halts</h3>
         <p><a href="../1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/explainer.html"><code>1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA</code></a> and this machine follow one map on lists of block lengths (<code>F10.nxt</code>): <a href="../1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/explainer.html"><code>1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA</code></a> writes every block of 1s twice as long (1 &#8614; 11). Every step of the map is proved to be a run of each machine, for every list, and each machine halts from blank tape exactly when the map, iterated from the record list [3, 1], reaches a frame where it is undefined (<code>haltsX_iff</code>, <code>haltsY_iff</code>). So the two holdouts are one question. Kernel only, no <code>native_decide</code>.</p>
         <p class="where"><code>F10.halts_iff</code>, <code>holdouts/F10-doubling/lean/Doubling.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Few starting lists halt: fewer than 4<sup>R + 1</sup> of all lengths of a block</h3>
+        <p>For every record list with one entry varied and the others fixed, fewer than 4<sup>R + 1</sup> of all its values lead to a halt within R + 1 halvings. Two starts whose halvings have the same kinds stay in order entry by entry and never become equal, and a halt fixes all the numbers still to be halved. The blank tape gives the record [3, 1]. This counts starts and does not decide the machine.</p>
+        <p class="where"><code>F10.Few.few</code>, <code>haltsX</code>, <code>haltsY</code>, <code>runsX</code>, <code>runsY</code>, <code>holdouts/F10-doubling/lean/Few.lean</code>; <code>count_all</code>, <code>tools/lean/TM/History.lean</code>; counts in <code>holdouts/F10-doubling/py/few.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -217,7 +223,8 @@ gcc -O2 -o mrun holdouts/1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/c/mrun.c &amp
 g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA 2 1000000000000000 run.ck 300    # 30 minutes
 holdouts/F10-doubling/lean/check.sh    # F10.halts_iff, the doubled pair halts together
 node holdouts/F10-doubling/py/check_layers.js    # the explainer&#x27;s four-layer panel against both machines and listmap.py
-holdouts/F10-doubling/lean/check_long.sh    # F10.long_run, 10^31 steps for both machines, 16 minutes on 4 cores</code></pre>
+holdouts/F10-doubling/lean/check_long.sh    # F10.long_run, 10^31 steps for both machines, 16 minutes on 4 cores
+python3 holdouts/F10-doubling/py/few.py bound</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/status.json</code>; edit that file and rebuild rather than editing this page.</p>

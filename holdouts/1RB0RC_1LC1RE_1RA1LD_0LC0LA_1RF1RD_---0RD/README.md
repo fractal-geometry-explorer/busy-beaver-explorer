@@ -405,6 +405,24 @@ count frames and steps. Checks: from y(3, 0, 5) it gives the state of `crun lean
 At 0.24 expected hits per tenfold of passes, a week of one core is now worth about 0.1 expected hits (0.03 with `crun`). About 3.5 hits were expected
 by 1.5·10^14 passes and none came, so the estimate may be too high.
 
+## Few starts halt (27 December 2026)
+
+The run from blank tape comes to the zigzag start y(3, 0, 5) of the closed pass map. One can start at y(a, 0, 5) for any a ≥ 3, or at y(a, 0, r) for any r ≥ 2,
+and ask how many a lead to a halt.
+
+**Lean (`few`, `lean/Few.lean`, kernel).** For every r ≥ 2 and every R: of **all** a ≥ 3, fewer than **9^(R + 1)** halt from y(a, 0, r) within R + 1 passes. The
+machine does the same (`halts`, `runs`). For example, of the a below 2^1,000,000 fewer than one in 10^14,000 halts within 300,000 passes.
+
+**Why few halt.** Call two starts of the same letter comparable if one of them has at most the a, at most the j and at least the r of the other. Two comparable
+starts whose passes have the same kind stay comparable (`ord_step`). Eight kinds are enough for the 33 rows of the map on these starts (`RowY`, `RowYY`). A halt
+needs a = 3q + 1 and r = q + 2 (or q + 3), so r would have to grow with a. Two different comparable starts cannot both halt. So at most one start belongs to
+each history.
+
+**Counts** (`py/few.py late`). Of the 4,096 smallest a with r = 5, 15, 86, 531 and 1,306 halt within 10, 100, 1,000 and 10,000 passes.
+
+A pass makes the tape longer by only a few cells, so the bound speaks about the early part of a run from a large a. It fits the estimate above that a halt is
+expected in the long run. It counts starts and does not say whether a = 3 is one of the rare ones. The machine stays open.
+
 ## Halting copies against merging copies (27 November)
 
 The same test as for [1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE](../1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/README.md)

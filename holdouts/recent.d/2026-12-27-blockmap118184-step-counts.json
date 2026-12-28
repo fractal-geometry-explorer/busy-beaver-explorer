@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB1LA_1RC0RF: no halt in 4·10^25 steps, proved",
+ "text": "Lean already proved that 1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF halts exactly when its block map stops, but its proved run was only 10^7 steps. Every move of the map now has an exact step count in Lean, and 2·10^9 moves from blank tape add up to 41,583,223,558,633,825,637,555,658 steps with no halt. The machine stays open; trusted runs of the map go further (10^13 moves).",
+ "rests": "Lean, native_decide (compiled evaluation of 2·10^9 moves)",
+ "machines": [
+  "1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF"
+ ]
+}

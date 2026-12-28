@@ -327,10 +327,60 @@ What stays open is the arithmetic statement: that `next` never returns `none`. I
 timers additive (they only add and subtract), so the question is about how the timers of neighbouring digits compare.
 The irregular lead after overflows (`WINDOWS.md`) shows that the start values are not a simple pattern.
 
+## Where the timer map could get stuck (27 December 2026)
+
+`py/timer_far.py` runs the map of the previous section with lazy timers (as `py/accel3.py`: digit j from the top has the timer
+A_j - 4^j E - floor(V/4^(K-j)) with a constant A_j, so a bulk is one addition and an overflow at `01` is O(1)). It gives the same
+states as `py/keymap.py` (`check 40000` prints the fingerprint of `keymap.py run 40000`) and is about 100 times faster.
+
+**The map does not get stuck in 600,000 events: sweeps up to about 10^55024, steps about 10^110000, 91,392 digits** (20 minutes;
+memory is the limit, since the timers take about K^2 bits). After the first few hundred events only the overflow at `01` and
+the four fusions occur. There is one T3 at the top (event 27,966), and the last top merge and the last overflow at another end word come before event 2,830.
+
+*How close it comes.* At a fusion of digit p the map needs every lower digit i to have room for the five visits,
+N_i ≥ 5·4^(p-1-i) + 3. The log4 margin min_i log4((N_i - 3)/(5·4^(p-1-i))) over the 84,786 fusions with p > 0 in the first 300,000
+events (`timer_far.py margins`):
+
+* The digit that limits the margin is *old* (its timer is at least 4^(K-3)) in 72,976 fusions. Then the margin is at
+  least (K - p) - 3.2. So only fusions within three digits of the top are at risk. There are five of them: events 22, 60, 381, 5,643
+  and 27,966 (K - p = 3, 2, 3, 4, 2), with margins 2.30, **0.06**, 1.75, 2.63 and 0.61 (the last is the T3 at the top near
+  10^5142 steps). These margins do not grow.
+* In the other 11,810 the limiting digit is *young*: it was made by a lead reset a few events earlier, and its timer is one of a
+  short list of values that recur exactly along the whole run (3, 4, 192, 564, 6,784, 94,985, 101,780, 108,576, 1,548,868, ...,
+  most first made between events 447 and 535). Then p is small and the margin is at least 1.44 (event 87); after event 5,643 it is
+  at least 2.86.
+
+*Neighbouring run-out moments.* A digit's run-out moment, in overflows, never changes while it lives (T2 removes a
+digit and leaves the others' moments; T0 and T3 move one; T1, T3 and overflows add a digit at the bottom). For each digit u,
+let g_u be the gap from its run-out moment to the first lower digit that runs out after it, in periods of u. A fusion of u
+needs g_u ≥ 5. Over all digits present at events 1,000 to 60,000, the smallest g is 26.8. The same values 29.4 and 66.4
+come back at many positions (`timer_far.py gaps`).
+
+*The top.* The run-out moments of the highest digits are frozen constants. After event 60,000 the top digit runs out at
+overflow 14.20 million, the next at 22.25 and 38.48 million (`timer_far.py top`). That is about 26 million events away, with
+about 4 million digits, well beyond an exact run (the timers alone would take about 2·10^12 bits). Until then every event is a
+fusion of a digit that is not within three of the top, or an overflow.
+
+**What an invariant has to say.** Two statements would together keep the map from getting stuck. Neither is proved.
+
+1. *Young digits stay low.* A digit with a timer from a recent lead reset never sits below a fusion of a digit more than
+   about log4 of its timer above it. This is a statement about the low part of the counter, which runs through the same
+   small catalogue of patterns over and over: the 100,000 events up to sweeps 10^9168 fall into 1,085 distinct event words between
+   overflows, and 16,756 + 12,278 + 6,436 of the 53,765 cycles are just nothing, one T2 at digit 0, or one T2 at digit 1.
+2. *Deep fusions find old digits.* When one of the three highest internal digits runs out, the digits below have timers of at
+   least 5·4^(K-3-i)·(1 + small). The margins seen there (0.06, 1.75, 2.63, 0.61) are not growing, so no simple monotone
+   inequality between neighbouring timers can work. Each deep fusion depends on the lead value n0 at the latest overflows,
+   and the next one is about 14 million overflows away.
+
+So a proof would need a description of the low part that predicts its state at the frozen moments when the top digits run
+out, without simulating the 4^K sweeps in between. The halting tapes of `lean/Perturbed.lean` show that such a description
+must use the actual values.
+
 ## Files
 
 - `lean/Fusion.lean`, `lean/Timers.lean`, `lean/KeyMap.lean`: the run as one map on timer states (`not_halts_of_keymap`);
-  `py/keymap.py`: the same map (`check E` against `accel2.py`, `run K`).
+  `py/keymap.py`: the same map (`check E` against `accel2.py`, `run K`); `py/timer_far.py`: the map with lazy timers, and the
+  margins, gaps and top run-out moments (`check K`, `margins K`, `gaps K...`, `top K...`).
 - `lean/Fast.lean`, `lean/FastSound.lean`: the program for many sweeps at once and its proof; `lean/Far.lean`: the run past
   3·10^100000 steps (`lean/check_big.sh`, not part of `check.sh`); `lean/CostRules.lean` (generated by `py/costrules.py`).
 
@@ -359,7 +409,7 @@ the kernel, in 10,000,000 by `native_decide`. Lean (`lean/Rules.lean`, kernel): 
 tapes of the counter form with short timers halt, so the tape shape alone does not decide the question. Lean
 (`lean/Model.lean`, kernel): a halt needs the 34-rule chunk model to get stuck (`halts_imp_stuck`); Python
 (`py/model.py`): it does not get stuck up to 10^300 steps. Lean (`lean/KeyMap.lean`, kernel): a halt needs the
-timer map `next` to get stuck (`not_halts_of_keymap`); Python (`py/keymap.py`): it does not up to about 10^13194 steps.
+timer map `next` to get stuck (`not_halts_of_keymap`); Python (`py/timer_far.py`): it does not in 600,000 events, about 10^110000 steps.
 
 ## Halts together with `1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD` (5 December 2026)
 
@@ -385,4 +435,6 @@ python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/model.py lean | di
 python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/gaps.py 3000
 python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/keymap.py check 300   # the timer map against accel2.py
 python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/keymap.py run 20000   # about 40 seconds
+python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/timer_far.py check 20000   # same fingerprint, under a second
+python3 holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/timer_far.py margins 300000   # about 4 minutes
 ```

@@ -139,6 +139,7 @@ to the word, where the halting context `B> 1 0 1` would have to appear, and a la
 ```sh
 . /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/check.sh
+holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/check_long.sh     # the long runs of the four machines with compiled code (2 minutes, 5 GB)
 gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF 100000000000
 gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c && ./ctxcount 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF 1e10 F 2
 ```
@@ -164,6 +165,22 @@ Tools and the four machines together: [`../R02-clock-word/README.md`](../R02-clo
 | `1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---` | B | `startB_halts_iff` |
 
 All four runs keep their words in L1 (`../R02-clock-word/automata/README.md`) as far as they were followed, but the two lemmas named there, which would have settled all four, are false (last section).
+
+## A long proved run (27 December 2026)
+
+**No halt in the first 2^258,047 steps** (more than 10^77,679) for each of the four machines with this table, proved in Lean with
+`native_decide` (`lean/LongRun.lean`, 80 seconds and 5 GB for all four). The kernel alone gives 2^65 steps (`lean/Runs.lean`).
+
+- `lean/Digits.lean` (kernel) reads the mirrored tape as gaps on the left of the head and blocks of 1s on its right. Away from the ends of the
+  two lists its rules are the token rules of [`1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA`](../1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA/README.md), a different table.
+- So both tables share one proved program, `tools/lean/TM/DigitWord.lean`. A block `1^(4d+1)` is a digit d. One trip of the head over a word of
+  digits applies a fixed map, and 2^d trips over `d (c+1) s` are 2^c trips over s. The digit next to the head climbs over a gap at once, if the
+  word behind it makes the trips it asks for.
+- `ask n s` in that file answers n trips over a word s, or says after how many the word fails and in what frame. When a trip fails inside
+  a digit, the rest of it is run on the spot. The trips are never counted one by one (`ask_ok`).
+
+The runs take 58 to 63 laps, a lap being one stay away from the blank left end. The question stays open: this is a bound, not a proof that
+the machine never halts.
 
 <!-- related machines: written by holdouts/related.py -->
 

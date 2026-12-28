@@ -379,8 +379,14 @@ Started in state C (not A), this machine's table follows the run of [`1RB0LF_1RC
 So rules proved for one run can be reused for the other. The two starts differ, and the runs did not meet in 5·10^8 steps, so this does not
 tie the two halting questions. All pairs of this kind: [`two-starts`](../two-starts/README.md).
 
+## The signal tidies itself (27 December 2026)
+
+A wall learns only the word of phases in which the heads arrive, and hands on a word to its right. In the run of `1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC`, which has the same core, every 19 walls or so halve the number of
+places where that word falls out of its rhythm of threes, and it consists more and more of stretches of `bbbaaabbbaaa…`. Lean proves (kernel only) that such a tidy signal moves a row of walls, however many, four cells to the left per period and changes nothing else, so the machine cannot halt while the signal is tidy (`H144929_tidy`, `holdouts/halving-cascade/lean/TidyNine.lean`). A second theorem (`holdouts/halving-cascade/lean/Charge.lean`, kernel only) sets a limit: the number of `b` less the number of `a`, modulo 3, passes every row of walls, so an irregular place that carries such a charge is never tidied away by walls. What stays open is whether the irregular places that get through can halt it. A new simulator built on this went to 2^30 sweeps, about 4·10^18 steps, without a halt (C++, unproved). Details: `holdouts/halving-cascade/README.md`, sections 15 and 16.
+
 ## Pages
 
+- [`pages/holdouts/halving-cascade/tidy-signal.html`](../../pages/holdouts/halving-cascade/tidy-signal.html)
 - [`pages/holdouts/1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA/explainer.html`](../../pages/holdouts/1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA/explainer.html)
 - [`pages/holdouts/1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA/proof-status.html`](../../pages/holdouts/1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA/proof-status.html)
 

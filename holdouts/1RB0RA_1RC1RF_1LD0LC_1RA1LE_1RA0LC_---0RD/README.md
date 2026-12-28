@@ -614,6 +614,11 @@ one level up within 700 widths, the rest not yet). But fillings of other lengths
 outcome; it depends on low digits of 2^k that are not known. Details:
 [`tools/trio/`](../../tools/trio/README.md#the-filling-again-with-a-model-of-the-joints-27-december-2026).
 
+**No unknown number was found that halts it at the filling.** With the real leading digits, only the count of looks modulo 54 is unknown in each width. `tools/trio/values.py` tried every
+remainder, from 6 widths before the filling to 7 after: 38,124 tapes, no halt. In 864 of them a short block forms behind the full one. What becomes of those is not known, so
+the question stays open. This is a search on a model, not a proof. Details:
+[`tools/trio/`](../../tools/trio/README.md#which-numbers-would-make-a-filling-halt-27-december-2026).
+
 ## Pages
 
 - [`pages/holdouts/1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD/explainer.html`](../../pages/holdouts/1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD/explainer.html)

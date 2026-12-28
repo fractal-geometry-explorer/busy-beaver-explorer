@@ -366,6 +366,14 @@ Started at `0^∞ A> 1 0 w 0^∞` with `w` = `1010000000100100100101000010100001
 130,851 steps, in round 20 (run step by step). All 1,000 failing tapes of 16 blocks that were tried halt it. So the safe margin of the blank-tape run is not a rule that holds on every
 tape of this kind: a proof has to use the start. How such tapes were found, how old they can get (153 rounds) and what they
 say about the odds: `../1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---/README.md`, "Some other tapes do fail".
+## 40,000 rounds in Lean: no halt in 10^6,020 steps (27 December 2026)
+
+`lean/FarRun.lean` (`still_running`, `native_decide`, `lean/check_far.sh`, about 8 minutes) runs the word program for 40,000
+rounds from blank tape. The program is `rounds` in `tools/lean/TM/PassWord.lean`, shared by the three machines of this kind and
+proved right for every machine with the same rules of visits (`rounds_sound`, kernel). It keeps the number of visits as
+2^e − c and passes over the word once a round. `lean/Far.lean` proves the rules for this machine with a step count
+(`law`, kernel). In the last rounds places of the word are visited 2^19,999 times, and each visit takes a step.
+`lean/WordRun.lean` had 2,000 rounds and no step count.
 
 ## Status
 
@@ -408,6 +416,7 @@ start, 153 right), 74 ones.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---/lean/check.sh
+holdouts/1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---/lean/check_far.sh    # 40,000 rounds, about 8 minutes
 ```
 
 <!-- related machines: written by holdouts/related.py -->

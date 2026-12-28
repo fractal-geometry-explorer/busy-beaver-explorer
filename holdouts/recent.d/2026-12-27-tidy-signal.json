@@ -1,0 +1,19 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Why a halt of nine related machines gets rarer and rarer",
+ "text": "Nine open machines share one core: a head that sweeps over a row of defects and can halt only when defects collide. Every defect passes on a tidier signal than it receives, and Lean proves that a perfectly tidy signal can never halt eight of the nine. Whether the last irregular places can still do it is open. A new simulator that uses this followed 1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC for about 2·10^20 steps without a halt.",
+ "rests": "Lean, kernel only, for the tidy signal; measurements for the tidying; an unproved C++ simulator for the run",
+ "machines": [
+  "1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC",
+  "1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF",
+  "1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF",
+  "1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---",
+  "1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE",
+  "1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD",
+  "1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF",
+  "1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA",
+  "1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC"
+ ]
+}

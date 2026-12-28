@@ -37,7 +37,7 @@ increment rule of this base-3/2 numeration is not decoded yet.
 
 ## Status
 
-Open. Exact accelerated run (`py/rounds.py`): no halt in the first 10^4809 steps. Lean, kernel: the machine never halts if every round word is a row of tokens with at most one defect (`never_halts_of_shape`, `lean/Safe.lean`), checked for the first 2,000 rounds. Lean, kernel only: the halting configurations and 10^4 steps (`lean/Blank.lean`), the sweeps of the run
+Open. No halt in the first 10^10000 steps (`lean/RoundLong.lean`, `native_decide`; the Python run `py/rounds.py` reached 10^4809). Lean, kernel: the machine never halts if every round word is a row of tokens with at most one defect (`never_halts_of_shape`, `lean/Safe.lean`), checked for the first 2,000 rounds. Lean, kernel only: the halting configurations and 10^4 steps (`lean/Blank.lean`), the sweeps of the run
 (`lean/Rules.lean`). `native_decide`: 10^7 steps. C: no halt in 10^11 steps.
 
 ## Next steps
@@ -46,6 +46,17 @@ Read consecutive events at cell 108 (state E) as words `1^d 0` and find the rewr
 the carry of a base-3/2 counter: three units in, two out). 
 Find the digit values of `10`/`110`/`1110` and the carry rule of the right counter, and what a left-end visit does to
 it; then state the Collatz-like map, if that is what it is.
+
+## Ninth round (27 December 2026): 10^10000 steps in Lean
+
+`lean/RoundRun.lean` is a proved version of the round simulator `py/rounds.py`. `go` makes `k` calls on a word: a row of
+doublers passes on `2^n k` calls (`dbls_sound`), a row of up to 39 digits changes only with `k` modulo `3^39` and passes on
+`2^39` calls for every `3^39` (`digs_sound`), a port takes its first call by the rules of `Letters.lean` and `PortsGen.lean`
+and the others as the tokens it leaves (`port_calls`), and a `0` becomes `1`. So one round is one walk over the word.
+`lean/Timed.lean` (written by `py/timed.py`) restates the letters and ports with a lower bound on the steps of a call: one
+more than its nested calls take together. `rounds_sound`: the sum is a number of steps made without a halt.
+`lean/RoundLong.lean` (`check_long.sh`, 3.5 minutes): 16,700 rounds, 10^10000 steps. Every round adds a factor of about 4, and the
+time grows a little faster than the square of the number of rounds.
 
 ## Eighth round (27 December 2026): never halts, if one defect is all there is
 
@@ -218,4 +229,5 @@ start, 223 right), 118 ones.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD/lean/check.sh
+holdouts/1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD/lean/check_long.sh   # no halt in 10^10000 steps, compiled code, 4 min
 ```

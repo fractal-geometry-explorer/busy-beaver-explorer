@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 24 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -196,6 +196,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>If a head turns at the <code>00000</code> of <code>0000&middot;101&middot;00000</code> and then makes the pair that a halt needs, three of the four heads of the halt follow by themselves, for gaps of any length. With a <code>00</code> at the right place further left the fourth comes too and the machine halts. That row keeps the rule of the claim above. In the runs no pair has been made this way so far.</p>
         <p class="where"><code>holdouts/halving-cascade/lean/Danger.lean</code> (<code>three_of_four</code>, <code>nine_halt_from_shape</code>), section 13 of the README there</p>
       </div>
+      <div class="card">
+        <h3>A tidy signal cannot halt the machine</h3>
+        <p>The heads that come to a wall (two equal neighbouring cells) arrive in one of two phases, b or a. If they come in the order bbbaaabbbaaa&hellip;, every period moves a whole row of walls, however many and at any distances, four cells to the left and changes nothing else, and the far end of the tape grows by a fixed block. So the machine does not halt while that order lasts. It holds for walls that stand in the right phase to the signal; the signal of the run is not perfectly tidy.</p>
+        <p class="where"><code>H25733_tidy</code>, <code>holdouts/halving-cascade/lean/TidyNine.lean</code>; <code>Tidy.lean</code>; <a href="../halving-cascade/tidy-signal.html">interactive page</a></p>
+      </div>
+      <div class="card">
+        <h3>A charge that no row of walls can remove</h3>
+        <p>Count each head in phase b as 1 and each in phase a as &minus;1, modulo 3. For any row of the walls <code>11</code>, <code>00</code>, <code>1111</code> and any order of heads, this charge comes out behind the row, up to a sign and the change of the walls, as long as the walls stay apart. So an irregular place in the signal that carries a charge, such as one missing b, can never be tidied away by walls. This limits what a proof that the machine runs for ever can use.</p>
+        <p class="where"><code>charge</code>, <code>charge_comes_out</code>, <code>run_sound</code>, <code>H25733_walls</code>, <code>holdouts/halving-cascade/lean/Charge.lean</code>; section 16 of the README there</p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -251,6 +261,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Merges in the first 10<sup>10</sup> steps, in both phases</h3>
         <p>At every interior merge (a head moving left arriving next to <code>0011</code>) the real tape was saved and run again with the head in the other phase. Of the 13 that met the pair on a cell where one phase turns and leaves a <code>000</code>, only one was in the turning phase (step 102,826,933; the head came back in state D, safe). In the other 12, swapping the head into the turning phase on the same real tape leaves a <code>000</code> and then halts in 7 cases; in 4 the head goes more than 300 cells away first (unresolved) and in 1 no <code>000</code> is left. The other 37 merges leave no <code>000</code> in either phase. So the shapes beside merging pairs are not safe by themselves; the phase at the merge is what has kept the run safe.</p>
         <p class="where"><code>tools/defectgas/merges.cpp</code>, <code>tools/defectgas/mergecf.py</code></p>
+      </div>
+      <div class="card">
+        <h3>Walls tidy the rhythm of the signal</h3>
+        <p>In the run of a machine with the same core (1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC) the places where the order of the heads (threes bbb or aaa) falls out of step halve about every 19 walls. In samples of the same share of the run, 25 of them came through all single walls near sweep 2<sup>20</sup>, 21 near 2<sup>24</sup> and 4 near 2<sup>28</sup>. This may be why the visits before a halt get rarer. The order of the threes among themselves does not become tidier. A measurement, not a theorem.</p>
+        <p class="where"><code>holdouts/halving-cascade/c/front.cpp</code> (<code>slips</code>), section 15 of the README there; <a href="../halving-cascade/tidy-signal.html">interactive page</a></p>
+      </div>
+      <div class="card">
+        <h3>No halt in about 9&middot;10<sup>19</sup> steps (chain of walls)</h3>
+        <p>A simulator that lets one wall read the letters of millions of sweeps at once went to 5&middot;10<sup>9</sup> sweeps without a halt. The step count is an estimate from 3.6 steps per sweep squared.</p>
+        <p class="where"><code>holdouts/halving-cascade/c/front.cpp</code> (<code>run</code>), section 15 of the README there</p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

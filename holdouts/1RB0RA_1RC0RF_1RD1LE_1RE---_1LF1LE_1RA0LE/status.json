@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The tape is a cascade of blocks: <code>(10)^B</code> at the left end, then blocks of about B/4, B/4, B/8, B/16, …, then an irregular end. The first five blocks are an exact <em>driver</em>: their shape repeats every 64 sweeps and they grow by exactly 64, 16, 16, 8 and 4 cells per 64 sweeps, at every sweep through 10<sup>10</sup> steps; 3 of every 16 sweeps go on into the irregular end. For the first two blocks this is now a Lean theorem: they go round for ever, for every tape beyond them, unless the head is lost out there. The same driver runs in 1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF and 1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC; the irregular ends differ. A halt needs a rightward sweep to enter a run of three or more 0s from its left end (proved rules plus the table); in 10<sup>10</sup> steps that never happens. See <code>holdouts/halving-cascade/README.md</code>.",
   "<b>It is the same question as <a href=\"../1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD/explainer.html\"><code>1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD</code></a></b> (Lean, 25 December 2026): from blank tape, one halts exactly when the other does. Neither is decided."
@@ -208,6 +208,24 @@
    "title": "The visits before a halt get rarer with size, on 1,500 made-up tapes",
    "text": "The tape of the run with its long gaps changed at random was followed for eight machines with the same core. Four of 1,445 tapes halt between 10<sup>8</sup> and 10<sup>12</sup> steps, none of 79 between 10<sup>12</sup> and 10<sup>14</sup>. The second and third of the four visits that a halt needs become about a third rarer with every tenfold of steps. At this pace the chance that this machine ever halts is of the order of 1 in 1,000 or less. An extrapolation, not a proof.",
    "where": "<code>holdouts/halving-cascade/README.md</code>, section 8; <code>tools/c/meetrun.cpp</code>, <code>stages</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A tidy signal cannot halt the machine",
+   "text": "The heads that come to a wall (two equal neighbouring cells) arrive in one of two phases, b or a. If they come in the order bbbaaabbbaaa&hellip;, every period moves a whole row of walls, however many and at any distances, four cells to the left and changes nothing else, and the far end of the tape grows by a fixed block. So the machine does not halt while that order lasts. It holds for walls that stand in the right phase to the signal; the signal of the run is not perfectly tidy.",
+   "where": "<code>H111043_tidy</code>, <code>holdouts/halving-cascade/lean/TidyNine.lean</code>; <code>Tidy.lean</code>; <a href=\"../halving-cascade/tidy-signal.html\">interactive page</a>"
+  },
+  {
+   "level": "kernel",
+   "title": "A charge that no row of walls can remove",
+   "text": "Count each head in phase b as 1 and each in phase a as &minus;1, modulo 3. For any row of the walls <code>11</code>, <code>00</code>, <code>1111</code> and any order of heads, this charge comes out behind the row, up to a sign and the change of the walls, as long as the walls stay apart. So an irregular place in the signal that carries a charge, such as one missing b, can never be tidied away by walls. This limits what a proof that the machine runs for ever can use.",
+   "where": "<code>charge</code>, <code>charge_comes_out</code>, <code>run_sound</code>, <code>H111043_walls</code>, <code>holdouts/halving-cascade/lean/Charge.lean</code>; section 16 of the README there"
+  },
+  {
+   "level": "trusted",
+   "title": "Walls tidy the rhythm of the signal",
+   "text": "In the run of a machine with the same core (1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC) the places where the order of the heads (threes bbb or aaa) falls out of step halve about every 19 walls. In samples of the same share of the run, 25 of them came through all single walls near sweep 2<sup>20</sup>, 21 near 2<sup>24</sup> and 4 near 2<sup>28</sup>. This may be why the visits before a halt get rarer. The order of the threes among themselves does not become tidier. A measurement, not a theorem.",
+   "where": "<code>holdouts/halving-cascade/c/front.cpp</code> (<code>slips</code>), section 15 of the README there; <a href=\"../halving-cascade/tidy-signal.html\">interactive page</a>"
   },
   {
    "level": "trusted",
