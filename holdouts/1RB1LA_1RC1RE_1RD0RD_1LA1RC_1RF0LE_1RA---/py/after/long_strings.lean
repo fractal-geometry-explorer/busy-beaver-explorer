@@ -373,6 +373,20 @@ def jkind (C : List Bool) : String := match kindOf C with
   | some (.fast l0 l S v q c) => s!"[4,{js jl l0},{js jl l},{jb S},{v},{q},{c},{lcost l}]"
   | .none => "[0]"
 
+/-- Strings that must answer (`erased_runs.py below`): `lev`: the plan that makes a stock with slow rounds, `conv`: the start of these rounds. -/
+def below (file : String) : IO Unit := do
+  for l in (← IO.FS.lines file) do
+    let w := l.splitOn " "
+    let S := (w[1]!).toList.map (· == '1')
+    let r := if w[0]! == "conv" then (match kindOf S with | some (.slow l) => if slowP l S then js jl l else "null" | _ => "null")
+      else match planOf 3000 S with
+        | ⟨q, .turn as s D j C⟩ => (match kindOf C with
+          | some (.slow l) => if slowP l C then s!"[{js jop q},{as},{jb s},{jb D},{j},{jb C},{js jl l}]" else "null"
+          | _ => "null")
+        | _ => "null"
+    IO.println s!"[\"{w[0]!}\",{jb S},{r}]"
+    (← IO.getStdout).flush
+
 /-- A line of segs.txt: gap, string before the first run, and the cells between and behind the next runs. -/
 def more (file : String) : IO Unit := do
   for l in (← IO.FS.lines file) do
@@ -418,6 +432,7 @@ def more (file : String) : IO Unit := do
 
 def main (args : List String) : IO Unit := do
   if args[0]! == "grown" then return ← grown args[1]!
+  if args[0]! == "below" then return ← below args[1]!
   if args[0]! == "more" then return ← more args[1]!
   if args[0]! == "erased" then return ← erased args[1]!
   let L ← IO.FS.lines args[0]!

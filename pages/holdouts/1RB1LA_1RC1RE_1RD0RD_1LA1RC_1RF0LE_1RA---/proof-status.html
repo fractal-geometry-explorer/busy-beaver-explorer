@@ -206,6 +206,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>betwMore_runs</code>, <code>betwMore_slow</code>, <code>betwCalm_runs</code>, <code>lean/GrownBetweenRuns.lean</code>, <code>lean/check_more.sh</code>; README section 'A string between two erased runs'</p>
       </div>
       <div class="card">
+        <h3>The row further back answers</h3>
+        <p>The claims above assume that the row behind a new digit answers about n/2 packets. At 16 of the 38 gaps this is now proved, up to a much smaller assumption. The string behind the digit makes a stock of its own there, and this stock lasts. So the whole string in front of the gap answers up to 4<sup>r</sup>/256 packets, and r can be n/60 if the smallest block has n words. Still assumed: the first digit of the new counter is large, and where only two words of a digit are left, 5r + 50 packets get through. A cell by cell test found no exception.</p>
+        <p class="where"><code>slow_answers</code>, <code>B.sure</code>, <code>more_sure</code>, <code>lean/GrownAns.lean</code>; <code>sure_runs</code>, <code>lean/GrownAnswers.lean</code>, <code>lean/check_more.sh</code>; <code>py/after/crossings.cpp</code>; README section 'The row further back answers'</p>
+      </div>
+      <div class="card">
         <h3>Two kinds of rounds, over any tape on the left</h3>
         <p>A stock is eaten in rounds. The first kind uses 11 words, adds 2 digits and sends one packet across the stock. The second kind uses 27 words, adds 4 digits and sends 5 packets across. A stock like the first one leads to the second kind if it ends with 12 or 17 words left, otherwise to the first. Both hold for any stock length and any tape on the left that answers the packets.</p>
         <p class="where"><code>roundsA</code>, <code>roundsB</code>, <code>enter12_ok</code>, <code>enter17_ok</code>, <code>far_any</code>, <code>lean/AnyStock.lean</code></p>

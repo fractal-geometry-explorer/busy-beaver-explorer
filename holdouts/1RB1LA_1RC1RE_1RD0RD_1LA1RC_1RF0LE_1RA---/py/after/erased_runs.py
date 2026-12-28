@@ -12,6 +12,11 @@
     python3 erased_runs.py more mcerts.txt       -- the strings of lean/GrownMore.lean: writes lean/GrownMoreDefs.lean, GrownMore1.lean ... GrownMoreRuns.lean
     python3 erased_runs.py last mcerts.txt       -- the cases of lean/GrownTwice.lean: writes lean/GrownTwiceDefs.lean, GrownTwice1.lean ... GrownTwiceRuns.lean
     python3 erased_runs.py between mcerts.txt    -- the gaps with a string between two erased runs: writes lean/GrownBetweenDefs.lean ... GrownBetweenRuns.lean
+    python3 erased_runs.py segs strings8.txt FIRST > segs1.txt ; lean --run long_strings.lean more segs1.txt > fcerts.txt ; cat segs.txt segs1.txt > all.txt
+    python3 erased_runs.py first fcerts.txt      -- five strings of lean/GrownRuns.lean again: writes lean/GrownFirstDefs.lean ... GrownFirstRuns.lean
+    python3 erased_runs.py below all.txt mcerts.txt fcerts.txt > below.txt ; lean --run long_strings.lean below below.txt > plans.txt
+    python3 erased_runs.py answers plans.txt all.txt mcerts.txt fcerts.txt      -- the row further back answers: writes lean/GrownAnswersDefs.lean, GrownAnswers1.lean ... GrownAnswers.lean
+    python3 erased_runs.py levels all.txt mcerts.txt fcerts.txt > levels.txt    -- for crossings.cpp
 """
 import json,os,re,sys
 from certs import *
@@ -191,13 +196,14 @@ end H60438
 #print axioms H60438.grownNext_ok''')
     print("-- gaps: "+", ".join(str(k[2]) for k in kinds))
 GAPS="23 31 41 74 206 233 261 312 359 382 405 498 623 745 757 800 818 965 967 1210 1225 1229 1324".split()
-def segs(file):
+def segs(file,which=''):
     """gap, and the cells between the runs of ones (140 cells or more).  A long run of words 10 is cut after 600 words, and so is everything behind it."""
     for l in open(file):
         _,gap,s=l.split(); m=re.search('(10){700,}',s)
         if m: s=s[:m.start()+1200]
-        if gap in GAPS: print(gap,*re.split('1{140,}',s))
+        if (int(gap) in FIRST if which else gap in GAPS): print(gap,*re.split('1{140,}',s))
 BETWEEN=(31,800,1210)
+FIRST=(341,363,576,728,1243)
 def simple(x):
     """Is this case in lean/GrownMoreRuns.lean?  The others are in lean/GrownTwiceRuns.lean."""
     return len(x[10])!=4 and x[0] not in (623,965,967)+BETWEEN and (x[0]!=233 or not x[1][1]) and (x[0]!=818 or x[1][1])
@@ -225,7 +231,7 @@ def kind(k):
     if k[0]==1: return f".slow {lops(k[1])}"
     if k[0]==3: return f".third ⟨{', '.join(map(bs,k[3:6]))}⟩ {lops(k[1])} {k[2]}"
     return f".fast {lops(k[1])} {lops(k[2])} ({bs(k[3])}) {k[4]} {k[5]} {k[6]}"
-def more(file,parts=14):
+def more(file,parts=14,names=None):
     """GrownMoreDefs.lean (markers, trees, strings), GrownMore1.lean ... (the checks, in parts that can run at the same time), GrownMoreRuns.lean (all together)"""
     lean=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../lean/')
     files={}; cur=[None]
@@ -269,6 +275,10 @@ set_option maxRecDepth 100000
     print("\n/-! The strings in front of the first run, and the packet that erases it -/\n")
     for (F,p,S,R),n in heads.items(): out(f"def {n} (o : Bool) (x : B) (v : Turn) : MoreC :=\n⟨{F}, {p}, {S}, {R}, o, x, v⟩")
     print("\n/-! The strings.  even, odd: the numbers of words of the blocks, the first run first.  Runs without a word here can have any length. -/\n")
+    if names is not None:
+        for i,((h,o,x,v,k),g) in enumerate(items.items()):
+            for y in g: names[y[0],tuple(y[1])]=(f'more{i}',x,k)
+        return
     L=[]; groups={}
     for i,((h,o,x,v,k),g) in enumerate(items.items()):
         w=', '.join('odd' if b else 'even' for b in g[0][1]); assert all(y[1]==g[0][1] for y in g)
@@ -332,7 +342,7 @@ end H60438
     print("-- gaps: "+", ".join(f"{g} ({len(v)})" for g,v in sorted(tab.items())))
     for n,t in files.items():
         with open(lean+n+'.lean','w') as f: f.write("\n".join(t)+"\n")
-def last(file,parts=4,name='GrownTwice',pre='last',title='The last strings of the old row with an erased run',mine=lambda x: not simple(x) and x[0] not in BETWEEN,to=('jh','nh','ct','ld','gd')):
+def last(file,parts=4,name='GrownTwice',pre='last',title='The last strings of the old row with an erased run',mine=lambda x: not simple(x) and x[0] not in BETWEEN,to=('jh','nh','ct','ld','gd'),names=None):
     """GrownTwiceDefs.lean, GrownTwice1.lean ..., GrownTwiceRuns.lean: the cases that need the rules of lean/GrownTwice.lean, or `ask` and `over` of lean/GrownMore.lean"""
     lean=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../lean/')
     fix=lambda t:re.sub(r"\b(il|ml|bt|kd|hd)(\d+)",lambda m:dict(zip(('il','ml','bt','kd','hd'),to))[m[1]]+m[2],t)
@@ -365,6 +375,10 @@ set_option maxRecDepth 100000
             if len(v)==4: e=v[3]; typ,v='TwiceC',f"⟨{v[0]}, {v[1]}, {bs(v[2])}, ⟨{prog(e[0])}, {e[1]}, {bs(e[2])}, {bs(e[3])}, {e[4]}, {bs(e[5])}, {e[6]}, {bs(e[7])}⟩⟩"
             else: typ,v='MoreC',turn(v)
         cases.append((x[0],x[1],typ,h,tree(x[9]),v,k))
+    if names is not None:
+        for i,(g,o,typ,h,x,v,k) in enumerate(cases):
+            if typ=='MoreC': names[g,tuple(o)]=(f'{pre}{i}',fix(x),fix(k))
+        return
     strs={n:h for h,n in heads.items()}; sub={n:(re.findall(r"\bbt\d+",t)+[None])[0] for t,n in trees.items()}
     D=["/-! Markers and inert strings -/"]+[wrap(d) for d in mdef+idef]+["/-! The tapes behind the erased runs -/"]+[fmt(f"def {n} : B :=\n{t}") for t,n in trees.items()]
     D+=["/-! How the new stocks are used -/"]+[fmt(f"def {n} : Kind :=\n{t}") for t,n in kn.items()]
@@ -422,7 +436,7 @@ theorem {ex}_slow {{C : {ty}}} {{l : List LOp}} (hx : (C, Kind.slow l) ∈ {ex})
     (hr : C.asks n ms r0) (hY : C.x.ans ms Y r0) :
 '''+concl(ex,far))
     calm=', '.join(sorted(f"{c[0]} ({', '.join('odd' if b else 'even' for b in c[1])})" for c in cases if c[2]=='CalmC'))
-    R.append('''/-- **At the gaps GAPS the largest digit counts on**, no packet makes a stock out of it. -/
+    if calm: R.append('''/-- **At the gaps GAPS the largest digit counts on**, no packet makes a stock out of it. -/
 theorem PREFIXCalm_runs {C : CalmC} (hx : C ∈ PREFIXCalm) {n : Nat} (hn : 3000 ≤ n) (ho : n % 2 = C.o.toNat) {ms : List Nat} (hm : C.x.good ms) {Y : Tape} {r : Nat} (hr : fill n + 1000 ≤ r)
     (hY : C.x.ans ms Y r) :
     ∃ Z k R, 1000 ≤ k ∧ r ≤ R + (fill n + 1000) ∧ ∀ j, j ≤ R → ∃ f Y', Row (levs C.p + levs C.q) f ∧ Has C.x.M Z (k + j) (R - j) Y' ∧
@@ -435,7 +449,112 @@ theorem PREFIXCalm_runs {C : CalmC} (hx : C ∈ PREFIXCalm) {n : Nat} (hn : 3000
     for g,o,*_ in cases: tab[g]=tab.get(g,0)+1
     with open(lean+name+'Runs.lean','a') as f:
         f.write("\n"+"\n".join(f"#print axioms H60438.{t}" for t in re.findall(r'theorem (\w+_(?:runs|slow)) ','\n'.join(R)))+"\n-- gaps: "+", ".join(f"{g} ({n})" for g,n in sorted(tab.items()))+"\n")
-def between(file):
+def first(file,names=None):
+    """GrownFirst*.lean: strings of lean/GrownRuns.lean, as certificates of lean/GrownMore.lean"""
+    last(file,1,'GrownFirst','first','Strings of the old row with a level before the next run',lambda x: x[0] in FIRST,('jf','nf','cf','lf','gf'),names)
+def between(file,names=None):
     """GrownBetween*.lean: the gaps where a string stands between two runs that one packet erases (`sep`)"""
-    last(file,1,'GrownBetween','betw','The strings of the old row with a string between two erased runs',lambda x: x[0] in BETWEEN,('jb','nb','cb','lb','gb'))
-{'split':split,'write':write,'grown':grown,'segs':segs,'more':more,'last':last,'between':between}[sys.argv[1]](sys.argv[2])
+    last(file,1,'GrownBetween','betw','The strings of the old row with a string between two erased runs',lambda x: x[0] in BETWEEN,('jb','nb','cb','lb','gb'),names)
+def nodes(x,segs):
+    """The tree of the certificate x: the kind of each node, and the string behind its new level.  The last one goes on to the end of the cells (segs), rest: this part.  None: a kind that lean/GrownAns.lean does not have."""
+    out=[]; b=x[9]; d=1
+    while b[0] in ('run','sep'):
+        t=b[-1][4]; out.append((t[0],'' if t[0]=='calm' else t[-1])); b=b[-2]; d+=1
+    if b[0]!='lev' or any(t[0]=='over' for t in out) or d!=len(segs)-1: return None
+    c=str(int(b[1]))+b[2]; assert segs[d].startswith(c)
+    rest=segs[d][len(c):]
+    return out+[('lev',b[-1]+rest)],rest
+def cases(certs,segfile):
+    segs={l.split()[0]:l.split()[1:] for l in open(segfile)}
+    for f in certs:
+        for l in open(f):
+            if l[0]=='[' and ',null]' not in l:
+                x=json.loads(l); n=nodes(x,segs[str(x[0])])
+                if n and x[11][0]==1 and len(x[10])!=4: yield x,n
+def levels(segfile,*certs):
+    """The new levels of the certificates, for crossings.cpp: gap, the string behind the level, its marker with the digits 0 to 3"""
+    seen={}
+    for x,(o,rest) in cases(certs,segfile):
+        b=x[9]; n=0
+        while b[0]!='lev':
+            t=b[-1][4]; b=b[-2]; n+=1
+            if t[0]=='lev': seen[x[0],t[-1],*t[-2]]=1
+        seen[x[0],b[-1]+rest,*b[-2]]=1
+    for t in seen: print(*t)
+def below(segfile,*certs):
+    """The strings that must answer, for `long_strings.lean below`"""
+    for t in dict.fromkeys(t for x,(o,_) in cases(certs,segfile) for t in o if t[0]!='calm'): print(*t)
+def answers(file,segfile,mc,mf):
+    """GrownAnswers.lean: the certificates whose row further back answers (lean/GrownAns.lean)"""
+    lean=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../lean/')
+    P={}
+    for l in open(file):
+        x=json.loads(l); P[x[0],x[1]]=x[2]
+    names={}
+    for f,c in ((more,mc),(last,mc),(between,mc),(first,mf)):
+        trees.clear(); f(c,names=names)
+    trees.clear(); strs={}; deep={}; L=[]; tab={}; skip={}
+    def st(t): return strs.setdefault(bs(t),f"sa{len(strs)}")
+    def one(t):
+        if t[0]=='calm': return '.calm'
+        p=P[t]
+        if p is None: return None
+        if t[0]=='conv': return f".stock {lops(p)}"
+        return f".str ⟨{bs(t[1])}, {prog(p[0])}, {p[1]}, {bs(p[2])}, {bs(p[3])}, {p[4]}, {bs(p[5])}, {lops(p[6])}⟩"
+    for x,(o,rest) in cases((mc,mf),segfile):
+        z=[one(t) for t in o]; key=(x[0],tuple(x[1]))
+        if None in z or key not in names: skip[x[0]]=skip.get(x[0],0)+1; continue
+        n,t,k=names[key]
+        a=deep.setdefault((t,"["+",\n".join(z)+"]",bs(rest)),f"ans{len(deep)}")
+        y=(n,k,a); L.append(y) if y not in L else None; tab.setdefault(x[0],[]).append(x[1])
+    T=["/-! Strings and programs -/"]+[wrap(d.replace('def ml','def ma').replace('def il','def ia')) for d in mdef+idef]
+    ren=lambda t:re.sub(r"\bil(\d+)\b",r"ia\1",re.sub(r"\bml(\d+)\b",r"ma\1",t))
+    head=lambda imp,title,body: "\n".join("import "+i for i in imp)+f"""
+
+/-!
+# {title}: 1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---
+
+Written by `py/after/long_strings.lean` and `py/after/erased_runs.py`; Lean checks every program.  The theorems are in GrownAns.lean.
+-/
+
+namespace H60438
+
+open TM TM.MR
+
+set_option maxRecDepth 100000
+
+"""+ren("\n\n".join(body))
+    parts=[[],[],[]]; size=lambda p:sum(map(len,p))
+    for (t,z,r),a in sorted(deep.items(),key=lambda y:-len(y[0][1])):
+        body=min(parts,key=size)
+        body.append(f"/-- What stands behind the levels of {t}, and the cells up to the new counter. -/\ndef {a} : List Below × List Bool :=\n"+"\n".join("  "+wrap(p) for p in f"({z},\n{r})".split("\n")))
+        body.append(f"theorem {a}_ok : {t}.deep {a}.1 {a}.2 = true := by decide +kernel")
+    with open(lean+'GrownAnswersDefs.lean','w') as f: f.write(head(['GrownAns','GrownMoreDefs','GrownBetweenDefs','GrownTwiceDefs','GrownFirstDefs'],'The row further back answers, the strings',T)+"\n\nend H60438\n")
+    for i,p in enumerate(parts):
+        with open(lean+f'GrownAnswers{i+1}.lean','w') as f: f.write(head(['GrownAnswersDefs'],f'The checks for GrownAnswers.lean, part {i+1}',p)+"\n\nend H60438\n")
+    ks=sorted({k for _,k,_ in L})
+    body=[f"theorem {k}_short : {k}.short = true := by decide" for k in ks]
+    body.append(wrap("def sureList : List (MoreC × Kind × List Below × List Bool) := ["+", ".join(f"({n}, {k}, {a})" for n,k,a in L)+"]"))
+    body.append("theorem sure_ok : ∀ x ∈ sureList, (x.1.ok && x.2.1.last x.1.v.C && x.1.x.deep x.2.2.1 x.2.2.2) = true := by\n  simp only [sureList, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]\n"+wrap("  exact ⟨"+", ".join(f"sure_step {n}_ok {k}_short {a}_ok" for n,k,a in L)+"⟩"))
+    with open(lean+'GrownAnswers.lean','w') as f: f.write(head(['GrownMoreRuns','GrownBetweenRuns','GrownTwiceRuns','GrownFirstRuns','GrownAnswers1','GrownAnswers2','GrownAnswers3'],'The row further back answers',body)+"""
+
+/-- **The string in front of the gap answers C packets**, for every certificate of the list.  n, ms: the words of the blocks of the erased runs, all with `8000 + 81 * r ≤ fill`.  C can be as large as 4^r / 256.
+The digit Y0 of the new counter stands behind the string.  Assumed (`Hands2`): where a digit has become a stock and two of its words are left, 5 r + 50 crossings are answered. -/
+theorem sure_runs {x : MoreC × Kind × List Below × List Bool} (hx : x ∈ sureList) {M0 : Mark} (hM : M0.ok = true) (hM3 : M0.three = true) {W0 Y0 : Tape} {k0 n0 r C : Nat} (hY : Own M0 W0 k0 n0 Y0)
+    (hC : Long C W0) (hk : 5000 + 81 * r ≤ k0) (hR : 3 * n0 + k0 + 6000 + 60 * r ≤ 12 * C) (hN : 256 * C + 1 ≤ 4 ^ r) {n : Nat} (hn : 8000 + 81 * r ≤ fill n) (ho : n % 2 = x.1.o.toNat) {ms : List Nat}
+    (hm : x.1.x.room r C ms) (hK : 2 * (x.1.x.top ms + fill n + 7000) ≤ C) (h0 : Hands2 M0 W0 (5 * r + 50) C) (hH : x.1.x.hands ms (app x.2.2.2 Y0) (5 * r + 50) C) :
+    Long C (app x.1.F (rep (6 * n + 7) [true] (x.1.x.tape ms (app x.2.2.2 Y0)))) := by
+  have h := sure_ok x hx
+  simp only [Bool.and_eq_true] at h
+  obtain ⟨⟨h1, h2⟩, h3⟩ := h
+  obtain ⟨l, e, h4, h5⟩ := Kind.last_slow h2
+  have h6 := h1
+  simp only [MoreC.ok, Bool.and_eq_true] at h6
+  exact more_sure h1 h4 h5 hn ho hK (B.sure hM hY hC (h0.all hM3 hC) hk hR hN _ _ h6.2 h3 _ hm hH) hN
+
+end H60438
+
+#print axioms H60438.sure_runs
+-- gaps: """+", ".join(f"{g} ({len(v)})" for g,v in sorted(tab.items()))+"\n")
+    print(len(L),'cases, gaps',{g:len(v) for g,v in sorted(tab.items())},'not:',skip)
+{'split':split,'write':write,'grown':grown,'segs':segs,'more':more,'last':last,'first':first,'between':between,'levels':levels,'below':below,'answers':answers}[sys.argv[1]](*sys.argv[2:])
