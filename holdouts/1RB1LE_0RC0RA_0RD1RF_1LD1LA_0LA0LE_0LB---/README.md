@@ -1,6 +1,6 @@
 # 1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---
 
-bbchallenge id 103399. The tape is a stack of number pairs (a, m) = 00 (10)^a 1^m left of the head and a word right of it. On the regular part of the tape three rules and a parity law, proved in Lean, keep the machine from halting; irregular blocks born at the left end can cause a halt, and random starting tapes keep halting at a steady rate. **It halts, in round 2,774, after about 4.8·10^20 steps: found by an exact C++ program whose rules are proved in Lean. The run itself is computed, not proved.**
+bbchallenge id 103399. The tape is a stack of number pairs (a, m) = 00 (10)^a 1^m left of the head and a word right of it. On the regular part of the tape three rules and a parity law, proved in Lean, keep the machine from halting; irregular blocks born at the left end can cause a halt, and random starting tapes keep halting at a steady rate. **It halts, in round 2,774, after about 4.8·10^20 steps: a Lean theorem (`halts_from_blank`, `lean/End.lean`), kernel-checked lemmas plus ten statements evaluated by compiled Lean code. The step number is an estimate and not part of the theorem.**
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -77,7 +77,28 @@ What was checked:
 - `halts_of_rounds`: if the rounds from the blank word reach a halt, the machine halts from blank tape. The executable model gives the same first 100 words as the C++ program. `late_halts` (compiled code): from the first 400 cells of
   `c/word2752.txt` with blank tape behind them the machine halts.
 
-What is trusted is that the C++ program follows these rules over 2,774 rounds; its halving step for many letters at once is the law applied repeatedly, by hand and with a check that every division is exact.
+## The proof in Lean (28 December 2026)
+
+`theorem halts_from_blank : HaltsFromBlank` (`lean/End.lean`) runs all 2,774 rounds inside Lean, with a second program, written in Lean and proved:
+
+- **Rows, many letters at once** (`RowFast.lean`, proofs in `RowPoly.lean` and `RowOk.lean`). `read_ok`: a row reads a number of any length, whose bits are the letters, by halving down to blocks of 256 letters, and
+  becomes the row that the law for single letters gives.
+- **Irregular elements** (`Chains.lean`, `Fast.lean`, `FastOk.lean`). An element that is no regular counter reads one to three letters at a time with the slow, proved program `feedX`; the answers are kept in a table, and every entry
+  of the table carries its proof.
+- **Whole rounds** (`FastRound.lean`, `FastWord.lean`). A word is a stream of pieces; every round is a task that reads the stream of the round before it, so many rounds run side by side. `iter_ok`: rounds that come out without a failure
+  are rounds of the machine. `run_ok`: from one given word to another. `last_ok`: the round that halts, with all elements above the halting one ending.
+- **Ten parts** (`Part1.lean` to `Part10.lean`), from blank tape over the words after rounds 1,944, 2,116, 2,340, 2,468, 2,560, 2,640, 2,688, 2,720 and 2,752 to the halt. The words come from `c/omegafast.cpp` as plain values (`LoadWord.lean`); nothing
+  is assumed about them, because each part proves that the machine gets from one to the next. They take up to 610 MB each and are not in the repository.
+
+Each part is one statement evaluated by compiled code (`native_decide`); the rest is checked by the kernel. Axioms: `propext`, `Classical.choice`, `Quot.sound` and one `native_decide` axiom for each of the ten parts. The parts took 4.6 hours on 4 cores and up to 13 GB of memory.
+
+```sh
+cd holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---
+c/run_states.sh /tmp/states          # the saved words, about 2 hours
+lean/long.sh /tmp/states             # the ten parts and End.lean, about 4.6 hours
+```
+
+The C++ program and the older checks:
 
 ```sh
 cd holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c

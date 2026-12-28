@@ -68,6 +68,10 @@ Notes on reading it:
   `1RB0RC_1LC0RB_1LD0LD_1RA1LE_---0LF_1LB1LF` closes (in seconds, also with 5 or 6 visits). 84 of them with 110 s and 2 million configurations, and the other 417
   machines with 8 visits and 11 s: none closes, the windows keep growing (up to 67 cells). All these runs end at a limit, so they are no proof
   that no such set exists. Controls for both: 0 of 100 halting machines closed, 40 of 40 random ones that ran 1,500 steps.
+- histcegar overnight (28 Dec, `tools/c/histcegar_long.cpp`, `extracts/histcegar-long.tsv`): 20 machines, 100 minutes each, up to 20 million configurations. Picked by a
+  5-second trial of 574 machines as those whose closed set leaves the real run least often. None closes. 14 end at the time limit, 6 at the size limit. Sizes and windows (15 to 131 cells)
+  grew to the end without levelling off; the solved control machine closes at 13 cells. In 18 of the 20 one halting configuration is left, but that is also so for most
+  machines after 5 seconds, so it does not mean nearly solved. More time alone does not look promising.
 - nerodefar (24 Dec) guesses the automaton from halting tests on short words and then checks it, so it can prove but not
   refute. 0 of 608 closed: most pass 1,500 classes at test words of 2 to 5 cells; on 50 machines the classes were
   still finite at 8 cells, and 16 of those were run on to 13 cells before time ran out. As a control it proves two easy

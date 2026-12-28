@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "halts",
+ "title": "1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB--- halts: the whole run proved in Lean",
+ "text": "A program written and proved in Lean computes all 2,774 rounds of this machine, from blank tape to the halt after about 4.8*10^20 steps, on tapes of up to 32 billion cells. Before, the rules were proved and the run was done in C++.",
+ "rests": "Lean: kernel lemmas and ten statements evaluated by compiled code (halts_from_blank, lean/End.lean); the step number is an estimate",
+ "machines": [
+  "1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---"
+ ]
+}
