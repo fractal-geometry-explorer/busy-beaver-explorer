@@ -164,6 +164,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)</p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>100,000,000</sup> steps (many stages at once)</h3>
+        <p>A stage takes the main block from m to 3m/2 and a constant and changes the word right of the head, and both depend only on the parity of m and on the word. So the last binary digits of m decide many stages together. The first 45 words are kept in a table that Lean checks against the proved rules. The main block then gets longer than 10<sup>100,000,000</sup> blocks, and a row that long takes at least as many steps to write. Compiled code, 5 minutes. It says nothing about later steps.</p>
+        <p class="where"><code>no_halt_walk1</code>, <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/WalkRun1.lean</code> (<code>check_walk.sh</code>); <code>stage_rule</code>, <code>lean/Walk.lean</code>; <code>tools/lean/TM/RadixWalk.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>200,000</sup> steps (stack of counters)</h3>
         <p>The same with 9,751,070 moves, evaluated by compiled code (about two minutes). It says nothing about later steps.</p>
         <p class="where"><code>no_halt_long1</code>, <code>far_ok</code>, <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/NestLong1.lean</code> (<code>check_nest_long.sh</code>)</p>
@@ -259,7 +264,8 @@ python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LC
 python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA R A 0 orbit 189
 python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA R A 0 bfs 22
 holdouts/1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA/lean/check_big.sh
-holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/check_nest_long.sh NestLong1.lean      # 10^200,000 steps, about two minutes</code></pre>
+holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/check_nest_long.sh NestLong1.lean      # 10^200,000 steps, about two minutes
+holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/check_walk.sh WalkRun1.lean      # 10^100,000,000 steps, 5 minutes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA/status.json</code>; edit that file and rebuild rather than editing this page.</p>

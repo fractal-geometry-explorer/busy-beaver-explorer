@@ -12,19 +12,19 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and now exactly a question about a list of rules.</b> At the visits of the head (state B) to the left end the tape is <code>B&gt;0 0 [10] 1^N S</code>, and N → (3N + c)/2. Lean proves the whole table as a stack of counters of this kind, for all lengths (<code>lean/Nest.lean</code>): the machine can halt only if a level of the stack has no block left when one is needed, or the main block has fewer than 3. Running these rules in Lean shows no halt in the first 10<sup>200,000</sup> steps."
+  "<b>The question is open, and now exactly a question about a list of rules.</b> At the visits of the head (state B) to the left end the tape is <code>B&gt;0 0 [10] 1^N S</code>, and N → (3N + c)/2. Lean proves the whole table as a stack of counters of this kind, for all lengths (<code>lean/Nest.lean</code>): the machine can halt only if a level of the stack has no block left when one is needed, or the main block has fewer than 3. Running these rules in Lean shows no halt in the first 10<sup>100,000,000</sup> steps."
  ],
  "halting_odds": {
-  "asof": "24 December 2026",
-  "log10_p_ever": -12000,
-  "p_ever": "about 10^-12,000 or less",
+  "asof": "28 December 2026",
+  "log10_p_ever": -60000000,
+  "p_ever": "about 10^-60,000,000 or less (heuristic)",
   "p_hunt": "negligible",
   "outlook": "unlikely",
   "route": "model",
   "target": "unknown",
   "model": "The run is a walk on a ladder of prefixes: on a branch rung the main block M goes to about 3M/2, an odd M climbs and an even M drops to an early rung. A halt needs a prefix about as long as M. A branch climb makes the prefix about 4.8 times as long, so with M beyond 10^20,000 that takes about 40,000 odd values in a row, chance about 2^-40,000 if the parities behave like coin flips.",
   "proof": "The map is proved in Lean for every prefix, with a condition for non-halting (the main block is long enough at every stage). The condition itself would need a bound on runs of odd values of a 3/2 map, for which no method is known.",
-  "basis": "new: py/ladder32.py of 1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA--- (orbit, map, climb, edge)",
+  "basis": "the same model (py/ladder32.py of 1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---) at the size reached in lean/WalkRun.lean, WalkRun1.lean and WalkRun2.lean: with M beyond 10^100,000,000 a halt takes about 200,000,000 climbs nearly without a drop",
   "confidence": "medium"
  },
  "claims": [
@@ -156,6 +156,12 @@
   },
   {
    "level": "native",
+   "title": "No halt in the first 10<sup>100,000,000</sup> steps (many stages at once)",
+   "text": "A stage takes the main block from m to 3m/2 and a constant and changes the word right of the head, and both depend only on the parity of m and on the word. So the last binary digits of m decide many stages together. The first 45 words are kept in a table that Lean checks against the proved rules. The main block then gets longer than 10<sup>100,000,000</sup> blocks, and a row that long takes at least as many steps to write. Compiled code, 5 minutes. It says nothing about later steps.",
+   "where": "<code>no_halt_walk</code>, <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/WalkRun.lean</code> (<code>check_walk.sh</code>); <code>stage_rule</code>, <code>lean/Walk.lean</code>; <code>tools/lean/TM/RadixWalk.lean</code>"
+  },
+  {
+   "level": "native",
    "title": "No halt in the first 10<sup>200,000</sup> steps (stack of counters)",
    "text": "The same with 9,754,155 moves, evaluated by compiled code (about two minutes). It says nothing about later steps.",
    "where": "<code>no_halt_long</code>, <code>far_ok</code>, <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/NestLong.lean</code> (<code>check_nest_long.sh</code>)"
@@ -187,15 +193,16 @@
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA--- R B 1 orbit 448",
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA--- R B 1 bfs 22",
   "holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/check_big.sh",
-  "holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/check_nest_long.sh NestLong.lean      # 10^200,000 steps, about two minutes"
+  "holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/check_nest_long.sh NestLong.lean      # 10^200,000 steps, about two minutes",
+  "holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/check_walk.sh WalkRun.lean      # 10^100,000,000 steps, 5 minutes"
  ],
  "explainer": {
   "lede": "Nobody knows. A block of ones is converted, four cells at a time, into a run of the word 110 and rebuilt half as long again: a Collatz-like map n → about 3n/2, with a one-bit prefix and a small counter on the right that listen to the remainders.",
   "facts": [
    {
     "level": "native",
-    "value": "10<sup>200,000</sup> steps",
-    "text": "No halt, proved in Lean by following the machine's stack of 3/2 counters."
+    "value": "10<sup>100,000,000</sup> steps",
+    "text": "No halt, proved in Lean: the stack of 3/2 counters, many stages at once (compiled evaluation)."
    },
    {
     "level": "trusted",
@@ -297,7 +304,7 @@
    }
   ]
  },
- "summary": "A block of N ones at the left is turned, 4 ones into two words 110 per round trip, and rebuilt about 3/2 as long: a Collatz-like map N → (3N + c)/2 with c set by N mod 4, a one-bit prefix and a word growing at the right end; halting not reduced yet. Deepest run so far: no halt in 1.37&middot;10<sup>176,050</sup> steps (region-memo accelerator).",
+ "summary": "A block of N ones at the left is turned, 4 ones into two words 110 per round trip, and rebuilt about 3/2 as long: a Collatz-like map N → (3N + c)/2 with c set by N mod 4, a one-bit prefix and a word growing at the right end; halting not reduced yet. Deepest run so far: no halt in 1.37&middot;10<sup>176,050</sup> steps (region-memo accelerator). Proved in Lean: no halt in the first 10^100,000,000 steps.",
  "family": "Collatz-like 3n/2 map + prefix",
  "decision": "open"
 }

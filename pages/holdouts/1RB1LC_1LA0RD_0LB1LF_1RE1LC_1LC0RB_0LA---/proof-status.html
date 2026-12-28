@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and now exactly a question about a list of rules.</b> At the visits of the head (state B) to the left end the tape is <code>B&gt;0 0 [10] 1^N S</code>, and N → (3N + c)/2. Lean proves the whole table as a stack of counters of this kind, for all lengths (<code>lean/Nest.lean</code>): the machine can halt only if a level of the stack has no block left when one is needed, or the main block has fewer than 3. Running these rules in Lean shows no halt in the first 10<sup>200,000</sup> steps.</p>
+      <p><b>The question is open, and now exactly a question about a list of rules.</b> At the visits of the head (state B) to the left end the tape is <code>B&gt;0 0 [10] 1^N S</code>, and N → (3N + c)/2. Lean proves the whole table as a stack of counters of this kind, for all lengths (<code>lean/Nest.lean</code>): the machine can halt only if a level of the stack has no block left when one is needed, or the main block has fewer than 3. Running these rules in Lean shows no halt in the first 10<sup>100,000,000</sup> steps.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -179,6 +179,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>drop0</code> to <code>drop5</code>, <code>up0</code> to <code>up5</code>, <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/Ladder.lean</code> and <code>Stage.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>100,000,000</sup> steps (many stages at once)</h3>
+        <p>A stage takes the main block from m to 3m/2 and a constant and changes the word right of the head, and both depend only on the parity of m and on the word. So the last binary digits of m decide many stages together. The first 45 words are kept in a table that Lean checks against the proved rules. The main block then gets longer than 10<sup>100,000,000</sup> blocks, and a row that long takes at least as many steps to write. Compiled code, 5 minutes. It says nothing about later steps.</p>
+        <p class="where"><code>no_halt_walk</code>, <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/WalkRun.lean</code> (<code>check_walk.sh</code>); <code>stage_rule</code>, <code>lean/Walk.lean</code>; <code>tools/lean/TM/RadixWalk.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>200,000</sup> steps (stack of counters)</h3>
         <p>The same with 9,754,155 moves, evaluated by compiled code (about two minutes). It says nothing about later steps.</p>
         <p class="where"><code>no_halt_long</code>, <code>far_ok</code>, <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/NestLong.lean</code> (<code>check_nest_long.sh</code>)</p>
@@ -262,7 +267,8 @@ python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LC
 python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA--- R B 1 orbit 448
 python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA--- R B 1 bfs 22
 holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/check_big.sh
-holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/check_nest_long.sh NestLong.lean      # 10^200,000 steps, about two minutes</code></pre>
+holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/check_nest_long.sh NestLong.lean      # 10^200,000 steps, about two minutes
+holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/check_walk.sh WalkRun.lean      # 10^100,000,000 steps, 5 minutes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

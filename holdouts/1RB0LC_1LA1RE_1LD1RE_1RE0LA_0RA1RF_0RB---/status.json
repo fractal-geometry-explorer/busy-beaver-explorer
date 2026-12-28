@@ -16,16 +16,16 @@
   "<b>Third pass.</b> No halt in 10<sup>18</sup> steps (macro simulation); no pushdown certificate with a DFA of at most 6 states on either side."
  ],
  "halting_odds": {
-  "asof": "24 December 2026",
-  "log10_p_ever": -12000,
-  "p_ever": "about 10^-12,000 or less",
+  "asof": "28 December 2026",
+  "log10_p_ever": -60000000,
+  "p_ever": "about 10^-60,000,000 or less (heuristic)",
   "p_hunt": "negligible",
   "outlook": "unlikely",
   "route": "model",
   "target": "unknown",
   "model": "The run is a walk on a ladder of prefixes: on a branch rung the main block M goes to about 3M/2, an odd M climbs and an even M drops to an early rung. A halt needs a prefix about as long as M. A branch climb makes the prefix about 4.8 times as long, so with M beyond 10^20,000 that takes about 40,000 odd values in a row, chance about 2^-40,000 if the parities behave like coin flips.",
   "proof": "The map is proved in Lean for every prefix, with a condition for non-halting (the main block is long enough at every stage). The condition itself would need a bound on runs of odd values of a 3/2 map, for which no method is known.",
-  "basis": "new: py/ladder32.py of 1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA--- (orbit, map, climb, edge)",
+  "basis": "the same model (py/ladder32.py of 1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---) at the size reached in lean/WalkRun.lean, WalkRun1.lean and WalkRun2.lean: with M beyond 10^100,000,000 a halt takes about 200,000,000 climbs nearly without a drop",
   "confidence": "medium"
  },
  "claims": [
@@ -151,6 +151,12 @@
   },
   {
    "level": "native",
+   "title": "No halt in the first 10<sup>100,000,000</sup> steps (many stages at once)",
+   "text": "A stage takes the main block from m to 3m/2 and a constant and changes the word right of the head, and both depend only on the parity of m and on the word. So the last binary digits of m decide many stages together. The first 45 words are kept in a table that Lean checks against the proved rules. The main block then gets longer than 10<sup>100,000,000</sup> blocks, and a row that long takes at least as many steps to write. Compiled code, 5 minutes. It says nothing about later steps.",
+   "where": "<code>no_halt_walk2</code>, <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/WalkRun2.lean</code> (<code>check_walk.sh</code>); <code>stage_rule</code>, <code>lean/Walk.lean</code>; <code>tools/lean/TM/RadixWalk.lean</code>"
+  },
+  {
+   "level": "native",
    "title": "No halt in the first 10<sup>200,000</sup> steps (stack of counters)",
    "text": "The same with 9,758,591 moves, evaluated by compiled code (about two minutes). It says nothing about later steps.",
    "where": "<code>no_halt_long2</code>, <code>far_ok</code>, <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/NestLong2.lean</code> (<code>check_nest_long.sh</code>)"
@@ -178,15 +184,16 @@
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB--- L A 1 orbit 438",
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB--- L A 1 bfs 22",
   "holdouts/1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---/lean/check_big.sh",
-  "holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/check_nest_long.sh NestLong2.lean      # 10^200,000 steps, about two minutes"
+  "holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/check_nest_long.sh NestLong2.lean      # 10^200,000 steps, about two minutes",
+  "holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/check_walk.sh WalkRun2.lean      # 10^100,000,000 steps, 5 minutes"
  ],
  "explainer": {
   "lede": "Not known yet. Most of the time the machine runs a simple Collatz-like map, multiplying a number n by about 3/2 at each pass. When a parity test comes out the wrong way, it opens a nested phase with a second number, which can nest again. How it could halt, if it ever does, is hidden in those nested phases.",
   "facts": [
    {
     "level": "native",
-    "value": "10<sup>200,000</sup> steps",
-    "text": "No halt, proved in Lean by following the machine's stack of 3/2 counters."
+    "value": "10<sup>100,000,000</sup> steps",
+    "text": "No halt, proved in Lean: the stack of 3/2 counters, many stages at once (compiled evaluation)."
    },
    {
     "level": "trusted",
@@ -283,7 +290,7 @@
    }
   ]
  },
- "summary": "A 3/2 Collatz-like map with nested phases; the nested phases are now exact for n = 4i+1 and 8i+7 (factors 9/4 and 27/8), and every nested phase from n < 400 returns without halting. Open. Deepest run so far: no halt in 1.93&middot;10<sup>175,825</sup> steps (region-memo accelerator).",
+ "summary": "A 3/2 Collatz-like map with nested phases; the nested phases are now exact for n = 4i+1 and 8i+7 (factors 9/4 and 27/8), and every nested phase from n < 400 returns without halting. Open. Deepest run so far: no halt in 1.93&middot;10<sup>175,825</sup> steps (region-memo accelerator). Proved in Lean: no halt in the first 10^100,000,000 steps.",
  "family": "3/2-Collatz with parity-triggered nested phases",
  "decision": "open"
 }
