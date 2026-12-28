@@ -151,6 +151,18 @@
    "where": "<code>halts_iff_doomed</code>, <code>sweep_A</code>, <code>sweep_E</code>, <code>halt_sweep</code>, <code>lean/Sweep.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "Three moves decide it",
+   "text": "Look at the word x on the right of the head each time the head stands left of everything it has worked on. It becomes <code>1x</code>, <code>01x</code>, or what the head leaves when it runs into x and comes back. The first word is <code>01</code>. If the third move never halts on a word made this way, the machine never halts.",
+   "where": "<code>not_halts_of_tails</code>, <code>lean/TailMoves.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt on the 31.5 million words of up to 34 cells",
+   "text": "All words that the three moves make from <code>01</code> without going past 34 cells were computed. The third move works on each of them. Longer words are open.",
+   "where": "<code>c/three_moves.cpp</code>"
+  },
+  {
    "level": "trusted",
    "title": "Six words at the right end, tested for every short left part",
    "text": "Start with C on fresh blank tape behind one of <code>111111</code>, <code>010111</code>, <code>110111</code>, <code>101111</code>, <code>001111</code>, <code>101101</code>. For all left parts of up to 27 cells (26 for <code>101111</code>) the machine does not halt before C again reads fresh blank tape on the right, and the last six cells are then one of the six words, unless the epoch needs more cells than that. 19,372,704 tests.",
@@ -176,7 +188,8 @@
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC 20000000000",
   "gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c && ./ctxcount 1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC 1e9 C 2 -1",
   "python3 tools/py/bbtools/cjump.py 1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC 1e3000 1800",
-  "g++ -O3 -o all_lefts holdouts/1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC/c/all_lefts.cpp && ./all_lefts 111111 25"
+  "g++ -O3 -o all_lefts holdouts/1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC/c/all_lefts.cpp && ./all_lefts 111111 25",
+  "g++ -O2 -o three_moves holdouts/1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC/c/three_moves.cpp && ./three_moves 34      # 24 seconds, 4.5 GB"
  ],
  "explainer": {
   "lede": "Nobody knows whether it halts. Each time its tape grows on the right, the last six cells are one of six words, and in about 21 million tests this never led to a halt. If it holds for every tape, the machine never halts.",
