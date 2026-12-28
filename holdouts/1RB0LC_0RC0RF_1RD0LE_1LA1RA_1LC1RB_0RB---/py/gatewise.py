@@ -47,7 +47,7 @@ def gate(g, ops):
     (n, f, j), out = g, []
     for op in ops:
         if op is MARK:
-            if j != 0 or n < 3:
+            if j != 0 or n < 1:
                 raise Stuck(f"marker in front of a gate {n, f, j}")
             emit(out, (0, 1, (n + 1) // 2 if f else n // 2 + 1, 0))
             n, f, j = (n + 2, 0, 2) if (n + f) % 2 else (n + 1, 1, 1)

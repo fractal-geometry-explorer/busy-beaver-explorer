@@ -84,6 +84,7 @@ if (cd "$DIR" && grep -q "^import TM.Return" $MODS); then for f in ReturnSym Ret
 if (cd "$DIR" && grep -q "^import TM.Memo" $MODS); then cc "$HERE" TM/Memo.lean TM_Memo; fi
 if (cd "$DIR" && grep -q "^import TM.ClimbRun" $MODS); then cc "$HERE" TM/SameTable.lean TM_SameTable; cc "$HERE" TM/ClimbRun.lean TM_ClimbRun; fi
 if (cd "$DIR" && grep -q "^import TM.SymRun" $MODS); then cc "$HERE" TM/SymFact.lean TM_SymFact; cc "$HERE" TM/SymRun.lean TM_SymRun; fi
+if (cd "$DIR" && grep -q "^import TM.RuleTable$" $MODS); then cc "$HERE" TM/KRun.lean TM_KRun; cc "$HERE" TM/RuleTable.lean TM_RuleTable; fi
 if (cd "$DIR" && grep -q "^import TM.PassWord" $MODS); then cc "$HERE" TM/PassWord.lean TM_PassWord; fi
 if (cd "$DIR" && grep -q "^import TM.BlockTable" $MODS); then cc "$HERE" TM/Memo.lean TM_Memo; cc "$HERE" TM/BlockTable.lean TM_BlockTable; fi
 if (cd "$DIR" && grep -q "^import TM.SharedTape" $MODS); then for f in Memo BlockTable SharedTape; do cc "$HERE" "TM/$f.lean" "TM_$f"; done; fi

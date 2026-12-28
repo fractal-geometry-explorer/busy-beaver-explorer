@@ -312,7 +312,7 @@ k words off, t visits, u words on" and marker visits. One cycle gives the part b
   part does (`Vis.frame`). So a gate gets one block and one marker for each cycle, whatever its depth.
 
 If the program gets through, every visit in the lists was answered as the rules say (`cycles_sound`). It stops if a rule
-does not fit, for example if a marker meets a gate of fewer than three words. This did not happen. The steps are bounded
+does not fit, for example if a gate has too few words left to give one off. This did not happen. The steps are bounded
 from below: a marker that makes q laps at the end of the tape takes at least 200 q² steps, and the other steps are not
 counted. `py/gatewise.py` is the same program in Python.
 
@@ -332,9 +332,10 @@ The cycle changes only when one of the front gates runs out, for the first time 
 **The run from state D** is the run of the partner 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC. It uses the same gates with
 another front: `0^inf (1110)^k 1101 B> 001110 W`, k even. One round leads from k to k + 2 (`round`, `lean/RoundD.lean`,
 for every even k from 8 on and every W; the seven rules of the front are `lean/FrontD.lean`, from `py/front_d.py`). In each
-round W gets three visits, three markers and about 3k/2 more visits. When the first gate is used up, a second program runs the
-front as a list of cells, with the part behind it unknown (`Front.run`, `lean/FrontSim.lean`). 1,942 rounds, this change and
-10,000 more rounds give no halt in 10^6189 steps from state D (`no_halt_farD`, `lean/NestFarD.lean`), and the same for the
+round W gets three visits, three markers and about 3k/2 more visits. When the first gate is used up, the front
+takes the next gate in, and the start form is back with a longer front (`change_lead`, `lean/FrontChange.lean`, for every even
+front of 40 or more words, 16 cases, from `py/front_change.py`). 1,944 rounds, one such change and
+12,000 more rounds give no halt in 10^7237 steps from state D (`no_halt_farD`, `lean/NestFarD.lean`), and the same for the
 partner (`H149506.no_halt_far`). See its README.
 
 ```sh

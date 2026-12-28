@@ -54,7 +54,7 @@ partner's folder, start state D). 21 of the 26 also occur in the partner's run. 
 around, in the mirrored table: `lean/Turns.lean` in the partner's folder, whose README has the list. So on that stretch
 this run is 15 sweep rules and 26 turns, none of which contains the halting transition.
 
-## No halt in 10^6189 steps, in Lean (28 December 2026)
+## No halt in 10^7237 steps, in Lean (28 December 2026)
 
 The run is the partner's table started in state D, read in a mirror. In that table the tape has a clear shape. From step
 233,971 on, the run comes back again and again to the form
@@ -66,30 +66,50 @@ and "Gate by gate"). **One round leads from k to k + 2**, for every even k from 
 (`round`). In a round W gets three visits, three markers and about 3k/2 more visits. In this run each round
 costs the first gate about one word: it has 1,941 words when it is born (k = 80).
 
-**When the first gate is used up, the front takes the next gate in.** This happens after round 1,942 (k = 3,956). For
-a few turns the front is irregular. Then the form is back with k = 10,250: the front has grown by the 6,282 words of the next
-gate and 12 more. Behind it stands the gate after that, with about 23,500 words, and the same rounds go on. This stretch
-is not proved for every length. `Front.run` (`lean/FrontSim.lean`) runs it for the lengths of this run: the front is a list
-of cells, the part behind it is unknown, and every visit to it is written down. This takes 930 million steps of the program, 2
-minutes.
+**When the first gate is used up, the front takes the next gate in.** This happens after round 1,944 (k = 3,960). For
+a few turns the front is irregular. Then the form is back with k = 10,250: the front has grown by the 6,284 words of the next
+gate and 6 more. Behind it stands the gate after that, with about 23,500 words, and the same rounds go on.
 
-**Result.** The partner's program (`nestRun`) works out all visits to the gates in one pass over the tape. 1,942
-rounds, the change, and 10,000 more rounds go through and take more than 10^6189 steps, so this machine does not halt before
-(`H149506.no_halt_far`, `native_decide` with compiled code, about 9 minutes). The proved bound was 10^44 before, and the
-longest computed run stood at 10^1228 (the partner's README, "The frontier").
+**Every such change is proved** (`change_lead`, `lean/FrontChange.lean`, kernel only, 14 seconds). Let k be even and at least 40,
+the first gate have one word left (flag 0), and the second gate m words, m at least 10. Then the run always comes back to
+the start form, with a front of k + m + s words. The number s is between 3 and 9. It depends only on k mod 8, m mod 2 and the flag of the
+second gate, so there are 16 cases:
+
+| k mod 8 | m even, flag 0 | m even, flag 1 | m odd, flag 0 | m odd, flag 1 |
+|---|---|---|---|---|
+| 0 | 7 | 6 | 5 | 7 |
+| 2 | 4 | 6 | 4 | 5 |
+| 4 | 4 | 5 | 9 | 7 |
+| 6 | 8 | 4 | 3 | 4 |
+
+The same theorem gives the list of all visits to the gates behind. There are so few cases because a marker walks
+through the old front in steps of 8 words and through the new part in steps of 2. The path of each case was read off from four
+small runs (`py/front_change.py`): 32 rules on blocks and 5 loops cover all 16. Lean checks each rule for all lengths at once and
+then puts the paths together (`lean/FrontPath.lean`).
+
+**Result.** The partner's program (`nestRun`) works out all visits to the gates in one pass over the tape. 1,944
+rounds, the change, and 12,000 more rounds go through and take more than 10^7237 steps, so this machine does not halt before
+(`H149506.no_halt_far`, `native_decide` with compiled code, about 9 minutes). `farRun` takes a list of numbers of rounds, with a change after
+each number but the last. The proved bound was 10^44 at first, and the longest computed run stood at 10^1228 (the partner's README,
+"The frontier").
 
 The Lean files are in the partner's folder, because they use its rules: `lean/FrontD.lean` (the front), `lean/RoundD.lean`
-(the round), `lean/FrontSim.lean` (the change of the front), `lean/FarD.lean` (all together), `lean/NestFarD.lean` (the start
-and the result).
+(the round), `lean/FrontLead.lean`, `lean/FrontPath.lean`, `lean/ChangeData.lean` and `lean/FrontChange.lean` (the change of the
+front), `lean/FarD.lean` (all together), `lean/NestFarD.lean` (the start and the result).
 
 ```sh
 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/lean/check_far_d.sh
 python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/gatewise.py --check 60 D    # against nestsim.py: the same tapes
 ```
 
-**What comes next.** The new first gate also loses about one word a round, so it lasts for about 23,000 rounds. After that
-the front should take in the next gate in the same way, and so on. For a proof for all time one has to know that every change
-of the front ends in the start form again, and that no marker meets a gate that is too short.
+**What comes next.** The new first gate has 23,489 words and loses about one a round, so the next change comes after about 23,500 rounds. The
+time of the program grows with the square of the number of rounds, so this needs more than an hour, or a faster way to go
+through the deep gates, where the numbers have thousands of digits and differ only in the last ones.
+
+For a proof for all time three things are missing. In small cases (observed, not proved), a first gate with an even number of
+words does not shrink, and the second one does. In 4 of the 16 cases the new front has an odd number of
+words, and then the first gate does not shrink either; the rounds are proved for even fronts only. And one has to know that
+no marker meets a gate that is too short.
 
 ## Halting
 

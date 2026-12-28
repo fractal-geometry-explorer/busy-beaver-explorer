@@ -1,19 +1,17 @@
-import FrontSim
-import RoundD
+import FrontChange
 import StartForm
 
 /-!
-# 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---, the run from state D: past the end of the first gate
+# 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---, the run from state D: any number of changes of the front
 
 `farRun` puts the pieces together:
 
-1. rounds with the first front (`RoundD.lean`), until the first gate has only a few words left.  `peel` gives what the
-   operations make of the first two gates, and the operations for the part behind them;
-2. a stretch in which the front is run exactly (`FrontSim.lean`), those two gates now being cells of the front.  It ends
-   in a start form with a longer front: the second gate has gone into it;
-3. rounds with this front.
+1. rounds (`RoundD.lean`), until the first gate has one word left.  `peel` gives what the operations make of the first two
+   gates, and the operations for the part behind them;
+2. the change of the front (`FrontChange.lean`), which takes these two gates into the front;
+3. rounds with the longer front, and so on.
 
-All operations on the part behind the two gates are then one list, which `nestRun` works out.
+All operations on the part behind the gates are then one list, which `nestRun` works out at the end.
 -/
 
 namespace H104920
@@ -72,89 +70,58 @@ theorem peel_sound {os os' : List Op} {n i b : Nat} {s : GState} (hn : 1 ≤ n) 
     · cases h
   · cases h
 
-/-! ## The front with two gates as cells -/
-
-/-- The left side of the start form. -/
-def frontL (k : Nat) : List Bool := [true, false, true, true] ++ reps k [false, true, true, true] []
-
-/-- The start form with two gates of `a` and `b` words (flags 0) as cells of the front. -/
-def frontOf (k a b : Nat) : Front :=
-  ⟨frontL k, [false, false, true, true, true, false] ++ reps a w ([false] ++ reps b w [false]), .B, []⟩
-
-theorem app_frontL (k : Nat) :
-    app (frontL k) blank = cons true (cons false (cons true (cons true (rep k [false, true, true, true] blank)))) := by
-  rw [frontL, ← app_app, app_reps]; rfl
-
-theorem frontOf_cfg (k a b : Nat) {Y : Tape} (hY : ZZ Y) :
-    (frontOf k a b).cfg Y = startD k (gT a false .none (gT b false .none Y)) := by
-  obtain ⟨X, rfl⟩ := hY
-  unfold Front.cfg startD frontOf
-  rw [app_frontL]
-  dsimp only
-  rw [← app_app, app_reps, ← app_app, app_reps]
-  cases b <;> rfl
-
-/-- The front at a start form again: its length, and the words of the part behind that are cells of the front. -/
-def Front.isStart (s : Front) (k j : Nat) : Bool :=
-  s.q = .B ∧ s.l = frontL k ∧ s.r = [false, false, true, true, true, false] ++ reps j w []
-
-theorem Front.isStart_cfg {s : Front} {k j : Nat} (h : s.isStart k j = true) (W : Tape) :
-    s.cfg W = startD k (rep j w W) := by
-  obtain ⟨l, r, q, acc⟩ := s
-  simp only [Front.isStart, decide_eq_true_eq] at h
-  obtain ⟨rfl, rfl, rfl⟩ := h
-  unfold Front.cfg startD
-  rw [app_frontL]
-  dsimp only
-  rw [← app_app, app_reps]
-  rfl
-
 /-! ## All together -/
 
-/-- From the start form with a front of `2 i + 8` words and the end `eT n t` behind it: `r` rounds, `N` steps of the
-front, which must end in a start form with a front of `2 i' + 8` words, and `r'` rounds.  The bound for the steps. -/
-def farRun (i r n t N i' r' : Nat) : Option Nat :=
-  match peel (rounds i r) n t with
-  | some (⟨a, false, .none⟩, os, b₁) =>
-    match peel os 1 0 with
-    | some (⟨b, false, .none⟩, os, b₂) =>
-      match (frontOf (2 * (i + r) + 8) a b).run N with
-      | some s =>
-        if s.isStart (2 * i' + 8) 0 then nestRun 1000000 (os ++ (s.acc.reverse ++ rounds i' r')) 1 0 (b₁ + b₂) else none
-      | none => none
+/-- From the start form with a front of `2 i + 8` words, behind which the operations `pre` have still to be done on the end
+`eT n t`: as many rounds as the first number says, a change of the front, as many rounds as the next number says, and so
+on.  The bound for the steps, if `b` steps are made before. -/
+def farRun : List Nat → List Op → Nat → Nat → Nat → Nat → Option Nat
+  | [], _, _, _, _, _ => none
+  | [r], pre, i, n, t, b => nestRun 1000000 (pre ++ rounds i r) n t b
+  | r :: rs, pre, i, n, t, b =>
+    match peel (pre ++ rounds i r) n t with
+    | some (⟨1, false, .none⟩, os₁, b₁) =>
+      match peel os₁ 1 0 with
+      | some (⟨m, f, .none⟩, os₂, b₂) =>
+        match change (2 * (i + r) + 8) m f with
+        | some (K, os) =>
+          let i' := (K - 8) / 2
+          if 16 ≤ i + r ∧ 10 ≤ m ∧ 2 * i' + 8 = K then farRun rs (os₂ ++ os) i' 1 0 (b + b₁ + b₂) else none
+        | none => none
+      | _ => none
     | _ => none
-  | _ => none
 
-theorem Run.zz : ∀ {os : List Op} {W W' : Tape} {m : Nat}, Run os W W' m → ZZ W → ZZ W'
-  | [], _, _, _, h, hz => h.1 ▸ hz
-  | _ :: _, _, _, _, ⟨_, _, _, h, h2, _⟩, _ => Run.zz h2 h.zz
-
-theorem farRun_sound {i r n t N i' r' B : Nat} (hn : 1 ≤ n) (h : farRun i r n t N i' r' = some B) :
-    ∃ m c, B ≤ m ∧ steps m (startD (2 * i + 8) (eT n t)) = some c := by
-  unfold farRun at h
-  split at h
-  · next a os b₁ h₁ =>
+theorem farRun_sound : ∀ (rs : List Nat) {pre : List Op} {i n t b B : Nat}, 1 ≤ n → farRun rs pre i n t b = some B →
+    ∃ Y m k c, Run pre (eT n t) Y m ∧ B ≤ b + m + k ∧ steps k (startD (2 * i + 8) Y) = some c
+  | [], _, _, _, _, _, _, _, h => by simp [farRun] at h
+  | [r], pre, i, n, t, b, B, hn, h => by
+    obtain ⟨W', m, hr, rfl⟩ := nestRun_sound _ _ _ _ _ _ hn h
+    obtain ⟨Y, m₁, m₂, r1, r2, rfl⟩ := run_split _ _ hr
+    obtain ⟨k, hk, hs⟩ := rounds_sound r i r2
+    exact ⟨Y, m₁, k, _, r1, by omega, hs⟩
+  | r :: r' :: rs, pre, i, n, t, b, B, hn, h => by
+    unfold farRun at h
     split at h
-    · next b os₂ b₂ h₂ =>
+    · next os₁ b₁ h₁ =>
       split at h
-      · next s h₃ =>
+      · next m f os₂ b₂ h₂ =>
         split at h
-        · next h₄ =>
-          obtain ⟨W', m, hr, rfl⟩ := nestRun_sound _ _ _ _ _ _ (by omega) h
-          obtain ⟨Y, m₁, m₂, r1, r2, rfl⟩ := run_split _ _ hr
-          obtain ⟨Z, p₁, p₂, r3, r4, rfl⟩ := run_split _ _ r2
-          have hY : ZZ Y := Run.zz r1 (eT_zz (by omega) 0)
-          obtain ⟨V, q₁, q₂, k₂, ⟨e1, e2⟩, rfl, hk, s2⟩ := Front.run_leads N h₃ hY (run_of_reverse _ r3)
-          subst e1; subst e2
-          obtain ⟨u₂, r5, rfl⟩ := peel_sound (by omega) h₂ r1
-          obtain ⟨u₁, r6, rfl⟩ := peel_sound hn h₁ r5
-          obtain ⟨k₁, hk1, s1⟩ := rounds_sound r i r6
-          obtain ⟨k₃, hk3, s3⟩ := rounds_sound r' i' r4
-          rw [Front.isStart_cfg h₄, frontOf_cfg _ _ _ hY] at s2
-          exact ⟨k₁ + (k₂ + k₃), _, by omega, steps_seq trans s1 (steps_seq trans s2 s3)⟩
+        · next K os h₃ =>
+          dsimp only at h
+          split at h
+          · next hc =>
+            obtain ⟨V, p, k₃, c, r1, hB, s3⟩ := farRun_sound (r' :: rs) (by omega) h
+            obtain ⟨Z, p₁, p₂, r2, r3, rfl⟩ := run_split _ _ r1
+            obtain ⟨k₂, hk2, s2⟩ := change_lead (by omega) hc.2.1 h₃ _ _ _ (r2.zz (eT_zz (by omega) 0)) r3
+            obtain ⟨u₂, r4, rfl⟩ := peel_sound (by omega) h₂ r2
+            obtain ⟨u₁, r5, rfl⟩ := peel_sound hn h₁ r4
+            obtain ⟨Y, q₁, q₂, r6, r7, hq⟩ := run_split _ _ r5
+            obtain ⟨k₁, hk1, s1⟩ := rounds_sound r i r7
+            rw [hc.2.2] at s3
+            exact ⟨Y, q₁, k₁ + (k₂ + k₃), c, r6, by omega, steps_seq trans s1 (steps_seq trans s2 s3)⟩
+          · cases h
         · cases h
       · cases h
     · cases h
-  · cases h
 
 end H104920

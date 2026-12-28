@@ -210,13 +210,31 @@ theorem finish_odd_ge (a : Nat) {V Y : Tape} {m : Nat} (h : Vis m V Y) (L : Tape
 /-- Visits that the part behind a gate of `n` words with the flag `f` gets while the marker crosses the gate. -/
 def crossVisits (n : Nat) (f : Bool) : Nat := if f then (n + 1) / 2 else n / 2 + 1
 
+set_option maxRecDepth 4000 in
+/-- The marker over a gate of one word. -/
+private theorem gate_cross_one (f : Bool) {Z Y : Tape} {m : Nat} (h : Vis m Z Y) :
+    Vis m (Joint.mark.put (gT 1 f .none (app w Z))) (if f = true then gT 2 true .mark Y else gT 3 false .wait0 Y) := by
+  obtain ⟨⟨X, rfl⟩, ⟨X', rfl⟩, h⟩ := h
+  cases f with
+  | false =>
+    refine ⟨⟨_, rfl⟩, ⟨_, rfl⟩, fun L => ?_⟩
+    obtain ⟨n, hn, hs⟩ := h (app [true, true, false, true, false, true, true, false, false, false, true, true, true, false, true] L)
+    exact ⟨_, by omega, steps_seq trans (a := 29) rfl (steps_seq trans hs (b := 71) rfl)⟩
+  | true =>
+    refine ⟨⟨_, rfl⟩, ⟨_, rfl⟩, fun L => ?_⟩
+    obtain ⟨n, hn, hs⟩ := h (app [true, true, false, true, false, true, false, true, true, false, true, true, true, false, true] L)
+    exact ⟨_, by omega, steps_seq trans (a := 61) rfl (steps_seq trans hs (b := 35) rfl)⟩
+
 /-- **The marker over a gate.**  The part behind loses its first word and gets `crossVisits n f` visits.  If length and
 flag together are odd, the gate gains two words and the frontier waits behind it; otherwise it gains one word and the
 marker stands behind it. -/
-theorem gate_cross {n : Nat} (hn : 3 ≤ n) (f : Bool) {Z Y : Tape} {m : Nat} (hZ : ZZ Z)
+theorem gate_cross {n : Nat} (hn : 1 ≤ n) (f : Bool) {Z Y : Tape} {m : Nat} (hZ : ZZ Z)
     (h : Viss (crossVisits n f) Z Y m) :
     Vis m (Joint.mark.put (gT n f .none (app w Z)))
       (if (n % 2 = 1) = (f = true) then gT (n + 1) true .mark Y else gT (n + 2) false .wait0 Y) := by
+  rcases Nat.eq_or_lt_of_le hn with rfl | hn
+  · obtain ⟨_, m₁, _, h', ⟨rfl, rfl⟩, rfl⟩ : Viss 1 Z Y m := by cases f <;> exact h
+    cases f <;> exact gate_cross_one _ h'
   obtain ⟨X, rfl⟩ := hZ
   have hY : ZZ Y := h.zz ⟨X, rfl⟩
   have hc : (n % 2 = 1 ∧ f = false) ∨ (n % 2 = 0 ∧ f = true) ∨ (n % 2 = 0 ∧ f = false) ∨ (n % 2 = 1 ∧ f = true) := by
