@@ -313,6 +313,18 @@
    "where": "<code>c/any_text.cpp</code> of <code>1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---</code>"
   },
   {
+   "level": "heuristic",
+   "title": "The piece next to the text is short but different at every stage",
+   "text": "At seven stages of the two runs it has 260 to 650 cells, while the tape grows from 972 to 50,004. It is not kept: 18,293 stages from random texts gave 3,349 different pieces, slowly longer for longer texts. Changing one letter of a text changes nearly all of the next text. So a proof that carries this piece along unchanged is not possible.",
+   "where": "<code>c/stages.cpp</code> of <code>1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Random junk halts early or not at all",
+   "text": "With 40 random cells next to the text 8% of the tapes halt, nearly all before step 177,147. None of 3,690 tapes followed to step 6&middot;10<sup>6</sup> halts after step 531,441. It looks as if the head's first ways through a stretch remove whatever could halt.",
+   "where": "<code>./stages junk 40 3000 1 3e5</code>, <code>c/stages.cpp</code> of <code>1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---</code>"
+  },
+  {
    "level": "trusted",
    "title": "Allowed pieces of up to 30 cells cannot exclude a halt",
    "text": "Every set of tapes that is described only by its allowed pieces of up to 30 cells, contains the real tapes and is closed under the run also contains a tape that halts. This holds even if the last 60 cells of the tape are kept exactly.",

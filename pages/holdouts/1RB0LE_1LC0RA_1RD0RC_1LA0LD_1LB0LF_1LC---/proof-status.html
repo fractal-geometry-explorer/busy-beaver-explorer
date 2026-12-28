@@ -320,6 +320,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/copy.cpp</code></p>
       </div>
       <div class="card">
+        <h3>Counting repeats in steps of 6 cells does not give a closed set</h3>
+        <p>Each side of the head is known by its nearest 18 to 36 cells, after repeats of short words are cut by 6 cells at a time. The smallest closed set of this kind that contains the run also contains a halt: for 18 cells and 2 copies kept, and for 24, 30 and 36 cells and 3 copies.</p>
+        <p class="where"><code>./closure_repeats 30 3 30 3 60</code>, <code>c/closure_repeats.cpp</code></p>
+      </div>
+      <div class="card">
         <h3>Forgetting repeated words does not give a closed set</h3>
         <p>Read the tape from its left end, cut every repeated short word down to 2 or 3 copies, and remember the last 24 to 60 cells of what is left. For seven settings of this kind every set of tapes that contains the real ones also contains tapes that halt. With 4 copies and 30 cells no halting tape was found, which decides nothing.</p>
         <p class="where"><code>c/grow_collapsed.cpp</code>, README</p>
@@ -361,6 +366,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No stored text tried leads to a halt</h3>
         <p>A stage starts from a text in two letters that looks random, a short middle piece and a row of one letter. Other texts without a middle piece: all 98,280 tapes with up to 11 letters and rows up to 24, run for 3&middot;10<sup>5</sup> steps, and 5,564 random texts of 60 letters; none halts. With the middle piece cut and joined at random places 4 of 10,604 halt. So a halt seems to need a bad middle piece, not a bad text.</p>
         <p class="where"><code>c/any_text.cpp</code> of <code>1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---</code></p>
+      </div>
+      <div class="card">
+        <h3>The piece next to the text is short but different at every stage</h3>
+        <p>At seven stages of the two runs it has 260 to 650 cells, while the tape grows from 972 to 50,004. It is not kept: 18,293 stages from random texts gave 3,349 different pieces, slowly longer for longer texts. Changing one letter of a text changes nearly all of the next text. So a proof that carries this piece along unchanged is not possible.</p>
+        <p class="where"><code>c/stages.cpp</code> of <code>1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---</code></p>
+      </div>
+      <div class="card">
+        <h3>Random junk halts early or not at all</h3>
+        <p>With 40 random cells next to the text 8% of the tapes halt, nearly all before step 177,147. None of 3,690 tapes followed to step 6&middot;10<sup>6</sup> halts after step 531,441. It looks as if the head's first ways through a stretch remove whatever could halt.</p>
+        <p class="where"><code>./stages junk 40 3000 1 3e5</code>, <code>c/stages.cpp</code> of <code>1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---</code></p>
       </div>
       <div class="card">
         <h3>Only two texts follow 10000 on the real tape</h3>

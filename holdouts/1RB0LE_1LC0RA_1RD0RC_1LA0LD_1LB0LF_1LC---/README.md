@@ -429,7 +429,49 @@ Measured, nothing proved. Letters and orientation of this machine; both machines
       g++ -O2 -march=native -o grow_collapsed c/grow_collapsed.cpp && ./grow_collapsed 30 2 7 50 1                            # 1 minute
       g++ -O2 -o depth ../../tools/signal/depth.cpp && ./depth 1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC--- L 1e10 2000 102       # 1 minute
 
-Next: what makes a middle piece good. A statement to aim for: `01001`, any text, `u^n`, `10101011000101` never halts, for every text and every n.
+A statement to aim for: `01001`, any text, `u^n`, `10101011000101` never halts, for every text and every n. The next section says how far that got.
+
+## Any text, and a middle piece that is not preserved (28 December 2026)
+
+Aim: prove that every stored text is safe because the middle piece next to it is kept from stage to stage. Measured, nothing proved. **The middle piece is not kept,
+and no rule for it was found.** Tools: `c/stages.cpp`, `c/closure_repeats.cpp`.
+
+- **It stays short on the real tapes**, while everything else grows about sixfold a stage:
+
+| machine | opening at step | letters | middle piece, cells | row `u^n` | whole tape, cells |
+|---|---|---|---|---|---|
+| `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---` | 1,534,531 | 68 | 260 | 44 | 972 |
+| | 4,314,893 | 83 | 650 | 73 | 1,634 |
+| | 70,715,160 | 577 | 602 | 320 | 6,171 |
+| | 2,550,127,029 | 3,845 | 593 | 1,925 | 36,480 |
+| `1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---` | 4,028,463 | 94 | 431 | 83 | 1,555 |
+| | 120,929,777 | 800 | 279 | 435 | 7,993 |
+| | 4,794,560,142 | 5,375 | 533 | 2,566 | 50,004 |
+
+- **It is a different piece each time.** 18,293 stages from random texts without a middle piece gave 3,349 different ones. Their median length is 197, 285, 333 and 433 cells for texts of
+  6, 12, 20 and 40 letters, so it is not bounded in these samples. None of these runs halted. The tape ends in `10101011000101` or `1010100010110001011000101`.
+- **One changed letter changes everything.** For three texts of 24 letters and each single letter in them, the new text agreed with the old one in at most the first 4 and the last 4
+  letters, and its length changed as well (from 55 to 556 letters in one case). So the next text is not made letter by letter from the old one.
+- **Junk halts early or not at all.** With 40 random cells in the middle, 3,061 of 37,594 tapes halt within 3·10^5 steps, all but 8 of them before step 177,147. Of 3,690 such tapes run for
+  6·10^6 steps none halts after step 531,441. With 100 and 300 random cells the halts come later, as the head needs longer for its first ways through. After that no halt was
+  seen. A proof would have to say what this first passage removes.
+- **A memory that counts in steps of 6 is better, but not closed.** Cutting repeats by 6 cells at a time (words of 1, 2, 3 or 6 cells) keeps the counts modulo 3 and 2. In
+  `c/grow_collapsed.cpp` K = 30, C = 3 then gave no halt in 48,388 random tapes. The full test, with such a memory on both sides of the head, does reach a halt:
+
+| K on both sides | C | situations when the halt is found |
+|---|---|---|
+| 18 | 2 | 244,682 |
+| 24 | 3 | 1,927,415 |
+| 30 | 3 | 8,400,919 |
+| 36 | 3 | 51,938,397 |
+
+  For K = 42 and 60 with C = 2, and K = 48 with C = 3, 6·10^7 situations were not enough to decide. The number grows four- to sixfold for 6 more cells, so larger memories look out of reach.
+
+      g++ -O2 -march=native -o stages c/stages.cpp && ./stages sample 6 0.5 4 2000 4 && ./stages flip 24 12 2 && ./stages junk 40 3000 1 3e5     # 1 minute
+      g++ -O2 -march=native -o closure_repeats c/closure_repeats.cpp && ./closure_repeats 30 3 30 3 60                                        # 10 s
+      ./grow_collapsed 30 3 6 50 1 6                                                                                                       # 1 minute
+
+Next: the first passage. What does one way of the head out and back leave behind on any tape, and which stored words can it never leave?
 
 ## What is open, next steps
 

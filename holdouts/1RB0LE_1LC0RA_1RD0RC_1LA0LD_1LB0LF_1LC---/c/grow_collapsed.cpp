@@ -4,6 +4,7 @@
 // (state B at a fresh left end, tape 0100..).  Random tapes from the set are run for 10^5 steps, and what their visits show is added.
 // Every addition is forced, so one tape that halts rules out all sets for this K, C, P.
 //   g++ -O2 -march=native -o grow_collapsed grow_collapsed.cpp && ./grow_collapsed K C P SECONDS SEED      (halting tapes are printed)
+// With a sixth argument P0 only words of at least P0 cells are cut; P0 = P = 6 counts repeats of 1, 2, 3 and 6 cells in steps of 6 cells.
 #include <array>
 #include <chrono>
 #include <cstdio>
@@ -14,7 +15,7 @@
 #include <vector>
 using namespace std;
 const char *M = "1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---";
-int W[6][2], D[6][2], Q[6][2], K, C, P;
+int W[6][2], D[6][2], Q[6][2], K, C, P, P0 = 1;
 vector<string> name;                                // the memories
 unordered_map<string, int> number;
 vector<array<int, 2>> after;
@@ -32,7 +33,7 @@ int next_memory(int a, int cell) {
   for (bool again = true; again;) {
     again = false;
     const int n = s.size();
-    for (int p = 1; p <= P && p * (C + 1) <= n && !again; p++) {
+    for (int p = P0; p <= P && p * (C + 1) <= n && !again; p++) {
       again = true;
       for (int i = n - 1; i >= n - p * C && again; i--) again = s[i] == s[i - p];
       if (again) s.erase(n - p);
@@ -69,8 +70,9 @@ long run(int s, int len, long steps) {
   return res;
 }
 
-int main(int, char **v) {
+int main(int c, char **v) {
   K = atoi(v[1]); C = atoi(v[2]); P = atoi(v[3]);
+  if (c > 6) P0 = atoi(v[6]);
   mt19937_64 g(atol(v[5]));
   for (int s = 0; s < 6; s++) for (int b = 0; b < 2; b++) {
     const char *p = M + 7 * s + 3 * b;

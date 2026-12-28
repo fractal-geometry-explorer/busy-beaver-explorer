@@ -379,6 +379,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/any_text.cpp</code> of <code>1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---</code></p>
       </div>
       <div class="card">
+        <h3>The piece next to the text is short but different at every stage</h3>
+        <p>At seven stages of the two runs it has 260 to 650 cells, while the tape grows from 972 to 50,004. It is not kept: 18,293 stages from random texts gave 3,349 different pieces, slowly longer for longer texts. Changing one letter of a text changes nearly all of the next text. So a proof that carries this piece along unchanged is not possible.</p>
+        <p class="where"><code>c/stages.cpp</code> of <code>1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---</code></p>
+      </div>
+      <div class="card">
+        <h3>Random junk halts early or not at all</h3>
+        <p>With 40 random cells next to the text 8% of the tapes halt, nearly all before step 177,147. None of 3,690 tapes followed to step 6&middot;10<sup>6</sup> halts after step 531,441. It looks as if the head's first ways through a stretch remove whatever could halt.</p>
+        <p class="where"><code>./stages junk 40 3000 1 3e5</code>, <code>c/stages.cpp</code> of <code>1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---</code></p>
+      </div>
+      <div class="card">
         <h3>Only two texts follow 10000 on the real tape</h3>
         <p>At every visit in the first 2.5 &middot; 10<sup>11</sup> steps, <code>10000</code> is followed by <code>01000101</code> or <code>10110001</code>. So the word <code>1000010101000</code>, which most halting test tapes contain, does not occur there. On changed tapes other texts appear mostly where pieces were joined badly. No rule that forbids them is known.</p>
         <p class="where"><code>c/after.cpp</code> in the folder of <code>1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---</code>; measured</p>
