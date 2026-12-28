@@ -53,12 +53,6 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
-   "level": "native",
-   "title": "No halt in the first 10<sup>13</sup> steps",
-   "text": "A run on blocks of 16 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
-  },
-  {
    "level": "kernel",
    "title": "Ten whole-sweep rules",
    "text": "With block counts written last block first, a sweep from <code>B&gt;0</code> at the right end back to it changes them by: (E | O ?) &rarr; (+1, +1, &minus;1); (E | E E ?) &rarr; (+1, &minus;1, +2, &minus;1); (E | E O E ?) &rarr; (+1, &minus;1, 0, +2, &minus;1); (O | E E E ?) and (O | E O O E) &rarr; (+1, 0, 0, +1, &minus;1); (O | E E O E E) &rarr; (+1, 0, 0, &minus;1, +2, &minus;1), where E/O is the parity of a count (inner counts at least 4, the last at least 5), for every value of the counts and every tape further left; the step counts are linear (e.g. 8c + 16y<sub>1</sub> + 76 for the first). Written by <code>bbtools.symtm.prove</code>.",
@@ -119,6 +113,18 @@
    "where": "<code>lean/Signal.lean</code> (<code>signal</code>, <code>signal_period</code>, <code>again</code>), general part <code>tools/lean/TM/Signal.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The irregular side can be followed alone, in short stretches, on compressed words",
+   "text": "The growing side sends the head back in D and B by turns, so the irregular side gets a word of states that is known in advance. Cut that side into stretches of 12 to 36 cells. If a table says in which state the part behind a stretch returns the head, the stretch alone turns the word it gets into the word for the part behind. Lean proves for any machine that a chain of stretches whose tables agree with each other describes the real run, and that 2<sup>e</sup> rounds of it are at least 8&middot;2<sup>e</sup>(2<sup>e</sup> &minus; 1) steps of this machine.",
+   "where": "<code>Resp</code>, <code>exec</code>, <code>rounds</code>, <code>tools/lean/TM/Cascade.lean</code>; <code>sends</code>, <code>far_ok</code>, <code>lean/Far.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>151</sup> steps",
+   "text": "2<sup>250</sup> rounds of the irregular side at once. The words that pass from stretch to stretch repeat themselves so much that they fit into a few million shared nodes, and what a stretch does with a part of a word is looked up the second time. Where a table fails, the word is halved down to one entry and that entry is followed step by step. Compiled code, about 3 minutes. It says nothing about later steps.",
+   "where": "<code>no_halt</code>, <code>lean/FarRun.lean</code>, by <code>tools/lean/check_native.sh</code>; test program <code>tools/signal/cascade.cpp</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt while the irregular side alone runs 10<sup>11</sup> steps",
    "text": "With the signal proved, the irregular side can be run alone. In 10<sup>11</sup> of its steps (run for 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE; the pair halts together) there is no halt. That is 72,214,711 crossings and about 3&middot;10<sup>15</sup> steps of the full run, estimated.",
@@ -164,6 +170,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/lean/check.sh",
+  "tools/lean/check_native.sh 'holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/lean' 'Machine.lean Signal.lean Far.lean' FarRun.lean   # no halt in 10^151 steps, about 3 minutes, 7 GB",
   "python3 holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/py/gen_rules.py   # rewrites lean/Rules.lean",
   "gcc -O2 -o sweeps holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/c/sweeps.c && ./sweeps 103079215104",
   "python3 holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/py/route.py        # rewrites lean/Route.lean"

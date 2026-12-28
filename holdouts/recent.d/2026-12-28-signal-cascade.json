@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "bound",
+ "title": "10^151 steps without a halt for a pair of sweep counters",
+ "text": "1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE and 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE make 10^151 steps without halting; Lean had 10^13 before. One side of the tape only sends a fixed signal, so the other side can be followed alone, in short stretches, with 2^250 rounds taken at once because the signals between the stretches repeat themselves. The method is proved for any machine of this kind. Both machines stay open.",
+ "rests": "Lean with native_decide (no_halt in lean/FarRun.lean of both machines)",
+ "machines": [
+  "1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE",
+  "1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE"
+ ]
+}

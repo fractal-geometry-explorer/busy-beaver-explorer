@@ -235,6 +235,9 @@ build "$HERE" TM/DigitRun.lean
 # TM.Signal (the crossings of one cut follow an eventually periodic word) is imported directly too.
 echo "== tools/lean/TM/Signal.lean"
 build "$HERE" TM/Signal.lean
+# TM.Cascade (a half line driven by a long word, in short stretches) is imported directly too.
+echo "== tools/lean/TM/Cascade.lean"
+build "$HERE" TM/Cascade.lean
 # TM.FewStarts (few starts halt when each number has few numbers before it) is imported directly too.
 echo "== tools/lean/TM/FewStarts.lean"
 build "$HERE" TM/FewStarts.lean

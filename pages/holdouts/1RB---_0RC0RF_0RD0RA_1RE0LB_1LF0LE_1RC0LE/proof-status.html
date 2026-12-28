@@ -136,6 +136,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>lean/Signal.lean</code> (<code>signal</code>, <code>signal_period</code>, <code>again</code>), general part <code>tools/lean/TM/Signal.lean</code></p>
       </div>
       <div class="card">
+        <h3>The irregular side can be followed alone, in short stretches, on compressed words</h3>
+        <p>The growing side sends the head back in F and A by turns, so the irregular side gets a word of states that is known in advance. Cut that side into stretches of 12 to 36 cells. If a table says in which state the part behind a stretch returns the head, the stretch alone turns the word it gets into the word for the part behind. Lean proves for any machine that a chain of stretches whose tables agree with each other describes the real run, and that 2<sup>e</sup> rounds of it are at least 8&middot;2<sup>e</sup>(2<sup>e</sup> &minus; 1) steps of this machine.</p>
+        <p class="where"><code>Resp</code>, <code>exec</code>, <code>rounds</code>, <code>tools/lean/TM/Cascade.lean</code>; <code>sends</code>, <code>far_ok</code>, <code>lean/Far.lean</code></p>
+      </div>
+      <div class="card">
         <h3>Halts if and only if 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE does</h3>
         <p>The two machines are one table started in A and in E (one of them in a mirror), and their runs differ by one inserted word (<code>01010101</code>). Cut the tape at a fixed cell just past the short block of background that holds the extra word. Left of the cut each tape is a long block <code>(10)<sup>m</sup></code>, which grows by one pair at each visit to the left end, followed by a short tail. For each of 26 pairs of tails and each state in which the head can cross the cut leftwards (B, E, F), both runs come back across the cut in the same state and leave a pair of tails from the list, whatever the tape right of the cut holds; a trip into the long block is one proved move (<code>gadget</code>). So the rest of the tape, where the irregular defect region is, sees the same visits from both runs, and the two halt together or not at all. No condition is left (this replaces <code>GoodPair</code> of the earlier <code>Insert_1RB0RA1LC0RA0.lean</code>).</p>
         <p class="where"><code>halts_iff_partner</code>, <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean</code>; <code>halts_iff_of_shield</code>, <code>tools/lean/TM/Shield.lean</code>; <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/py/shield.py</code></p>
@@ -149,9 +154,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>13</sup> steps</h3>
-        <p>A run on blocks of 16 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 10<sup>151</sup> steps</h3>
+        <p>2<sup>250</sup> rounds of the irregular side at once. The words that pass from stretch to stretch repeat themselves so much that they fit into a few million shared nodes, and what a stretch does with a part of a word is looked up the second time. Where a table fails, the word is halved down to one entry and that entry is followed step by step. Compiled code, about 3 minutes. It says nothing about later steps.</p>
+        <p class="where"><code>no_halt</code>, <code>lean/FarRun.lean</code>, by <code>tools/lean/check_native.sh</code>; test program <code>tools/signal/cascade.cpp</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -237,6 +242,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/check.sh
+tools/lean/check_native.sh &#x27;holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean&#x27; &#x27;Machine.lean Signal.lean Far.lean&#x27; FarRun.lean   # no halt in 10^151 steps, about 3 minutes, 7 GB
 python3 holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/py/view.py   # the views of the run quoted in the README
 python3 holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/py/route.py        # rewrites lean/Route.lean</code></pre>
   </section>
