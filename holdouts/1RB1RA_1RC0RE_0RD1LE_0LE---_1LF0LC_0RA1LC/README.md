@@ -69,6 +69,9 @@ comes back over it in state F, leaving `10` (it *hands back* X) or `110` (it han
 as long as the word right of it lasts; without that the work doubles with every further front. `lean/LongFronts.lean` (`lean/check_long.sh`) runs it for 10^100 steps from
 blank tape. Whenever the left end stops for a moment (about 500,000 times on the way), the tape has at most 17 fronts (counted by the program, not proved). The program finds its facts itself, so it runs from any tape of this form.
 
+**Will it halt? (measured, not proved)** `lean/check_long.sh meetings 340` follows the run to 2^340 trips and notes every meeting of two fronts. The third front is then always about as many symbols
+away as there were trips. The tapes that halt need several fronts arriving together, exact to a copy, so a halt is very unlikely (a rough estimate gives less than 10^-80). See "How far the third front is when two meet" in [decode/STACK.md](decode/STACK.md).
+
 ## For later
 
 **Parked on 25 December 2026** as Collatz-like (a judgement, not a theorem). What to know before picking it up again:

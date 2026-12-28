@@ -15,17 +15,17 @@
   "<b>The question is open.</b> The tape is the six-cell word 010111 in its rotations, cut by single 1s into runs whose lengths are almost always 2<sup>k</sup> &minus; 1, which fronts double (m to 2m + 1) like a binary carry. Lean proves the crossing rules, 25 consecutive trips over run lists of any length, that the machine halts only if B meets 0 0 1, and that a halt needs two neighbouring 2s in the word of run lengths at some earlier time; the run from blank tape has not shown one in 300 million trips, and Lean proves no halt in the first 10<sup>100</sup> steps (compiled evaluation). A proof is hard: words of the shape the run uses can halt when the distances between fronts are tuned (one such tape halts after 1.8&middot;10<sup>10</sup> steps), so it needs a law for those distances in the real run. Parked as Collatz-like."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "A halt needs D to read a 1 at an unusual run boundary; the runs of 010111 behave like a binary carry (lengths 2^k - 1 in 99.6% of samples), but the merge rule and the 0.4% of other lengths are not decoded, so no chance per event can be stated.",
-  "proof": "No random model yet.",
-  "basis": "digest claims 'Run lengths 2^k - 1' (259,121 of 260,035 runs) and the open question; no halt to 10^100 steps (Lean)",
-  "confidence": "medium"
+  "asof": "28 December 2026",
+  "log10_p_ever": -80,
+  "p_ever": "below about 10^-80 (heuristic)",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "The tape is a few fronts with words between them. Every halt found needs several fronts that arrive together, each distance exact to a copy (the smallest known: six fronts in ratio 4). In the run two fronts meet three to five times per doubling of the trips, and the third front is then about as many symbols away as there were trips (1036 meetings from 2^20 to 2^340 trips, never nearer than 2^-25 of that). If such distances are as good as random, the chance per meeting is a constant over the number of trips, and beyond 10^100 the sum is about 10^-90; the figure leaves a margin.",
+  "proof": "Growing distances must be in exact ratios. Some ratios in the run are nearly exact powers of two, so a proof needs a law for the distances along the run.",
+  "basis": "lean/Meetings.lean (check_long.sh meetings 340); decode/STACK.md, 'How far the third front is when two meet' and 'A train of fronts that halts'; no halt to 10^100 steps (Lean)",
+  "confidence": "low"
  },
  "claims": [
   {
@@ -135,6 +135,18 @@
    "title": "A tape of the right form that halts",
    "text": "In the stack model the tape is a word of repeated pairs, fronts and walls. The hope that every such word is safe, whatever the distances, is false: six fronts at distances 3938, 984, 245, 61, 15 and 6 before two touching walls halt. The machine itself, run on this finite tape of 133,564 cells, halts after 18,315,244,834 steps. The distances are in ratio 4 and tuned: changing one of them by 1 to 12 removes the halt. The run from blank tape has not been near such an arrangement, so this says nothing about whether it halts, but a proof must control the distances.",
    "where": "<code>decode/oneway/halting_tape.c</code>, <code>decode/STACK.md</code>, section &ldquo;A train of fronts that halts&rdquo;"
+  },
+  {
+   "level": "trusted",
+   "title": "Three fronts never come close together (measured)",
+   "text": "Followed exactly to 2<sup>340</sup> trips. Two fronts meet three to five times for each doubling of the number of trips. In all 1036 meetings after trip 2<sup>20</sup> with a third front on the right, that front was at a distance of the size of the number of trips, never nearer than 2<sup>&minus;25</sup> of it. The known halting tape needs six fronts that arrive together, each distance exact to a copy. So a halt is very unlikely; this is not a proof, because some distances are almost exact powers of two and not random.",
+   "where": "<code>lean/check_long.sh meetings 340</code>, <code>lean/Meetings.lean</code>; <code>decode/STACK.md</code>, section &ldquo;How far the third front is when two meet&rdquo;"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in 2<sup>632</sup> trips",
+   "text": "The program of <code>lean/Fronts.lean</code>, compiled and run outside a proof, takes more than 10<sup>190</sup> trips of the head (each at least one step) in 13 minutes without a halt.",
+   "where": "<code>run</code>, <code>holdouts/1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC/lean/Fronts.lean</code>"
   }
  ],
  "check": [
@@ -259,7 +271,7 @@
    }
   ]
  },
- "summary": "The left side is the six-cell word 010111 repeated, cut into runs whose lengths are almost always 2^k − 1 and that fronts double (m to 2m + 1), a binary-carry-like structure swept by a bouncer. Lean: a halt needs two neighbouring 2s in the run-length word; no halt in 10^13 steps. Tuned tapes of the same shape do halt.",
+ "summary": "The left side is the six-cell word 010111 repeated, cut into runs whose lengths are almost always 2^k − 1 and that fronts double (m to 2m + 1), a binary-carry-like structure swept by a bouncer. Lean: a halt needs two neighbouring 2s in the run-length word; no halt in 10^100 steps. Tuned tapes of the same shape do halt.",
  "family": "bouncer with binary-carry runs of a periodic word",
  "decision": "open"
 }

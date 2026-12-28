@@ -181,6 +181,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>In the stack model the tape is a word of repeated pairs, fronts and walls. The hope that every such word is safe, whatever the distances, is false: six fronts at distances 3938, 984, 245, 61, 15 and 6 before two touching walls halt. The machine itself, run on this finite tape of 133,564 cells, halts after 18,315,244,834 steps. The distances are in ratio 4 and tuned: changing one of them by 1 to 12 removes the halt. The run from blank tape has not been near such an arrangement, so this says nothing about whether it halts, but a proof must control the distances.</p>
         <p class="where"><code>decode/oneway/halting_tape.c</code>, <code>decode/STACK.md</code>, section &ldquo;A train of fronts that halts&rdquo;</p>
       </div>
+      <div class="card">
+        <h3>Three fronts never come close together (measured)</h3>
+        <p>Followed exactly to 2<sup>340</sup> trips. Two fronts meet three to five times for each doubling of the number of trips. In all 1036 meetings after trip 2<sup>20</sup> with a third front on the right, that front was at a distance of the size of the number of trips, never nearer than 2<sup>&minus;25</sup> of it. The known halting tape needs six fronts that arrive together, each distance exact to a copy. So a halt is very unlikely; this is not a proof, because some distances are almost exact powers of two and not random.</p>
+        <p class="where"><code>lean/check_long.sh meetings 340</code>, <code>lean/Meetings.lean</code>; <code>decode/STACK.md</code>, section &ldquo;How far the third front is when two meet&rdquo;</p>
+      </div>
+      <div class="card">
+        <h3>No halt in 2<sup>632</sup> trips</h3>
+        <p>The program of <code>lean/Fronts.lean</code>, compiled and run outside a proof, takes more than 10<sup>190</sup> trips of the head (each at least one step) in 13 minutes without a halt.</p>
+        <p class="where"><code>run</code>, <code>holdouts/1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC/lean/Fronts.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
