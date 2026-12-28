@@ -34,23 +34,23 @@ def nh8 : Mark := ⟨bs 32 0xbfbfeaaa, bs 36 0xbfbfeaabf, bs 34 0x2feffbfaa, bs 
 
 def nh9 : Mark := ⟨bs 30 0x2abfeaaa, bs 34 0x2abfeaabf, bs 32 0xaaffbfaa, bs 36 0xaaffbfabf⟩
 
-def nh10 : Mark := ⟨bs 48 0xbfbfeabfeaaa, bs 52 0xbfbfeabfeaabf, bs 50 0x2feffaaffbfaa, bs 54 0x2feffaaffbfabf⟩
+def nh10 : Mark := ⟨bs 42 0x2feffbfabaa, bs 46 0x2feffbfababf, bs 44 0xbfbfefefeaa, bs 48 0xbfbfefefeabf⟩
 
-def nh11 : Mark := ⟨bs 100 0xbfbfeabfaffaaffaafeababaa, bs 104 0xbfbfeabfaffaaffaafeabababf, bs 102 0x2feffaafebfeabfeabfaaefeaa, bs 106 0x2feffaafebfeabfeabfaaefeabf⟩
+def nh11 : Mark := ⟨bs 56 0xaafebfeaababaa, bs 60 0xaafebfeaabababf, bs 58 0x2abfaffaaaefeaa, bs 62 0x2abfaffaaaefeabf⟩
 
-def nh12 : Mark := ⟨bs 40 0xbfabbfeaaa, bs 44 0xbfabbfeaabf, bs 42 0x2feaeffbfaa, bs 46 0x2feaeffbfabf⟩
+def nh12 : Mark := ⟨bs 46 0x2aababbfeaaa, bs 50 0x2aababbfeaabf, bs 48 0xaaaeaeffbfaa, bs 52 0xaaaeaeffbfabf⟩
 
-def nh13 : Mark := ⟨bs 66 0x2feffaaffbfbfeaaa, bs 70 0x2feffaaffbfbfeaabf, bs 68 0xbfbfeabfefeffbfaa, bs 72 0xbfbfeabfefeffbfabf⟩
+def nh13 : Mark := ⟨bs 62 0x2aababbfeabfeaaa, bs 66 0x2aababbfeabfeaabf, bs 64 0xaaaeaeffaaffbfaa, bs 68 0xaaaeaeffaaffbfabf⟩
 
-def nh14 : Mark := ⟨bs 42 0x2feffbfabaa, bs 46 0x2feffbfababf, bs 44 0xbfbfefefeaa, bs 48 0xbfbfefefeabf⟩
+def nh14 : Mark := ⟨bs 40 0xbfbfeaabaa, bs 44 0xbfbfeaababf, bs 42 0x2feffaafeaa, bs 46 0x2feffaafeabf⟩
 
-def nh15 : Mark := ⟨bs 56 0xaafebfeaababaa, bs 60 0xaafebfeaabababf, bs 58 0x2abfaffaaaefeaa, bs 62 0x2abfaffaaaefeabf⟩
+def nh15 : Mark := ⟨bs 48 0xbfbfeabfeaaa, bs 52 0xbfbfeabfeaabf, bs 50 0x2feffaaffbfaa, bs 54 0x2feffaaffbfabf⟩
 
-def nh16 : Mark := ⟨bs 46 0x2aababbfeaaa, bs 50 0x2aababbfeaabf, bs 48 0xaaaeaeffbfaa, bs 52 0xaaaeaeffbfabf⟩
+def nh16 : Mark := ⟨bs 100 0xbfbfeabfaffaaffaafeababaa, bs 104 0xbfbfeabfaffaaffaafeabababf, bs 102 0x2feffaafebfeabfeabfaaefeaa, bs 106 0x2feffaafebfeabfeabfaaefeabf⟩
 
-def nh17 : Mark := ⟨bs 62 0x2aababbfeabfeaaa, bs 66 0x2aababbfeabfeaabf, bs 64 0xaaaeaeffaaffbfaa, bs 68 0xaaaeaeffaaffbfabf⟩
+def nh17 : Mark := ⟨bs 40 0xbfabbfeaaa, bs 44 0xbfabbfeaabf, bs 42 0x2feaeffbfaa, bs 46 0x2feaeffbfabf⟩
 
-def nh18 : Mark := ⟨bs 40 0xbfbfeaabaa, bs 44 0xbfbfeaababf, bs 42 0x2feffaafeaa, bs 46 0x2feffaafeabf⟩
+def nh18 : Mark := ⟨bs 66 0x2feffaaffbfbfeaaa, bs 70 0x2feffaaffbfbfeaabf, bs 68 0xbfbfeabfefeffbfaa, bs 72 0xbfbfeabfefeffbfabf⟩
 
 def nh19 : Mark := ⟨bs 30 0x2aababaa, bs 34 0x2aabababf, bs 32 0xaaaefeaa, bs 36 0xaaaefeabf⟩
 
@@ -102,49 +102,51 @@ def jh19 : List Bool := bs 32 0xaaffaaff
 
 def jh20 : List Bool := bs 78 0x2abfaffbfbfaffaaaeff
 
-def jh21 : List Bool := bs 70 0x2feffbfbfeaabbfaff
+def jh21 : List Bool := bs 34 0x2abfefeff
 
-def jh22 : List Bool := bs 42 0x2abfaffaaff
+def jh22 : List Bool := bs 62 0x2fefebfeabfefeff
 
-def jh23 : List Bool := bs 136 0xbfabbfeabfaaeffaaaefeababbfaaeaeff
+def jh23 : List Bool := bs 108 0xbfbfeabfeaababbfefeffaaaeff
 
-def jh24 : List Bool := bs 36 0xbfbfaaeff
+def jh24 : List Bool := bs 54 0x2feaeffbfbfaff
 
-def jh25 : List Bool := bs 88 0xaafebfeabfefefebfefeff
+def jh25 : List Bool := bs 52 0xaaaefebfefeff
 
-def jh26 : List Bool := bs 34 0x2abfefeff
+def jh26 : List Bool := bs 66 0x2abfeabfeabfefeff
 
-def jh27 : List Bool := bs 62 0x2fefebfeabfefeff
+def jh27 : List Bool := bs 44 0xbfbfefeaeff
 
-def jh28 : List Bool := bs 108 0xbfbfeabfeaababbfefeffaaaeff
+def jh28 : List Bool := bs 122 0x2feffaaffaaffbfbfefeffbfbfefeff
 
-def jh29 : List Bool := bs 52 0xaaaefebfefeff
+def jh29 : List Bool := bs 42 0x2feffaaaeff
 
-def jh30 : List Bool := bs 66 0x2abfeabfeabfefeff
+def jh30 : List Bool := bs 76 0xaafebfeabfeabfefeff
 
-def jh31 : List Bool := bs 44 0xbfbfefeaeff
+def jh31 : List Bool := bs 70 0x2feffbfbfeaabbfaff
 
-def jh32 : List Bool := bs 122 0x2feffaaffaaffbfbfefeffbfbfefeff
+def jh32 : List Bool := bs 42 0x2abfaffaaff
 
-def jh33 : List Bool := bs 42 0x2feffaaaeff
+def jh33 : List Bool := bs 136 0xbfabbfeabfaaeffaaaefeababbfaaeaeff
 
-def jh34 : List Bool := bs 76 0xaafebfeabfeabfefeff
+def jh34 : List Bool := bs 36 0xbfbfaaeff
 
-def jh35 : List Bool := bs 84 0xbfbfeabfeabfefeffaaff
+def jh35 : List Bool := bs 88 0xaafebfeabfefefebfefeff
 
-def jh36 : List Bool := bs 94 0x2abfefeaeaeaeaefebfefeff
+def jh36 : List Bool := bs 84 0xbfbfeabfeabfefeffaaff
 
-def jh37 : List Bool := bs 94 0x2abfeaabbfafeabbfaaeaeff
+def jh37 : List Bool := bs 94 0x2abfefeaeaeaeaefebfefeff
 
-def jh38 : List Bool := bs 98 0x2fefebfefeffaaffbfabbfaff
+def jh38 : List Bool := bs 94 0x2abfeaabbfafeabbfaaeaeff
 
-def jh39 : List Bool := bs 98 0x2abfafebfaaeffbfbfaffaaff
+def jh39 : List Bool := bs 98 0x2fefebfefeffaaffbfabbfaff
 
-def jh40 : List Bool := bs 40 0xaaffaaaeff
+def jh40 : List Bool := bs 98 0x2abfafebfaaeffbfbfaffaaff
 
-def jh41 : List Bool := bs 50 0x2feffaaaeaeff
+def jh41 : List Bool := bs 40 0xaaffaaaeff
 
-def jh42 : List Bool := bs 52 0xbfabbfefeaeff
+def jh42 : List Bool := bs 50 0x2feffaaaeaeff
+
+def jh43 : List Bool := bs 52 0xbfabbfefeaeff
 
 /-! The tapes behind the erased runs -/
 
@@ -163,78 +165,134 @@ def ct1 : B :=
     0xbfabf⟩ (bs 208 0xababababababababababababababababababababababfebaaaab))⟩
 
 def ct2 : B :=
-  .lev false (bs 114 0x17f57f5fff5fd57ffd57ffd57f555) (bs 125 0x1fafebfbfeaaaebfbfebfbfeabfafeab) 20 (List.flatten [gs 4, [.ink 2 jh2], gs 42]) 22 ⟨bs 90
-    0x2abfeabfefeffaaffbfabaa, bs 94 0x2abfeabfefeffaaffbfababf, bs 92 0xaaffaaffbfbfeabfefefeaa, bs 96 0xaaffaaffbfbfeabfefefeabf⟩ (bs 51 0x7ffafffaafeab)
+  .lev false (bs 355 0x557fd57fd77f577fdfdfd7fd77f7fd57fdfdff555dff5d7555dff5d757555d57f5fd57ffd57f7ffd55fd7f555) (bs 366
+    0x2abfeabfebbfabbfefefebfebbfbfeabfefeffaaaeffaebaaaeffaebabaaaeabfafeabffeabfbffffaafebfafeab) 20 (List.flatten [gs 12, [.ink 2 jh6], gs 3, [.go [1] 0, .go [] 0, .go
+    [] 0, .ink 1 jh24], gs 5, [.ink 1 jh19], gs 6]) 4 ⟨bs 14 0x2aaa, bs 18 0x2aabf, bs 16 0xbfaa, bs 20 0xbfabf⟩ (bs 254
+    0x2abfeabfebbfabbfefefebfebbfbfeabfefeffaaaeffaebabfaeaafffebaaaab)
 
 def ct3 : B :=
-  .run false (bs 70 0x17f5557f5fd7f55555) (bs 81 0xbfaaabfafebfbfaafeab) 20 (List.flatten [gs 6, [.ink 2 jh10, .go [] 0]]) (bs 73 0x1febfafeabfafefffbf) (bs 83
-    0x3e0ffff83efff83e0f800) false ct2
-  ⟨[1, 1, 1, 1, 1], 0, bs 116 0xaaaeffaebbfafeabaafeabaafeaeb, (List.flatten [[.ink 2 jh10], gs 5, [.ink 2 jh13, .go [] 0, .go [1] 0], gs 4, [.go [] 1, .go [] 0]]), (.over
-    [1] (bs 106 0x3ffeabfaffaaffbfbfaffbfbfeb) (bs 100 0x7df01ffc07c1ffc7ffc07dfff) 0 (bs 100 0xaafebfeabfefefebfefeffaeb) [.run [.go [] 0, .ink 2 jh25] 12 (bs 12 0xfeb)
-    11, .run [.go [] 0] 12 (bs 32 0xbfaabfeb) 10, .run [.go [] 0] 12 (bs 36 0xbffeabfeb) 12, .far 0 (bs 29 0xf8fff80) [2] (bs 44 0xfebbfeabfeb)] (bs 44 0xfebbfeabfeb) 30
-    (List.flatten [[.ink 2 jh10, .ink 2 jh13, .ink 2 jh25], gs 3, [.ink 1 jh16], gs 6, [.ink 2 jh3], gs 4, [.ink 1 jh4], gs 8]) 5 ⟨bs 14 0x2aaa, bs 18 0x2aabf, bs 16
-    0xbfaa, bs 20 0xbfabf⟩ (bs 208 0xababababababababababababababababababababababfebaaaab))⟩
+  .sep false (bs 42 0x157ffd7f555) 20 0 (bs 63 0xfe0f83e0f80fff8) false ct2
+  ⟨[1, 1, 1], 0, bs 244 0xaaffaaffaefeaeffbfbfaffaefeffaaffbfbfeaabbfebafffeabaabfafeab, (List.flatten [gs 4, [.ink 2 jh2, .go [] 0, .go [1, 1] 0], gs 24]), (.lev 14 ⟨bs 50
+    0x2abfefefeabaa, bs 54 0x2abfefefeababf, bs 52 0xaaffbfbfafeaa, bs 56 0xaaffbfbfafeabf⟩ (bs 186 0x2abfeabfebbfabbfefefebfebbfbfebffeaafeaafefebab))⟩
 
 def ct4 : B :=
-  .ask false (bs 477 0x155ff55ff5dfd5dff7f7f5ff5dfdff55ff7f7fd5577fd75d5577fd75d5d55755fd7f55fff55fdfff557f5fd555fffffffffffffffffffd57ffd7f555) [1] 0 (bs 484
-    0xaaffaaffaefeaeffbfbfaffaefeffaaffbfbfeaabbfebaeafebaabfeaeaabaebafeffafeaeffbfbfaffaefeffaaffbfbfeaabbfebafffeabaabfafeab) 20 (List.flatten [gs 4, [.ink 2 jh2], gs
-    26]) 14 ⟨bs 50 0x2abfefefeabaa, bs 54 0x2abfefefeababf, bs 52 0xaaffbfbfafeaa, bs 56 0xaaffbfbfafeabf⟩ (bs 434
-    0x2abfeabfebbfabbfefefebfebbfbfeabfefeffaaaeffaebabfaeaaffabaaaebfebffebabbfabbfefefebfebbfbfebffeaafeaafefebab)
+  .sep false (bs 36 0x5fd57f555) 20 0 (bs 57 0x3f83e0fbffe0f8) false ct3
+  ⟨[1, 1, 1], 0, bs 88 0xaaaeffaebbfaaeabfafeab, (List.flatten [gs 4, [.ink 2 jh2, .go [] 0, .go [1] 0], gs 3, [.go [] 1, .go [] 0]]), (.over [1] (bs 92
+    0xfeaaffffeaabbfaffbfbfeb) (bs 86 0x1f7c07ff01f7f7ffc1fc1f) 1 (bs 94 0x2fefebabaaaefebfefeffaeb) [.run [.go [] 0, .ink 2 jh25, .ink 1 jh11] 12 ([]) 12, .run [.go []
+    0] 12 (bs 12 0xfeb) 11, .run [.go [] 0] 12 (bs 32 0xbfaabfeb) 10, .run [.go [] 0] 12 (bs 36 0xbffeabfeb) 12, .far 0 (bs 29 0xf8fff80) [2] (bs 44 0xfebbfeabfeb)] (bs
+    44 0xfebbfeabfeb) 30 (List.flatten [[.ink 2 jh2, .ink 2 jh25, .ink 1 jh11], gs 3, [.ink 1 jh16], gs 6, [.ink 2 jh3], gs 4, [.ink 1 jh4], gs 8]) 5 ⟨bs 14 0x2aaa, bs 18
+    0x2aabf, bs 16 0xbfaa, bs 20 0xbfabf⟩ (bs 208 0xababababababababababababababababababababababfebaaaab))⟩
 
 def ct5 : B :=
-  .sep false (bs 36 0x5fd57f555) 20 0 (bs 57 0x3f83e0fbffe0f8) false ct4
-  ⟨[1, 1, 1], 0, bs 88 0xaaaeffaebbfaaeabfafeab, (List.flatten [gs 4, [.ink 2 jh2, .go [] 0, .go [1] 0], gs 3, [.go [] 1, .go [] 0]]), (.over [1] (bs 92
-    0xfeaaffffeaabbfaffbfbfeb) (bs 86 0x1f7c07ff01f7f7ffc1fc1f) 1 (bs 94 0x2fefebabaaaefebfefeffaeb) [.run [.go [] 0, .ink 2 jh29, .ink 1 jh11] 12 ([]) 12, .run [.go []
-    0] 12 (bs 12 0xfeb) 11, .run [.go [] 0] 12 (bs 32 0xbfaabfeb) 10, .run [.go [] 0] 12 (bs 36 0xbffeabfeb) 12, .far 0 (bs 29 0xf8fff80) [2] (bs 44 0xfebbfeabfeb)] (bs
-    44 0xfebbfeabfeb) 30 (List.flatten [[.ink 2 jh2, .ink 2 jh29, .ink 1 jh11], gs 3, [.ink 1 jh16], gs 6, [.ink 2 jh3], gs 4, [.ink 1 jh4], gs 8]) 5 ⟨bs 14 0x2aaa, bs 18
-    0x2aabf, bs 16 0xbfaa, bs 20 0xbfabf⟩ (bs 208 0xababababababababababababababababababababababfebaaaab))⟩
+  .run false (bs 60 0x5fd557f55fff555) (bs 71 0x2fefeafffaaeaafeab) 20 (List.flatten [gs 4, [.ink 2 jh10, .go [] 0, .go [] 0]]) (bs 59 0x7fafefefeabffeb) (bs 69
+    0xfbe03ffe0ffe0f800) false ct4
+  ⟨[1, 1, 1, 1, 1], 0, bs 316 0xaafebfebbfbfebaeaababbfeabfebbfbfaffaeaabbfaffbfbfebaeaabbfebaefeabbfabafeffaeb, (List.flatten [[.ink 2 jh10], gs 3, [.go [1] 0, .ink 2
+    jh21], gs 3, [.go [1] 0, .go [1] 0, .go [] 0, .go [] 0, .ink 2 jh3], gs 8, [.ink 2 jh12], gs 4]), (.lev 3 ⟨bs 14 0x2aaa, bs 18 0x2aabf, bs 16 0xbfaa, bs 20 0xbfabf⟩
+    (bs 240 0xaafebfebbfbfebaeaababbfeabfebbfbfaffaeaabbfaffbfbfebfeabfaeb))⟩
 
 def ct6 : B :=
   .run false (bs 60 0x5fd557f55fff555) (bs 71 0x2fefeafffaaeaafeab) 20 (List.flatten [gs 4, [.ink 2 jh10, .go [] 0, .go [] 0]]) (bs 59 0x7fafefefeabffeb) (bs 69
-    0xfbe03ffe0ffe0f800) false ct5
-  ⟨[1, 1, 1, 1, 1], 0, bs 316 0xaafebfebbfbfebaeaababbfeabfebbfbfaffaeaabbfaffbfbfebaeaabbfebaefeabbfabafeffaeb, (List.flatten [[.ink 2 jh10], gs 3, [.go [1] 0, .ink 2
-    jh26], gs 3, [.go [1] 0, .go [1] 0, .go [] 0, .go [] 0, .ink 2 jh3], gs 8, [.ink 2 jh12], gs 4]), (.lev 3 ⟨bs 14 0x2aaa, bs 18 0x2aabf, bs 16 0xbfaa, bs 20 0xbfabf⟩
-    (bs 240 0xaafebfebbfbfebaeaababbfeabfebbfbfaffaeaabbfaffbfbfebfeabfaeb))⟩
-
-def ct7 : B :=
-  .run false (bs 60 0x5fd557f55fff555) (bs 71 0x2fefeafffaaeaafeab) 20 (List.flatten [gs 4, [.ink 2 jh10, .go [] 0, .go [] 0]]) (bs 59 0x7fafefefeabffeb) (bs 69
-    0xfbe03ffe0ffe0f800) true ct5
+    0xfbe03ffe0ffe0f800) true ct4
   ⟨[1, 1, 1, 1, 1], 0, bs 314 0x2abfaffaefeffaebaaaeaeffaaffaefefebfebaaaefebfefeffaebaaaeffaebaaabbfabafeffaeb, (List.flatten [[.ink 2 jh10], gs 3, [.go [1] 0, .ink 2
-    jh26], gs 3, [.go [1] 0, .go [] 0, .go [] 0, .go [1] 0, .ink 2 jh3], gs 4, [.go [1] 0, .go [1] 0], gs 3, [.ink 2 jh33, .go [] 0, .go [] 0, .ink 1 jh4, .go [] 0, .go
+    jh21], gs 3, [.go [1] 0, .go [] 0, .go [] 0, .go [1] 0, .ink 2 jh3], gs 4, [.go [1] 0, .go [1] 0], gs 3, [.ink 2 jh29, .go [] 0, .go [] 0, .ink 1 jh4, .go [] 0, .go
     [1] 0], gs 3, [.go [1, 1, 1, 1] 0], gs 12]), (.lev 10 ⟨bs 44 0xbfbfafeabaa, bs 48 0xbfbfafeababf, bs 46 0x2fefebfafeaa, bs 50 0x2fefebfafeabf⟩ (bs 168
     0xaafebfebbfbfebaeaabfebfeabfaabfebabfefebab))⟩
 
-def ct8 : B :=
-  .sep false (bs 36 0x5fd57f555) 20 0 (bs 57 0x3f83e0fbffe0f8) true ct4
+def ct7 : B :=
+  .sep false (bs 36 0x5fd57f555) 20 0 (bs 57 0x3f83e0fbffe0f8) true ct3
   ⟨[1, 1, 1], 0, bs 86 0x2aabbfebaeaaaeabfafeab, (List.flatten [gs 4, [.ink 2 jh2], gs 3, [.go [1] 0, .go [] 0, .go [1] 0, .go [] 0, .go [] 1, .go [] 0]]), (.over [1] (bs
-    94 0x3ffeabfaffaaffaaffbfbfeb) (bs 88 0x7df01ffc7ffc7ffc07dfff) 0 (bs 88 0xaafebfeabfeabfefeffaeb) [.run [.go [] 0, .ink 2 jh34] 12 (bs 12 0xfeb) 11, .run [.go [] 0]
+    94 0x3ffeabfaffaaffaaffbfbfeb) (bs 88 0x7df01ffc7ffc7ffc07dfff) 0 (bs 88 0xaafebfeabfeabfefeffaeb) [.run [.go [] 0, .ink 2 jh30] 12 (bs 12 0xfeb) 11, .run [.go [] 0]
     12 (bs 32 0xbfaabfeb) 10, .run [.go [] 0] 12 (bs 36 0xbffeabfeb) 12, .far 0 (bs 29 0xf8fff80) [2] (bs 44 0xfebbfeabfeb)] (bs 44 0xfebbfeabfeb) 30 (List.flatten [[.ink
-    2 jh2, .ink 2 jh34], gs 3, [.ink 1 jh16], gs 6, [.ink 2 jh3], gs 4, [.ink 1 jh4], gs 8]) 5 ⟨bs 14 0x2aaa, bs 18 0x2aabf, bs 16 0xbfaa, bs 20 0xbfabf⟩ (bs 208
+    2 jh2, .ink 2 jh30], gs 3, [.ink 1 jh16], gs 6, [.ink 2 jh3], gs 4, [.ink 1 jh4], gs 8]) 5 ⟨bs 14 0x2aaa, bs 18 0x2aabf, bs 16 0xbfaa, bs 20 0xbfabf⟩ (bs 208
     0xababababababababababababababababababababababfebaaaab))⟩
 
-def ct9 : B :=
+def ct8 : B :=
   .run false (bs 60 0x5fd557f55fff555) (bs 71 0x2fefeafffaaeaafeab) 20 (List.flatten [gs 4, [.ink 2 jh10, .go [] 0, .go [] 0]]) (bs 59 0x7fafefefeabffeb) (bs 69
-    0xfbe03ffe0ffe0f800) false ct8
-  ⟨[1, 1, 1, 1, 1], 0, bs 306 0x2abfaffaefeffaebaaaeaeffaaffaeabfaffaaffaaffbfbfebaeaabbfebaefeabbfabafeffaeb, (List.flatten [[.ink 2 jh10], gs 3, [.go [1] 0, .ink 2 jh26],
+    0xfbe03ffe0ffe0f800) false ct7
+  ⟨[1, 1, 1, 1, 1], 0, bs 306 0x2abfaffaefeffaebaaaeaeffaaffaeabfaffaaffaaffbfbfebaeaabbfebaefeabbfabafeffaeb, (List.flatten [[.ink 2 jh10], gs 3, [.go [1] 0, .ink 2 jh21],
     gs 3, [.go [1] 0, .go [1] 0, .go [] 0, .go [] 0, .ink 2 jh3], gs 8, [.ink 2 jh12], gs 4]), (.lev 3 ⟨bs 14 0x2aaa, bs 18 0x2aabf, bs 16 0xbfaa, bs 20 0xbfabf⟩ (bs 230
     0x2abfaffaefeffaebaaaeaeffaaffaeabfaffaaffaaffbfbfebfeabfaeb))⟩
 
-def ct10 : B :=
+def ct9 : B :=
   .run false (bs 60 0x5fd557f55fff555) (bs 71 0x2fefeafffaaeaafeab) 20 (List.flatten [gs 4, [.ink 2 jh10, .go [] 0, .go [] 0]]) (bs 59 0x7fafefefeabffeb) (bs 69
-    0xfbe03ffe0ffe0f800) true ct8
-  ⟨[1, 1, 1, 1, 1], 0, bs 304 0xaafebfebbfbfebaeaababbfeabfebaafebfeabfeabfefeffaebaaaeffaebaaabbfabafeffaeb, (List.flatten [[.ink 2 jh10], gs 3, [.go [1] 0, .ink 2 jh26],
-    gs 3, [.go [1] 0, .go [] 0, .go [] 0, .go [1] 0, .ink 2 jh3], gs 4, [.go [1] 0, .go [1] 0], gs 3, [.ink 2 jh33, .go [] 0, .go [] 0, .ink 1 jh4, .go [] 0, .go [1] 0],
+    0xfbe03ffe0ffe0f800) true ct7
+  ⟨[1, 1, 1, 1, 1], 0, bs 304 0xaafebfebbfbfebaeaababbfeabfebaafebfeabfeabfefeffaebaaaeffaebaaabbfabafeffaeb, (List.flatten [[.ink 2 jh10], gs 3, [.go [1] 0, .ink 2 jh21],
+    gs 3, [.go [1] 0, .go [] 0, .go [] 0, .go [1] 0, .ink 2 jh3], gs 4, [.go [1] 0, .go [1] 0], gs 3, [.ink 2 jh29, .go [] 0, .go [] 0, .ink 1 jh4, .go [] 0, .go [1] 0],
     gs 11, [.go [1, 1] 0]]), (.lev 8 ⟨bs 48 0xaaffaafeabaa, bs 52 0xaaffaafeababf, bs 50 0x2abfeabfafeaa, bs 54 0x2abfeabfafeabf⟩ (bs 158
     0x2abfaffaefeffaebaaaeaeffaaffaebfbfeaeaab))⟩
 
+def ct10 : B :=
+  .sep false (bs 42 0x157ffd7f555) 20 0 (bs 63 0xfe0f83e0f80fff8) true ct2
+  ⟨[1, 1, 1], 0, bs 242 0x2abfeabfebbfabbfefefebfebbfbfeabfefeffabfaffaaffaaabaabfafeab, (List.flatten [gs 4, [.ink 2 jh2], gs 6]), (.lev 4 ⟨bs 22 0x2aabaa, bs 26
+    0x2aababf, bs 24 0xaafeaa, bs 28 0xaafeabf⟩ (bs 200 0xaaffaaffaefeaeffbfbfaffaefeffafebfababfaafffaaabab))⟩
+
 def ct11 : B :=
-  .lev false (bs 152 0x7f5fff57f5fd5fd7f57f5fd7f5557f557f5555) (bs 163 0x3fafffabfafeafebfabfafebfaaabffeaabaafeab) 20 (List.flatten [gs 8, [.ink 2 jh31], gs 5, [.ink 1
-    jh19], gs 8, [.ink 2 jh26], gs 18]) 10 ⟨bs 38 0x2abfeaabaa, bs 42 0x2abfeaababf, bs 40 0xaaffaafeaa, bs 44 0xaaffaafeabf⟩ (bs 81 0xfffabfabfaeaeaabbfab)
+  .sep false (bs 36 0x5fd57f555) 20 0 (bs 57 0x3f83e0fbffe0f8) false ct10
+  ⟨[1, 1, 1], 0, bs 88 0xaaaeffaebbfaaeabfafeab, (List.flatten [gs 4, [.ink 2 jh2, .go [] 0, .go [1] 0], gs 3, [.go [] 1, .go [] 0]]), (.over [1] (bs 92
+    0xfeaaffffeaabbfaffbfbfeb) (bs 86 0x1f7c07ff01f7f7ffc1fc1f) 1 (bs 94 0x2fefebabaaaefebfefeffaeb) [.run [.go [] 0, .ink 2 jh25, .ink 1 jh11] 12 ([]) 12, .run [.go []
+    0] 12 (bs 12 0xfeb) 11, .run [.go [] 0] 12 (bs 32 0xbfaabfeb) 10, .run [.go [] 0] 12 (bs 36 0xbffeabfeb) 12, .far 0 (bs 29 0xf8fff80) [2] (bs 44 0xfebbfeabfeb)] (bs
+    44 0xfebbfeabfeb) 30 (List.flatten [[.ink 2 jh2, .ink 2 jh25, .ink 1 jh11], gs 3, [.ink 1 jh16], gs 6, [.ink 2 jh3], gs 4, [.ink 1 jh4], gs 8]) 5 ⟨bs 14 0x2aaa, bs 18
+    0x2aabf, bs 16 0xbfaa, bs 20 0xbfabf⟩ (bs 208 0xababababababababababababababababababababababfebaaaab))⟩
 
 def ct12 : B :=
+  .run false (bs 60 0x5fd557f55fff555) (bs 71 0x2fefeafffaaeaafeab) 20 (List.flatten [gs 4, [.ink 2 jh10, .go [] 0, .go [] 0]]) (bs 59 0x7fafefefeabffeb) (bs 69
+    0xfbe03ffe0ffe0f800) false ct11
+  ⟨[1, 1, 1, 1, 1], 0, bs 316 0xaafebfebbfbfebaeaababbfeabfebbfbfaffaeaabbfaffbfbfebaeaabbfebaefeabbfabafeffaeb, (List.flatten [[.ink 2 jh10], gs 3, [.go [1] 0, .ink 2
+    jh21], gs 3, [.go [1] 0, .go [1] 0, .go [] 0, .go [] 0, .ink 2 jh3], gs 8, [.ink 2 jh12], gs 4]), (.lev 3 ⟨bs 14 0x2aaa, bs 18 0x2aabf, bs 16 0xbfaa, bs 20 0xbfabf⟩
+    (bs 240 0xaafebfebbfbfebaeaababbfeabfebbfbfaffaeaabbfaffbfbfebfeabfaeb))⟩
+
+def ct13 : B :=
+  .run false (bs 60 0x5fd557f55fff555) (bs 71 0x2fefeafffaaeaafeab) 20 (List.flatten [gs 4, [.ink 2 jh10, .go [] 0, .go [] 0]]) (bs 59 0x7fafefefeabffeb) (bs 69
+    0xfbe03ffe0ffe0f800) true ct11
+  ⟨[1, 1, 1, 1, 1], 0, bs 314 0x2abfaffaefeffaebaaaeaeffaaffaefefebfebaaaefebfefeffaebaaaeffaebaaabbfabafeffaeb, (List.flatten [[.ink 2 jh10], gs 3, [.go [1] 0, .ink 2
+    jh21], gs 3, [.go [1] 0, .go [] 0, .go [] 0, .go [1] 0, .ink 2 jh3], gs 4, [.go [1] 0, .go [1] 0], gs 3, [.ink 2 jh29, .go [] 0, .go [] 0, .ink 1 jh4, .go [] 0, .go
+    [1] 0], gs 3, [.go [1, 1, 1, 1] 0], gs 12]), (.lev 10 ⟨bs 44 0xbfbfafeabaa, bs 48 0xbfbfafeababf, bs 46 0x2fefebfafeaa, bs 50 0x2fefebfafeabf⟩ (bs 168
+    0xaafebfebbfbfebaeaabfebfeabfaabfebabfefebab))⟩
+
+def ct14 : B :=
+  .sep false (bs 36 0x5fd57f555) 20 0 (bs 57 0x3f83e0fbffe0f8) true ct10
+  ⟨[1, 1, 1], 0, bs 86 0x2aabbfebaeaaaeabfafeab, (List.flatten [gs 4, [.ink 2 jh2], gs 3, [.go [1] 0, .go [] 0, .go [1] 0, .go [] 0, .go [] 1, .go [] 0]]), (.over [1] (bs
+    94 0x3ffeabfaffaaffaaffbfbfeb) (bs 88 0x7df01ffc7ffc7ffc07dfff) 0 (bs 88 0xaafebfeabfeabfefeffaeb) [.run [.go [] 0, .ink 2 jh30] 12 (bs 12 0xfeb) 11, .run [.go [] 0]
+    12 (bs 32 0xbfaabfeb) 10, .run [.go [] 0] 12 (bs 36 0xbffeabfeb) 12, .far 0 (bs 29 0xf8fff80) [2] (bs 44 0xfebbfeabfeb)] (bs 44 0xfebbfeabfeb) 30 (List.flatten [[.ink
+    2 jh2, .ink 2 jh30], gs 3, [.ink 1 jh16], gs 6, [.ink 2 jh3], gs 4, [.ink 1 jh4], gs 8]) 5 ⟨bs 14 0x2aaa, bs 18 0x2aabf, bs 16 0xbfaa, bs 20 0xbfabf⟩ (bs 208
+    0xababababababababababababababababababababababfebaaaab))⟩
+
+def ct15 : B :=
+  .run false (bs 60 0x5fd557f55fff555) (bs 71 0x2fefeafffaaeaafeab) 20 (List.flatten [gs 4, [.ink 2 jh10, .go [] 0, .go [] 0]]) (bs 59 0x7fafefefeabffeb) (bs 69
+    0xfbe03ffe0ffe0f800) false ct14
+  ⟨[1, 1, 1, 1, 1], 0, bs 306 0x2abfaffaefeffaebaaaeaeffaaffaeabfaffaaffaaffbfbfebaeaabbfebaefeabbfabafeffaeb, (List.flatten [[.ink 2 jh10], gs 3, [.go [1] 0, .ink 2 jh21],
+    gs 3, [.go [1] 0, .go [1] 0, .go [] 0, .go [] 0, .ink 2 jh3], gs 8, [.ink 2 jh12], gs 4]), (.lev 3 ⟨bs 14 0x2aaa, bs 18 0x2aabf, bs 16 0xbfaa, bs 20 0xbfabf⟩ (bs 230
+    0x2abfaffaefeffaebaaaeaeffaaffaeabfaffaaffaaffbfbfebfeabfaeb))⟩
+
+def ct16 : B :=
+  .run false (bs 60 0x5fd557f55fff555) (bs 71 0x2fefeafffaaeaafeab) 20 (List.flatten [gs 4, [.ink 2 jh10, .go [] 0, .go [] 0]]) (bs 59 0x7fafefefeabffeb) (bs 69
+    0xfbe03ffe0ffe0f800) true ct14
+  ⟨[1, 1, 1, 1, 1], 0, bs 304 0xaafebfebbfbfebaeaababbfeabfebaafebfeabfeabfefeffaebaaaeffaebaaabbfabafeffaeb, (List.flatten [[.ink 2 jh10], gs 3, [.go [1] 0, .ink 2 jh21],
+    gs 3, [.go [1] 0, .go [] 0, .go [] 0, .go [1] 0, .ink 2 jh3], gs 4, [.go [1] 0, .go [1] 0], gs 3, [.ink 2 jh29, .go [] 0, .go [] 0, .ink 1 jh4, .go [] 0, .go [1] 0],
+    gs 11, [.go [1, 1] 0]]), (.lev 8 ⟨bs 48 0xaaffaafeabaa, bs 52 0xaaffaafeababf, bs 50 0x2abfeabfafeaa, bs 54 0x2abfeabfafeabf⟩ (bs 158
+    0x2abfaffaefeffaebaaaeaeffaaffaebfbfeaeaab))⟩
+
+def ct17 : B :=
+  .lev false (bs 114 0x17f57f5fff5fd57ffd57ffd57f555) (bs 125 0x1fafebfbfeaaaebfbfebfbfeabfafeab) 20 (List.flatten [gs 4, [.ink 2 jh2], gs 42]) 22 ⟨bs 90
+    0x2abfeabfefeffaaffbfabaa, bs 94 0x2abfeabfefeffaaffbfababf, bs 92 0xaaffaaffbfbfeabfefefeaa, bs 96 0xaaffaaffbfbfeabfefefeabf⟩ (bs 51 0x7ffafffaafeab)
+
+def ct18 : B :=
+  .run false (bs 70 0x17f5557f5fd7f55555) (bs 81 0xbfaaabfafebfbfaafeab) 20 (List.flatten [gs 6, [.ink 2 jh10, .go [] 0]]) (bs 73 0x1febfafeabfafefffbf) (bs 83
+    0x3e0ffff83efff83e0f800) false ct17
+  ⟨[1, 1, 1, 1, 1], 0, bs 116 0xaaaeffaebbfafeabaafeabaafeaeb, (List.flatten [[.ink 2 jh10], gs 5, [.ink 2 jh13, .go [] 0, .go [1] 0], gs 4, [.go [] 1, .go [] 0]]), (.over
+    [1] (bs 106 0x3ffeabfaffaaffbfbfaffbfbfeb) (bs 100 0x7df01ffc07c1ffc7ffc07dfff) 0 (bs 100 0xaafebfeabfefefebfefeffaeb) [.run [.go [] 0, .ink 2 jh35] 12 (bs 12 0xfeb)
+    11, .run [.go [] 0] 12 (bs 32 0xbfaabfeb) 10, .run [.go [] 0] 12 (bs 36 0xbffeabfeb) 12, .far 0 (bs 29 0xf8fff80) [2] (bs 44 0xfebbfeabfeb)] (bs 44 0xfebbfeabfeb) 30
+    (List.flatten [[.ink 2 jh10, .ink 2 jh13, .ink 2 jh35], gs 3, [.ink 1 jh16], gs 6, [.ink 2 jh3], gs 4, [.ink 1 jh4], gs 8]) 5 ⟨bs 14 0x2aaa, bs 18 0x2aabf, bs 16
+    0xbfaa, bs 20 0xbfabf⟩ (bs 208 0xababababababababababababababababababababababfebaaaab))⟩
+
+def ct19 : B :=
+  .lev false (bs 152 0x7f5fff57f5fd5fd7f57f5fd7f5557f557f5555) (bs 163 0x3fafffabfafeafebfabfafebfaaabffeaabaafeab) 20 (List.flatten [gs 8, [.ink 2 jh27], gs 5, [.ink 1
+    jh19], gs 8, [.ink 2 jh21], gs 18]) 10 ⟨bs 38 0x2abfeaabaa, bs 42 0x2abfeaababf, bs 40 0xaaffaafeaa, bs 44 0xaaffaafeabf⟩ (bs 81 0xfffabfabfaeaeaabbfab)
+
+def ct20 : B :=
   .hit false (bs 128 0x5fd557f5fd57f55d5fd7555d55755555) (bs 139 0x2feaabfafeabfaaeafebaaaeaabbfaafeab) 20 (List.flatten [gs 6, [.ink 2 jh10], gs 7, [.ink 2 jh3], gs 4,
     [.ink 2 jh10], gs 5, [.ink 2 jh3], gs 3, [.ink 1 jh5], gs 5]) (bs 103 0x7ffefeaeabfafefebfffbfbfeb) (bs 113 0xfbe03ffbf8fe0fff83ef800fffff) 8 16 (bs 145
-    0xaaaaaaaafeaabbfffaaebfabbfeaefeffaeb) (List.flatten [[.ink 2 jh10, .ink 2 jh3, .ink 2 jh10, .ink 2 jh3, .ink 1 jh5, .ink 2 jh3], gs 7, [.ink 2 jh39], gs 6]) 4 ⟨bs
+    0xaaaaaaaafeaabbfffaaebfabbfeaefeffaeb) (List.flatten [[.ink 2 jh10, .ink 2 jh3, .ink 2 jh10, .ink 2 jh3, .ink 1 jh5, .ink 2 jh3], gs 7, [.ink 2 jh40], gs 6]) 4 ⟨bs
     14 0x2aaa, bs 18 0x2aabf, bs 16 0xbfaa, bs 20 0xbfabf⟩ (bs 19 0x7eaab)
 
 /-! How the new stocks are used -/
@@ -295,15 +353,6 @@ def ld1 : Kind :=
     [] 0] 12 (bs 230 0x2feaaffaebfafefeffaaffbfbfaafebaebaebaebaebaebaebaebaebaeb) 12, .run [.go [] 0, .lev 20 nh5] 12 (bs 56 0xbffeabfffafeab) 12]
 
 def ld2 : Kind :=
-  .fast [.run [.go [] 0] 12 (bs 268 0xbfaabfebaaababbfbfeabfaffaaffaafeabababfaebaebaebaebaebaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 272
-    0xbfaabfebaaababbfbfeabfaffaaffaafeabbfaaabaebaebaebaebaebaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 276
-    0xbfaabfebaaababbfbfeabfaffaaffaafeabbfaafebaebaebaebaebaebaebaebaebaeb) 12, .run [.go [] 0, .lev 20 nh11] 12 (bs 60 0xbfaabfebaaabfeb) 12] [.run [.go [] 0] 12 (bs 64
-    0xbfaabfebafeabfeb) 12, .run [.go [] 0, .ink 1 jh5] 12 (bs 46 0x2fffaafffeab) 12, .run [.go [] 0] 12 (bs 50 0x2fffaafffefeb) 12, .run [.go [] 0] 12 (bs 54
-    0x2fffafeaafeaeb) 12, .run [.go [] 0] 12 (bs 58 0x2fffafeaafffaeb) 12, .run [.go [] 0] 12 (bs 62 0x2fffafffafeffaeb) 12, .run [.go [] 0] 12 (bs 66
-    0x2fffaffffefeffaeb) 12, .far 0 (bs 59 0x3ef80ffe0000f80) [4] (bs 90 0x2feaafffeabfaeaefeffaeb), .run [.go [] 0, .ink 2 jh3] 12 (bs 64 0xbfaabfffaafebfeb) 12, .far 0
-    (bs 57 0xf80fbffefe0f80) [4] (bs 88 0xbfaabfebaaababaafebfeb), .run [.go [] 0, .ink 1 jh4] 12 (bs 60 0xbfaabfebaaabfeb) 12] (bs 60 0xbfaabfebaaabfeb) 1 6 2
-
-def ld3 : Kind :=
   .slow [.run [.go [] 0] 12 (bs 118 0x2feabbfefffaeaaaeaabfaebaebaeb) 12, .run [.go [] 0] 12 (bs 122 0x2feabbfefffaeaaaefeaabaebaebaeb) 12, .run [.go [] 0] 12 (bs 126
     0x2feabbfefffaeaaaefeafebaebaebaeb) 12, .run [.go [] 0, .lev 8 nh0] 12 (bs 68 0xbfaaeffbffebaafeb) 12, .run [.go [] 0] 12 (bs 80 0xfebbfabfeabbfebaaaeb) 11, .run [.go
     [] 0] 12 (bs 84 0xfebbfabfeabbfebabfaeb) 12, .run [.go [] 0] 12 (bs 88 0xfebbfabfeabbfffaaabaeb) 12, .run [.go [] 0] 12 (bs 92 0xfebbfabfeabbfffaafebaeb) 12, .run
@@ -320,7 +369,7 @@ def ld3 : Kind :=
     0xbffebfaabfeafebaafeffbfababfaebaebaebaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 200 0xbffebfaabfeafebaafeffbfbfaaabaebaebaebaebaebaebaeb) 12, .run [.go [] 0] 12 (bs
     204 0xbffebfaabfeafebaafeffbfbfaafebaebaebaebaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 208 0xbffebfaabfeafebafefeffbfabaaaebaebaebaebaebaebaebaeb) 12, .run [.go [] 0]
     12 (bs 212 0xbffebfaabfeafebafefeffbfababfaebaebaebaebaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 216 0xbffebfaabfeafebafefeffbfbfaaabaebaebaebaebaebaebaebaeb) 12, .run
-    [.go [] 0] 12 (bs 220 0xbffebfaabfeafebafefeffbfbfaafebaebaebaebaebaebaebaebaeb) 12, .run [.go [] 0, .lev 18 nh14] 12 (bs 74 0x2fffafeafeaaaabfeab) 12, .run [.go []
+    [.go [] 0] 12 (bs 220 0xbffebfaabfeafebafefeffbfbfaafebaebaebaebaebaebaebaebaeb) 12, .run [.go [] 0, .lev 18 nh10] 12 (bs 74 0x2fffafeafeaaaabfeab) 12, .run [.go []
     0] 12 (bs 78 0x2fffafeafeaaaabfefeb) 12, .run [.go [] 0] 12 (bs 82 0x2fffafeafeaaabfafeaeb) 12, .run [.go [] 0] 12 (bs 86 0x2fffafeafeaaabfafffaeb) 12, .run [.go []
     0] 12 (bs 90 0x2fffafeafeafeabffeffaeb) 12, .run [.go [] 0] 12 (bs 94 0x2fffafeafeafebfaafeffaeb) 12, .run [.go [] 0] 12 (bs 98 0x2fffafeafeafebfafefeffaeb) 12, .run
     [.go [] 0, .ink 2 jh3] 12 (bs 72 0xbffebfbfaaabfafeab) 12, .run [.go [] 0] 12 (bs 76 0xbffebfbfaaabfafefeb) 12, .run [.go [] 0] 12 (bs 80 0xbffebfbfaaabffefeaeb) 12,
@@ -330,7 +379,7 @@ def ld3 : Kind :=
     (bs 100 0xbfaabfebaaabafeaabfaebaeb) 12, .run [.go [] 0] 12 (bs 104 0xbfaabfebaaabafefeaabaebaeb) 12, .run [.go [] 0] 12 (bs 108 0xbfaabfebaaabafefeafebaebaeb) 12,
     .run [.go [] 0, .lev 6 nh0] 12 (bs 62 0x2feaaffaeabffeab) 12, .run [.go [] 0] 12 (bs 66 0x2feaaffaeabffefeb) 12, .run [.go [] 0] 12 (bs 70 0x2feaaffaebfaafeaeb) 12,
     .run [.go [] 0] 12 (bs 74 0x2feaaffaebfaafffaeb) 12, .run [.go [] 0] 12 (bs 78 0x2fffaafffeabafeffaeb) 12, .run [.go [] 0] 12 (bs 82 0x2fffaafffeabfefeffaeb) 12, .far
-    0 (bs 75 0x3ef80ffe3ffe00fff80) [5] (bs 114 0x3faeaaaaffaeaaaeaeabfefeffaeb), .run [.go [] 0, .ink 2 jh26] 12 (bs 72 0xfebaaaabfebaaabfeb) 12, .run [.go [] 0] 12 (bs
+    0 (bs 75 0x3ef80ffe3ffe00fff80) [5] (bs 114 0x3faeaaaaffaeaaaeaeabfefeffaeb), .run [.go [] 0, .ink 2 jh21] 12 (bs 72 0xfebaaaabfebaaabfeb) 12, .run [.go [] 0] 12 (bs
     76 0xfebaaaabfebafeabfeb) 12, .run [.go [] 0, .ink 1 jh5] 12 (bs 58 0x3faeabfaafffeab) 12, .run [.go [] 0] 12 (bs 62 0x3faeabfaafffefeb) 12, .run [.go [] 0] 12 (bs 66
     0x3faeabfafeaafeaeb) 12, .run [.go [] 0] 12 (bs 70 0x3faeabfafeaafffaeb) 12, .run [.go [] 0] 12 (bs 74 0x3faeabfafffafeffaeb) 12, .run [.go [] 0] 12 (bs 78
     0x3faeabfaffffefeffaeb) 12, .run [.go [] 0, .ink 2 jh3] 12 (bs 68 0xbffeabfebfefeffab) 10, .run [.go [] 0] 12 (bs 72 0xbffeabfebfefefffeb) 12, .far 0 (bs 65
@@ -353,7 +402,7 @@ def ld3 : Kind :=
     .run [.go [] 0] 12 (bs 84 0xbffffafeaabaafefebfeb) 12, .run [.go [] 0] 12 (bs 88 0xbffffafeaabafefefebfeb) 12, .run [.go [] 0, .ink 1 jh11] 12 (bs 58
     0x2ffffebfabffeab) 12, .run [.go [] 0] 12 (bs 62 0x2ffffebfabffefeb) 12, .run [.go [] 0] 12 (bs 66 0x2ffffebfbfaafeaeb) 12, .run [.go [] 0] 12 (bs 70
     0x2ffffebfbfaafffaeb) 12, .run [.go [] 0] 12 (bs 74 0x2ffffffbfabafeffaeb) 12, .run [.go [] 0] 12 (bs 78 0x2ffffffbfabfefeffaeb) 12, .far 0 (bs 71
-    0x3ef80ffe3ffff80000) [4, 2] (bs 106 0x3faeffaaffaeffaaabfefeffaeb), .run [.go [] 0] 12 (bs 110 0x3faeffaaffaeffafeabfefeffaeb) 12, .run [.go [] 0, .ink 2 jh26] 12
+    0x3ef80ffe3ffff80000) [4, 2] (bs 106 0x3faeffaaffaeffaaabfefeffaeb), .run [.go [] 0] 12 (bs 110 0x3faeffaaffaeffafeabfefeffaeb) 12, .run [.go [] 0, .ink 2 jh21] 12
     (bs 92 0xfebafeaabfebaaabfebaaab) 9, .run [.go [] 0] 12 (bs 96 0xfebafeaabfebaaabfebaafeb) 12, .run [.go [] 0] 12 (bs 100 0xfebafeaabfebafeabfebaaaeb) 12, .run [.go
     [] 0] 12 (bs 104 0xfebafeaabfebafeabfebabfaeb) 12, .run [.go [] 0] 12 (bs 108 0xfebafeaabfebafeabfffaaabaeb) 12, .run [.go [] 0] 12 (bs 112
     0xfebafeaabfebafeabfffaafebaeb) 12, .run [.go [] 0] 12 (bs 116 0xfebafefeabfffbffeababaaaebaeb) 12, .run [.go [] 0] 12 (bs 120 0xfebafefeabfffbffeabababfaebaeb) 12,
@@ -366,7 +415,7 @@ def ld3 : Kind :=
     0xfebafefffaaaaafebfeaabbfaaabaebaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 176 0xfebafefffaaaaafebfeaabbfaafebaebaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 180
     0xfebafefffaabfaafebfeaababaaaebaebaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 184 0xfebafefffaabfaafebfeaabababfaebaebaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 188
     0xfebafefffaabfaafebfeaabbfaaabaebaebaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 192 0xfebafefffaabfaafebfeaabbfaafebaebaebaebaebaebaeb) 12, .run [.go [] 0, .lev 14
-    nh15] 12 (bs 56 0xfebafeffffeaab) 12, .run [.go [] 0] 12 (bs 60 0xfebafeffffeafeb) 12, .run [.go [] 0] 12 (bs 80 0xbfaabfffaaeaaaaaaaeb) 10, .run [.go [] 0] 12 (bs 84
+    nh11] 12 (bs 56 0xfebafeffffeaab) 12, .run [.go [] 0] 12 (bs 60 0xfebafeffffeafeb) 12, .run [.go [] 0] 12 (bs 80 0xbfaabfffaaeaaaaaaaeb) 10, .run [.go [] 0] 12 (bs 84
     0xbfaabfffaaeaaaaabfaeb) 12, .run [.go [] 0] 12 (bs 88 0xbfaabfffaaeaaafeaabaeb) 12, .run [.go [] 0] 12 (bs 92 0xbfaabfffaaeaaafeafebaeb) 12, .run [.go [] 0] 12 (bs
     96 0xbfaabfffaaeaafeaaaaebaeb) 12, .run [.go [] 0] 12 (bs 100 0xbfaabfffaaeaafeaabfaebaeb) 12, .run [.go [] 0] 12 (bs 104 0xbfaabfffaaeaafefeaabaebaeb) 12, .run [.go
     [] 0] 12 (bs 108 0xbfaabfffaaeaafefeafebaebaeb) 12, .run [.go [] 0, .lev 6 nh0] 12 (bs 62 0x2feaafffeabfeaab) 12, .run [.go [] 0] 12 (bs 66 0x2feaafffeabfeafeb) 12,
@@ -400,7 +449,7 @@ def ld3 : Kind :=
     0xfebaaaababbfeaaaaebaebaebaeb) 9, .run [.go [] 0] 12 (bs 116 0xfebaaaababbfeaabfaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 120 0xfebaaaababbfefeaabaebaebaebaeb) 12,
     .run [.go [] 0] 12 (bs 124 0xfebaaaababbfefeafebaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 128 0xfebafeaababbfeaaaaebaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 132
     0xfebafeaababbfeaabfaebaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 136 0xfebafeaababbfefeaabaebaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 140
-    0xfebafeaababbfefeafebaebaebaebaebaeb) 12, .run [.go [] 0, .lev 12 nh16] 12 (bs 42 0x2feaafffeab) 10, .run [.go [] 0] 12 (bs 46 0x2feaafffefeb) 12, .run [.go [] 0] 12
+    0xfebafeaababbfefeafebaebaebaebaebaeb) 12, .run [.go [] 0, .lev 12 nh12] 12 (bs 42 0x2feaafffeab) 10, .run [.go [] 0] 12 (bs 46 0x2feaafffefeb) 12, .run [.go [] 0] 12
     (bs 50 0x2feafeaafeaeb) 12, .run [.go [] 0] 12 (bs 54 0x2feafeaafffaeb) 12, .run [.go [] 0] 12 (bs 58 0x2feafffafeffaeb) 12, .run [.go [] 0] 12 (bs 62
     0x2feaffffefeffaeb) 12, .run [.go [] 0, .ink 2 jh3] 12 (bs 44 0xfebfeafebab) 11, .run [.go [] 0] 12 (bs 48 0xfebfeafebfeb) 12, .run [.go [] 0] 12 (bs 52
     0xfffaaaafebfeb) 12, .run [.go [] 0] 12 (bs 56 0xfffabfaafebfeb) 12, .run [.go [] 0, .ink 1 jh4] 12 (bs 36 0xbfaaaaaab) 11, .run [.go [] 0] 12 (bs 40 0xbfaaaaafeb)
@@ -408,13 +457,13 @@ def ld3 : Kind :=
     56 0xbfabfaaafebaeb) 12, .run [.go [] 0] 12 (bs 60 0xbfabfbfaaaebaeb) 12, .run [.go [] 0] 12 (bs 64 0xbfabfbfabfaebaeb) 12, .run [.go [] 0, .lev 5 nh0, .lev 1 nh0] 12
     (bs 12 0xfeb) 11, .run [.go [] 0] 12 (bs 32 0xbfaabfeb) 10, .run [.go [] 0] 12 (bs 36 0xbffeabfeb) 12]
 
-def ld4 : Kind :=
+def ld3 : Kind :=
   .slow [.run [.go [] 0] 12 (bs 104 0xfebbfeabfeaabfaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 108 0xfebbfeabfefeaabaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 112
     0xfebbfeabfefeafebaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 140 0xfebaaaababbfeabfeaaaaebaebaebaebaeb) 9, .run [.go [] 0] 12 (bs 144
     0xfebaaaababbfeabfeaabfaebaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 148 0xfebaaaababbfeabfefeaabaebaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 152
     0xfebaaaababbfeabfefeafebaebaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 156 0xfebafeaababbfeabfeaaaaebaebaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 160
     0xfebafeaababbfeabfeaabfaebaebaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 164 0xfebafeaababbfeabfefeaabaebaebaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 168
-    0xfebafeaababbfeabfefeafebaebaebaebaebaebaeb) 12, .run [.go [] 0, .lev 14 nh17] 12 (bs 42 0x2feaafffeab) 10, .run [.go [] 0] 12 (bs 46 0x2feaafffefeb) 12, .run [.go
+    0xfebafeaababbfeabfefeafebaebaebaebaebaebaeb) 12, .run [.go [] 0, .lev 14 nh13] 12 (bs 42 0x2feaafffeab) 10, .run [.go [] 0] 12 (bs 46 0x2feaafffefeb) 12, .run [.go
     [] 0] 12 (bs 50 0x2feafeaafeaeb) 12, .run [.go [] 0] 12 (bs 54 0x2feafeaafffaeb) 12, .run [.go [] 0] 12 (bs 58 0x2feafffafeffaeb) 12, .run [.go [] 0] 12 (bs 62
     0x2feaffffefeffaeb) 12, .run [.go [] 0, .ink 2 jh3] 12 (bs 44 0xfebfeafebab) 11, .run [.go [] 0] 12 (bs 48 0xfebfeafebfeb) 12, .run [.go [] 0] 12 (bs 52
     0xfffaaaafebfeb) 12, .run [.go [] 0] 12 (bs 56 0xfffabfaafebfeb) 12, .run [.go [] 0, .ink 1 jh4] 12 (bs 36 0xbfaaaaaab) 11, .run [.go [] 0] 12 (bs 40 0xbfaaaaafeb)
@@ -422,17 +471,26 @@ def ld4 : Kind :=
     56 0xbfabfaaafebaeb) 12, .run [.go [] 0] 12 (bs 60 0xbfabfbfaaaebaeb) 12, .run [.go [] 0] 12 (bs 64 0xbfabfbfabfaebaeb) 12, .run [.go [] 0, .lev 5 nh0, .lev 1 nh0] 12
     (bs 12 0xfeb) 11, .run [.go [] 0] 12 (bs 32 0xbfaabfeb) 10, .run [.go [] 0] 12 (bs 36 0xbffeabfeb) 12]
 
-def ld5 : Kind :=
+def ld4 : Kind :=
   .slow [.run [.go [] 0] 12 (bs 152 0xbfaafffaffaffaaffbfbfefeffbfbfefeffaeb) 12, .far 0 (bs 145 0xfbe03ff80ffe03ff80ffe3ffe03e03e03ffe) [1] (bs 152
     0xfffaaeafeaaffaaffbfbfefeffbfbfefeffaeb), .run [.go [] 0] 12 (bs 156 0xfffaaeafffaaffaaffbfbfefeffbfbfefeffaeb) 12, .run [.go [] 0] 12 (bs 160
-    0xfffafeafeffaaffaaffbfbfefeffbfbfefeffaeb) 12, .run [.go [] 0] 12 (bs 164 0xfffafefefeffaaffaaffbfbfefeffbfbfefeffaeb) 12, .run [.go [] 0, .ink 2 jh32] 12 (bs 34
+    0xfffafeafeffaaffaaffbfbfefeffbfbfefeffaeb) 12, .run [.go [] 0] 12 (bs 164 0xfffafefefeffaaffaaffbfbfefeffbfbfefeffaeb) 12, .run [.go [] 0, .ink 2 jh28] 12 (bs 34
     0x3ffffbfab) 12, .run [.go [] 0] 12 (bs 38 0x3ffffbffeb) 12, .run [.go [] 0] 12 (bs 50 0x2feafeaabbfeb) 11, .run [.go [] 0, .ink 1 jh2, .lev 1 nh0] 12 (bs 12 0xfeb)
     11, .run [.go [] 0] 12 (bs 32 0xbfaabfeb) 10, .run [.go [] 0] 12 (bs 36 0xbffeabfeb) 12]
+
+def ld5 : Kind :=
+  .fast [.run [.go [] 0] 12 (bs 268 0xbfaabfebaaababbfbfeabfaffaaffaafeabababfaebaebaebaebaebaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 272
+    0xbfaabfebaaababbfbfeabfaffaaffaafeabbfaaabaebaebaebaebaebaebaebaebaeb) 12, .run [.go [] 0] 12 (bs 276
+    0xbfaabfebaaababbfbfeabfaffaaffaafeabbfaafebaebaebaebaebaebaebaebaebaeb) 12, .run [.go [] 0, .lev 20 nh16] 12 (bs 60 0xbfaabfebaaabfeb) 12] [.run [.go [] 0] 12 (bs 64
+    0xbfaabfebafeabfeb) 12, .run [.go [] 0, .ink 1 jh5] 12 (bs 46 0x2fffaafffeab) 12, .run [.go [] 0] 12 (bs 50 0x2fffaafffefeb) 12, .run [.go [] 0] 12 (bs 54
+    0x2fffafeaafeaeb) 12, .run [.go [] 0] 12 (bs 58 0x2fffafeaafffaeb) 12, .run [.go [] 0] 12 (bs 62 0x2fffafffafeffaeb) 12, .run [.go [] 0] 12 (bs 66
+    0x2fffaffffefeffaeb) 12, .far 0 (bs 59 0x3ef80ffe0000f80) [4] (bs 90 0x2feaafffeabfaeaefeffaeb), .run [.go [] 0, .ink 2 jh3] 12 (bs 64 0xbfaabfffaafebfeb) 12, .far 0
+    (bs 57 0xf80fbffefe0f80) [4] (bs 88 0xbfaabfebaaababaafebfeb), .run [.go [] 0, .ink 1 jh4] 12 (bs 60 0xbfaabfebaaabfeb) 12] (bs 60 0xbfaabfebaaabfeb) 1 6 2
 
 def ld6 : Kind :=
   .slow [.run [.go [] 0] 12 (bs 88 0xbfaaeaffaaffbfbfeabfeb) 12, .run [.go [] 0] 12 (bs 92 0xbfafeaaffaaffbfbfeabfeb) 12, .run [.go [] 0] 12 (bs 96
     0xbfafffaaffaaffbfbfeabfeb) 12, .far 0 (bs 89 0xf8fff80ffe3ffe3ffe003e) [1] (bs 96 0xbffeffaaffaaffbfbfeabfeb), .run [.go [] 0] 12 (bs 108
-    0xfebaafeffaaffaaffbfbfeabfeb) 11, .run [.go [] 0] 12 (bs 112 0xfebafefeffaaffaaffbfbfeabfeb) 12, .run [.go [] 0, .ink 1 jh35] 12 (bs 42 0x2feaafffeab) 10, .run [.go
+    0xfebaafeffaaffaaffbfbfeabfeb) 11, .run [.go [] 0] 12 (bs 112 0xfebafefeffaaffaaffbfbfeabfeb) 12, .run [.go [] 0, .ink 1 jh36] 12 (bs 42 0x2feaafffeab) 10, .run [.go
     [] 0] 12 (bs 46 0x2feaafffefeb) 12, .run [.go [] 0] 12 (bs 50 0x2feafeaafeaeb) 12, .run [.go [] 0] 12 (bs 54 0x2feafeaafffaeb) 12, .run [.go [] 0] 12 (bs 58
     0x2feafffafeffaeb) 12, .run [.go [] 0] 12 (bs 62 0x2feaffffefeffaeb) 12, .run [.go [] 0, .ink 2 jh3] 12 (bs 44 0xfebfeafebab) 11, .run [.go [] 0] 12 (bs 48
     0xfebfeafebfeb) 12, .run [.go [] 0] 12 (bs 52 0xfffaaaafebfeb) 12, .run [.go [] 0] 12 (bs 56 0xfffabfaafebfeb) 12, .run [.go [] 0, .ink 1 jh4] 12 (bs 36 0xbfaaaaaab)
@@ -455,11 +513,11 @@ def ld7 : Kind :=
     0] 12 (bs 36 0xbffeabfeb) 12]
 
 def ld8 : Kind :=
-  .fast [.run [.go [] 0, .ink 2 jh36] 12 (bs 44 0xaaffaefefeb) 12, .run [.go [] 0] 12 (bs 56 0xfebaaffaefeaeb) 11, .run [.go [] 0] 12 (bs 60 0xfebaaffaefffaeb) 12, .run
+  .fast [.run [.go [] 0, .ink 2 jh37] 12 (bs 44 0xaaffaefefeb) 12, .run [.go [] 0] 12 (bs 56 0xfebaaffaefeaeb) 11, .run [.go [] 0] 12 (bs 60 0xfebaaffaefffaeb) 12, .run
     [.go [] 0] 12 (bs 80 0xbffeabfffaaffaeffaeb) 10, .far 0 (bs 73 0xfbe3f803ffe00fff80) [5] (bs 112 0xfebaaaabfebaaabfffaaeaeffaeb), .run [.go [] 0] 12 (bs 116
     0xfebaafeabfffafeabbfaaeaeffaeb) 12, .run [.go [] 0] 12 (bs 136 0xbfaabfebabffeabbfafeabbfaaeaeffaeb) 10, .run [.go [] 0] 12 (bs 140
     0xbfabfaaaaaabaaabbfafeabbfaaeaeffaeb) 12, .run [.go [] 0] 12 (bs 144 0xbfabfaaaaaabfeaabbfafeabbfaaeaeffaeb) 12, .run [.go [] 0] 12 (bs 148
-    0xbfabfaaaafeabfeaabbfafeabbfaaeaeffaeb) 12, .run [.go [] 0, .ink 2 jh37] 12 (bs 46 0x2feafeafeaab) 12, .run [.go [] 0] 12 (bs 50 0x2feafeafeafeb) 12, .run [.go [] 0]
+    0xbfabfaaaafeabfeaabbfafeabbfaaeaeffaeb) 12, .run [.go [] 0, .ink 2 jh38] 12 (bs 46 0x2feafeafeaab) 12, .run [.go [] 0] 12 (bs 50 0x2feafeafeafeb) 12, .run [.go [] 0]
     12 (bs 54 0x2feafefeaaaaeb) 12, .run [.go [] 0] 12 (bs 58 0x2feafefeaabfaeb) 12, .run [.go [] 0] 12 (bs 62 0x2feafefefeaabaeb) 12, .run [.go [] 0] 12 (bs 66
     0x2feafefefeafebaeb) 12, .run [.go [] 0, .lev 4 nh0] 12 (bs 32 0xbfbfbfab) 12, .run [.go [] 0] 12 (bs 36 0xbfbfbffeb) 12, .far 0 (bs 29 0xf800ffe) [0, 0] (bs 16
     0xbfeb)] [.far 0 (bs 9 0xf8) [1] (bs 16 0xbfeb)] (bs 16 0xbfeb) 1 0 1
@@ -495,140 +553,213 @@ def last1 : TwiceC :=
     .go [] 0, .lev 2 nh0], gs 6, [.go [1] 2, .lev 6 nh6], gs 5]), [1], bs 60 0xfffaffffeabfaeb, bs 54 0x1f7df7ffc0001f, 1, bs 51 0x3efbefff83f80, [5], bs 90
     0x3faeaaaaeaeffabaaaebaeb⟩⟩⟩
 
-/-- Gap 818: even, even. -/
+/-- Gap 623: even, even, even, even. -/
 def last2 : MoreC :=
-  ⟨bs 197 0xabffebffebfaaafeabffebfaafffafeaabfbfbffeffaafeab, (List.flatten [gs 6, [.ink 2 jh10], gs 28, [.lev 15 nh10], gs 5]), bs 179
-    0x7faafffafffafefeafffbffefffaaabaeaebfffbfbfeb, bs 189 0xfbe03ffbf80fe000fff800ffff80ffffe0f800f80fff800, false, ct3,
+  ⟨bs 251 0x2feaabfaaaafffafffafeabfafeaabfaafffafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 7, [.ink 1 jh7], gs 4, [.ink 2 jh10, .go [] 0, .go [] 0,
+    .ink 1 jh5], gs 4, [.ink 1 jh3], gs 5, [.ink 1 jh19], gs 3]), bs 115 0x7fafeabfafeabfaaefebfabfbffeb, bs 125 0xfbe3f83ff83efe0fbffe0fbffe0f800, false, ct5,
+  ⟨[1, 1, 1, 1, 1], 0, bs 284 0xbfbfefeffaebbfbfebaeabfefeffaebbfabbfebaefeabaafeabaafeabbfaaefeaeffaeb, (List.flatten [[.ink 2 jh10], gs 9, [.go [1] 0, .ink 2 jh22], gs 3,
+    [.ink 1 jh4], gs 3, [.go [1] 0], gs 26, [.lev 16 nh2], gs 4, [.lev 3 nh6], gs 4, [.go [1, 1, 1, 2] 2], gs 9, [.ink 1 jh23], gs 9]), [1], bs 112
+    0xfebfefffbfabbfebfbfabfaebaeb, bs 106 0x1f7df7df7ffff07c7f07ff1fc1f, 1, bs 114 0x2feabbfefffaeaaaeaaaaebaebaeb⟩⟩
+
+/-- Gap 623: odd, even, even, even. -/
+def last3 : MoreC :=
+  ⟨bs 251 0x2feaabfaaaafffafffafeabfafeaabfaafffafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 7, [.ink 1 jh7], gs 4, [.ink 2 jh10, .go [] 0, .go [] 0,
+    .ink 1 jh5], gs 4, [.ink 1 jh3], gs 5, [.ink 1 jh19], gs 3]), bs 115 0x7fafeabfafeabfaaefebfabfbffeb, bs 125 0xfbe3f83ff83efe0fbffe0fbffe0f800, true, ct5,
+  ⟨[1, 1, 1, 1, 1], 0, bs 282 0x2feffbfbfebaefeffaebaaffbfbfebaefeaeffaebaaabaafeabaafeabbfaaefeaeffaeb, (List.flatten [[.ink 2 jh10], gs 10, [.ink 2 jh22, .go [] 0, .go []
+    0, .go [1] 0, .ink 1 jh4], gs 3, [.go [1] 0], gs 15, [.go [1] 0, .lev 11 nh14], gs 3, [.go [1] 0], gs 3, [.ink 1 jh12], gs 8, [.lev 5 nh0], gs 5, [.go [1] 0], gs 11,
+    [.go [1, 2] 2, .lev 10 nh10], gs 8, [.lev 5 nh0], gs 18, [.lev 10 nh10, .go [] 0, .go [1] 3], gs 6, [.go [] 1, .ink 1 jh26, .go [] 0, .go [] 0, .go [] 2], gs 6, [.go
+    [] 1, .ink 1 jh27], gs 4, [.ink 2 jh2, .go [] 0, .go [1] 2], gs 3, [.go [1] 2], gs 7]), [1], bs 90 0x3ffffaaffbfabfaebaebaeb, bs 84 0x7df7df7df7dffffc7ffc0, 2, bs 100
+    0xfebbfeabfeaaaaebaebaebaeb⟩⟩
+
+/-- Gap 623: even, odd, even, even. -/
+def last4 : MoreC :=
+  ⟨bs 251 0x2feaabfaaaafffafffafeabfafeaabfaafffafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 7, [.ink 1 jh7], gs 4, [.ink 2 jh10, .go [] 0, .go [] 0,
+    .ink 1 jh5], gs 4, [.ink 1 jh3], gs 5, [.ink 1 jh19], gs 3]), bs 115 0x7fafeabfafeabfaaefebfabfbffeb, bs 125 0xfbe3f83ff83efe0fbffe0fbffe0f800, false, ct6,
+  ⟨[1, 1, 1, 1, 1], 0, bs 322 0x2abfaffaefeffaaaeffaebbfbfebaeabfefeffaebbfabbfebaefeabaafeabaafeabbfaaefeaeffaeb, (List.flatten [[.ink 2 jh10], gs 9, [.go [1] 0, .ink 2
+    jh22], gs 3, [.ink 1 jh4], gs 3, [.go [1] 0], gs 26, [.lev 16 nh2], gs 4, [.lev 3 nh6], gs 4, [.go [1, 1, 1] 0], gs 3, [.go [1, 1] 0], gs 5, [.ink 1 jh23], gs 10,
+    [.lev 6 nh0], gs 5, [.go [0] 2], gs 5, [.go [] 1, .go [] 0, .go [] 0]]), [1], bs 146 0x3ffeaabbfebbffebfefeffbfbfefeffbfbfeb, bs 140
+    0x7df01ffc07ff01ffc07ff01f01fc01fdfff, 1, bs 148 0xbfaafffaffaeaaffbfbfefeffbfbfefeffaeb⟩⟩
+
+/-- Gap 623: odd, odd, even, even. -/
+def last5 : TwiceC :=
+  ⟨bs 251 0x2feaabfaaaafffafffafeabfafeaabfaafffafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 7, [.ink 1 jh7], gs 4, [.ink 2 jh10, .go [] 0, .go [] 0,
+    .ink 1 jh5], gs 4, [.ink 1 jh3], gs 5, [.ink 1 jh19], gs 3]), bs 115 0x7fafeabfafeabfaaefebfabfbffeb, bs 125 0xfbe3f83ff83efe0fbffe0fbffe0f800, true, ct6,
+  ⟨[1, 1, 1, 1, 1], 0, bs 320 0xaafebfebbfbfeaabbfebaefeffaebaaffbfbfebaefeaeffaebaaabaafeabaafeabbfaaefeaeffaeb, ⟨(List.flatten [[.ink 2 jh10], gs 10, [.ink 2 jh22, .go []
+    0, .go [] 0, .go [1] 0, .ink 1 jh4], gs 3, [.go [1] 0], gs 15, [.go [1] 0, .lev 11 nh14], gs 3, [.go [1] 0], gs 3, [.ink 1 jh12], gs 8, [.lev 5 nh0], gs 5, [.go [1]
+    0], gs 11, [.go [1] 0, .lev 10 nh10], gs 8, [.lev 5 nh0], gs 18, [.lev 10 nh10, .go [] 0, .go [1, 1] 0], gs 4, [.ink 1 jh21], gs 9, [.go [1] 2, .lev 6 nh6], gs 5]),
+    [1], bs 60 0xfffaffffeabfaeb, bs 54 0x1f7df7ffc0001f, 1, bs 51 0x3efbefff83f80, [5], bs 90 0x3faeaaaaeaeffabaaaebaeb⟩⟩⟩
+
+/-- Gap 623: even, even, odd, even. -/
+def last6 : MoreC :=
+  ⟨bs 251 0x2feaabfaaaafffafffafeabfafeaabfaafffafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 7, [.ink 1 jh7], gs 4, [.ink 2 jh10, .go [] 0, .go [] 0,
+    .ink 1 jh5], gs 4, [.ink 1 jh3], gs 5, [.ink 1 jh19], gs 3]), bs 115 0x7fafeabfafeabfaaefebfabfbffeb, bs 125 0xfbe3f83ff83efe0fbffe0fbffe0f800, false, ct8,
+  ⟨[1, 1, 1, 1, 1], 0, bs 284 0xbfbfefeffaebbfbfebaeabfefeffaebbfabbfebaefeabaafeabaafeabbfaaefeaeffaeb, (List.flatten [[.ink 2 jh10], gs 9, [.go [1] 0, .ink 2 jh22], gs 3,
+    [.ink 1 jh4], gs 3, [.go [1] 0], gs 26, [.lev 16 nh2], gs 4, [.lev 3 nh6], gs 4, [.go [1, 1, 1, 2] 2], gs 9, [.ink 1 jh23], gs 9]), [1], bs 112
+    0xfebfefffbfabbfebfbfabfaebaeb, bs 106 0x1f7df7df7ffff07c7f07ff1fc1f, 1, bs 114 0x2feabbfefffaeaaaeaaaaebaebaeb⟩⟩
+
+/-- Gap 623: odd, even, odd, even. -/
+def last7 : MoreC :=
+  ⟨bs 251 0x2feaabfaaaafffafffafeabfafeaabfaafffafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 7, [.ink 1 jh7], gs 4, [.ink 2 jh10, .go [] 0, .go [] 0,
+    .ink 1 jh5], gs 4, [.ink 1 jh3], gs 5, [.ink 1 jh19], gs 3]), bs 115 0x7fafeabfafeabfaaefebfabfbffeb, bs 125 0xfbe3f83ff83efe0fbffe0fbffe0f800, true, ct8,
+  ⟨[1, 1, 1, 1, 1], 0, bs 282 0x2feffbfbfebaefeffaebaaffbfbfebaefeaeffaebaaabaafeabaafeabbfaaefeaeffaeb, (List.flatten [[.ink 2 jh10], gs 10, [.ink 2 jh22, .go [] 0, .go []
+    0, .go [1] 0, .ink 1 jh4], gs 3, [.go [1] 0], gs 15, [.go [1] 0, .lev 11 nh14], gs 3, [.go [1] 0], gs 3, [.ink 1 jh12], gs 8, [.lev 5 nh0], gs 5, [.go [1] 0], gs 11,
+    [.go [1, 2] 2, .lev 10 nh10], gs 8, [.lev 5 nh0], gs 18, [.lev 10 nh10, .go [] 0, .go [1] 3], gs 6, [.go [] 1, .ink 1 jh26, .go [] 0, .go [] 0, .go [] 2], gs 6, [.go
+    [] 1, .ink 1 jh27], gs 4, [.ink 2 jh2, .go [] 0, .go [1] 2], gs 3, [.go [1] 2], gs 7]), [1], bs 90 0x3ffffaaffbfabfaebaebaeb, bs 84 0x7df7df7df7dffffc7ffc0, 2, bs 100
+    0xfebbfeabfeaaaaebaebaebaeb⟩⟩
+
+/-- Gap 623: even, odd, odd, even. -/
+def last8 : MoreC :=
+  ⟨bs 251 0x2feaabfaaaafffafffafeabfafeaabfaafffafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 7, [.ink 1 jh7], gs 4, [.ink 2 jh10, .go [] 0, .go [] 0,
+    .ink 1 jh5], gs 4, [.ink 1 jh3], gs 5, [.ink 1 jh19], gs 3]), bs 115 0x7fafeabfafeabfaaefebfabfbffeb, bs 125 0xfbe3f83ff83efe0fbffe0fbffe0f800, false, ct9,
+  ⟨[1, 1, 1, 1, 1], 0, bs 322 0x2abfaffaefeffaaaeffaebbfbfebaeabfefeffaebbfabbfebaefeabaafeabaafeabbfaaefeaeffaeb, (List.flatten [[.ink 2 jh10], gs 9, [.go [1] 0, .ink 2
+    jh22], gs 3, [.ink 1 jh4], gs 3, [.go [1] 0], gs 26, [.lev 16 nh2], gs 4, [.lev 3 nh6], gs 4, [.go [1, 1, 1] 0], gs 3, [.go [1, 1] 0], gs 5, [.ink 1 jh23], gs 10,
+    [.lev 6 nh0], gs 5, [.go [0] 2], gs 5, [.go [] 1, .go [] 0, .go [] 0]]), [1], bs 146 0x3ffeaabbfebbffebfefeffbfbfefeffbfbfeb, bs 140
+    0x7df01ffc07ff01ffc07ff01f01fc01fdfff, 1, bs 148 0xbfaafffaffaeaaffbfbfefeffbfbfefeffaeb⟩⟩
+
+/-- Gap 623: odd, odd, odd, even. -/
+def last9 : TwiceC :=
+  ⟨bs 251 0x2feaabfaaaafffafffafeabfafeaabfaafffafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 7, [.ink 1 jh7], gs 4, [.ink 2 jh10, .go [] 0, .go [] 0,
+    .ink 1 jh5], gs 4, [.ink 1 jh3], gs 5, [.ink 1 jh19], gs 3]), bs 115 0x7fafeabfafeabfaaefebfabfbffeb, bs 125 0xfbe3f83ff83efe0fbffe0fbffe0f800, true, ct9,
+  ⟨[1, 1, 1, 1, 1], 0, bs 320 0xaafebfebbfbfeaabbfebaefeffaebaaffbfbfebaefeaeffaebaaabaafeabaafeabbfaaefeaeffaeb, ⟨(List.flatten [[.ink 2 jh10], gs 10, [.ink 2 jh22, .go []
+    0, .go [] 0, .go [1] 0, .ink 1 jh4], gs 3, [.go [1] 0], gs 15, [.go [1] 0, .lev 11 nh14], gs 3, [.go [1] 0], gs 3, [.ink 1 jh12], gs 8, [.lev 5 nh0], gs 5, [.go [1]
+    0], gs 11, [.go [1] 0, .lev 10 nh10], gs 8, [.lev 5 nh0], gs 18, [.lev 10 nh10, .go [] 0, .go [1, 1] 0], gs 4, [.ink 1 jh21], gs 9, [.go [1] 2, .lev 6 nh6], gs 5]),
+    [1], bs 60 0xfffaffffeabfaeb, bs 54 0x1f7df7ffc0001f, 1, bs 51 0x3efbefff83f80, [5], bs 90 0x3faeaaaaeaeffabaaaebaeb⟩⟩⟩
+
+/-- Gap 623: even, even, even, odd. -/
+def last10 : MoreC :=
+  ⟨bs 251 0x2feaabfaaaafffafffafeabfafeaabfaafffafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 7, [.ink 1 jh7], gs 4, [.ink 2 jh10, .go [] 0, .go [] 0,
+    .ink 1 jh5], gs 4, [.ink 1 jh3], gs 5, [.ink 1 jh19], gs 3]), bs 115 0x7fafeabfafeabfaaefebfabfbffeb, bs 125 0xfbe3f83ff83efe0fbffe0fbffe0f800, false, ct12,
+  ⟨[1, 1, 1, 1, 1], 0, bs 284 0xbfbfefeffaebbfbfebaeabfefeffaebbfabbfebaefeabaafeabaafeabbfaaefeaeffaeb, (List.flatten [[.ink 2 jh10], gs 9, [.go [1] 0, .ink 2 jh22], gs 3,
+    [.ink 1 jh4], gs 3, [.go [1] 0], gs 26, [.lev 16 nh2], gs 4, [.lev 3 nh6], gs 4, [.go [1, 1, 1, 2] 2], gs 9, [.ink 1 jh23], gs 9]), [1], bs 112
+    0xfebfefffbfabbfebfbfabfaebaeb, bs 106 0x1f7df7df7ffff07c7f07ff1fc1f, 1, bs 114 0x2feabbfefffaeaaaeaaaaebaebaeb⟩⟩
+
+/-- Gap 623: odd, even, even, odd. -/
+def last11 : MoreC :=
+  ⟨bs 251 0x2feaabfaaaafffafffafeabfafeaabfaafffafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 7, [.ink 1 jh7], gs 4, [.ink 2 jh10, .go [] 0, .go [] 0,
+    .ink 1 jh5], gs 4, [.ink 1 jh3], gs 5, [.ink 1 jh19], gs 3]), bs 115 0x7fafeabfafeabfaaefebfabfbffeb, bs 125 0xfbe3f83ff83efe0fbffe0fbffe0f800, true, ct12,
+  ⟨[1, 1, 1, 1, 1], 0, bs 282 0x2feffbfbfebaefeffaebaaffbfbfebaefeaeffaebaaabaafeabaafeabbfaaefeaeffaeb, (List.flatten [[.ink 2 jh10], gs 10, [.ink 2 jh22, .go [] 0, .go []
+    0, .go [1] 0, .ink 1 jh4], gs 3, [.go [1] 0], gs 15, [.go [1] 0, .lev 11 nh14], gs 3, [.go [1] 0], gs 3, [.ink 1 jh12], gs 8, [.lev 5 nh0], gs 5, [.go [1] 0], gs 11,
+    [.go [1, 2] 2, .lev 10 nh10], gs 8, [.lev 5 nh0], gs 18, [.lev 10 nh10, .go [] 0, .go [1] 3], gs 6, [.go [] 1, .ink 1 jh26, .go [] 0, .go [] 0, .go [] 2], gs 6, [.go
+    [] 1, .ink 1 jh27], gs 4, [.ink 2 jh2, .go [] 0, .go [1] 2], gs 3, [.go [1] 2], gs 7]), [1], bs 90 0x3ffffaaffbfabfaebaebaeb, bs 84 0x7df7df7df7dffffc7ffc0, 2, bs 100
+    0xfebbfeabfeaaaaebaebaebaeb⟩⟩
+
+/-- Gap 623: even, odd, even, odd. -/
+def last12 : MoreC :=
+  ⟨bs 251 0x2feaabfaaaafffafffafeabfafeaabfaafffafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 7, [.ink 1 jh7], gs 4, [.ink 2 jh10, .go [] 0, .go [] 0,
+    .ink 1 jh5], gs 4, [.ink 1 jh3], gs 5, [.ink 1 jh19], gs 3]), bs 115 0x7fafeabfafeabfaaefebfabfbffeb, bs 125 0xfbe3f83ff83efe0fbffe0fbffe0f800, false, ct13,
+  ⟨[1, 1, 1, 1, 1], 0, bs 322 0x2abfaffaefeffaaaeffaebbfbfebaeabfefeffaebbfabbfebaefeabaafeabaafeabbfaaefeaeffaeb, (List.flatten [[.ink 2 jh10], gs 9, [.go [1] 0, .ink 2
+    jh22], gs 3, [.ink 1 jh4], gs 3, [.go [1] 0], gs 26, [.lev 16 nh2], gs 4, [.lev 3 nh6], gs 4, [.go [1, 1, 1] 0], gs 3, [.go [1, 1] 0], gs 5, [.ink 1 jh23], gs 10,
+    [.lev 6 nh0], gs 5, [.go [0] 2], gs 5, [.go [] 1, .go [] 0, .go [] 0]]), [1], bs 146 0x3ffeaabbfebbffebfefeffbfbfefeffbfbfeb, bs 140
+    0x7df01ffc07ff01ffc07ff01f01fc01fdfff, 1, bs 148 0xbfaafffaffaeaaffbfbfefeffbfbfefeffaeb⟩⟩
+
+/-- Gap 623: odd, odd, even, odd. -/
+def last13 : TwiceC :=
+  ⟨bs 251 0x2feaabfaaaafffafffafeabfafeaabfaafffafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 7, [.ink 1 jh7], gs 4, [.ink 2 jh10, .go [] 0, .go [] 0,
+    .ink 1 jh5], gs 4, [.ink 1 jh3], gs 5, [.ink 1 jh19], gs 3]), bs 115 0x7fafeabfafeabfaaefebfabfbffeb, bs 125 0xfbe3f83ff83efe0fbffe0fbffe0f800, true, ct13,
+  ⟨[1, 1, 1, 1, 1], 0, bs 320 0xaafebfebbfbfeaabbfebaefeffaebaaffbfbfebaefeaeffaebaaabaafeabaafeabbfaaefeaeffaeb, ⟨(List.flatten [[.ink 2 jh10], gs 10, [.ink 2 jh22, .go []
+    0, .go [] 0, .go [1] 0, .ink 1 jh4], gs 3, [.go [1] 0], gs 15, [.go [1] 0, .lev 11 nh14], gs 3, [.go [1] 0], gs 3, [.ink 1 jh12], gs 8, [.lev 5 nh0], gs 5, [.go [1]
+    0], gs 11, [.go [1] 0, .lev 10 nh10], gs 8, [.lev 5 nh0], gs 18, [.lev 10 nh10, .go [] 0, .go [1, 1] 0], gs 4, [.ink 1 jh21], gs 9, [.go [1] 2, .lev 6 nh6], gs 5]),
+    [1], bs 60 0xfffaffffeabfaeb, bs 54 0x1f7df7ffc0001f, 1, bs 51 0x3efbefff83f80, [5], bs 90 0x3faeaaaaeaeffabaaaebaeb⟩⟩⟩
+
+/-- Gap 623: even, even, odd, odd. -/
+def last14 : MoreC :=
+  ⟨bs 251 0x2feaabfaaaafffafffafeabfafeaabfaafffafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 7, [.ink 1 jh7], gs 4, [.ink 2 jh10, .go [] 0, .go [] 0,
+    .ink 1 jh5], gs 4, [.ink 1 jh3], gs 5, [.ink 1 jh19], gs 3]), bs 115 0x7fafeabfafeabfaaefebfabfbffeb, bs 125 0xfbe3f83ff83efe0fbffe0fbffe0f800, false, ct15,
+  ⟨[1, 1, 1, 1, 1], 0, bs 284 0xbfbfefeffaebbfbfebaeabfefeffaebbfabbfebaefeabaafeabaafeabbfaaefeaeffaeb, (List.flatten [[.ink 2 jh10], gs 9, [.go [1] 0, .ink 2 jh22], gs 3,
+    [.ink 1 jh4], gs 3, [.go [1] 0], gs 26, [.lev 16 nh2], gs 4, [.lev 3 nh6], gs 4, [.go [1, 1, 1, 2] 2], gs 9, [.ink 1 jh23], gs 9]), [1], bs 112
+    0xfebfefffbfabbfebfbfabfaebaeb, bs 106 0x1f7df7df7ffff07c7f07ff1fc1f, 1, bs 114 0x2feabbfefffaeaaaeaaaaebaebaeb⟩⟩
+
+/-- Gap 623: odd, even, odd, odd. -/
+def last15 : MoreC :=
+  ⟨bs 251 0x2feaabfaaaafffafffafeabfafeaabfaafffafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 7, [.ink 1 jh7], gs 4, [.ink 2 jh10, .go [] 0, .go [] 0,
+    .ink 1 jh5], gs 4, [.ink 1 jh3], gs 5, [.ink 1 jh19], gs 3]), bs 115 0x7fafeabfafeabfaaefebfabfbffeb, bs 125 0xfbe3f83ff83efe0fbffe0fbffe0f800, true, ct15,
+  ⟨[1, 1, 1, 1, 1], 0, bs 282 0x2feffbfbfebaefeffaebaaffbfbfebaefeaeffaebaaabaafeabaafeabbfaaefeaeffaeb, (List.flatten [[.ink 2 jh10], gs 10, [.ink 2 jh22, .go [] 0, .go []
+    0, .go [1] 0, .ink 1 jh4], gs 3, [.go [1] 0], gs 15, [.go [1] 0, .lev 11 nh14], gs 3, [.go [1] 0], gs 3, [.ink 1 jh12], gs 8, [.lev 5 nh0], gs 5, [.go [1] 0], gs 11,
+    [.go [1, 2] 2, .lev 10 nh10], gs 8, [.lev 5 nh0], gs 18, [.lev 10 nh10, .go [] 0, .go [1] 3], gs 6, [.go [] 1, .ink 1 jh26, .go [] 0, .go [] 0, .go [] 2], gs 6, [.go
+    [] 1, .ink 1 jh27], gs 4, [.ink 2 jh2, .go [] 0, .go [1] 2], gs 3, [.go [1] 2], gs 7]), [1], bs 90 0x3ffffaaffbfabfaebaebaeb, bs 84 0x7df7df7df7dffffc7ffc0, 2, bs 100
+    0xfebbfeabfeaaaaebaebaebaeb⟩⟩
+
+/-- Gap 623: even, odd, odd, odd. -/
+def last16 : MoreC :=
+  ⟨bs 251 0x2feaabfaaaafffafffafeabfafeaabfaafffafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 7, [.ink 1 jh7], gs 4, [.ink 2 jh10, .go [] 0, .go [] 0,
+    .ink 1 jh5], gs 4, [.ink 1 jh3], gs 5, [.ink 1 jh19], gs 3]), bs 115 0x7fafeabfafeabfaaefebfabfbffeb, bs 125 0xfbe3f83ff83efe0fbffe0fbffe0f800, false, ct16,
+  ⟨[1, 1, 1, 1, 1], 0, bs 322 0x2abfaffaefeffaaaeffaebbfbfebaeabfefeffaebbfabbfebaefeabaafeabaafeabbfaaefeaeffaeb, (List.flatten [[.ink 2 jh10], gs 9, [.go [1] 0, .ink 2
+    jh22], gs 3, [.ink 1 jh4], gs 3, [.go [1] 0], gs 26, [.lev 16 nh2], gs 4, [.lev 3 nh6], gs 4, [.go [1, 1, 1] 0], gs 3, [.go [1, 1] 0], gs 5, [.ink 1 jh23], gs 10,
+    [.lev 6 nh0], gs 5, [.go [0] 2], gs 5, [.go [] 1, .go [] 0, .go [] 0]]), [1], bs 146 0x3ffeaabbfebbffebfefeffbfbfefeffbfbfeb, bs 140
+    0x7df01ffc07ff01ffc07ff01f01fc01fdfff, 1, bs 148 0xbfaafffaffaeaaffbfbfefeffbfbfefeffaeb⟩⟩
+
+/-- Gap 623: odd, odd, odd, odd. -/
+def last17 : TwiceC :=
+  ⟨bs 251 0x2feaabfaaaafffafffafeabfafeaabfaafffafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 7, [.ink 1 jh7], gs 4, [.ink 2 jh10, .go [] 0, .go [] 0,
+    .ink 1 jh5], gs 4, [.ink 1 jh3], gs 5, [.ink 1 jh19], gs 3]), bs 115 0x7fafeabfafeabfaaefebfabfbffeb, bs 125 0xfbe3f83ff83efe0fbffe0fbffe0f800, true, ct16,
+  ⟨[1, 1, 1, 1, 1], 0, bs 320 0xaafebfebbfbfeaabbfebaefeffaebaaffbfbfebaefeaeffaebaaabaafeabaafeabbfaaefeaeffaeb, ⟨(List.flatten [[.ink 2 jh10], gs 10, [.ink 2 jh22, .go []
+    0, .go [] 0, .go [1] 0, .ink 1 jh4], gs 3, [.go [1] 0], gs 15, [.go [1] 0, .lev 11 nh14], gs 3, [.go [1] 0], gs 3, [.ink 1 jh12], gs 8, [.lev 5 nh0], gs 5, [.go [1]
+    0], gs 11, [.go [1] 0, .lev 10 nh10], gs 8, [.lev 5 nh0], gs 18, [.lev 10 nh10, .go [] 0, .go [1, 1] 0], gs 4, [.ink 1 jh21], gs 9, [.go [1] 2, .lev 6 nh6], gs 5]),
+    [1], bs 60 0xfffaffffeabfaeb, bs 54 0x1f7df7ffc0001f, 1, bs 51 0x3efbefff83f80, [5], bs 90 0x3faeaaaaeaeffabaaaebaeb⟩⟩⟩
+
+/-- Gap 818: even, even. -/
+def last18 : MoreC :=
+  ⟨bs 197 0xabffebffebfaaafeabffebfaafffafeaabfbfbffeffaafeab, (List.flatten [gs 6, [.ink 2 jh10], gs 28, [.lev 15 nh15], gs 5]), bs 179
+    0x7faafffafffafefeafffbffefffaaabaeaebfffbfbfeb, bs 189 0xfbe03ffbf80fe000fff800ffff80ffffe0f800f80fff800, false, ct18,
   ⟨[1, 1, 1, 1, 1], 0, bs 498 0x2abfaffaefeffaebaaaeaeffaaffaeabfaffaaffbfbfaffbfbfebaefefebfefeffaebbfabbfebafffebfaaabaabfaaabbfbfeafebaafebfebbfeaefeffaeb, (List.flatten
-    [[.ink 2 jh3], gs 11, [.ink 2 jh21], gs 5, [.ink 2 jh22, .go [] 0, .go [] 0, .ink 1 jh5], gs 3, [.go [1, 1, 1] 0, .go [] 0, .go [] 0, .ink 2 jh5], gs 5, [.ink 1
-    jh19], gs 4, [.ink 2 jh2], gs 4, [.go [1] 0, .ink 2 jh3], gs 4, [.ink 1 jh4], gs 10, [.ink 2 jh23], gs 17, [.go [1, 1] 0, .lev 10 nh12], gs 4, [.go [1, 1] 0, .go []
-    0, .go [] 0, .go [1, 1, 1] 0, .ink 2 jh24], gs 7, [.ink 1 jh1], gs 5, [.go [0, 3, 3] 3, .ink 2 jh3], gs 6, [.ink 1 jh1], gs 8, [.lev 5 nh0], gs 9, [.go [1] 2], gs 15,
+    [[.ink 2 jh3], gs 11, [.ink 2 jh31], gs 5, [.ink 2 jh32, .go [] 0, .go [] 0, .ink 1 jh5], gs 3, [.go [1, 1, 1] 0, .go [] 0, .go [] 0, .ink 2 jh5], gs 5, [.ink 1
+    jh19], gs 4, [.ink 2 jh2], gs 4, [.go [1] 0, .ink 2 jh3], gs 4, [.ink 1 jh4], gs 10, [.ink 2 jh33], gs 17, [.go [1, 1] 0, .lev 10 nh17], gs 4, [.go [1, 1] 0, .go []
+    0, .go [] 0, .go [1, 1, 1] 0, .ink 2 jh34], gs 7, [.ink 1 jh1], gs 5, [.go [0, 3, 3] 3, .ink 2 jh3], gs 6, [.ink 1 jh1], gs 8, [.lev 5 nh0], gs 9, [.go [1] 2], gs 15,
     [.go [1] 2], gs 7]), [1], bs 238 0x3ffeaafffefeffaafebfeabfeabfaaefeabfaebaebaebaebaebaebaebaeb, bs 232 0x7df7df7df7df7df7df7df7df7dfff7f07dfff1fff01f7ffc07ff7f07c0,
     4, bs 264 0xbfaabfebaaababbfbfeabfaffaaffaafeababaaaebaebaebaebaebaebaebaebaeb⟩⟩
 
 /-- Gap 818: odd, even. -/
-def last3 : CalmC :=
-  ⟨bs 197 0xabffebffebfaaafeabffebfaafffafeaabfbfbffeffaafeab, (List.flatten [gs 6, [.ink 2 jh10], gs 28, [.lev 15 nh10], gs 5]), bs 179
-    0x7faafffafffafefeafffbffefffaaabaeaebfffbfbfeb, bs 189 0xfbe03ffbf80fe000fff800ffff80ffffe0f800f80fff800, true, ct3,
+def last19 : CalmC :=
+  ⟨bs 197 0xabffebffebfaaafeabffebfaafffafeaabfbfbffeffaafeab, (List.flatten [gs 6, [.ink 2 jh10], gs 28, [.lev 15 nh15], gs 5]), bs 179
+    0x7faafffafffafefeafffbffefffaaabaeaebfffbfbfeb, bs 189 0xfbe03ffbf80fe000fff800ffff80ffffe0f800f80fff800, true, ct18,
   [1, 1, 1, 1, 1], 0, bs 496 0xaafebfebbfbfebaeaababbfeabfebaafebfeabfefefebfefeffaebbfbfaffbfbfebaefffaffaaffaabfaaabaabfaaabbfbfeafebaafebfebbfeaefeffaeb, (List.flatten
-    [[.ink 2 jh3], gs 11, [.ink 2 jh21], gs 5, [.ink 2 jh22, .go [] 0, .go [] 0, .ink 1 jh5], gs 6, [.ink 2 jh5], gs 5, [.ink 1 jh19], gs 6, [.ink 2 jh10], gs 9, [.go [1]
+    [[.ink 2 jh3], gs 11, [.ink 2 jh31], gs 5, [.ink 2 jh32, .go [] 0, .go [] 0, .ink 1 jh5], gs 6, [.ink 2 jh5], gs 5, [.ink 1 jh19], gs 6, [.ink 2 jh10], gs 9, [.go [1]
     0, .lev 6 nh0], gs 4, [.ink 2 jh2], gs 4, [.lev 3 nh0], gs 5, [.ink 1 jh3], gs 5, [.ink 2 jh10, .go [] 0, .go [1, 1] 0, .go [] 0, .go [] 0, .ink 1 jh3], gs 5, [.ink 2
-    jh5, .go [] 0, .go [1, 1] 0], gs 7, [.ink 2 jh12], gs 26, [.lev 14 nh13, .go [] 0, .go [1] 0], gs 3, [.ink 1 jh26], gs 17, [.go [1, 1] 0, .lev 10 nh9], gs 26, [.lev
+    jh5, .go [] 0, .go [1, 1] 0], gs 7, [.ink 2 jh12], gs 26, [.lev 14 nh18, .go [] 0, .go [1] 0], gs 3, [.ink 1 jh21], gs 17, [.go [1, 1] 0, .lev 10 nh9], gs 26, [.lev
     14 nh2], gs 6, [.lev 4 nh0, .go [] 0, .go [1, 1] 0, .ink 1 jh2, .ink 2 jh3, .ink 1 jh4]])⟩
 
-/-- Gap 623: even, even, even. -/
-def last4 : MoreC :=
-  ⟨bs 251 0x2feaabfaaaafffafffafeabfafeaabfaafffafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 7, [.ink 1 jh7], gs 4, [.ink 2 jh10, .go [] 0, .go [] 0,
-    .ink 1 jh5], gs 4, [.ink 1 jh3], gs 5, [.ink 1 jh19], gs 3]), bs 115 0x7fafeabfafeabfaaefebfabfbffeb, bs 125 0xfbe3f83ff83efe0fbffe0fbffe0f800, false, ct6,
-  ⟨[1, 1, 1, 1, 1], 0, bs 284 0xbfbfefeffaebbfbfebaeabfefeffaebbfabbfebaefeabaafeabaafeabbfaaefeaeffaeb, (List.flatten [[.ink 2 jh10], gs 9, [.go [1] 0, .ink 2 jh27], gs 3,
-    [.ink 1 jh4], gs 3, [.go [1] 0], gs 26, [.lev 16 nh2], gs 4, [.lev 3 nh6], gs 4, [.go [1, 1, 1, 2] 2], gs 9, [.ink 1 jh28], gs 9]), [1], bs 112
-    0xfebfefffbfabbfebfbfabfaebaeb, bs 106 0x1f7df7df7ffff07c7f07ff1fc1f, 1, bs 114 0x2feabbfefffaeaaaeaaaaebaebaeb⟩⟩
-
-/-- Gap 623: odd, even, even. -/
-def last5 : MoreC :=
-  ⟨bs 251 0x2feaabfaaaafffafffafeabfafeaabfaafffafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 7, [.ink 1 jh7], gs 4, [.ink 2 jh10, .go [] 0, .go [] 0,
-    .ink 1 jh5], gs 4, [.ink 1 jh3], gs 5, [.ink 1 jh19], gs 3]), bs 115 0x7fafeabfafeabfaaefebfabfbffeb, bs 125 0xfbe3f83ff83efe0fbffe0fbffe0f800, true, ct6,
-  ⟨[1, 1, 1, 1, 1], 0, bs 282 0x2feffbfbfebaefeffaebaaffbfbfebaefeaeffaebaaabaafeabaafeabbfaaefeaeffaeb, (List.flatten [[.ink 2 jh10], gs 10, [.ink 2 jh27, .go [] 0, .go []
-    0, .go [1] 0, .ink 1 jh4], gs 3, [.go [1] 0], gs 15, [.go [1] 0, .lev 11 nh18], gs 3, [.go [1] 0], gs 3, [.ink 1 jh12], gs 8, [.lev 5 nh0], gs 5, [.go [1] 0], gs 11,
-    [.go [1, 2] 2, .lev 10 nh14], gs 8, [.lev 5 nh0], gs 18, [.lev 10 nh14, .go [] 0, .go [1] 3], gs 6, [.go [] 1, .ink 1 jh30, .go [] 0, .go [] 0, .go [] 2], gs 6, [.go
-    [] 1, .ink 1 jh31], gs 4, [.ink 2 jh2, .go [] 0, .go [1] 2], gs 3, [.go [1] 2], gs 7]), [1], bs 90 0x3ffffaaffbfabfaebaebaeb, bs 84 0x7df7df7df7dffffc7ffc0, 2, bs 100
-    0xfebbfeabfeaaaaebaebaebaeb⟩⟩
-
-/-- Gap 623: even, odd, even. -/
-def last6 : MoreC :=
-  ⟨bs 251 0x2feaabfaaaafffafffafeabfafeaabfaafffafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 7, [.ink 1 jh7], gs 4, [.ink 2 jh10, .go [] 0, .go [] 0,
-    .ink 1 jh5], gs 4, [.ink 1 jh3], gs 5, [.ink 1 jh19], gs 3]), bs 115 0x7fafeabfafeabfaaefebfabfbffeb, bs 125 0xfbe3f83ff83efe0fbffe0fbffe0f800, false, ct7,
-  ⟨[1, 1, 1, 1, 1], 0, bs 322 0x2abfaffaefeffaaaeffaebbfbfebaeabfefeffaebbfabbfebaefeabaafeabaafeabbfaaefeaeffaeb, (List.flatten [[.ink 2 jh10], gs 9, [.go [1] 0, .ink 2
-    jh27], gs 3, [.ink 1 jh4], gs 3, [.go [1] 0], gs 26, [.lev 16 nh2], gs 4, [.lev 3 nh6], gs 4, [.go [1, 1, 1] 0], gs 3, [.go [1, 1] 0], gs 5, [.ink 1 jh28], gs 10,
-    [.lev 6 nh0], gs 5, [.go [0] 2], gs 5, [.go [] 1, .go [] 0, .go [] 0]]), [1], bs 146 0x3ffeaabbfebbffebfefeffbfbfefeffbfbfeb, bs 140
-    0x7df01ffc07ff01ffc07ff01f01fc01fdfff, 1, bs 148 0xbfaafffaffaeaaffbfbfefeffbfbfefeffaeb⟩⟩
-
-/-- Gap 623: odd, odd, even. -/
-def last7 : TwiceC :=
-  ⟨bs 251 0x2feaabfaaaafffafffafeabfafeaabfaafffafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 7, [.ink 1 jh7], gs 4, [.ink 2 jh10, .go [] 0, .go [] 0,
-    .ink 1 jh5], gs 4, [.ink 1 jh3], gs 5, [.ink 1 jh19], gs 3]), bs 115 0x7fafeabfafeabfaaefebfabfbffeb, bs 125 0xfbe3f83ff83efe0fbffe0fbffe0f800, true, ct7,
-  ⟨[1, 1, 1, 1, 1], 0, bs 320 0xaafebfebbfbfeaabbfebaefeffaebaaffbfbfebaefeaeffaebaaabaafeabaafeabbfaaefeaeffaeb, ⟨(List.flatten [[.ink 2 jh10], gs 10, [.ink 2 jh27, .go []
-    0, .go [] 0, .go [1] 0, .ink 1 jh4], gs 3, [.go [1] 0], gs 15, [.go [1] 0, .lev 11 nh18], gs 3, [.go [1] 0], gs 3, [.ink 1 jh12], gs 8, [.lev 5 nh0], gs 5, [.go [1]
-    0], gs 11, [.go [1] 0, .lev 10 nh14], gs 8, [.lev 5 nh0], gs 18, [.lev 10 nh14, .go [] 0, .go [1, 1] 0], gs 4, [.ink 1 jh26], gs 9, [.go [1] 2, .lev 6 nh6], gs 5]),
-    [1], bs 60 0xfffaffffeabfaeb, bs 54 0x1f7df7ffc0001f, 1, bs 51 0x3efbefff83f80, [5], bs 90 0x3faeaaaaeaeffabaaaebaeb⟩⟩⟩
-
-/-- Gap 623: even, even, odd. -/
-def last8 : MoreC :=
-  ⟨bs 251 0x2feaabfaaaafffafffafeabfafeaabfaafffafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 7, [.ink 1 jh7], gs 4, [.ink 2 jh10, .go [] 0, .go [] 0,
-    .ink 1 jh5], gs 4, [.ink 1 jh3], gs 5, [.ink 1 jh19], gs 3]), bs 115 0x7fafeabfafeabfaaefebfabfbffeb, bs 125 0xfbe3f83ff83efe0fbffe0fbffe0f800, false, ct9,
-  ⟨[1, 1, 1, 1, 1], 0, bs 284 0xbfbfefeffaebbfbfebaeabfefeffaebbfabbfebaefeabaafeabaafeabbfaaefeaeffaeb, (List.flatten [[.ink 2 jh10], gs 9, [.go [1] 0, .ink 2 jh27], gs 3,
-    [.ink 1 jh4], gs 3, [.go [1] 0], gs 26, [.lev 16 nh2], gs 4, [.lev 3 nh6], gs 4, [.go [1, 1, 1, 2] 2], gs 9, [.ink 1 jh28], gs 9]), [1], bs 112
-    0xfebfefffbfabbfebfbfabfaebaeb, bs 106 0x1f7df7df7ffff07c7f07ff1fc1f, 1, bs 114 0x2feabbfefffaeaaaeaaaaebaebaeb⟩⟩
-
-/-- Gap 623: odd, even, odd. -/
-def last9 : MoreC :=
-  ⟨bs 251 0x2feaabfaaaafffafffafeabfafeaabfaafffafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 7, [.ink 1 jh7], gs 4, [.ink 2 jh10, .go [] 0, .go [] 0,
-    .ink 1 jh5], gs 4, [.ink 1 jh3], gs 5, [.ink 1 jh19], gs 3]), bs 115 0x7fafeabfafeabfaaefebfabfbffeb, bs 125 0xfbe3f83ff83efe0fbffe0fbffe0f800, true, ct9,
-  ⟨[1, 1, 1, 1, 1], 0, bs 282 0x2feffbfbfebaefeffaebaaffbfbfebaefeaeffaebaaabaafeabaafeabbfaaefeaeffaeb, (List.flatten [[.ink 2 jh10], gs 10, [.ink 2 jh27, .go [] 0, .go []
-    0, .go [1] 0, .ink 1 jh4], gs 3, [.go [1] 0], gs 15, [.go [1] 0, .lev 11 nh18], gs 3, [.go [1] 0], gs 3, [.ink 1 jh12], gs 8, [.lev 5 nh0], gs 5, [.go [1] 0], gs 11,
-    [.go [1, 2] 2, .lev 10 nh14], gs 8, [.lev 5 nh0], gs 18, [.lev 10 nh14, .go [] 0, .go [1] 3], gs 6, [.go [] 1, .ink 1 jh30, .go [] 0, .go [] 0, .go [] 2], gs 6, [.go
-    [] 1, .ink 1 jh31], gs 4, [.ink 2 jh2, .go [] 0, .go [1] 2], gs 3, [.go [1] 2], gs 7]), [1], bs 90 0x3ffffaaffbfabfaebaebaeb, bs 84 0x7df7df7df7dffffc7ffc0, 2, bs 100
-    0xfebbfeabfeaaaaebaebaebaeb⟩⟩
-
-/-- Gap 623: even, odd, odd. -/
-def last10 : MoreC :=
-  ⟨bs 251 0x2feaabfaaaafffafffafeabfafeaabfaafffafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 7, [.ink 1 jh7], gs 4, [.ink 2 jh10, .go [] 0, .go [] 0,
-    .ink 1 jh5], gs 4, [.ink 1 jh3], gs 5, [.ink 1 jh19], gs 3]), bs 115 0x7fafeabfafeabfaaefebfabfbffeb, bs 125 0xfbe3f83ff83efe0fbffe0fbffe0f800, false, ct10,
-  ⟨[1, 1, 1, 1, 1], 0, bs 322 0x2abfaffaefeffaaaeffaebbfbfebaeabfefeffaebbfabbfebaefeabaafeabaafeabbfaaefeaeffaeb, (List.flatten [[.ink 2 jh10], gs 9, [.go [1] 0, .ink 2
-    jh27], gs 3, [.ink 1 jh4], gs 3, [.go [1] 0], gs 26, [.lev 16 nh2], gs 4, [.lev 3 nh6], gs 4, [.go [1, 1, 1] 0], gs 3, [.go [1, 1] 0], gs 5, [.ink 1 jh28], gs 10,
-    [.lev 6 nh0], gs 5, [.go [0] 2], gs 5, [.go [] 1, .go [] 0, .go [] 0]]), [1], bs 146 0x3ffeaabbfebbffebfefeffbfbfefeffbfbfeb, bs 140
-    0x7df01ffc07ff01ffc07ff01f01fc01fdfff, 1, bs 148 0xbfaafffaffaeaaffbfbfefeffbfbfefeffaeb⟩⟩
-
-/-- Gap 623: odd, odd, odd. -/
-def last11 : TwiceC :=
-  ⟨bs 251 0x2feaabfaaaafffafffafeabfafeaabfaafffafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 7, [.ink 1 jh7], gs 4, [.ink 2 jh10, .go [] 0, .go [] 0,
-    .ink 1 jh5], gs 4, [.ink 1 jh3], gs 5, [.ink 1 jh19], gs 3]), bs 115 0x7fafeabfafeabfaaefebfabfbffeb, bs 125 0xfbe3f83ff83efe0fbffe0fbffe0f800, true, ct10,
-  ⟨[1, 1, 1, 1, 1], 0, bs 320 0xaafebfebbfbfeaabbfebaefeffaebaaffbfbfebaefeaeffaebaaabaafeabaafeabbfaaefeaeffaeb, ⟨(List.flatten [[.ink 2 jh10], gs 10, [.ink 2 jh27, .go []
-    0, .go [] 0, .go [1] 0, .ink 1 jh4], gs 3, [.go [1] 0], gs 15, [.go [1] 0, .lev 11 nh18], gs 3, [.go [1] 0], gs 3, [.ink 1 jh12], gs 8, [.lev 5 nh0], gs 5, [.go [1]
-    0], gs 11, [.go [1] 0, .lev 10 nh14], gs 8, [.lev 5 nh0], gs 18, [.lev 10 nh14, .go [] 0, .go [1, 1] 0], gs 4, [.ink 1 jh26], gs 9, [.go [1] 2, .lev 6 nh6], gs 5]),
-    [1], bs 60 0xfffaffffeabfaeb, bs 54 0x1f7df7ffc0001f, 1, bs 51 0x3efbefff83f80, [5], bs 90 0x3faeaaaaeaeffabaaaebaeb⟩⟩⟩
-
 /-- Gap 965: even. -/
-def last12 : TwiceC :=
-  ⟨bs 49 0xbfabfabffeab, (List.flatten [gs 8, [.ink 2 jh26, .go [] 0]]), bs 41 0x1fffbffffbf, bs 51 0x3e0fffffe0000, false, ct11,
+def last20 : TwiceC :=
+  ⟨bs 49 0xbfabfabffeab, (List.flatten [gs 8, [.ink 2 jh21, .go [] 0]]), bs 41 0x1fffbffffbf, bs 51 0x3e0fffffe0000, false, ct19,
   ⟨[1, 1, 1, 1, 1, 1], 0, bs 184 0xaaffbfbfebaeabfeabfebbfbfefeaeffaebbfeaaafeaeb, ⟨(List.flatten [gs 3, [.go [1] 0, .go [] 0, .go [] 0, .ink 2 jh12, .go [] 0, .go [1, 1]
     0], gs 3, [.ink 1 jh3], gs 5, [.ink 2 jh10], gs 7, [.go [1] 0, .ink 1 jh12], gs 28, [.lev 15 nh2], gs 5, [.go [1, 0] 2, .ink 2 jh3], gs 3]), [1], bs 86
     0x3ffebfbfbfebfefeffaaff, bs 80 0x7c7ffc07ff01f01ffc1f, 1, bs 77 0xf8fff80ffe3fffbf83e, [1], bs 84 0xbfaaeaeaaffbfbfeabfeb⟩⟩⟩
 
 /-- Gap 965: odd. -/
-def last13 : TwiceC :=
-  ⟨bs 49 0xbfabfabffeab, (List.flatten [gs 8, [.ink 2 jh26, .go [] 0]]), bs 41 0x1fffbffffbf, bs 51 0x3e0fffffe0000, true, ct11,
+def last21 : TwiceC :=
+  ⟨bs 49 0xbfabfabffeab, (List.flatten [gs 8, [.ink 2 jh21, .go [] 0]]), bs 41 0x1fffbffffbf, bs 51 0x3e0fffffe0000, true, ct19,
   ⟨[1, 1, 1, 1, 1, 1], 0, bs 182 0x2abfefeffaebaaffaaffaefeffbfabbfebaeaeaaafeaeb, ⟨(List.flatten [gs 7, [.ink 2 jh12, .go [] 0, .go [1] 0], gs 7, [.go [1, 1] 0], gs 16,
-    [.lev 14 nh20, .lev 1 nh0, .go [1] 0], gs 3, [.go [1] 0], gs 15, [.go [0] 2, .lev 12 nh18, .go [] 0, .go [1] 2], gs 3]), [1], bs 64 0xfffbfbffebfefeff, bs 58
+    [.lev 14 nh20, .lev 1 nh0, .go [1] 0], gs 3, [.go [1] 0], gs 15, [.go [0] 2, .lev 12 nh14, .go [] 0, .go [1] 2], gs 3]), [1], bs 64 0xfffbfbffebfefeff, bs 58
     0x1f01ffc07c007ff, 0, bs 47 0x3e03ff80f8fe, [1], bs 54 0x3faeaaffbfbfeb⟩⟩⟩
 
 /-- Gap 967: even. -/
-def last14 : TwiceC :=
+def last22 : TwiceC :=
   ⟨bs 279 0x2feaabfaaafeabfaafefebffeafeabfaaabfafebfaaafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 6, [.ink 1 jh7], gs 5, [.ink 1 jh19], gs 10,
-    [.ink 2 jh12, .go [] 0, .go [] 0, .lev 2 nh0], gs 5, [.ink 1 jh3], gs 6, [.lev 4 nh0], gs 4, [.ink 1 jh26], gs 4, [.ink 1 jh5, .go [] 0, .go [] 0, .ink 1 jh5], gs
-    13]), bs 135 0x7fafefeafffaafebaeffbfabfaebaebaeb, bs 145 0xfbefbefbefbffff8fe03efff80ffffe0f800, false, ct12,
+    [.ink 2 jh12, .go [] 0, .go [] 0, .lev 2 nh0], gs 5, [.ink 1 jh3], gs 6, [.lev 4 nh0], gs 4, [.ink 1 jh21], gs 4, [.ink 1 jh5, .go [] 0, .go [] 0, .ink 1 jh5], gs
+    13]), bs 135 0x7fafefeafffaafebaeffbfabfaebaebaeb, bs 145 0xfbefbefbefbffff8fe03efff80ffffe0f800, false, ct20,
   ⟨[1, 1, 1, 1, 1], 0, bs 440 0xaafebfafeabbfefefebfeabfebaefeffaebaaffaefeffaebbfabbfebaefeffaebbfabbfebaefeabaabfbfeabfaffbfeaaaaebaebaebaeb, ⟨(List.flatten [gs 12, [.lev
     14 nh8, .go [] 0, .ink 1 jh4], gs 3, [.ink 1 jh5, .go [] 0, .go [1] 0, .go [] 0, .go [1, 1] 0, .ink 1 jh3], gs 3, [.ink 1 jh11], gs 4, [.lev 3 nh0], gs 5, [.ink 1
-    jh3], gs 5, [.ink 2 jh10], gs 3, [.go [1, 1, 1] 0, .go [] 0, .go [] 0, .ink 1 jh26], gs 5, [.go [1, 1] 0, .ink 2 jh3], gs 13, [.ink 1 jh38], gs 10, [.lev 6 nh0], gs
-    10, [.lev 6 nh0], gs 4, [.go [1] 0], gs 7, [.ink 2 jh31], gs 23, [.go [1] 0, .lev 13 nh8], gs 4, [.ink 1 jh5], gs 4, [.ink 1 jh11, .go [] 0, .go [0] 2], gs 6, [.go
+    jh3], gs 5, [.ink 2 jh10], gs 3, [.go [1, 1, 1] 0, .go [] 0, .go [] 0, .ink 1 jh21], gs 5, [.go [1, 1] 0, .ink 2 jh3], gs 13, [.ink 1 jh39], gs 10, [.lev 6 nh0], gs
+    10, [.lev 6 nh0], gs 4, [.go [1] 0], gs 7, [.ink 2 jh27], gs 23, [.go [1] 0, .lev 13 nh8], gs 4, [.ink 1 jh5], gs 4, [.ink 1 jh11, .go [] 0, .go [0] 2], gs 6, [.go
     [1] 3], gs 7]), [1], bs 160 0xfffafefeffffebfaaffbfababababbfaffbfbfeb, bs 154 0x1f7c07ff01f7f7f7f7f07ff1fff07c0001ffc1f, 1, bs 151
     0x3ef80ffe03efefefefe0ffe3ffe0f803fbf83e, [1, 0], bs 146 0x2abfebbfaaeabfefeaeaeaeaefebfefeffaeb⟩⟩⟩
 
 /-- Gap 967: odd. -/
-def last15 : MoreC :=
+def last23 : MoreC :=
   ⟨bs 279 0x2feaabfaaafeabfaafefebffeafeabfaaabfafebfaaafeabffeabfbffffaafebfafeab, (List.flatten [gs 12, [.ink 2 jh6], gs 6, [.ink 1 jh7], gs 5, [.ink 1 jh19], gs 10,
-    [.ink 2 jh12, .go [] 0, .go [] 0, .lev 2 nh0], gs 5, [.ink 1 jh3], gs 6, [.lev 4 nh0], gs 4, [.ink 1 jh26], gs 4, [.ink 1 jh5, .go [] 0, .go [] 0, .ink 1 jh5], gs
-    13]), bs 135 0x7fafefeafffaafebaeffbfabfaebaebaeb, bs 145 0xfbefbefbefbffff8fe03efff80ffffe0f800, true, ct12,
+    [.ink 2 jh12, .go [] 0, .go [] 0, .lev 2 nh0], gs 5, [.ink 1 jh3], gs 6, [.lev 4 nh0], gs 4, [.ink 1 jh21], gs 4, [.ink 1 jh5, .go [] 0, .go [] 0, .ink 1 jh5], gs
+    13]), bs 135 0x7fafefeafffaafebaeffbfabfaebaebaeb, bs 145 0xfbefbefbefbffff8fe03efff80ffffe0f800, true, ct20,
   ⟨[1, 1, 1, 1, 1], 0, bs 438 0x2abfafebfaaeffbfbfaffaaffaebbfbfebaeabfebbfbfebaefeaeffaebbfbfebaefeaeffaebaaabaabfbfeabfaffbfeaaaaebaebaebaeb, (List.flatten [gs 12, [.lev
-    14 nh8, .go [] 0, .ink 1 jh4], gs 3, [.ink 1 jh5], gs 4, [.go [1] 0, .ink 1 jh26], gs 9, [.go [1, 1] 0], gs 20, [.lev 16 nh21, .go [] 0, .go [1, 1, 1] 0, .go [] 0,
-    .go [] 0, .ink 1 jh40], gs 8, [.ink 1 jh41], gs 4, [.go [1, 1, 1] 0, .go [] 0, .go [] 0, .ink 2 jh3], gs 6, [.ink 2 jh3, .go [] 0, .ink 1 jh4], gs 10, [.lev 6 nh22],
-    gs 5, [.go [1] 0, .ink 1 jh42, .go [] 0, .go [0] 2], gs 4, [.ink 1 jh19], gs 3, [.go [1] 2, .ink 2 jh10, .go [] 0]]), [1], bs 26 0x3ffeabf, bs 20 0x7dfff, 0, bs 20
+    14 nh8, .go [] 0, .ink 1 jh4], gs 3, [.ink 1 jh5], gs 4, [.go [1] 0, .ink 1 jh21], gs 9, [.go [1, 1] 0], gs 20, [.lev 16 nh21, .go [] 0, .go [1, 1, 1] 0, .go [] 0,
+    .go [] 0, .ink 1 jh41], gs 8, [.ink 1 jh42], gs 4, [.go [1, 1, 1] 0, .go [] 0, .go [] 0, .ink 2 jh3], gs 6, [.ink 2 jh3, .go [] 0, .ink 1 jh4], gs 10, [.lev 6 nh22],
+    gs 5, [.go [1] 0, .ink 1 jh43, .go [] 0, .go [0] 2], gs 4, [.ink 1 jh19], gs 3, [.go [1] 2, .ink 2 jh10, .go [] 0]]), [1], bs 26 0x3ffeabf, bs 20 0x7dfff, 0, bs 20
     0xaaaeb⟩⟩
 
-def lastMore : List (MoreC × Kind) := [(last0, ld0), (last2, ld2), (last4, ld3), (last5, ld4), (last6, ld5), (last8, ld3), (last9, ld4), (last10, ld5), (last15, ld9)]
+def lastMore : List (MoreC × Kind) := [(last0, ld0), (last2, ld2), (last3, ld3), (last4, ld4), (last6, ld2), (last7, ld3), (last8, ld4), (last10, ld2), (last11, ld3),
+    (last12, ld4), (last14, ld2), (last15, ld3), (last16, ld4), (last18, ld5), (last23, ld9)]
 
-def lastTwice : List (TwiceC × Kind) := [(last1, ld1), (last7, ld1), (last11, ld1), (last12, ld6), (last13, ld7), (last14, ld8)]
+def lastTwice : List (TwiceC × Kind) := [(last1, ld1), (last5, ld1), (last9, ld1), (last13, ld1), (last17, ld1), (last20, ld6), (last21, ld7), (last22, ld8)]
 
-def lastCalm : List (CalmC) := [last3]
+def lastCalm : List (CalmC) := [last19]
 
 end H60438

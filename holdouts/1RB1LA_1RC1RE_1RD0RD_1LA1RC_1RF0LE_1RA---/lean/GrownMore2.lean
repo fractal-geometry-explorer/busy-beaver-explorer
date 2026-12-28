@@ -12,34 +12,34 @@ open TM TM.MR
 
 set_option maxRecDepth 100000
 
-private theorem bt7_ok : bt7.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩)
+private theorem bt19_ok : bt19.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩)
 
-private theorem bt8_ok : bt8.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩; exact bt7_ok)
+private theorem bt20_ok : bt20.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩; exact bt19_ok)
 
-private theorem bt9_ok : bt9.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩; exact bt8_ok)
+private theorem bt21_ok : bt21.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩; exact bt20_ok)
 
-private theorem bt10_ok : bt10.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩; exact bt8_ok)
+private theorem bt22_ok : bt22.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩; exact bt20_ok)
 
-private theorem bt11_ok : bt11.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩; exact bt7_ok)
+private theorem bt23_ok : bt23.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩; exact bt19_ok)
 
-private theorem bt12_ok : bt12.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩; exact bt11_ok)
+private theorem bt24_ok : bt24.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩; exact bt23_ok)
 
-private theorem bt13_ok : bt13.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩; exact bt11_ok)
+private theorem bt25_ok : bt25.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩; exact bt23_ok)
 
-theorem more10_ok : (more10.ok && more10.fine && kd10.ok more10.v.C && more10.x.never) = true := more_step (by decide +kernel) bt9_ok
+theorem more24_ok : (more24.ok && more24.fine && kd17.ok more24.v.C && more24.x.never) = true := more_step (by decide +kernel) bt21_ok
 
-theorem more11_ok : (more11.ok && more11.fine && kd11.ok more11.v.C && more11.x.never) = true := more_step (by decide +kernel) bt9_ok
+theorem more25_ok : (more25.ok && more25.fine && kd18.ok more25.v.C && more25.x.never) = true := more_step (by decide +kernel) bt21_ok
 
-theorem more12_ok : (more12.ok && more12.fine && kd10.ok more12.v.C && more12.x.never) = true := more_step (by decide +kernel) bt10_ok
+theorem more26_ok : (more26.ok && more26.fine && kd17.ok more26.v.C && more26.x.never) = true := more_step (by decide +kernel) bt22_ok
 
-theorem more13_ok : (more13.ok && more13.fine && kd11.ok more13.v.C && more13.x.never) = true := more_step (by decide +kernel) bt10_ok
+theorem more27_ok : (more27.ok && more27.fine && kd18.ok more27.v.C && more27.x.never) = true := more_step (by decide +kernel) bt22_ok
 
-theorem more14_ok : (more14.ok && more14.fine && kd10.ok more14.v.C && more14.x.never) = true := more_step (by decide +kernel) bt12_ok
+theorem more28_ok : (more28.ok && more28.fine && kd17.ok more28.v.C && more28.x.never) = true := more_step (by decide +kernel) bt24_ok
 
-theorem more15_ok : (more15.ok && more15.fine && kd11.ok more15.v.C && more15.x.never) = true := more_step (by decide +kernel) bt12_ok
+theorem more29_ok : (more29.ok && more29.fine && kd18.ok more29.v.C && more29.x.never) = true := more_step (by decide +kernel) bt24_ok
 
-theorem more16_ok : (more16.ok && more16.fine && kd10.ok more16.v.C && more16.x.never) = true := more_step (by decide +kernel) bt13_ok
+theorem more30_ok : (more30.ok && more30.fine && kd17.ok more30.v.C && more30.x.never) = true := more_step (by decide +kernel) bt25_ok
 
-theorem more17_ok : (more17.ok && more17.fine && kd11.ok more17.v.C && more17.x.never) = true := more_step (by decide +kernel) bt13_ok
+theorem more31_ok : (more31.ok && more31.fine && kd18.ok more31.v.C && more31.x.never) = true := more_step (by decide +kernel) bt25_ok
 
 end H60438

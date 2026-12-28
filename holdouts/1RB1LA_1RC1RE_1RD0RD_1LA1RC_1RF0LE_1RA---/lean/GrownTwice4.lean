@@ -12,16 +12,16 @@ open TM TM.MR
 
 set_option maxRecDepth 100000
 
-private theorem ct12_ok : ct12.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩)
+private theorem ct20_ok : ct20.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩)
 
-private theorem ct11_ok : ct11.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩)
+private theorem ct19_ok : ct19.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩)
 
-theorem last14_ok : (last14.ok && last14.fine && ld8.ok last14.v.e.C && last14.x.never) = true := twice_step (by decide +kernel) ct12_ok
+theorem last22_ok : (last22.ok && last22.fine && ld8.ok last22.v.e.C && last22.x.never) = true := twice_step (by decide +kernel) ct20_ok
 
-theorem last15_ok : (last15.ok && last15.fine && ld9.ok last15.v.C && last15.x.never) = true := more_step (by decide +kernel) ct12_ok
+theorem last23_ok : (last23.ok && last23.fine && ld9.ok last23.v.C && last23.x.never) = true := more_step (by decide +kernel) ct20_ok
 
-theorem last12_ok : (last12.ok && last12.fine && ld6.ok last12.v.e.C && last12.x.never) = true := twice_step (by decide +kernel) ct11_ok
+theorem last20_ok : (last20.ok && last20.fine && ld6.ok last20.v.e.C && last20.x.never) = true := twice_step (by decide +kernel) ct19_ok
 
-theorem last13_ok : (last13.ok && last13.fine && ld7.ok last13.v.e.C && last13.x.never) = true := twice_step (by decide +kernel) ct11_ok
+theorem last21_ok : (last21.ok && last21.fine && ld7.ok last21.v.e.C && last21.x.never) = true := twice_step (by decide +kernel) ct19_ok
 
 end H60438

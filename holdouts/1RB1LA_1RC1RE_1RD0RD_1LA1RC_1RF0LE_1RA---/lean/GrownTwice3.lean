@@ -12,12 +12,12 @@ open TM TM.MR
 
 set_option maxRecDepth 100000
 
-private theorem ct2_ok : ct2.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩)
+private theorem ct17_ok : ct17.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩)
 
-private theorem ct3_ok : ct3.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩; exact ct2_ok)
+private theorem ct18_ok : ct18.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩; exact ct17_ok)
 
-theorem last2_ok : (last2.ok && last2.fine && ld2.ok last2.v.C && last2.x.never) = true := more_step (by decide +kernel) ct3_ok
+theorem last18_ok : (last18.ok && last18.fine && ld5.ok last18.v.C && last18.x.never) = true := more_step (by decide +kernel) ct18_ok
 
-theorem last3_ok : (last3.ok && last3.x.never) = true := calm_step (by decide +kernel) ct3_ok
+theorem last19_ok : (last19.ok && last19.x.never) = true := calm_step (by decide +kernel) ct18_ok
 
 end H60438

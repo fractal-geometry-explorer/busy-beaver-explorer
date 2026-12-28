@@ -1,5 +1,4 @@
 import GrownBetween1
-import GrownBetween2
 
 /-!
 # The strings of the old row with a string between two erased runs: 1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---
@@ -15,12 +14,11 @@ set_option maxRecDepth 100000
 
 theorem betwMore_ok : ∀ x ∈ betwMore, (x.1.ok && x.1.fine && x.2.ok x.1.v.C && x.1.x.never) = true := by
   simp only [betwMore, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
-  exact ⟨betw0_ok, betw1_ok, betw2_ok, betw3_ok, betw4_ok, betw5_ok, betw6_ok, betw7_ok, betw8_ok, betw9_ok, betw10_ok, betw11_ok, betw12_ok, betw13_ok, betw14_ok,
-    betw15_ok, betw16_ok, betw18_ok⟩
+  exact ⟨betw0_ok, betw2_ok, betw4_ok, betw5_ok, betw6_ok, betw7_ok, betw8_ok, betw9_ok, betw10_ok, betw11_ok⟩
 
 theorem betwCalm_ok : ∀ x ∈ betwCalm, (x.ok && x.x.never) = true := by
   simp only [betwCalm, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
-  exact ⟨betw17_ok, betw19_ok⟩
+  exact ⟨betw1_ok, betw3_ok⟩
 
 /-- **The run of a block of n words becomes a stock of n / 2 - 1200 words or more**, for all blocks of 3000 words or more that are even or odd as the certificate says (`B.good`).
 `B.ans`: what the tapes behind the new levels must answer.  as, b: what the last window of the conversion asks for. -/
@@ -60,4 +58,4 @@ end H60438
 #print axioms H60438.betwMore_runs
 #print axioms H60438.betwMore_slow
 #print axioms H60438.betwCalm_runs
--- gaps: 31 (4), 582 (8), 800 (4), 1210 (4)
+-- gaps: 31 (4), 800 (4), 1210 (4)

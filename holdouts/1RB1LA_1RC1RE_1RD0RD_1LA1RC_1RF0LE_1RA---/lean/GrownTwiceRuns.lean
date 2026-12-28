@@ -17,15 +17,15 @@ set_option maxRecDepth 100000
 
 theorem lastMore_ok : ∀ x ∈ lastMore, (x.1.ok && x.1.fine && x.2.ok x.1.v.C && x.1.x.never) = true := by
   simp only [lastMore, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
-  exact ⟨last0_ok, last2_ok, last4_ok, last5_ok, last6_ok, last8_ok, last9_ok, last10_ok, last15_ok⟩
+  exact ⟨last0_ok, last2_ok, last3_ok, last4_ok, last6_ok, last7_ok, last8_ok, last10_ok, last11_ok, last12_ok, last14_ok, last15_ok, last16_ok, last18_ok, last23_ok⟩
 
 theorem lastTwice_ok : ∀ x ∈ lastTwice, (x.1.ok && x.1.fine && x.2.ok x.1.v.e.C && x.1.x.never) = true := by
   simp only [lastTwice, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
-  exact ⟨last1_ok, last7_ok, last11_ok, last12_ok, last13_ok, last14_ok⟩
+  exact ⟨last1_ok, last5_ok, last9_ok, last13_ok, last17_ok, last20_ok, last21_ok, last22_ok⟩
 
 theorem lastCalm_ok : ∀ x ∈ lastCalm, (x.ok && x.x.never) = true := by
   simp only [lastCalm, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
-  exact last3_ok
+  exact last19_ok
 
 /-- **The run of a block of n words becomes a stock of n / 2 - 1200 words or more**, for all blocks of 3000 words or more that are even or odd as the certificate says (`B.good`).
 `B.ans`: what the tapes behind the new levels must answer.  as, b: what the last window of the conversion asks for. -/
@@ -91,4 +91,4 @@ end H60438
 #print axioms H60438.lastMore_slow
 #print axioms H60438.lastTwice_slow
 #print axioms H60438.lastCalm_runs
--- gaps: 233 (2), 623 (8), 818 (2), 965 (2), 967 (2)
+-- gaps: 233 (2), 623 (16), 818 (2), 965 (2), 967 (2)

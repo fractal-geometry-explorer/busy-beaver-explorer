@@ -12,18 +12,18 @@ open TM TM.MR
 
 set_option maxRecDepth 100000
 
-private theorem bt28_ok : bt28.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩)
+private theorem bt26_ok : bt26.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩)
 
-private theorem bt29_ok : bt29.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩; exact bt28_ok)
+private theorem bt27_ok : bt27.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩; exact bt26_ok)
 
-private theorem bt30_ok : bt30.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩; exact bt28_ok)
+private theorem bt28_ok : bt28.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩; exact bt26_ok)
 
-theorem more38_ok : (more38.ok && more38.fine && kd4.ok more38.v.C && more38.x.never) = true := more_step (by decide +kernel) bt29_ok
+theorem more32_ok : (more32.ok && more32.fine && kd19.ok more32.v.C && more32.x.never) = true := more_step (by decide +kernel) bt27_ok
 
-theorem more39_ok : (more39.ok && more39.fine && kd1.ok more39.v.C && more39.x.never) = true := more_step (by decide +kernel) bt29_ok
+theorem more33_ok : (more33.ok && more33.fine && kd20.ok more33.v.C && more33.x.never) = true := more_step (by decide +kernel) bt27_ok
 
-theorem more40_ok : (more40.ok && more40.fine && kd0.ok more40.v.C && more40.x.never) = true := more_step (by decide +kernel) bt30_ok
+theorem more34_ok : (more34.ok && more34.fine && kd21.ok more34.v.C && more34.x.never) = true := more_step (by decide +kernel) bt28_ok
 
-theorem more41_ok : (more41.ok && more41.fine && kd26.ok more41.v.C && more41.x.never) = true := more_step (by decide +kernel) bt30_ok
+theorem more35_ok : (more35.ok && more35.fine && kd22.ok more35.v.C && more35.x.never) = true := more_step (by decide +kernel) bt28_ok
 
 end H60438

@@ -6,7 +6,8 @@
     python3 erased_runs.py write ecerts.txt > ../../lean/ErasedRuns.lean
     lean --run long_strings.lean grown kinds.txt > gcerts.txt
     python3 erased_runs.py grown gcerts.txt > ../../lean/GrownRuns.lean      -- the strings of lean/Grown.lean
-    python3 erased_runs.py segs strings.txt > segs.txt
+    ./whole_row items.txt 5 1 strings 8 | grep ^string > strings8.txt      -- the blocks further back are long too, so every run of the real row is seen
+    python3 erased_runs.py segs strings8.txt > segs.txt
     lean --run long_strings.lean more segs.txt > mcerts.txt                       -- about 15 minutes
     python3 erased_runs.py more mcerts.txt       -- the strings of lean/GrownMore.lean: writes lean/GrownMoreDefs.lean, GrownMore1.lean ... GrownMoreRuns.lean
     python3 erased_runs.py last mcerts.txt       -- the cases of lean/GrownTwice.lean: writes lean/GrownTwiceDefs.lean, GrownTwice1.lean ... GrownTwiceRuns.lean
@@ -189,16 +190,17 @@ end H60438
 #print axioms H60438.grown_stock
 #print axioms H60438.grownNext_ok''')
     print("-- gaps: "+", ".join(str(k[2]) for k in kinds))
-GAPS="23 31 41 74 205 206 233 261 312 359 382 405 498 582 623 745 757 785 800 818 965 967 1210 1225 1229 1324".split()
+GAPS="23 31 41 74 206 233 261 312 359 382 405 498 623 745 757 800 818 965 967 1210 1225 1229 1324".split()
 def segs(file):
-    """gap, and the cells between the runs of ones (140 cells or more)"""
+    """gap, and the cells between the runs of ones (140 cells or more).  A long run of words 10 is cut after 600 words, and so is everything behind it."""
     for l in open(file):
-        _,gap,s=l.split()
+        _,gap,s=l.split(); m=re.search('(10){700,}',s)
+        if m: s=s[:m.start()+1200]
         if gap in GAPS: print(gap,*re.split('1{140,}',s))
-BETWEEN=(31,582,800,1210)
+BETWEEN=(31,800,1210)
 def simple(x):
     """Is this case in lean/GrownMoreRuns.lean?  The others are in lean/GrownTwiceRuns.lean."""
-    return x[0] not in (623,965,967)+BETWEEN and (x[0]!=233 or not x[1][1]) and (x[0]!=818 or x[1][1])
+    return len(x[10])!=4 and x[0] not in (623,965,967)+BETWEEN and (x[0]!=233 or not x[1][1]) and (x[0]!=818 or x[1][1])
 def mk(m): return f"⟨{', '.join(map(bs,m))}⟩"
 def boo(b): return 'true' if b else 'false'
 def tail(t):
@@ -435,5 +437,5 @@ theorem PREFIXCalm_runs {C : CalmC} (hx : C ∈ PREFIXCalm) {n : Nat} (hn : 3000
         f.write("\n"+"\n".join(f"#print axioms H60438.{t}" for t in re.findall(r'theorem (\w+_(?:runs|slow)) ','\n'.join(R)))+"\n-- gaps: "+", ".join(f"{g} ({n})" for g,n in sorted(tab.items()))+"\n")
 def between(file):
     """GrownBetween*.lean: the gaps where a string stands between two runs that one packet erases (`sep`)"""
-    last(file,2,'GrownBetween','betw','The strings of the old row with a string between two erased runs',lambda x: x[0] in BETWEEN,('jb','nb','cb','lb','gb'))
+    last(file,1,'GrownBetween','betw','The strings of the old row with a string between two erased runs',lambda x: x[0] in BETWEEN,('jb','nb','cb','lb','gb'))
 {'split':split,'write':write,'grown':grown,'segs':segs,'more':more,'last':last,'between':between}[sys.argv[1]](sys.argv[2])
