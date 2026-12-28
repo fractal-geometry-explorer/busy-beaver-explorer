@@ -92,7 +92,9 @@ plain stretch of the middle part runs out, the front is changed too (bounces 1,7
 proof needs a bound or a spacing law instead.
 
 **What is left.** The walls known to halt have several markers close together (see the twin's README). A proof has to show that markers never pile up, for this
-start and for the twin's. This run is the better place to study two markers, since it has them from bounce 1,991.
+start and for the twin's. Since 28 December 2026 the distance is known from tests on the twin's table: a halt needs four irregular
+blocks among six neighbours, and cut walls with a marker near the left end never had four closer than 11 blocks from first to last (`c/four.cpp` in the twin's folder,
+section "A halt needs four irregular blocks among six neighbours"). This run is the better place to study two markers, since it has them from bounce 1,991.
 
 ```sh
 cd holdouts/1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB

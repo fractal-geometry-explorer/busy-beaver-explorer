@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 27 December 2026.",
+ "asof": "Status as of 28 December 2026.",
  "verdict": [
   "<b>The question is open, and the run is decoded.</b> At the growing end the tape is a list of numbers (blocks of 1s between single 0s), and one bounce of the head changes a few of them by a fixed rule table, the same as for the mirror twin <code>1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC</code> with one rule added. The table equals the machine at every bounce of the first 30,000 where it has a rule (all but 10, near the start). On its own it runs 2.1 billion bounces, about 1.7&middot;10<sup>19</sup> steps by estimate, without a halt. The rows of the table are proved in Lean, and with them that the machine does not halt in its first 10<sup>30</sup> steps. A halt would need several markers close together; this run keeps two, far apart."
  ],
@@ -117,6 +117,18 @@
    "title": "Two markers, far apart",
    "text": "From bounce 1,991 to 892 million the list has exactly two irregular blocks at every visit of the marker (50,100 visits with at least 2,000 blocks on the tape), at least 123 places apart. The first stays near the left end of the list (place 5 to 11 at its flips).",
    "where": "<code>c/runs.cpp</code> (mode 2)"
+  },
+  {
+   "level": "kernel",
+   "title": "Four irregular blocks can halt an otherwise regular tape",
+   "text": "In the mirror: if the tape ends in blocks of 9, 1, 1, 10, 2, 1, 2, 1, 6 and 2 ones (single 0s between them), the machine halts within one bounce, whatever stands to the left (for this machine, to the right). So no proof can rest on the shape of the blocks alone: it must keep the irregular ones apart.",
+   "where": "<code>crowd_halts</code>, <code>holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/lean/Crowd.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "A halt needs four irregular blocks among six neighbours",
+   "text": "Tested on the table shared with the mirror twin: 120 million random tapes gave 6,400 halts in one bounce, all with four irregular blocks (length not 1 mod 4) within six consecutive blocks. The two markers of this run are far apart, and cut tapes with a marker near the end never had four irregular blocks closer than 11 blocks from first to last.",
+   "where": "<code>holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/c/four.cpp</code>"
   },
   {
    "level": "open",
