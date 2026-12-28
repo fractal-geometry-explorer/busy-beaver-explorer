@@ -31,6 +31,22 @@ is below 2·10^-8 (no case in 1.8·10^8, 95% bound), measured on random right pa
 thousands of extensions past that point, so in this model none of the three machines halts. This is a heuristic: real right
 parts are not random, and a small grammar for the list would be needed to make it a proof.
 
+## The tape is two words, with few exceptions (28 December 2026)
+
+Counted, not proved (`words.cpp`, runs of X, Y and Z to 5·10^9 steps, looked at when a new outermost cell is reached and the step count has grown eightfold).
+
+* **At a new leftmost cell** the tape reads as a sequence of the two words `01010` and `11111110`, in an order with no visible period. What fits neither word is 2 to 2.5% of the
+  cells at 8·10^6 steps and 0.3 to 0.8% at 4·10^9 (332, 327 and 806 of about 10^5 cells). The exceptions are few kinds, mostly `111110` and `010111110`.
+* **At a new rightmost cell** the same tape reads as `10` and `110`, with 0.0 to 0.1% of the cells left over from 5·10^8 steps on.
+* So the thin list of left ends has a plain reason: the first cells are a few words from an alphabet of two.
+
+**Whole words do not give a closed set yet.** `wordclosure.cpp` sums up each side of the head by its nearest cells and lets a star stand for all complete words beyond them.
+
+* The runs need little: 5,046 situations for all three starts together in 2.4·10^8 steps each, up from 4,816 in 6·10^7 (still growing slowly).
+* The smallest closed set is far larger. With 2 words kept on the left it reaches a halt after 15,507 situations; with 4 words, 20 cells on the left and 12 on the right it reaches one after
+  19,585,223. With 24 cells on each side it passed 3·10^7 situations with neither a halt nor an end.
+* What is lost is which pasts go together: when the head walks back into a star, the set allows every tape that ever led to that star.
+
 ## Why this is not a proof yet
 
 The natural proof is a finite list of shapes that is closed whatever the right part does.
@@ -41,11 +57,13 @@ The natural proof is a finite list of shapes that is closed whatever the right p
 * So the size of the window does not help: the proof needs a condition on the right part that rules out the finely tuned signals, and real right parts satisfy one (they come from the same list).
 * Exact windows on both sides of the head (n-gram closure) reach a halt for 8, 12, 16, 20 and 24 cells per side; 28 per side had not finished at 7.4·10^8 configurations.
 
-**Next step.** Find the rule behind the thin list (doubling every 4 cells suggests a small grammar) and use it as the condition on the right part.
+**Next step.** Use the two words as the condition on the right part, and split the star of `wordclosure.cpp` by what the 5,046 real situations tell apart.
 
 ## Run it
 
     g++ -O2 -o shapes shapes.cpp; ./shapes real E 3.2e9 > a; ./shapes random 9 40 > b; cmp a b     # same 223 shapes
+    g++ -O2 -o words words.cpp; ./words 5e9 0
+    g++ -O2 -o wordclosure wordclosure.cpp; ./wordclosure real 60 4 60 1 2.4e8; ./wordclosure closure 60 2 60 1 1e7; ./wordclosure closure 20 4 12 1 3e7
     g++ -O2 -o alltapes alltapes.cpp; ./alltapes 31 3
     g++ -O2 -o backtree backtree.cpp; ./backtree 32 60
     python3 signals.py 4 2 > aut; g++ -O2 -o closure closure.cpp; ./closure aut 16 16 0 a

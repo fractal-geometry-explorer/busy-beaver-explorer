@@ -62,7 +62,8 @@ yet a proof: [`attractor/`](attractor/README.md).
 - List the words and how each is changed by a left-moving and a right-moving pass; if the set is finite and closed,
   a closed-language (CTL-style) argument on words rather than single cells might work where window-CTL with K <= 7
   failed.
-- Find the grammar behind the list of left-end shapes (it doubles about every 4 cells) and use it as the condition on the rest of the tape.
+- The list of left-end shapes is thin because the tape is almost entirely two words, `01010` and `11111110` (at 4·10^9 steps less than 1% of the cells fit neither). A set that forgets whole words
+  still reaches a halt or does not close; the next try is to split it by what the real runs tell apart ([`attractor/`](attractor/README.md)).
 
 <!-- related machines: written by holdouts/related.py -->
 

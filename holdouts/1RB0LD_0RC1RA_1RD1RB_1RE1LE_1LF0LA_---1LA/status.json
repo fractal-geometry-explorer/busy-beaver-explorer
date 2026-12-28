@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. The head sweeps over the whole tape, which is made of a handful of words in an order that keeps changing. This page lists what has been established, sorted by what each result rests on."
  ],
- "asof": "Status as of 27 December 2026.",
+ "asof": "Status as of 28 December 2026.",
  "verdict": [
   "<b>The question is open.</b> A bouncer whose tape is a sequence of a few kinds of word (on the left mainly 001010 (01)<sup>3</sup> 1<sup>6</sup>, (00101)<sup>3</sup> 1<sup>4</sup> and 0 1<sup>7</sup>), which the sweeps keep rewriting and rearranging with no visible period. Lean proves that a halt needs A reading a 1 with 0 0 1 on its left and that the tape left of the head never holds 0 0, so a halt can only come at the far left end; it also proves the sweep transducers exact and no halt in the first 10<sup>9</sup> steps (compiled evaluation). Measured, not proved: the left end settles into one list of 223 shapes of 24 cells whatever the rest of the tape is, and behind random right parts it halted only in the first 4 left extensions, never once settled. So a halt looks unlikely, but nothing proves the left end stays in that list."
  ],
@@ -117,6 +117,12 @@
    "title": "The left end uses one list of 223 shapes, whatever the start",
    "text": "Each time the head reaches a new leftmost cell, the state and the first 24 cells form one of 223 shapes. The runs of <code>1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA</code>, <code>1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE</code> and <code>1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE</code> to 10<sup>10</sup> steps show exactly the same 223. Uniformly random tapes fall into the same list within 30 left extensions, with no exception in 21 million later ones. Observed, not proved.",
    "where": "<code>holdouts/1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA/attractor/</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The tape is almost entirely two words",
+   "text": "When the head reaches a new leftmost cell, the tape reads as a sequence of the words 01010 and 11111110 in an order with no visible period. At 4·10<sup>9</sup> steps 0.3 to 0.8% of the cells fit neither word, for this machine and the two others with the same table. A closed set that forgets whole words was searched for and not found: small ones reach a halt, larger ones had not closed at 3·10<sup>7</sup> situations, while the runs themselves use about 5,000.",
+   "where": "<code>attractor/words.cpp</code>, <code>attractor/wordclosure.cpp</code>, <code>attractor/README.md</code>"
   },
   {
    "level": "trusted",
