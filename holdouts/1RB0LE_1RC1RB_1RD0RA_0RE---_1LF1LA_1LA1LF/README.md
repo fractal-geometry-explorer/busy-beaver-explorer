@@ -3,7 +3,8 @@
 <!-- decision note: written by holdouts/decision_banner.py -->
 > **Decided: it halts**, by a Lean proof that uses native_decide. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
 
-bbchallenge id 58953. One of the six-state holdouts. **It halts** (trusted computation, 21 December 2026, checked a second way on 23 December; see below).
+bbchallenge id 58953. One of the six-state holdouts. **It halts**: proved in Lean (23 December
+2026) and again in Coq (24 December, busycoq pull request 162), after a computation found the halt on 21 December; see below.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -185,6 +186,20 @@ files, whose sha256 sums are in the logs.
     holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/cert/stage.sh /tmp/stage && cd /tmp/stage
     for J in 0 1 2 3; do LR_CKPT=/tmp/ck$J bash job.sh $J & done; wait      # work folder /home/user/certwork
     cert/final.sh /home/user/certwork /tmp/ck0 /tmp/ck1 /tmp/ck2 /tmp/ck3    # from the machine's folder
+
+## The halt in Coq (24 December 2026)
+
+A second proof, `halt : halts tm c0` on busycoq's definitions: `verify/Halt_1RB0LE_1RC1RB.v`, 2,582 lines, submitted as
+[busycoq pull request 162](https://github.com/ccz181078/busycoq/pull/162) (not merged as of 28 December; the file compiled here is
+the one at commit `9811956`). It uses the same reduction to the list program, proved again in Coq, but evaluates it differently:
+
+- **No data files.** The far part of the zone is two rows of 32-letter `Uint63` words. `2^t` sweeps are one running XOR with delay
+  `2^t` (`flushW_spec`), so sweeps are put off and done in blocks. The window near the head needs only the parity of each row before
+  each sweep; an untrusted function in the file predicts these parities, and each is checked when the block is done.
+- **One evaluation** of the 245,194,932 list steps and the last stretch, by `native_cast_no_check`: 7,043 s on one core, about 2 GB
+  (Coq 8.20.1, BB6 at `2e09779`). Stored states, as in the Lean proof, do not work there: Coq's native compiler cannot digest them.
+- **What it rests on.** Coq's kernel and native compiler, and the axioms of the primitive `Uint63` integers (`Print Assumptions halt`
+  lists nothing else). The step count is not part of the proof.
 
 ## Pascal's triangle (21 November 2026)
 

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "proof",
+ "title": "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF: the halt proved a second time, in Coq",
+ "text": "The halt of 23 December, a Lean theorem, now also has a Coq proof on busycoq's definitions (busycoq pull request 162, not merged). It is one file with no stored states or hints: the far part of the tape is kept in machine words, 2^t sweeps are done as one running XOR with delay 2^t, and the parities needed near the head are predicted by an untrusted function and checked. Coq evaluates the 245,194,932 list steps and the last stretch in one go, in about two hours. The exact step count, 38,327,816,444,997,519, comes from a separate program and is in neither proof.",
+ "rests": "Coq kernel, Coq's native compiler (one evaluation) and the axioms of its primitive 63-bit integers",
+ "machines": [
+  "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF"
+ ]
+}
