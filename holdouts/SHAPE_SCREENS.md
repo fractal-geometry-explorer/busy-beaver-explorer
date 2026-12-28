@@ -1,4 +1,4 @@
-# Three screens of all open machines: spliced tapes, counting laws and flipped cells (27 December 2026)
+# Four screens of open machines: spliced tapes, counting laws, flipped cells and late halts (27 and 28 December 2026)
 
 The first two were run on the 450 machines that were open on 27 December, the third (part 3) on the 448 open later that day. Results of the first two per machine: [`shape_screens.tsv`](shape_screens.tsv).
 
@@ -144,3 +144,51 @@ A machine whose halting shape is made only by its own rare events can still be m
 
     gcc -O3 -march=native -o flip tools/c/flip.c && ./flip MACHINE 1e6 1e8 200          # about 5 seconds
     gcc -O2 -o flipcheck tools/c/flipcheck.c && ./flip MACHINE 1e6 1e8 60 LIST | grep HALT | ./flipcheck MACHINE
+
+## 4. Damaged tapes from many times: which machines go on halting late? (28 December 2026)
+
+**The question.** For 89 open machines the recorded halting odds were blank ("no model yet", "unknown" or "not quantified"). Part 3 took
+200 flips from one tape each, too few for a rate. **The test** (`tools/c/late.c`, trusted computation): stop the machine at 100 random steps between
+10^5 and 10^6, damage each of the 100 tapes in 20 ways (one to three random cells flipped), and run from step t to step 100 t. That is 2,000 runs per
+machine. What counts is again the late halts, after step 3.16 t. The 27 machines with the most of them near the end were run again from 30 steps between 10^7 and 10^8, 300 runs
+to 31.6 t each. Results per machine: [`late_halts.tsv`](late_halts.tsv) (counts of halts by step, in units of t).
+
+| result | machines |
+|---|---|
+| no late halt in 2,000 runs | 46 of 89 |
+| some late halt | 43 of 89 |
+| of the 27 run again: no late halt | 15 |
+| of the 27 run again: still halting after step 10 t | 8 |
+
+No late halt in 2,000 runs means a rate below about 0.1% per tenfold of steps at these times (95% bound), for damaged tapes.
+
+**The rate falls.** Over the same 27 machines the halts between 3.16 t and 10 t drop from 1.2% of the runs to 0.5% when t is a hundred times later, and those
+between 10 t and 31.6 t from 0.44% to 0.33%. Part of that can be selection, since the 27 were picked for
+their late halts in the first test (at least 7 between 10 t and 31.6 t, or at least 2 after that).
+
+**The eight that go on halting:**
+
+| machine | late halts of 2,000 (3 to 10 t, 10 to 32 t, 32 to 100 t) | of 300, later (3 to 10 t, 10 to 32 t) | the real run has no halt in |
+|---|---|---|---|
+| `1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB` | 67, 30, 22 | 5, 7 | 1.2·10^70 (Lean) |
+| `1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC` | 44, 10, 8 | 2, 6 | 10^144,000 (Lean) |
+| `1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---` | 16, 28, 52 | 2, 3 | 1.1·10^20 (trusted) |
+| `1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---` | 59, 19, 17 | 8, 3 | 10^44,300 (Lean) |
+| `1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA` | 55, 10, 2 | 4, 3 | tape of 10^13,165 cells (trusted) |
+| `1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---` | 43, 7, 0 | 5, 2 | 10^6,020 (Lean) |
+| `1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---` | 34, 4, 10 | 5, 2 | 10^30,000 (Lean) |
+| `1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---` | 39, 7, 1 | 2, 1 | 10^6,020 (Lean) |
+
+Seven of them have already been followed over dozens to many thousands of tenfolds of steps. With a rate of about 1% per half-decade a run of thousands of
+tenfolds would have halted, so for those the real tape is safer than a damaged one, and the rate says nothing about the machine. (For the first machine, with
+70 tenfolds, it is only a hint.) The one left is `1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---`: its late halts grow in the first test (16, 28, 52) and its real run
+has been followed only to about 10^20 steps. **It is the one target for a halt hunt in this list.**
+
+**`1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---`** is typical of the 46. A damaged tape often halts at once (186 of 2,000 runs, and 43 of 300 later), but once that is
+over it never does: no halt after step 3.16 t in any run. The damage is either deadly within a few sweeps or it becomes an ordinary part of the irregular text.
+
+Not shown: anything about an undamaged tape. A machine whose halt needs its own rare events can look safe here.
+
+    gcc -O3 -march=native -o late tools/c/late.c
+    ./late MACHINE 1e5 100 100 20     # 2,000 runs, about a minute
+    ./late MACHINE 1e7 31.7 30 10     # 300 later runs, 1 to 4 minutes
