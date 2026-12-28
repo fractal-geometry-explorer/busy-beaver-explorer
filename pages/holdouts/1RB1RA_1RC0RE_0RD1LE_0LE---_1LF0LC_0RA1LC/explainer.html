@@ -192,11 +192,11 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 28 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-  <div class="col"><p class="lede">Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.</p></div>
+  <div class="col"><p class="lede">Nobody knows. Started on a blank tape, this Turing machine does not stop in its first 10<sup>100</sup> steps (proved in Lean). This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.</p></div>
   <div class="facts">
     <div class="fact"><span class="ev c">Computed</span><b>1.76&middot;10<sup>14</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 6, back symbol).</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>5 rules</b><span class="small">A and B crossing runs of the periodic word.</span></div>
@@ -221,7 +221,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#word">One word, many runs</a><a href="#carry">Runs of length 2&lt;sup&gt;k&lt;/sup&gt; &amp;minus; 1</a><a href="#screen">Which family it belongs to</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#draft-rules">Draft rule table</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#word">One word, many runs</a><a href="#carry">Runs of length 2&lt;sup&gt;k&lt;/sup&gt; &amp;minus; 1</a><a href="#shift">A tape that shifts, and 10&lt;sup&gt;100&lt;/sup&gt; steps</a><a href="#screen">Which family it belongs to</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#draft-rules">Draft rule table</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -313,6 +313,13 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <p>The runs between single 1s have lengths 1, 3, 7, 15, 31, 63, 127, 255, ... in 99.6% of cases. Two runs of 2<sup>k</sup> &minus; 1 with the 1 between them make 2<sup>k+1</sup> &minus; 1, so a merge of equal runs works like a carry in binary: <code>s^127 1 s^127</code> becomes <code>s^255</code>. The groups separated by <code>1^3 0</code> look like the digits of a counter, with the far-left run (<code>q^n r^m</code>) feeding it. The left side, where the runs are swept, grows like the square root of the step count, and the right side like a smaller power (fitted exponent 0.31).</p>
 <p><b>What halting would need.</b> D reading a 1. D is reached only from C reading a 0, at a run boundary. A halt would need a boundary that the carries never seem to make. To decide it, one would prove the creation and merge of runs as rules on the run lengths, then show that the set of reachable run lists never contains the bad boundary.</p>
 </section>
+<section id="shift">
+  <span class="eyebrow">Lean, 28 December 2026</span>
+  <h2>A tape that shifts, and 10<sup>100</sup> steps</h2>
+<p>Cut the tape into the two words X = <code>101110</code> and W = <code>1011110</code>. Every trip of the head through such a stretch moves the whole word one place to the left: the first symbol is handed over at the near end, and a new one comes in at the far end. Nothing else happens there, so a million trips are a shift by a million places.</p>
+<p>What is left are a few fronts, short pieces of tape that move through the words. One of them, for example, uses up two X on its right in every four trips, puts four X on its left, and lets one trip go on to the next front. That is how a run of m copies becomes one of 2m + 1.</p>
+<p>A program that works with these rules needs no more time for a run of 2<sup>300</sup> copies than for a run of 300. It takes the machine through its first 10<sup>100</sup> steps in minutes, and Lean proves that the program is right. Whenever it was looked at on the way, there were at most 17 fronts on the tape. The machine does not halt in these steps. Nothing is known about what comes after them.</p>
+</section>
 <section id="screen">
   <span class="eyebrow">Family screen, 13 November 2026</span>
   <h2>Which family it belongs to</h2>
@@ -348,7 +355,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 28 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>

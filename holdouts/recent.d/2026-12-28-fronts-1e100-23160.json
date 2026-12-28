@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "bound",
+ "title": "A machine of moving fronts makes 10^100 steps without a halt",
+ "text": "Between its fronts the tape of this machine is a word over two symbols, and Lean proves that every trip of the head shifts such a word by one place. So exponentially many trips can be taken at once. A program built on it, proved right in Lean and evaluated by compiled code, makes 10^100 steps from blank tape (before: 10^13). It says nothing about later steps; the machine stays open.",
+ "rests": "Lean, evaluated by compiled code (lean/LongFronts.lean); the rules by the kernel (lean/Words.lean)",
+ "machines": [
+  "1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC"
+ ]
+}
