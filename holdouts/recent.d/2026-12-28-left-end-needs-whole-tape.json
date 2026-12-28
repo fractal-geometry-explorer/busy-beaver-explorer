@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "structure",
+ "title": "Three left-end machines: the left end cannot be handled alone",
+ "text": "These machines can halt only at the far left end of the tape, and the left end always looks like one of 223 short shapes. Computation now shows that these shapes do not protect themselves: with another right part the next left end is often a new shape. Wider windows around the head do not help either. A proof has to say how the whole tape was made. All three stay open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA",
+  "1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE",
+  "1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE"
+ ]
+}

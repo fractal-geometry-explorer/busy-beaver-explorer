@@ -143,6 +143,12 @@
    "where": "<code>attractor/shapes.cpp</code> in the folder of <code>1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA</code>"
   },
   {
+   "level": "trusted",
+   "title": "The left end cannot be handled without the rest of the tape",
+   "text": "Behind a left end from the list, a right part chosen freely often leads out of the list at the next step (2,227 of 15,816 finished cases). Windows of up to 40 cells on both sides of the head do not describe the run either: about a quarter of the neighbouring situations they allow never occur. So a proof has to say how the whole tape was made.",
+   "where": "<code>attractor/nextshape.cpp</code>, <code>windows.cpp</code>, <code>afterdeep.cpp</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. No regular macro structure has been found; the words are rewritten as the head passes and the sequence they form has no visible period. A proof would need the set of words to be closed under the head's passes (a closed-language argument) or a counter structure hidden in the word sequence. A halt would have to happen at the far left end of the tape. For the same table started in another state (<code>1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE</code>) the left end on its own was studied in detail and does not close as a finite-state system.",
