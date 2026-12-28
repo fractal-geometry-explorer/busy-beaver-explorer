@@ -932,7 +932,8 @@ def cands (H : Str) (c : Conf) (σ : S δ) : List Cyc :=
   | none => old.take 3
   | some l => l :: (old.filter (· ≠ l)).take 3
 
-def tryCyc (c : Conf) : List Cyc → S δ → Option (Next δ c × Cyc) × S δ
+/-- The number that comes back with a cycle says how often it was gone round. -/
+def tryCyc (c : Conf) : List Cyc → S δ → Option (Next δ c × Cyc × Nat) × S δ
   | [], σ => (none, σ)
   | l :: ls, σ =>
     let (A, σ) := mkStr (cA l) σ
@@ -941,7 +942,7 @@ def tryCyc (c : Conf) : List Cyc → S δ → Option (Next δ c × Cyc) × S δ
     if m = 0 then tryCyc c ls σ else
       let key := 2 * c.q + (if c.d then 1 else 0)
       let σ := if m = 1 then σ else { σ with cyc := σ.cyc.insert key ((l :: (σ.cyc.getD key []).filter (· ≠ l)).take 6) }
-      (some (r, l), σ)
+      (some (r, l, m), σ)
 
 def single (c : Conf) (σ : S δ) : Option (Next δ c × Option Nat) × S δ :=
   let kh := h3 (if c.d then 1 else 2) c.h 19
@@ -988,7 +989,10 @@ partial def loop (T : Nat) (fuel : Nat) (c : Conf) (n : Nat) (pf : Run δ n (Con
   let (x, σ) := tryCyc c (cands H c σ) σ
   let (⟨c₁, H, n, pf⟩, σ) : (Σ' (c₁ : Conf) (_ : Str) (n : Nat), Run δ n (Conf.sc ⟨true, [], [], 0, 1⟩) c₁.sc) × S δ := match x with
     | none => (⟨c, H, n, pf⟩, σ)
-    | some (r, l) => (⟨r.c', (l.flatMap fun x => [(x.1, x.2.1), (x.2.1, x.2.2)]).reverse, n + r.n, pf.trans r.pf⟩, σ)
+    | some (r, l, m) =>
+      let t := (l.flatMap fun x => [(x.1, x.2.1), (x.2.1, x.2.2)]).reverse
+      -- a cycle that went round a few times only can be part of a longer one, so what came before it is kept
+      (⟨r.c', if m < 24 then ((List.replicate m t).flatten ++ H).take 400 else t, n + r.n, pf.trans r.pf⟩, σ)
   match single c₁ σ with
   | (none, σ) => (⟨n, _, pf⟩, σ)
   | (some (r, t), σ) =>
