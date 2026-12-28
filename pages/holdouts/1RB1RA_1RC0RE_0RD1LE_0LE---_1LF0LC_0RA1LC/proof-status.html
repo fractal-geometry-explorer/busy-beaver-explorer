@@ -126,6 +126,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>Every trip shifts the word by one place</h3>
+        <p>Between its fronts the tape is a word over X = <code>101110</code> and W = <code>1011110</code>. A trip that enters such a word in state B comes back in state F and hands over the first symbol of the word; the word takes in, at its far end, the symbol that the tape behind it hands over. So any number of trips through a word, however long it is, is a shift. A front is a finite machine: for each trip it uses up symbols on its right and adds symbols on its left, and some of the trips go on to the next front. Facts of this kind can be joined and repeated any number of times. All this is proved for every word, every number of trips and every tape behind it.</p>
+        <p class="where"><code>trips_word</code>, <code>Loc.seq</code>, <code>Loc.powA</code>, <code>Loc.join</code>, <code>holdouts/1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC/lean/Words.lean</code></p>
+      </div>
+      <div class="card">
         <h3>Crossing the periodic word</h3>
         <p>A crosses <code>(010111)^n</code>, <code>(101011)^n</code>, <code>(110101)^n</code> and <code>(111010)^n</code> to the right, leaving <code>(101111)^n</code>, <code>(110111)^n</code>, <code>(111011)^n</code> and <code>(111101)^n</code>. B crosses <code>(101110)^n</code>, leaving <code>(011111)^n</code>. All for every n.</p>
         <p class="where"><code>a_cross_p</code> ... <code>b_cross</code>, <code>lean/Rules.lean</code></p>
@@ -149,9 +154,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>15</sup> steps</h3>
-        <p>A run that remembers every crossing. The tape is cut into blocks of 15 cells, and the blocks are joined in pairs, pairs of pairs and so on; equal stretches are stored once. When the head meets a stretch again in the same state, what happens there is looked up, so tape that hardly changes costs almost nothing. The theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/SharedRuns.lean</code>, <code>tools/lean/TM/SharedTape.lean</code></p>
+        <h3>No halt in the first 10<sup>100</sup> steps</h3>
+        <p>A program that takes exponentially many trips of the head at once (next claim). It stores the tape as a few fronts with words between them, and the words as powers with exponents of any size. Lean proves that the trips the program counts are trips of the machine, for every input. Evaluated by compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>holdouts/1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC/lean/LongFronts.lean</code> (<code>lean/check_long.sh</code>, about 4 minutes), <code>lean/Fronts.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
