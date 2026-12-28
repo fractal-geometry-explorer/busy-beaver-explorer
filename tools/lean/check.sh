@@ -286,6 +286,11 @@ build "$HERE" TM/FuelRun.lean
 # TM.ParitySweep (round trips that take running parities, 2^k of them at once) is imported directly too.
 echo "== tools/lean/TM/ParitySweep.lean"
 build "$HERE" TM/ParitySweep.lean
+# TM.Ways and TM.WaysRun (a run in blocks of cells that remembers its loops) are imported directly too.
+for f in Ways WaysRun; do
+  echo "== tools/lean/TM/$f.lean"
+  build "$HERE" "TM/$f.lean"
+done
 # TM.FairShare (over q^k starts in a row all remainder sequences are equally frequent) is imported directly too.
 echo "== tools/lean/TM/FairShare.lean"
 build "$HERE" TM/FairShare.lean

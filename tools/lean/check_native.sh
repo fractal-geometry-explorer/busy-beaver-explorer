@@ -89,6 +89,7 @@ if (cd "$DIR" && grep -q "^import TM.BlockTable" $MODS); then cc "$HERE" TM/Memo
 for f in $MODS; do m="${f%.lean}"; cc "$DIR" "$f" "M_${m//\//_}"; done
 if (cd "$DIR" && grep -q "^import TM.PlaneWalk" $MODS); then cc "$HERE" TM/PlaneWalk.lean TM_PlaneWalk; fi
 if (cd "$DIR" && grep -q "^import TM.FuelRun" $MODS); then cc "$HERE" TM/PairBlocks.lean TM_PairBlocks; cc "$HERE" TM/FuelRun.lean TM_FuelRun; fi
+if (cd "$DIR" && grep -q "^import TM.WaysRun" $MODS); then for f in PairBlocks FuelRun Ways WaysRun; do cc "$HERE" "TM/$f.lean" "TM_$f"; done; fi
 if (cd "$DIR" && grep -q "^import TM.DigitVisit" $MODS); then cc "$HERE" TM/DigitVisit.lean TM_DigitVisit; fi
 if (cd "$DIR" && grep -q "^import TM.DigitPower" $MODS "$@"); then cc "$HERE" TM/DigitVisit.lean TM_DigitVisit; cc "$HERE" TM/DigitPower.lean TM_DigitPower; fi
 if (cd "$DIR" && grep -q "^import TM.ParitySweep" $MODS); then cc "$HERE" TM/ParitySweep.lean TM_ParitySweep; fi
