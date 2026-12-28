@@ -11,6 +11,7 @@ usage: python3 gatewise.py CYCLES         the number of gates and a lower bound 
        python3 gatewise.py --check N      gates and counter after up to N cycles against cyclerun.py
        python3 gatewise.py ROUNDS D       the run from state D, which is the partner's (lean/RoundD.lean)
        python3 gatewise.py --check N D    gates and counter after each of N rounds against nestsim.py
+       python3 gatewise.py --front N K    front and first K gates after N rounds from state D, for c/fronts.cpp
 """
 import sys
 
@@ -201,6 +202,9 @@ def check(cycles):
 if __name__ == "__main__":
     if sys.argv[1] == "--check":
         (check_d if sys.argv[3:] == ["D"] else check)(int(sys.argv[2]))
+    elif sys.argv[1] == "--front":
+        GATES, _, _ = run(int(sys.argv[2]), "D")
+        print(72 + 2 * int(sys.argv[2]), *(x for g in GATES[:int(sys.argv[3])] for x in g))
     else:
         GATES, _, BOUND = run(int(sys.argv[1]), *sys.argv[2:])
         print(f"{len(GATES)} gates, at least 10^{(BOUND.bit_length() - 1) * 30102 // 100000} steps")

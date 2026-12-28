@@ -102,14 +102,45 @@ holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/lean/check_far_d.sh
 python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/gatewise.py --check 60 D    # against nestsim.py: the same tapes
 ```
 
-**What comes next.** The new first gate has 23,489 words and loses about one a round, so the next change comes after about 23,500 rounds. The
-time of the program grows with the square of the number of rounds, so this needs more than an hour, or a faster way to go
-through the deep gates, where the numbers have thousands of digits and differ only in the last ones.
+## Fronts of odd length, and the first gates for 29.8 million rounds (28 December 2026)
 
-For a proof for all time three things are missing. In small cases (observed, not proved), a first gate with an even number of
-words does not shrink, and the second one does. In 4 of the 16 cases the new front has an odd number of
-words, and then the first gate does not shrink either; the rounds are proved for even fronts only. And one has to know that
-no marker meets a gate that is too short.
+**An odd front stays as it is.** `round_odd` (`lean/RoundD.lean`, kernel only): for every odd k from 9 on, one round leads from the
+start form with k words back to the start form with k words. The gates behind get one visit, the marker, one word off and (k - 3)/2 visits.
+In 4 of the 16 kinds of front change (table above, k even and m + s odd) the new front is odd. From then on the front does not change
+until a gate behind it is used up. This is the regime of the partner's run: its cycle has a front of 189 words (`startOf_eq`). So for odd
+fronts the two machines are one problem.
+
+**The first gates alone** (`c/fronts.cpp` in the partner's folder, computed, 17 seconds). What a visit does to the first gates does not
+depend on what stands behind them, as long as the run goes on. So they can be followed much further than the whole tape. The program uses
+the rules proved in Lean, and after 2,000 rounds it has the same gates as the Lean program. Rounds are counted from the first change on:
+
+| round | front before | second gate | front after | first gate after |
+|---|---|---|---|---|
+| 0 | 3,960 | 6,284 | 10,250 | 23,489 |
+| 23,487 | 57,224 | 116,176 | 173,406 | 4,121,447 |
+| 4,144,932 | 8,416,296 | 2,026,467 | 10,442,768 | 4,949,267 |
+| 9,094,198 | 20,341,300 | 9,400,718 | 29,742,022 | 11,307,732 |
+
+All these fronts are even. The last first gate has an even number of words, so it keeps its length, and the second gate shrinks. In round
+29,832,997 the second gate is asked for more words than it has. No proved rule covers this.
+
+**What happens then** (`py/short_gate.py` in the partner's folder: 256 small cases, simulated cell by cell; not proved). Take a gate of one word between
+two long ones, with the marker coming in from the left. Let the gate in front have n words and the flag f. If n + f is even, the short gate is still
+there 12 visits later. If n + f is odd, it is gone, and its two neighbours are one gate, with 2 to 4 words more than both together. No case
+halts. This is the event "a gate runs out" of the partner's notes.
+
+**What comes next.** The next change of the front needs 23,487 rounds. The time of the program for the whole tape grows with the square of
+the number of rounds, so this takes more than an hour, or a faster way through the deep gates, where the numbers have thousands of digits
+and differ only in the last ones.
+
+For a proof for all time two things are missing: the rule for a used-up gate between two long ones, which looks as regular as the
+changes of the front, and a reason why two neighbouring gates are never short at the same time. The second one is a statement about the lengths
+that the counter leaves behind, and it looks like chance (the partner's notes, "Gates run out").
+
+```sh
+cd holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- && g++ -O2 -o /tmp/fronts c/fronts.cpp
+/tmp/fronts 100000000 $(python3 py/gatewise.py --front 1944 12)
+```
 
 ## Halting
 

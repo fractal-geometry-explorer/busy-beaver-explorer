@@ -132,6 +132,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>change_lead</code>, <code>change_total</code>, <code>lean/FrontChange.lean</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---</p>
       </div>
       <div class="card">
+        <h3>A front of odd length stays as it is</h3>
+        <p>In the mirror, for every odd k from 9 on, one round leads from the start form with a front of k words back to the start form with k words, whatever gates stand behind. The run of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- is the case k = 189. In this machine's run all fronts seen so far are even.</p>
+        <p class="where"><code>round_odd</code>, <code>startOf_eq</code>, <code>lean/RoundD.lean</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---</p>
+      </div>
+      <div class="card">
         <h3>Shift rules</h3>
         <p>Fifteen rules over words of 1 to 4 cells, each for every n and every tape around; e.g. F turns (0111)<sup>n</sup> into (0010)<sup>n</sup> going right (12 steps a word), C turns (0010)<sup>n</sup> back into (1110)<sup>n</sup> going left. Three were added on 23 December 2026, among them the rightward sweep that is three quarters of the run: E, on a 1, goes right over (0111)<sup>n</sup> and leaves (0001)<sup>n</sup>.</p>
         <p class="where"><code>lean/Rules.lean</code> (from <code>py/rules.py</code>)</p>
@@ -166,6 +171,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 8.41&middot;10<sup>22</sup> steps (accelerated run, blocks of 4 and a back symbol)</h3>
         <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,220,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 8.41&middot;10<sup>22</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC 4b 2220400000</code></p>
+      </div>
+      <div class="card">
+        <h3>The first gates for 29.8 million rounds</h3>
+        <p>Followed alone, by the rules proved in Lean, the first gates of the run go through three more changes of the front (to 173,406, then 10,442,768, then 29,742,022 words). In round 29,832,997 after the first change the second gate is used up while the first is still long. No proved rule covers that event. This holds as long as nothing behind the first gates halts the machine.</p>
+        <p class="where"><code>c/fronts.cpp</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---</p>
       </div>
       <div class="card">
         <h3>The rules cover 99.64% of the run</h3>

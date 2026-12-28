@@ -338,6 +338,10 @@ front of 40 or more words, 16 cases, from `py/front_change.py`). 1,944 rounds, o
 12,000 more rounds give no halt in 10^7237 steps from state D (`no_halt_farD`, `lean/NestFarD.lean`), and the same for the
 partner (`H149506.no_halt_far`). See its README.
 
+**A front of odd length stays as it is** (`round_odd`, `lean/RoundD.lean`): one round leads from k words back to k words, for every odd k
+from 9 on and every W. The cycle of this machine is the case k = 189 (`startOf_eq`). `c/fronts.cpp` follows the first gates of the
+partner's run alone, for 29.8 million rounds.
+
 ```sh
 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/lean/check_far_d.sh    # about 9 minutes
 python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/gatewise.py --check 60 D
