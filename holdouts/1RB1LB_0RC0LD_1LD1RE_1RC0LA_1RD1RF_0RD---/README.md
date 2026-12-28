@@ -85,6 +85,11 @@ the same rules as the main block, so the tape is a stack of counters, and each r
 halts if no level ever runs out of triples `010`. That the ladder goes on forever no longer has to be assumed. The condition holds at the
 30,000 stages computed (`py/nest43.py run`) and is open for all stages.
 
+**Many stages at once: no halt in 10^100,000,000 steps** (28 December 2026, `sister2_no_halt_walk` in `lean/WalkRun2.lean` of the same folder). From stage to stage the main block goes from M to
+4M/3 and a constant, and the prefix climbs or drops one rung. Both depend only on M modulo 3 and on the rung. So the last base-3 digits of M decide many stages, whatever
+its other digits are, and `tools/lean/TM/RadixWalk.lean` makes them at once. The first 81 rungs are computed by the proved rules and kept in a table that Lean checks (`good`).
+The main block then gets longer than 10^100,000,000 cells, which takes at least about as many steps. Compiled evaluation (`native_decide`, 13 minutes, `lean/check_walk.sh WalkRun2.lean`).
+
 **No halt in 10^103,000 steps** (27 December 2026, `sister2_no_halt_long` in `lean/NestLong2.lean` of the same folder). The proved rules, with whole rows of
 trips taken at once, are followed until the main block is longer than 10^103,000 cells, which takes at least as many steps. Compiled evaluation
 (`native_decide`, about three minutes, `lean/check_nest_long.sh NestLong2.lean`).
