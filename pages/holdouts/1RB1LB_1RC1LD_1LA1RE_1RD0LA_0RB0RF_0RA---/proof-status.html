@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and reduced to the same map as <a href="../1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/explainer.html"><code>1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC</code></a>.</b> This machine is that machine's table started in state C. Lean proves (kernel only) that its run reaches the step start <code>1 A&gt; 0 (110)^52 1</code> after 10,980 steps, so it halts from blank tape exactly when the orbit of the same step map from (wall 1, N = 52) reaches a halting step (if the map never answers stuck), and it never halts if the orbit of the same integer counter-stack model from (empty wall, 52) keeps its hypothesis for ever. That hypothesis holds for the first 20,000 steps in Lean's kernel and for 3,000,000 steps; N then has 1,754,894 bits, so no halt in the first 10<sup>528,275</sup> steps by exact integer computation; Lean now proves this up to 10<sup>528,000</sup> steps.</p>
+      <p><b>The question is open, and reduced to the same map as <a href="../1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/explainer.html"><code>1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC</code></a>.</b> This machine is that machine's table started in state C. Lean proves (kernel only) that its run reaches the step start <code>1 A&gt; 0 (110)^52 1</code> after 10,980 steps, so it halts from blank tape exactly when the orbit of the same step map from (wall 1, N = 52) reaches a halting step (if the map never answers stuck), and it never halts if the orbit of the same integer counter-stack model from (empty wall, 52) keeps its hypothesis for ever. That hypothesis holds for the first 20,000 steps in Lean's kernel and for 3,000,000 steps; N then has 1,754,894 bits, so no halt in the first 10<sup>528,275</sup> steps by exact integer computation; Lean proves no halt in the first 10<sup>100,000,000</sup> steps.</p>
       <p><b>The question is open.</b> At the visits of the head (state A) to the left end the tape is <code>A&gt;0 P (110)^N 1</code> with a short word P; N grows by about 3/2 per visit (…, 1080, 2457, 3690, 8325, 12492, 28122). Lean proves the eleven shift rules of the sweeps; the map is only observed.</p>
     </div>
   </section>
@@ -149,6 +149,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
+      <div class="card">
+        <h3>No halt in the first 10<sup>100,000,000</sup> steps (many steps of the integer model at once)</h3>
+        <p>A step of the integer model takes the block of N copies of 110 to 3N/2 and a constant and rewrites the wall, and both depend only on the parity of N and on the wall. So the last binary digits of N decide many steps together, and every check the reduction asks for is made. The block then has more than 10<sup>100,000,000</sup> copies, and it takes at least as many steps to reach its far end. Compiled code, 6 minutes. It says nothing about later steps.</p>
+        <p class="where"><code>H126070.no_halt_walk</code>, <code>holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/lean/WalkRunC.lean</code> (<code>check_walk.sh</code>); <code>model_rule</code>, <code>lean/Walk.lean</code>; <code>tools/lean/TM/RadixWalk.lean</code></p>
+      </div>
       <div class="card">
         <h3>No halt in the first 10<sup>528,000</sup> steps (integer model)</h3>
         <p>The same 3,000,000 steps of the integer model, run inside Lean with every check the reduction asks for. The block of N copies of 110 reaches at least N cells from the head, which takes at least N steps from blank tape. Evaluated by compiled code (about nine minutes). It says nothing about later steps.</p>
@@ -239,6 +244,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---/lean/check.sh
 holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/lean/check_model_long.sh ModelLongC.lean      # 10^528,000 steps, about nine minutes
+holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/lean/check_walk.sh WalkRunC.lean      # 10^100,000,000 steps, 6 minutes
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA--- 1000000000
 python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA--- R C 1 check 1e9
 python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA--- R C 1 orbit 5000

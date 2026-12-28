@@ -97,6 +97,13 @@ five that halt and that no list leads to. If that holds for all lengths, this ma
 and what is missing are on the page of `1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA`, which has the same table.
 Followed phase by phase, this machine's own run makes 10,000,000 phases without a halt (M about 10^1,249,374 at the end).
 
+## The middle of the tape never halts (28 December 2026)
+
+Six short rules describe this table completely. With them Lean proves (`never_halts` in the twin's `lean/Pairs.lean`): if the tape left of the head, cut into
+pairs of cells, has no `00` and every `10` is followed by `11` and then `01`, and the right half is an endless row of odd runs of length at least 3,
+the machine never halts. A halt can only come from the left end or the last run. All 825,604,415 lists of at most 106 cells were tried as well: only the same
+five halt. The rules, the reason and what is missing: [the twin's README](../1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/README.md), "Six short rules".
+
 ## For later
 
 Done since: the counter cycle (above). Still missing: the rebuild when the c's run out as a rule on run lists (the

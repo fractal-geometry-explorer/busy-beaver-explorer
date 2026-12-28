@@ -2,8 +2,8 @@
  "date": "2026-12-27",
  "prs": [],
  "kind": "progress",
- "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: 19 more erased runs become stocks",
- "text": "When a packet erases a long run in the old row, a later packet turns the digit that grows there into a new stock. Lean now proves this at 31 of the 34 gaps with an erased run, for blocks of any length from 3,000 words (at 2 gaps only for half of the even and odd lengths). At most gaps the new stock is used up slowly. At two gaps it is never used up or, in one case, used up at a steady rate. The tapes further back are assumed to answer enough packets. The machine stays open.",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: 17 more erased runs become stocks",
+ "text": "When a packet erases a long run in the old row, a later packet turns the digit that grows there into a new stock. Lean now proves this at 29 of the 34 gaps with an erased run, for blocks of any length from 3,000 words (at 2 gaps only for half of the even and odd lengths). At most gaps the new stock is used up slowly. At two gaps it is never used up or, in one case, used up at a steady rate. The tapes further back are assumed to answer enough packets. The machine stays open.",
  "rests": "Lean, kernel only (lean/GrownMore.lean, lean/GrownMoreRuns.lean); the list of strings is computed",
  "machines": [
   "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"

@@ -223,6 +223,9 @@ build "$HERE" TM/SymRun.lean
 # TM.BlockTable (a run on blocks of cells with one table, for machines that leave most of the tape behind) is imported directly too.
 echo "== tools/lean/TM/BlockTable.lean"
 build "$HERE" TM/BlockTable.lean
+# TM.ChunkRun (a run on chunks of 16 cells, looked up in one table) is imported directly too.
+echo "== tools/lean/TM/ChunkRun.lean"
+build "$HERE" TM/ChunkRun.lean
 # TM.DfaPairExit (the same with exits: a halt comes only after an exit) is imported directly too.
 echo "== tools/lean/TM/DfaPairExit.lean"
 build "$HERE" TM/DfaPairExit.lean

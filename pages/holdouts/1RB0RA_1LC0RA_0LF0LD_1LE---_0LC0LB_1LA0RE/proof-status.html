@@ -201,6 +201,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
       </div>
       <div class="card">
+        <h3>No closed set of tapes found for the driven side</h3>
+        <p>Every gap between two cells got a label from the head's crossings and the cells beyond it, with long repeats shortened. Every setting that finished meets a false path to a halt; the four largest ran out of room at 190 million facts. This says nothing about whether the machine halts.</p>
+        <p class="where"><code>tools/signal/labels.cpp</code></p>
+      </div>
+      <div class="card">
         <h3>No halt while the irregular side alone runs 10<sup>11</sup> steps</h3>
         <p>With the signal proved, the irregular side can be run alone. In 10<sup>11</sup> of its steps (run for 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE; the pair halts together) there is no halt. That is 72,214,711 crossings and about 3&middot;10<sup>15</sup> steps of the full run, estimated.</p>
         <p class="where"><code>tools/signal/half.cpp</code></p>
@@ -222,6 +227,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
         <p>At 10^9 steps the 19998 visits to the tape ends show 489 different kinds of change (137 of them first seen in the second half); the 10 most common cover only 58%. Changes stay near the ends (only 8% of visits reach the far half; median 4 words changed). The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps. Commonest kinds: R-end visits B→B (4996 times): x0 at N5 → x0 − 1; z0 → 2, rewriting b^* to d^* at N3 | R-end visits B→B (2498 times): x0 at N7 → x0 − 1; x1 at N5 → x1 + 2; x2 at N1 → x2 + 2; z0 → 2, rewriting d^* to b^* at N3 | R-end visits B→B (1367 times): x0 at M → x0 − 1; x1 at N7 → x1 + 1; x2 at N1 → x2 + 1.</p>
         <p class="where"><code>holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
+      <div class="card">
+        <h3>None of 2,000 changed tapes halts</h3>
+        <p>The far end of the tape after 10<sup>6</sup> steps was replaced by 1s at random distances of 2 and 3 cells, with up to 20 percent of distances 4 and 5. 1,870 of the 2,000 tapes were followed for 2<sup>24</sup> rounds and 130 less far; none halted. With fully random cells nearly every tape halts within 40 rounds. A late halt looks unlikely, but this is a test and not a proof.</p>
+        <p class="where"><code>ALTER</code> in <code>tools/signal/cascade.cpp</code></p>
       </div>
       <div class="card">
         <h3>Periods double with depth</h3>

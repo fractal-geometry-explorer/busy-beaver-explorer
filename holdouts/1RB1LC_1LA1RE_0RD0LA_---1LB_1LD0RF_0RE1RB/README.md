@@ -249,6 +249,29 @@ cuts the tape into blocks and looks at the states in which the head crosses each
 
 This is a bound. Whether the machine ever halts stays open.
 
+## Similar tapes: a halt comes early or not at all (28 December 2026)
+
+`tools/lean/stream/many.sh` starts the stream program of the section above from any tape. So one can ask which tapes like those of this machine halt.
+The program first got stuck on most of them: a short cycle that goes round once or twice inside a longer one made it forget the longer
+one. With that mended (`TM/Stream.lean`, `loop`) it finishes 39 of 40 test tapes instead of 5. The tapes come from `py/similar.py`:
+
+| tapes | followed to | halt | no halt | undecided |
+|---|---|---|---|---|
+| `0 0 V`, V of 3 to 20 random runs of 1, 3, 5, 7, 9 or 11, then a 6 | 2^300 steps | 40 | 2,107 | 2 |
+| the machine's own rebuilds, a random number of the right length in the left counter | 2^400 steps | 0 | 991 | 12 |
+
+**All 40 halts come within the first 2^17 steps**, and a plain simulator finds the same 40. (The counts are from an earlier sample of the same kind, so the commands below give slightly other numbers.) After that nothing halts. The rebuilds come at exponents that grow by a factor
+of about 1.3, so each surviving tape goes through ten or so more, some 20,000 rebuilds in all, without a halt. If each had the same chance to
+halt, that chance would be below about 1 in 7,000. The tapes grow with every rebuild, and the halts we saw need short ones. So this machine probably never halts.
+
+This is an estimate from other tapes, not a proof. For the sibling `1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC` tapes chosen on purpose do halt
+late (see its README), and here too nothing shows that the run's own words keep away from such tapes.
+
+```sh
+python3 holdouts/1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/py/similar.py random 2149 | tools/lean/stream/many.sh 1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB 6 8 300 8000
+python3 holdouts/1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/py/similar.py real 100 | tools/lean/stream/many.sh 1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB 6 8 400 12000     # about 20 minutes each on one core
+```
+
 ## What is established
 
 **Proved in Lean, kernel only** (`lean/Blank.lean`): the halting configurations (`step_none_iff`); no halt in 10,000

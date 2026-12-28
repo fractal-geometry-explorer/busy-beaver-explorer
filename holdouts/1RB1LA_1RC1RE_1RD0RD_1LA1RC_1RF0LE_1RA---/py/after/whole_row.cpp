@@ -8,6 +8,7 @@
    ./whole_row items.txt 5 2 fronts | grep ^1 > fronts.txt      only the strings between a gap and the first long run left of it: kind of the run (1 or 10), string, number of gaps, first gap (for long_strings.lean)
    ./whole_row items.txt 5 1 exact > exact.out                  every block has the length 2*4^(j-1) + k - 1 of the real row, instead of random differences
    ./whole_row items.txt 5 1 strings | grep ^string > strings.txt   also the strings themselves, for the gaps with a long run (for erased_runs.py)
+   ./whole_row items.txt 5 1 strings 8 | grep ^string > strings8.txt   the same strings, but with a block of 2*4^8 words behind the gap (270 MB); so the blocks further back are long too, as in the real row
    One line for each gap: number, place in the shortened row, what happens until the gap is full, cells of the string left of it, cells it leaves for the next gap.  Last line: the totals.
      no stock      the string goes on to the next gap
      A, B          a stock with one of the two slow rounds (11 words for 2 digits, 27 for 4)
@@ -74,7 +75,7 @@ int main(int argc,char**argv){
  for(int z=0;gs<segs.size();z++){
   size_t e=R.find('1');if(e==S::npos)break;R=R.substr(e);
   S st;int w,p;long nd;char c=cross_(4+e%4,R,st,w,p,nd);if(c){if(!fr)printf("the row ends here (%c)\n",c);break;}
-  long zeros=R.find('1');bool any;int last=((zeros+10)/6-40)/2;S s=(ex?scaleExact(st,last,E,any):scale(st,last,E,rng,any))+P;if(mode=="strings"&&any)printf("string %d %s\n",z,s.c_str());if(any){S t,f;if(front(s,t,f)){auto&x=fronts.insert({{t,f},{0,z}}).first->second;x.first++;}}S key=st+"/"+P,kind,rest;auto it=memo.find(key);
+  long zeros=R.find('1');bool any;int last=((zeros+10)/6-40)/2;S s=(ex?scaleExact(st,last,E,any):scale(st,last,E,rng,any))+P;if(mode=="strings"&&any){bool b;printf("string %d %s\n",z,argc>5?(scaleExact(st,last,atoi(argv[5]),b)+P).c_str():s.c_str());}if(any){S t,f;if(front(s,t,f)){auto&x=fronts.insert({{t,f},{0,z}}).first->second;x.first++;}}S key=st+"/"+P,kind,rest;auto it=memo.find(key);
   if(it!=memo.end()){kind=it->second.first;rest=it->second.second;}
   else{
    bool stock=true;

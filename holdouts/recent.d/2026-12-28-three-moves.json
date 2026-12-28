@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "lemma",
+ "title": "One open machine reduced to three moves on a word",
+ "text": "The run of 1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC is cut at the moments when the head stands left of everything it has worked on. The word on its right then changes in one of three ways, starting from 01. Lean proves: if none of the words made this way leads to a halt, the machine never halts. All 31.5 million of them with at most 34 cells were computed, and none does. It stays open.",
+ "rests": "Lean (kernel) for the reduction; a complete C++ search up to 34 cells",
+ "machines": [
+  "1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC"
+ ]
+}

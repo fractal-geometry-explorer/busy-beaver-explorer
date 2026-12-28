@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB1RF_1LC0RB: no halt in 10^29515 steps, proved in Lean",
+ "text": "The round program of this machine now treats a row of binary digits as one number and is proved right in Lean. In about 10 minutes it runs 1,000,000 rounds without a halt. That is more than 10^29515 steps; the proved bound was 10^594 and the computed one 10^2814. The machine stays open.",
+ "rests": "native",
+ "machines": [
+  "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE"
+ ]
+}

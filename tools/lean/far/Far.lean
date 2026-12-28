@@ -2,6 +2,7 @@ import TM.CarryRun
 import TM.FlatRun
 import TM.Memo
 import TM.SymRun
+import TM.ChunkRun
 
 /-!
 # No halt in the first `10^e` steps, for many machines
@@ -13,7 +14,8 @@ For machines whose long runs repeat a pattern it is `far` of `TM/SymRun.lean`: b
 runs as unknowns, so that a pattern is followed once and then taken as often as it fits (so many calls of the outermost loop; `true`:
 left and right exchanged).
 For machines with an irregular tape it is `far` of `TM/FlatRun.lean`: blocks of 12 cells in an array of `size` blocks,
-changed in place.
+changed in place. For machines on whose tapes nothing repeats it is `reach` of `TM/ChunkRun.lean`: chunks of 16 cells, each
+crossed by one look at a table.
 `Runs.lean` has one theorem for each machine.
 -/
 
@@ -46,5 +48,10 @@ theorem no_halt_sym {m : String} {e : Nat} (K : Nat) (mirrored : Bool) (rounds :
 def reachesFlat (m : String) (size e : Nat) : Bool := FlatRun.far (CarryRun.ofText m) size (10 ^ e) (10 ^ e)
 
 theorem no_halt_flat {m : String} {e : Nat} (size : Nat) (h : reachesFlat m size e = true) : NoHalt m e := FlatRun.far_ok h
+
+def reachesChunk (m : String) (e : Nat) : Bool := decide (10 ^ e ≤ Chunk.reach (CarryRun.ofText m) (10 ^ e))
+
+theorem no_halt_chunk {m : String} {e : Nat} (h : reachesChunk m e = true) : NoHalt m e :=
+  Chunk.reach_ok _ (of_decide_eq_true h)
 
 end Far

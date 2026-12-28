@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "structure",
+ "title": "The irregular zone of two machines is a front of fixed size",
+ "text": "In two open machines the tape looked half regular and half chaotic. The chaotic part is one short front of about 140 to 200 letters. It does not grow while the tape grows eightfold, moves at a steady speed and turns one regular pattern into another. A new program crosses the regular parts in one move each. The front itself never repeats, so nothing is decided.",
+ "rests": "computed on runs up to 7·10^10 steps, not proved",
+ "machines": [
+  "1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF",
+  "1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF"
+ ]
+}

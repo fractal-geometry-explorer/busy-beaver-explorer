@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: the row further back answers",
+ "text": "When a packet erases a long run in the old row, the row behind it must answer many packets, about n/2 for a block of n words. This was assumed before. Lean now proves it at 16 of the 38 gaps, if a few last packets get through, about as many as the number of digits of n. A cell by cell test of these last packets found no exception. The machine stays open.",
+ "rests": "Lean, kernel only (lean/GrownAns.lean, lean/GrownAnswers.lean); the list of strings is computed",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

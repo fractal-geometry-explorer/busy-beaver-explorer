@@ -80,6 +80,14 @@ tape has one dominant periodic block.
   is the same 2-adic statement. Halting lists exist, for example `[12, 18, 12, 20, 6, 2]` (after 8,298 steps); in it the
   last block is not the largest.
 
+## No halt in 10^100,000,000 steps, proved (28 December 2026)
+
+`H126070.no_halt_walk` in `lean/WalkRunC.lean` of [`1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC`](../1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/README.md). A step of the
+integer model takes the block of N copies to 3N/2 and a constant and rewrites the wall. The new wall and the constant depend only on the parity of N and on the wall. So the
+last binary digits of N decide many steps, whatever its other digits are, and `tools/lean/TM/RadixWalk.lean` makes them at once, with every check the reduction asks for.
+The block then gets longer than 10^100,000,000 copies, which takes at least as many steps to reach. Compiled evaluation (`native_decide`, 6 minutes,
+`lean/check_walk.sh WalkRunC.lean`). It says nothing about later steps.
+
 ## No halt in 10^528,000 steps, proved (27 December 2026)
 
 `H126070.no_halt_long` in `lean/ModelLongC.lean` of [`1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC`](../1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/README.md): Lean runs the integer model of the shared

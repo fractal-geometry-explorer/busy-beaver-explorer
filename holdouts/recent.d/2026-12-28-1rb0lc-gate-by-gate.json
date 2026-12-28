@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB0LC_0RC0RF: no halt in 10^6825 steps, proved in Lean",
+ "text": "The tape of this machine is a row of blocks that act as gates. A new program goes through this row once and works out 40,000 cycles of the run together. It is proved right in Lean and gives no halt in the first 10^6825 steps. The proved bound was 10^48 before, and the longest computed run 10^1194. The machine stays open.",
+ "rests": "native",
+ "machines": [
+  "1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---"
+ ]
+}

@@ -18,16 +18,16 @@
   "<b>Why it is hard.</b> The counter laws are checked by Lean only for the digit layouts the run actually meets, not for all words, and the rebuilds are not understood. A halt needs F to read two 0s in a row, which on the right sweep means reaching the end of the tape in F: Lean proves a sweep entering the last block in E does that exactly when the block has length 1 mod 3. In 1.6&middot;10<sup>45</sup> steps the end is reached 83 times, never in F; why the rebuilt words keep it so is not proved."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "28 December 2026",
   "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "Two binary counters on one clock with epoch rebuilds; a halt needs the right sweep to reach the tape end in F (last block 1 mod 3), but the rebuild rule is not known and in 83 end visits F never arrived, so a coin model is not justified.",
-  "proof": "No random model yet.",
-  "basis": "none: no map or random element in the repo yet",
+  "p_ever": "probably small: no halt in about 20,000 rebuilds of similar tapes once they are past 2^17 steps",
+  "p_hunt": "negligible: no halt after 2^17 steps on about 3,000 similar tapes",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "blocked",
+  "model": "Two binary counters on one clock with epoch rebuilds; a halt needs the right sweep to reach the tape end in F (last block 1 mod 3). Of 2,149 random tapes of the same kind 40 halted, all within 2^17 steps, and 2,107 ran on to 2^300 steps; of 1,003 tapes made from the machine's own rebuilds with a random counter none halted (991 followed to 2^400 steps).",
+  "proof": "Show that the words the rebuilds write never bring a sweep to the last block in the bad state. The words depend on the binary digits of the counter at each rebuild.",
+  "basis": "holdouts/1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/py/similar.py with tools/lean/stream/many.sh, 28 December 2026",
   "confidence": "low"
  },
  "claims": [
@@ -163,6 +163,12 @@
    "title": "The restructures, and the question itself",
    "text": "Not known: the tick of the two counters for all words (Lean checks it only on the layouts of the run, so the overflow law for all z is not a theorem), the rule of a rebuild as a function of (z, L, W), why the rebuilt words are never entered by the right sweep in a way that reaches the end of the tape in F (from 5.5&middot;10<sup>73</sup> steps the rebuilds write irregular tails, so this is no longer a fixed-tail question), and whether the machine halts.",
    "where": ""
+  },
+  {
+   "level": "heuristic",
+   "title": "Similar tapes halt early or not at all",
+   "text": "Of 2,149 random tapes of the same kind 40 halt, all within the first 2<sup>17</sup> steps; 2,107 others run on to 2<sup>300</sup> steps and 2 are undecided. Of 1,003 tapes made from the machine&rsquo;s own rebuilds with a random number in the counter, 991 run on to 2<sup>400</sup> steps, 12 are undecided and none halts. So a late halt looks unlikely; this is not a proof.",
+   "where": "<code>holdouts/1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/py/similar.py</code>, <code>tools/lean/stream/many.sh</code>"
   }
  ],
  "check": [

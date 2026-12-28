@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "search",
+ "title": "An open two-counter machine: a halt comes early or not at all",
+ "text": "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB had no estimate of how likely a halt is. About 3,150 similar tapes were followed for up to 2^300 or 2^400 steps: 40 halt, all within 2^17 steps, and none later. So it probably never halts, but this is not a proof. The program used works for any machine; a small repair lets it finish most tapes.",
+ "rests": "computed",
+ "machines": [
+  "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB"
+ ]
+}

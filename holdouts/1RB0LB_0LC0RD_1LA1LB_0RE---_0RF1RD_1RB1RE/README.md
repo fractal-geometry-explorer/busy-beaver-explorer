@@ -124,6 +124,27 @@ The program is `tools/lean/TM/Meet.lean` and `TM/MeetFind.lean`, the ideas of `t
 for every machine (`move_ok`, `jump_more`, `far_sound`, kernel). Only the choice of the meetings and cycles is unproved, and a
 wrong choice can only make the check fail. A bounded run says nothing about later steps.
 
+## How often a round ends in a halt (28 December 2026)
+
+Now and then all walls are gone and the tape is one list of gaps with single separators. `py/rounds.py` cuts a run into rounds at these moments (moments
+close together count once). From blank tape 14 rounds begin in the first 10^225 sweeps, the last one beginning with 116,379 gaps.
+
+Of 700 random starting lists (1 to 8 gaps of 1 to 40, 3·10^6 collisions each) 174 halted. By the number of gaps at the start of a round, with rounds cut off by the limit allowed for (Kaplan-Meier):
+
+| gaps at the start | rounds | halted | cut off | chance that the round halts |
+|---|---|---|---|---|
+| 1 to 31 | 2,431 | 15 | 0 | 0 to 1 % |
+| 32 to 511 | 2,322 | 48 | 0 | 2 % |
+| 512 to 1,023 | 631 | 40 | 0 | 6 % |
+| 1,024 to 2,047 | 514 | 17 | 5 | 3 % |
+| 2,048 to 4,095 | 586 | 25 | 56 | 4 % |
+| 4,096 to 8,191 | 484 | 22 | 206 | 5 % |
+
+So the danger does not fade as the numbers grow, as far as these starts reach. That fits the view that a run like this halts at some time. But the exponent of the
+number of sweeps grows by a factor of only about 1.3 per round, and in terms of that exponent 8 % to 9 % of the runs halt while it doubles (from 10^20 to 10^40 and from 10^40 to 10^80 sweeps).
+That is about 1 in 12, a little less than the 1 in 8 given on the status page before. A round takes a few hundred collisions per gap it begins with, and rounds get longer, so a deeper hunt has a small chance for a cost that keeps growing.
+This is a heuristic estimate from other starts, not a statement about this one.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE/explainer.html`](../../pages/holdouts/1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE/explainer.html)

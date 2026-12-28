@@ -1,7 +1,7 @@
 # 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---
 
 bbchallenge id 10681. Group G01. **A Collatz-like map on a list of blocks.** The whole run is two small sweep
-transducers on the gap list; halting is reaching one table entry (`lean/Sweeps.lean`, `halts_iff`, kernel only). Open.
+transducers on the gap list; halting is reaching one table entry (`lean/Sweeps.lean`, `halts_iff`, kernel only). Decided outside: it never halts (section below).
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -11,6 +11,14 @@ transducers on the gap list; halting is reaching one table entry (`lean/Sweeps.l
 | D | 1LA | 0RF |
 | E | 0RD | 0LD |
 | F | 1RD | --- |
+
+## Decided upstream (28 December 2026): never halts
+
+busycoq's maintainer proved it directly in the BB6 branch: [`verify/FIBv8Next.v`](https://github.com/ccz181078/busycoq/blob/9400a31/verify/FIBv8Next.v) (commit 9400a31), theorem `TM32.nonhalt`.
+Compiled here the same day (Coq 8.20.1 at 9400a31, 1,201 s; only these axioms: PrimInt63/Uint63 (machine integers)). The proof turns the run into rows of numbers and bounds each row by inequalities; the certificates for these inequalities are computed and checked inside Coq. It builds on the proof of 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---, the same table started in another state, from the same commit.
+The proof was not read line by line here, and `coqchk` was not run.
+
+The rest of this file is this repository's own work, written while the question was open.
 
 ## What it does
 

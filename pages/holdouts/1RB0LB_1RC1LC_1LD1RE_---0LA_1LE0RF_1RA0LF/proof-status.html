@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 27 December 2026.</p>
+    <p class="asof">Status as of 28 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -245,6 +245,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The longest repeat of 1001 grows slowly</h3>
         <p>In 2.08&middot;10<sup>11</sup> steps the longest stretch of alternating letters has 13 letters. Each further letter makes a stretch several times rarer, without a cut-off, so a fixed bound is not to be expected.</p>
         <p class="where"><code>c/two_lists.cpp</code>, README</p>
+      </div>
+      <div class="card">
+        <h3>The irregular zone is a front of fixed size</h3>
+        <p>Behind the regular block at the left end stands a zone of irregular letters. Its mean length stays between 150 and 200 letters while the tape grows from 11,000 to 90,000 letters. It moves to the right at a steady pace and eats the pattern an older time left there. Measured on runs up to 7&middot;10<sup>10</sup> steps. The zone itself does not repeat, so the run cannot be jumped over from break to break.</p>
+        <p class="where"><code>README.md</code>, section on the zone; <code>c/zones.cpp</code></p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>

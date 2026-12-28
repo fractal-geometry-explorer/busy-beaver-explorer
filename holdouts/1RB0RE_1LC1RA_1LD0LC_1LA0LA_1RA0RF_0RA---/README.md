@@ -1,6 +1,6 @@
 # 1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---
 
-bbchallenge id 37401, group G12. Whether it halts from blank tape is **open**. Family: two-level counter on odd blocks (fast tail, leftward carry, full rewrites).
+bbchallenge id 37401, group G12. Decided outside: it never halts (section below). Family: two-level counter on odd blocks (fast tail, leftward carry, full rewrites).
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -11,6 +11,14 @@ bbchallenge id 37401, group G12. Whether it halts from blank tape is **open**. F
 | E | 1RA | 0RF |
 | F | 0RA | --- |
 
+
+## Decided upstream (28 December 2026): never halts
+
+busycoq's maintainer proved it directly in the BB6 branch: [`verify/SOC5255Group.v`](https://github.com/ccz181078/busycoq/blob/4414527/verify/SOC5255Group.v) (commit 4414527), theorem `TM52.nonhalt`.
+Compiled here the same day (Coq 8.20.1 at 9400a31, 46 s; no axioms). One file proves four machines, 1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---, 1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---, 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---, 1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---: a few local rules, checked for each table, reduce all four to one counter, and a bound on the counter's gains, checked on finitely many short words, shows that it runs forever.
+The proof was not read line by line here, and `coqchk` was not run.
+
+The rest of this file is this repository's own work, written while the question was open.
 
 ## The picture
 

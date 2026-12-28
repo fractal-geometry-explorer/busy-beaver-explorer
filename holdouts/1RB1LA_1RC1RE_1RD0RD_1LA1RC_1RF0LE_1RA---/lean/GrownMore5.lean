@@ -18,12 +18,12 @@ private theorem bt51_ok : bt51.ok = true := B.step (by decide +kernel) (by rintr
 
 private theorem bt52_ok : bt52.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩; exact bt50_ok)
 
-theorem more66_ok : (more66.ok && more66.fine && kd45.ok more66.v.C && more66.x.never) = true := more_step (by decide +kernel) bt51_ok
+theorem more64_ok : (more64.ok && more64.fine && kd46.ok more64.v.C && more64.x.never) = true := more_step (by decide +kernel) bt51_ok
 
-theorem more67_ok : (more67.ok && more67.fine && kd46.ok more67.v.C && more67.x.never) = true := more_step (by decide +kernel) bt51_ok
+theorem more65_ok : (more65.ok && more65.fine && kd47.ok more65.v.C && more65.x.never) = true := more_step (by decide +kernel) bt51_ok
 
-theorem more68_ok : (more68.ok && more68.fine && kd47.ok more68.v.C && more68.x.never) = true := more_step (by decide +kernel) bt52_ok
+theorem more66_ok : (more66.ok && more66.fine && kd48.ok more66.v.C && more66.x.never) = true := more_step (by decide +kernel) bt52_ok
 
-theorem more69_ok : (more69.ok && more69.fine && kd17.ok more69.v.C && more69.x.never) = true := more_step (by decide +kernel) bt52_ok
+theorem more67_ok : (more67.ok && more67.fine && kd49.ok more67.v.C && more67.x.never) = true := more_step (by decide +kernel) bt52_ok
 
 end H60438

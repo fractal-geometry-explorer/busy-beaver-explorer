@@ -24,6 +24,7 @@ another state) never halt. The author also reported it in [issue 1109](https://g
 - **Checked here.** Both files of the pull request (commit `11393a4e`) built with Lean 4.35.0-rc4. `is_not_halt` uses only `propext`,
   `Classical.choice` and `Quot.sound`; `leanchecker` accepts both modules; both transition tables equal ours.
 - **How it goes.** The proof cuts the tape left of the head into blocks of 1s and shows that they work as a binary counter. When the counter overflows, the machine could halt, unless the head meets `111` on its right. By induction on the number of steps, with explicit bounds on the time to each overflow, every overflow does meet `111`.
+- **Also in Rocq.** [busycoq pull request 161](https://github.com/ccz181078/busycoq/pull/161), by the same author, was merged into the BB6 branch on 28 December 2026 (2d3c01c) and simplified by the maintainer (81647f0). `verify/BlockWords.v` compiles here (Coq 8.20.1, 15 s; no axioms).
 - **Not checked.** The proof was not read line by line. The standalone version was read but not compiled. The pull request is open, not merged.
 
 The rest of this file is this repository's own work, written while the question was open.

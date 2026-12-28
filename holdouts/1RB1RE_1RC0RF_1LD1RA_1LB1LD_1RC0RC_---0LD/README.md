@@ -107,6 +107,12 @@ The whole machine is now a short map, left end included: between moves it stands
 and only if that map some time finds the cells `010` (`halts_iff_D` in [`lean/Three.lean`](../1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/lean/Three.lean) of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC, kernel, stated for that table; this machine is it with the states renamed).
 The table of the rules is in the [README](../1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/README.md) of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC.
 
+## The rare moves are one list, repeated (28 December 2026)
+
+From move 530,994 of the short map on, every return to the end where a halt must happen makes the same rare moves: 413 times `110` and 294 times `011`, then one
+more `011` (5·10^9 moves, trusted). There was one break, at moves 10,249,021 to 14,004,658: two irregular blocks left over from the start were met far from that end and set off 171 moves `110` and 170 moves `011`; from move 37,595,384 on there was none. The frames in the middle of the tape do not repeat. So the many harmless single 1s of this run are one pass made again and again, not many
+independent chances. Program and details: the [README](../1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/README.md) of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC, same section, started in state D.
+
 ## For later
 
 Decode the left end: the base cases of the recursion, where the leftmost block `1^(3e)` is consumed and rebuilt and

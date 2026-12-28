@@ -83,13 +83,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 26 December 2026.</p>
+    <p class="asof">Status as of 28 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open, but the bulk of the run is now an exact, proved map.</b> Read the tape as a list of numbers (blocks <code>1^(3k+2) 0</code>). Each round trip of the head from the right end applies a recursive map W: if the last number is 0, add 2 to the one before it; if it is m &ge; 1, erase it, recurse on the list two shorter, then repeat the whole round trip m&minus;1 more times. The left-end code <code>1^(3a+1) 0^(3b+2)</code> is the call stack of this recursion written on the tape. Lean proves every round trip covered by the map, with its exact step count, and the map never halts. A halt can only come from the left end of the tape, where the recursion bottoms out. That end is decoded along the cycle described next, not in general.</p>
       <p><b>The end where a halt must happen repeats, but the repetition does not settle the question.</b> Every 436 visits the left end grows by 1,065 cells and shows the same 499 cells again. Lean proves that this end word always runs through the whole cycle without a halt, whatever is on the rest of the tape. Lean also proves that a suitable tape beyond it makes the next arrival differ, so the cycle alone cannot show that the machine never halts. Coming back to it does not rule out a halt either: Lean proves that a tape of the same form, with another gap and other blocks, halts. In 10<sup>11</sup> steps the cycle has not broken since step 4,442,730.</p>
+      <p><b>The rare moves near that end are one list, repeated.</b> Only two kinds of move can prepare a halt. In a run of 5&middot;10<sup>9</sup> moves of the short map, each of the 182 returns after an irregular start makes exactly the same number of them, while the blocks in the middle of the tape keep changing. So the long run without a halt tests one pass many times, not many different ones.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -170,15 +171,15 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>11</sup> steps</h3>
-        <p>A run on blocks of 12 cells in one array, changed in place, about 10<sup>9</sup> steps a second. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/FlatRun.lean</code></p>
+        <h3>No halt in the first 10<sup>12</sup> steps</h3>
+        <p>A run on chunks of 16 cells, each crossed by one look at a table of what the head does in every possible chunk. Lean makes the table itself by following the machine cell by cell, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>tools/lean/far/Chunks.lean</code>, <code>tools/lean/TM/ChunkRun.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
       <div class="card">
-        <h3>No halt in the first 10<sup>9</sup> steps</h3>
+        <h3>No halt in the first 10<sup>12</sup> steps</h3>
         <p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 66,161 cells have been visited and 44,624 of them hold a 1.</p>
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
@@ -206,6 +207,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>11</sup> steps, and the cycle never broke</h3>
         <p>The end word first appears at step 4,442,730. Since then it has come back 312 times with all 499 cells, always after 436 visits or a multiple of it (a few returns had only 421 or 446 of the cells, which is enough for the same visits).</p>
         <p class="where"><code>gcc -O2 -o endcycle holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/c/endcycle.c && ./endcycle 1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD L 1e11 B</code></p>
+      </div>
+      <div class="card">
+        <h3>Every return makes the same rare moves</h3>
+        <p>Counted with a C++ program on 5&middot;10<sup>9</sup> moves of the short map: 182 returns in a row with 413 moves <code>110</code> and 294 moves <code>011</code>, each followed by one more <code>011</code>.</p>
+        <p class="where"><code>holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/c/repeats.cpp</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

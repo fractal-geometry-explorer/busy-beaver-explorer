@@ -1,6 +1,7 @@
 import Erased
 import Grown
 import GrownMore
+import GrownTwice
 
 /-!
 Certificates for strings in front of a long run (`TenC`, `OneC` in lean/LongString.lean).  Needs the .olean files of `lean/check.sh` in LEAN_PATH.
@@ -222,6 +223,7 @@ partial def follow (S0 : List Bool) (run : Bool) (lim : Nat) : Option (List Op �
     let mut more := true
     while more do
       match peel S with
+      | some (.lev 1 _, _) => more := false  -- too short; two packets later the block has two words
       | some (.lev k M, S1) => match turn with
         | none => return some (ops.toList, .inl (.lev k M S1))
         | some (q, as, s, D, j, C, w) => return some (q, .inl (.conv as s D j C w ops.toList k M S1))
@@ -246,11 +248,35 @@ partial def follow (S0 : List Bool) (run : Bool) (lim : Nat) : Option (List Op �
       | none => return none
   return none
 
+/-- As `follow`, for a string where a packet crosses the new stock before the next level is there. -/
+def followOver (F : List Bool) (pre : List Bool) : Option (List Op × Tail) := match planA 1500 (pre ++ F) with
+  | ⟨q, .turn as s D j C⟩ => if levs q ≠ 0 then none else Id.run do
+    let mut E := C
+    let mut l : Array LOp := #[]
+    for _ in List.range 60 do
+      if let some (q2, .inl (.lev k M S1)) := follow (front q ++ lfront l.toList ++ (E ++ Wn 30)) true 300 then
+        let t := Tail.over as s D j C l.toList E 30 q2 k M S1
+        if t.ok q (pre ++ F) then return some (q, t)
+      match (quietOf E).orElse fun _ => (List.range 13).findSome? fun a => farOf a E with
+      | some (o, E2) => l := l.push o; E := E2
+      | none => return none
+    return none
+  | _ => none
+
 def flagOf (o : Bool) : String := if o then "odd" else "even"
 def closes (I R : List Bool) (o tail : Bool) (pre : List Bool) : Option Close :=
   (asks (Fz (4 + zOf o) ++ R) 60 (tailD ++ I)).bind fun (as, b) => (runG .D b as (tailD ++ I) (Fz (4 + zOf o) ++ R) .D).bind fun F =>
-    (if tail then splitPre tailD F else some F).bind fun F => (follow (pre ++ F) false 1500).bind fun
-      | (q, .inl t) => some ⟨as, b, F, q, t⟩
+    (if tail then splitPre tailD F else some F).bind fun F => match follow (pre ++ F) false 1500 with
+      | some (q, .inl t) => some ⟨as, b, F, q, t⟩
+      | _ => (followOver F pre).map fun x => ⟨as, b, F, x.1, x.2⟩
+
+/-- The head goes over the cells c :: G too, and turns in the tape behind them. -/
+def askOf (c : Bool) (G : List Bool) : Option B :=
+  ((match seg .D G (c :: Fz 20) .E 9 0 with
+    | some (k, none) => some ([], k)
+    | some (k, some r1) => (asks r1 60 []).map fun p => (k :: p.1, p.2)
+    | none => none : Option (List Nat × Nat))).bind fun (as, b) => ((runG .D b as G (c :: Fz 20) .E).bind (splitPre tailD)).bind fun X => (follow X false 1500).bind fun
+      | (q, .inl (.lev k M S1)) => some (.ask c G as b X 20 q k M S1)
       | _ => none
 
 /-- The certificates for the tape behind an erased run, one for every choice of even and odd blocks.  segs: the cells up to the next run, the cells behind it, ... -/
@@ -289,9 +315,9 @@ partial def treesOf (segs : List (List Bool)) : List (Except String (List Bool �
       return [.error "crossed, no level"]
     | _ => return [.error "next run"]
   | none =>
-    if rest.isEmpty then return [.error "the head does not turn"]
     let c := T.headD false
     let G := T.drop 1
+    if rest.isEmpty then return [match askOf c G with | some x => .ok ([], x) | none => .error "the head does not turn"]
     match lrun trans 20000 0 G (c :: Fz 20) .E with
     | some (.exL _ R .E) =>
       return (treesOf rest).flatMap fun
@@ -303,11 +329,13 @@ partial def treesOf (segs : List (List Bool)) : List (Except String (List Bool �
 
 def jmk (M : Mark) : String := s!"[{jb M.m0},{jb M.m1},{jb M.m2},{jb M.m3}]"
 def jtl : Tail → String
+  | .over as s D j C l C2 w q k M S1 => s!"[\"over\",{as},{jb s},{jb D},{j},{jb C},{js jl l},{jb C2},{w},{js jop q},{k},{jmk M},{jb S1}]"
   | .calm => "[\"calm\"]"
   | .lev k M S1 => s!"[\"lev\",{k},{jmk M},{jb S1}]"
   | .conv as s D j C w q k M S1 => s!"[\"conv\",{as},{jb s},{jb D},{j},{jb C},{w},{js jop q},{k},{jmk M},{jb S1}]"
 def jcl (e : Close) : String := s!"[{e.as},{e.b},{jb e.F},{js jop e.q},{jtl e.t}]"
 def jB : B → String
+  | .ask c G as b X a q k M S1 => s!"[\"ask\",{c},{jb G},{as},{b},{jb X},{a},{js jop q},{k},{jmk M},{jb S1}]"
   | .lev c G X a q k M S1 => s!"[\"lev\",{c},{jb G},{jb X},{a},{js jop q},{k},{jmk M},{jb S1}]"
   | .hit c G X a p S R e d F q k M S1 => s!"[\"hit\",{c},{jb G},{jb X},{a},{js jop p},{jb S},{jb R},{e},{d},{jb F},{js jop q},{k},{jmk M},{jb S1}]"
   | .run c G X a p S R o x e => s!"[\"run\",{c},{jb G},{jb X},{a},{js jop p},{jb S},{jb R},{o},{jB x},{jcl e}]"
@@ -321,23 +349,17 @@ def thirdOf (S : List Bool) : Option (Third × Nat) :=
     | some (.exL _ r .A) => (splitPre cA r).bind fun Y => let K : Third := ⟨T, D, Y⟩; if K.ok then some (K, j - 2) else none
     | _ => none
 
-inductive Kind where
-  | slow (l : List LOp)
-  | third (K : Third) (l : List LOp) (k : Nat)
-  | fast (l0 l : List LOp) (S : List Bool) (v q c : Nat)
-  | none
-
 /-- How the stock right of the string C is used: C is followed until one of the four kinds is found. -/
-def kindOf (C : List Bool) : Kind := Id.run do
+def kindOf (C : List Bool)  : Option Kind := Id.run do
   let mut S := C
   let mut seen : Array (List Bool) := #[]
   let mut ops : Array LOp := #[]
   for _ in List.range 500 do
-    if S = BL 0 ∨ S = botB then return .slow ops.toList
-    if let some (K, k) := thirdOf S then if K.from ops.toList C k then return .third K ops.toList k
+    if S = BL 0 ∨ S = botB then return some (.slow ops.toList)
+    if let some (K, k) := thirdOf S then if K.from ops.toList C k then return some (.third K ops.toList k)
     if let some i := seen.toList.idxOf? S then
       let (l0, l) := (ops.toList.take i, ops.toList.drop i)
-      if let (some (_, _, v, _), some (_, n, _, c)) := (lprog l0 C 200, lprog l S 200) then if fastP l0 l C S v (200 - n) c then return .fast l0 l S v (200 - n) c
+      if let (some (_, _, v, _), some (_, n, _, c)) := (lprog l0 C 200, lprog l S 200) then if fastP l0 l C S v (200 - n) c then return some (.fast l0 l S v (200 - n) c)
       return .none
     seen := seen.push S
     match (quietOf S).orElse fun _ => (List.range 7).findSome? fun a => farOf a S with
@@ -346,10 +368,24 @@ def kindOf (C : List Bool) : Kind := Id.run do
   return .none
 
 def jkind (C : List Bool) : String := match kindOf C with
-  | .slow l => if slowP l C then s!"[1,{js jl l}]" else "[0]"
-  | .third K l k => s!"[3,{js jl l},{k},{jb K.T},{jb K.D},{jb K.Y}]"
-  | .fast l0 l S v q c => s!"[4,{js jl l0},{js jl l},{jb S},{v},{q},{c},{lcost l}]"
+  | some (.slow l) => if slowP l C then s!"[1,{js jl l}]" else "[0]"
+  | some (.third K l k) => s!"[3,{js jl l},{k},{jb K.T},{jb K.D},{jb K.Y}]"
+  | some (.fast l0 l S v q c) => s!"[4,{js jl l0},{js jl l},{jb S},{v},{q},{c},{lcost l}]"
   | .none => "[0]"
+
+/-- Strings that must answer (`erased_runs.py below`): `lev`: the plan that makes a stock with slow rounds, `conv`: the start of these rounds. -/
+def below (file : String) : IO Unit := do
+  for l in (← IO.FS.lines file) do
+    let w := l.splitOn " "
+    let S := (w[1]!).toList.map (· == '1')
+    let r := if w[0]! == "conv" then (match kindOf S with | some (.slow l) => if slowP l S then js jl l else "null" | _ => "null")
+      else match planOf 3000 S with
+        | ⟨q, .turn as s D j C⟩ => (match kindOf C with
+          | some (.slow l) => if slowP l C then s!"[{js jop q},{as},{jb s},{jb D},{j},{jb C},{js jl l}]" else "null"
+          | _ => "null")
+        | _ => "null"
+    IO.println s!"[\"{w[0]!}\",{jb S},{r}]"
+    (← IO.getStdout).flush
 
 /-- A line of segs.txt: gap, string before the first run, and the cells between and behind the next runs. -/
 def more (file : String) : IO Unit := do
@@ -378,12 +414,25 @@ def more (file : String) : IO Unit := do
             let v : Turn := ⟨as, b, F2, q, at', s, D, j, C⟩
             let C1 : MoreC := ⟨F, ops.toList, S0, R, o, x, v⟩
             IO.println s!"[{w[0]!},{js (fun b => toString b) (o :: l)},{C1.ok},{C1.fine},{C1.packets},{jb F},{js jop ops.toList},{jb S0},{jb R},{jB x},[{as},{b},{jb F2},{js jop q},{at'},{jb s},{jb D},{j},{jb C}],{jkind C}]"
-          | ⟨q, .calm⟩ => IO.println s!"[{w[0]!},null] {name} calm {cost q} {levs q}"
-          | _ => IO.println s!"[{w[0]!},null] {name} no plan"
+          | ⟨q, .calm⟩ =>
+            let C3 : CalmC := ⟨F, ops.toList, S0, R, o, x, as, b, F2, q⟩
+            IO.println s!"[{w[0]!},{js (fun b => toString b) (o :: l)},{C3.ok},true,{C3.packets},{jb F},{js jop ops.toList},{jb S0},{jb R},{jB x},[{as},{b},{jb F2},[\"calm\",{js jop q}]],[5]]"
+          | _ =>
+            -- the packet that makes the stock crosses it at once
+            let P := planA 3000 F2
+            match P.fin with
+            | .more S1 => match end2Of S1 with
+              | some e =>
+                let e := { e with prog := P.prog }
+                let C2 : TwiceC := ⟨F, ops.toList, S0, R, o, x, ⟨as, b, F2, e⟩⟩
+                IO.println s!"[{w[0]!},{js (fun b => toString b) (o :: l)},{C2.ok},{C2.fine},{C2.packets},{jb F},{js jop ops.toList},{jb S0},{jb R},{jB x},[{as},{b},{jb F2},[{js jop e.prog},{e.as},{jb e.s},{jb e.F},{e.j},{jb e.Y},{e.ks},{jb e.C}]],{jkind e.C}]"
+              | none => IO.println s!"[{w[0]!},null] {name} no plan"
+            | _ => IO.println s!"[{w[0]!},null] {name} no plan"
       (← IO.getStdout).flush
 
 def main (args : List String) : IO Unit := do
   if args[0]! == "grown" then return ← grown args[1]!
+  if args[0]! == "below" then return ← below args[1]!
   if args[0]! == "more" then return ← more args[1]!
   if args[0]! == "erased" then return ← erased args[1]!
   let L ← IO.FS.lines args[0]!

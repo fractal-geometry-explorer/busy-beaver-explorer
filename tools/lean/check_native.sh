@@ -74,6 +74,7 @@ if (cd "$DIR" && grep -q "^import TM.BlockQueue" $MODS); then cc "$HERE" TM/Bloc
 if (cd "$DIR" && grep -q "^import TM.Stream" $MODS); then cc "$HERE" TM/Stream.lean TM_Stream; fi
 if (cd "$DIR" && grep -q "^import TM.CarryWave" $MODS); then cc "$HERE" TM/CarryWave.lean TM_CarryWave; fi
 if (cd "$DIR" && grep -q "^import TM.WallBlocks" $MODS); then cc "$HERE" TM/WallBlocks.lean TM_WallBlocks; fi
+if (cd "$DIR" && grep -q "^import TM.ChunkRun" $MODS); then cc "$HERE" TM/ChunkRun.lean TM_ChunkRun; fi
 if (cd "$DIR" && grep -q "^import TM.SameTable" $MODS); then cc "$HERE" TM/SameTable.lean TM_SameTable; fi
 if (cd "$DIR" && grep -q "^import TM.Return" $MODS); then for f in ReturnSym ReturnRules ReturnWords ReturnStart ReturnParts; do cc "$HERE" "TM/$f.lean" "TM_$f"; done; fi
 if (cd "$DIR" && grep -q "^import TM.Memo" $MODS); then cc "$HERE" TM/Memo.lean TM_Memo; fi

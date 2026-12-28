@@ -234,6 +234,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/rounds.c</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 2&middot;10<sup>14</sup> rules</h3>
+        <p>The rules of the rule form, many at a time from a table: no halt up to B(36780592201878, 393105454255902). <code>c/tent36.cpp</code> goes on from there with 36 rules at once, about 2&middot;10<sup>9</sup> a second. It agrees with rule-by-rule steps over 10<sup>10</sup> rules and finds 60 of 60 test halts.</p>
+        <p class="where"><code>c/tentfast.c</code>, <code>c/tent36.cpp</code></p>
+      </div>
+      <div class="card">
         <h3>All tapes of a level end on a handful of orbits</h3>
         <p>Every tape B(x, y) below level 2x + y = 32,768 was followed until it halts or leaves that level (2.7&middot;10<sup>8</sup> tapes). Of the 139,136 tapes of levels 2048 to 2303 with x even, 0.5% halt and all others are on 2 orbits, 77% on the orbit from blank tape; from levels 16384 to 18431 there are still only 10 orbits. So a thousand moved copies of orbit states are about three independent trials: the probe's 49 halts in 1,000 copies, against 340 estimated, is the figure for all tapes of those levels (5.1% halt, the others on 3 orbits).</p>
         <p class="where"><code>c/fates.c</code>, <code>py/fates.py</code></p>

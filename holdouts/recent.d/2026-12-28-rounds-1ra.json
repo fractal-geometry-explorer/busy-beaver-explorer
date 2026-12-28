@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "bound",
+ "title": "The last machine of the two-counter family followed far in Lean: no halt in 10^(10^3000) steps",
+ "text": "In 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA--- a gap of three 0s runs up through the right counter and stays with its top digit, which is then in its place, one cell too low or two cells too low. With these three kinds a round of the machine is again a short computation, proved in Lean. The counters grow so fast that even their lengths have thousands of digits, so they are kept as runs of equal digits. No halt in the first 10^(10^3000) steps from blank tape; before it was 2^118,000. It stays open.",
+ "rests": "Lean with native_decide (no_halt_far); the round by the kernel",
+ "machines": [
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---"
+ ]
+}

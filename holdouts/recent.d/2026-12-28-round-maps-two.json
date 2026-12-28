@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "bound",
+ "title": "Two more machines of the two-counter family followed far in Lean: no halt in 10^300,000,000 and 10^120,000,000 steps",
+ "text": "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC--- and 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- differ from 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB--- only in what happens when the head passes a gap of three 0s. With that rule worked out, their runs are proved to follow a map on two numbers, and the map runs on a list of gaps. No halt in the first 10^300,000,000 steps from blank tape for the first and 10^120,000,000 for the second; before it was 10^87,298 and 10^105,360. Both stay open.",
+ "rests": "Lean with native_decide (far_queue_native in each folder); the maps by the kernel",
+ "machines": [
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---",
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---"
+ ]
+}

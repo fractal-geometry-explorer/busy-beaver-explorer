@@ -1,6 +1,6 @@
 # 1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD
 
-bbchallenge id 52486. One of the six-state holdouts whose halting from blank tape is open. Group G01.
+bbchallenge id 52486. A six-state holdout, decided outside: it never halts (section below). Group G01.
 **Family:** Glider collider with a unary counter (0111)^n at the slow end.
 
 | state | read 0 | read 1 |
@@ -12,9 +12,17 @@ bbchallenge id 52486. One of the six-state holdouts whose halting from blank tap
 | E | 1LC | 0RB |
 | F | --- | 1RD |
 
+## Decided upstream (28 December 2026): never halts
+
+busycoq's maintainer proved it directly in the BB6 branch: [`verify/BB164.v`](https://github.com/ccz181078/busycoq/blob/befa55e/verify/BB164.v) (commit befa55e), theorem `TM164.nonhalt`.
+Compiled here the same day (Coq 8.20.1 at 9400a31, 82 s; only these axioms: PrimInt63 (machine integers); PArray (primitive arrays)). The proof reads the left side of the tape as stacks of binary words. Each request from the head gets a reply that does not depend on the rest of the tape; the finitely many kinds of row are generated and checked by computation, and an induction on the cost shows that every request is answered, so the run goes on forever.
+The proof was not read line by line here, and `coqchk` was not run.
+
+The rest of this file is this repository's own work, written while the question was open.
+
 ## What it does
 
-The question is open. The head shuttles out from the right end over the background word `1110111110`, which it rewrites in a second phase and back (proved in Lean). It turns back at a defect or passes it depending on the defect's shape, and the excursions follow the ruler sequence of a binary counter whose bits are the defects. At the left end sits a unary counter `(0111)^n`: n grows by one at each of the rare events at that end (17 events between 3929 and 2.27·10^9 steps, n from 6 to 22). Between the ends, domains of another pattern grow at the right end and dissolve into gliders that travel left.
+The head shuttles out from the right end over the background word `1110111110`, which it rewrites in a second phase and back (proved in Lean). It turns back at a defect or passes it depending on the defect's shape, and the excursions follow the ruler sequence of a binary counter whose bits are the defects. At the left end sits a unary counter `(0111)^n`: n grows by one at each of the rare events at that end (17 events between 3929 and 2.27·10^9 steps, n from 6 to 22). Between the ends, domains of another pattern grow at the right end and dissolve into gliders that travel left.
 
 ### A counter fed by gliders
 

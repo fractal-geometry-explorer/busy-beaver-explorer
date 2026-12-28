@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB1LB_1LC0RE: no halt in 10^1020 steps, proved in Lean",
+ "text": "This machine has the same table as 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---, read in a mirror and started in another state. Its run repeats one round whose front grows by two words each time. The round is now proved for every length, and the program that goes gate by gate works out 1,942 rounds at once. This gives no halt in the first 10^1020 steps; the proved bound was 10^44 before. The machine stays open.",
+ "rests": "native",
+ "machines": [
+  "1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC"
+ ]
+}

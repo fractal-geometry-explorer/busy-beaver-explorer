@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "method",
+ "title": "Which open machines keep halting late from damaged tapes",
+ "text": "89 open machines had no estimate of their chance to halt. For each, 2,000 slightly damaged tapes were run on. 46 machines never halted late, so a halt is rarer than about 1 in 1,000 per tenfold of steps for such tapes. Eight still halted late at a hundred times later steps, but seven of those have real runs far longer than such a rate allows. That leaves 1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB--- as the one good target for a halt hunt. This decides no machine.",
+ "rests": "trusted computation (tools/c/late.c); says nothing certain about undamaged tapes",
+ "machines": [
+  "1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---",
+  "1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---"
+ ]
+}

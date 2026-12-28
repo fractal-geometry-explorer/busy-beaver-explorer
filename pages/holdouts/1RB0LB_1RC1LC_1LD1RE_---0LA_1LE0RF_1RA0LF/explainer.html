@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 28 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
@@ -334,7 +334,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 28 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -375,6 +375,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>block_keeps</code>, <code>lean/Block.lean</code></div></div><div><b>Only a trip that comes in state A can break the block</b><p>A trip to the left that comes to the block (any number of words 10110101 at the left end) in state B, D or D3 cannot break it before the head has been at the right end, whatever stands on the right.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/two_lists.cpp</code>, <code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/after_break.cpp</code></div></div><div><b>What happens when the block breaks</b><p>The block breaks again and again, each time right after an arrival at the right end. Then a stretch of about 300 to 600 irregular letters keeps the head from the right end, and it does not clearly grow. With random letters in that stretch a halt has a chance of about 1 in 100,000 for 100 letters and by extrapolation about one in a billion or less for 300 or more. If this goes on for ever, a halt would come some time, but unimaginably late.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/two_lists.cpp</code>, README</div></div><div><b>The longest repeat of 1001 grows slowly</b><p>In 2.08&middot;10<sup>11</sup> steps the longest stretch of alternating letters has 13 letters. Each further letter makes a stretch several times rarer, without a cut-off, so a fixed bound is not to be expected.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>README.md</code>, section on the zone; <code>c/zones.cpp</code></div></div><div><b>The irregular zone is a front of fixed size</b><p>Behind the regular block at the left end stands a zone of irregular letters. Its mean length stays between 150 and 200 letters while the tape grows from 11,000 to 90,000 letters. It moves to the right at a steady pace and eats the pattern an older time left there. Measured on runs up to 7&middot;10<sup>10</sup> steps. The zone itself does not repeat, so the run cannot be jumped over from break to break.</p></div></div>
     <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The decider pipeline of bbchallenge left it open; no proof either way is recorded here yet.</p></div></div>
 </section>
 <section id="check">

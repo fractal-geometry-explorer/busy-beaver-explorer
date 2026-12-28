@@ -57,9 +57,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>11</sup> steps",
-   "text": "A run on blocks of 12 cells in one array, changed in place, about 10<sup>9</sup> steps a second. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/FlatRun.lean</code>"
+   "title": "No halt in the first 10<sup>12</sup> steps",
+   "text": "A run on chunks of 16 cells, each crossed by one look at a table of what the head does in every possible chunk. Lean makes the table itself by following the machine cell by cell, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
+   "where": "<code>tools/lean/far/Chunks.lean</code>, <code>tools/lean/TM/ChunkRun.lean</code>"
   },
   {
    "level": "trusted",
@@ -296,6 +296,30 @@
    "where": "<code>c/any_text.cpp</code> of <code>1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---</code>"
   },
   {
+   "level": "heuristic",
+   "title": "The piece next to the text is short but different at every stage",
+   "text": "At seven stages of the two runs it has 260 to 650 cells, while the tape grows from 972 to 50,004. It is not kept: 18,293 stages from random texts gave 3,349 different pieces, slowly longer for longer texts. Changing one letter of a text changes nearly all of the next text. So a proof that carries this piece along unchanged is not possible.",
+   "where": "<code>c/stages.cpp</code> of <code>1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Random junk halts early or not at all",
+   "text": "With 40 random cells next to the text 8% of the tapes halt, nearly all before step 177,147. None of 3,690 tapes followed to step 6&middot;10<sup>6</sup> halts after step 531,441. It looks as if the head's first ways through a stretch remove whatever could halt.",
+   "where": "<code>./stages junk 40 3000 1 3e5</code>, <code>c/stages.cpp</code> of <code>1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "A tape can halt after the head has passed every cell many times",
+   "text": "Most random tapes that halt do so while some cell is still untouched. But a random tape of 60 cells halts at step 10,594, after every one of its cells had been visited at least 39 times. So a fixed number of passes does not make every tape safe. Letting each cell remember the last 1 to 3 states that wrote it gave no closed set without a halt in 12 settings.",
+   "where": "<code>./worked_over 60 60000 1 1e5</code>, <code>c/worked_over.cpp</code>; <code>./closure_repeats 18 2 18 2 60 1</code>, <code>c/closure_repeats.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Counting repeats in steps of 6 cells does not give a closed set",
+   "text": "Each side of the head is known by its nearest 18 to 36 cells, after repeats of short words are cut by 6 cells at a time. The smallest closed set of this kind that contains the run also contains a halt: for 18 cells and 2 copies kept, and for 24, 30 and 36 cells and 3 copies.",
+   "where": "<code>./closure_repeats 30 3 30 3 60</code>, <code>c/closure_repeats.cpp</code>"
+  },
+  {
    "level": "trusted",
    "title": "Forgetting repeated words does not give a closed set",
    "text": "Read the tape from its left end, cut every repeated short word down to 2 or 3 copies, and remember the last 24 to 60 cells of what is left. For seven settings of this kind every set of tapes that contains the real ones also contains tapes that halt. With 4 copies and 30 cells no halting tape was found, which decides nothing.",
@@ -347,7 +371,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>11</sup> steps",
+    "value": "10<sup>12</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
    },
    {
@@ -398,7 +422,7 @@
      "<p>The changes to the text happen further inside. Two copying fronts never meet, because each lets as many trips of the head through as come in. But when a front reaches a single <code>101</code>, that <code>101</code> turns into two new letters <code>v</code> and one more front. Lean proves both rules, the second one for a run of <code>u</code> of any length between the two pieces. With letters <code>v</code> between them other things happen, and those rules are not known yet.</p>",
      "<p>Could a list of allowed short pieces of tape prove that the machine never halts? Not with pieces of up to 30 cells. Starting from the pieces of the real tape and adding every piece that the run then forces, one reaches tapes that halt. Most of these tapes contain a word that the real tape did not show in its first 10<sup>8</sup> steps. So whatever protects the real tape reaches further than 30 cells. This was computed, not proved in Lean.</p>",
      "<p>Most of the tapes that halt contain the word <code>1000010101000</code>. The real tape has not shown it in 2.5 &middot; 10<sup>11</sup> steps: there <code>10000</code> is always followed by one of two other texts. In experiments with changed tapes, other texts appear mostly where pieces were joined badly, for example in the middle of a letter. When the pieces fit well, they are very rare, but one still appeared in 10,000 tapes. So it is not known whether the word is impossible on the real tape or only very rare. Whether the machine halts stays open.</p>",
-     "<p>The text itself does not seem to decide anything. Any other text put in its place, all short ones and thousands of random ones, gave no halt so far. What must fit is the short piece between the text and the regular row at the other end. This is measured, not proved.</p>"
+     "<p>The text itself does not seem to decide anything. Any other text put in its place, all short ones and thousands of random ones, gave no halt so far. Next to the text stands a short piece of a few hundred cells that is different at every stage. If it is replaced by random cells, some tapes halt, but only while the head first works through them. This is measured, not proved.</p>"
     ]
    },
    {

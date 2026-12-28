@@ -34,7 +34,11 @@ bbchallenge id 67116. G12 holdout, family: G12 word-and-counter family 1RB?RF_1L
 
 - **No halt in the first 10^7 steps.** The same run, evaluated by compiled code. (`blank_runs_native`, `lean/Blank.lean`)
 - **10^8 macro steps without a failure.** The macro map is applied 10^8 times from the step-27 configuration by compiled evaluation and never fails; with the theorem above the machine does not halt in its first 1,700,000,027 steps (the true count is larger: 17 is only the shortest macro step). (`arun_native`, `blank_runs_macro`, `lean/Bound.lean`)
+- **The round map, from the table of the machine (28 December 2026).** Z(L, v) is the tape with `1 0` left of the head in state B, a left counter of L digits standing at 0, and the right counter at v. Whenever `rnd` gives (L', v'), the machine goes from Z(L, v) to Z(L', v') in more than v' − v steps. The blank-tape run is at Z(1, 2) after 38 steps, so if the rounds never stop the machine never halts. (`rnd_spec`, `lean/RoundMap.lean`; `start`, `not_halts_of_rounds`, `lean/RoundMapCheck.lean`)
+
 - **No halt in the first 2^290,000 steps** (more than 10^87,298). 80,000 rounds of the closed-form map `astep`, each a jump over all regular steps up to the next anomaly or collision and one step of the map, evaluated by compiled code in 24 minutes. The jump is proved in the kernel. (`no_halt_long`, `lean/LongRun.lean`, `lean/check_long.sh`)
+
+- **No halt in the first 2^997,000,000 steps, more than 10^300,000,000 (28 December 2026).** 99,000,000 rounds of the round map (section “A second map” below) on a queue of gaps, evaluated by compiled code in 4 minutes. (`far_queue_native`, `lean/Queue.lean`, `lean/QueueRun.lean`, `lean/check_queue.sh`)
 
 ### Trusted computation (C/Python, tested)
 
@@ -202,6 +206,23 @@ anomalies and collisions are done one by one, by the proved map itself. `lean/Lo
 **no halt in the first 2^290,000 steps** (`native_decide`).
 
 The question stays open: no anomaly or collision of the run halts, but this says nothing about later ones.
+
+## A second map, and a much longer run (28 December 2026)
+
+The machine can also be read as two binary counters around the head in state B: the left one counts down, the right one
+counts up. Each time the left one is at 0 a round starts. `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---` was read this way before, and the two tables differ only where state A
+reads a 1 and state F a 0. That happens only when the head passes a gap of three 0s, so one rule of the round is new here:
+
+- With an even number of digits in front of the gap, the round ends there, and the digits behind the gap move up one place.
+- With an odd number, the head comes back once more and meets the next gap one place earlier.
+
+`lean/RoundMap.lean` proves the round for this table, with step counts. The start is (L, v) = (1, 2), after 38 steps.
+
+A round eats a few digits at the low end of the right counter v and puts one new digit on top. `lean/Queue.lean` keeps v as
+its lowest digits and the list of the gaps between the 1s above them, so most rounds cost a few operations however long v is.
+All rounds of this run are of that kind.
+99,000,000 rounds take the right counter past 997,000,000 digits: **no halt in the first 2^997,000,000 steps** (`native_decide`, 4 minutes). The map agrees with a cell-by-cell
+run at every round start of the first 3,000,000 steps.
 
 ## For later
 

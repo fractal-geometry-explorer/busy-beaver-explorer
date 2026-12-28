@@ -15,16 +15,16 @@
   "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps."
  ],
  "halting_odds": {
-  "asof": "27 December 2026",
+  "asof": "28 December 2026",
   "log10_p_ever": -0.1,
   "p_ever": "likely, if this run behaves like random starts",
-  "p_hunt": "about 1 in 8 each time the exponent of the number of sweeps doubles (a rough estimate); the next doubling takes roughly three times the collisions made so far, some 10 hours of computing",
+  "p_hunt": "about 1 in 12 each time the exponent of the number of sweeps doubles (measured on 700 random starts, between 10^20 and 10^80 sweeps); the next doubling takes roughly three times the collisions made so far, some 10 hours of computing",
   "outlook": "probably-halts-unreachable",
   "route": "hunt",
   "target": "coin",
   "model": "A sweep is an exact map on a list of gaps. The machine halts when a 00 wall meets a frozen 01 wall. No halt in 10^1120 sweeps, but 39 of 120 random starts halted this way within 10^85 sweeps, and the number left falls roughly like (log10 of the sweeps)^-0.2.",
   "proof": "Nothing in the rules forbids a halt: random starts reach it by the same collisions. A proof of non-halting would need a law special to this start.",
-  "basis": "holdouts/1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE/c/wallfast.cpp and py/separators.py, 27 December 2026",
+  "basis": "holdouts/1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE/c/wallfast.cpp, py/separators.py and py/rounds.py, 28 December 2026",
   "confidence": "low"
  },
  "claims": [
@@ -141,6 +141,12 @@
    "title": "Does it halt from blank tape?",
    "text": "Not known. The decider pipeline of bbchallenge left it open; no proof either way is recorded here yet.",
    "where": ""
+  },
+  {
+   "level": "heuristic",
+   "title": "How often similar starts halt",
+   "text": "Between two moments without any wall a run makes one round. Of 700 random starting lists, followed for 3&middot;10<sup>6</sup> collisions each, 174 halted. About 5 % of the rounds that begin with 512 to 8,191 gaps end in a halt, and the share does not fall for longer rounds. If this run is like those, it halts at some time, but only about 1 in 12 runs does so while the exponent of the number of sweeps doubles.",
+   "where": "<code>holdouts/1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE/py/rounds.py</code>"
   },
   {
    "level": "trusted",

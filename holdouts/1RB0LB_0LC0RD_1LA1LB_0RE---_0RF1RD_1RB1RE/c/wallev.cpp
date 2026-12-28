@@ -1,6 +1,7 @@
 // Event-by-event simulator of the separator lists (rules: py/separators.py) of the table 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE.
 // build: clang++ -O2 -DW=250 -o wallev wallev.cpp    (W = most 64-bit words per integer; stops when they are used up)
 // usage: wallev EVENTS "BOUNCE TOKENS" [CHECKFILE]; starts "1 .0 1" (1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE), "1 .0 1 .00 1" (the table above)
+// ROUNDS=1 in the environment prints the moments without any wall (py/rounds.py reads them); W must stay below 256 for it.
 // "@FILE" instead of a start continues from a saved state.txt.  "UNKNOWN wall 1" is a halt. Checkpoints go to $LR_CKPT if set (longrun).
 #include <bits/stdc++.h>
 using namespace std;
@@ -79,6 +80,7 @@ int main(int c,char**v){ // ev EVENTS "START" [CHKFILE]    START: bounce, then t
     if((nb.neg())||full||(nb.p&&nb.p->n>=W)){ printf("integer range used up\n"); break; }
     // number of separators = size of A (gaps g0..g_{s-1}); make it odd
     if(!(P[A].sz&1)){ if(A){ int a,b; sp(A,1,a,b); app(a,one,I(0)); A=mg(mk(I(-1)),mg(a,b)); } else { gs+=one; A=mk(I(-1)); } }
+    if(!st.size()&&getenv("ROUNDS")){ static double last=-9; double e=log10l(ld(nb)); if(e>last+0.5&&e>last*1.02+0.5) printf("clear e=%.2f ev=%llu gaps=%d\n",e,ev,(int)P[A].sz); last=e; }
     bool wl=st.size(); bool std=wl&&(st.back().w=="00"||st.back().w=="01"); I k(1);
     if(std){ F&f=st.back(); bool p1=f.w=="01"; k=INF; if(P[A].sz>1) k=P[A].mn[1]; I a=gs+gs; if(!p1)a-=one; if(a<k)k=a; I b=f.g+f.g; if(p1)b-=one; if(b<k)k=b; }
     if(ci<cl.size() && cl[ci]<nb+k) k=cl[ci]-nb;

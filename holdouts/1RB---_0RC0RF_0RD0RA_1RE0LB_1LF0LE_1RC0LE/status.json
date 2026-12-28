@@ -119,6 +119,18 @@
    "where": "<code>no_halt</code>, <code>lean/FarRun.lean</code>, by <code>tools/lean/check_native.sh</code>; test program <code>tools/signal/cascade.cpp</code>"
   },
   {
+   "level": "heuristic",
+   "title": "None of 2,000 changed tapes halts",
+   "text": "The far end of the tape after 10<sup>6</sup> steps was replaced by 1s at random distances of 2 and 3 cells, with up to 20 percent of distances 4 and 5. 1,870 of the 2,000 tapes were followed for 2<sup>24</sup> rounds and 130 less far; none halted. With fully random cells nearly every tape halts within 40 rounds. A late halt looks unlikely, but this is a test and not a proof. The test was made with the partner machine; the two halt together.",
+   "where": "<code>ALTER</code> in <code>tools/signal/cascade.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No closed set of tapes found for the driven side",
+   "text": "Every gap between two cells got a label from the head's crossings and the cells beyond it, with long repeats shortened. Every setting that finished meets a false path to a halt; the four largest ran out of room at 190 million facts. This says nothing about whether the machine halts. The search was made with the partner machine; the two halt together.",
+   "where": "<code>tools/signal/labels.cpp</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt while the irregular side alone runs 10<sup>11</sup> steps",
    "text": "With the signal proved, the irregular side can be run alone. In 10<sup>11</sup> of its steps (run for 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE; the pair halts together) there is no halt. That is 72,214,711 crossings and about 3&middot;10<sup>15</sup> steps of the full run, estimated.",

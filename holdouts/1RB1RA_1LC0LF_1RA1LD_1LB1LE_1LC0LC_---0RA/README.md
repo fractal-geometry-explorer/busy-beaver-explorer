@@ -51,6 +51,12 @@ The whole machine is now a short map, left end included: between moves it stands
 and only if that map some time finds the cells `010` (`halts_iff_C` in [`lean/Three.lean`](../1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/lean/Three.lean) of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC, kernel, stated for that table; this machine is it with the states renamed and mirrored).
 The table of the rules is in the [README](../1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/README.md) of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC.
 
+## The rare moves are one list, repeated (28 December 2026)
+
+From move 64,641 of the short map on, every return to the end where a halt must happen makes the same rare moves: 413 times `110` and 294 times `011`, then one
+more `011` (5·10^9 moves, trusted). The frames in the middle of the tape do not repeat. So the many harmless single 1s of this run are one pass made again and again, not many
+independent chances. Program and details: the [README](../1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/README.md) of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC, same section, started in state C.
+
 ## For later
 
 - Find a word set that makes the defect region regular (try `bbtools.explore tokens` with the 9-cell words and

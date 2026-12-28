@@ -1,0 +1,26 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Sixteen machines without repeating tapes: no halt in 10^12 steps, in Lean",
+ "text": "A new simulator proved in Lean cuts the tape into chunks of 16 cells and crosses each with one look at a table that Lean makes itself. It works for any machine, at about 2·10^9 steps a second. Sixteen open machines whose bound in Lean was 10^9 or 10^10 steps now have 10^12. All of them stay open.",
+ "rests": "Lean, evaluated by compiled code (native_decide)",
+ "machines": [
+  "1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC",
+  "1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA",
+  "1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---",
+  "1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---",
+  "1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD",
+  "1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC",
+  "1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC",
+  "1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---",
+  "1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---",
+  "1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA",
+  "1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE",
+  "1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA",
+  "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB",
+  "1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---",
+  "1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD",
+  "1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE"
+ ]
+}

@@ -1,4 +1,5 @@
 import Grown
+import Steady
 
 /-!
 # More strings whose erased run becomes a stock: 1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---
@@ -22,12 +23,17 @@ set_option maxRecDepth 100000
 
 def Arr (A X : Tape) (a : Nat) : Prop := ∀ R, ∃ s, steps s (lcfg A (z1 a R) .E) = some ⟨app tailD X, R, .D⟩
 
-theorem arr_turn {c : Bool} {G X : List Bool} {a : Nat} (h : runG .D 0 [] G (c :: Fz a) .E = some (tailD ++ X)) (Y : Tape) : Arr (app (c :: G) Y) (app X Y) a := by
+/-- as, b: the words and packets that the head asks for while it turns. -/
+theorem arr_ask {c : Bool} {G X : List Bool} {a b : Nat} {as : List Nat} (h : runG .D b as G (c :: Fz a) .E = some (tailD ++ X)) {Y Y1 : Tape} (hr : Resp as b Y Y1) :
+    Arr (app (c :: G) Y) (app X Y1) a := by
   intro R
-  obtain ⟨n, s⟩ := runG_sound _ _ _ _ _ _ _ h (Y := Y) (Y' := Y) rfl R
+  obtain ⟨n, s⟩ := runG_sound _ _ _ _ _ _ _ h hr R
   have e : app (c :: Fz a) R = cons c (z1 a R) := by show cons c (app (Fz a) _) = _; rw [app_Fz]
   rw [e, ← app_app] at s
   exact ⟨n, s⟩
+
+theorem arr_turn {c : Bool} {G X : List Bool} {a : Nat} (h : runG .D 0 [] G (c :: Fz a) .E = some (tailD ++ X)) (Y : Tape) : Arr (app (c :: G) Y) (app X Y) a :=
+  arr_ask h (Y := Y) (Y1 := Y) rfl
 
 /-- The cells c :: T between two runs: the head goes over them in state E, erases the run behind them, fills that gap with t trips, and comes back over them. -/
 theorem arr_sep {c : Bool} {T R1 I J : List Bool} {as : List Nat} {a a1 a3 b z t : Nat} (h1 : isE (lrun trans 20000 0 T (c :: Fz a1) .E) R1 = true)
@@ -83,10 +89,12 @@ theorem Has.cnt {M : Mark} (hM : M.ok = true) {Z X Y : Tape} {q : List Op} {s s'
   exact ⟨Y', Trips.add h0 (front_trips q hq h1), h2⟩
 
 /-- How a program ends: it has made the whole string inert, and the digit behind the string counts; or it stands in front of a new level of k words u with S1 behind it; or the next packet turns the digit
-behind the string into a stock (as, s, D, j, C as in `Plan`), and the program q2 takes the string C with w words of the stock to a new level. -/
+behind the string into a stock (as, s, D, j, C as in `Plan`), and the program q2 takes the string C with w words of the stock to a new level.  `over`: before q2 the program l takes C to C2, and some of its
+packets cross the new stock. -/
 inductive Tail where
   | calm
   | conv (as : List Nat) (s D : List Bool) (j : Nat) (C : List Bool) (w : Nat) (q2 : List Op) (k : Nat) (M : Mark) (S1 : List Bool)
+  | over (as : List Nat) (s D : List Bool) (j : Nat) (C : List Bool) (l : List LOp) (C2 : List Bool) (w : Nat) (q2 : List Op) (k : Nat) (M : Mark) (S1 : List Bool)
   | lev (k : Nat) (M : Mark) (S1 : List Bool)
 
 /-- The last window of a conversion asks for nothing or for one packet, but perhaps not if two words and the marker at digit 1 are left. -/
@@ -95,50 +103,76 @@ def easy2 (M : Mark) : Bool := [(2, 0), (2, 2), (2, 3), (3, 0), (3, 2)].all fun 
 /-- The last window of a conversion asks for nothing or for one packet. -/
 def easy (M : Mark) : Bool := [(2, 0), (2, 1), (2, 2), (2, 3), (3, 0), (3, 2)].all fun x => (runS 0 [] (U x.1 ++ M.dig x.2) Z12 .D).isSome || (runS 0 [1] (U x.1 ++ M.dig x.2) Z12 .D).isSome
 
+/-- The inert strings that a program without new levels leaves, and the packets that cross the stock. -/
+def lfront : List LOp → List Bool
+  | [] => []
+  | .run p _ _ _ :: l => front p ++ lfront l
+  | .far .. :: l => lfront l
+def lfars : List LOp → Nat
+  | [] => 0
+  | .run .. :: l => lfars l
+  | .far _ _ ks _ :: l => ks.length + lfars l
+
 /-- The packets that it still wants from the digit behind the string, which has K / 2 words or less. -/
 def Tail.want (K r : Nat) : Tail → Nat
   | .calm => r
   | .lev .. => 0
   | .conv .. => K / 3 + 200
+  | .over .. => K / 3 + 200
 
 /-- The packets of the program q and of the end, and the inert cells in front of the digit that counts then. -/
 def Tail.c (q : List Op) : Tail → Nat
   | .conv _ _ _ _ _ _ q2 _ _ _ => cost q + 1 + cost q2
+  | .over _ _ _ _ _ l _ _ q2 _ _ _ => cost q + 1 + (lcost l + cost q2)
   | _ => cost q
 def Tail.I (q : List Op) : Tail → List Bool
   | .conv _ _ _ _ _ _ q2 _ _ _ => front q2
+  | .over _ _ _ _ _ _ _ _ q2 _ _ _ => front q2
   | _ => front q
 def Tail.M (M : Mark) : Tail → Mark
   | .calm => M
   | .lev _ M1 _ => M1
   | .conv _ _ _ _ _ _ _ _ M1 _ => M1
+  | .over _ _ _ _ _ _ _ _ _ _ M1 _ => M1
 def Tail.base : Tail → Option Nat
   | .calm => none
   | .lev k _ _ => some k
   | .conv _ _ _ _ _ _ _ k _ _ => some k
+  | .over _ _ _ _ _ _ _ _ _ k _ _ => some k
 /-- For `conv`: the marker of the digit behind the string is not too bad. -/
 def Tail.easy (M : Mark) : Tail → Bool
   | .conv .. => easy2 M
+  | .over .. => easy2 M
   | _ => true
 def Tail.top (K : Nat) : Tail → Nat
   | .calm => K
   | .lev k _ _ => 2 * k
   | .conv _ _ _ _ _ _ _ k _ _ => 2 * k
+  | .over _ _ _ _ _ _ _ _ _ k _ _ => 2 * k
 
 def Tail.ok (q : List Op) (S : List Bool) : Tail → Bool
   | .calm => levs q == 0 && exec q S == some []
   | .lev k M S1 => levs q == 0 && exec q S == some (U k ++ M.m0 ++ S1) && M.ok && decide (2 ≤ k)
   | .conv as s D j C w q2 k M S1 => levs q == 0 && (⟨q, .turn as s D j C⟩ : Plan).ok S && q2.all quiet && decide (w ≤ 100 ∧ j ≤ 100 ∧ as.length ≤ 100 ∧ as.sum ≤ 100) &&
       (levs q2 == 0 && exec q2 (front q ++ (C ++ Wn w)) == some (U k ++ M.m0 ++ S1) && M.ok && decide (2 ≤ k))
+  | .over as s D j C l C2 w q2 k M S1 => levs q == 0 && (⟨q, .turn as s D j C⟩ : Plan).ok S && q2.all quiet && decide (w ≤ 100 ∧ j ≤ 100 ∧ as.length ≤ 100 ∧ as.sum ≤ 100) &&
+      (levs q2 == 0 && exec q2 ((front q ++ lfront l) ++ (C2 ++ Wn w)) == some (U k ++ M.m0 ++ S1) && M.ok && decide (2 ≤ k)) &&
+      (match lprog l C 100 with | some (S', n, v, _) => S' == C2 && v == 0 && decide (w ≤ n) | none => false)
 
 /-- **The assumption on the tape behind a new level.**  X: the tape after the head has turned at A.  W: the tape behind the level when it is new, c packets later (there is only one such W).  It answers r / 4 packets. -/
 def Behind (A : Tape) (a c : Nat) (I : List Bool) (k : Nat) (M : Mark) (r : Nat) : Prop :=
   ∀ X W, Arr A X a → Trips c X (app I (rep k uL (app M.m0 W))) → ∃ N Z, r ≤ 4 * N + 3 ∧ Trips N W Z
 
-def Tail.behind (A : Tape) (a c : Nat) (I : List Bool) (r : Nat) : Tail → Prop
+/-- **The assumption on the tape behind a stock deeper in the row.**  c packets after the turn the string C and the stock stand in front of the tape W.  W answers x packets that cross the stock. -/
+def Crossed (A : Tape) (a c : Nat) (I C : List Bool) (x : Nat) : Prop :=
+  ∀ X W m, Arr A X a → Trips c X (app I (app C (rep m wL W))) → ∃ B, Fars x W B
+
+/-- c0: the packets before the program q. -/
+def Tail.behind (A : Tape) (a c0 : Nat) (q : List Op) (r : Nat) (T : Tail) : Prop := match T with
   | .calm => True
-  | .lev k M _ => Behind A a c I k M r
-  | .conv _ _ _ _ _ _ _ k M _ => Behind A a c I k M r
+  | .lev k M _ => Behind A a (c0 + T.c q) (T.I q) k M r
+  | .conv _ _ _ _ _ _ _ k M _ => Behind A a (c0 + T.c q) (T.I q) k M r
+  | .over _ _ _ _ C l _ _ _ k M _ => Crossed A a (c0 + (cost q + 1)) (front q) C (lfars l) ∧ Behind A a (c0 + T.c q) (T.I q) k M r
 
 /-- The program q on a string S in front of a tape that answers it. -/
 theorem lev_cnt {q : List Op} {S S1 : List Bool} {k : Nat} {M : Mark} (h : (Tail.lev k M S1).ok q S = true) {A X Y Y1 : Tape} {a c r : Nat} (hA : Arr A X a) (h0 : Trips c X (app S Y))
@@ -170,11 +204,13 @@ structure Close where
 
 /-- The tape behind an erased run.  c :: G: the cells up to the next run.
 * `lev`: no run is met.  X: the cells after the turn; q takes them to the first level.
+* `ask`: the same, but the head turns only behind the cells c :: G, in the tape Y (as, b: what it asks for).
 * `hit`: X meets a run after the program p, and crosses it.  F: what is then left of the new words 10.
 * `run`: X meets a run after the program p, and erases it.  o: is the block of this run odd.  x: the tape behind that run.
 * `sep`: the head goes over the cells c :: G without a turn and erases the next run too. -/
 inductive B where
   | lev (c : Bool) (G X : List Bool) (a : Nat) (q : List Op) (k : Nat) (M : Mark) (S1 : List Bool)
+  | ask (c : Bool) (G : List Bool) (as : List Nat) (b : Nat) (X : List Bool) (a : Nat) (q : List Op) (k : Nat) (M : Mark) (S1 : List Bool)
   | hit (c : Bool) (G X : List Bool) (a : Nat) (p : List Op) (S R : List Bool) (e d : Nat) (F : List Bool) (q : List Op) (k : Nat) (M : Mark) (S1 : List Bool)
   | run (c : Bool) (G X : List Bool) (a : Nat) (p : List Op) (S R : List Bool) (o : Bool) (x : B) (e : Close)
   | sep (c : Bool) (G : List Bool) (a1 a3 : Nat) (R : List Bool) (o : Bool) (x : B) (e : Close)
@@ -182,6 +218,7 @@ inductive B where
 /-- The tape; the list has the numbers of words of the blocks of the runs, Y stands behind the last cells. -/
 def B.tape : B → List Nat → Tape → Tape
   | .lev c G .., _, Y => app (c :: G) Y
+  | .ask c G .., _, Y => app (c :: G) Y
   | .hit c G .., ms, Y => app (c :: G) (rep (6 * ms.headD 0 + 7) [true] (app [false, true, false] Y))
   | .run c G _ _ _ _ _ _ x _, ms, Y => app (c :: G) (rep (6 * ms.headD 0 + 7) [true] (x.tape ms.tail Y))
   | .sep c G _ _ _ _ x _, ms, Y => app (c :: G) (rep (6 * ms.headD 0 + 7) [true] (x.tape ms.tail Y))
@@ -189,6 +226,7 @@ def B.tape : B → List Nat → Tape → Tape
 /-- The zeros that the head needs for the turn. -/
 def B.a : B → Nat
   | .lev _ _ _ a .. => a
+  | .ask _ _ _ _ _ a .. => a
   | .hit _ _ _ a .. => a
   | .run _ _ _ a .. => a
   | .sep _ _ a1 a3 .. => a1 + a3
@@ -196,18 +234,21 @@ def B.a : B → Nat
 /-- The packets until the digit counts, and the inert cells in front of it. -/
 def B.c : B → Nat
   | .lev _ _ _ _ q _ _ _ => cost q
+  | .ask _ _ _ _ _ _ q _ _ _ => cost q
   | .hit _ _ _ _ p _ _ _ _ _ q _ _ _ => cost p + 1 + cost q
   | .run _ _ _ _ p _ _ _ _ e => cost p + 1 + e.t.c e.q
   | .sep _ _ _ _ _ _ _ e => 0 + e.t.c e.q
 
 def B.I : B → List Bool
   | .lev _ _ _ _ q _ _ _ => front q
+  | .ask _ _ _ _ _ _ q _ _ _ => front q
   | .hit _ _ _ _ _ _ _ _ _ _ q _ _ _ => front q
   | .run _ _ _ _ _ _ _ _ _ e => e.t.I e.q
   | .sep _ _ _ _ _ _ _ e => e.t.I e.q
 
 def B.M : B → Mark
   | .lev _ _ _ _ _ _ M _ => M
+  | .ask _ _ _ _ _ _ _ _ M _ => M
   | .hit _ _ _ _ _ _ _ _ _ _ _ _ M _ => M
   | .run _ _ _ _ _ _ _ _ x e => e.t.M x.M
   | .sep _ _ _ _ _ _ x e => e.t.M x.M
@@ -215,6 +256,7 @@ def B.M : B → Mark
 /-- The words of the new level, if the certificate ends with one. -/
 def B.base : B → Option Nat
   | .lev _ _ _ _ _ k _ _ => some k
+  | .ask _ _ _ _ _ _ _ k _ _ => some k
   | .hit _ _ _ _ _ _ _ _ _ _ _ k _ _ => some k
   | .run _ _ _ _ _ _ _ _ _ e => e.t.base
   | .sep _ _ _ _ _ _ _ e => e.t.base
@@ -222,14 +264,14 @@ def B.base : B → Option Nat
 /-- For `conv`: the last window of the conversion asks for more than one packet only if two words u and the marker at digit 1 are left, and only for some markers M.
 t: the packets that have come to the digit when the gap is almost full; k: the words of the level when it was new. -/
 def Close.win (e : Close) (M : Mark) (k : Option Nat) (t : Nat) : Prop := match e.t with
-  | .conv as _ _ _ _ _ _ _ _ _ => H60438.easy M = true ∨ ∃ k0, k = some k0 ∧
+  | .conv as _ _ _ _ _ _ _ _ _ | .over as _ _ _ _ _ _ _ _ _ _ _ => H60438.easy M = true ∨ ∃ k0, k = some k0 ∧
       ¬ ((2 * k0 + t + 3 * (e.as.length + sends e.q + as.length) - 2 * (e.as.sum + e.b + takes e.q + as.sum)) % 3 = 2 ∧
         (t + (e.as.length + sends e.q + as.length) + (2 * k0 + t + 3 * (e.as.length + sends e.q + as.length) - 2 * (e.as.sum + e.b + takes e.q + as.sum) - 4) / 3) % 4 = 1)
   | _ => True
 
 /-- What `close_cnt` needs of k and R. -/
 def Tail.win (q : List Op) (M : Mark) (k R : Nat) : Tail → Prop
-  | .conv as _ _ _ _ _ _ _ _ _ => H60438.easy M = true ∨ ¬ ((k + 3 * (sends q + as.length) - 2 * (takes q + as.sum)) % 3 = 2 ∧ (R - (sends q + as.length) - (k + 3 * (sends q + as.length) - 2 * (takes q + as.sum) - 4) / 3) % 4 = 2)
+  | .conv as _ _ _ _ _ _ _ _ _ | .over as _ _ _ _ _ _ _ _ _ _ _ => H60438.easy M = true ∨ ¬ ((k + 3 * (sends q + as.length) - 2 * (takes q + as.sum)) % 3 = 2 ∧ (R - (sends q + as.length) - (k + 3 * (sends q + as.length) - 2 * (takes q + as.sum) - 4) / 3) % 4 = 2)
   | _ => True
 
 /-- Small numbers in the end of a gap: the bounds of `B.sound` hold for blocks of 3000 words. -/
@@ -243,6 +285,7 @@ def hitOk (p : List Op) (X S R F : List Bool) (e d : Nat) : Bool := p.all quiet 
 /-- The checks at one node of the tree. -/
 def B.here : B → Bool
   | .lev c G X a q k M S1 => runG .D 0 [] G (c :: Fz a) .E == some (tailD ++ X) && (Tail.lev k M S1).ok q X
+  | .ask c G as b X a q k M S1 => runG .D b as G (c :: Fz a) .E == some (tailD ++ X) && (Tail.lev k M S1).ok q X
   | .hit c G X a p S R e d F q k M S1 => runG .D 0 [] G (c :: Fz a) .E == some (tailD ++ X) && hitOk p X S R F e d && q.all quiet && (Tail.lev k M S1).ok q (front p ++ F)
   | .run c G X a p S R o x e => runG .D 0 [] G (c :: Fz a) .E == some (tailD ++ X) && p.all quiet && levs p == 0 && exec p (X ++ Os 8) == some (uL ++ S) && isE (lrun trans 20000 0 S pk .E) R &&
       runG .D e.b e.as (tailD ++ x.I) (Fz (4 + zOf o) ++ R) .D == some e.F && e.small && e.t.ok e.q (front p ++ e.F) && decide (x.a = 20 ∧ x.c ≤ 1500) && e.t.easy x.M
@@ -258,6 +301,7 @@ def B.ok : B → Bool
   | .run c G X a p S R o x e => (B.run c G X a p S R o x e).here && x.ok
   | .sep c G a1 a3 R o x e => (B.sep c G a1 a3 R o x e).here && x.ok
   | .lev c G X a q k M S1 => (B.lev c G X a q k M S1).here
+  | .ask c G as b X a q k M S1 => (B.ask c G as b X a q k M S1).here
   | .hit c G X a p S R e d F q k M S1 => (B.hit c G X a p S R e d F q k M S1).here
 
 /-- A tree is right if its first node and the tree behind it are.  So a part of several trees is checked once. -/
@@ -266,11 +310,13 @@ theorem B.step {b : B} (h : b.here = true) (hs : ∀ x, b.sub = some x → x.ok 
   | run => simp only [B.ok, Bool.and_eq_true]; exact ⟨h, hs _ rfl⟩
   | sep => simp only [B.ok, Bool.and_eq_true]; exact ⟨h, hs _ rfl⟩
   | lev => exact h
+  | ask => exact h
   | hit => exact h
 
 /-- The blocks have 3000 words or more, and are even or odd as the certificate says. -/
 def B.fits : B → List Nat → Prop
   | .lev .., _ => True
+  | .ask .., _ => True
   | .hit .., ms => 3000 ≤ ms.headD 0
   | .run _ _ _ _ _ _ _ o x e, ms => 3000 ≤ ms.headD 0 ∧ ms.headD 0 % 2 = o.toNat ∧ x.fits ms.tail ∧ e.win x.M x.base (fill (ms.headD 0) - x.c)
   | .sep _ _ _ _ _ o x e, ms => 3000 ≤ ms.headD 0 ∧ ms.headD 0 % 2 = o.toNat ∧ x.fits ms.tail ∧ e.win x.M x.base (fill (ms.headD 0) + 2 - x.c)
@@ -278,6 +324,7 @@ def B.fits : B → List Nat → Prop
 /-- Twice the words that the digit can have when it starts to count. -/
 def B.top : B → List Nat → Nat
   | .lev _ _ _ _ _ k _ _, _ => 2 * k
+  | .ask _ _ _ _ _ _ _ k _ _, _ => 2 * k
   | .hit _ _ _ _ _ _ _ _ _ _ _ k _ _, _ => 2 * k
   | .run _ _ _ _ _ _ _ _ x e, ms => e.t.top (x.top ms.tail + fill (ms.headD 0) + 7000)
   | .sep _ _ _ _ _ _ x e, ms => e.t.top (x.top ms.tail + fill (ms.headD 0) + 7000)
@@ -285,11 +332,12 @@ def B.top : B → List Nat → Nat
 /-- What is assumed: the tape Y answers the few packets of the first program, and the tape behind each new level answers as many packets as come to it (r / 4). -/
 def B.ans : B → List Nat → Tape → Nat → Prop
   | b@(.lev _ _ _ a q k M _), ms, Y, r => (∃ Y1, RespP q Y Y1) ∧ Behind (b.tape ms Y) a (cost q) (front q) k M r
+  | b@(.ask _ _ as d _ a q k M _), ms, Y, r => (∃ Y0 Y1, Resp as d Y Y0 ∧ RespP q Y0 Y1) ∧ Behind (b.tape ms Y) a (cost q) (front q) k M r
   | b@(.hit _ _ _ a p _ _ _ _ _ q k M _), ms, Y, r => Behind (b.tape ms Y) a (cost p + 1 + cost q) (front q) k M r
   | b@(.run _ _ _ a p _ _ _ x e), ms, Y, r => x.ans ms.tail Y (fill (ms.headD 0) + 1000 + e.t.want (x.top ms.tail + fill (ms.headD 0) + 7000) r) ∧
-      e.t.behind (b.tape ms Y) a (cost p + 1 + e.t.c e.q) (e.t.I e.q) r
+      e.t.behind (b.tape ms Y) a (cost p + 1) e.q r
   | b@(.sep _ _ a1 a3 _ _ x e), ms, Y, r => x.ans ms.tail Y (fill (ms.headD 0) + 1000 + e.t.want (x.top ms.tail + fill (ms.headD 0) + 7000) r) ∧
-      e.t.behind (b.tape ms Y) (a1 + a3) (0 + e.t.c e.q) (e.t.I e.q) r
+      e.t.behind (b.tape ms Y) (a1 + a3) 0 e.q r
 
 /-! ## The certificates are right -/
 
@@ -347,10 +395,75 @@ theorem flat_stock {q : List Op} {S : List Bool} {at' : List Nat} {s F C : List 
   rw [← app_app] at t
   exact Trips.add t (front_trips q k1 (Trips.one ⟨_, rfl, v⟩))
 
+theorem exec_of {q : List Op} {S s D C : List Bool} {as : List Nat} {j : Nat} (h : (⟨q, .turn as s D j C⟩ : Plan).ok S = true) : exec q S = some (uL ++ s) := by
+  simp only [Plan.ok, Bool.and_eq_true, beq_iff_eq] at h; exact h.1.1
+
+theorem lprog_fars : ∀ (l : List LOp) {S S' : List Bool} {n n' v c : Nat}, lprog l S n = some (S', n', v, c) → c = lfars l
+  | [], S, S', n, n', v, c, h => by simp only [lprog, Option.some.injEq, Prod.mk.injEq] at h; exact h.2.2.2.symm
+  | .run p a D b :: l, S, S', n, n', v, c, h => by
+    unfold lprog at h
+    split at h
+    · obtain ⟨⟨x1, x2, x3, x4⟩, hx, h⟩ := Option.map_eq_some_iff.mp h
+      simp only [Prod.mk.injEq] at h
+      obtain ⟨-, -, -, rfl⟩ := h
+      exact lprog_fars l hx
+    · cases h
+  | .far a Y ks D :: l, S, S', n, n', v, c, h => by
+    unfold lprog at h
+    obtain ⟨S0, -, h⟩ := Option.bind_eq_some_iff.mp h
+    split at h
+    · obtain ⟨⟨x1, x2, x3, x4⟩, hx, h⟩ := Option.map_eq_some_iff.mp h
+      simp only [Prod.mk.injEq] at h
+      obtain ⟨-, -, -, rfl⟩ := h
+      rw [lprog_fars l hx]; rfl
+    · cases h
+
+/-- `lprog_cost` for a program that makes no new level. -/
+theorem lprog_flat : ∀ (l : List LOp) {S S' : List Bool} {n n' c : Nat}, lprog l S n = some (S', n', 0, c) → ∀ (m : Nat) {B B' : Tape}, Fars c B B' →
+    Trips (lcost l) (app S (rep (m + n) wL B)) (app (lfront l) (app S' (rep (m + n') wL B')))
+  | [], S, S', n, n', c, h, m, B, B', hB => by
+    simp only [lprog, Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl, -, rfl⟩ := h
+    cases hB; rfl
+  | .run p a D b :: l, S, S', n, n', c, h, m, B, B', hB => by
+    unfold lprog at h
+    split at h
+    · rename_i hc
+      obtain ⟨h1, h2, h3⟩ := hc
+      obtain ⟨⟨x1, x2, x3, x4⟩, hx, h⟩ := Option.map_eq_some_iff.mp h
+      simp only [Prod.mk.injEq] at h
+      obtain ⟨rfl, rfl, h4, rfl⟩ := h
+      obtain ⟨h5, rfl⟩ : levs p = 0 ∧ x3 = 0 := by omega
+      have k1 := exec_flat _ _ _ h3 h5 (quiet_resp _ h2 (rep (m + (n - a)) wL B))
+      have k2 := front_trips p h3 (lprog_flat l hx m hB)
+      rw [← app_app, ← app_app, app_Wn, app_Wn, ← rep_add, ← rep_add, show a + (m + (n - a)) = m + n by omega, show b + (m + (n - a)) = m + (n - a + b) by omega] at k1
+      have k3 := Trips.add k1 k2
+      simp only [lcost, h5, Nat.pow_zero, Nat.one_mul, lfront]
+      rw [← app_app]; exact k3
+    · cases h
+  | .far a Y ks D :: l, S, S', n, n', c, h, m, B, B', hB => by
+    unfold lprog at h
+    obtain ⟨S0, h0, h⟩ := Option.bind_eq_some_iff.mp h
+    split at h
+    · rename_i hc
+      obtain ⟨h1, h2, h3⟩ := hc
+      obtain ⟨⟨x1, x2, x3, x4⟩, hx, h⟩ := Option.map_eq_some_iff.mp h
+      simp only [Prod.mk.injEq] at h
+      obtain ⟨rfl, rfl, rfl, rfl⟩ := h
+      obtain ⟨B1, hB1, hB2⟩ := Fars.split hB
+      refine Trips.add (Trips.one ⟨app S0 (rep (ks.sum + (m + (n - a - ks.sum))) wL B), ?_, fun R => ?_⟩) (lprog_flat l hx m hB2)
+      · rw [app_app, ← splitPre_sound _ _ _ h0, ← app_app, app_Wn, ← rep_add]; congr 2; omega
+      · obtain ⟨s1, e1⟩ := isA_sound h2 (rep (ks.sum + (m + (n - a - ks.sum))) wL B) R
+        obtain ⟨s2, e2⟩ := bounce ks h3 (m + (n - a - ks.sum)) hB1 R
+        rw [← app_app] at e1
+        rw [show m + (n - a - ks.sum) + ks.length = m + (n - a - ks.sum + ks.length) by omega] at e2
+        exact ⟨_, steps_seq trans e1 e2⟩
+    · cases h
+
 /-- The end of a certificate `run` or `sep`: the front S and a digit Y that has got its packets. -/
 theorem close_cnt {q : List Op} {S : List Bool} {T : Tail} (h : T.ok q S = true) {M : Mark} (hM : M.ok = true) (hE : T.easy M = true) {A X Z Y : Tape} {a c k K R r : Nat} (hW : T.win q M k R) (hA : Arr A X a)
     (h0 : Trips c X (app S Y)) (hY : Has M Z k R Y) (hk : 2 * takes q + 1000 ≤ k) (hK : k + 3 * sends q + 1000 ≤ K) (hR : sends q + T.want K r ≤ R)
-    (hB : T.behind A a (c + T.c q) (T.I q) r) :
+    (hB : T.behind A a c q r) :
     ∃ Z' k' R', (∀ k0, T.base = some k0 → k' = 2 * k0 ∧ R' % 4 = 3) ∧ k' ≤ T.top K ∧ (T.M M).ok = true ∧ 4 ≤ k' ∧ r ≤ R' ∧ Cnt (T.M M) Z' X (c + T.c q) k' R' (T.I q) := by
   obtain ⟨R1, rfl⟩ : ∃ R1, R = R1 + sends q := ⟨R - sends q, by omega⟩
   cases T with
@@ -385,6 +498,43 @@ theorem close_cnt {q : List Op} {S : List Bool} {T : Tail} (h : T.ok q S = true)
     have l9 : (Tail.lev k1 M1 S1).ok q2 (front q ++ (C ++ Wn w)) = true := by simp only [Tail.ok, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq]; exact l8
     simp only [Tail.behind, Tail.c, Tail.I] at hB ⊢
     rw [show c + (cost q + 1 + cost q2) = c + (cost q + 1) + cost q2 by omega] at hB ⊢
+    obtain ⟨Z', R', h9, h1, h2⟩ := lev_cnt l9 hA t1 (quiet_resp q2 l3 _) hB
+    exact ⟨Z', 2 * k1, R', (fun k0 e => by simp only [Tail.base, Option.some.injEq] at e; subst e; exact ⟨rfl, h9⟩), Nat.le_refl _, l8.1.2, by have := l8.2; omega, h1, h2⟩
+  | over as s D j C l C2 w q2 k1 M1 S1 =>
+    simp only [Tail.want] at hR
+    simp only [Tail.ok, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
+    obtain ⟨⟨⟨⟨⟨l1, l2⟩, l3⟩, l4, l5, l6, l7⟩, l8⟩, l10⟩ := h
+    split at l10
+    rotate_left
+    · cases l10
+    rename_i S' n v x hl
+    simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at l10
+    obtain ⟨⟨rfl, rfl⟩, l11⟩ := l10
+    obtain rfl := lprog_fars l hl
+    obtain ⟨Y1, k2, r1, b1, e1⟩ := has_respP hM q hY (by omega)
+    obtain ⟨R2, rfl⟩ : ∃ R2, R1 = R2 + as.length := ⟨R1 - as.length, by omega⟩
+    obtain ⟨Y2, k3, r2, b2, e2⟩ := has_resp hM (b := 0) as b1 (by omega)
+    obtain ⟨m, u, hu, u1, u2⟩ : ∃ m u, k3 = u + 3 * (100 + m + j) ∧ 4 ≤ u ∧ u ≤ 6 := ⟨(k3 - 4) / 3 - 100 - j, (k3 - 4) % 3 + 4, by omega, by omega, by omega⟩
+    obtain ⟨R3, rfl⟩ : ∃ R3, R2 = R3 + (100 + m + j) := ⟨R2 - (100 + m + j), by omega⟩
+    rw [hu] at b2
+    obtain ⟨Y3, c3, b3⟩ := has_conv hM (100 + m + j) b2 u1
+    obtain ⟨lit, X', as2, e, Y4, rfl, w1, w2⟩ := easy_window hE b3 u1 u2 (by omega) (by
+      simp only [Tail.win] at hW
+      refine hW.imp id fun hW h => hW ?_
+      have g1 : k + 3 * (sends q + as.length) - 2 * (takes q + as.sum) = k3 := by omega
+      rw [g1]
+      omega)
+    have t1 := Trips.add h0 (flat_stock l2 l1 r1 r2 c3 w1 w2)
+    obtain ⟨⟨B, hc⟩, hB⟩ : (∃ B, Fars (lfars l) (app e Y4) B) ∧ _ := ⟨hB.1 X _ _ hA t1, hB.2⟩
+    have t2 := front_trips q (exec_of l2) (lprog_flat l hl m hc)
+    rw [Nat.add_comm m 100] at t2
+    have t1 := Trips.add t1 t2
+    have e3 : app (front q) (app (lfront l) (app S' (rep (m + n) wL B))) = app ((front q ++ lfront l) ++ (S' ++ Wn w)) (rep (m + n - w) wL B) := by
+      rw [← app_app, ← app_app, ← app_app, app_Wn, ← rep_add, show w + (m + n - w) = m + n by omega]
+    rw [e3] at t1
+    have l9 : (Tail.lev k1 M1 S1).ok q2 ((front q ++ lfront l) ++ (S' ++ Wn w)) = true := by simp only [Tail.ok, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq]; exact l8
+    simp only [Tail.c, Tail.I] at hB ⊢
+    rw [show c + (cost q + 1 + (lcost l + cost q2)) = c + (cost q + 1) + lcost l + cost q2 by omega] at hB ⊢
     obtain ⟨Z', R', h9, h1, h2⟩ := lev_cnt l9 hA t1 (quiet_resp q2 l3 _) hB
     exact ⟨Z', 2 * k1, R', (fun k0 e => by simp only [Tail.base, Option.some.injEq] at e; subst e; exact ⟨rfl, h9⟩), Nat.le_refl _, l8.1.2, by have := l8.2; omega, h1, h2⟩
 
@@ -431,6 +581,17 @@ theorem win_of {e : Close} {M : Mark} {o : Option Nat} {t k R k' R' c : Nat} (h 
     have g : 2 * k0 + t + 3 * (e.as.length + sends e.q + as.length) - 2 * (e.as.sum + e.b + takes e.q + as.sum) = k' + 3 * (sends e.q + as.length) - 2 * (takes e.q + as.sum) := by omega
     rw [g]
     omega
+  | over as s D j C l C2 w q2 k1 M1 S1 =>
+    simp only [e1] at h ⊢
+    rename_i h6 h7
+    simp only [e1, Tail.want] at h7
+    simp only [e1, Tail.ok, Bool.and_eq_true, decide_eq_true_eq] at h8
+    have h12 := h8.1.1.2.2.2.2
+    refine h.imp id fun ⟨k0, h14, h9⟩ h10 => h9 ?_
+    obtain ⟨rfl, h11⟩ := hB k0 h14
+    have g : 2 * k0 + t + 3 * (e.as.length + sends e.q + as.length) - 2 * (e.as.sum + e.b + takes e.q + as.sum) = k' + 3 * (sends e.q + as.length) - 2 * (takes e.q + as.sum) := by omega
+    rw [g]
+    omega
 
 /-- The packets of a quiet program in front of a run, and then one packet that comes back. -/
 theorem run_front {p : List Op} {X S F : List Bool} {e j : Nat} {A Y : Tape} (h1 : p.all quiet = true) (h2 : levs p = 0) (h3 : exec p (X ++ Os e) = some (uL ++ S))
@@ -445,6 +606,14 @@ theorem B.sound : ∀ (b : B), b.ok = true → ∀ (ms : List Nat) (Y : Tape) (r
   | .lev c G X a q k M S1, h, ms, Y, r, _, ⟨⟨Y1, h1⟩, hB⟩ => by
     simp only [B.ok, B.here, Bool.and_eq_true, beq_iff_eq] at h
     have hA := arr_turn h.1 Y
+    obtain ⟨Z, R, h9, h2, h3⟩ := lev_cnt (c := 0) h.2 hA rfl h1 (by rw [Nat.zero_add]; exact hB)
+    rw [Nat.zero_add] at h3
+    have h4 := h.2
+    simp only [Tail.ok, Bool.and_eq_true, decide_eq_true_eq] at h4
+    exact ⟨_, Z, 2 * k, R, (fun k0 e => by simp only [B.base, Option.some.injEq] at e; subst e; exact ⟨rfl, h9⟩), Nat.le_refl _, h4.1.2, by have := h4.2; omega, h2, hA, h3⟩
+  | .ask c G as b X a q k M S1, h, ms, Y, r, _, ⟨⟨Y0, Y1, h0, h1⟩, hB⟩ => by
+    simp only [B.ok, B.here, Bool.and_eq_true, beq_iff_eq] at h
+    have hA := arr_ask h.1 h0
     obtain ⟨Z, R, h9, h2, h3⟩ := lev_cnt (c := 0) h.2 hA rfl h1 (by rw [Nat.zero_add]; exact hB)
     rw [Nat.zero_add] at h3
     have h4 := h.2
@@ -654,7 +823,7 @@ theorem third_life {K : Third} {l : List LOp} {C : List Bool} {k : Nat} (h : K.f
 
 /-- The program l0 takes the string C next to the stock to S and makes v new levels.  The program l takes S back to S, uses q words of the stock and crosses it c times. -/
 def fastP (l0 l : List LOp) (C S : List Bool) (v q c : Nat) : Bool := (match lprog l S 200 with | some (S', n, w, c') => S' == S && n + q == 200 && w == 0 && c' == c | none => false) &&
-  (match lprog l0 C 200 with | some (S', n, w, _) => S' == S && w == v && decide (n ≤ 200) | none => false)
+  (match lprog l0 C 200 with | some (S', n, w, _) => S' == S && w == v && decide (n ≤ 400) | none => false)
 
 /-- **A stock with steady rounds is used up fast**: r rounds take `lcost l * r` packets behind the v new levels, and q r words. -/
 theorem fast_life {l0 l : List LOp} {C S : List Bool} {v q c : Nat} (h : fastP l0 l C S v q c = true) : ∃ n c0, ∀ (r m : Nat) {B B' : Tape}, Fars (c0 + c * r) B B' →
@@ -711,18 +880,19 @@ def Kind.ok (C : List Bool) : Kind → Bool
 /-- As `B.fits`, without the condition `Close.win` on the last window of a conversion. -/
 def B.good : B → List Nat → Prop
   | .lev .., _ => True
+  | .ask .., _ => True
   | .hit .., ms => 3000 ≤ ms.headD 0
   | .run _ _ _ _ _ _ _ o x _, ms => 3000 ≤ ms.headD 0 ∧ ms.headD 0 % 2 = o.toNat ∧ x.good ms.tail
   | .sep _ _ _ _ _ o x _, ms => 3000 ≤ ms.headD 0 ∧ ms.headD 0 % 2 = o.toNat ∧ x.good ms.tail
 
 /-- The packets and the words of a conversion: the numbers in `Close.win`. -/
 def Close.nums (e : Close) : Nat × Nat := match e.t with
-  | .conv as _ _ _ _ _ _ _ _ _ => (e.as.length + sends e.q + as.length, e.as.sum + e.b + takes e.q + as.sum)
+  | .conv as _ _ _ _ _ _ _ _ _ | .over as _ _ _ _ _ _ _ _ _ _ _ => (e.as.length + sends e.q + as.length, e.as.sum + e.b + takes e.q + as.sum)
   | _ => (0, 0)
 
 /-- Of the block lengths modulo 24, those that are odd or even as o says and for which the last window is the bad one. -/
 def Close.never (e : Close) (M : Mark) (k : Option Nat) (o : Bool) (d c : Nat) : Bool := match e.t with
-  | .conv .. => easy M || match k with
+  | .conv .. | .over .. => easy M || match k with
     | some k0 => decide (d ≤ 2 ∧ c ≤ 1500 ∧ e.nums.2 ≤ 990) && (List.range 24).all fun u => u % 2 != o.toNat ||
         !((2 * k0 + (fill (2400 + u) + d - c) + 3 * e.nums.1 - 2 * e.nums.2) % 3 == 2 &&
           ((fill (2400 + u) + d - c) + e.nums.1 + (2 * k0 + (fill (2400 + u) + d - c) + 3 * e.nums.1 - 2 * e.nums.2 - 4) / 3) % 4 == 1)
@@ -765,15 +935,47 @@ theorem never_win {e : Close} {M : Mark} {k : Option Nat} {o : Bool} {d c m : Na
       rw [show 2 * k0 + (T + 36 * a) + 3 * n - 2 * w = K + 36 * a + 4 by omega, Nat.add_sub_cancel]
       rintro ⟨h6, h7⟩
       omega
+  | over as s D j C l C2 w q2 k1 M1 S1 =>
+    simp only [e1, Bool.or_eq_true] at h ⊢
+    refine h.imp id fun h => ?_
+    cases k with
+    | none => cases h
+    | some k0 =>
+      refine ⟨k0, rfl, ?_⟩
+      simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+      obtain ⟨⟨h1, h2, h3⟩, h4⟩ := h
+      have h5 := List.all_eq_true.mp h4 (m % 24) (List.mem_range.mpr (Nat.mod_lt _ (by decide)))
+      have e2 : (m % 24 % 2 != o.toNat) = false := by rw [bne_eq_false_iff_eq]; omega
+      rw [e2, Bool.false_or, Bool.not_eq_true', Bool.and_eq_false_iff, beq_eq_false_iff_ne, beq_eq_false_iff_ne] at h5
+      have e3 : e.nums = (e.as.length + sends e.q + as.length, e.as.sum + e.b + takes e.q + as.sum) := by simp only [Close.nums, e1]
+      rw [e3] at h5 h3
+      simp only at h5 h3
+      generalize e.as.length + sends e.q + as.length = n at *
+      generalize e.as.sum + e.b + takes e.q + as.sum = w at *
+      obtain ⟨a, ha⟩ : ∃ a, m = 2400 + m % 24 + 24 * a := ⟨m / 24 - 100, by omega⟩
+      have h8 : fill m = fill (2400 + m % 24) + 36 * a := by unfold fill; omega
+      have h9 : 3500 ≤ fill (2400 + m % 24) := by unfold fill; omega
+      rw [h8]
+      generalize fill (2400 + m % 24) = F at *
+      obtain ⟨T, hT⟩ : ∃ T, F + d = T + c := ⟨F + d - c, by omega⟩
+      rw [show F + d - c = T by omega] at h5
+      rw [show F + 36 * a + d - c = T + 36 * a by omega]
+      obtain ⟨K, hK⟩ : ∃ K, 2 * k0 + T + 3 * n = K + 4 + 2 * w := ⟨2 * k0 + T + 3 * n - 2 * w - 4, by omega⟩
+      rw [show 2 * k0 + T + 3 * n - 2 * w = K + 4 by omega, Nat.add_sub_cancel] at h5
+      rw [show 2 * k0 + (T + 36 * a) + 3 * n - 2 * w = K + 36 * a + 4 by omega, Nat.add_sub_cancel]
+      rintro ⟨h6, h7⟩
+      omega
 
 def B.never : B → Bool
   | .lev .. => true
+  | .ask .. => true
   | .hit .. => true
   | .run _ _ _ _ _ _ _ o x e => x.never && e.never x.M x.base o 0 x.c
   | .sep _ _ _ _ _ o x e => x.never && e.never x.M x.base o 2 x.c
 
 theorem B.good_fits : ∀ (b : B), b.never = true → ∀ (ms : List Nat), b.good ms → b.fits ms
   | .lev .., _, _, _ => trivial
+  | .ask .., _, _, _ => trivial
   | .hit .., _, _, h => h
   | .run _ _ _ _ _ _ _ o x e, h, ms, ⟨h1, h2, h3⟩ => by
     simp only [B.never, Bool.and_eq_true] at h

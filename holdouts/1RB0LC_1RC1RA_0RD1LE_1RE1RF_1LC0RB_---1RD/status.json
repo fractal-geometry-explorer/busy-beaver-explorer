@@ -8,25 +8,13 @@
  "home": "../index.html",
  "source": "holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 28 December 2026 busycoq's maintainer settled it with a Rocq proof added straight to the BB6 branch: it never halts. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 27 December 2026.",
+ "asof": "Status as of 28 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Almost all of the tape is inert: every other cell is a <code>1</code>, and the bits between are only shifted and complemented when the head passes, whatever they are (proved in Lean). Everything happens at about two dozen <i>breaks</i>, where that rhythm slips by one cell. A break sends the head back or lets it through, about half and half, so each break is visited half as often as the one to its right and falls behind it. When the head gets through all of them, the unary counter <code>(0111)^n</code> at the left end goes up by one and a new break appears there. Two breaks that touch halt the machine (proved); along the run they move apart, but no proof is known that they always do. Lean proves that it does not halt in the first 10<sup>400</sup> steps."
+  "<b>Decided by an outside Rocq proof: it never halts.</b> busycoq's maintainer added <code>verify/BB164.v</code> to the BB6 branch (<a href=\"https://github.com/ccz181078/busycoq/commit/befa55e\">commit befa55e</a>, 28 December 2026). We compiled its theorem <code>TM164.nonhalt : ~ halts tm c0</code> the same day with Coq 8.20.1 at 9400a31 (82 s): <code>Print Assumptions</code> reports only these axioms: PrimInt63 (machine integers); PArray (primitive arrays), and <code>tm</code> is this machine. The proof reads the left side of the tape as stacks of binary words. Each request from the head gets a reply that does not depend on the rest of the tape; the finitely many kinds of row are generated and checked by computation, and an induction on the cost shows that every request is answered, so the run goes on forever. It is their proof, not one written in this repository, and it was not read line by line here; everything else on this page is what this repository found on its own.",
+  "<b>Without that proof, the question is open.</b> Almost all of the tape is inert: every other cell is a <code>1</code>, and the bits between are only shifted and complemented when the head passes, whatever they are (proved in Lean). Everything happens at about two dozen <i>breaks</i>, where that rhythm slips by one cell. A break sends the head back or lets it through, about half and half, so each break is visited half as often as the one to its right and falls behind it. When the head gets through all of them, the unary counter <code>(0111)^n</code> at the left end goes up by one and a new break appears there. Two breaks that touch halt the machine (proved); along the run they move apart, but no proof is known that they always do. Lean proves that it does not halt in the first 10<sup>400</sup> steps."
  ],
- "halting_odds": {
-  "asof": "27 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "not quantified; very small if the left end keeps repeating as observed",
-  "p_hunt": "about 0: the run has about three births per fourfold tape",
-  "outlook": "unlikely",
-  "route": "model",
-  "target": "word",
-  "model": "The run is a list of breaks in inert data. A halt needs two breaks to touch. Beside the left end, where breaks are born, everything seen repeats, with periods 2, 4, ..., 64 and then 1,088 births (15,806 births seen on a shortened tape); further out a break would have to jump over a stretch (10)^n as long as the gap (over 160 bits), and such stretches halve in frequency with every further 10.",
-  "proof": "The rules at a break and the halt by touching are in Lean. Two routes are closed: the periods at the left end do not keep doubling (64 is followed by 1,088), and at every distance some data makes two breaks meet (any_distance_halts, in Lean). Missing: that the run never writes a stretch (10)^n as long as a gap.",
-  "basis": "README, 'Data and breaks' and 'The left end evolves on its own'; lean/Breaks.lean; c/breaks.cpp; py/left_end.py",
-  "confidence": "low"
- },
  "claims": [
   {
    "level": "kernel",
@@ -174,8 +162,8 @@
   },
   {
    "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known. A halt needs two breaks to come together. Next step: prove that the run never writes a stretch (10)<sup>n</sup> as long as the gap between two breaks.",
+   "title": "Does it halt from blank tape? (this repository's own ledger)",
+   "text": "Decided by an outside Rocq proof: it never halts (see the verdict). From this repository's own work it is not decided. Not known. A halt needs two breaks to come together. Next step: prove that the run never writes a stretch (10)<sup>n</sup> as long as the gap between two breaks.",
    "where": "README.md, Further work"
   }
  ],
@@ -190,7 +178,7 @@
   "python3 holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/py/left_end.py   # the periods at the left end"
  ],
  "explainer": {
-  "lede": "Nobody knows. Almost all of the tape is data that the head carries back and forth without changing it; everything happens at about two dozen breaks in its rhythm, and two breaks that touch would halt the machine.",
+  "lede": "It never halts: an outside Rocq proof settles it (see the ledger). What follows is what this repository found on its own. Almost all of the tape is data that the head carries back and forth without changing it; everything happens at about two dozen breaks in its rhythm, and two breaks that touch would halt the machine.",
   "facts": [
    {
     "level": "trusted",
@@ -240,7 +228,7 @@
      "<figure style=\"margin:1em 0\"><img src=\"defects.png\" alt=\"defect picture of 1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD\" style=\"width:100%;max-width:900px;image-rendering:pixelated;border:1px solid var(--line);background:#fff\"/><figcaption style=\"font-size:0.9em;color:var(--muted)\">One row every 2 visits of the head to the right end, in state B (time runs down), 3&middot;10<sup>7</sup> steps; dark where the background of period 10 is broken. The left end of the tape is at the left.</figcaption></figure>",
      "<p>Almost everywhere the tape repeats <code>0 1^3 0 1^5</code>. At the right end, now and then, a patch of a different pattern starts growing with the tape (the black wedges). When a wedge stops growing it is eroded from its left side, and the erosion sends gliders to the left (the thin lines). At the left end the tape reads <code>0111 01 (0111)^n</code>: a number n written in unary. It goes up by one at each event at that end:</p>",
      "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>step</th><th>n</th></tr></thead><tbody><tr><td>3929</td><td>6</td></tr><tr><td>5610</td><td>7</td></tr><tr><td>11471</td><td>8</td></tr><tr><td>&hellip;</td><td>&hellip;</td></tr><tr><td>471362435</td><td>20</td></tr><tr><td>980924104</td><td>21</td></tr><tr><td>2265696633</td><td>22</td></tr></tbody></table></div>",
-     "<p><b>A binary counter.</b> The head does not cross the whole tape each time. Leaving the right end, around 2&middot;10<sup>8</sup> steps, it turns back after about 900 cells on every other excursion, after about 15,600 on every fourth, 22,900 on every eighth, 26,600 to 29,500 on every sixteenth and beyond: the ruler sequence 1, 2, 1, 3, 1, 2, 1, 4, &hellip; of a binary counter whose bits are the defects, each letting the head through on every other visit. The left end, and with it the unary counter, is reached only when every bit lets the head through: an overflow.</p><p>A halt needs F reading 0, which the background never offers. Whether some glider can bring the right pattern to the head is open.</p>"
+     "<p><b>A binary counter.</b> The head does not cross the whole tape each time. Leaving the right end, around 2&middot;10<sup>8</sup> steps, it turns back after about 900 cells on every other excursion, after about 15,600 on every fourth, 22,900 on every eighth, 26,600 to 29,500 on every sixteenth and beyond: the ruler sequence 1, 2, 1, 3, 1, 2, 1, 4, &hellip; of a binary counter whose bits are the defects, each letting the head through on every other visit. The left end, and with it the unary counter, is reached only when every bit lets the head through: an overflow.</p><p>A halt needs F reading 0, which the background never offers. The outside proof shows that no glider ever brings the right pattern to the head.</p>"
     ]
    },
    {
@@ -277,6 +265,7 @@
   ]
  },
  "family": "Glider collider with a unary counter (0111)^n at the slow end",
- "summary": "Inert data (every other cell a 1, free bits between) with about two dozen breaks; a break lets the head through at about half of the visits, so the distances double. A new break is born at the left end each time the unary counter there goes up by one. Two breaks that touch halt the machine. No halt in the first 10^400 steps (Lean).",
- "decision": "open"
+ "summary": "Inert data (every other cell a 1, free bits between) with about two dozen breaks; a break lets the head through at about half of the visits, so the distances double. A new break is born at the left end each time the unary counter there goes up by one. Two breaks that touch halt the machine. No halt in the first 10^400 steps (Lean). Decided outside: busycoq's maintainer proved in Rocq (BB6 befa55e, BB164.v, compiled here) that it never halts.",
+ "decision": "nonhalting",
+ "decision_level": "outside"
 }

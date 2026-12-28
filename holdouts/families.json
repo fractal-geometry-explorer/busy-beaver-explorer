@@ -1,7 +1,7 @@
 {
  "_source": "holdouts/regroup.py, 9 December 2026. Families of the undecided holdouts (standing open, cryptid or pr on the index) that one proof technique could settle together; ranked R01 first. 'set' is the table set (single-linkage at table distance <= 1 up to renaming and mirror; T1 is the largest, and table_sets names each by its smallest member); 'old' is the 13 November family; 'pending' are the machines whose only proof is an uncompiled outside pull request.",
  "asof": "9 December 2026",
- "undecided": 450,
+ "undecided": 443,
  "families": [
   {
    "id": "R01",
@@ -818,38 +818,6 @@
      ]
     },
     {
-     "m": "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---",
-     "id": 130046,
-     "st": "open",
-     "tc": "Shift-overflow counter",
-     "old": "F02",
-     "set": "T20",
-     "set_size": 4,
-     "folder": "holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "proof",
-     "tier": "orbit",
-     "threads": []
-    },
-    {
-     "m": "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---",
-     "id": 155590,
-     "st": "open",
-     "tc": "Shift-overflow counter",
-     "old": "F02",
-     "set": "T20",
-     "set_size": 4,
-     "folder": "holdouts/1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "proof",
-     "tier": "orbit",
-     "threads": []
-    },
-    {
      "m": "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---",
      "id": 113824,
      "st": "open",
@@ -866,38 +834,6 @@
      "threads": []
     },
     {
-     "m": "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---",
-     "id": 37401,
-     "st": "open",
-     "tc": "Shift-overflow counter",
-     "old": "F02",
-     "set": "T20",
-     "set_size": 4,
-     "folder": "holdouts/1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "proof",
-     "tier": "orbit",
-     "threads": []
-    },
-    {
-     "m": "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
-     "id": 29824,
-     "st": "open",
-     "tc": "Shift-overflow counter",
-     "old": "F02",
-     "set": "T20",
-     "set_size": 4,
-     "folder": "holdouts/1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "proof",
-     "tier": "orbit",
-     "threads": []
-    },
-    {
      "m": "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB",
      "id": 56057,
      "st": "open",
@@ -909,11 +845,9 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
-     "threads": [
-      "Decode deep tapes of G11 and G12 machines"
-     ]
+     "threads": []
     },
     {
      "m": "1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---",
@@ -2964,22 +2898,6 @@
      "threads": []
     },
     {
-     "m": "1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---",
-     "id": 10681,
-     "st": "open",
-     "tc": "Chaotic Fractal Type 1",
-     "old": "F04",
-     "set": "T64",
-     "set_size": 2,
-     "folder": "holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "model",
-     "tier": "",
-     "threads": []
-    },
-    {
      "m": "1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB",
      "id": 48788,
      "st": "cryptid",
@@ -3223,22 +3141,6 @@
      "dm": "",
      "route": "proof",
      "tier": "lemma",
-     "threads": []
-    },
-    {
-     "m": "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---",
-     "id": 9146,
-     "st": "open",
-     "tc": "Chaotic Fractal Type 1",
-     "old": "F04",
-     "set": "T64",
-     "set_size": 2,
-     "folder": "holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "model",
-     "tier": "",
      "threads": []
     },
     {
@@ -7137,22 +7039,6 @@
      "threads": []
     },
     {
-     "m": "1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD",
-     "id": 52486,
-     "st": "open",
-     "tc": "Unknown",
-     "old": "F11",
-     "set": "T165",
-     "set_size": 1,
-     "folder": "holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "model",
-     "tier": "",
-     "threads": []
-    },
-    {
      "m": "1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE",
      "id": 18358,
      "st": "open",
@@ -7647,6 +7533,12 @@
    "folder": "holdouts/1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---"
   },
   {
+   "m": "1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---",
+   "family": "R15",
+   "st": "outside",
+   "folder": "holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---"
+  },
+  {
    "m": "1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF",
    "family": "F07",
    "st": "outside",
@@ -7693,6 +7585,12 @@
    "family": "F02",
    "st": "outside",
    "folder": "holdouts/1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA"
+  },
+  {
+   "m": "1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD",
+   "family": "F11",
+   "st": "outside",
+   "folder": "holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD"
   },
   {
    "m": "1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---",
@@ -7761,6 +7659,12 @@
    "folder": "holdouts/1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE"
   },
   {
+   "m": "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---",
+   "family": "R15",
+   "st": "outside",
+   "folder": "holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---"
+  },
+  {
    "m": "1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---",
    "family": "R15",
    "st": "here",
@@ -7791,10 +7695,22 @@
    "folder": "holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC"
   },
   {
+   "m": "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---",
+   "family": "R02",
+   "st": "outside",
+   "folder": "holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---"
+  },
+  {
    "m": "1RB0RA_1RC0RD_1RD0LC_1LE1RA_---1LF_1RB0LC",
    "family": "F07",
    "st": "outside",
    "folder": "holdouts/1RB0RA_1RC0RD_1RD0LC_1LE1RA_---1LF_1RB0LC"
+  },
+  {
+   "m": "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---",
+   "family": "R02",
+   "st": "outside",
+   "folder": "holdouts/1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---"
   },
   {
    "m": "1RB0RC_1LC0RB_1LD0LD_1RA1LE_---0LF_1LB1LF",
@@ -7839,6 +7755,12 @@
    "folder": "holdouts/1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---"
   },
   {
+   "m": "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---",
+   "family": "R02",
+   "st": "outside",
+   "folder": "holdouts/1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---"
+  },
+  {
    "m": "1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---",
    "family": "R15",
    "st": "here",
@@ -7867,6 +7789,12 @@
    "family": "F02",
    "st": "outside",
    "folder": "holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB"
+  },
+  {
+   "m": "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---",
+   "family": "R02",
+   "st": "outside",
+   "folder": "holdouts/1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---"
   },
   {
    "m": "1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB",
@@ -8070,7 +7998,6 @@
   "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---": "R15",
   "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB": "F10",
   "1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA": "F11",
-  "1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---": "R15",
   "1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD": "F02",
   "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA": "F08",
   "1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA": "F08",
@@ -8138,7 +8065,6 @@
   "1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---": "F06",
   "1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---": "F10",
   "1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA": "F10",
-  "1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD": "F11",
   "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF": "R06",
   "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD": "R06",
   "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF": "R06",
@@ -8198,7 +8124,6 @@
   "1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF": "F11",
   "1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD": "F06",
   "1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB": "F07",
-  "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---": "R15",
   "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA": "R04",
   "1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD": "F10",
   "1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA": "R15",
@@ -8220,7 +8145,6 @@
   "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB": "F11",
   "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB": "F08",
   "1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---": "R13",
-  "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---": "R02",
   "1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC": "F08",
   "1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE": "F08",
   "1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA": "F10",
@@ -8228,7 +8152,6 @@
   "1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB": "F07",
   "1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB": "R15",
   "1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD": "R05",
-  "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---": "R02",
   "1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE": "F01",
   "1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC": "F08",
   "1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA": "F08",
@@ -8287,7 +8210,6 @@
   "1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB": "R15",
   "1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA": "R04",
   "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---": "R02",
-  "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---": "R02",
   "1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---": "F07",
   "1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF": "R05",
   "1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC": "F11",
@@ -8308,7 +8230,6 @@
   "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---": "R09",
   "1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD": "R11",
   "1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---": "F11",
-  "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---": "R02",
   "1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---": "F01",
   "1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---": "R07",
   "1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB": "R15",

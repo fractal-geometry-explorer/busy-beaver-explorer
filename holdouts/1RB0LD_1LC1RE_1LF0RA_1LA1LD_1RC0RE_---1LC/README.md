@@ -15,7 +15,8 @@ bbchallenge id 125234. One of the six-state holdouts whose halting from blank ta
 
 Open. Lean (kernel): halting configurations and bounded runs (`lean/Blank.lean`), the halt from `0 C> 0`
 (`halt_ctx`) and shift rules (`lean/Rules.lean`), the exact condition for a halt and the sweep rules (`lean/Sweep.lean`), 49 event rules
-for all sizes (`lean/Events.lean`), the borrow and carry rules of the two counters (`lean/Counter.lean`). C: no halt
+for all sizes (`lean/Events.lean`), the borrow and carry rules of the two counters (`lean/Counter.lean`),
+the three moves of the right half (`lean/TailMoves.lean`). C: no halt
 in 2·10^10 steps. Accelerated (`tools/py/bbtools/cjump.py`, trusted computation): no halt in 3.09·10^11 steps; with wider separators (`tools/py/bbtools/cjump_wide.py`, 27 minutes) no halt to about 1.98·10^17 steps (step count from a cost fit with one free coefficient, so approximate: at step 1.5·10^10 the tape equals a direct run's but the count is 2,784,360 too high).
 
 ## What it does
@@ -42,6 +43,25 @@ leave a 0 there instead. Changing one cell of the tape the overflow wave still h
 halts the machine in 11 of about 240 cases; inserting two cells never does. So, as for the partner
 `1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA`, halting looks like a parity question at the right end that the relayout
 residues do not enter; the defect accounting that would prove the parity is kept is still open.
+
+## Three moves on the right half (28 December 2026)
+
+Cut the run at the moments when the head stands in D on a cell to the left of everything it has just worked on. On its right there is a word x, and
+blank tape behind x. Then only the next one or two cells on the left matter:
+
+- `1`: the word becomes `1 x`;
+- `0 1` (the 0 is the further one): the word becomes `0 1 x`;
+- `0 0`: the head turns, runs into x from `1 1` and comes back. The word becomes `bounce x`, whatever stands further left.
+
+At step 12 the word is `0 1`. **Proved (Lean, kernel): if `bounce` gives a word for every word that these three moves make from `0 1`, the machine never halts**
+(`not_halts_of_tails`, `lean/TailMoves.lean`). This is the guess of the next section without any choice of good words, and it starts at step 12 instead of step 6,236.
+The converse is not claimed: a halt on such a word would only show that some left part leads to a halt.
+
+**Tested:** the three moves make 31,518,215 words of at most 34 cells (longer ones dropped), and none leads to a halt (`c/three_moves.cpp`, 24 seconds). The number of words grows by a factor of about
+1.7 per cell.
+
+**A warning for proofs.** The word `01011` is not safe on its own: 16 of these moves (with a, b, c for the three, in order: a b a a a b c c a c a b c c c c) lead from it to a halt. Many of the 31.5 million words end in
+`01011`, always behind a front that has protected them so far (the shortest is `1010101011`). So a closed set has to keep more than the last cells, and it is not clear how much.
 
 ## The last six cells decide (26 December 2026)
 
@@ -155,6 +175,7 @@ This is a bound. Whether the machine ever halts stays open.
 - Batch tools in `../1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/`: `./evcov M 3000000000 -134 E c/rules.txt 0 0 'C:<00'`.
 - `lean/rules.py` writes `lean/Rules.lean`; `lean/Sweep.lean` is written by hand.
 - `c/stretches.cpp`: which stretches are safe, and which occur (usage in the file).
+- `c/three_moves.cpp`: all words of the three moves up to a given length; `lean/TailMoves.lean`: the theorem about them, written by hand.
 - `c/late_halts.c`, `c/all_lefts.cpp`, `c/epoch_ends.cpp`: the tests of the six-word guess (usage in each file).
 
 ## Next steps

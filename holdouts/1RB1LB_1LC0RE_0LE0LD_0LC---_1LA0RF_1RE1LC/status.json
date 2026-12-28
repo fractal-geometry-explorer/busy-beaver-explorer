@@ -10,9 +10,10 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 24 December 2026.",
+ "asof": "Status as of 28 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The left side is a list of segments x<sup>n</sup> (x = 1110) separated by <code>1 0 11 0</code> and <code>00</code> markers. Lean proves fifteen shift rules, whose copies make up 99.6% of the steps of the run, and that the table is that of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- in a mirror; the cascade is only observed."
+  "<b>The question is open.</b> The left side is a list of segments x<sup>n</sup> (x = 1110) separated by <code>1 0 11 0</code> and <code>00</code> markers. Lean proves fifteen shift rules, whose copies make up 99.6% of the steps of the run, and that the table is that of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- in a mirror; the cascade is only observed.",
+  "<b>28 December 2026.</b> No halt in the first 10<sup>1020</sup> steps, proved in Lean with compiled evaluation. In the mirror the run repeats one round, proved for every length of its front, and a proved program works out 1,942 rounds at once."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -24,7 +25,7 @@
   "target": "unknown",
   "model": "Segments of 1110 with a walking 00 marker and a slow counter on the right; the cascade rule is not proved and the halting transition (D reading 1) is not located in it.",
   "proof": "No random model yet.",
-  "basis": "status claims 'The walking marker' (heuristic) and 'Does it halt from blank tape?'; no halt to 8.41*10^22 steps",
+  "basis": "status claims 'The walking marker' (heuristic) and 'Does it halt from blank tape?'; no halt in 10^1020 steps",
   "confidence": "low"
  },
  "claims": [
@@ -42,15 +43,15 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>7</sup> steps",
-   "text": "The same run, evaluated by compiled code.",
-   "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+   "title": "No halt in the first 10<sup>1020</sup> steps",
+   "text": "In the mirror (the partner's table from state D) the run is at <code>0<sup>&infin;</sup> (1110)<sup>k</sup> 1101 B&gt; 001110 W</code> with k = 72 after 233,971 steps. One round leads from k to k + 2, whatever the length and whatever gates stand in W. The partner's program works out 1,942 rounds in one pass over the tape; it is proved right by the kernel and evaluated by compiled code.",
+   "where": "<code>H149506.no_halt_far</code>, <code>lean/NestFarD.lean</code>, <code>lean/RoundD.lean</code>, <code>lean/FrontD.lean</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---, checked by its <code>lean/check_far_d.sh</code>"
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>44</sup> steps",
-   "text": "A run that keeps the lengths of long runs of equal blocks as unknowns. What the head does between two visits of the same place is worked out once, for all lengths that meet its conditions, and used again whenever they are met; a pattern that only changes the lengths by fixed amounts is taken as many times as it fits in one step. Blocks of 8 cells. Every such rule carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/SymFact.lean</code>, <code>tools/lean/TM/SymRun.lean</code>"
+   "title": "No halt in the first 10<sup>7</sup> steps",
+   "text": "The same run, evaluated by compiled code.",
+   "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
    "level": "trusted",
@@ -146,11 +147,17 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC/lean/check.sh",
+  "holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/lean/check_far_d.sh      # 10^1020 steps, seconds",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC 1000000000"
  ],
  "explainer": {
   "lede": "Nobody knows. The tape is a list of long segments of one 4-cell word. A marker walks through one segment, carrying words across, then jumps back to the start, while a counter at the right grows by one cell every time the run gets 1.5 times older.",
   "facts": [
+   {
+    "level": "native",
+    "value": "10<sup>1020</sup> steps",
+    "text": "No halt, proved in Lean by a program that works out 1,942 rounds of the run at once."
+   },
    {
     "level": "trusted",
     "value": "8.41&middot;10<sup>22</sup> steps",
@@ -254,7 +261,7 @@
    }
   ]
  },
- "summary": "Segments of the word 1110 with markers between them; a 00 marker walks through a segment, moving words from one side to the other, and restarts at the far left when done, while a counter right of the start gains a cell each time the run is 1.5 times older; macro rule not proved. Accelerated run: no halt in 8.41e22 steps.",
+ "summary": "Segments of the word 1110 with markers between them; a 00 marker walks through a segment, moving words from one side to the other, and restarts at the far left when done, while a counter right of the start gains a cell each time the run is 1.5 times older; macro rule not proved. No halt in 10^1020 steps (Lean, compiled evaluation): in the mirror the run repeats one round, proved for every length of its front.",
  "family": "segment cascade with a walking marker + counter (unresolved)",
  "decision": "open"
 }
