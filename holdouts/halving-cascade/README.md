@@ -633,8 +633,38 @@ signal" is true only for the rhythm of three, not for the order of the threes. A
 **What a proof would still need.** (1) That slips stop reaching the place where several walls stand together, for all time; by the law above this needs a statement about how irregular places meet, not about one of them. (2) That threes in any
 order do no harm there, for more than two walls. Both are open, and the numbers in section 15 do not decide (1).
 
+## 17. No halt within 10^15 to 10^17 steps, in Lean (28 December 2026)
+
+The program of section 15, with a proof. A head comes to a cut of the tape in state `b` or `a` and goes back over it in state `f`; so the tape right of the cut answers a word of letters, whatever stands left of it (`Seq` in
+`lean/Letters.lean`). Three facts about such words carry everything:
+
+* Four cells of ground `0101` hand every letter on unchanged, in 8 steps (`ans_ground`).
+* What one piece of tape hands on is the word that the next piece reads (`mids_ok` in `lean/FarEnd.lean`), so the pieces are run one after the other, each through the whole word.
+* What a group of walls does with eight letters depends only on the group, as long as it has 2 to 4 fours of ground at each side (`few` in `lean/Row.lean`). It is worked out once by running the machine, and remembered
+  together with its proof. After that it costs one look at a table.
+
+The tape is a left end, a row of groups with ground between them, and a far end that is stored as repeated words (`lean/Play.lean`). When groups come so close that the ground between them runs out they are joined, and a group with much ground
+inside is cut. `play_ok` says: if `play` counts `N` steps, the machine makes `N` steps from blank tape without halting. It asks only for the six moves on ground (`OnGround`), so one proof serves all the tables.
+
+One table does not fit at once: `1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC` turns at a wall into state C instead of E, and C makes a detour of two steps on a 0. `lean/Detour.lean` proves that the machine without the detour, with
+`F1 -> 0LE`, makes no more steps (`of_short`, kernel only). So this machine is one with the core and an ordinary table, just slowed down.
+
+Evaluated from blank tape with `native_decide` (`lean/Walls1.lean` to `Walls9.lean`, `lean/check_walls.sh`, 13 to 85 minutes each on one processor):
+
+| machine | does not halt within | before |
+|---|---|---|
+| `1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC` | 10^17 steps | 10^15 |
+| `1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---` | 10^17 steps | 10^15 |
+| `1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA` | 10^15 steps | 10^14 |
+| `1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC` | 3·10^15 steps | 10^15 |
+| the other five | 10^16 steps | 10^15 |
+
+The time depends on how often groups of walls come close to each other, and differs much from machine to machine. The bounds rest on Lean's compiler besides the kernel; that the program is exact is proved by the kernel alone.
+The unproved runs of section 15 go further.
+
 ## Files
 
+* `lean/Letters.lean`, `lean/FarEnd.lean`, `lean/Row.lean`, `lean/Play.lean`, `lean/WallNine.lean`, `lean/Detour.lean`, `lean/Walls1.lean` to `Walls9.lean`, `lean/check_walls.sh`, `py/walls.py`: section 17.
 * `lean/Charge.lean`, `py/charge.py`, `c/oneslip.cpp`, `c/front.cpp` (`slips`): section 16.
 * `c/front.cpp`, `lean/Tidy.lean`, `lean/TidyNine.lean`, `py/tidy.py`, `pages/holdouts/halving-cascade/tidy-signal.html`: section 15.
 * `lean/Leaps.lean`, `lean/Edges.lean`, `lean/Leapt1.lean` to `Leapt9.lean`, `lean/check_leapt.sh`, `py/leaps.py`: section 14.

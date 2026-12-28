@@ -204,9 +204,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>15</sup> steps (Lean)</h3>
-        <p>The run is followed from defect to defect: the ground between two defects is crossed in one move, and at each defect a proved rule is applied. Lean's kernel proves that the program follows the machine and never counts more steps than it makes; its value from blank tape is computed by compiled code.</p>
-        <p class="where"><code>H5380_runs</code>, <code>holdouts/halving-cascade/lean/Leapt1.lean</code>; <code>Leaps.lean</code>, section 14 of the README there</p>
+        <h3>No halt in the first 10<sup>17</sup> steps (Lean)</h3>
+        <p>The run is followed wall by wall: each group of walls on the tape reads the arrivals of up to millions of sweeps as one word and hands a word on to the next group, and what a group does with eight letters is worked out once and remembered with its proof. Lean's kernel proves that the program follows the machine and never counts more steps than it makes; its value from blank tape is computed by compiled code. A second program, which goes from defect to defect, gives 10<sup>15</sup> steps.</p>
+        <p class="where"><code>H5380_runs</code>, <code>holdouts/halving-cascade/lean/Walls1.lean</code>; <code>Play.lean</code>, section 17 of the README there; the second program: <code>Leapt1.lean</code>, section 14</p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
