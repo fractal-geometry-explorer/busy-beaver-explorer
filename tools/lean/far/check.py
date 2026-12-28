@@ -7,7 +7,8 @@ Each theorem is checked exactly as it stands in Runs.lean, after the lines above
 (machine, cells in a block or "tree B CAP" or "sym K MIRRORED ROUNDS" or "flat SIZE", exponent, seconds, ok); a theorem that is already there with "ok" is skipped unless --redo is given.
 A theorem with no_halt_sym can need up to 8 GB of memory; use --jobs 2 for those on a machine with 16 GB.
 `--runs Chunks.lean` does the same for the runs on chunks of 16 cells (no_halt_chunk) and writes chunks.csv; they take 5 to 20 minutes each, so give
---limit 3000 and --jobs 2 or 3.
+--limit 3000 and --jobs 2 or 3. `--runs SharedRuns.lean` is for the runs that remember every crossing (no_halt_shared K, "shared K" in shared.csv);
+they take 4 to 52 minutes each and about 2 GB of memory.
 Lean can also check Runs.lean in one go (tools/lean/check_native.sh tools/lean/far Far.lean Runs.lean), one theorem after the other.
 """
 import argparse, csv, os, re, shutil, subprocess, sys, tempfile, time
@@ -15,8 +16,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "results.csv")
-# "no_halt K", "no_halt_tree B CAP", "no_halt_sym K MIRRORED ROUNDS", "no_halt_flat SIZE" or "no_halt_chunk"
-THM = re.compile(r'^theorem «(.+?)» : NoHalt "\1" (\d+) := no_halt( \d+|_tree \d+ \d+|_sym \d+ (?:true|false) \d+|_flat \d+|_chunk) \(by native_decide\)$', re.M)
+# "no_halt K", "no_halt_tree B CAP", "no_halt_sym K MIRRORED ROUNDS", "no_halt_flat SIZE" "no_halt_chunk" or "no_halt_shared K"
+THM = re.compile(r'^theorem «(.+?)» : NoHalt "\1" (\d+) := no_halt( \d+|_tree \d+ \d+|_sym \d+ (?:true|false) \d+|_flat \d+|_chunk|_shared \d+) \(by native_decide\)$', re.M)
 
 
 def read_results():
@@ -44,6 +45,8 @@ def main():
     global OUT
     if a.runs == "Chunks.lean":
         OUT = os.path.join(HERE, "chunks.csv")
+    if a.runs == "SharedRuns.lean":
+        OUT = os.path.join(HERE, "shared.csv")
     text = open(os.path.join(HERE, a.runs)).read()
     head = text[:text.index("\ntheorem ")]
     todo = [(m.group(0), m.group(1), m.group(3).lstrip("_ "), m.group(2)) for m in THM.finditer(text)]

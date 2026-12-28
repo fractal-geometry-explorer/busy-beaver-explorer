@@ -86,6 +86,7 @@ if (cd "$DIR" && grep -q "^import TM.ClimbRun" $MODS); then cc "$HERE" TM/SameTa
 if (cd "$DIR" && grep -q "^import TM.SymRun" $MODS); then cc "$HERE" TM/SymFact.lean TM_SymFact; cc "$HERE" TM/SymRun.lean TM_SymRun; fi
 if (cd "$DIR" && grep -q "^import TM.PassWord" $MODS); then cc "$HERE" TM/PassWord.lean TM_PassWord; fi
 if (cd "$DIR" && grep -q "^import TM.BlockTable" $MODS); then cc "$HERE" TM/Memo.lean TM_Memo; cc "$HERE" TM/BlockTable.lean TM_BlockTable; fi
+if (cd "$DIR" && grep -q "^import TM.SharedTape" $MODS); then for f in Memo BlockTable SharedTape; do cc "$HERE" "TM/$f.lean" "TM_$f"; done; fi
 for f in $MODS; do m="${f%.lean}"; cc "$DIR" "$f" "M_${m//\//_}"; done
 if (cd "$DIR" && grep -q "^import TM.PlaneWalk" $MODS); then cc "$HERE" TM/PlaneWalk.lean TM_PlaneWalk; fi
 if (cd "$DIR" && grep -q "^import TM.FuelRun" $MODS); then cc "$HERE" TM/PairBlocks.lean TM_PairBlocks; cc "$HERE" TM/FuelRun.lean TM_FuelRun; fi

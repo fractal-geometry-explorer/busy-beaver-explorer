@@ -229,6 +229,9 @@ build "$HERE" TM/ChunkRun.lean
 # TM.WordRuns (a tape as a list of repeated words) is imported directly too.
 echo "== tools/lean/TM/WordRuns.lean"
 build "$HERE" TM/WordRuns.lean
+# TM.SharedTape (a run on shared trees of blocks that remembers every crossing) is imported directly too.
+echo "== tools/lean/TM/SharedTape.lean"
+build "$HERE" TM/SharedTape.lean
 # TM.DfaPairExit (the same with exits: a halt comes only after an exit) is imported directly too.
 echo "== tools/lean/TM/DfaPairExit.lean"
 build "$HERE" TM/DfaPairExit.lean

@@ -169,6 +169,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>12</sup> steps</h3>
+        <p>A run that remembers every crossing. The tape is cut into blocks of 15 cells, and the blocks are joined in pairs, pairs of pairs and so on; equal stretches are stored once. When the head meets a stretch again in the same state, what happens there is looked up, so tape that hardly changes costs almost nothing. The theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>tools/lean/far/SharedRuns.lean</code>, <code>tools/lean/TM/SharedTape.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>10</sup> steps, from all four starts</h3>
         <p>The trip game with proved step counts is played for 4&middot;10<sup>9</sup> rules from each of the starts A, B, C and E by compiled code: at least 10<sup>10</sup> machine steps without a halt each time. The one event that must come before a stop of the game does not come in these rules.</p>
         <p class="where"><code>longA</code>, <code>longB</code>, <code>longC</code>, <code>longE</code>, <code>lean/Count.lean</code>, checked by <code>lean/check_big.sh</code></p>

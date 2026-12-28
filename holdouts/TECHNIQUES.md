@@ -174,6 +174,8 @@ The proofs that closed this month all started from a rule statement short enough
   one line each: add a line, run `check.py`, then `inject.py`.
   `TM/Memo.lean` is the one for counters inside counters: it remembers what the head does in each part of a short tape
   (10^100 to 10^800 steps in half a minute where it suits; useless when the tape keeps growing without repeating).
+  `TM/SharedTape.lean` is the one for a long tape that the head passes over many times and hardly changes: stretches of tape are
+  stored once and every crossing is remembered (10^12 to 10^16 steps on 13 open machines; try `tools/c/sharedtape.cpp` for 20 seconds first). Its runs are in `tools/lean/far/SharedRuns.lean`.
 - **Kernel only when it is cheap, `native_decide` when it is not, and say which.** Split big `decide +kernel` goals into
   chunks. Use the shared build cache (`/mnt/project-files/notes/lean-cache.md`), and run `LEAN_CACHE=off` once before
   queuing a patch.
