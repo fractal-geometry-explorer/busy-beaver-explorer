@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "bound",
+ "title": "One more machine of the two-counter family followed far in Lean: no halt in 10^200,000,000 steps",
+ "text": "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE--- differs from 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB--- only in what happens when the head passes a gap of three 0s: the gap stays and is passed again and again, until the right counter has no more digits. All these passes together have a simple effect, proved in Lean, so its run is a map on two numbers as well. No halt in the first 10^200,000,000 steps from blank tape; before it was 10^3,913. It stays open.",
+ "rests": "Lean with native_decide (far_queue_native); the map by the kernel",
+ "machines": [
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---"
+ ]
+}
