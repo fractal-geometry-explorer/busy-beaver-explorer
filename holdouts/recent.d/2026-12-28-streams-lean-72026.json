@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "lean",
+ "title": "The groups get stuck only when an r gets past them",
+ "text": "For 1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF the closure that rules out the letters the group rule leaves out is now in Lean: ghost histories of the last three letters at every boundary, with tables checked by the kernel and kept by every round. A halt from blank tape needs the long unit to be used up or an r to get past all groups. The machine stays open.",
+ "rests": "Lean (kernel only)",
+ "machines": [
+  "1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF"
+ ]
+}
