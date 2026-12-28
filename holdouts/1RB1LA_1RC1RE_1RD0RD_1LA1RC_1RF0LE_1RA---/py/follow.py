@@ -333,9 +333,11 @@ def segs(L):
     def close():
         nonlocal cur,marks
         s=cur; ms=[]; 
-        for (e,p,E) in marks:
-            j=e
-            while j<len(s) and s[j]==s[j-p]: j+=1
+        for n,(e,p,E) in enumerate(marks):
+            j=e; end=len(s)
+            # not over the next repeat: only a few of its copies stand in s
+            if n+1<len(marks) and p>m0(marks[n+1][1])*marks[n+1][1]: end=max(e,marks[n+1][0]-(m0(marks[n+1][1])-1)*marks[n+1][1])
+            while j<end and s[j]==s[j-p]: j+=1
             ms.append((j,p,None,0,E))
         # two runs that turn out to be one
         one={}

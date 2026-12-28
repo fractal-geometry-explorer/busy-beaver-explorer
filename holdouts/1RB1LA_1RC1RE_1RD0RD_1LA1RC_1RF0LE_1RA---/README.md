@@ -775,6 +775,19 @@ The real blocks are long enough at all 16 gaps (computed). Digit number j of the
 
 As at the other gaps, the string is taken as it is after the first packet of the gap has gone over it.
 
+**Later gaps of the real run** (computed, 28 December 2026). `py/after/after.py` used to stand still at a gap of 5.3 * 10^34 cells. There a loop of nine rounds with 171 packets takes 171 copies of a word of 38 cells from a run of about 6 * 10^31 copies. The program now also jumps over loops in which the counts inside the last string change. It passes this loop in seconds. It is slow again in the next loop, where the word has 342 cells, so the run is not followed beyond this gap.
+
+At seven of the gaps on the way, the last string in front of the gap has a run of ones or of a word `01` in it or behind it:
+
+| gap (cells) | what a packet does with the run |
+|---|---|
+| 7.8 * 10^23 | erases it (`erased_gap`, proved) |
+| 1.3 * 10^31 | hits it but does not erase it; open |
+| 3.3 * 10^33 | hits it but does not erase it. Six packets take seven words `10` from it (`long_strings.lean`), so the 8.3 * 10^32 cells are used up after about 43% of the gap; what comes then is open |
+| 2.0 * 10^29, 2.1 * 10^32, 1.3 * 10^34, 2.1 * 10^35 | open |
+
+No halt was seen. The new jump was compared with plain rounds of the same program (18 rounds, the same tape), and three small rows run by jumps give the same tape as cell by cell.
+
 *Other gaps.* At a later gap of about 10^35 cells the row has 369 blocks outside the strings with stocks. They show 64 kinds of digits (a marker and the inert strings behind it), and one block has a string of another form. `cellOf` in `py/after/hand_levels.lean` finds certificates for 63 of the 64 kinds (computed, not kept). Every gap has its own counter, so there is no finite list for all of them.
 
 **Correction (28 December 2026).** An earlier version of this section took the counter `midC` of `lean/Shield.lean` as the one behind the string. It stands between the first and the second new stock, so it is not next to a gap once the second stock is there.
