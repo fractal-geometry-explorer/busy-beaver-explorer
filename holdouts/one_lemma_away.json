@@ -908,19 +908,6 @@
   },
   {
    "tier": "lemma",
-   "title": "The block of the bit-rewriting system never runs out",
-   "lead": [],
-   "machines": [
-    "1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC"
-   ],
-   "condition": "Every round end after step 3,313 has the block word 0011 (cells 01011111) at the right end of the tape.",
-   "proved": "halts_block_empty (lean/LeftEnd.lean, kernel, 26 December): if the machine halts from blank tape, some round end after step 3,313 lacks that word. The second event of the earlier entry, the head walking back to the start-up word, is proved harmless.",
-   "odds": "S",
-   "evidence": "Over 3·10^8 rounds the block grows by 0.29 words a round to 87 million words, never loses more than 3 words in a row, and is never more than 4 words below its best.",
-   "note": "26 December: a bound on the fall of 4 words for every region, the plan of 23 December, is false. A region of 184 pairs makes the block fall 5 rounds in a row, and Lean has a tape with the right left end and a block of 4 words that halts. 27 December: tape written by the machine itself is no escape. Started from a random tape it lost four in a row after 2.6 million rounds (once in 6.3·10^8 rounds), so long falls look very rare, not impossible, and no property shared by all such tapes limits a fall to 3 in a row."
-  },
-  {
-   "tier": "lemma",
    "title": "The head never meets the dangerous block in the bouncing phase",
    "lead": [],
    "machines": [

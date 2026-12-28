@@ -1,8 +1,8 @@
 # 1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC
 
-bbchallenge id 151599. One of the six-state holdouts whose halting from blank tape is open. (group G07).
+bbchallenge id 151599. One of the six-state holdouts (group G07). It never halts (28 December 2026, Coq).
 Family: **two-symbol-pair rewriting system (three states D, E, B on bits) driven by a zig-zag over a block**.
-Decision: **open** (it halts only if the block runs out, Lean; no halt in 3·10^8 rounds).
+Decision: **never halts** (Coq, `coq/Repeat151599.v`, no axioms; the repeat was found by BGGBacioiuC).
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -12,6 +12,37 @@ Decision: **open** (it halts only if the block runs out, Lean; no halt in 3·10^
 | D | 1RA | 1LD |
 | E | 1RA | 0RF |
 | F | 1RE | 0LC |
+
+## It never halts: the end of the region repeats (28 December 2026)
+
+BGGBacioiuC found ([bb6-151599-returns](https://github.com/BGGBacioiuC/bb6-151599-returns)) that the rounds become
+periodic. From about round 9,990,000 on, the end of the region comes back every **13,969,659 rounds**, with
+**4,066,556 more block words** each time. One period reads only a few hundred pairs into the region it starts with, so
+it runs again in the same way, for ever, and the block never runs out.
+
+- **Coq** ([`coq/`](coq/README.md)): `nonhalt : ~ halts tm c0` on busycoq's definitions, no axioms, the long
+  computations included. 19 minutes.
+- **Our own round program** (`region/cycle.c`, trusted, written before from other rules) finds the same period and the
+  same gain: from round 10,001,000 the last 12,285 pairs agree one period later and the period reads 906 pairs deep.
+- Their two C programs give their published output here, and their Lean theorem (the induction, with the two
+  computations as hypotheses) compiles and passes leanchecker.
+
+**What this file had wrong.** The sections below call the open condition "the shape of the probabilistic cryptids ...
+with no known method of proof". They miss a simple argument. A round reads only near the end of the region, and the
+region grows. So there are moments after which nothing below the last few hundred pairs is ever read again. Everything
+after such a moment is fixed by those few pairs, and when the same pairs come back at a later such moment the run
+repeats. Such moments kept coming here (in 10 million rounds the visible end was at its shortest 129 pairs), so a
+repeat was to be expected, only after a long time. The same search can be made for any machine whose rounds read
+only near the end of a growing word, with the rest of the state being counters that only have to stay large enough.
+
+```sh
+cd holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC
+gcc -O2 -o /tmp/psim c/psim.c && /tmp/psim 1000 1 /tmp/L1e3.txt > /dev/null
+gcc -O2 -o /tmp/cycle region/cycle.c && /tmp/cycle /tmp/L1e3.txt 10000000 13969659     # 90 seconds
+sh coq/build.sh /path/to/busycoq                                                        # 19 minutes
+```
+
+The rest of this file was written while the question was open.
 
 ## What it does
 
@@ -87,7 +118,7 @@ there is, so far, only a statistical fact.
 
 ## Status
 
-Open.
+Decided: it never halts (first section). What follows is the state before that.
 
 - **Kernel:** `step_none_iff`, `blank_runs_kernel` (`lean/Blank.lean`); `sweep_left`, `sweep_right`
   (`lean/Rules.lean`, from `py/rules.py`); the 41 macro moves of the pair machine for every tape (`lean/Pairs.lean`,

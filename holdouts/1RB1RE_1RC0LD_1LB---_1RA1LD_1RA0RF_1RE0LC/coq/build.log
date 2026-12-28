@@ -1,0 +1,3 @@
+coqc -Q . BusyCoq -Q ./BigInt BigInt Repeat151599.v   (Coq 8.20.1, busycoq BB6 branch at 9400a31, 28 December 2026)
+Closed under the global context
+exit 0 after 1134 s
