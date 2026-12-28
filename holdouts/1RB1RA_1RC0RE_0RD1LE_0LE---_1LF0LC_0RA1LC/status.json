@@ -48,9 +48,15 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>15</sup> steps",
-   "text": "A run that remembers every crossing. The tape is cut into blocks of 15 cells, and the blocks are joined in pairs, pairs of pairs and so on; equal stretches are stored once. When the head meets a stretch again in the same state, what happens there is looked up, so tape that hardly changes costs almost nothing. The theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/SharedRuns.lean</code>, <code>tools/lean/TM/SharedTape.lean</code>"
+   "title": "No halt in the first 10<sup>100</sup> steps",
+   "text": "A program that takes exponentially many trips of the head at once (next claim). It stores the tape as a few fronts with words between them, and the words as powers with exponents of any size. Lean proves that the trips the program counts are trips of the machine, for every input. Evaluated by compiled code. It says nothing about later steps.",
+   "where": "<code>holdouts/1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC/lean/LongFronts.lean</code> (<code>lean/check_long.sh</code>, about 4 minutes), <code>lean/Fronts.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Every trip shifts the word by one place",
+   "text": "Between its fronts the tape is a word over X = <code>101110</code> and W = <code>1011110</code>. A trip that enters such a word in state B comes back in state F and hands over the first symbol of the word; the word takes in, at its far end, the symbol that the tape behind it hands over. So any number of trips through a word, however long it is, is a shift. A front is a finite machine: for each trip it uses up symbols on its right and adds symbols on its left, and some of the trips go on to the next front. Facts of this kind can be joined and repeated any number of times. All this is proved for every word, every number of trips and every tape behind it.",
+   "where": "<code>trips_word</code>, <code>Loc.seq</code>, <code>Loc.powA</code>, <code>Loc.join</code>, <code>holdouts/1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC/lean/Words.lean</code>"
   },
   {
    "level": "trusted",
@@ -179,7 +185,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>15</sup> steps",
+    "value": "10<sup>100</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
    },
    {

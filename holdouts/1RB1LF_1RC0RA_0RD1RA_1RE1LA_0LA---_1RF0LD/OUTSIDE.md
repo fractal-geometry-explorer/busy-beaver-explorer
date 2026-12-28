@@ -138,4 +138,4 @@ Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
 ## Used here
 
 - No runnable outside map, so no simulation here uses one.
-- Deepest run in our ledger: 10^2,000 steps (native).
+- Deepest run in our ledger: 10^20,000 steps (native).
