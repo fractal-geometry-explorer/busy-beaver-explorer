@@ -128,7 +128,8 @@ is turned into gaps in one go. The method is explained in the [README](../1RB0RA
 busycoq's `SOC5255Group.v` proves the four machines of table T20, which has this table's first rows. The two tables differ only in D0
 and E1, and those fire only at phase ends, where they act differently (in pairs on T20, one D0 and a run of E1 here). Started from this
 run's tapes, the T20 table gives a different next tape or halts in 17 of 39 cases. So the upstream proof does not apply as it is; only the
-shape of its invariant (a height that must not fall too far) matches the weight sum of the section above. Details:
+shape of its invariant (a height that must not fall too far) matches the weight sum of the section above. In Coq, 10 of upstream's 14 local rules hold for this table as they are (all those for the digits); the three for
+the separator and the left-end rule fail. Details:
 [`R02-clock-word`](../R02-clock-word/README.md#is-the-t45-round-the-round-of-busycoqs-soc5255groupv-28-december-2026).
 
 <!-- related machines: written by holdouts/related.py -->
