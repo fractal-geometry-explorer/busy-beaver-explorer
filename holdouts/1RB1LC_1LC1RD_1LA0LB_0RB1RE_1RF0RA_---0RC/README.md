@@ -58,8 +58,8 @@ The same orbit is checked in Coq in this repository's busycoq pull request 120
 `native_compute`, so the proof trusts Coq's native compiler as well as its kernel. Until it is merged the halt is
 not an upstream decision.
 
-A shorter version meant to replace it (24 December 2026, 18 files and 809 lines instead of 414 files and 3,566 lines) is
-on branch `claude/project-thread-1yiyi6` of fractal-geometry-explorer/busycoq, same folder. `Orbit.v` has the checker,
+A shorter version meant to replace it, 18 files and 809 lines instead of 414 files and 3,566 lines, is pull request 163
+(https://github.com/ccz181078/busycoq/pull/163, opened 28 December 2026, not merged), same folder. `Orbit.v` has the checker,
 its soundness and the 401 checkpoints (copied to `c/coq_checkpoints.txt`; the 81 that `c/abseg_log.txt` also has agree);
 `S00.v` to `S15.v` check 25 segments each; `Halt.v` proves the rules on the tape and concludes. The checker and the 400
 segments are the same as in pull request 120 (compared in Coq). `Orbit.v` compiles, and `Halt.v` compiles with the
