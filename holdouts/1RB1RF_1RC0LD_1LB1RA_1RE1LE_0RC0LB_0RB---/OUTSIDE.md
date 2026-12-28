@@ -19,4 +19,4 @@ Collected by `tools/outside/folders.py` on 25 December 2026. These are other peo
 ## Used here
 
 - No runnable outside map, so no simulation here uses one.
-- Deepest run in our ledger: 10^112,457 steps (trusted).
+- Deepest run in our ledger: 10^100,000,000 steps (native).
