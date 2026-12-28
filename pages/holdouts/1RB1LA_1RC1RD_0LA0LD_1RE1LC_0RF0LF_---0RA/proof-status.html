@@ -155,9 +155,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>12</sup> steps</h3>
-        <p>A run on chunks of 16 cells, each crossed by one look at a table of what the head does in every possible chunk. Lean makes the table itself by following the machine cell by cell, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Chunks.lean</code>, <code>tools/lean/TM/ChunkRun.lean</code></p>
+        <h3>No halt in the first 10<sup>14</sup> steps</h3>
+        <p>A run that remembers every crossing. The tape is cut into blocks of 15 cells, and the blocks are joined in pairs, pairs of pairs and so on; equal stretches are stored once. When the head meets a stretch again in the same state, what happens there is looked up, so tape that hardly changes costs almost nothing. The theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>tools/lean/far/SharedRuns.lean</code>, <code>tools/lean/TM/SharedTape.lean</code></p>
       </div>
       <div class="card">
         <h3>A halt needs the regular right part to run out first</h3>

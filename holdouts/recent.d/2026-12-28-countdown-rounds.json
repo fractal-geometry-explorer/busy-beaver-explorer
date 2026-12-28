@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "bound",
+ "title": "10^82 steps without a halt, into the countdown of a block of 5.8·10^19 words",
+ "text": "1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE makes 10^82 steps without halting; Lean had 6.98·10^40 before. The counter that was proved to its end is followed by a slower one, which Lean now also follows to its end, and then by a countdown of the whole block, of which twelve rounds are proved. The tape is cut at a cell where the crossings repeat for up to 2^274 visits, and each side is followed alone. The method is proved for any machine. 1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC halts exactly when this machine does. Both stay open.",
+ "rests": "Lean with native_decide (no_halt in lean/Far.lean)",
+ "machines": [
+  "1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE",
+  "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC"
+ ]
+}

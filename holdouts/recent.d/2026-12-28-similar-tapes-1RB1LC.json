@@ -2,10 +2,18 @@
  "date": "2026-12-28",
  "prs": [],
  "kind": "search",
- "title": "An open two-counter machine: a halt comes early or not at all",
- "text": "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB had no estimate of how likely a halt is. About 3,150 similar tapes were followed for up to 2^300 or 2^400 steps: 40 halt, all within 2^17 steps, and none later. So it probably never halts, but this is not a proof. The program used works for any machine; a small repair lets it finish most tapes.",
+ "title": "Nine open machines: damaged tapes halt early, not late",
+ "text": "Tapes of nine open machines were damaged in one to three cells and followed for up to 2^200 steps, 3,240 tapes in all. 520 halt, but none long after the damage. For 1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB the last halts come after about 2^8 times the steps made before the damage. So these machines probably never halt, but this is not a proof.",
  "rests": "computed",
  "machines": [
-  "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB"
+  "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB",
+  "1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---",
+  "1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---",
+  "1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD",
+  "1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF",
+  "1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---",
+  "1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---",
+  "1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---",
+  "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---"
  ]
 }

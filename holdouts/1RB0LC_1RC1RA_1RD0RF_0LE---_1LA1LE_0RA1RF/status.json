@@ -48,6 +48,12 @@
   },
   {
    "level": "native",
+   "title": "No halt in the first 10<sup>16</sup> steps",
+   "text": "A run that remembers every crossing. The tape is cut into blocks of 15 cells, and the blocks are joined in pairs, pairs of pairs and so on; equal stretches are stored once. When the head meets a stretch again in the same state, what happens there is looked up, so tape that hardly changes costs almost nothing. The theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
+   "where": "<code>tools/lean/far/SharedRuns.lean</code>, <code>tools/lean/TM/SharedTape.lean</code>"
+  },
+  {
+   "level": "native",
    "tag": "LEANRUN",
    "title": "No halt in the first 2&middot;10<sup>14</sup> steps (checked accelerated simulator)",
    "text": "The accelerated simulator rsim (<code>c/rsim_fast.cpp</code> of the T3 sibling) rebuilt in Lean so that every move is proved (<code>tools/lean/TM/RSim.lean</code>): runs of a word with a count, crossing rules learned at run time and each checked by a run of the machine before it is used, and rsim's sample-level jumps, each checked by running one period symbolically with the counts as linear forms in two variables (a period that takes the family <code>T(0, J)</code> to <code>T(1, J &minus; 1)</code> takes it to <code>T(J, 0)</code>, with the step count in closed form). Rule learning, compression, the canonical form and the jump detection are unverified heuristics; their outputs are checked or carry proofs, so the theorem is <code>run_ok</code>: if the run reaches N steps, the machine makes N steps from blank tape. Evaluated by compiled code (<code>native_decide</code>): 10<sup>8</sup> steps in <code>lean/RSimBound.lean</code> (part of <code>check.sh</code>, under a minute) and 2&middot;10<sup>14</sup> in <code>lean/RSimLong.lean</code> (<code>check_big.sh</code>, about 2 minutes with the compiled code loaded by <code>tools/lean/check_native.sh</code>).",
@@ -144,7 +150,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>7</sup> steps",
+    "value": "10<sup>16</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
    },
    {

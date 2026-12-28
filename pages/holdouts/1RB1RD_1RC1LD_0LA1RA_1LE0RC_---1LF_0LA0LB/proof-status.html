@@ -217,6 +217,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/short_rules.cpp</code> (<code>./short_rules lists 2 106</code>)</p>
       </div>
       <div class="card">
+        <h3>Away from the left end, the step before a halt was never seen</h3>
+        <p>By the short rules, a halt away from the left end needs the word 0010 1111 just left of the head at an anchor: a double zero right after an older one. In one visit from each of 312,790,472 random lists of up to 61 blocks, 219,297,102 double zeros appeared away from the left end and none stood after an older one. Only the five known lists halted, all at the left end. That the word needs this step is argued by hand; that it never appears is a count, not a proof.</p>
+        <p class="where"><code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/double_zeros.cpp</code>, README section "What a halt away from the left end needs"</p>
+      </div>
+      <div class="card">
         <h3>A class of tapes that a round trip keeps, and no halt seen from inside it</h3>
         <p>At the visits to the left end (head in C on a 0, blanks to its left) the tape is a list of blocks of 1s separated by single 0s. In this run and in the run of the twin 1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA (whose state names are used here), from step 37 to step 10<sup>9</sup>, all blocks but the last have odd length and all inner ones are at least 5 long. All 81,224 small lists of this kind return to the class after a round trip (one trivial exception, a single block of 14) or halt during it; among 400,000 random ones followed for 30 round trips, every halt came in the first or second. If the lists that survive two round trips are closed under the round trip, neither machine halts. This is a conjecture supported by tests, not a proof.</p>
         <p class="where"><code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/visit_class.cpp</code></p>
@@ -239,6 +244,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The tails are not a few families with a free count, and a pushdown closure of the tape language (one half summarised, the other an exact stack) either reports halts the real run does not have or runs out of memory. A proof needs a regular description of all tails that is closed under the round map.</p>
         <p class="where"><code>c/pds.cpp</code>, README</p>
       </div>
+      <div class="card">
+        <h3>After a double zero the machine never got into danger</h3>
+        <p>What follows a double zero depends only on the tape to its right, until the head is back. In 77 million such stretches with random right sides, and in all 2.8 million with at most 72 cells and a first run of 5 or 7, none led towards a halt. If this holds for every right side, and the next run at a new double zero is never a single 1 (never seen either), a halt can only happen at the left end. Tests, not a proof.</p>
+        <p class="where"><code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/calls.cpp</code>, <code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/README.md</code>, "Double zeros as walls"</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
@@ -257,7 +267,8 @@ gcc -O2 -o events holdouts/1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB/c/events.c 
 holdouts/1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB/lean/check_big.sh
 g++ -O2 -o lists holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/lists.cpp &amp;&amp; ./lists 72
 g++ -O2 -march=native -o phases holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/phases.cpp &amp;&amp; ./phases 10000000 9 17 5 15 2
-g++ -O2 -march=native -o short_rules holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/short_rules.cpp &amp;&amp; ./short_rules check 300 &amp;&amp; ./short_rules lists 2 84</code></pre>
+g++ -O2 -march=native -o short_rules holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/short_rules.cpp &amp;&amp; ./short_rules check 300 &amp;&amp; ./short_rules lists 2 84
+g++ -O2 -march=native -o double_zeros holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/double_zeros.cpp &amp;&amp; ./double_zeros 21 90 10 6</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB/status.json</code>; edit that file and rebuild rather than editing this page.</p>

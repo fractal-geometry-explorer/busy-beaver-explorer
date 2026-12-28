@@ -251,6 +251,33 @@ gets longer than 10^103,000 cells. No level runs out on the way. Compiled evalua
 **What is still open.** That no level ever runs out, which is a question about remainders under a 4/3 map. The same structure holds for the 3/2 table of
 `1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---`.
 
+## Running out of triples is not a halt (28 December 2026)
+
+`py/runout.py`; trusted computation. The question was whether a certificate on sizes, such as the sums of squares of busycoq's FIBv8
+proofs, could show that no level ever runs out. For this table it could not, and "no level runs out" is more than the machine needs.
+
+- **Tapes like the real ones do run out.** From a single block `1^M`, a run that never meets a remainder 0 mod 3 climbs until its
+  prefix is as long as its main block, and then a level runs out. A search of all M below 2^34 found 350 such blocks, up to
+  17 billion; each runs out by the rules of `nest43.py`. One of them, M = 8,003,990, is 1% shorter than the
+  block 8,085,642 of a real stage. So no bound on sizes with 1% of slack at this length separates the real run from tapes that run
+  out. `runout.py blocks` repeats this below 2^18 (178 blocks). That there are such blocks of every length is expected, not proved.
+- **What happens then.** Followed for 400 stages, none of the 350 halts. On rungs 1 to 9, for every M where the map fails (`back`), the
+  next prefix is a rung again (7,907 tapes) or a rung with one more block (2,172 tapes), never anything else. The run then came back to a rung within
+  60 stages, except for two tapes with M = 8 that halt. When M is short it acts as the right end of the last block of the prefix,
+  so the smaller counter goes on where it stood.
+- **Halts are single values.** On rungs 1 to 9 only four pairs (M, e) halt at the next stage: rung 1 with M = 2, rung 3 with 26, rung 8 with 785
+  and 1862, all with e = 3. On higher rungs they lie next to the places where the answer jumps from one rung to another (`halts`).
+- **No rule on remainders keeps the run away from them.** Rung 40 with M = 7,776,144,128,183 halts and has two stages before it, starting on
+  rung 38; on rung 70 a halt with three stages before it was found. A search back from the 33 halting pairs found up to rung 87 did not reach a single block.
+
+So a halt needs two accidents: a climb long enough to run out, and then one exact length. The estimate above counts only the first
+one, so it is an upper estimate. Nothing here proves that the second never happens.
+
+```sh
+cd holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---
+python3 py/runout.py blocks; python3 py/runout.py back; python3 py/runout.py halts     # 15 seconds together
+```
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

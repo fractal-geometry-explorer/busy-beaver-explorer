@@ -192,6 +192,19 @@ can be checked against directly, and a Lean-checked lower bound on how far the r
 The generic part (`OrbitCore.lean`) works for any replay certificate in the format of `Pieces.lean`; the mirror
 machine 1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA uses the same file with its namespace changed.
 
+## A run that remembers its loops: no halt in 10^10000 steps (28 December 2026)
+
+`no_halt_ways` (`lean/WaysLong.lean`, `native_decide`, 4 minutes): **no halt in the first 10^10000 steps from blank tape**, in Lean. The bound in Lean before was 10^6400.
+
+The run (`tools/lean/TM/Ways.lean`) uses nothing about this machine but its table. It reads the tape in blocks of 8 cells and writes a run of equal blocks as one entry. A long count is written c + v, where the moves
+never look at v. When the same blocks come back with other counts, one round is run with all v left open; if it works, as many rounds as fit are done at once, and the round is remembered. On the way the run meets only some
+hundreds of different rounds and uses them millions of times. `tools/lean/TM/WaysRun.lean` (kernel) proves that what the run reaches, the machine reaches. The bound is the width of the tape, so the true number of steps is larger.
+It does not decide the machine.
+
+```sh
+holdouts/1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD/lean/check_ways.sh      # 4 minutes
+```
+
 ## The node map as a bound in Lean: no halt in 10^6400 steps (27 December 2026)
 
 The Lean node map says which tapes the run passes, but not when. `lean/Width.lean` gets a number of steps from the width of the tape: in n steps from blank tape the head

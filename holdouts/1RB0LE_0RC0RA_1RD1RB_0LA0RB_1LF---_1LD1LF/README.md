@@ -38,8 +38,9 @@ The generated `lean/Blank.lean` (the halting configurations, no halt in 10^4 ste
 `native_decide`); the sweep rule on lists of units (`lean/SweepRule.lean`); that a halt needs the long unit to be used
 up (`lean/Closed.lean`); no halt in the first 10^17 steps (`lean/FarBound.lean`, `native_decide`); that
 the machine follows the chain of units sweep for sweep (`lean/Chain.lean`); and that it follows the chain of groups
-round for round, so that a halt needs the groups to get stuck (`lean/Groups.lean`). See the
-sections of 24 and 27 December below.
+round for round, so that a halt needs the groups to get stuck (`lean/Groups.lean`), and that they get stuck only when
+the long unit is used up or an r gets past the last group (`lean/Streams.lean`). See the sections of 24, 27 and
+28 December below.
 
 ## Computed / observed
 
@@ -453,7 +454,8 @@ A state (`GS`) is the long unit x in threes, the groups (b, d, holds an r) and o
   the rule runs freely (20 million rounds in C from step 20,520, 1,000 rounds with the definitions of the Lean file).
 - **When there is no next round.** By the definition of `Send`: x is used up, an r reaches the left end, the last group vanishes, or a
   letter arrives that the table leaves out (r at a group that holds one, b twice in a row at the left end).
-  `py/group_streams.py` rules out the letters of the last kind by a closure, not in Lean. So the question is down to a
+  `py/group_streams.py` rules out the letters of the last kind by a closure; since 28 December this is in Lean too
+  (`lean/Streams.lean`, see the last section). So the question is down to a
   deterministic rule on a list of small numbers: does x run out, or does an r get past all groups?
 
 How the proof goes: a letter between groups is two letters between units, and a unit deals with the first one completely
@@ -500,3 +502,34 @@ with `native_decide`. The sum is 100,557,445,671,708,615, so
   `ffirst_ok` prove that these rounds are the rounds of `Groups.lean`.
 
 Check: `lean/check.sh` (includes `GroupBound.lean`), `lean/check_far.sh` (about 3 minutes, 3 GB).
+
+### The groups get stuck only when an r gets past them (Lean, 28 December 2026)
+
+`lean/Streams.lean` puts the closure of `py/group_streams.py` into Lean for the group rule of `lean/Groups.lean`:
+
+    theorem halt_needs_rleft (h : HaltsFromBlank) :
+        ∃ s, Rounds startK s ∧ (s.x = 0 ∨ pround s = .error .rleft)
+
+If the machine halts from blank tape, then some number of rounds after `startK` either the long unit is used up, or in
+the next round an r gets past the last group that was there when the round began (or that last group vanishes, or the
+first group is also the last). The letters that the group table leaves out (an r at a group that already holds one,
+`b` twice in a row at the left end) never come. Lean's kernel only, 7 seconds.
+
+- **The ghost histories.** Every boundary between groups gets the last three letters that crossed it. The tables
+  (`tW`: 25 four-letter words, `tR`: 111 triples letters in / group / letters out, `tB`: 26 pairs of histories on the
+  two sides of a boundary, which differ once a group between them has vanished, `tV`: 5 vanishings, `tE`: 8 states of
+  the left end) are closed under every letter (`chkR_ok` to `chkE_ok`, by `decide`). They come from
+  `py/stream_tables.py`, which prints them. No word has `bb` or `rr`.
+- **The invariant** (`Inv`): the groups and the left end fit the tables for some histories. Every round keeps it, by
+  induction on the derivation of `Send` and `First` (`send_inv`, `first_inv`).
+- **A round as a function.** `pround` runs a round letter by letter and names its failure. `pfirst_ok`: whenever it
+  succeeds, the result is a round of `Groups.lean`. `pfirst_prog`: on a state with the invariant it fails only with
+  `rleft`. Groups that the left end writes during a round are kept apart; only `a` and `b` reach them.
+- **The start.** `groupStart` has eight groups, and in its second round an r already gets past all of them. So the
+  theorem starts at `startK`, 100 rounds later by the proved fast rounds of `GroupBound.lean` (`rounds_startK`,
+  127 groups, x = 29 in threes), with histories found by the script (`inv_startK`). From there `pround` runs 3,000
+  rounds without a failure.
+
+So a halt now needs one of two things, both about a list of small numbers with no letters left out: the long unit runs
+out, or an r gets past all groups. Neither is proved not to happen.
+

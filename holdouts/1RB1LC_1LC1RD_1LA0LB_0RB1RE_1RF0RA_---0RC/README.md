@@ -53,10 +53,17 @@ proved. Following the orbit to the halt is computation, done three ways:
 - `c/abrun.c` (the earlier 128-bit runner) redid the last stretch, from visit 7.985*10^13 to the halt, and agrees.
 
 The same orbit is checked in Coq in this repository's busycoq pull request 120
-(https://github.com/ccz181078/busycoq/pull/120, opened 25 November 2026, open and not reviewed as of 7 December):
+(https://github.com/ccz181078/busycoq/pull/120, opened 25 November 2026, not merged as of 28 December):
 400 segments `J000.v` to `J399.v` in `verify/M_1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_HHH0RC/`, each evaluated with
 `native_compute`, so the proof trusts Coq's native compiler as well as its kernel. Until it is merged the halt is
 not an upstream decision.
+
+A shorter version meant to replace it, 18 files and 809 lines instead of 414 files and 3,566 lines, is pull request 163
+(https://github.com/ccz181078/busycoq/pull/163, opened 28 December 2026, not merged), same folder. `Orbit.v` has the checker,
+its soundness and the 401 checkpoints (copied to `c/coq_checkpoints.txt`; the 81 that `c/abseg_log.txt` also has agree);
+`S00.v` to `S15.v` check 25 segments each; `Halt.v` proves the rules on the tape and concludes. The checker and the 400
+segments are the same as in pull request 120 (compared in Coq). `Orbit.v` compiles, and `Halt.v` compiles with the
+sixteen `S` results assumed; the `S` files have not been run in their new grouping.
 
 The halting visit is the 44th near visit (1 <= b - a <= 8) of the orbit and the first with a even and b - a = 4. Its
 index, about 8*10^13, is well within what the random model of the visits allowed (about 0.11 such visits per decade).

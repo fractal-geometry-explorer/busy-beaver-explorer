@@ -229,7 +229,7 @@ def GState.tape (s : GState) (Y : Tape) : Tape := gT s.n s.f s.j Y
 def gateStep (o : Op) (s : GState) (acc : List Op) : Option (GState × List Op) :=
   match o with
   | .mark =>
-    if s.j = .none ∧ 3 ≤ s.n then
+    if s.j = .none ∧ 1 ≤ s.n then
       some (if (s.n % 2 = 1) = (s.f = true) then ⟨s.n + 1, true, .mark⟩ else ⟨s.n + 2, false, .wait0⟩,
         emit acc 0 1 (crossVisits s.n s.f) 0)
     else none

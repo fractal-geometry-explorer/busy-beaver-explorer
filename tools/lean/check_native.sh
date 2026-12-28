@@ -68,23 +68,30 @@ if (cd "$DIR" && grep -q "^import TM.RightMemo" $MODS); then cc "$HERE" TM/Right
 if (cd "$DIR" && grep -q "^import TM.FlatRun" $MODS); then cc "$HERE" TM/FlatRun.lean TM_FlatRun; fi
 if (cd "$DIR" && grep -q "^import TM.Signal" $MODS); then cc "$HERE" TM/Signal.lean TM_Signal; fi
 if (cd "$DIR" && grep -q "^import TM.Cascade" $MODS); then cc "$HERE" TM/Cascade.lean TM_Cascade; fi
+if (cd "$DIR" && grep -q "^import TM.Talk" $MODS); then for f in Signal Cascade SharedWord Talk; do cc "$HERE" "TM/$f.lean" "TM_$f"; done; fi
+if (cd "$DIR" && grep -q "^import TM.Hybrid" $MODS); then cc "$HERE" TM/Hybrid.lean TM_Hybrid; fi
+if (cd "$DIR" && grep -q "^import TM.\(CarryRun\|ChunkRun\|WordRuns\)" $MODS); then cc "$HERE" TM/CarryRun.lean TM_CarryRun; fi
 if (cd "$DIR" && grep -q "^import TM.Tiling" $MODS); then cc "$HERE" TM/Tiling.lean TM_Tiling; fi
 if (cd "$DIR" && grep -q "^import TM.DigitWord" $MODS); then cc "$HERE" TM/DigitWord.lean TM_DigitWord; fi
 if (cd "$DIR" && grep -q "^import TM.BlockQueue" $MODS); then cc "$HERE" TM/BlockQueue.lean TM_BlockQueue; fi
 if (cd "$DIR" && grep -q "^import TM.Stream" $MODS); then cc "$HERE" TM/Stream.lean TM_Stream; fi
 if (cd "$DIR" && grep -q "^import TM.CarryWave" $MODS); then cc "$HERE" TM/CarryWave.lean TM_CarryWave; fi
 if (cd "$DIR" && grep -q "^import TM.WallBlocks" $MODS); then cc "$HERE" TM/WallBlocks.lean TM_WallBlocks; fi
-if (cd "$DIR" && grep -q "^import TM.ChunkRun" $MODS); then cc "$HERE" TM/ChunkRun.lean TM_ChunkRun; fi
+if (cd "$DIR" && grep -q "^import TM.\(ChunkRun\|WordRuns\)" $MODS); then cc "$HERE" TM/ChunkRun.lean TM_ChunkRun; fi
+if (cd "$DIR" && grep -q "^import TM.WordRuns" $MODS); then cc "$HERE" TM/WordRuns.lean TM_WordRuns; fi
 if (cd "$DIR" && grep -q "^import TM.SameTable" $MODS); then cc "$HERE" TM/SameTable.lean TM_SameTable; fi
 if (cd "$DIR" && grep -q "^import TM.Return" $MODS); then for f in ReturnSym ReturnRules ReturnWords ReturnStart ReturnParts; do cc "$HERE" "TM/$f.lean" "TM_$f"; done; fi
 if (cd "$DIR" && grep -q "^import TM.Memo" $MODS); then cc "$HERE" TM/Memo.lean TM_Memo; fi
 if (cd "$DIR" && grep -q "^import TM.ClimbRun" $MODS); then cc "$HERE" TM/SameTable.lean TM_SameTable; cc "$HERE" TM/ClimbRun.lean TM_ClimbRun; fi
 if (cd "$DIR" && grep -q "^import TM.SymRun" $MODS); then cc "$HERE" TM/SymFact.lean TM_SymFact; cc "$HERE" TM/SymRun.lean TM_SymRun; fi
+if (cd "$DIR" && grep -q "^import TM.RuleTable$" $MODS); then cc "$HERE" TM/KRun.lean TM_KRun; cc "$HERE" TM/RuleTable.lean TM_RuleTable; fi
 if (cd "$DIR" && grep -q "^import TM.PassWord" $MODS); then cc "$HERE" TM/PassWord.lean TM_PassWord; fi
 if (cd "$DIR" && grep -q "^import TM.BlockTable" $MODS); then cc "$HERE" TM/Memo.lean TM_Memo; cc "$HERE" TM/BlockTable.lean TM_BlockTable; fi
+if (cd "$DIR" && grep -q "^import TM.SharedTape" $MODS); then for f in Memo BlockTable SharedTape; do cc "$HERE" "TM/$f.lean" "TM_$f"; done; fi
 for f in $MODS; do m="${f%.lean}"; cc "$DIR" "$f" "M_${m//\//_}"; done
 if (cd "$DIR" && grep -q "^import TM.PlaneWalk" $MODS); then cc "$HERE" TM/PlaneWalk.lean TM_PlaneWalk; fi
 if (cd "$DIR" && grep -q "^import TM.FuelRun" $MODS); then cc "$HERE" TM/PairBlocks.lean TM_PairBlocks; cc "$HERE" TM/FuelRun.lean TM_FuelRun; fi
+if (cd "$DIR" && grep -q "^import TM.WaysRun" $MODS); then for f in PairBlocks FuelRun Ways WaysRun; do cc "$HERE" "TM/$f.lean" "TM_$f"; done; fi
 if (cd "$DIR" && grep -q "^import TM.DigitVisit" $MODS); then cc "$HERE" TM/DigitVisit.lean TM_DigitVisit; fi
 if (cd "$DIR" && grep -q "^import TM.DigitPower" $MODS "$@"); then cc "$HERE" TM/DigitVisit.lean TM_DigitVisit; cc "$HERE" TM/DigitPower.lean TM_DigitPower; fi
 if (cd "$DIR" && grep -q "^import TM.ParitySweep" $MODS); then cc "$HERE" TM/ParitySweep.lean TM_ParitySweep; fi

@@ -157,6 +157,12 @@ Let H = 294732277761814256673903, about 2^78.
   are about 3.7 times rarer, and none failed to come back. By this tail the run (about 2·10^22 single tapes) misses 200,000 sizes with
   a chance far below 10^-1000. But this is no proof. The block sizes modulo 4 decide between cutting and merging, and we know no
   bound on the number of jumps that holds for every n. Following the run itself to 2^78 is out of reach (2^42 took days).
+- **Why counting does not give `Gaps`** (28 December 2026, `classes/cuts.cpp`). The hope was this: the history of a run between two single tapes fixes
+  the last digits of n, so at most N·ρ^k sizes below N can survive k cuts, and for large k that is less than one size. It fails because the runs read too
+  much. Each cut reads two binary digits, but the sizes still on the way get only 4 to 5 percent fewer with each cut (2·10^6 random sizes near 2^78: 166,201 make more than 39
+  cuts, 25,915 more than 78, 4,377 more than 117; the most is 314). After 39 cuts all 78 digits of n have been read, and 8 percent of the sizes are not back by then.
+  From there on nothing is free any more: the rest of the run is one fixed calculation for each of these roughly 2^74 sizes. A proof of `Gaps` needs an argument about these long runs
+  themselves. For the same reason, tables by residue class cannot carry the run to 2^78: the share of sizes that they leave open shrinks far more slowly than the tables grow.
 - **Steps.** The run needs about 0.07 n^3 steps to reach size n (1.11·10^14 at 116,000 cells), so about 2·10^69 at H. It may halt
   earlier, at a halting size that is not on the list.
 
@@ -177,7 +183,7 @@ Check: `lean/check_far.sh` (about 7 minutes on 4 cores).
 
 ## Later
 
-- Prove `Gaps`: a bound for the gain of f that holds for every size.
+- Prove `Gaps`: a bound for the gain of f that holds for every size (not by counting histories, see above).
 - Prove that the odd powers of two halt, and that their preimages are unreachable.
 - Count halting sizes per doubling further up (`search.cpp`), and speed up f for the trunk beyond 2^40.
 

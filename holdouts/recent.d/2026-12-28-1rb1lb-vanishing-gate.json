@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB1LB_1LC0RE: a used-up block between two long ones vanishes",
+ "text": "Lean proves what happens when a block of one word between two long blocks has to give off two: after 4 or 8 visits its neighbours are one block, for all lengths, and no case halts. With this rule the computation that follows the first blocks alone gets past the place where it stopped and runs for 100 million rounds. Both machines stay open.",
+ "rests": "kernel",
+ "machines": [
+  "1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC",
+  "1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---"
+ ]
+}

@@ -58,8 +58,11 @@ def main (a : List String) : IO Unit := do
   let K := a[2]!.toNat!
   let fuel := a[4]!.toNat!
   lines (← IO.getStdin) fun s => do
-    let t := (s.toList.filter fun c => c == '0' || c == '1').map (· == '1')
-    let (c, n, r, f) := go δ (2 ^ a[3]!.toNat!) fuel ⟨true, chunk w t t.length, [], 0, 1⟩ 0 [] { w := w, mask := (8 ^ K - 1).toUInt64, hub := {} }
+    -- the state is the letter before the head's cell; without one the head is on the first cell in state A
+    let bits (l : List Char) := (l.filter fun c => c == '0' || c == '1').map (· == '1')
+    let (l, r) := s.toList.span fun c => !('A' ≤ c && c ≤ 'F')
+    let (l, q, t) := if r.isEmpty then ([], 0, bits l) else ((bits l).reverse, r.head!.toNat - 65, bits r.tail)
+    let (c, n, r, f) := go δ (2 ^ a[3]!.toNat!) fuel ⟨true, chunk w t t.length, chunk w l l.length, q, 1⟩ 0 [] { w := w, mask := (8 ^ K - 1).toUInt64, hub := {} }
     let U := c.U.flatMap (·.1)
     let V := c.V.flatMap (·.1)
     let r := if r != "stop" then r else

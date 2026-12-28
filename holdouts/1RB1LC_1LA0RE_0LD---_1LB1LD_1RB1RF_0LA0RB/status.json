@@ -48,6 +48,12 @@
   },
   {
    "level": "native",
+   "title": "No halt in the first 10<sup>13</sup> steps",
+   "text": "A run that remembers every crossing. The tape is cut into blocks of 15 cells, and the blocks are joined in pairs, pairs of pairs and so on; equal stretches are stored once. When the head meets a stretch again in the same state, what happens there is looked up, so tape that hardly changes costs almost nothing. The theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
+   "where": "<code>tools/lean/far/SharedRuns.lean</code>, <code>tools/lean/TM/SharedTape.lean</code>"
+  },
+  {
+   "level": "native",
    "title": "No halt in the first 4&middot;10<sup>12</sup> steps (from the proved queue map)",
    "text": "One million visits to the left end of the shared table started in state B, followed on the proved map of tokens and walls. The tape is cut into groups of walls with settled tokens behind them. Each group is worked out thousands of visits at a time, and equal pieces are done by doubling. Every function returns its result with a proof that the machine does just that, so only the run itself is evaluated by compiled code (about a minute). Only the steps through the settled tokens in front are counted; they sum to 4,620,051,698,454.",
    "where": "<code>H107251.runs_far</code>, <code>holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/lean/FarB.lean</code> (with <code>far_runs</code>, <code>WallWalk.lean</code>)"
@@ -669,7 +675,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>11</sup> steps",
+    "value": "10<sup>13</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
    },
    {

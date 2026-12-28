@@ -172,6 +172,19 @@ check that every epoch change leads to another listed shape (the same plan as fo
 
 **Later**: not attempted beyond the first pass.
 
+## A run that remembers its loops: no halt in 10^10000 steps (28 December 2026)
+
+`no_halt_ways` (`lean/WaysLong.lean`, `native_decide`, 4 minutes): **no halt in the first 10^10000 steps from blank tape**, in Lean. The bound in Lean before was 10^800.
+
+The run (`tools/lean/TM/Ways.lean`) uses nothing about this machine but its table. It reads the tape in blocks of 8 cells and writes a run of equal blocks as one entry. A long count is written c + v, where the moves
+never look at v. When the same blocks come back with other counts, one round is run with all v left open; if it works, as many rounds as fit are done at once, and the round is remembered. On the way the run meets only some
+hundreds of different rounds and uses them millions of times. `tools/lean/TM/WaysRun.lean` (kernel) proves that what the run reaches, the machine reaches. The bound is the width of the tape, so the true number of steps is larger.
+It does not decide the machine.
+
+```sh
+holdouts/1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA/lean/check_ways.sh      # 4 minutes
+```
+
 ## No halt in 10<sup>800</sup> steps, in Lean (27 December 2026)
 
 `rsim_long` (`lean/RSimLong.lean`, `native_decide`): no halt in the first 10<sup>800</sup> steps from blank tape, by the

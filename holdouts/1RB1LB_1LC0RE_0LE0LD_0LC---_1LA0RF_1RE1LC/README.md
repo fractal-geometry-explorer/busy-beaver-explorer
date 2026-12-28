@@ -54,7 +54,7 @@ partner's folder, start state D). 21 of the 26 also occur in the partner's run. 
 around, in the mirrored table: `lean/Turns.lean` in the partner's folder, whose README has the list. So on that stretch
 this run is 15 sweep rules and 26 turns, none of which contains the halting transition.
 
-## No halt in 10^1020 steps, in Lean (28 December 2026)
+## No halt in 10^7237 steps, in Lean (28 December 2026)
 
 The run is the partner's table started in state D, read in a mirror. In that table the tape has a clear shape. From step
 233,971 on, the run comes back again and again to the form
@@ -66,21 +66,95 @@ and "Gate by gate"). **One round leads from k to k + 2**, for every even k from 
 (`round`). In a round W gets three visits, three markers and about 3k/2 more visits. In this run each round
 costs the first gate about one word: it has 1,941 words when it is born (k = 80).
 
-The partner's program (`nestRun`) works out all rounds in one pass over the tape. 1,942 rounds go through and take more
-than 10^1020 steps, so this machine does not halt before (`H149506.no_halt_far`, `native_decide` with compiled code, seconds).
-The proved bound was 10^44 before. A computed run stood at 10^1228 (the partner's README, "The frontier").
+**When the first gate is used up, the front takes the next gate in.** This happens after round 1,944 (k = 3,960). For
+a few turns the front is irregular. Then the form is back with k = 10,250: the front has grown by the 6,284 words of the next
+gate and 6 more. Behind it stands the gate after that, with about 23,500 words, and the same rounds go on.
+
+**Every such change is proved** (`change_lead`, `lean/FrontChange.lean`, kernel only, 14 seconds). Let k be even and at least 40,
+the first gate have one word left (flag 0), and the second gate m words, m at least 10. Then the run always comes back to
+the start form, with a front of k + m + s words. The number s is between 3 and 9. It depends only on k mod 8, m mod 2 and the flag of the
+second gate, so there are 16 cases:
+
+| k mod 8 | m even, flag 0 | m even, flag 1 | m odd, flag 0 | m odd, flag 1 |
+|---|---|---|---|---|
+| 0 | 7 | 6 | 5 | 7 |
+| 2 | 4 | 6 | 4 | 5 |
+| 4 | 4 | 5 | 9 | 7 |
+| 6 | 8 | 4 | 3 | 4 |
+
+The same theorem gives the list of all visits to the gates behind. There are so few cases because a marker walks
+through the old front in steps of 8 words and through the new part in steps of 2. The path of each case was read off from four
+small runs (`py/front_change.py`): 32 rules on blocks and 5 loops cover all 16. Lean checks each rule for all lengths at once and
+then puts the paths together (`lean/FrontPath.lean`).
+
+**Result.** The partner's program (`nestRun`) works out all visits to the gates in one pass over the tape. 1,944
+rounds, the change, and 12,000 more rounds go through and take more than 10^7237 steps, so this machine does not halt before
+(`H149506.no_halt_far`, `native_decide` with compiled code, about 9 minutes). `farRun` takes a list of numbers of rounds, with a change after
+each number but the last. The proved bound was 10^44 at first, and the longest computed run stood at 10^1228 (the partner's README,
+"The frontier").
 
 The Lean files are in the partner's folder, because they use its rules: `lean/FrontD.lean` (the front), `lean/RoundD.lean`
-(the round), `lean/NestFarD.lean` (the start and the result).
+(the round), `lean/FrontLead.lean`, `lean/FrontPath.lean`, `lean/ChangeData.lean` and `lean/FrontChange.lean` (the change of the
+front), `lean/FarD.lean` (all together), `lean/NestFarD.lean` (the start and the result).
 
 ```sh
 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/lean/check_far_d.sh
 python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/gatewise.py --check 60 D    # against nestsim.py: the same tapes
 ```
 
-**What comes next (computed, not proved).** After round 1,942 the first gate has 3 words, and in the next round the marker
-meets a gate of 2 words, which the program does not take. The simulator goes on: soon the first gate has 1 word, and
-then the front takes another form. A bound beyond this point needs the rules of that change.
+## Fronts of odd length, used-up gates, and the first gates for 100 million rounds (28 December 2026)
+
+**An odd front stays as it is.** `round_odd` (`lean/RoundD.lean`, kernel only): for every odd k from 9 on, one round leads from the
+start form with k words back to the start form with k words. The gates behind get one visit, the marker, one word off and (k - 3)/2 visits.
+In 4 of the 16 kinds of front change (table above, k even and m + s odd) the new front is odd. From then on the front does not change
+until a gate behind it is used up. This is the regime of the partner's run: its cycle has a front of 189 words (`startOf_eq`). So for odd
+fronts the two machines are one problem.
+
+**The first gates alone** (`c/fronts.cpp` in the partner's folder, computed, 28 seconds). What a visit does to the first gates does not
+depend on what stands behind them, as long as the run goes on. So they can be followed much further than the whole tape. The program uses
+the rules proved in Lean, and after 2,000 rounds it has the same gates as the Lean program. Rounds are counted from the first change on:
+
+| round | front before | second gate | front after | first gate after |
+|---|---|---|---|---|
+| 0 | 3,960 | 6,284 | 10,250 | 23,489 |
+| 23,487 | 57,224 | 116,176 | 173,406 | 4,121,447 |
+| 4,144,932 | 8,416,296 | 2,026,467 | 10,442,768 | 4,949,267 |
+| 9,094,198 | 20,341,300 | 9,400,718 | 29,742,022 | 11,307,732 |
+
+All these fronts are even. The last first gate has an even number of words, so it keeps its length, and the second gate shrinks. In round
+29,832,998 the second gate is used up. It vanishes, and the gates in front of it and behind it become one gate of 16,745,130,743 words.
+Then the rounds go on. The program was stopped after 100,000,000 rounds, with a front of 211,553,626 words.
+
+**Gates that are used up.** When the marker comes in, a gate asks the next gate for one word or for two: let the gate have n words and the flag f; it is
+one word if n + f is even, and two if n + f is odd.
+
+- *The rules hold down to the last word* (`py/short_gate.py` in the partner's folder: cell by cell, 50 visits each; not proved). They hold in all
+  224 small cases in which there are enough words. In the other 32 the next rule applies. A gate that has given off its last word is still there as two cells, `0 flag`. It gets its next words when the marker comes
+  to it.
+- *A gate of one word that is asked for two vanishes* (`vanish_sound`, `lean/Vanish.lean`, kernel only). Let the gate in front have n words, n
+  at least 8, and the gate behind m words, m at least about 10, with no frontier waiting at any of the three. After 4 or 8 visits the two long gates are one, with 2 to 4 words more than both together, and the marker
+  stands or waits behind it, as after every crossing. The function `vanish` gives the length and all visits to the gates behind. They depend only on
+  n mod 4, m mod 2 and the three flags. No case halts.
+
+The first visit is the crossing of the gate in front, the last one the joining of the two gates. `py/vanish.py` reads the path of each kind of visit off from
+four small runs, and Lean checks it for all lengths at once (`lean/Walk.lean`, `lean/VanishData.lean`), as for the
+changes of the front. The program for the first gates uses both rules. In 110 random small nests in which a gate vanishes it agrees with runs cell by
+cell (`py/check_fronts.py`).
+
+**What comes next.** A Lean run through the next change of the front needs 23,487 rounds. The time of the program for the whole tape grows with the square of
+the number of rounds, so this takes more than an hour, or a faster way through the deep gates, where the numbers have thousands of digits
+and differ only in the last ones.
+
+The rounds, the changes of an even front and the vanishing of a gate between two long ones are now proved for all lengths. For a proof for all time
+these things are missing: the rules for a gate without words in Lean, the case of an odd front whose first gate is used up, and above all a reason why two neighbouring
+gates are never short at the same time. That is a statement about the lengths that the counter leaves behind, and it looks like chance (the partner's
+notes, "Gates run out").
+
+```sh
+cd holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- && g++ -O2 -o /tmp/fronts c/fronts.cpp
+/tmp/fronts 100000000 $(python3 py/gatewise.py --front 1944 12)
+python3 py/check_fronts.py 40      # against runs cell by cell, 10 seconds
+```
 
 ## Halting
 

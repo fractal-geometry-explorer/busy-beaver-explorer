@@ -1484,7 +1484,7 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Evidence.** It holds at the 30,000 stages computed for each run; the map had no exception on 240,000 stages of each.
 
-**Note.** Added 25 December. Proving it for all stages is a question about a 4/3 map. No class measured.
+**Note.** Added 25 December. Proving it for all stages is a question about a 4/3 map. No class measured. 28 December: estimates of sizes (sums of squares, as in busycoq FIBv8) cannot prove this, since tapes within 1% of a real one do run out. The condition is more than needed: after running out the tape comes back to the ladder, and a halt needs one exact length as well (py/runout.py).
 
 ### No overflow stream reads 10111 before the room runs out
 
@@ -1530,7 +1530,7 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Evidence.** It holds at the 30,000 stages computed for each run.
 
-**Note.** Added 25 December (evening). The 3/2 relatives of the 4/3 stack. Proving it for all stages is a question about a 3/2 map. No class measured.
+**Note.** Added 25 December (evening). The 3/2 relatives of the 4/3 stack. Proving it for all stages is a question about a 3/2 map. No class measured. 28 December: estimates of sizes (sums of squares, as in busycoq FIBv8) cannot prove this. Tapes with the same word and a main block closer than one part in 10^200 do run out, even with the same words for the last 264 stages (py/nearby.py).
 
 ### A single block whose length is a power of two is left
 

@@ -65,6 +65,11 @@ This is the same picture as for 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB: close
 short, and new gliders starting ever further apart. A proof would still have to show that the odd returns at the slow
 end get ever rarer and that pairs far out merge before a third glider comes.
 
+## No halt in 10^100 steps (28 December 2026)
+
+Proved in Lean, with the run evaluated by compiled code: the program of the mirror machine, started in its state E. See
+[Many returns at once](../1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/README.md#many-returns-at-once-no-halt-in-10100-steps-28-december-2026).
+
 ## What is established
 
 | level | claim | where |
@@ -72,6 +77,8 @@ end get ever rarer and that pairs far out merge before a third glider comes.
 | kernel | **The halting configurations.** The machine stops exactly when it reads the symbol of a halting transition (E1); the generated statement covers every configuration. | `step_none_iff`, `lean/Blank.lean` |
 | kernel | **No halt in the first 10,000 steps.** The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel. | `blank_runs_kernel`, `lean/Blank.lean` |
 | native | **No halt in the first 10^7 steps.** The same run, evaluated by compiled code. | `blank_runs_native`, `lean/Blank.lean` |
+| native | **No halt in the first 10^100 steps.** A program that takes many returns of the head at once, proved right in Lean and evaluated by compiled code. | `holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/lean/Long.lean`, `LongMirror.lean`, `Jump.lean` |
+| kernel | **Many returns at once, for every row of gliders.** What N returns of the head do to any row of gliders whose gaps are large enough. | `returns`, `adv_ok`, `holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/lean/Digits.lean` |
 | trusted | **No halt in the first 10^9 steps.** The C simulator `tools/c/triage.c` runs 10^9 steps without a halt; at the end 31,456 cells have been visited and 23,567 of them hold a 1. | `holdouts/triage.json` |
 | trusted | **Same table as 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB, mirrored.** Mirror the moves of 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB and rename its states A→C, B→D, C→E, D→F, E→A, F→B: the result is this table. Only the start state differs (this machine starts where the other would be in E). | `py/mirror.py` |
 | kernel | **The two sweeps over the background.** Going left, B crosses `(1^8 00)^n` in 30n steps and leaves `((011)^3 0)^n`; going right, D crosses `((011)^3 0)^n` in 38n steps and leaves `(1^4 00 1^4)^n`. | `b_sweep`, `d_sweep`, `lean/Rules.lean` |

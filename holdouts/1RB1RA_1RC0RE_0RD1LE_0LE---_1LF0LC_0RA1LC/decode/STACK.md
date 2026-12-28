@@ -510,6 +510,32 @@ Fronts with at least one whole copy between them can also send every order of th
 **The blank-tape run is not near such a train.** At its births from trip 2,000 to 249,295,648 there are 248 pairs of neighbouring distances between fronts. In 15 of them the ratio is between 3.2 and 5, and never twice in a row. The halting word has five such ratios in a row, each exact to a copy.
 So a halt looks very unlikely, and less likely as the distances grow, but this is an estimate and not a proof.
 
+## How far the third front is when two meet (28 December 2026)
+
+With the program of `lean/Fronts.lean` the run can be followed to any size, so the distances asked for above can be measured. `lean/Meetings.lean` (`lean/check_long.sh meetings 340`, about
+7 minutes, a computation and not a proof) records every place where two fronts stand so close together that the program treats them as one piece, and how many symbols X and W lie between them and the next front on the right.
+
+| trips | two fronts joined | with a third front | the nearest third front |
+|---|---|---|---|
+| 2^10 to 2^20 | 21 | 18 | 2^2 |
+| 2^20 to 2^30 | 43 | 39 | 2^10 |
+| 2^50 to 2^60 | 38 | 35 | 2^35 |
+| 2^100 to 2^110 | 35 | 33 | 2^91 |
+| 2^150 to 2^160 | 41 | 39 | 2^139 |
+| 2^200 to 2^210 | 30 | 28 | 2^190 |
+| 2^250 to 2^260 | 29 | 27 | 2^242 |
+| 2^300 to 2^310 | 37 | 34 | 2^293 |
+| 2^330 to 2^340 | 36 | 32 | 2^322 |
+
+- There are three to five such meetings for each doubling of the number of trips, over the whole range (a step that is tried again is counted again).
+- From trip 2^20 to 2^340 there are 1036 meetings with a third front. In each block of the table the nearest third front is at a distance of at least 2^-15 times the first trip number of the block. So the distances grow like the number of trips itself.
+- Not covered: how far the next front on the left is, and tapes that the program never joins.
+
+**What this says about halting.** The halting tape found above needs six fronts that arrive together, each distance exact to a copy. In the run there are never even three fronts close together, and when two
+meet the third is about as many symbols away as there were trips. If such a distance is as good as random, the chance that a third front arrives at the exact moment is a constant divided by the number of trips, and
+there are a few meetings per doubling. Lean excludes the first 10^100 steps; beyond them the sum is of the size of 10^-90. **So this machine almost certainly never halts.** This is an estimate, not a proof. Its weak point: some distances
+are not random at all. At a trip near 2^73 two neighbouring distances were 2^67 - 15 and 2^65 - 9, which is a ratio of 4 to one part in 10^18. What is needed is a law that such exact ratios never come several in a row.
+
 ## Next steps
 
 Parked on 25 December 2026; the README says what would be needed to pick it up again.
@@ -519,7 +545,7 @@ The remainders decide what arrives at a wall, and with the right order of arriva
 - Find a law for the distances between the fronts of the blank-tape run, for example that three neighbouring distances are never close to ratio 4 twice in a row. Without such a law there is no proof, because words with tuned distances do halt.
 - Look for a law that limits which orders of trips the blank-tape run itself sends. Words in general can send any order.
 - Go through all meetings of two fronts at the untouched end as a finite table, for a proof instead of a search.
-- Find a bound on how close the third front can be when two meet there. This is the hard part, since remainders decide which fronts survive.
+- Prove a bound on how close the third front can be when two meet. Measured on 28 December to 2^340 trips: about as far as there were trips (section above). This is the hard part, since remainders decide which fronts survive.
 
 The older steps:
 

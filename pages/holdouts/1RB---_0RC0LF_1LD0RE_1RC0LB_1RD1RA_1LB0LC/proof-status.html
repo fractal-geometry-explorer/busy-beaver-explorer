@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 27 December 2026.</p>
+    <p class="asof">Status as of 28 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The tape is a queue of numbers: runs (001)<sup>2j</sup> separated by single 0001, which every sweep recodes into 110 / 1110 and back. Lean proves the recoding sweeps, the rule for one whole cycle for a list of any length (the two front blocks leave, the next counter is A + 4B + 13, every block in the middle grows by 2), that a cycle with a short counter at an even block does not halt, and that the machine halts if and only if the run with whole cycles jumped stops; that run (compiled evaluation) gives no halt in the first 10<sup>25</sup> steps. A halt needs the end of the row to line up in one rare way: made-up rows halt like that (one ordinary-looking row of 200 blocks halts after 338 million steps), and a rough model puts an eventual halt near certain but only after about 10<sup>150</sup> steps or later (not proved).</p>
+      <p><b>The question is open.</b> The tape is a queue of numbers: runs (001)<sup>2j</sup> separated by single 0001, which every sweep recodes into 110 / 1110 and back. Lean proves the recoding sweeps, the rule for one whole cycle for a list of any length (the two front blocks leave, the next counter is A + 4B + 13, every block in the middle grows by 2), that a cycle with a short counter at an even block does not halt, and that the machine halts if and only if the run with whole cycles jumped stops; that run (compiled evaluation) gives no halt in the first 10<sup>30</sup> steps. A halt needs the end of the row to line up in one rare way: made-up rows halt like that (one ordinary-looking row of 200 blocks halts after 338 million steps), and a rough model puts an eventual halt near certain but only after about 10<sup>150</sup> steps or later (not proved).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -174,9 +174,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>no_halt_A</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/RoundBlank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>25</sup> steps (whole cycles jumped)</h3>
-        <p>A run in Lean that does one whole cycle of the machine at a time with the proved rule for the next counter (<code>cycle_rule</code>) and counts steps from below: 1,000,000 cycles, evaluated by compiled code.</p>
-        <p class="where"><code>far_A</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/QueueBlank.lean</code></p>
+        <h3>No halt in the first 10<sup>30</sup> steps (whole cycles jumped)</h3>
+        <p>A run in Lean that does one whole cycle of the machine at a time with the proved rule for the next counter (<code>cycle_rule</code>) and counts steps from below: 18,000,000 cycles, evaluated by compiled code.</p>
+        <p class="where"><code>far30_A</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/QueueFarA.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>

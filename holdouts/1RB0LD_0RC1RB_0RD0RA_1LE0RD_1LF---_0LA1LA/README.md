@@ -139,13 +139,24 @@ the fast loop and are logged and checked one at a time. It keeps `hunt.c`'s chec
 switched to it in place at round 2.045e13; `py/hunt_verify.py` checks a checkpoint's invariants on resume. It agrees
 with `hunt.c` on 10^10 rounds from the round-2.027e13 state, and on 3·10^9 rounds from the start including every near
 miss. The job's target is now 10^15 rounds (112 times the 8.9e12 reported upstream), about 17 core-days; under the
-model the stretch from 8.9e12 to 10^15 holds a halt with probability 1 - e^(-0.35·2.05) = 0.51. There is no faster
-method than one round at a time that we know of: the branch word has about 0.9 bits of entropy per round (the map
-expands by 3 or 3/2), and the branch depends on both the sign of d (high bits) and its parity (low bits), so the
-lookup-table speedups used for Collatz-type maps do not apply.
+model the stretch from 8.9e12 to 10^15 holds a halt with probability 1 - e^(-0.35·2.05) = 0.51. (An earlier version of this
+page said that nothing is faster than one round at a time. That was wrong, see the next paragraph.)
+
+**Eight rounds at once (28 December).** `c/hunt_jump.c` does 1.35 to 1.43·10^9 rounds a second where `hunt_fast.c` does 0.64·10^9. The branch of a round depends on the leading digits of d,
+the rounding on the last ones, and the two can be separated:
+
+- With u = (d + 2S)/(3S) the branches follow u -> 3u/2 (u < 2/3) and u -> 3u - 2 (u > 2/3). [0, 1] is cut into 512 cells. All u of a cell, with a margin beside it, make the same next
+  7.7 rounds on average. So a 64-bit copy of u alone tells the cells ahead of time.
+- For a fixed word of branches with m down rounds, all the parities met on the way depend on one number, z = (d + rho S) mod 2^m, with rho fixed by the word. One table entry for z holds all the rounding.
+- The cell around u = 2/3 has no word. It is done in single rounds, and a halt can only be there.
+
+Checks: the margin is worked out when the tables are made, and the program stops if S leaves the range where it is enough (up to 1.7·10^16, about round 4·10^15). It ends in the same state as `hunt_fast.c` after 10^11
+rounds of the real run from round 8.931·10^14, and as single rounds on 3.4·10^10 rounds from 180 other starts. It finds all 350 halts planted 1,000 to 4,000 rounds ahead (`py/plant.py`). At every
+checkpoint it repeats 2·10^7 rounds one by one. The hunt stood at 8.93·10^14 rounds on 28 December, with no halt.
 
 ```sh
 gcc -O2 -o /tmp/hf holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/c/hunt_fast.c && /tmp/hf --bench 3e9 4 11   # 3e9 rounds, 5 s
+gcc -O3 -march=native -o /tmp/hj holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/c/hunt_jump.c -lm && /tmp/hj --bench 3e9 1597551765214821 2269814769982142   # 2 s
 gcc -O2 -o /tmp/nearmiss holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/c/nearmiss.c && /tmp/nearmiss 10000000000   # 70 s
 python3 holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/py/dm_rounds.py    # round map = DeepMind's next, 2000 steps
 ```

@@ -10,12 +10,12 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 27 December 2026.",
+ "asof": "Status as of 28 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The head shuttles out from the left end over a periodic background, rewriting the word <code>1^8 00</code> as <code>(011)^3 0</code> on the way right and back on the way left (shift rules proved in Lean). It turns back at the first defect of the background or passes it, depending on the defect's current shape, so the defects work like the digits of a counter, and the far right end is reached only when all of them let the head through. The defects also move, as gliders between a glider gun at the left end and a slowly growing structure at the right end. No map between macro configurations is known yet, so neither halting nor non-halting is in reach."
  ],
  "halting_odds": {
-  "asof": "27 December 2026",
+  "asof": "28 December 2026",
   "log10_p_ever": null,
   "p_ever": "no model yet",
   "p_hunt": "unknown",
@@ -24,7 +24,7 @@
   "target": "word",
   "model": "Glider collider: a halt needs a halting collision of gliders (three gliders 3 and 2 words apart halt; 13 of 8,575 random placements with gaps of at least 2 words halt). Births and merges are deterministic, and no rate of dangerous placements in the real run has been measured. Intermediate shapes of halting paths occur 9 times in 10^7 returns, each without the third glider. Measured: three gliders came within 6 words of each other only 7 times, all before return 35,000; none in the next 35 million returns, against 128 close pairs (py/triples.py).",
   "proof": "A finite word state must reach a halting word; the model expects a halt.",
-  "basis": "status claims 'Which glider collisions halt' and 'A particle model reproduces the run' (no halt to 10^16 steps); the page says no probability estimate is attempted; README 'Do three gliders ever meet?' (py/triples.py, 35 million returns)",
+  "basis": "status claims 'Which glider collisions halt' and 'A particle model reproduces the run' (no halt to 10^100 steps, Lean); the page says no probability estimate is attempted; README 'Do three gliders ever meet?' (py/triples.py, 35 million returns)",
   "confidence": "low"
  },
  "claims": [
@@ -48,9 +48,15 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>19</sup> steps",
-   "text": "A run on blocks of 10 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+   "title": "No halt in the first 10<sup>100</sup> steps",
+   "text": "A program that takes many returns of the head at once. Between collisions the gliders are the digits of a counter in base 7, so the tape after N returns can be written down (next claim); the returns near a collision are run on a tape of repeated words. Lean proves that the steps the program counts are steps of the machine, for every input. Evaluated by compiled code. It says nothing about later steps.",
+   "where": "<code>holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/lean/Long.lean</code>, <code>lean/LongMirror.lean</code> (<code>lean/check_long.sh</code>, about 5 minutes), <code>lean/Jump.lean</code>, <code>tools/lean/TM/WordRuns.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Many returns at once, for every row of gliders",
+   "text": "Take any row of gliders with background words between them. N returns of the head to the left end turn it into the row where each glider has moved on by its own number of visits, as long as the gaps are large enough: a glider visited v times lets the head go on to the next one about 2v/7 times, and it comes back to the same shape after 7 visits. The N returns take at least 53N(N&minus;1) steps. This is a theorem for every N, every number of gliders and every tape behind them.",
+   "where": "<code>returns</code>, <code>adv_ok</code>, <code>sevens</code>, <code>holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/lean/Digits.lean</code>"
   },
   {
    "level": "trusted",

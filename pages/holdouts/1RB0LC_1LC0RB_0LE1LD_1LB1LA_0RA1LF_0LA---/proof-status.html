@@ -219,6 +219,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p><code>py/cwmodel.py</code> (in <code>holdouts/R02-clock-word/</code>) matches the visits of <code>clock.py</code> with blank left tape to 5.3·10<sup>10</sup> (14 visits, block offset +1). Most map steps are short steps on stack zeros (8.8 million of them by 10<sup>12</sup> steps), so the orbit was not followed further. The stack events alternate between two classes of word front: <code>1010…</code> (3 cells from a halting front) and <code>1111…0…</code> (no 8-cell front halts there). Re-drawing the low 16 binary digits of R, or all of R, at the first 30 stack events gave no halt in 1,800 trials; random word fronts halt in 3% (8 cells) and 6% (30 cells) of trials. The real fronts stay 3 cells away.</p>
         <p class="where"><code>holdouts/R02-clock-word/py/cwmodel.py</code>, <code>cwfronts.py</code>, <code>cwodds.py</code></p>
       </div>
+      <div class="card">
+        <h3>Damaged tapes: no late halt seen</h3>
+        <p>One to three random cells of the tape are flipped after 10<sup>5</sup> to 10<sup>6</sup> steps. Of 250 such tapes 23 halt, the last after 2<sup>20</sup> steps; 143 run on to 2<sup>200</sup> steps, and 84 are undecided, half of them past 2<sup>144</sup> steps. This says how the machine treats a damaged tape; it is not a proof for the real one.</p>
+        <p class="where"><code>tools/c/damage.c</code>, <code>holdouts/1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/runs/damaged_tapes.tsv</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

@@ -279,6 +279,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Read off the run: the counters on the two sides of the engine both go up by 1 at every visit of the head to the engine, one of them with fixed junk stretches between some digits; the junk is written when a carry reaches the end of the tape.</p>
         <p class="where"><code>README.md</code></p>
       </div>
+      <div class="card">
+        <h3>Damaged tapes: no late halt seen</h3>
+        <p>One to three random cells of the tape are flipped after 10<sup>5</sup> to 10<sup>6</sup> steps. Of 250 such tapes 8 halt, the last after 2<sup>18</sup> steps; 0 run on to 2<sup>200</sup> steps, and 242 are undecided, half of them past 2<sup>85</sup> steps. This says how the machine treats a damaged tape; it is not a proof for the real one.</p>
+        <p class="where"><code>tools/c/damage.c</code>, <code>holdouts/1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/runs/damaged_tapes.tsv</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

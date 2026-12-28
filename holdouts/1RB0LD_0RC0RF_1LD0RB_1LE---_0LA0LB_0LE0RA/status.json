@@ -48,6 +48,12 @@
   },
   {
    "level": "native",
+   "title": "No halt in the first 10<sup>10,000</sup> steps, in Lean",
+   "text": "A run in blocks of 8 cells that finds its loops, checks each once for all counts and remembers it. The method is proved by the kernel, the run is evaluated by compiled code.",
+   "where": "<code>no_halt_ways</code>, <code>lean/WaysLong.lean</code>, checked by <code>lean/check_ways.sh</code>"
+  },
+  {
+   "level": "native",
    "title": "No halt in the first 10<sup>800</sup> steps, in Lean",
    "text": "The checked accelerated simulator of the shared library, in which every move and every jump is proved, runs this machine from blank tape past 10<sup>800</sup> steps without a halt, evaluated by compiled code.",
    "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code>"
@@ -171,6 +177,7 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA/lean/check.sh",
   "holdouts/1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA/lean/check_big.sh      # 10^800 steps, about 3 minutes",
+  "holdouts/1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA/lean/check_ways.sh      # 10^10000 steps, 4 minutes",
   "R=holdouts/1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA/py/replay",
   "python3 $R/gen.py --check",
   "python3 holdouts/1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD/py/closure/stepcost.py holdouts/1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA/py/closure/classes_mod2.json.gz /tmp/m2.txt",

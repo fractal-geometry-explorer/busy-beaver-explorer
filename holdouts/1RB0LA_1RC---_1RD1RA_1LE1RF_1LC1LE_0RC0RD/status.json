@@ -15,16 +15,16 @@
   "<b>The question is open.</b> Lean proves that it does not halt in the first 2<sup>258,047</sup> steps (more than 10<sup>77,679</sup>), with compiled code. Same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (renamed): a clock at the right end, block +4 per tick, 2^k trips of one word map P per tick; exact accelerated run past 6.30·10<sup>79</sup> steps, no halt. A halt can only come at a phase end. A later run on an exact machine of two lists goes past step 10<sup>279</sup> without a halt."
  ],
  "halting_odds": {
-  "asof": "25 December 2026",
+  "asof": "28 December 2026",
   "log10_p_ever": null,
-  "p_ever": "unknown: no halt seen, but words of the language L1 that contain the real words can halt (shortest 47 cells), and nothing known keeps the run away from them",
+  "p_ever": "probably small: damaged tapes halt early or run on to 2^200 steps. Not excluded: words of the language L1 that contain the real words can halt (shortest 47 cells), and nothing known keeps the run away from them",
   "p_hunt": "negligible",
-  "outlook": "unknown",
+  "outlook": "unlikely",
   "route": "proof",
   "target": "word",
-  "model": "Phase map proved in Lean (halts_iff, through the mirror). At failed ticks, re-drawn stacks (0 of 400) and random word fronts of 30 cells (0 of 200) never halt; no 8-cell front halts at any of the first 8 failed ticks.",
+  "model": "Phase map proved in Lean (halts_iff, through the mirror). At failed ticks, re-drawn stacks (0 of 400) and random word fronts of 30 cells (0 of 200) never halt; no 8-cell front halts at any of the first 8 failed ticks. Damaged tapes (28 December 2026): of 280 tapes with one to three cells flipped after 10^5 to 10^6 steps, 24 halt, the last after 2^17 steps; 256 run on to 2^200 steps.",
   "proof": "A language smaller than L1 that holds the words of the run and is kept by trips and failed ticks. The two lemmas for the whole of L1 are false.",
-  "basis": "holdouts/R02-clock-word/py/cwmodel.py deep (10^80, 12 failed ticks), cwfronts.py, cwodds.py; lean/PhaseMap.lean; R02-clock-word/automata/README.md, 'Halting words in L1'",
+  "basis": "holdouts/R02-clock-word/py/cwmodel.py deep (10^80, 12 failed ticks), cwfronts.py, cwodds.py; lean/PhaseMap.lean; R02-clock-word/automata/README.md, 'Halting words in L1'; holdouts/1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/runs/damaged_tapes.tsv",
   "confidence": "low"
  },
  "claims": [
@@ -173,6 +173,12 @@
    "title": "Clock run: no halt to 6.30·10<sup>79</sup> steps",
    "text": "The exact accelerated clock simulator agrees with tools/c/tmrun.c at all 56 visits of the clock end in the first 2&middot;10<sup>9</sup> steps and follows the run past 6.30·10<sup>79</sup> steps without a halt. A halt can only come at a phase end, when a trip does not return.",
    "where": "<code>holdouts/R02-clock-word/py/runx.py</code>, <code>out/run_1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD.txt</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Damaged tapes halt early or not at all",
+   "text": "One to three random cells of the tape are flipped after 10<sup>5</sup> to 10<sup>6</sup> steps. Of 280 such tapes 24 halt, the last after 2<sup>17</sup> steps; 256 run on to 2<sup>200</sup> steps. This says how the machine treats a damaged tape; it is not a proof for the real one.",
+   "where": "<code>tools/c/damage.c</code>, <code>holdouts/1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/runs/damaged_tapes.tsv</code>"
   },
   {
    "level": "trusted",

@@ -20,14 +20,14 @@
  "halting_odds": {
   "asof": "28 December 2026",
   "log10_p_ever": null,
-  "p_ever": "probably small: no halt in about 20,000 rebuilds of similar tapes once they are past 2^17 steps",
-  "p_hunt": "negligible: no halt after 2^17 steps on about 3,000 similar tapes",
+  "p_ever": "probably small: tapes that survive a damage for a few rebuilds then run on to 2^200 steps",
+  "p_hunt": "negligible: on 1,120 damaged tapes the last halts come after about 2^8 times the steps made before the damage, and the real run is far past that point",
   "outlook": "unlikely",
   "route": "proof",
   "target": "blocked",
-  "model": "Two binary counters on one clock with epoch rebuilds; a halt needs the right sweep to reach the tape end in F (last block 1 mod 3). Of 2,149 random tapes of the same kind 40 halted, all within 2^17 steps, and 2,107 ran on to 2^300 steps; of 1,003 tapes made from the machine's own rebuilds with a random counter none halted (991 followed to 2^400 steps).",
+  "model": "Two binary counters on one clock with epoch rebuilds; a halt needs the right sweep to reach the tape end in F (last block 1 mod 3). Of 2,149 random tapes of the same kind 40 halted, all within 2^17 steps, and 2,107 ran on to 2^300 steps; of 1,003 tapes made from the machine's own rebuilds with a random counter none halted (991 followed to 2^400 steps). On tapes damaged after 10^5 to 10^8 steps 215 of 1,120 halted, all within about 2^8 times that many steps; 898 others ran on to 2^200.",
   "proof": "Show that the words the rebuilds write never bring a sweep to the last block in the bad state. The words depend on the binary digits of the counter at each rebuild.",
-  "basis": "holdouts/1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/py/similar.py with tools/lean/stream/many.sh, 28 December 2026",
+  "basis": "holdouts/1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/py/similar.py and tools/c/damage.c with tools/lean/stream/many.sh, 28 December 2026",
   "confidence": "low"
  },
  "claims": [
@@ -167,7 +167,7 @@
   {
    "level": "heuristic",
    "title": "Similar tapes halt early or not at all",
-   "text": "Of 2,149 random tapes of the same kind 40 halt, all within the first 2<sup>17</sup> steps; 2,107 others run on to 2<sup>300</sup> steps and 2 are undecided. Of 1,003 tapes made from the machine&rsquo;s own rebuilds with a random number in the counter, 991 run on to 2<sup>400</sup> steps, 12 are undecided and none halts. So a late halt looks unlikely; this is not a proof.",
+   "text": "Of 2,149 random tapes of the same kind 40 halt, all within the first 2<sup>17</sup> steps; 2,107 others run on to 2<sup>300</sup> steps and 2 are undecided. Of 1,003 tapes made from the machine&rsquo;s own rebuilds with a random number in the counter, 991 run on to 2<sup>400</sup> steps, 12 are undecided and none halts. On 1,120 tapes damaged in the middle of a run (after t steps, t up to 10<sup>8</sup>) 215 halt, the last ones after about 2<sup>8</sup>t steps, and none of the 898 that were followed to 2<sup>200</sup> steps halts later. So a late halt looks unlikely; this is not a proof.",
    "where": "<code>holdouts/1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/py/similar.py</code>, <code>tools/lean/stream/many.sh</code>"
   }
  ],

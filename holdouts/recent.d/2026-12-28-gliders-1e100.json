@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "bound",
+ "title": "Two glider machines make 10^100 steps without a halt",
+ "text": "Between collisions the gliders are the digits of a counter in base 7, and a Lean theorem says what N returns of the head do to any row of gliders with large enough gaps. A program built on it, proved right in Lean and evaluated by compiled code, makes 10^100 steps from blank tape for both machines (before: 10^16). It says nothing about later steps; both machines stay open.",
+ "rests": "Lean, evaluated by compiled code (lean/Long.lean, lean/LongMirror.lean); the theorem on many returns by the kernel (lean/Digits.lean)",
+ "machines": [
+  "1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB",
+  "1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF"
+ ]
+}

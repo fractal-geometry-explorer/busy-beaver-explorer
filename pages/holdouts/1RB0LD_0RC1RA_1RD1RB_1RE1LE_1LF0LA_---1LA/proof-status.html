@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. The head sweeps over the whole tape, which is made of a handful of words in an order that keeps changing. This page lists what has been established, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 27 December 2026.</p>
+    <p class="asof">Status as of 28 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -149,9 +149,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>12</sup> steps</h3>
-        <p>A run on chunks of 16 cells, each crossed by one look at a table of what the head does in every possible chunk. Lean makes the table itself by following the machine cell by cell, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Chunks.lean</code>, <code>tools/lean/TM/ChunkRun.lean</code></p>
+        <h3>No halt in the first 10<sup>14</sup> steps</h3>
+        <p>A run that remembers every crossing. The tape is cut into blocks of 15 cells, and the blocks are joined in pairs, pairs of pairs and so on; equal stretches are stored once. When the head meets a stretch again in the same state, what happens there is looked up, so tape that hardly changes costs almost nothing. The theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>tools/lean/far/SharedRuns.lean</code>, <code>tools/lean/TM/SharedTape.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -182,6 +182,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA/attractor/</code></p>
       </div>
       <div class="card">
+        <h3>The tape is almost entirely two words</h3>
+        <p>When the head reaches a new leftmost cell, the tape reads as a sequence of the words 01010 and 11111110 in an order with no visible period. At 4·10<sup>9</sup> steps 0.3 to 0.8% of the cells fit neither word, for this machine and the two others with the same table. A closed set that forgets whole words was searched for and not found: small ones reach a halt, larger ones had not closed at 3·10<sup>7</sup> situations, while the runs themselves use about 5,000.</p>
+        <p class="where"><code>attractor/words.cpp</code>, <code>attractor/wordclosure.cpp</code>, <code>attractor/README.md</code></p>
+      </div>
+      <div class="card">
         <h3>Tapes that halt are rare, and the way back from a halt is short</h3>
         <p>Of all 4&middot;10<sup>8</sup> right parts of up to 33 cells behind the 12 real shapes of 8 cells, 44 halt, after at most 4 left extensions, and none of the 44 begins like a shape of the list for more than 10 cells. Traced back from the halt with at most 36 cells of tape, there are at most 8 left extensions. A finite list closed against every possible right part does not exist by the method tried: it closes, but about a tenth of its shapes halt.</p>
         <p class="where"><code>holdouts/1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA/attractor/</code></p>
@@ -190,6 +195,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The right end repeats every 16 extensions</h3>
         <p>From the 24th extension to the right on, the state and the last 30 cells repeat with period 16, over 17,000 extensions, with the same 16 forms in the same order as in the two machines with the same table.</p>
         <p class="where"><code>holdouts/1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA/attractor/</code></p>
+      </div>
+      <div class="card">
+        <h3>The left end cannot be handled without the rest of the tape</h3>
+        <p>Behind a left end from the list, a right part chosen freely often leads out of the list at the next step (2,227 of 15,816 finished cases). Windows of up to 40 cells on both sides of the head do not describe the run either: about a quarter of the neighbouring situations they allow never occur. So a proof has to say how the whole tape was made.</p>
+        <p class="where"><code>attractor/nextshape.cpp</code>, <code>windows.cpp</code>, <code>afterdeep.cpp</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

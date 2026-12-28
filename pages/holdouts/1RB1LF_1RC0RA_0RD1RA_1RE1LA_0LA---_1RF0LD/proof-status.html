@@ -89,7 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> The left end runs a binary decrement over bits separated by blocks of <code>10</code> (proved in Lean for every number of borrows, and many decrements at once); a halt needs the head in A on four 0s in a row (proved in Lean), which the counter makes only when two neighbouring blocks are empty at once. Perturbing the block lengths of a real configuration makes the machine halt, so non-halting depends on the arithmetic of the lengths; the rewriting rule for an empty block is now known from simulation, and by it a halt still to come has a chance of about 10<sup>-5</sup> (heuristic). Lean also proves that a halt can come only from a tape that holds the word <code>00001</code> at the last visit of the left end, and in the first 10<sup>10</sup> steps the run never has it there. It halts if and only if an explicit map on lists of numbers stops (Lean, kernel).</p>
-      <p><b>Proved bound.</b> Lean shows no halt in the first 10<sup>2000</sup> steps: the word map of the wall counter, proved right, with all plain counting visits between two events made in one move (<code>native_decide</code>).</p>
+      <p><b>Proved bound.</b> Lean shows no halt in the first 10<sup>20,000</sup> steps: the word map of the wall counter, proved right, with all plain counting visits between two events made in one move (<code>native_decide</code>).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -190,8 +190,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>bound_1e30</code>, <code>lean/Bound.lean</code>; <code>bound_big</code>, <code>lean/BoundBig.lean</code>; <code>bound_far</code>, <code>lean/BoundFar.lean</code>; <code>jumpD</code>, <code>parseE</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>2000</sup> steps</h3>
-        <p>175,083 moves of the same program, evaluated by compiled code (<code>native_decide</code>, about seven minutes). The word has about 3,320 walls by then. This is a bounded run and says nothing about later steps.</p>
+        <h3>No halt in the first 10<sup>20,000</sup> steps</h3>
+        <p>1,779,907 moves of a run that keeps the walls in a balanced tree and lets the carries wait, so an event touches only a few of the 33,000 walls (<code>lean/WallTree.lean</code>, proved by the kernel; the run is compiled code, <code>native_decide</code>, about seven minutes). This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>no_halt_long_180268</code>, <code>holdouts/1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC/lean/FarLongE.lean</code> (<code>check_far_long.sh</code>)</p>
       </div>
     </div>
@@ -275,7 +275,7 @@ python3 holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/py/walls.py random 1
 python3 holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/py/walls.py run
 python3 holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/py/walls.py far 150 60
 g++ -O2 -o word_run tools/foursweep/word_run.cpp &amp;&amp; echo &#x27;1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD L D 1 00001&#x27; | ./word_run 1e10 1000      # 3 minutes
-holdouts/1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC/lean/check_far_long.sh FarLongE.lean      # 10^2000 steps, about 7 minutes</code></pre>
+holdouts/1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC/lean/check_far_long.sh FarLongE.lean      # 10^20000 steps, about 7 minutes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/status.json</code>; edit that file and rebuild rather than editing this page.</p>

@@ -3,7 +3,8 @@
 usage: python3 holdouts/1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC/py/halt_page.py
 
 Reads c/abfast_log.txt (every near visit 1 <= b - a <= 8 and every reset of the orbit from A(2, 9)) and
-c/abseg_log.txt (the 80 checkpoints with exact step counts), checks the rules below against both logs for the first
+c/abseg_log.txt (the 80 checkpoints with exact step counts) and c/coq_checkpoints.txt (the 401 checkpoints of the Coq
+proof), checks the rules below against both logs for the first
 3.5 million visits, and embeds the logs (about 9 KB) in one self-contained page. The page runs the rules in the
 browser with BigInt, checks them against the Turing machine itself for the first visits, and can jump to any
 logged visit, the halting one included.
@@ -87,6 +88,17 @@ def check(near, resets, cps, visits=3_500_000):
     return len(got_n), len(got_r)
 
 
+def read_coq(cps):
+    """The 401 checkpoints of the Coq proof (c/coq_checkpoints.txt), compared with the C checkpoints they share."""
+    with open(os.path.join(MD, "c", "coq_checkpoints.txt")) as f:
+        rows = [line.split() for line in f if not line.startswith("#")]
+    assert len(rows) == 401 and rows[0] == ["0", "2", "9"]
+    assert [int(r[0]) for r in rows[:400]] == [2 * 10**11 * i for i in range(400)]
+    at = {int(v): (a, b) for v, a, b in rows}
+    assert all(at[int(c[0])] == (c[1], c[2]) for c in cps), "Coq and C checkpoints differ"
+    return [[a, b] for _, a, b in rows]
+
+
 EXTRA_CSS = r"""
 .bar{position:relative;height:34px;border-radius:8px;background:var(--sunk);overflow:hidden;margin:10px 0 4px}
 .bar .fa{position:absolute;left:0;top:0;bottom:0;background:var(--accent)}
@@ -107,6 +119,11 @@ canvas{display:block;width:100%;background:var(--sunk);border-radius:8px;touch-a
 .tape i.o{background:var(--ink);border-color:var(--ink)}
 .tape i.h{outline:2px solid var(--head);outline-offset:1px}
 .ok{color:var(--kernel);font-weight:600} .bad{color:var(--open);font-weight:700}
+.segs{display:grid;grid-template-columns:auto repeat(25,minmax(0,1fr));gap:2px;margin:10px 0;align-items:center}
+.segs span{font:600 .68rem var(--mono);color:var(--muted);padding-right:4px}
+.segs button{all:unset;box-sizing:border-box;height:18px;border-radius:3px;background:var(--accent-soft);border:1px solid var(--line);cursor:pointer}
+.segs button:hover{border-color:var(--accent)} .segs button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.segs button.sel{background:var(--accent);outline:2px solid var(--fg);outline-offset:1px} .segs button.last{background:var(--open)}
 .big{font:700 clamp(1rem,2.6vw,1.45rem)/1.25 var(--display);overflow-wrap:anywhere}
 .hist{font-family:var(--mono);font-size:.8rem;max-height:220px;overflow:auto;background:var(--sunk);border-radius:8px;padding:8px 10px;margin:8px 0}
 .hist div{white-space:nowrap}
@@ -121,9 +138,9 @@ BODY = r"""<body>
   <span class="eyebrow">Holdout that halts</span>
   <h1>Eighty trillion visits to one exact diagonal</h1>
   <p class="machine-id">__M__</p>
-  <p class="lede col">Of the 608 six-state machines bbchallenge left open, this is the one found to halt. Its whole run is a two-number recursion A(a, b). Each visit nearly doubles one number at the other's expense, and the machine stops only if a visit lands exactly on <i>b</i> &minus; <i>a</i> = 4 with <i>a</i> even. It does at visit 79,859,656,218,973, and halts after</p>
+  <p class="lede col">Of the 608 six-state machines bbchallenge left open, this one halts. Its whole run is a two-number recursion A(a, b). Each visit nearly doubles one number at the other's expense, and the machine stops only if a visit lands exactly on <i>b</i> &minus; <i>a</i> = 4 with <i>a</i> even. It does at visit 79,859,656,218,973, and halts after</p>
   <p class="big">346,613,804,468,191,894,895,080,818,748,230,768,977,389 steps</p>
-  <p class="small col">about 3.47&middot;10<sup>41</sup>. That the machine halts if and only if the recursion reaches such a visit is proved in Lean <span class="ev k">kernel</span>. Following the recursion to that visit is a computation, done three times in C and once in Coq with <code>native_compute</code> (our busycoq pull request 120, not yet reviewed) <span class="ev c">computed</span>.</p>
+  <p class="small col">about 3.47&middot;10<sup>41</sup>. That the machine halts if and only if the recursion reaches such a visit is proved in Lean <span class="ev k">kernel</span>. Following the recursion to that visit is a computation, done three times in C and once in Coq with <code>native_compute</code> (<a href="#coq">how that proof works</a>; our busycoq pull requests 120 and <a href="https://github.com/ccz181078/busycoq/pull/163">163</a>, not merged) <span class="ev c">computed</span>.</p>
 </header>
 
 <section id="rules">
@@ -228,6 +245,30 @@ BODY = r"""<body>
   </div>
 </section>
 
+<section id="coq">
+  <span class="eyebrow">The Coq proof</span>
+  <h2>400 stretches, checked one by one</h2>
+  <div class="col">
+  <p>A proof in Coq that this machine halts has to follow all 79,859,656,218,974 visits. No tape is simulated for that: a small program works on the pair (<i>a</i>, <i>b</i>) alone, 12, 24 or 36 visits at a time, and Coq proves once and for all that whatever the program accepts is a true run of the rules.</p>
+  <p>The run is cut into 400 stretches of 200 billion visits (the last is shorter, about 60 billion). The proof lists the visit at each cut, the <em>checkpoints</em>, and each stretch is a separate check: starting from this checkpoint, the program arrives at the next one. The list does not have to be trusted, because a wrong entry makes the check next to it fail. The proof has three parts:</p>
+  <ul>
+  <li><code>Orbit.v</code> (619 lines): the program, the proof that it is right, and the 401 checkpoints.</li>
+  <li><code>S00.v</code> to <code>S15.v</code> (4 lines each): the long computation, 25 stretches per file. They are separate files only so that they can run at the same time: together they need about 130 to 250 core-hours.</li>
+  <li><code>Halt.v</code> (126 lines): the rules proved on the tape, and the conclusion that the machine halts.</li>
+  </ul>
+  </div>
+  <div class="panel">
+    <h3 style="margin-top:0">The 400 stretches</h3>
+    <p class="small">One row per file, one cell per stretch. Pick a cell to see its two checkpoints. The red cell ends at the halt.</p>
+    <div class="segs" id="segs"></div>
+    <p class="small" id="seginfo" aria-live="polite"></p>
+    <div class="controls"><button id="segwalk">Walk the orbit from this checkpoint</button></div>
+  </div>
+  <div class="col">
+  <p class="small">Where it stands on 28 December 2026: all 400 stretches were checked in Coq for <a href="https://github.com/ccz181078/busycoq/pull/120">pull request 120</a>, one file each (414 files in all), which is not merged. The version described here is <a href="https://github.com/ccz181078/busycoq/pull/163">pull request 163</a>, a shorter rewrite (18 files) opened on 28 December to replace it, with the same program and the same 400 checks. <code>Orbit.v</code> compiles, and <code>Halt.v</code> compiles with the sixteen <code>S</code> results assumed; the <code>S</code> files have not been run in this grouping. 81 of the checkpoints, one every 10<sup>12</sup> visits and the halt, were also reached by the C programs, and they agree.</p>
+  </div>
+</section>
+
 <section id="checked">
   <span class="eyebrow">Evidence</span>
   <h2>What is proved, and what is computed</h2>
@@ -236,7 +277,7 @@ BODY = r"""<body>
   <tr><td>The machine halts from blank tape iff the orbit of A(2, 9) reaches some A(a, 3)</td><td><code>halts_iff_rules</code>, <code>lean/Rules.lean</code>, from the frame map of <code>lean/Phases.lean</code></td><td><span class="ev k">kernel</span></td></tr>
   <tr><td>No halt in the first 10<sup>8</sup> visits</td><td><code>no_b3</code>, <code>native_decide</code></td><td><span class="ev c">native</span></td></tr>
   <tr><td>A block of formally applied grows and swaps is a run of the true rules when both numbers stay large</td><td><code>block_ok</code>, <code>lean/Block.lean</code>, no <code>native_decide</code></td><td><span class="ev k">kernel</span></td></tr>
-  <tr><td>The orbit reaches A(279508792558980, 3) at visit 79,859,656,218,974</td><td><code>c/abfast.c</code> (blocks of visits, each kept block sound by <code>block_ok</code>); <code>c/abseg.c</code> (one visit at a time, 80 segments that each end at the next checkpoint); <code>c/abrun.c</code> (the last stretch); busycoq PR 120 (400 Coq segments by <code>native_compute</code>, open)</td><td><span class="ev c">computed</span></td></tr>
+  <tr><td>The orbit reaches A(279508792558980, 3) at visit 79,859,656,218,974</td><td><code>c/abfast.c</code> (blocks of visits, each kept block sound by <code>block_ok</code>); <code>c/abseg.c</code> (one visit at a time, 80 segments that each end at the next checkpoint); <code>c/abrun.c</code> (the last stretch); busycoq PR 120 (400 Coq segments by <code>native_compute</code>) and its shorter version PR 163, not merged</td><td><span class="ev c">computed</span></td></tr>
   <tr><td>The step count 346,613,804,468,191,894,895,080,818,748,230,768,977,389</td><td>52 + the exact sum of the rule step counts, <code>c/abseg_log.txt</code></td><td><span class="ev c">computed</span></td></tr>
   </table></div>
   <p class="small col">More: <a href="explainer.html">the machine's explainer</a> (run it, space-time diagram), <a href="proof-status.html">its proof ledger</a>, and the folder <code>holdouts/__M__/</code> in the repository. This page is written by <code>py/halt_page.py</code>, which checks the rules against both logs before embedding them.</p>
@@ -320,7 +361,7 @@ function opt(v,t){const o=document.createElement("option");o.value=v;o.textConte
 opt("start","visit 0: A(2, 9), from blank tape after 52 steps");
 D.cps.forEach((c,k)=>{if(k>0&&k<D.cps.length-1&&(k%10===0||k===D.cps.length-2))opt("c"+k,"checkpoint, visit "+fmt(c[0])+": A("+fmt(c[1])+", "+fmt(c[2])+")");});
 D.near.forEach((n,k)=>opt("n"+k,"near visit "+(k+1)+", visit "+fmt(n[0])+": b − a = "+n[1]+(n[1]===4&&B(n[2])%2n===0n?" with a even (halt)":"")));
-function jump(v){if(v==="start"){wFrom(0,2,9,52);}else if(v[0]==="c"){const c=D.cps[+v.slice(1)];wFrom(c[0],c[1],c[2],c[3]);}
+function jump(v){if(v==="start"){wFrom(0,2,9,52);}else if(v[0]==="s"){const k=+v.slice(1),c=D.coq[k];wFrom(segV(k),c[0],c[1],null);sel.value="";logLine(op(W.a,W.b).k);wShow();return;}else if(v[0]==="c"){const c=D.cps[+v.slice(1)];wFrom(c[0],c[1],c[2],c[3]);}
   else{const n=D.near[+v.slice(1)];wFrom(n[0],n[2],n[3],null);}
   sel.value=v;logLine(op(W.a,W.b).k);wShow();}
 sel.onchange=()=>jump(sel.value);
@@ -358,6 +399,16 @@ function nearInfo(k){const n=D.near[k];const ev=B(n[2])%2n===0n;const r=op(B(n[2
 $("nc").onmousemove=ev=>{const k=nearAt(ev);if(k!==null){$("ncinfo").textContent=nearInfo(k);drawNear(k);}};
 $("nc").onclick=ev=>{const k=nearAt(ev);if(k!==null){jump("n"+k);$("orbit").scrollIntoView({behavior:"smooth"});}};
 
+// ---- the 400 stretches of the Coq proof ----
+const segV=k=>k<400?k*2e11:D.near[D.near.length-1][0]+1;
+let SG=0;
+function segShow(k){const B_=$("segs").querySelectorAll("button");B_[SG].classList.remove("sel");B_[SG].setAttribute("aria-pressed","false");SG=k;B_[k].classList.add("sel");B_[k].setAttribute("aria-pressed","true");
+  const p=D.coq[k],q=D.coq[k+1],v=segV(k),w=segV(k+1);
+  $("seginfo").innerHTML="Stretch "+k+", file <code>S"+String(Math.floor(k/25)).padStart(2,"0")+".v</code>: from visit "+fmt(v)+", A("+fmt(p[0])+", "+fmt(p[1])+"), to visit "+fmt(w)+", A("+fmt(q[0])+", "+fmt(q[1])+")"+(k===399?', where <i>b</i> = 3: <span class="bad">the halt</span>.':".");}
+{let h="";for(let k=0;k<400;k++){if(k%25===0)h+="<span>S"+String(k/25).padStart(2,"0")+"</span>";h+='<button type="button" aria-pressed="false" aria-label="stretch '+k+'"'+(k===399?' class="last"':"")+"></button>";}
+$("segs").innerHTML=h;$("segs").querySelectorAll("button").forEach((b,k)=>b.onclick=()=>segShow(k));segShow(0);}
+$("segwalk").onclick=()=>{jump("s"+SG);$("orbit").scrollIntoView({behavior:"smooth"});};
+
 // ---- steps chart ----
 function drawSteps(){const c=$("sc"),g=c.getContext("2d");const dp=devicePixelRatio;const w=c.width=c.clientWidth*dp,h=c.height=260*dp;
   const ml=44*dp,mb=26*dp,mt=10*dp,mr=12*dp;const N=8e13,TT=3.6e41;const X=n=>ml+n/N*(w-ml-mr),Y=t=>h-mb-t/TT*(h-mt-mb);
@@ -380,7 +431,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{drawXs
 def main():
     near, resets, cps = read_logs()
     nn, nr = check(near, resets, cps)
-    data = {"near": near, "resets": resets, "cps": cps}
+    data = {"near": near, "resets": resets, "cps": cps, "coq": read_coq(cps)}
     page = hand_style.head(
         "The halt / " + M,
         "The six-state holdout " + M + " halts after about 3.47e41 steps: its A(a, b) orbit, visit by visit, "

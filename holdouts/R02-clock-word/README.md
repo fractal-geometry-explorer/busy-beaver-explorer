@@ -268,6 +268,44 @@ make large blocks, and nothing known rules such digits out. For the same reason 
 word with a low suffix can halt, and only the size of the count keeps the runs away from those. A search over run-length views of
 up to 24 cells a side either reached a halt or passed 4*10^7 cases without closing.
 
+## Is the T45 round the round of busycoq's SOC5255Group.v? (28 December 2026)
+
+busycoq's maintainer proved the four T20 machines (`verify/SOC5255Group.v`, BB6 `9400a31`) with a word map `sweep` on words over
+`sep`, `0`, `1`, an amortized score and finite window certificates (summary in `holdouts/recent-proofs/busycoq-bb6-dec28.md`). Table T45
+(`1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---`, `1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---`, `1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE`) has the
+same rows as `1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---` but for D0 and E1. **Their rounds are not the same map.**
+
+- Everything except D0 and E1 is shared, so the trips of a tick are the same on both tables. The two entries fire only at the end of a
+  phase, and differently: in T20 they come in pairs (D0 = `1LA`, then E1 = `0RF`, 1 to 14 of each), in T45 one D0 (`0RE`) is followed by
+  up to 15 E1 (`1RF`), and E1 also fires alone (`py/socport.py`, first 40 visits of the clock end from blank tape).
+- Run from the 39 tapes of the T45 run at those visits, the T20 table gives the same next tape 22 times, another tape 12 times, and halts
+  5 times. So T45 does not run T20's map on its own words.
+- What may carry over is the shape of the invariant, not the map. SOC's words must stay *proper* (`sep` counts +1, a digit -1, no prefix
+  below -1). Our T45 weight 2 - j of a block `1 x 1^(2j-1) 0` is that height if the block is read as one `sep` and j - 1 digits, and a T45
+  phase end halts only when a suffix sum falls to about 3. But a T45 block carries only its size and one phase bit, not j - 1 free digits,
+  so the T45 word is not SOC's word letter for letter. A port would need T45's own sweep (the phase map of `farend.py`, written as one pass
+  of a number through the blocks) and a new score with its own window certificates. The Coq file itself was not read here: it is in a
+  repository outside this project's reach, so this comparison rests on the summary and on the machines.
+
+```sh
+python3 holdouts/R02-clock-word/py/socport.py      # 40 visits, under a second
+```
+
+**The 14 local rules, in Coq.** The upstream reduction is generic: a machine is reduced to `sweep` once 14 rules on short tape pieces
+hold for it (`rules tm q p r`: the cells `z = 00`, `o = 10`, `t = 1100`, four head forms, and the left end `emit`), each checked by
+computation. `py/socrules.py` takes the upstream file (copy on the shared folder, BB6 `9400a31`) and asks Coq 8.20.1 about each rule
+on its own. Upstream's `1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---` passes all 14 (the control). `1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---`
+(states A, B, C) and `1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---` (states B, C, D, those of upstream's TM53) pass 10: all the rules for
+the digits `z` and `o` and the end of the word. They fail exactly the four that read the separator `t` going right (`atT`, `pcT`,
+`jT`) and `emit`. No other choice of the three states makes all 14 hold, and no other separator word of up to 6 cells passes more
+than these 10. So T45 runs upstream's digit part unchanged. What differs is the separator and the left end, which is where T45's
+blocks `1 x 1^(2j-1) 0` of any size come in. A port has to replace the three separator rules and `emit` by T45's own (a separator of
+unbounded size), give `sweep` the matching letter rule, and then redo the score.
+
+```sh
+python3 holdouts/R02-clock-word/py/socrules.py SOC5255Group.v BUSYCOQ/verify   # 4 s once the dependencies are compiled
+```
+
 ## Automaton search on the maps (21 December 2026)
 
 `automata/README.md`. Finite-automata reduction from blank tape (`far/farcheck.cpp`, new `BLANK=1`) with window,

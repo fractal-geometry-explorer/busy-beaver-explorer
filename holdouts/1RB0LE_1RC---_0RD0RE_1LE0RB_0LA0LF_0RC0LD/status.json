@@ -42,6 +42,12 @@
   },
   {
    "level": "native",
+   "title": "No halt in the first 10<sup>10,000</sup> steps, in Lean",
+   "text": "A run in blocks of 8 cells that finds its loops, checks each once for all counts and remembers it. The method is proved by the kernel, the run is evaluated by compiled code.",
+   "where": "<code>no_halt_ways</code>, <code>lean/WaysLong.lean</code>, checked by <code>lean/check_ways.sh</code>"
+  },
+  {
+   "level": "native",
    "title": "No halt in the first 10<sup>6400</sup> steps",
    "text": "In n steps the head writes nothing more than n cells away, so the width of the tape at a node of the orbit is a lower bound for the steps. The first 10,000,000 nodes are followed by compiled code (5 minutes); the last tape has more than 10<sup>6400</sup> cells. The shorter run to 10<sup>190</sup> steps is part of the usual check.",
    "where": "<code>time_ge_r</code>, <code>runs_of_wide</code>, <code>lean/Width.lean</code>; <code>no_halt_1e190</code>, <code>lean/WidthRun.lean</code>; <code>no_halt_1e6400</code>, <code>lean/WidthRunBig.lean</code>, <code>lean/check_width.sh</code>"
@@ -170,6 +176,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD/lean/check.sh",
+  "holdouts/1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD/lean/check_ways.sh      # 10^10000 steps, 4 minutes",
   "R=holdouts/1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD/py/replay",
   "python3 $R/gen.py --check",
   "python3 holdouts/1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD/py/phases.py 4e7",

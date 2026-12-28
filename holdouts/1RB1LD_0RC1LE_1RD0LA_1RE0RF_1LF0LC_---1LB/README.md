@@ -285,6 +285,24 @@ kernel. The rest of the proof is kernel only.
   `zig`/`cR1`/`cR2`/`dL` crossings, and jump over the k rounds of a phase. The halting pattern to watch for is
   E reading a 0 that has a 0 on its left (E0 -> 1LF, then F0).
 
+## No halt in 10<sup>100,000</sup> steps, in Lean (28 December 2026)
+
+`no_halt_far` (`lean/BlockLong.lean`, `native_decide`, about 3 minutes): **no halt in the first 10<sup>100,000</sup> steps from blank tape.** The bound before was 10<sup>1,500</sup>.
+
+The run uses the map on block sizes (`py/list_map.py`), now proved in Lean by hand (`lean/BlockRules.lean`, `step_ok`, kernel). Three things make it fast:
+
+- **Large numbers stay closed.** A number is written c + v, with a small known part c and a large part v that the moves never look at. So a stretch of moves is run once for all values of v.
+- **Loops are found and checked during the run.** When a form of the tape comes back with other numbers, one round is run with the numbers left open. If it works for all of them, as many rounds as fit are done with one
+  division. No list of loops was put in by hand.
+- **Loops are remembered.** On the way to 10<sup>30,000</sup> there are 995,071 jumps but only 9,674 different ones. The rest are look-ups, so the cost of a jump is little more than the arithmetic on the long numbers.
+
+The number of jumps is about 33 for each factor of ten in the length of the tape. `BlockRun.lean` (kernel) proves that what the run reaches, the machine reaches; the search for loops is not verified and does not need to be, because every
+loop is checked. Nothing in this method belongs to this machine except the rules of the map. It does not decide the machine.
+
+```sh
+holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/lean/check_blocks.sh      # about 3 minutes
+```
+
 ## No halt in 10<sup>1,500</sup> steps, in Lean (27 December 2026)
 
 `rsim_long` (`lean/RSimLong.lean`, `native_decide`): no halt in the first 10<sup>1,500</sup> steps from blank tape, by the
@@ -297,6 +315,7 @@ holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/lean/check_big.sh      # abou
 
 ## Files
 
+- `lean/BlockMap.lean`, `lean/BlockRules.lean`, `lean/BlockRun.lean`, `lean/BlockLong.lean`, `lean/check_blocks.sh`: the map on block sizes proved, and the fast run that remembers its loops.
 - `py/list_map.py`: the map on block sizes, its check against the machine, the halting remainders and the situations at the left end.
 - `c/list_random.cpp`: the same map with cycle jumps from random lists.
 - `c/word_tapes.cpp`: tapes made of the words b and c behind a left end, all of them or at random, and how many halt.

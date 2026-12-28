@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. The head sweeps over the whole tape, which is made of a handful of words in an order that keeps changing. This page lists what has been established, sorted by what each result rests on."
  ],
- "asof": "Status as of 27 December 2026.",
+ "asof": "Status as of 28 December 2026.",
  "verdict": [
   "<b>The question is open.</b> A bouncer whose tape is a sequence of a few kinds of word (on the left mainly 001010 (01)<sup>3</sup> 1<sup>6</sup>, (00101)<sup>3</sup> 1<sup>4</sup> and 0 1<sup>7</sup>), which the sweeps keep rewriting and rearranging with no visible period. Lean proves that a halt needs A reading a 1 with 0 0 1 on its left and that the tape left of the head never holds 0 0, so a halt can only come at the far left end; it also proves the sweep transducers exact and no halt in the first 10<sup>9</sup> steps (compiled evaluation). Measured, not proved: the left end settles into one list of 223 shapes of 24 cells whatever the rest of the tape is, and behind random right parts it halted only in the first 4 left extensions, never once settled. So a halt looks unlikely, but nothing proves the left end stays in that list."
  ],
@@ -60,9 +60,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>12</sup> steps",
-   "text": "A run on chunks of 16 cells, each crossed by one look at a table of what the head does in every possible chunk. Lean makes the table itself by following the machine cell by cell, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Chunks.lean</code>, <code>tools/lean/TM/ChunkRun.lean</code>"
+   "title": "No halt in the first 10<sup>14</sup> steps",
+   "text": "A run that remembers every crossing. The tape is cut into blocks of 15 cells, and the blocks are joined in pairs, pairs of pairs and so on; equal stretches are stored once. When the head meets a stretch again in the same state, what happens there is looked up, so tape that hardly changes costs almost nothing. The theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
+   "where": "<code>tools/lean/far/SharedRuns.lean</code>, <code>tools/lean/TM/SharedTape.lean</code>"
   },
   {
    "level": "trusted",
@@ -120,6 +120,12 @@
   },
   {
    "level": "trusted",
+   "title": "The tape is almost entirely two words",
+   "text": "When the head reaches a new leftmost cell, the tape reads as a sequence of the words 01010 and 11111110 in an order with no visible period. At 4·10<sup>9</sup> steps 0.3 to 0.8% of the cells fit neither word, for this machine and the two others with the same table. A closed set that forgets whole words was searched for and not found: small ones reach a halt, larger ones had not closed at 3·10<sup>7</sup> situations, while the runs themselves use about 5,000.",
+   "where": "<code>attractor/words.cpp</code>, <code>attractor/wordclosure.cpp</code>, <code>attractor/README.md</code>"
+  },
+  {
+   "level": "trusted",
    "title": "Tapes that halt are rare, and the way back from a halt is short",
    "text": "Of all 4&middot;10<sup>8</sup> right parts of up to 33 cells behind the 12 real shapes of 8 cells, 44 halt, after at most 4 left extensions, and none of the 44 begins like a shape of the list for more than 10 cells. Traced back from the halt with at most 36 cells of tape, there are at most 8 left extensions. A finite list closed against every possible right part does not exist by the method tried: it closes, but about a tenth of its shapes halt.",
    "where": "<code>holdouts/1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA/attractor/</code>"
@@ -135,6 +141,12 @@
    "title": "A settled left end does not halt, behind random right parts",
    "text": "Behind random right parts of 2,000 cells, 178,840,704 left extensions from the 30th to the 150th gave no halt, and every 24-cell shape was one of the 223 seen in the real runs. The only 4 halts came at the 4th extension. Measured on random right parts, not on the machine's own.",
    "where": "<code>attractor/shapes.cpp</code> in the folder of <code>1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The left end cannot be handled without the rest of the tape",
+   "text": "Behind a left end from the list, a right part chosen freely often leads out of the list at the next step (2,227 of 15,816 finished cases). Windows of up to 40 cells on both sides of the head do not describe the run either: about a quarter of the neighbouring situations they allow never occur. So a proof has to say how the whole tape was made.",
+   "where": "<code>attractor/nextshape.cpp</code>, <code>windows.cpp</code>, <code>afterdeep.cpp</code>"
   },
   {
    "level": "open",

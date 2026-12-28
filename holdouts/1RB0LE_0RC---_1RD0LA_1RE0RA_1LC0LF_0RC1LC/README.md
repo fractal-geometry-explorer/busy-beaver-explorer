@@ -503,7 +503,7 @@ irregular block never comes near three others" is false. Small walls that start 
 at once: for example `0 <2> 0 2 0 2 0 3 0 1 0 3 0 1` has, after 256 bounces, `[4]`, `<0>`, `<0>` and `<1>` at places 1, 3,
 13 and 35 from the left. It did not halt in 3,000 bounces, and neither did any other wall of that search.
 
-**What a halt needs is three irregular blocks packed together.** Let the *span* of a wall be the smallest distance, in
+**What a halt needs is three irregular blocks packed together (older measure, see the correction below).** Let the *span* of a wall be the smallest distance, in
 blocks, from an irregular block to the second next one. `c/tight.cpp` runs one bounce of the machine:
 
 | span | random walls | halt | walls of 9 blocks, lengths 1 to 6 | halt |
@@ -519,7 +519,8 @@ pattern, an irregular block of at least 6 followed by `2 1 2 1`, in tokens `<S> 
 block in place of `<S>`): all but 2 of 9,331 random halting walls contain `2 1 2 1`, 9,263 of them the whole pattern. A bounce can create the pattern,
 but in these tests only from walls with span at most 5.
 
-So a wall with span at least 4 did not halt in its next bounce in any test, and **the invariant to aim for is "the span
+(Corrected on 28 December 2026: walls like the real one do not keep the span at 4 or more. The better measure is the
+window, below.) So a wall with span at least 4 did not halt in its next bounce in any test, and **the invariant to aim for is "the span
 stays at least 4"**. It holds by itself while the irregular blocks stand only on value places, that is on every second
 block, because three of them then span at least 4. The cases to control are those where one stands on a separator place, as in `[4] <0>`.
 
@@ -529,6 +530,41 @@ as small as possible later on (`tight squeeze`, 36,000 walls, 30 million bounces
 left end, for example `[4] 0 <1> 0 <0> 0`. It never reached 3 and no wall halted. All these walls are short. In the
 real run the third irregular block is about 118,000 blocks away when the second one is born, so a proof for the real run
 can use that length, while a proof for all walls with one marker has to explain why 4 is the floor.
+
+**A halt needs four irregular blocks among six neighbours, and the span rule above is not kept (28 December 2026).** Let the
+*window* of a wall be the smallest distance, in blocks, from an irregular block to the third next one. `c/four.cpp` runs one bounce
+of the machine on 120 million random walls of 7 to 24 blocks (`random 1` to `random 4`, 3·10^7 each):
+
+| window | 3 | 4 | 5 | 6 or more | fewer than four irregular blocks |
+|---|---|---|---|---|---|
+| walls | 43,811,819 | 15,091,314 | 8,388,931 | 19,466,025 | 33,241,911 |
+| halts | 3,989 | 1,501 | 910 | 0 | 0 |
+
+The same holds for every wall of 7 and of 8 blocks of length 1, 2, 3, 4, 5, 6 or 10 (6.6 million walls, 39 halts). Of the 6,400
+random halts, 6,191 contain one exact core, `<S> <0> 0 <0> 0` with S = 1 or 2 and then *at once* another irregular block. Lean proves for one such
+crowd that it is enough: blocks of 9, 1, 1, 10, 2, 1, 2, 1, 6, 2 cells at the right end halt within one bounce with **any** tape on their left (`crowd_halts` in `lean/Crowd.lean`,
+kernel, written by `py/crowd_rules.py`). So four irregular blocks can halt a wall whose rest is perfectly regular.
+
+**How close does a wall like the real one come?** At bounce 4.4·10^11 the wall is `0 1 0 1 0 <0>`, a middle part of 2 million blocks, `<1>`, and a long
+plain part. The left part (everything before the last marker) runs almost by itself: one bounce of its own per cycle of the right part, with
+small disturbances where the two meet. In a model without those disturbances the middle part grows about threefold from one change
+before the first marker to the next, so the real run shows only a few of these changes. `four run` keeps cutting the two long parts to 30 to 60 blocks and so sees very many:
+
+| cut to (middle, right, left) | bounces | changes before the first marker | halts | smallest window | smallest span |
+|---|---|---|---|---|---|
+| 40, 40, 30 | 10^8 | 485,910 | 0 | 12 | 2 |
+| 30, 30, 20 | 10^8 | 423,181 | 0 | 11 | 3 |
+| 30, 40, 60 | 10^8 | 1,175,630 | 0 | 12 | 3 |
+| 60, 30, 30 | 10^8 | 243,216 | 0 | 14 | 3 |
+
+- **The span does drop to 3 and even 2** (26,692 bounces), so "the span stays at least 4" is not an invariant of such walls. The closest cases printed all
+  have a `[4]` at place 1, the left end.
+- **The window never got below 11**, and a halt needs 5. A variant whose middle part was copied from the recorded wall reached 10 in 5.2·10^8 more
+  bounces. A hill climb over walls with one marker that tries to make the window small (`four squeeze`, 65,741 walls, 5.4·10^7 bounces) reached 14.
+- 4,000 cut walls, about 600 changes each, gave no halt. If the cut walls stand for the real one, a halt within its next 600 or so changes has a
+  chance below one in a thousand.
+
+So **the invariant to aim for is now "the window stays at least 6"**, with a wide margin. All of this is tested, not proved, except `crowd_halts`.
 
 **One cycle.** The run repeats one cycle (`rules.py show 345 376` prints one):
 
@@ -599,6 +635,9 @@ gcc -O2 -o haltwalls holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/c/haltwa
 python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/bsim.py check 3e9   # block simulator, every bounce against the machine, 42 s
 python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/bsim.py run 1500    # 25 minutes: 7.6e13 steps
 python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/rules.py check 3e9  # hand-written rule table against the machine, 2 minutes
+# what a halt needs, and how close cut walls come to it (random: 5 minutes, run: 8 minutes, squeeze: 280 s each)
+(cd holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/c && g++ -O3 -o /tmp/four four.cpp)
+/tmp/four all 8; /tmp/four random 1 3e7; /tmp/four squeeze 1 280; /tmp/four run 1 1000 1e5 40 40 30
 ```
 
 ## Accelerated run (13 November 2026)
@@ -636,10 +675,10 @@ The order-based idea of lead 44 does not apply as stated: the separators move li
 6. A proof in the 4a+1 form. `py/rules.py` and `c/table.cpp` have a rule for every bounce of the real run after
    the 13th. Next: (a) each rule in Lean, one induction each; (b) an invariant under which a rule always applies.
    The plain stretch at the left end ran out at bounce 1,417,690,346 and a second marker followed, so (b) has to
-   allow several. The candidate is "three irregular blocks never stand within 4 consecutive blocks" (span at
-   least 4), which excluded a halt in the next bounce in every test. The left end is the place to work on: markers
-   are born and absorbed there. Two lemmas are needed: span at least 4 means no halt in one bounce, and the span
-   of the real run stays at least 4.
+   allow several. The candidate is "four irregular blocks never stand within 6 consecutive blocks" (window at
+   least 6, 28 December 2026), which excluded a halt in the next bounce in every test. The left end is the place to work on: markers
+   are born and absorbed there. Two lemmas are needed: window at least 6 means no halt in one bounce, and the window
+   of the real run stays at least 6.
 
 <!-- related machines: written by holdouts/related.py -->
 

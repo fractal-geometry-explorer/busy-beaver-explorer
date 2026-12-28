@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, but the machine is decoded.</b> At each visit of F to the left end the tape is <code>0 1 (10)^a0 s1 (10)^a1 ... sn (10)^an</code>, where each <code>s_i</code> is one extra cell, a domain wall: <code>0</code> (a wall <code>00</code>, bit 1) or <code>1</code> (a wall <code>11</code>, bit 0). Each visit adds one to this binary number, grows the left end by two cells and shrinks by one the gap behind the digit that goes from 0 to 1 (proved in Lean for every list of walls). Walls that meet annihilate or form a <code>000</code> pair, which later adds a new lowest digit. The machine halts exactly when three walls <code>00</code> meet with no gaps (<code>A&gt; 0 0 0 1</code>); in the word model that needs a gap of exactly 1 at the moment a <code>000</code> pair forms. Lean proves the whole visit rule and runs it: no halt in the first 10<sup>2000</sup> steps (compiled evaluation). It halts if and only if an explicit map on lists of numbers stops (Lean, kernel).</p>
+      <p><b>The question is open, but the machine is decoded.</b> At each visit of F to the left end the tape is <code>0 1 (10)^a0 s1 (10)^a1 ... sn (10)^an</code>, where each <code>s_i</code> is one extra cell, a domain wall: <code>0</code> (a wall <code>00</code>, bit 1) or <code>1</code> (a wall <code>11</code>, bit 0). Each visit adds one to this binary number, grows the left end by two cells and shrinks by one the gap behind the digit that goes from 0 to 1 (proved in Lean for every list of walls). Walls that meet annihilate or form a <code>000</code> pair, which later adds a new lowest digit. The machine halts exactly when three walls <code>00</code> meet with no gaps (<code>A&gt; 0 0 0 1</code>); in the word model that needs a gap of exactly 1 at the moment a <code>000</code> pair forms. Lean proves the whole visit rule and runs it: no halt in the first 10<sup>20,000</sup> steps (compiled evaluation). It halts if and only if an explicit map on lists of numbers stops (Lean, kernel).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -178,8 +178,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>2000</sup> steps</h3>
-        <p>173,143 moves of the same program, evaluated by compiled code (<code>native_decide</code>, about seven minutes). The word has about 3,320 walls by then. This is a bounded run and says nothing about later steps.</p>
+        <h3>No halt in the first 10<sup>20,000</sup> steps</h3>
+        <p>1,776,879 moves of a run that keeps the walls in a balanced tree and lets the carries wait, so an event touches only a few of the 33,000 walls (<code>lean/WallTree.lean</code>, proved by the kernel; the run is compiled code, <code>native_decide</code>, about seven minutes). This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>no_halt_long</code>, <code>lean/FarLong.lean</code> (<code>check_far_long.sh</code>)</p>
       </div>
     </div>
@@ -258,7 +258,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The machine is decoded (a binary counter of domain walls, see the claims above). It halts exactly when the right sweep meets three walls <code>00</code> with no gaps between them (<code>A&gt; 0 0 0 1</code>), which in the word model needs a <code>000</code> pair to form at a moment when the gap in front of it is exactly 1. None in the first 10<sup>2000</sup> steps (Lean). <b>Next step.</b> Lean proves that it halts exactly if the word map <code>vstep</code> stops. A non-halting proof needs an invariant on the gaps at the moment a pair forms.</p>
+        <p>Not known. The machine is decoded (a binary counter of domain walls, see the claims above). It halts exactly when the right sweep meets three walls <code>00</code> with no gaps between them (<code>A&gt; 0 0 0 1</code>), which in the word model needs a <code>000</code> pair to form at a moment when the gap in front of it is exactly 1. None in the first 10<sup>20,000</sup> steps (Lean). <b>Next step.</b> Lean proves that it halts exactly if the word map <code>vstep</code> stops. A non-halting proof needs an invariant on the gaps at the moment a pair forms.</p>
       </div>
     </div>
   </section>
@@ -266,7 +266,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC/lean/check.sh
-holdouts/1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC/lean/check_far_long.sh FarLong.lean      # 10^2000 steps, about 7 minutes
+holdouts/1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC/lean/check_far_long.sh FarLong.lean      # 10^20000 steps, about 7 minutes
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC 1000000000</code></pre>
   </section>
   <footer>

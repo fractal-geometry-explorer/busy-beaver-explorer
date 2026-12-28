@@ -201,7 +201,27 @@ modes give: E: `a0 + 1 + d`; F: `0 [0]a0+1+d`; C: `0 [0]a0 [1]2 [0]d`. `vstep` i
 
 `py/total_twin.py` (trusted) compares the map with the machine on 60,000 random words, cell by cell: all equal, 2,564 of them halts.
 
-## A fast run in Lean: no halt in 10^2000 steps (27 December 2026)
+## The walls in a tree: no halt in 10^20000 steps (28 December 2026)
+
+The run of the next section goes over all walls at every event. At 10^2000 steps there are 3,320 walls, so its cost grows like the cube of the number of digits. `lean/WallTree.lean` (kernel) proves a run that leaves most walls alone.
+
+- **Carries wait.** The walls are the leaves of a balanced tree. Each node keeps the carries that its walls have not done yet, the number of carries they can take, and their value as binary digits. All visits up to the next event are
+  one addition at the root.
+- **A deep event is mostly a carry.** An event stands behind a front part of walls `0` with a gap. The return over that part is one ordinary carry for all of its walls but the last (`ret_E`, `ret_F`). So it is one more waiting
+  carry, and the event costs about as many operations as the tree is deep (21 levels for 33,218 walls).
+
+`tree_ok`: if this run counts `B` steps, the machine does not halt in its first `B` steps. The words are those of the map `vstep`.
+
+| machine | 10^20000 steps, `native_decide` | moves |
+|---|---|---|
+| `1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC` | `no_halt_long`, `lean/FarLong.lean` | 1,776,879 |
+| `1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD` | `no_halt_long_180268`, `lean/FarLongE.lean` | 1,779,907 |
+| `1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC` | `no_halt_long_C`, `lean/FarLongC.lean` | 1,774,725 |
+
+Each run takes about seven minutes (`lean/check_far_long.sh`, or with one file name; not part of `check.sh`). At 10^2000 steps the new run makes exactly the 173,143 moves of the older one, in 11 seconds instead of seven minutes. It does
+not decide the machines. The method fits other counters whose digits move against each other and meet only now and then.
+
+## A fast run in Lean: every wall at every event (27 December 2026)
 
 **The program (`lean/Count.lean`).** Between two events (an annihilation, a `000` pair, an overflow) the word is a plain binary counter. `bk m ws` is the word
 after `m` counting visits: the carry `m` enters the first wall, half of it goes on to the next, and a gap loses one for each time its wall turns from `1` to
@@ -213,14 +233,14 @@ number of visits: 10^1000 visits are 173,143 moves.
 with `wstep`. `mrun_ok`, `far_ok`: if `k` moves are defined and the counted steps reach `B`, the machine does not halt in its first `B` steps. The start
 is any visit word that is reached, so the theorem serves all three machines with this table; `runs_rename` (`lean/Far.lean`) renames the states.
 
-| machine | 10^20 steps, kernel (`lean/Far.lean`) | 10^2000 steps, `native_decide` |
-|---|---|---|
-| `1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC` | `no_halt_kernel`, 1,269 moves | `no_halt_long`, `lean/FarLong.lean`, 173,143 moves |
-| `1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD` | `no_halt_kernel_180268`, 1,307 moves | `no_halt_long_180268`, `lean/FarLongE.lean`, 175,083 moves |
-| `1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC` | `no_halt_kernel_C`, 1,513 moves | `no_halt_long_C`, `lean/FarLongC.lean`, 176,023 moves |
+| machine | 10^20 steps, kernel (`lean/Far.lean`) |
+|---|---|
+| `1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC` | `no_halt_kernel`, 1,269 moves |
+| `1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD` | `no_halt_kernel_180268`, 1,307 moves |
+| `1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC` | `no_halt_kernel_C`, 1,513 moves |
 
-Each long run takes about seven minutes (`lean/check_far_long.sh`, or with one file name; not part of `check.sh`). In these runs the map is defined at every visit,
-so the words from which a halt could start do not occur. About 3,320 walls stand at the end. This goes past the Python run of `py/accel.py` (6.27*10^1199 steps), which stays as a
+With compiled code this program reached 10^2000 steps in about seven minutes for each machine (173,143, 175,083 and 176,023 moves); the files `FarLong*.lean` now use the tree above instead. In these runs the map is defined at every visit,
+so the words from which a halt could start do not occur. About 3,320 walls stand at 10^2000 steps. This goes past the Python run of `py/accel.py` (6.27*10^1199 steps), which stays as a
 second program.
 
 ## Pages

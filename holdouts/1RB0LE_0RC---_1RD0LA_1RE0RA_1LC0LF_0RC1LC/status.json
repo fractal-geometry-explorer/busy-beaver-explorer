@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 27 December 2026.",
+ "asof": "Status as of 28 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> From step 396,499 on the run is a rewriting system on words over two 4-cell letters, <code>x = 1111</code> and <code>y = 1010</code>: one double bounce of the head finds the rightmost <code>y y</code>, removes three <code>y</code> there (or rewrites <code>y x<sup>i</sup> y y x</code> to <code>x y<sup>i</sup></code>), and appends <code>y x y x</code>. That rule is exact, tested against the machine, and proved in Lean in seven instances. It never halts. What looked like a counter at the left wall is a second copy of the same system: written as block sizes, the wall makes one step of the same rule at each turn of the head. A halt, if there is one, has to happen in the few boundary cases not yet described (zeros next to the marker between wall and word, or at the left end of the tape). No halt in the first 10<sup>30</sup> steps, proved in Lean."
+  "<b>The question is open.</b> From step 396,499 on the run is a rewriting system on words over two 4-cell letters, <code>x = 1111</code> and <code>y = 1010</code>: one double bounce of the head finds the rightmost <code>y y</code>, removes three <code>y</code> there (or rewrites <code>y x<sup>i</sup> y y x</code> to <code>x y<sup>i</sup></code>), and appends <code>y x y x</code>. That rule is exact, tested against the machine, and proved in Lean in seven instances. It never halts. What looked like a counter at the left wall is a second copy of the same system: written as block sizes, the wall makes one step of the same rule at each turn of the head. A halt, if there is one, has to happen in the few boundary cases not yet described (zeros next to the marker between wall and word, or at the left end of the tape). No halt in the first 10<sup>30</sup> steps, proved in Lean. In 120 million random tapes a halt always needed four irregular blocks among six neighbours, and tapes like the real one, cut short and followed for 400 million bounces, never had four closer than eleven blocks apart."
  ],
  "halting_odds": {
   "asof": "24 December 2026",
@@ -131,6 +131,12 @@
    "where": "<code>holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
   },
   {
+   "level": "kernel",
+   "title": "Four irregular blocks can halt an otherwise regular tape",
+   "text": "If the tape ends in blocks of 9, 1, 1, 10, 2, 1, 2, 1, 6 and 2 ones (single 0s between them), the machine halts within one bounce, whatever stands to the left. So no proof can rest on the shape of the blocks alone: it must keep the irregular ones apart.",
+   "where": "<code>crowd_halts</code>, <code>holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/lean/Crowd.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The machine halts only on B reading 1. Rule D never halts, and the wall follows it too. What is left are the boundary cases: what a turn does to the left end of the word, zeros next to the marker between wall and word, and a pattern of the wall that reaches the left end of the tape.",
@@ -168,9 +174,15 @@
   },
   {
    "level": "heuristic",
-   "title": "A halt needs three irregular blocks within four consecutive blocks",
-   "text": "One bounce of the machine from 19.9 million random walls and from every wall of 9 blocks of length 1 to 6 with no three irregular blocks within three consecutive blocks: all halts have three irregular blocks within four consecutive blocks, and none of the 6.2 million walls with three or more irregular blocks and a wider spacing halted. So the invariant to aim for is that three irregular blocks never come that close. On walls made like the real one they stayed at least 21 blocks apart. A search over 36,000 short walls with one marker that tries to bring them together stopped one block short of the halting distance, and none halted. Not proved.",
-   "where": "<code>c/tight.cpp</code>; README, section &ldquo;The rule table written by hand&rdquo;"
+   "title": "A halt needs four irregular blocks among six neighbours",
+   "text": "One bounce of the machine from 120 million random tapes: 6,400 halts, all with four irregular blocks (length not 1 mod 4) within six consecutive blocks, and none among the 52.7 million tapes with a wider spacing or fewer irregular blocks. This replaces the older rule about three irregular blocks: tapes like the real one do bring three of them that close.",
+   "where": "<code>four random</code>, <code>holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/c/four.cpp</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Tapes like the real one never came close to that",
+   "text": "The run after bounce 4.4&middot;10<sup>11</sup> was imitated with its two long parts cut to 30 to 60 blocks, so that the rare changes at the left end come quickly: 4,000 starts, 4&middot;10<sup>8</sup> bounces, 2.3 million changes before the first marker, no halt. Four irregular blocks never stood closer than 11 blocks from first to last; a halt needs 5. If the cut tapes stand for the real one, a halt within its next 600 or so such changes has a chance below one in a thousand.",
+   "where": "<code>four run</code>, <code>holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/c/four.cpp</code>"
   },
   {
    "level": "heuristic",
@@ -194,14 +206,15 @@
   "python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/wordmodel.py run 1e7",
   "python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/blockseq.py wall 600 3",
   "g++ -O2 -o leftlang holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/c/leftlang.cpp && ./leftlang run 3000000000 && ./leftlang nozz 20 200000",
-  "./leftlang close 20463386; ./leftlang small 3000 300000 1      # both report the three escapes; exit code 1 is expected"
+  "./leftlang close 20463386; ./leftlang small 3000 300000 1      # both report the three escapes; exit code 1 is expected",
+  "(cd holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/c && g++ -O3 -o /tmp/four four.cpp) && /tmp/four all 8 && /tmp/four random 1 3e7"
  ],
  "explainer": {
   "lede": "Nobody knows. Most of the run is now an exact rule: the tape is a word over two letters, and each double bounce of the head rewrites it in one place and adds four letters at the end. That rule never halts. What is left is the wall at the left, which turned out to be a second copy of the same texture.",
   "facts": [
    {
     "level": "native",
-    "value": "10<sup>12</sup> steps",
+    "value": "10<sup>30</sup> steps",
     "text": "No halt, proved in Lean."
    },
    {
@@ -258,7 +271,8 @@
     "heading": "What is proved and what is missing",
     "html": [
      "<p><b>Lean</b>: the halting configurations (kernel), no halt in the first 10,000 steps (kernel) and 10<sup>7</sup> steps (native_decide), and seven instances of the double-bounce rule for all run lengths (kernel). <b>Simulators</b>: no halt in 10<sup>9</sup> steps (C), 6.92&middot;10<sup>15</sup> steps (block macro run).</p>",
-     "<p><b>Missing</b>: the boundary cases. The double-bounce rule never halts and the wall follows it too, so the machine can halt only where zeros touch the marker between wall and word, or the left end of the tape, or in what a turn does to the left end of the word. Those cases are not yet described. The double-bounce rule for a word with any number of groups is tested, not proved in Lean.</p>"
+     "<p><b>Missing</b>: the boundary cases. The double-bounce rule never halts and the wall follows it too, so the machine can halt only where zeros touch the marker between wall and word, or the left end of the tape, or in what a turn does to the left end of the word. Those cases are not yet described. The double-bounce rule for a word with any number of groups is tested, not proved in Lean.</p>",
+     "<p><b>What a halt needs.</b> Call a block of 1s irregular when its length is not 1 more than a multiple of 4. In 120 million random tapes the machine halted only when four irregular blocks stood among six neighbours, and Lean proves for one such crowd that it halts whatever is to its left. Tapes like the real one, cut short to speed up the rare changes at the left end, never brought four closer than eleven blocks in 400 million bounces. A proof would have to show that they stay apart.</p>"
     ]
    },
    {

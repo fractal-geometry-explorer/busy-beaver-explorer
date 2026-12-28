@@ -131,6 +131,31 @@ python3 py/haltscan.py 3
 python3 py/smallcases.py first 40; python3 py/smallcases.py widen; python3 py/smallcases.py table
 ```
 
+## Why the busycoq BB164 method does not apply (28 December 2026)
+
+busycoq's `verify/BB164.v` (28 December) proves `1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD` with requests and replies between
+rows of the tape, a finite row protocol found by a search, and an induction on a cost that each call pays in advance. Its
+protocol is an over-approximation that holds *whatever the counters are*: high counters are collapsed into three
+representatives ("The projection of high counters has three representatives"), and the root of that machine is a unary
+counter that only ever goes up by one.
+
+Here the stack of levels is the same kind of object, and phi already gives the calls (a carry descends through the levels
+`(2, m)` and returns). But the root is the counter x, multiplied by about 10/3 each epoch, and the level stack only sees
+its remainders mod 3. These run through every sequence as x varies (10 and 3 are coprime). A protocol that allows any large
+counter behind a stack must therefore be closed under all remainder sequences. Under all remainder sequences:
+
+* a halting stack exists: the 10,773-cell word of `../1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---/py/halting_left.txt` (2,519
+  levels) halts in front of a counter of 50, 100 or 301 units with remainder 2 (replayed there on the plain machine);
+* the closure of the reachable stacks does not terminate, and going back from any stack tested (the halting one included)
+  reaches the empty stack ("Which left tapes the run builds" in that README; replayed, not proved).
+
+So any finite protocol with counters abstracted, and any cost argument on top of it, would have to contain a halt. Adding
+costs does not help, because the halting run is a genuine run of the machine from a stack that the remainder sequences can
+build. A proof for these four machines has to use the value of the counter itself: which remainders actually come up along
+the orbit from `[(8,3)]` and the other starts. That is a Collatz-like question about a number multiplied by about 10/3 each
+epoch, not a question about rows. (What BB164 shows is still useful for machines whose root input is simple: a counter that
+counts by one, or a fixed clock.)
+
 ## What it does
 
 At every phase start the head, in state A, is at the right end of the tape and the tape reads `P 1^n 01010 A>0` (P a word

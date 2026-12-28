@@ -3,4 +3,4 @@
 # SeaRunLong.lean (10^18 steps, about 6 minutes).
 set -e
 cd "$(dirname "$0")"
-../../../tools/lean/check.sh . Machine.lean Blank.lean Rules.lean Route.lean Bulk.lean Sea.lean SeaRun.lean ${1:+SeaRunLong.lean}
+../../../tools/lean/check.sh . Machine.lean Blank.lean Rules.lean Route.lean Bulk.lean Sea.lean SeaRun.lean Zones.lean ZoneRun.lean ${1:+SeaRunLong.lean}

@@ -10,22 +10,22 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 27 December 2026.",
+ "asof": "Status as of 28 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The tape is the six-cell word 010111 in its rotations, cut by single 1s into runs whose lengths are almost always 2<sup>k</sup> &minus; 1, which fronts double (m to 2m + 1) like a binary carry. Lean proves the crossing rules, 25 consecutive trips over run lists of any length, that the machine halts only if B meets 0 0 1, and that a halt needs two neighbouring 2s in the word of run lengths at some earlier time; the run from blank tape has not shown one in 300 million trips, and Lean proves no halt in the first 10<sup>13</sup> steps (compiled evaluation). A proof is hard: words of the shape the run uses can halt when the distances between fronts are tuned (one such tape halts after 1.8&middot;10<sup>10</sup> steps), so it needs a law for those distances in the real run. Parked as Collatz-like."
+  "<b>The question is open.</b> The tape is the six-cell word 010111 in its rotations, cut by single 1s into runs whose lengths are almost always 2<sup>k</sup> &minus; 1, which fronts double (m to 2m + 1) like a binary carry. Lean proves the crossing rules, 25 consecutive trips over run lists of any length, that the machine halts only if B meets 0 0 1, and that a halt needs two neighbouring 2s in the word of run lengths at some earlier time; the run from blank tape has not shown one in 300 million trips, and Lean proves no halt in the first 10<sup>100</sup> steps (compiled evaluation). A proof is hard: words of the shape the run uses can halt when the distances between fronts are tuned (one such tape halts after 1.8&middot;10<sup>10</sup> steps), so it needs a law for those distances in the real run. Parked as Collatz-like."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "A halt needs D to read a 1 at an unusual run boundary; the runs of 010111 behave like a binary carry (lengths 2^k - 1 in 99.6% of samples), but the merge rule and the 0.4% of other lengths are not decoded, so no chance per event can be stated.",
-  "proof": "No random model yet.",
-  "basis": "digest claims 'Run lengths 2^k - 1' (259,121 of 260,035 runs) and the open question; accelerated run to 1.76*10^14 steps",
-  "confidence": "medium"
+  "asof": "28 December 2026",
+  "log10_p_ever": -80,
+  "p_ever": "below about 10^-80 (heuristic)",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "The tape is a few fronts with words between them. Every halt found needs several fronts that arrive together, each distance exact to a copy (the smallest known: six fronts in ratio 4). In the run two fronts meet three to five times per doubling of the trips, and the third front is then about as many symbols away as there were trips (1036 meetings from 2^20 to 2^340 trips, never nearer than 2^-25 of that). If such distances are as good as random, the chance per meeting is a constant over the number of trips, and beyond 10^100 the sum is about 10^-90; the figure leaves a margin.",
+  "proof": "Growing distances must be in exact ratios. Some ratios in the run are nearly exact powers of two, so a proof needs a law for the distances along the run.",
+  "basis": "lean/Meetings.lean (check_long.sh meetings 340); decode/STACK.md, 'How far the third front is when two meet' and 'A train of fronts that halts'; no halt to 10^100 steps (Lean)",
+  "confidence": "low"
  },
  "claims": [
   {
@@ -48,9 +48,15 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>13</sup> steps",
-   "text": "A run on blocks of 12 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+   "title": "No halt in the first 10<sup>100</sup> steps",
+   "text": "A program that takes exponentially many trips of the head at once (next claim). It stores the tape as a few fronts with words between them, and the words as powers with exponents of any size. Lean proves that the trips the program counts are trips of the machine, for every input. Evaluated by compiled code. It says nothing about later steps.",
+   "where": "<code>holdouts/1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC/lean/LongFronts.lean</code> (<code>lean/check_long.sh</code>, about 4 minutes), <code>lean/Fronts.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Every trip shifts the word by one place",
+   "text": "Between its fronts the tape is a word over X = <code>101110</code> and W = <code>1011110</code>. A trip that enters such a word in state B comes back in state F and hands over the first symbol of the word; the word takes in, at its far end, the symbol that the tape behind it hands over. So any number of trips through a word, however long it is, is a shift. A front is a finite machine: for each trip it uses up symbols on its right and adds symbols on its left, and some of the trips go on to the next front. Facts of this kind can be joined and repeated any number of times. All this is proved for every word, every number of trips and every tape behind it.",
+   "where": "<code>trips_word</code>, <code>Loc.seq</code>, <code>Loc.powA</code>, <code>Loc.join</code>, <code>holdouts/1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC/lean/Words.lean</code>"
   },
   {
    "level": "trusted",
@@ -135,6 +141,18 @@
    "title": "A tape of the right form that halts",
    "text": "In the stack model the tape is a word of repeated pairs, fronts and walls. The hope that every such word is safe, whatever the distances, is false: six fronts at distances 3938, 984, 245, 61, 15 and 6 before two touching walls halt. The machine itself, run on this finite tape of 133,564 cells, halts after 18,315,244,834 steps. The distances are in ratio 4 and tuned: changing one of them by 1 to 12 removes the halt. The run from blank tape has not been near such an arrangement, so this says nothing about whether it halts, but a proof must control the distances.",
    "where": "<code>decode/oneway/halting_tape.c</code>, <code>decode/STACK.md</code>, section &ldquo;A train of fronts that halts&rdquo;"
+  },
+  {
+   "level": "trusted",
+   "title": "Three fronts never come close together (measured)",
+   "text": "Followed exactly to 2<sup>340</sup> trips. Two fronts meet three to five times for each doubling of the number of trips. In all 1036 meetings after trip 2<sup>20</sup> with a third front on the right, that front was at a distance of the size of the number of trips, never nearer than 2<sup>&minus;25</sup> of it. The known halting tape needs six fronts that arrive together, each distance exact to a copy. So a halt is very unlikely; this is not a proof, because some distances are almost exact powers of two and not random.",
+   "where": "<code>lean/check_long.sh meetings 340</code>, <code>lean/Meetings.lean</code>; <code>decode/STACK.md</code>, section &ldquo;How far the third front is when two meet&rdquo;"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in 2<sup>632</sup> trips",
+   "text": "The program of <code>lean/Fronts.lean</code>, compiled and run outside a proof, takes more than 10<sup>190</sup> trips of the head (each at least one step) in 13 minutes without a halt.",
+   "where": "<code>run</code>, <code>holdouts/1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC/lean/Fronts.lean</code>"
   }
  ],
  "check": [
@@ -143,7 +161,7 @@
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC 1000000000"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
+  "lede": "Nobody knows. Started on a blank tape, this Turing machine does not stop in its first 10<sup>100</sup> steps (proved in Lean). This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
    {
     "level": "trusted",
@@ -167,7 +185,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>13</sup> steps",
+    "value": "10<sup>100</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
    },
    {
@@ -201,6 +219,16 @@
     "html": [
      "<p>The runs between single 1s have lengths 1, 3, 7, 15, 31, 63, 127, 255, ... in 99.6% of cases. Two runs of 2<sup>k</sup> &minus; 1 with the 1 between them make 2<sup>k+1</sup> &minus; 1, so a merge of equal runs works like a carry in binary: <code>s^127 1 s^127</code> becomes <code>s^255</code>. The groups separated by <code>1^3 0</code> look like the digits of a counter, with the far-left run (<code>q^n r^m</code>) feeding it. The left side, where the runs are swept, grows like the square root of the step count, and the right side like a smaller power (fitted exponent 0.31).</p>",
      "<p><b>What halting would need.</b> D reading a 1. D is reached only from C reading a 0, at a run boundary. A halt would need a boundary that the carries never seem to make. To decide it, one would prove the creation and merge of runs as rules on the run lengths, then show that the set of reachable run lists never contains the bad boundary.</p>"
+    ]
+   },
+   {
+    "id": "shift",
+    "eyebrow": "Lean, 28 December 2026",
+    "heading": "A tape that shifts, and 10<sup>100</sup> steps",
+    "html": [
+     "<p>Cut the tape into the two words X = <code>101110</code> and W = <code>1011110</code>. Every trip of the head through such a stretch moves the whole word one place to the left: the first symbol is handed over at the near end, and a new one comes in at the far end. Nothing else happens there, so a million trips are a shift by a million places.</p>",
+     "<p>What is left are a few fronts, short pieces of tape that move through the words. One of them, for example, uses up two X on its right in every four trips, puts four X on its left, and lets one trip go on to the next front. That is how a run of m copies becomes one of 2m + 1.</p>",
+     "<p>A program that works with these rules needs no more time for a run of 2<sup>300</sup> copies than for a run of 300. It takes the machine through its first 10<sup>100</sup> steps in minutes, and Lean proves that the program is right. Whenever it was looked at on the way, there were at most 17 fronts on the tape. The machine does not halt in these steps. Nothing is known about what comes after them.</p>"
     ]
    },
    {
@@ -249,7 +277,7 @@
    }
   ]
  },
- "summary": "The left side is the six-cell word 010111 repeated, cut into runs whose lengths are almost always 2^k − 1 and that fronts double (m to 2m + 1), a binary-carry-like structure swept by a bouncer. Lean: a halt needs two neighbouring 2s in the run-length word; no halt in 10^13 steps. Tuned tapes of the same shape do halt.",
+ "summary": "The left side is the six-cell word 010111 repeated, cut into runs whose lengths are almost always 2^k − 1 and that fronts double (m to 2m + 1), a binary-carry-like structure swept by a bouncer. Lean: a halt needs two neighbouring 2s in the run-length word; no halt in 10^100 steps. Tuned tapes of the same shape do halt.",
  "family": "bouncer with binary-carry runs of a periodic word",
  "decision": "open"
 }

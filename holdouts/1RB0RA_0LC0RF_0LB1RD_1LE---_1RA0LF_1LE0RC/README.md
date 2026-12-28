@@ -555,6 +555,12 @@ without a refill, which at 5 words a round is about 70 rounds in a row. So nothi
 and the chance looks smaller the longer the wall gets. That is a trend seen in 50 rounds, not a law: no formula is
 known for the next round's wall in terms of this one's, and that formula is what is missing.
 
+**The start of the countdown is proved for the sister machine** (28 December 2026). In the folder of
+1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE Lean proves the slower counter to its end, the block of
+58,019,099,112,297,856,786 words at the start of the countdown, and twelve rounds of it: no halt in 10^82 steps
+(`no_halt`, `lean/Far.lean` there). By `two_machines'` the two machines halt together or not at all; a step bound for this
+machine is not stated in Lean.
+
 **Looking for a formula for the next round** (25 December 2026, on the exact tapes after rounds 1 to 24 and 50,
 replayed and compared with the long run: all round ends agree). What was found:
 

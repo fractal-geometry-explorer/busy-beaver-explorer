@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "measurement",
+ "title": "Why the machine of moving fronts should never halt",
+ "text": "A tape of this machine that halts needs several fronts that arrive together, exact to a copy. Followed exactly to 2^340 trips, two fronts meet a few times per doubling, and the third is then always about as many symbols away as there were trips. A rough estimate of the chance that it ever halts is below 10^-80. This is not a proof: some distances are almost exact powers of two.",
+ "rests": "computation with the program proved right in Lean (lean/Meetings.lean); the chance is a heuristic",
+ "machines": [
+  "1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC"
+ ]
+}

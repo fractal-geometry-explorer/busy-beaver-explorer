@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: a real gap followed for 5*10^23 packets",
+ "text": "In the run with the real block lengths there is a gap of 776,437,293,120,490,309,813,309 cells where one packet of cells erases a run of 1.9*10^23 ones. Lean now proves what the next 5*10^23 packets do there: they all come back, and the largest digit counts on. The string, the run and the counter behind it are the real ones, and nothing is assumed about the row further left. The theorem for the 16 gaps now also holds for counters of any length. A correction: the blocks of the real row are long enough for it at all 16 gaps (computed); the README said they were too short. The machine stays open.",
+ "rests": "Lean, kernel only (lean/GrownErased.lean, lean/GrownCounter.lean); the tape of the real run is computed by jumps",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

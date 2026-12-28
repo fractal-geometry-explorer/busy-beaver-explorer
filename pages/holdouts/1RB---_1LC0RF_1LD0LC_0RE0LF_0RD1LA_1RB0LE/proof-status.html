@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 27 December 2026.</p>
+    <p class="asof">Status as of 28 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> No halt in the first 6.98&middot;10<sup>40</sup> steps, proved in Lean. The head bounces between a block that grows at the left end and a wall at the right end that is a counter with 46 digits of 25 cells. The digits exchange only two kinds of signals, and every row of digits answers them, so the counter can be computed by arithmetic instead of step by step. Lean proves it to its end: after exactly 57,868,270,494,902,623,468 sweeps the tape is a known wall of 1,581 cells behind a block of about 5.8&middot;10<sup>19</sup> words, and a slower counter starts. What comes next has been computed, not proved: the slower counter ends too, and a countdown of the whole block begins. How that countdown ends is the question.</p>
+      <p><b>The question is open.</b> No halt in the first 10<sup>82</sup> steps, proved in Lean. The head bounces between a block that grows at the left end and a wall at the right end that is a counter with 46 digits of 25 cells. The digits exchange only two kinds of signals, and every row of digits answers them, so the counter can be computed by arithmetic instead of step by step. Lean proves it to its end: after exactly 57,868,270,494,902,623,468 sweeps the tape is a known wall of 1,581 cells behind a block of about 5.8&middot;10<sup>19</sup> words, and a slower counter starts. Lean follows that counter to its end as well, and then twelve rounds of the countdown of the whole block that comes after it. How that countdown ends is the question.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -172,6 +172,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From blank tape the machine is at the fresh wall after 4,492,849 steps (compiled evaluation); the theorem above does the rest. The exact bound is 69,<wbr>835,<wbr>472,<wbr>094,<wbr>403,<wbr>210,<wbr>643,<wbr>089,<wbr>976,<wbr>079,<wbr>194,<wbr>126,<wbr>445,<wbr>768 steps.</p>
         <p class="where"><code>first_wall</code>, <code>no_halt_before</code>, <code>lean/Present.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The slower counter, proved to its end</h3>
+        <p>Behind the wall of 1,581 cells every sweep says F, D, B to the wall and hears E, F, C, for 150,828,617,395,233,317 sweeps. The next sweep goes another way: the head crosses the block twice, whatever its length, and the countdown begins, at an explicit tape with a block of 58,019,099,112,297,856,786 words. The two earlier computations gave the same number.</p>
+        <p class="where"><code>slow_wall</code>, <code>cross_block</code>, <code>start</code>, <code>lean/Start.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>82</sup> steps</h3>
+        <p>Twelve rounds of the countdown. In a round the states in which the head crosses one cell repeat, for up to 2<sup>274</sup> visits, so each side of that cell can be followed alone (<code>tools/lean/TM/Talk.lean</code>, proved for any machine). The rounds are evaluated by compiled code in Lean, in about 12 minutes. The run is then at an explicit tape after at least 3.6&middot;10<sup>82</sup> steps.</p>
+        <p class="where"><code>reaches</code>, <code>no_halt</code>, <code>lean/Far.lean</code>; <code>lean/check_far.sh</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -221,6 +231,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 py/overflow.py run</code>, <code>python3 py/overflow.py test</code> (<code>c/overflow.cpp</code>, <code>c/plainsweeps.cpp</code>); README of <code>1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC</code></p>
       </div>
       <div class="card">
+        <h3>56 rounds of the countdown, computed</h3>
+        <p>The C++ version of the same method followed 56 rounds, the longest with about 10<sup>115</sup> visits, without a halt. Its tapes were compared with those of the Lean program after rounds 1 to 15: they are the same. The rounds are cut at other places than on the mirror machine's page, so the counts of rounds cannot be compared.</p>
+        <p class="where"><code>tools/signal/duo.cpp</code>, <code>py/talk.py</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -256,6 +271,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/lean/check.sh
+holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/lean/check_far.sh     # no halt in 10^82 steps, about 12 minutes on three cores
 python3 holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/py/view.py   # the views of the run quoted in the README
 python3 holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/py/farend.py check
 python3 holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/py/rightend.py check   # the 32 abstract configurations of RightEnd.lean

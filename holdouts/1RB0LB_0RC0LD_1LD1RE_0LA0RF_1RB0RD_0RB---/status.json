@@ -15,16 +15,16 @@
   "<b>The question is open.</b> The machine is a rewriting system on the right half of its tape (the <em>visit law</em>, proved in Lean): it can halt only inside a visit that meets 111. Its first four rules are those of the three machines that busycoq PR59 proves to halt in round 161,211 on the block <code>1011</code>; this machine rewrites <code>1011</code> to <code>0001</code> instead and, in an accelerated run (computed, not proved), carries on: no halt up to round 20,000,000. No halt in the first 10<sup>11</sup> steps of a direct run. The only junk a word can hold is <code>11</code>, made when a count runs out with one visit just before a 1 at the word end; there have been 113 in 20,000,000 rounds, all harmless, and one would be dangerous only if the deficit of the count entering its last digit block were odd (in the deficit form of <code>lean/Deficit.lean</code>)."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "28 December 2026",
   "log10_p_ever": null,
   "p_ever": "unknown; locally blocked: a junk event after a digit is missed by one visit, never met",
   "p_hunt": "not estimated: the dangerous window is approached (count 8 against 4 to 7) but not met in 20,000,000 rounds",
   "outlook": "unknown",
   "route": "proof",
   "target": "blocked",
-  "model": "A visit law on streams; a halt needs a junk event after a digit block (count 4 to 7 entering the window) with an odd deficit, which the run never brings: all 113 junk events in 20,000,000 rounds followed a doubler, which is proved harmless, and the count at a digit window was at least 8 (exactly 8 twice in 400,000 rounds).",
+  "model": "A visit law on streams; a halt needs a junk event after a digit block (count 4 to 7 entering the window) with an odd deficit, which the run never brings: all 113 junk events in 20,000,000 rounds followed a doubler, which is proved harmless, and the count at a digit window was at least 8 (exactly 8 twice in 400,000 rounds). Damaged tapes (28 December 2026): of 250 tapes with one to three cells flipped after 10^5 to 10^6 steps, 8 halt, the last after 2^18 steps; 0 run on to 2^200 steps and 242 are undecided (half of them past 2^85 steps).",
   "proof": "The neighbours of the halting configuration occur all the time and the configuration itself never: a local invariant (a parity or a bound) is the natural lemma, and a proof must also handle the rare events that could break it.",
-  "basis": "status claims 'No halt to round 20,000,000', 'Junk after a digit is missed by one visit' and 'The run stays above every junk window'; LEMMA_ODDS lists the junk margin (py/junkmargin.py) with no perturbation run",
+  "basis": "status claims 'No halt to round 20,000,000', 'Junk after a digit is missed by one visit' and 'The run stays above every junk window'; LEMMA_ODDS lists the junk margin (py/junkmargin.py) with no perturbation run; holdouts/1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/runs/damaged_tapes.tsv",
   "confidence": "low"
  },
  "claims": [
@@ -213,6 +213,12 @@
    "title": "Does it halt from blank tape?",
    "text": "Not known. It halts only if a visit meets <code>1111</code> (or <code>11100</code>, not decoded), which needs a junk event (a count running out with one visit just before a 1) after a digit block that took exactly 3 visits, followed by a round that enters at offset 2. All 113 junk events so far (20,000,000 rounds) followed a doubler and were harmless; one after a digit needs a count of 4 to 7 where the run always brings at least 8. No invariant of the last blocks alone can exclude the dangerous one: one visit more at 60 cells before the end leads to <code>111</code> two rounds later about once every 3,500 rounds, so a proof has to control the deficit of the count along the whole word. In the deficit form (<code>lean/Deficit.lean</code>) the danger is a parity: the deficit entering the last <code>000</code> block of a junk round must be odd.",
    "where": ""
+  },
+  {
+   "level": "heuristic",
+   "title": "Damaged tapes: no late halt seen",
+   "text": "One to three random cells of the tape are flipped after 10<sup>5</sup> to 10<sup>6</sup> steps. Of 250 such tapes 8 halt, the last after 2<sup>18</sup> steps; 0 run on to 2<sup>200</sup> steps, and 242 are undecided, half of them past 2<sup>85</sup> steps. This says how the machine treats a damaged tape; it is not a proof for the real one.",
+   "where": "<code>tools/c/damage.c</code>, <code>holdouts/1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/runs/damaged_tapes.tsv</code>"
   },
   {
    "level": "trusted",

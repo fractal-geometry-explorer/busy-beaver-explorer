@@ -431,6 +431,19 @@ theorem countQ_spec {q : St} {goal r n k : Nat} (h : countQ q goal r = some n) (
     · cases h
   · cases h
 
+/-- Does the count come to `k` steps or more? -/
+def countsTo (q : St) (goal r k : Nat) : Bool :=
+  match countQ q goal r with
+  | some n => decide (k ≤ n)
+  | none => false
+
+theorem countsTo_spec {q : St} {goal r k : Nat} (h : countsTo q goal r k = true) :
+    ∃ c, steps k (blankCfg q) = some c := by
+  unfold countsTo at h
+  split at h
+  · next n hn => exact countQ_spec hn (of_decide_eq_true h)
+  · cases h
+
 end H29687
 
 #print axioms H29687.countQ_spec

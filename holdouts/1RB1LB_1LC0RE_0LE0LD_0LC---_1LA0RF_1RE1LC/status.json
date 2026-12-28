@@ -13,7 +13,7 @@
  "asof": "Status as of 28 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The left side is a list of segments x<sup>n</sup> (x = 1110) separated by <code>1 0 11 0</code> and <code>00</code> markers. Lean proves fifteen shift rules, whose copies make up 99.6% of the steps of the run, and that the table is that of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- in a mirror; the cascade is only observed.",
-  "<b>28 December 2026.</b> No halt in the first 10<sup>1020</sup> steps, proved in Lean with compiled evaluation. In the mirror the run repeats one round, proved for every length of its front, and a proved program works out 1,942 rounds at once."
+  "<b>28 December 2026.</b> No halt in the first 10<sup>7237</sup> steps, proved in Lean with compiled evaluation. In the mirror the run repeats one round, proved for every length of its front, and a proved program works out 13,944 rounds at once, with one change of the front in between. Every change of a front of even length is proved too, for all lengths."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -25,7 +25,7 @@
   "target": "unknown",
   "model": "Segments of 1110 with a walking 00 marker and a slow counter on the right; the cascade rule is not proved and the halting transition (D reading 1) is not located in it.",
   "proof": "No random model yet.",
-  "basis": "status claims 'The walking marker' (heuristic) and 'Does it halt from blank tape?'; no halt in 10^1020 steps",
+  "basis": "status claims 'The walking marker' (heuristic) and 'Does it halt from blank tape?'; no halt in 10^7237 steps",
   "confidence": "low"
  },
  "claims": [
@@ -43,9 +43,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>1020</sup> steps",
-   "text": "In the mirror (the partner's table from state D) the run is at <code>0<sup>&infin;</sup> (1110)<sup>k</sup> 1101 B&gt; 001110 W</code> with k = 72 after 233,971 steps. One round leads from k to k + 2, whatever the length and whatever gates stand in W. The partner's program works out 1,942 rounds in one pass over the tape; it is proved right by the kernel and evaluated by compiled code.",
-   "where": "<code>H149506.no_halt_far</code>, <code>lean/NestFarD.lean</code>, <code>lean/RoundD.lean</code>, <code>lean/FrontD.lean</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---, checked by its <code>lean/check_far_d.sh</code>"
+   "title": "No halt in the first 10<sup>7237</sup> steps",
+   "text": "In the mirror (the partner's table from state D) the run is at <code>0<sup>&infin;</sup> (1110)<sup>k</sup> 1101 B&gt; 001110 W</code> with k = 72 after 233,971 steps. One round leads from k to k + 2, whatever the length and whatever gates stand in W. After 1,944 rounds the first gate is used up and the front takes the next gate in. 12,000 more rounds follow. The partner's program works out all of it in one pass over the tape; it is proved right by the kernel and evaluated by compiled code.",
+   "where": "<code>H149506.no_halt_far</code>, <code>lean/NestFarD.lean</code>, <code>lean/RoundD.lean</code>, <code>lean/FrontChange.lean</code>, <code>lean/FarD.lean</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---, checked by its <code>lean/check_far_d.sh</code>"
   },
   {
    "level": "native",
@@ -73,6 +73,24 @@
   },
   {
    "level": "kernel",
+   "title": "Every change of the front ends in the start form",
+   "text": "In the mirror, when the first gate has one word left, the front takes the next gate in. For every even front length k from 40 on and every next gate of m words, m from 10 on, the run comes back to the start form with a front of k + m + s words, s between 3 and 9. The number s and the visits to the gates behind depend only on k mod 8, m mod 2 and one flag: 16 cases. That such changes follow each other for ever is not proved.",
+   "where": "<code>change_lead</code>, <code>change_total</code>, <code>lean/FrontChange.lean</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---"
+  },
+  {
+   "level": "kernel",
+   "title": "A front of odd length stays as it is",
+   "text": "In the mirror, for every odd k from 9 on, one round leads from the start form with a front of k words back to the start form with k words, whatever gates stand behind. The run of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- is the case k = 189. In this machine's run all fronts seen so far are even.",
+   "where": "<code>round_odd</code>, <code>startOf_eq</code>, <code>lean/RoundD.lean</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---"
+  },
+  {
+   "level": "kernel",
+   "title": "A used-up gate between two long ones vanishes",
+   "text": "In the mirror, a gate of one word stands between two long gates, and the marker comes to the gate in front of it. If that gate asks for two words, the short gate vanishes: after 4 or 8 visits its two neighbours are one gate, with 2 to 4 words more than both together. This is proved for all lengths (at least 8 words in front, about 10 behind, no frontier waiting at any of the three), with all visits to the gates behind. No case halts. It says nothing about two short gates next to each other.",
+   "where": "<code>vanish_sound</code>, <code>lean/Vanish.lean</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---"
+  },
+  {
+   "level": "kernel",
    "title": "Shift rules",
    "text": "Fifteen rules over words of 1 to 4 cells, each for every n and every tape around; e.g. F turns (0111)<sup>n</sup> into (0010)<sup>n</sup> going right (12 steps a word), C turns (0010)<sup>n</sup> back into (1110)<sup>n</sup> going left. Three were added on 23 December 2026, among them the rightward sweep that is three quarters of the run: E, on a 1, goes right over (0111)<sup>n</sup> and leaves (0001)<sup>n</sup>.",
    "where": "<code>lean/Rules.lean</code> (from <code>py/rules.py</code>)"
@@ -82,6 +100,12 @@
    "title": "One table for two machines",
    "text": "This machine's table is the table of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- read in a mirror, with that machine's states A, B, C, D, E, F renamed to B, C, E, A, F, D. So this machine halts from blank tape if and only if that table halts from blank tape when started in its state D. The two runs are different, and nothing here says the two machines halt together.",
    "where": "<code>is_mirror</code>, <code>halts_iff</code>, <code>lean/Mirror.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The first gates for 100 million rounds",
+   "text": "Followed alone, the first gates of the run go through three more changes of the front (to 173,406, then 10,442,768, then 29,742,022 words). In round 29,832,998 after the first change the second gate is used up and vanishes, and the rounds go on, to round 100,000,000. The rules are those proved in Lean, and in addition that they hold for a gate down to its last word, which is only tested (224 small cases, cell by cell). This holds as long as nothing behind the first gates halts the machine.",
+   "where": "<code>c/fronts.cpp</code>, <code>py/short_gate.py</code>, <code>py/check_fronts.py</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---"
   },
   {
    "level": "trusted",
@@ -147,7 +171,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC/lean/check.sh",
-  "holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/lean/check_far_d.sh      # 10^1020 steps, seconds",
+  "holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/lean/check_far_d.sh      # 10^7237 steps, about 9 minutes",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC 1000000000"
  ],
  "explainer": {
@@ -155,8 +179,8 @@
   "facts": [
    {
     "level": "native",
-    "value": "10<sup>1020</sup> steps",
-    "text": "No halt, proved in Lean by a program that works out 1,942 rounds of the run at once."
+    "value": "10<sup>7237</sup> steps",
+    "text": "No halt, proved in Lean by a program that works out 13,944 rounds of the run at once."
    },
    {
     "level": "trusted",
@@ -261,7 +285,7 @@
    }
   ]
  },
- "summary": "Segments of the word 1110 with markers between them; a 00 marker walks through a segment, moving words from one side to the other, and restarts at the far left when done, while a counter right of the start gains a cell each time the run is 1.5 times older; macro rule not proved. No halt in 10^1020 steps (Lean, compiled evaluation): in the mirror the run repeats one round, proved for every length of its front.",
+ "summary": "Segments of the word 1110 with markers between them; a 00 marker walks through a segment, moving words from one side to the other, and restarts at the far left when done, while a counter right of the start gains a cell each time the run is 1.5 times older; macro rule not proved. No halt in 10^7237 steps (Lean, compiled evaluation): in the mirror the run repeats one round, proved for every length of its front.",
  "family": "segment cascade with a walking marker + counter (unresolved)",
  "decision": "open"
 }

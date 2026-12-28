@@ -155,6 +155,18 @@
    "where": "<code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/short_rules.cpp</code> (<code>./short_rules lists 2 106</code>)"
   },
   {
+   "level": "trusted",
+   "title": "Away from the left end, the step before a halt was never seen",
+   "text": "By the short rules, a halt away from the left end needs the word 0010 1111 just left of the head at an anchor: a double zero right after an older one. In one visit from each of 312,790,472 random lists of up to 61 blocks, 219,297,102 double zeros appeared away from the left end and none stood after an older one. Only the five known lists halted, all at the left end. That the word needs this step is argued by hand; that it never appears is a count, not a proof.",
+   "where": "<code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/double_zeros.cpp</code>, README section \"What a halt away from the left end needs\""
+  },
+  {
+   "level": "heuristic",
+   "title": "After a double zero the machine never got into danger",
+   "text": "What follows a double zero depends only on the tape to its right, until the head is back. In 77 million such stretches with random right sides, and in all 2.8 million with at most 72 cells and a first run of 5 or 7, none led towards a halt. If this holds for every right side, and the next run at a new double zero is never a single 1 (never seen either), a halt can only happen at the left end. Tests, not a proof.",
+   "where": "<code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/calls.cpp</code>, <code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/README.md</code>, \"Double zeros as walls\""
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. What is missing is a proof for all lengths that no list of odd blocks other than the five known ones leads to a halt.",
@@ -181,7 +193,8 @@
   "holdouts/1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB/lean/check_big.sh",
   "g++ -O2 -o lists holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/lists.cpp && ./lists 72",
   "g++ -O2 -march=native -o phases holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/phases.cpp && ./phases 10000000 9 17 5 15 2",
-  "g++ -O2 -march=native -o short_rules holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/short_rules.cpp && ./short_rules check 300 && ./short_rules lists 2 84"
+  "g++ -O2 -march=native -o short_rules holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/short_rules.cpp && ./short_rules check 300 && ./short_rules lists 2 84",
+  "g++ -O2 -march=native -o double_zeros holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/double_zeros.cpp && ./double_zeros 21 90 10 6"
  ],
  "explainer": {
   "lede": "Nobody knows. This machine keeps a long block on the left, sweeps it once for every tick of a small counter, and lets the counter eat a second block; when that block is gone the tape is rebuilt about a third larger. The sweeps are proved; the counter and the rebuild are still being decoded.",

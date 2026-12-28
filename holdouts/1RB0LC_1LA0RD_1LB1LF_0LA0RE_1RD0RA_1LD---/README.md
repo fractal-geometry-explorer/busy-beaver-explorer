@@ -163,7 +163,7 @@ Exact simulation, not proved in Lean.
 
 Inside Lean (`lean/RoundRun.lean` and `lean/Siblings.lean` there): this machine halts if and only if the run with rounds
 jumped stops (`H29687SibC.halts_iff_stops`), and compiled evaluation finds no halt in the first 10^9 steps (`no_halt_C`).
-With the rule for a whole cycle, also proved there (`cycle_rule`, `lean/Queue.lean`), it finds none in the first 10^25 steps (`far_C`, `lean/QueueBlank.lean`).
+With the rule for a whole cycle, also proved there (`cycle_rule`, `lean/Queue.lean`), it finds none in the first 10^30 steps (`far30_C`, `lean/QueueFarC.lean`, 28 December 2026).
 
 <!-- related machines: written by holdouts/related.py -->
 

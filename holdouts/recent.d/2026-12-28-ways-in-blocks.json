@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "bound",
+ "title": "No halt in 10^10,000 steps for two block counters, by a run that remembers its loops",
+ "text": "A new shared Lean tool runs any machine in blocks of cells, checks each loop once for all counts and remembers it. It proves no halt in 10^10,000 steps for 1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD (10^6,400 before) and 1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA (10^800 before). Both stay open. Tried on 421 machines, it fits about 45 of them.",
+ "rests": "Lean: the method by the kernel, the two runs by compiled code (native_decide)",
+ "machines": [
+  "1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD",
+  "1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA"
+ ]
+}

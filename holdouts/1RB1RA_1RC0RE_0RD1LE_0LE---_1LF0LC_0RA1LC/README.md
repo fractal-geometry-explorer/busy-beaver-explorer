@@ -27,7 +27,7 @@ Interior run lengths are 2^k - 1 in 259,121 of 260,035 samples (heuristic). Equa
 
 ## Status
 
-Open, parked as Collatz-like (25 December 2026). Lean, kernel: halting configurations, the crossing rules, 25 trips over run lists of any length (`lean/Trips.lean`), the re-cut lemma, and that a halt needs `2 2` in the word of run lengths at some earlier time (`lean/HaltNeeds22.lean`). Lean, compiled evaluation: **no halt in the first 10^13 steps** (blocks of 12 cells with a checked table). DeepMind's kernel-checked stack reduction gives that the machine halts iff B meets `0 0 1` (see *Stack model*). Measured: no `2 2` in 300 million trips. Words of the shape the run uses can halt when the distances between fronts are tuned (a train of six fronts halts after 18,315,244,834 steps), so a proof needs a law for those distances in the run from blank tape.
+Open, parked as Collatz-like (25 December 2026). Lean, kernel: halting configurations, the crossing rules, 25 trips over run lists of any length (`lean/Trips.lean`), the re-cut lemma, and that a halt needs `2 2` in the word of run lengths at some earlier time (`lean/HaltNeeds22.lean`). Lean, compiled evaluation: **no halt in the first 10^100 steps** (`lean/LongFronts.lean`, see *Exponentially many trips*). DeepMind's kernel-checked stack reduction gives that the machine halts iff B meets `0 0 1` (see *Stack model*). Measured: no `2 2` in 300 million trips. Words of the shape the run uses can halt when the distances between fronts are tuned (a train of six fronts halts after 18,315,244,834 steps), so a proof needs a law for those distances in the run from blank tape.
 
 ## Decode (14 December 2026)
 
@@ -54,6 +54,24 @@ The rule about the 4s is needed: without it some words halt (`5 4134314434444414
 earlier time (proved in `lean/HaltNeeds22.lean`), which the run from blank tape has not shown in 300 million trips (`decode/oneway/jump.cpp`).
 Words made only of the pairs `1 3` and `1 4`, where the run starts, avoid it up to 16 pairs, but some with 25 pairs or more reach it. See "What a halt needs", "From birth to birth", "A second front", "Even pairs", "Separated walls", "At one fixed place" and "The claim about separated walls is false" in [decode/STACK.md](decode/STACK.md).
 
+## Exponentially many trips (28 December 2026)
+
+Read the tape between the fronts as a word over `X = 101110` and `W = 1011110`. A trip enters a cut of the tape in state B and
+comes back over it in state F, leaving `10` (it *hands back* X) or `110` (it hands back W).
+
+- **A word is shifted by every trip** (`trips_word` in `lean/Words.lean`, kernel): it hands back its first symbol and takes over, at its far end,
+  the symbol that the rest hands back. The blank end `X 0 0 0 ...` hands back W for ever.
+- **A front is a finite machine.** For example `X 1110 -> X 10 -> X 111010 -> X 1010 -> X 1110` in 4 trips: it uses up 2 X, puts 4 on its left and
+  lets 1 trip go on. `Loc` states such a fact for any tape behind it; facts can be joined, repeated, and put in front of a tape of which the same kind of thing is known.
+- **Piles.** Runs of equal length, `(X^a W)^n`, are crossed all at once for any n.
+
+`lean/Fronts.lean` is a program made of these facts, with exponents of any size, and the proof that it is right (`longRun_ok`). It joins the steps of one front
+as long as the word right of it lasts; without that the work doubles with every further front. `lean/LongFronts.lean` (`lean/check_long.sh`) runs it for 10^100 steps from
+blank tape. Whenever the left end stops for a moment (about 500,000 times on the way), the tape has at most 17 fronts (counted by the program, not proved). The program finds its facts itself, so it runs from any tape of this form.
+
+**Will it halt? (measured, not proved)** `lean/check_long.sh meetings 340` follows the run to 2^340 trips and notes every meeting of two fronts. The third front is then always about as many symbols
+away as there were trips. The tapes that halt need several fronts arriving together, exact to a copy, so a halt is very unlikely (a rough estimate gives less than 10^-80). See "How far the third front is when two meet" in [decode/STACK.md](decode/STACK.md).
+
 ## For later
 
 **Parked on 25 December 2026** as Collatz-like (a judgement, not a theorem). What to know before picking it up again:
@@ -74,6 +92,7 @@ More than a day.
 ```sh
 ./tokrun 1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC 2000000000 p=010111,q=101011,r=110101,s=111010 L 100000 | tail
 . /etc/profile.d/lean.sh && holdouts/1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC/lean/check.sh
+holdouts/1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC/lean/check_long.sh   # the 10^100 steps
 ```
 
 ## Family screen (F09, 13 November 2026)

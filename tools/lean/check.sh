@@ -226,6 +226,12 @@ build "$HERE" TM/BlockTable.lean
 # TM.ChunkRun (a run on chunks of 16 cells, looked up in one table) is imported directly too.
 echo "== tools/lean/TM/ChunkRun.lean"
 build "$HERE" TM/ChunkRun.lean
+# TM.WordRuns (a tape as a list of repeated words) is imported directly too.
+echo "== tools/lean/TM/WordRuns.lean"
+build "$HERE" TM/WordRuns.lean
+# TM.SharedTape (a run on shared trees of blocks that remembers every crossing) is imported directly too.
+echo "== tools/lean/TM/SharedTape.lean"
+build "$HERE" TM/SharedTape.lean
 # TM.DfaPairExit (the same with exits: a halt comes only after an exit) is imported directly too.
 echo "== tools/lean/TM/DfaPairExit.lean"
 build "$HERE" TM/DfaPairExit.lean
@@ -241,6 +247,10 @@ build "$HERE" TM/Signal.lean
 # TM.Cascade (a half line driven by a long word, in short stretches) is imported directly too.
 echo "== tools/lean/TM/Cascade.lean"
 build "$HERE" TM/Cascade.lean
+# TM.SharedWord (long words as trees with shared parts) and TM.Talk (two sides of a cut, each followed alone through a long conversation).
+echo "== tools/lean/TM/SharedWord.lean, Talk.lean"
+build "$HERE" TM/SharedWord.lean
+build "$HERE" TM/Talk.lean
 # TM.FewStarts (few starts halt when each number has few numbers before it) is imported directly too.
 echo "== tools/lean/TM/FewStarts.lean"
 build "$HERE" TM/FewStarts.lean
@@ -279,6 +289,11 @@ build "$HERE" TM/FuelRun.lean
 # TM.ParitySweep (round trips that take running parities, 2^k of them at once) is imported directly too.
 echo "== tools/lean/TM/ParitySweep.lean"
 build "$HERE" TM/ParitySweep.lean
+# TM.Ways and TM.WaysRun (a run in blocks of cells that remembers its loops) are imported directly too.
+for f in Ways WaysRun; do
+  echo "== tools/lean/TM/$f.lean"
+  build "$HERE" "TM/$f.lean"
+done
 # TM.FairShare (over q^k starts in a row all remainder sequences are equally frequent) is imported directly too.
 echo "== tools/lean/TM/FairShare.lean"
 build "$HERE" TM/FairShare.lean

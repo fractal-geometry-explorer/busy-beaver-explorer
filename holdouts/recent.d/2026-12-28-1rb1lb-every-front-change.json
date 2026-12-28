@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB1LB_1LC0RE: every change of the front proved, no halt in 10^7237 steps",
+ "text": "When the first block of this machine's tape is used up, the front takes the next block in. Lean now proves that this always ends in the same form again, for every front of even length from 40 words on: 16 cases, each checked for all lengths at once. With this rule a proved program works out 13,944 rounds and one change, which gives no halt in the first 10^7237 steps (before: 10^6189). The machine stays open.",
+ "rests": "native",
+ "machines": [
+  "1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC"
+ ]
+}

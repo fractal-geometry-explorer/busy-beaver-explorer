@@ -89,7 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> The left side is a list of segments x<sup>n</sup> (x = 1110) separated by <code>1 0 11 0</code> and <code>00</code> markers. Lean proves fifteen shift rules, whose copies make up 99.6% of the steps of the run, and that the table is that of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- in a mirror; the cascade is only observed.</p>
-      <p><b>28 December 2026.</b> No halt in the first 10<sup>1020</sup> steps, proved in Lean with compiled evaluation. In the mirror the run repeats one round, proved for every length of its front, and a proved program works out 1,942 rounds at once.</p>
+      <p><b>28 December 2026.</b> No halt in the first 10<sup>7237</sup> steps, proved in Lean with compiled evaluation. In the mirror the run repeats one round, proved for every length of its front, and a proved program works out 13,944 rounds at once, with one change of the front in between. Every change of a front of even length is proved too, for all lengths.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -127,6 +127,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>Every change of the front ends in the start form</h3>
+        <p>In the mirror, when the first gate has one word left, the front takes the next gate in. For every even front length k from 40 on and every next gate of m words, m from 10 on, the run comes back to the start form with a front of k + m + s words, s between 3 and 9. The number s and the visits to the gates behind depend only on k mod 8, m mod 2 and one flag: 16 cases. That such changes follow each other for ever is not proved.</p>
+        <p class="where"><code>change_lead</code>, <code>change_total</code>, <code>lean/FrontChange.lean</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---</p>
+      </div>
+      <div class="card">
+        <h3>A front of odd length stays as it is</h3>
+        <p>In the mirror, for every odd k from 9 on, one round leads from the start form with a front of k words back to the start form with k words, whatever gates stand behind. The run of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- is the case k = 189. In this machine's run all fronts seen so far are even.</p>
+        <p class="where"><code>round_odd</code>, <code>startOf_eq</code>, <code>lean/RoundD.lean</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---</p>
+      </div>
+      <div class="card">
+        <h3>A used-up gate between two long ones vanishes</h3>
+        <p>In the mirror, a gate of one word stands between two long gates, and the marker comes to the gate in front of it. If that gate asks for two words, the short gate vanishes: after 4 or 8 visits its two neighbours are one gate, with 2 to 4 words more than both together. This is proved for all lengths (at least 8 words in front, about 10 behind, no frontier waiting at any of the three), with all visits to the gates behind. No case halts. It says nothing about two short gates next to each other.</p>
+        <p class="where"><code>vanish_sound</code>, <code>lean/Vanish.lean</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---</p>
+      </div>
+      <div class="card">
         <h3>Shift rules</h3>
         <p>Fifteen rules over words of 1 to 4 cells, each for every n and every tape around; e.g. F turns (0111)<sup>n</sup> into (0010)<sup>n</sup> going right (12 steps a word), C turns (0010)<sup>n</sup> back into (1110)<sup>n</sup> going left. Three were added on 23 December 2026, among them the rightward sweep that is three quarters of the run: E, on a 1, goes right over (0111)<sup>n</sup> and leaves (0001)<sup>n</sup>.</p>
         <p class="where"><code>lean/Rules.lean</code> (from <code>py/rules.py</code>)</p>
@@ -140,9 +155,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
       <div class="card">
-        <h3>No halt in the first 10<sup>1020</sup> steps</h3>
-        <p>In the mirror (the partner's table from state D) the run is at <code>0<sup>&infin;</sup> (1110)<sup>k</sup> 1101 B&gt; 001110 W</code> with k = 72 after 233,971 steps. One round leads from k to k + 2, whatever the length and whatever gates stand in W. The partner's program works out 1,942 rounds in one pass over the tape; it is proved right by the kernel and evaluated by compiled code.</p>
-        <p class="where"><code>H149506.no_halt_far</code>, <code>lean/NestFarD.lean</code>, <code>lean/RoundD.lean</code>, <code>lean/FrontD.lean</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---, checked by its <code>lean/check_far_d.sh</code></p>
+        <h3>No halt in the first 10<sup>7237</sup> steps</h3>
+        <p>In the mirror (the partner's table from state D) the run is at <code>0<sup>&infin;</sup> (1110)<sup>k</sup> 1101 B&gt; 001110 W</code> with k = 72 after 233,971 steps. One round leads from k to k + 2, whatever the length and whatever gates stand in W. After 1,944 rounds the first gate is used up and the front takes the next gate in. 12,000 more rounds follow. The partner's program works out all of it in one pass over the tape; it is proved right by the kernel and evaluated by compiled code.</p>
+        <p class="where"><code>H149506.no_halt_far</code>, <code>lean/NestFarD.lean</code>, <code>lean/RoundD.lean</code>, <code>lean/FrontChange.lean</code>, <code>lean/FarD.lean</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---, checked by its <code>lean/check_far_d.sh</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
@@ -161,6 +176,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 8.41&middot;10<sup>22</sup> steps (accelerated run, blocks of 4 and a back symbol)</h3>
         <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,220,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 8.41&middot;10<sup>22</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC 4b 2220400000</code></p>
+      </div>
+      <div class="card">
+        <h3>The first gates for 100 million rounds</h3>
+        <p>Followed alone, the first gates of the run go through three more changes of the front (to 173,406, then 10,442,768, then 29,742,022 words). In round 29,832,998 after the first change the second gate is used up and vanishes, and the rounds go on, to round 100,000,000. The rules are those proved in Lean, and in addition that they hold for a gate down to its last word, which is only tested (224 small cases, cell by cell). This holds as long as nothing behind the first gates halts the machine.</p>
+        <p class="where"><code>c/fronts.cpp</code>, <code>py/short_gate.py</code>, <code>py/check_fronts.py</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---</p>
       </div>
       <div class="card">
         <h3>The rules cover 99.64% of the run</h3>
@@ -228,7 +248,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC/lean/check.sh
-holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/lean/check_far_d.sh      # 10^1020 steps, seconds
+holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/lean/check_far_d.sh      # 10^7237 steps, about 9 minutes
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC 1000000000</code></pre>
   </section>
   <footer>

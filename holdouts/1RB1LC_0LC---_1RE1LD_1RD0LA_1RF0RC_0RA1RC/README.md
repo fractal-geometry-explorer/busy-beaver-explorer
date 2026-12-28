@@ -203,14 +203,14 @@ direct simulator after 2,000,038,489 steps (`python3 holdouts/1RB0LB_1RC0LA_1LB0
 `vstep` on wall words, iterated from `(0, [0]1 [1]1)` (step 26), stops at some visit.** The map covers every word that occurs, in both directions; it stops
 only where the head meets exactly four 0s and then a 1. Its table is in that machine's README.
 
-## No halt in 10^2000 steps, in Lean (27 December 2026)
+## No halt in 10^20000 steps, in Lean (28 December 2026)
 
 The word map of `1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC` now has a fast program, proved right for every start word: all plain counting visits between two events are one
 move (its `lean/Count.lean`, `far_ok`). For this machine, with the states renamed:
 
 - `no_halt_kernel_C` (`lean/Far.lean` there, kernel only): no halt in the first 10^20 steps, 1,513 moves.
-- `no_halt_long_C` (`lean/FarLongC.lean` there, `native_decide`, about seven minutes with `check_far_long.sh FarLongC.lean`): **no halt in the first 10^2000 steps**,
-  176,023 moves. This goes past the run of `py/far.py` (6.80·10^999 steps, trusted), which stays as a second program.
+- `no_halt_long_C` (`lean/FarLongC.lean` there, `native_decide`, about seven minutes with `check_far_long.sh FarLongC.lean`): **no halt in the first 10^20000 steps**,
+  1,774,725 moves of a run that keeps the walls in a tree and lets the carries wait (`lean/WallTree.lean` there; before: 10^2000 steps). This goes past the run of `py/far.py` (6.80·10^999 steps, trusted), which stays as a second program.
 
 ## Pages
 

@@ -50,11 +50,17 @@ sent on before the halt come back) and `lean/Halts.lean` puts them together: `ha
 **The halting step** is number 47,162,564,222,853,064,997 (47,162,564,222,852,677,589 left of the start, 387,408 at the start and right of
 it). This count is made by `cascade exact` and is not part of the Lean proof; it agrees with direct runs wherever they can be compared.
 
+**The proof in Coq** (busycoq pull request 164, https://github.com/ccz181078/busycoq/pull/164, opened 28 December 2026, not merged) is a
+second, separate one: `verify/M_1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RBHHH.v`, 474 lines, `halt : halts tm0 c0`, no axioms, about 3 minutes
+of `vm_compute` in Coq 8.20.1. It works on the mirrored machine and keeps the word as runs of `DD` and rotations of `CACE`. When the shape
+of the word recurs, one symbolic pass over the period justifies a jump; 133 jumps cover the 6,429,619,609 blank cells before the halt.
+
 ## What is established
 
 | level | claim | where |
 |---|---|---|
 | native | **It halts from blank tape.** The 113 blocks and the right part are evaluated by compiled Lean code; everything else is checked by the kernel. | `halts`, `lean/Halts.lean`; `lean/check_halt.sh` |
+| kernel | **It halts from blank tape, second proof, in Coq, with no axioms.** The run is evaluated by Coq's kernel (`vm_compute`). | `halt`, busycoq pull request 164 (not merged) |
 | kernel | **One-way cascade, and the soundness of the fast evaluator.** | `lean/Cascade.lean`, `lean/Fast.lean`, `lean/Source.lean` |
 | trusted | **The halting step is 47,162,564,222,853,064,997.** | `c/cascade.cpp`, `py/steps.py` |
 | kernel | **The halting configurations.** The machine stops exactly when it reads the symbol of a halting transition (F1); the generated statement covers every configuration. | `step_none_iff`, `lean/Blank.lean` |
@@ -66,11 +72,11 @@ it). This count is made by `cascade exact` and is not part of the Lean proof; it
 | heuristic | **Domains with frozen walls.** In the defect picture (period 4) the tape is cut into regions by vertical, i.e. stationary, walls; new regions are born at the left end with lengths that grow from one to the next. | the picture `pages/holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/defects.png` |
 | heuristic | **Growth shape: exp/sqrt.** Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a bouncer-like shape) (fitted exponent 0.512). Right of the start it grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a counter or of a Collatz-like map whose values are written on the tape (fitted exponent 0.09). | `tools/py/bbtools/triage.py` |
 
-Levels: kernel = checked by Lean's kernel; native = Lean with `native_decide`; trusted = a computation in this repository (C or Python) that is not formally verified; heuristic = an argument or an observation of pictures, not a proof.
+Levels: kernel = checked by Lean's kernel (or Coq's, where stated); native = Lean with `native_decide`; trusted = a computation in this repository (C or Python) that is not formally verified; heuristic = an argument or an observation of pictures, not a proof.
 
 ## Further work
 
-A version for Coq, or one that needs only the kernel, would remove the trust in Lean's compiler.
+The halting step is counted by a program only; neither proof contains it.
 
 ## First look
 

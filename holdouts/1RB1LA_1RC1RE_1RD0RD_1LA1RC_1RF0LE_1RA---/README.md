@@ -735,20 +735,53 @@ The steady rounds of 6 words for 11 packets are no danger. Three to five levels 
 
 ### The row further back answers (Lean, 28 December 2026)
 
-The sections above assume that the tapes behind the new levels answer about a quarter of the packets that come to a level. For a block of n words these are about n / 2 packets. At 16 gaps this is now proved, up to a much smaller assumption (`lean/GrownAns.lean`, `lean/GrownAnswers.lean`).
+The sections above assume that the tapes behind the new levels answer about a quarter of the packets that come to a level. For a block of n words these are about n / 2 packets. At 16 gaps this is now proved for very long blocks (`lean/GrownAns.lean`, `lean/GrownAnswers.lean`, `lean/GrownCounter.lean`).
 
 **The idea.** Behind each new level stands a string, and behind that string a large digit. The string turns this digit into a stock with slow rounds, just as at the gap itself.
 
 1. In r rounds such a stock answers 4^r / 256 packets or more (`slow_answers`).
 2. The digit loses its block only once for this: a block of k / 2 words gets about k / 3 packets. The rest of the digit gets one to five crossings a round.
 3. So the string answers any number of packets that comes up here, and r grows only like the logarithm of this number.
-4. This goes through the whole tree of erased runs, from the last run to the first (`B.sure`). At the end the whole string in front of the gap answers up to 4^r / 256 packets (`more_sure`, `sure_runs`). If the smallest block has n words, r can be n / 60. The gap is full after a small multiple of n packets.
+4. This goes through the whole tree of erased runs, from the last run to the first (`B.sure`). At the end the whole string in front of the gap answers up to 4^r / 256 packets (`more_sure`, `sure_runs`).
+
+**The last two words of a digit** (`lean/GrownLevels.lean`). When a digit has become a stock, two or three words u and its marker are left of it. With three words every crossing goes on as an ordinary packet (`hands_of`). With two words this was an assumption before. The proof goes from level to level:
+
+* The crossings meet the two words, the marker, and the string in front of the next level further back. After a few of them, that string turns the next digit into a stock too, and the rest of the crossings cross this stock. So the question for one level becomes the same question for the next level, with fewer crossings (`Cell.fars`).
+* There are 131 kinds of levels (a marker and the string behind it), and behind each of them stands one of the 131 again (`node_closed`). For each kind and each of the digits 0 to 3 Lean checks what the two words become.
+* On the way back the number of crossings falls by 18 per level, measured with a weight for each kind of level (at most 175). So the steps end after about r / 12 + 15 levels (`hands_levels`). Each level gets a quarter of the packets of the level before it. If enough packets have come, the steps end before they meet a level that is still new.
+
+**How long the blocks must be.** Every block needs 2^(r / 4 + 51) words or more (for `fill`, the packets that its run asks for). Then the string answers up to 4^r / 256 packets, which grows like the eighth power of the length. This is enough for blocks of about 2^61 words or more, if they are not too different in length. 
+
+The real blocks are long enough at all 16 gaps (computed). Digit number j of the old row, counted from its left end, has a block of about 2 * 4^(j - 1) words. At gap 23, the shortest case, the digit behind the gap is number 36 or later, and the erased runs are one to three digits behind it. So each has about 2^67 words or more. At the other 15 gaps the digits have numbers of 92 or more. An earlier version said here that the blocks of the run are much shorter. That is true for the shortened row of `py/after/whole_row.cpp`, but not for the real one.
 
 **The gaps** (`sure_runs`, 52 cases, for all even and odd lengths of long blocks): 23, 41, 206, 261, 312, 341, 359, 363, 382, 576, 728, 800, 1225, 1243, 1324, and half of the cases of 233.
 
-**What is still assumed** (`Hands2`). When a digit has become a stock, two or three words u and its marker are left of it. With three words every crossing goes on as an ordinary packet (`Hands2.all`). With two words it is an assumption that 5 r + 50 crossings are answered. Also assumed: the first digit of the new counter behind the string has a long block and passes on enough packets.
+**The counter behind the string** (`lean/GrownRow.lean`, `lean/GrownRowCells.lean`, `lean/GrownCounter.lean`). In `sure_runs` it was an assumption that the last words of the first digit behind the string let 6 (r / 4) + 101 crossings through (`hH`), and that the tape behind this digit answers. Now both are proved for a counter of the real run (`sure_gap`), and nothing has to be assumed about the row further left.
 
-*Checks.* `py/after/crossings.cpp` tests the assumption cell by cell for 41 strings that stand behind the levels, with a made-up counter behind them: 12,956 tests with 60 crossings and 12,792 tests with 600, none fails.
+* The digits of the counter play the part of the levels. When the first digit has become a stock, its last two words turn the next digit into a stock too, and so on (`row_hands`). Lean checks what the two words become, for each digit 0 to 3.
+* The blocks of the counter are long from the start. So nothing has to be known about the packets that came before.
+* The example is the real row at the start of a gap of 3,105,749,172,481,961,237,953,143 cells (`py/after/gap_tape.py`). Left of the string at this gap stand 36 digits, then a stock of 80,878,884,700,051,073,938,702 words, then 35 more digits. The first digit has 388,218,646,560,245,154,906,624 words.
+* The first 11 steps from digit to digit take 220 crossings together (`gap_gain`). This is enough for r up to 79.
+* The stock answers every packet that comes through the 36 digits. For this it needs 75 crossings, and the 35 digits behind it hold these back. So nothing further left is touched (`stock_shield`, `gap_tail`).
+
+`sure_row` is the general theorem, for every counter that starts with digits that have certificates. `sure_counter` is the same with a stock and a second counter behind it, for every r, and with nothing assumed about the row further left. For longer blocks the first digits must take more crossings, 6 (r / 4) + 102 of them. Two digits that a stock makes in every slow round of 11 words take 50 crossings, so r / 33 + 4 such pairs are enough (`pairs_enough`).
+
+**A real gap where a packet erases a run** (`lean/GrownErasedCells.lean`, `lean/GrownErased.lean`). The 38 gaps above come from the shortened row. The run with the real block lengths was followed for 29 gaps, and at one of them a packet erases a run in this way. The gap has 776,437,293,120,490,309,813,309 cells. Left of the string at the gap stand a run of 194,109,323,280,122,577,453,331 ones, a string of 590 cells, a counter of 33 digits, and a string of 1,820 cells that is neither a digit nor a string with a stock.
+
+* `erased_gap`: five packets erase the run and leave a digit in its place. Then this digit counts on for 5 * 10^23 packets or more. All of these packets come back, so the machine does not halt while they go through. The strings, the run and the counter are the real ones, and nothing is assumed about the row further left.
+* No stock is made here. This is the calm case of `calm_lasts`. `calm_answers` proves its assumption, that the string behind the run answers, in the same way as at the 16 gaps.
+* The string behind the run leads to 6 more kinds of levels, and from there to the 131 known ones (`er_closed`).
+* The 1,820 cells answer 2 * 10^9 packets on their own (`erS_ok`). More do not reach them, because the 23 digits in front of them let only one packet in 4^23 through.
+
+As at the other gaps, the string is taken as it is after the first packet of the gap has gone over it.
+
+*Other gaps.* At a later gap of about 10^35 cells the row has 369 blocks outside the strings with stocks. They show 64 kinds of digits (a marker and the inert strings behind it), and one block has a string of another form. `cellOf` in `py/after/hand_levels.lean` finds certificates for 63 of the 64 kinds (computed, not kept). Every gap has its own counter, so there is no finite list for all of them.
+
+**Correction (28 December 2026).** An earlier version of this section took the counter `midC` of `lean/Shield.lean` as the one behind the string. It stands between the first and the second new stock, so it is not next to a gap once the second stock is there.
+
+**What is still assumed.** At each of the 16 gaps the counter must be of the kind that `sure_counter` needs. This is proved for one counter of the real run, at another gap. The run was followed for 29 gaps. At the 16 later ones (12 * 10^21 cells and more) the first 1 to 36 digits behind the string take enough crossings (computed). At six smaller gaps (3 * 10^18 to 3 * 10^21 cells) only 4 digits stand in front of the next long run, and they do not.
+
+*Checks.* `py/after/crossings.cpp` tested the crossings cell by cell before there was a proof, for 41 strings that stand behind the levels, with a made-up counter behind them: 12,956 tests with 60 crossings and 12,792 tests with 600, none fails. The certificates of the levels come from `py/after/hand_levels.lean`; `lean/check_more.sh` checks them.
 
 **Not covered.** At the gaps 74, 745, 757, 967 and 1229 a run of words `10` stands behind the level. At 112, 294, 364, 498, 597, 690, 818 and 965 the string behind the level meets the next long run first. At 689 the string behind the level has only levels, so the digit behind it counts on. At 31, 405, 623, 917, 1210 and in half of the cases of 233 a stock has other rounds, or a stock is crossed before the next level is there. The gaps 205, 582 and 785 are open anyway.
 
@@ -1306,7 +1339,7 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/lean/check.sh
 holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/lean/check_long.sh   # no halt in 10^1436813 steps, and the whole chain of stocks, about 9 minutes
-holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/lean/check_more.sh   # 23 other strings with an erased run, and the row further back, 20 minutes, up to 12 GB
+holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/lean/check_more.sh   # 23 other strings with an erased run, and the row further back, 45 minutes, up to 12 GB
 python3 holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/py/after/after.py 453893 300   # the way back after the collapse, 80 seconds
 gcc -O2 -o rec holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/c/rec.c && ./rec 1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA--- 300000000 R 100000 | awk 'NR%3000==0'
 ```

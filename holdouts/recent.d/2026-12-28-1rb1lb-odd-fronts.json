@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB1LB_1LC0RE: rounds with a front of odd length",
+ "text": "Lean proves that one round leaves a front of odd length as it is, for every odd length from 9 on. The cycle of the partner 1RB0LC_0RC0RF is the case of length 189, so in this regime the two machines are one problem. A computation follows the first blocks of the tape alone for 29.8 million rounds: three more changes of the front, then a block between two long ones is used up. Both machines stay open.",
+ "rests": "kernel",
+ "machines": [
+  "1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC",
+  "1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---"
+ ]
+}

@@ -356,6 +356,22 @@ number of rules to the power 0.44. Then a second growth is not to be expected be
 /tmp/chain aged 500000 100000 20 1     # about 30 seconds
 ```
 
+## Most of the list stands still (28 December 2026)
+
+**Observed.** Take the list each time the head is back at its near end (state C with an empty block list). After 10^10 rules of the game
+from start A it has about 15,060 runs, and from one such moment to the next about 13,650 of them, counted from the near end, are the same:
+the first run gets shorter by 2, and a few defects move outward by 2 runs each time. The changes happen in the farthest 1,400 runs. After
+10^7 rules the moving part was still 390 of 500 runs. The list is no counter that could be jumped over: nothing in the moving part was seen
+to repeat.
+
+The settled part has a simple rule. Write it as letters `4 2^(2k+1)`. A pass outward turns each letter into the blocks `4, 2, 5^k`, the way
+back gives `1 2^(2k+2)`; the next pass, now in state F, makes `7, 5^k` of it, and the way back restores the letter up to its place. So the
+numbers `k` never change there.
+
+One would hope to cross the settled part in a single move. `tools/lean/TM/SharedTape.lean` does this on the tape itself, by remembering what
+happens in stretches it has met before. For these four machines it gains little (about 7·10^8 steps a second, no more than a plain table of blocks), because the head mostly turns after two to
+eight runs, at walls that walk through the settled part. The bound it gives is no halt in 10^12 steps, in Lean.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

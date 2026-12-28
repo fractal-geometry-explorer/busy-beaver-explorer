@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the bounds of results.csv and chunks.csv into the status.json of each machine: one claim, and the bound among the facts of the explainer.
+"""Write the bounds of results.csv, chunks.csv and shared.csv into the status.json of each machine: one claim, and the bound among the facts of the explainer.
 
 usage: python3 tools/lean/far/inject.py          (from the root of the repository; then holdouts/build_pages.py MACHINE...)
 
@@ -14,10 +14,21 @@ WHERE = "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lea
 WHERE_TREE = "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code>"
 WHERE_SYM = "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/SymFact.lean</code>, <code>tools/lean/TM/SymRun.lean</code>"
 WHERE_FLAT = "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/FlatRun.lean</code>"
+WHERE_SHARED = "<code>tools/lean/far/SharedRuns.lean</code>, <code>tools/lean/TM/SharedTape.lean</code>"
 WHERE_CHUNK = "<code>tools/lean/far/Chunks.lean</code>, <code>tools/lean/TM/ChunkRun.lean</code>"
 
 
 def claim(r):
+    if r["K"].startswith("shared"):
+        return {
+            "level": "native",
+            "title": f"No halt in the first 10<sup>{r['e']}</sup> steps",
+            "text": "A run that remembers every crossing. The tape is cut into blocks of "
+                    f"{r['K'].split()[1]} cells, and the blocks are joined in pairs, pairs of pairs and so on; equal stretches are stored once. "
+                    "When the head meets a stretch again in the same state, what happens there is looked up, so tape that hardly changes "
+                    "costs almost nothing. The theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
+            "where": WHERE_SHARED,
+        }
     if r["K"] == "chunk":
         return {
             "level": "native",
@@ -78,7 +89,7 @@ def reach(c):
 
 
 def inject(j, r):
-    c = [x for x in j["claims"] if x.get("where") not in (WHERE, WHERE_TREE, WHERE_SYM, WHERE_FLAT, WHERE_CHUNK)]
+    c = [x for x in j["claims"] if x.get("where") not in (WHERE, WHERE_TREE, WHERE_SYM, WHERE_FLAT, WHERE_CHUNK, WHERE_SHARED)]
     if max(map(reach, c)) >= int(r["e"]):
         j["claims"] = c
         return
@@ -91,7 +102,7 @@ def inject(j, r):
 
 def main():
     rows = {r["machine"]: r for r in csv.DictReader(open(os.path.join(HERE, "results.csv")))}
-    for r in csv.DictReader(open(os.path.join(HERE, "chunks.csv"))):
+    for r in [*csv.DictReader(open(os.path.join(HERE, "chunks.csv"))), *csv.DictReader(open(os.path.join(HERE, "shared.csv")))]:
         if r["result"] == "ok" and int(r["e"]) > int(rows.get(r["machine"], {"e": 0})["e"]):
             rows[r["machine"]] = r
     for r in rows.values():

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: the new counter lets the last packets through",
+ "text": "At 16 of the 38 gaps where a packet erases a long run, the row behind it must answer many packets. This was proved for very long blocks, except for one digit: the first one of the new counter. Lean now proves it for that digit too. The digits of the new counter in the real run become stocks one after the other, and five of them are enough for all crossings that come up. Still assumed: the counter has the same first digits when the gap is reached. The machine stays open.",
+ "rests": "Lean, kernel only (lean/GrownRow.lean, lean/GrownCounter.lean)",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}
