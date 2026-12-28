@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "search",
+ "title": "Two open machines: the danger of a halt does not fade",
+ "text": "1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE and 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE run on lists of gaps between walls. Of 700 random starting lists 174 halted. Cut into rounds, about 1 round in 20 ends in a halt, and this does not get rarer for longer rounds. For the two real runs that gives a chance of about 1 in 12 each time the exponent of the number of sweeps doubles, a little less than estimated before. Both machines stay open.",
+ "rests": "computed",
+ "machines": [
+  "1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE",
+  "1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE"
+ ]
+}
