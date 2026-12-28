@@ -9,6 +9,7 @@
     python3 erased_runs.py segs strings.txt > segs.txt
     lean --run long_strings.lean more segs.txt > mcerts.txt                       -- about 15 minutes
     python3 erased_runs.py more mcerts.txt       -- the strings of lean/GrownMore.lean: writes lean/GrownMoreDefs.lean, GrownMore1.lean ... GrownMoreRuns.lean
+    python3 erased_runs.py last mcerts.txt       -- the cases of lean/GrownTwice.lean: writes lean/GrownTwiceDefs.lean, GrownTwice1.lean ... GrownTwiceRuns.lean
 """
 import json,os,re,sys
 from certs import *
@@ -187,16 +188,20 @@ end H60438
 #print axioms H60438.grown_stock
 #print axioms H60438.grownNext_ok''')
     print("-- gaps: "+", ".join(str(k[2]) for k in kinds))
-GAPS="23 41 74 205 206 233 261 312 359 382 405 498 745 757 785 818 1225 1229 1324".split()
+GAPS="23 41 74 205 206 233 261 312 359 382 405 498 623 745 757 785 818 965 967 1225 1229 1324".split()
 def segs(file):
     """gap, and the cells between the runs of ones (140 cells or more)"""
     for l in open(file):
         _,gap,s=l.split()
         if gap in GAPS: print(gap,*re.split('1{140,}',s))
+def simple(x):
+    """Is this case in lean/GrownMoreRuns.lean?  The others are in lean/GrownTwiceRuns.lean."""
+    return x[0] not in (623,965,967) and (x[0]!=233 or not x[1][1]) and (x[0]!=818 or x[1][1])
 def mk(m): return f"⟨{', '.join(map(bs,m))}⟩"
 def boo(b): return 'true' if b else 'false'
 def tail(t):
     if t[0]=='calm': return '.calm'
+    if t[0]=='over': return f"(.over {t[1]} ({bs(t[2])}) ({bs(t[3])}) {t[4]} ({bs(t[5])}) {lops(t[6])} ({bs(t[7])}) {t[8]} {prog(t[9])} {t[10]} {mk(t[11])} ({bs(t[12])}))"
     if t[0]=='lev': return f"(.lev {t[1]} {mk(t[2])} ({bs(t[3])}))"
     return f"(.conv {t[1]} ({bs(t[2])}) ({bs(t[3])}) {t[4]} ({bs(t[5])}) {t[6]} {prog(t[7])} {t[8]} {mk(t[9])} ({bs(t[10])}))"
 def close(e): return f"⟨{e[0]}, {e[1]}, {bs(e[2])}, {prog(e[3])}, {tail(e[4])}⟩"
@@ -205,6 +210,7 @@ def tree(x):
     """The name of a certificate of type B; the parts are written first."""
     w=lambda t:f"({bs(t)})"
     if x[0]=='lev': t=f".lev {boo(x[1])} {w(x[2])} {w(x[3])} {x[4]} {prog(x[5])} {x[6]} {mk(x[7])} {w(x[8])}"
+    elif x[0]=='ask': t=f".ask {boo(x[1])} {w(x[2])} {x[3]} {x[4]} {w(x[5])} {x[6]} {prog(x[7])} {x[8]} {mk(x[9])} {w(x[10])}"
     elif x[0]=='hit': t=f".hit {boo(x[1])} {w(x[2])} {w(x[3])} {x[4]} {prog(x[5])} {w(x[6])} {w(x[7])} {x[8]} {x[9]} {w(x[10])} {prog(x[11])} {x[12]} {mk(x[13])} {w(x[14])}"
     elif x[0]=='run': t=f".run {boo(x[1])} {w(x[2])} {w(x[3])} {x[4]} {prog(x[5])} {w(x[6])} {w(x[7])} {boo(x[8])} {tree(x[9])}\n{close(x[10])}"
     else: t=f".sep {boo(x[1])} {w(x[2])} {x[3]} {x[4]} {w(x[5])} {boo(x[6])} {tree(x[7])}\n{close(x[8])}"
@@ -239,6 +245,7 @@ set_option maxRecDepth 100000
     for l in open(file):
         if l[0]!='[' or ',null]' in l: continue
         x=json.loads(l); assert x[2] and x[3] and x[11][0],x[:5]
+        if not simple(x): continue
         h=(bs(x[5]),prog(x[6]),bs(x[7]),bs(x[8])); heads.setdefault(h,f"hd{len(heads)}")
         k=kind(x[11]); kn.setdefault(k,f"kd{len(kn)}")
         items.setdefault((heads[h],boo(x[1][0]),tree(x[9]),turn(x[10]),kn[k]),[]).append((x[0],x[1]))
@@ -321,4 +328,102 @@ end H60438
     print("-- gaps: "+", ".join(f"{g} ({len(v)})" for g,v in sorted(tab.items())))
     for n,t in files.items():
         with open(lean+n+'.lean','w') as f: f.write("\n".join(t)+"\n")
-{'split':split,'write':write,'grown':grown,'segs':segs,'more':more}[sys.argv[1]](sys.argv[2])
+def last(file,parts=4):
+    """GrownTwiceDefs.lean, GrownTwice1.lean ..., GrownTwiceRuns.lean: the cases that need the rules of lean/GrownTwice.lean, or `ask` and `over` of lean/GrownMore.lean"""
+    lean=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../lean/')
+    fix=lambda t:re.sub(r"\b(il|ml|bt|kd|hd)(\d+)",lambda m:{'il':'jh','ml':'nh','bt':'ct','kd':'ld','hd':'gd'}[m[1]]+m[2],t)
+    fmt=lambda t:"\n".join(("" if i==0 or p[:3] in ("def","/--","the") else "  ")+wrap(p) for i,p in enumerate(t.split("\n")))
+    def write(name,imports,title,body):
+        with open(lean+name+'.lean','w') as f: f.write(fix("\n".join("import "+i for i in imports)+f'''
+
+/-!
+# {title}: 1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---
+
+Written by `py/after/long_strings.lean` and `py/after/erased_runs.py`; Lean checks every program.  The strings come from the old row (`py/after/whole_row.cpp`), the theorems from GrownMore.lean and GrownTwice.lean.
+-/
+
+namespace H60438
+
+open TM TM.MR
+
+set_option maxRecDepth 100000
+
+'''+"\n\n".join(body)+"\n\nend H60438\n"))
+    kn={}; heads={}; cases=[]
+    for l in open(file):
+        if l[0]!='[' or ',null]' in l: continue
+        x=json.loads(l); assert x[2] and x[3] and x[11][0],x[:5]
+        if simple(x): continue
+        v=x[10]; h=(bs(x[5]),prog(x[6]),bs(x[7]),bs(x[8])); h=heads.setdefault(h,f"hd{len(heads)}")
+        if x[11][0]==5: typ,k,v='CalmC',None,f"{v[0]}, {v[1]}, {bs(v[2])}, {prog(v[3][1])}"
+        else:
+            k=kn.setdefault(kind(x[11]),f"kd{len(kn)}")
+            if len(v)==4: e=v[3]; typ,v='TwiceC',f"⟨{v[0]}, {v[1]}, {bs(v[2])}, ⟨{prog(e[0])}, {e[1]}, {bs(e[2])}, {bs(e[3])}, {e[4]}, {bs(e[5])}, {e[6]}, {bs(e[7])}⟩⟩"
+            else: typ,v='MoreC',turn(v)
+        cases.append((x[0],x[1],typ,h,tree(x[9]),v,k))
+    strs={n:h for h,n in heads.items()}; sub={n:(re.findall(r"\bbt\d+",t)+[None])[0] for t,n in trees.items()}
+    D=["/-! Markers and inert strings -/"]+[wrap(d) for d in mdef+idef]+["/-! The tapes behind the erased runs -/"]+[fmt(f"def {n} : B :=\n{t}") for t,n in trees.items()]
+    D+=["/-! How the new stocks are used -/"]+[fmt(f"def {n} : Kind :=\n{t}") for t,n in kn.items()]
+    D+=["/-! The strings.  even, odd: the numbers of words of the blocks, the first run first.  F, p, S, R: the string in front of the first run, and the packet that erases it. -/"]
+    checks={}; lists={'MoreC':[],'TwiceC':[],'CalmC':[]}
+    for i,(g,o,typ,h,x,v,k) in enumerate(cases):
+        F,p,S,R=strs[h]; n=f"last{i}"
+        D.append(f"/-- Gap {g}: {', '.join('odd' if b else 'even' for b in o)}. -/\n"+fmt(f"def {n} : {typ} :=\n⟨{F}, {p}, {S}, {R}, {boo(o[0])}, {x},\n{v}⟩"))
+        c={'MoreC':f"({n}.ok && {n}.fine && {k}.ok {n}.v.C && {n}.x.never) = true := more_step",'TwiceC':f"({n}.ok && {n}.fine && {k}.ok {n}.v.e.C && {n}.x.never) = true := twice_step",'CalmC':f"({n}.ok && {n}.x.never) = true := calm_step"}[typ]
+        checks.setdefault(x,[]).append(f"theorem {n}_ok : {c} (by decide +kernel) {x}_ok"); lists[typ].append((n,k))
+    for t,n,ty in (('MoreC','lastMore','MoreC × Kind'),('TwiceC','lastTwice','TwiceC × Kind'),('CalmC','lastCalm','CalmC')):
+        D.append(wrap(f"def {n} : List ({ty}) := ["+", ".join(a if k is None else f"({a}, {k})" for a,k in lists[t])+"]"))
+    write('GrownTwiceDefs',['GrownTwice'],'The last strings of the old row with an erased run, the data',D)
+    need=lambda n:[] if n is None else need(sub[n])+[n]
+    text={n:t for t,n in trees.items()}; root=lambda n:need(n)[0]; joint={}
+    for x in checks: joint.setdefault(root(x),[]).append(x)
+    size=lambda xs:sum(len(text[n]) for n in {n for x in xs for n in need(x)})+sum(3000*len(checks[x]) for x in xs)
+    bins=[[] for _ in range(parts)]
+    for xs in sorted(joint.values(),key=size,reverse=True): min(bins,key=size).extend(xs)
+    for b,xs in enumerate(bins):
+        T=[f"private theorem {n}_ok : {n}.ok = true := B.step (by decide +kernel) (by rintro _ ⟨⟩{'; exact '+sub[n]+'_ok' if sub[n] else ''})" for n in dict.fromkeys(n for x in xs for n in need(x))]
+        write(f'GrownTwice{b+1}',['GrownTwiceDefs'],f'The checks for GrownTwiceRuns.lean, part {b+1}',T+[c for x in xs for c in checks[x]])
+    R=[]
+    for t,n,ty,c in (('MoreC','lastMore','x','(x.1.ok && x.1.fine && x.2.ok x.1.v.C && x.1.x.never)'),('TwiceC','lastTwice','x','(x.1.ok && x.1.fine && x.2.ok x.1.v.e.C && x.1.x.never)'),('CalmC','lastCalm','x','(x.ok && x.x.never)')):
+        z=[a+"_ok" for a,_ in lists[t]]
+        R.append(f"theorem {n}_ok : ∀ x ∈ {n}, {c} = true := by\n  simp only [{n}, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]\n"+wrap(f"  exact {z[0] if len(z)==1 else '⟨'+', '.join(z)+'⟩'}"))
+    concl=lambda ex,far:f'''    ∃ m k i X' N' Z as b e, n ≤ 2 * m + 2400 ∧ Trips N' X' Z ∧ runS b as (U k ++ C.x.M.dig i) Z12 .D = some e ∧ ((as = [] ∧ b = 0) ∨ (as = [1] ∧ b = 0) ∨ (as = [2] ∧ b = 2)) ∧
+      ∃ (X : List Bool) (n0 w c p q g : Nat), 0 < p ∧ q ≤ 7 * p ∧ ∀ {{Y' A : Tape}}, Resp as b X' Y' → ∀ r m', q * r + m' + n0 = m → Fars {far} (app e Y') A →
+        ∃ t f v, 4 ^ (p * r) ≤ 256 * t + 1 ∧ p * r ≤ v ∧ Row v f ∧
+          Trips (C.packets + t) (app C.F (rep (6 * n + 7) [true] (C.x.tape ms Y))) (f (app X (rep (m' + w) wL A))) := by
+  have h := {ex}_ok _ hx
+  simp only [Bool.and_eq_true, Kind.ok] at h
+  exact {'more' if ex=='lastMore' else 'twice'}_lasts (by simp only [Bool.and_eq_true]; exact h.1) hn ho (B.good_fits _ h.2 ms hm) hr hY'''
+    for ty,ex,v,far,app2 in (('MoreC','lastMore','x.1.v','',"(app e Y')"),('TwiceC','lastTwice','x.1.v.e',"Fars x.1.v.e.ks.length (app e Y') A → ",'A')):
+        z='more' if ex=='lastMore' else 'twice'
+        R.append(f'''/-- **The run of a block of n words becomes a stock of n / 2 - 1200 words or more**, for all blocks of 3000 words or more that are even or odd as the certificate says (`B.good`).
+`B.ans`: what the tapes behind the new levels must answer.  as, b: what the last window of the conversion asks for.{'  The packet crosses the new stock before it comes back (`Fars`).' if far else ''} -/
+theorem {ex}_runs {{x : {ty} × Kind}} (hx : x ∈ {ex}) {{n : Nat}} (hn : 3000 ≤ n) (ho : n % 2 = x.1.o.toNat) {{ms : List Nat}} (hm : x.1.x.good ms) {{Y : Tape}} {{r : Nat}} (hr : x.1.asks n ms r)
+    (hY : x.1.x.ans ms Y r) :
+    ∃ m k i X' N' Z as b e, n ≤ 2 * m + 2400 ∧ Trips N' X' Z ∧ runS b as (U k ++ x.1.x.M.dig i) Z12 .D = some e ∧ ((as = [] ∧ b = 0) ∨ (as = [1] ∧ b = 0) ∨ (as = [2] ∧ b = 2)) ∧
+      ∀ {{Y'{' A' if far else ''} : Tape}}, Resp as b X' Y' → {far}∃ l f, Row l f ∧ Trips x.1.packets (app x.1.F (rep (6 * n + 7) [true] (x.1.x.tape ms Y))) (f (app {v}.C (rep m wL {app2}))) := by
+  have h := {ex}_ok x hx
+  simp only [Bool.and_eq_true] at h
+  obtain ⟨⟨⟨h1, h2⟩, -⟩, h4⟩ := h
+  obtain ⟨m, k, i, X', N', Z, a1, a2, a3, a4, a5, H⟩ := {z}_stock h1 hn ho (B.good_fits _ h4 ms hm) hr hY
+  obtain ⟨as, b, e, e1, e2⟩ := window h2 a2 a3 a4
+  exact ⟨m, k, i, X', N', Z, as, b, e, a1, a5, e1, e2, fun d => H e1 d⟩''')
+    for ty,ex,far in (('MoreC','lastMore','(c + g * r)'),('TwiceC','lastTwice','(C.v.e.ks.length + (c + g * r))')):
+        R.append(f'''/-- **The erased run becomes a stock with slow rounds, and it lasts**, for blocks of 3000 words or more that are even or odd as the certificate says (`B.good`).  `B.ans`: the assumptions. -/
+theorem {ex}_slow {{C : {ty}}} {{l : List LOp}} (hx : (C, Kind.slow l) ∈ {ex}) {{n : Nat}} (hn : 3000 ≤ n) (ho : n % 2 = C.o.toNat) {{ms : List Nat}} (hm : C.x.good ms) {{Y : Tape}} {{r0 : Nat}}
+    (hr : C.asks n ms r0) (hY : C.x.ans ms Y r0) :
+'''+concl(ex,far))
+    R.append('''/-- **At gap 818 with n odd and m even the largest digit counts on**, no packet makes a stock out of it. -/
+theorem lastCalm_runs {C : CalmC} (hx : C ∈ lastCalm) {n : Nat} (hn : 3000 ≤ n) (ho : n % 2 = C.o.toNat) {ms : List Nat} (hm : C.x.good ms) {Y : Tape} {r : Nat} (hr : fill n + 1000 ≤ r)
+    (hY : C.x.ans ms Y r) :
+    ∃ Z k R, 1000 ≤ k ∧ r ≤ R + (fill n + 1000) ∧ ∀ j, j ≤ R → ∃ f Y', Row (levs C.p + levs C.q) f ∧ Has C.x.M Z (k + j) (R - j) Y' ∧
+      Trips (C.packets + 4 ^ (levs C.p + levs C.q) * j) (app C.F (rep (6 * n + 7) [true] (C.x.tape ms Y))) (f Y') := by
+  have h := lastCalm_ok _ hx
+  simp only [Bool.and_eq_true] at h
+  exact calm_lasts h.1 hn ho (B.good_fits _ h.2 ms hm) hr hY''')
+    write('GrownTwiceRuns',[f'GrownTwice{b+1}' for b in range(parts)],'The last strings of the old row with an erased run',R)
+    tab={}
+    for g,o,*_ in cases: tab[g]=tab.get(g,0)+1
+    with open(lean+'GrownTwiceRuns.lean','a') as f:
+        f.write("\n"+"\n".join(f"#print axioms H60438.{t}" for t in ('lastMore_runs','lastTwice_runs','lastMore_slow','lastTwice_slow','lastCalm_runs'))+"\n-- gaps: "+", ".join(f"{g} ({n})" for g,n in sorted(tab.items()))+"\n")
+{'split':split,'write':write,'grown':grown,'segs':segs,'more':more,'last':last}[sys.argv[1]](sys.argv[2])

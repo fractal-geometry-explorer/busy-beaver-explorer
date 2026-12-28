@@ -630,11 +630,11 @@ So this one packet does what about 1.5 n ordinary packets do to the string behin
 
 Again no stock is used up early.
 
-**What is not proved.** That the string is not used up after this packet. The next two sections follow the later packets for 31 of the strings. In `erased_one` and `erased_two` it is an assumption that the string behind the run answers.
+**What is not proved.** That the string is not used up after this packet. The next three sections follow the later packets for all 34 strings. In `erased_one` and `erased_two` it is an assumption that the string behind the run answers.
 
 ### The packets after the one that erases a run (Lean, 27 December 2026)
 
-After the packet that erases a run, the erased run is full of new digits. The digit next to the gap has the largest block, about 3 n / 4 words. Then a later packet turns this block into a new stock. For 12 of the 34 strings Lean proves this for blocks of any length. The next section does it for 19 more.
+After the packet that erases a run, the erased run is full of new digits. The digit next to the gap has the largest block, about 3 n / 4 words. Then a later packet turns this block into a new stock. For 12 of the 34 strings Lean proves this for blocks of any length. The next two sections do it for the other 22.
 
 **How the block grows** (`lean/Grown.lean`). The packet that erases the run makes about 1.5 n trips on the string behind the run.
 
@@ -670,7 +670,7 @@ In the section above the string behind the erased run gets its first level befor
 | 23, 206, 312, 498, 757, 1225 | one packet erases two runs | all cases |
 | 205, 785 | the next run is erased too | all cases |
 | 261, 359, 745, 1324 | three runs are erased | all cases |
-| 233, 818 | the next run is erased too | 2 of 4 cases |
+| 233, 818 | the next run is erased too | 2 of 4 cases, the others in the next section |
 
 At the gaps 233 and 818 the other cases need more. There a new stock deeper in the row is crossed before the first level is there.
 
@@ -683,7 +683,34 @@ The number of packets up to the new stock does not depend on the lengths. It is 
 
 **The string at gap 818.** In the computed row its front lets every packet through, and no later packet makes a stock out of the largest digit. (n and m are the numbers of words of the two erased blocks.) Can the head get to the left edge there, where the machine could halt? Nothing points to it. The machine was run with 24 pairs of lengths (n = 1,000 to 1,401, m = 300 to 303). In all of them the first packet itself turns the second erased run into a stock of about 0.4 m words, further back in the row. So a stock stands there in each of the four cases. The front that lets packets through belongs to the case n odd, m even. It has 7 levels, so one packet of 16,384 goes on. And away from the left edge the machine cannot halt at all (`no_halt_inside`).
 
-**What is not proved.** `B.ans` lists the assumptions. The tape behind each new level must answer about a quarter of the packets that come to this level. For the strings that take words from the tape behind the last cells, this tape must have them. And the crossings of the new stock must be answered, as before. That the 3 other strings (gaps 623, 965 and 967) get a stock is not settled.
+**What is not proved.** `B.ans` lists the assumptions. The tape behind each new level must answer about a quarter of the packets that come to this level. For the strings that take words from the tape behind the last cells, this tape must have them. And the crossings of the new stock must be answered, as before.
+
+### The last strings with an erased run (Lean, 28 December 2026)
+
+This section settles the gaps 623, 965 and 967 and the open cases of the gaps 233 and 818. So the later packets are now followed at all 34 gaps with an erased run, for all even and odd lengths from 3,000 words on. Three things were missing:
+
+* **A packet turns only in the block behind the string** (`B.ask` in `lean/GrownMore.lean`; gap 623). The first packet at the runs goes over all three of them and over the cells behind them. The next block answers it as it answers any packet.
+* **A stock deeper in the row is crossed before the next level is there** (`Tail.over`; gaps 233, 623 and 818).
+* **The packet that makes the stock crosses it before it comes back** (`twice_stock`, `twice_lasts` in `lean/GrownTwice.lean`; gap 965, gap 967 with n even, and some cases of 233 and 623). It is still one packet. The tape behind the stock must answer one or two crossings more.
+
+The certificates are in `lean/GrownTwiceRuns.lean` (check: `lean/check_more.sh`):
+
+| gap | cases | packets up to the stock | how the stock is used |
+|---|---|---|---|
+| 233 | m odd | 1,774,511 (n even) and 36,147,543 (n odd) | slow rounds |
+| 623 | all 8 | 481 to 46,499 | slow rounds |
+| 965 | both | 102 and 763 | slow rounds |
+| 967 | both | 580,431 (n even) and 30,799 (n odd) | never used up |
+| 818 | n and m even | 3,074 | 6 words for 11 packets |
+| 818 | n odd, m even | no stock out of the largest digit | the digit counts on |
+
+n and m are the numbers of words of the first and the second erased block.
+
+**No stock at gap 818** (`calm_lasts`, `lastCalm_runs`). After 93,678 packets the front has only levels and inert strings. It has 7 levels, so one packet of 16,384 goes on to the largest digit. The digit takes it as an ordinary packet, again and again. So string and digit are a longer counter. This is no way to a halt: the front does not use anything up.
+
+**Do packets go far back?** In a model of the old row with 3 or 4 equal blocks for each digit, no packet in the pieces that were run came back to the left end of the model. The runs were stopped by a time limit, so this is no proof.
+
+**What is not proved.** The same as in the section above: the tapes behind the new levels must answer enough packets (`B.ans`), and the crossings of the new stocks must be answered. The four gaps where a string stands between two erased runs are still open.
 
 ## The second counter (24 December 2026)
 
@@ -1225,7 +1252,7 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
   The whole chain of the real run is followed to the left edge by a simulator proved in Lean (`lean/Chain.lean`, `lean/WholeRun.lean`).
   The collapse there is survived (`lean/Survive.lean`), and a second sweep follows it.
   On model rows the whole old row is erased before the next visit to the left edge; the real row begins the same way.
-  That a gap turns into a stock is proved for five strings left of the gap (`lean/GapStock.lean`). Strings with k copies of a word are done for two gaps of the real run (`lean/GapCopies.lean`). One rule covers any string left of a gap (`lean/AnyGap.lean`), and with it all seven stocks seen in the real run (`lean/GapPlaces.lean`, `lean/Behind.lean`). The strings that occur are many, but the 38 right ends of new stocks seen so far all lead to one of two rounds (`lean/RightEnds.lean`). The second new stock and the 35 digits behind it keep everything away from the first one for more than 10^21 rounds (`lean/Shield.lean`). Whatever happens right of a stock, only ordinary packets get through it (`lean/Touch.lean`), so the first stock is safe for more than 5*10^20 touches of the second one. Some strings left of a gap would use their stock up fast (`lean/Steady.lean`); none was seen in 264 random rows. The machine's own strings are made of a few pieces, and all 1,016 short combinations lead to slow rounds (`lean/Pieces.lean`, 12 of them by Lean). In 97 % of the old row only four strings occur, for any number of digits (`lean/Pattern.lean`). The whole old row was followed gap by gap with shortened repeats, and no new stock is used up before its gap is full (`py/after/whole_row.cpp`; `lean/LastStocks.lean` for the stocks with other rounds). For 195 of 254 long strings this is proved for blocks of any length (`lean/LongString.lean`, `lean/LongStrings.lean`). At 38 gaps the first packet erases the run; for 34 of them Lean proves what this packet does (`lean/Erased.lean`, `lean/ErasedRuns.lean`). For 12 of them the packets after it are proved to turn the largest new digit into a new stock (`lean/Grown.lean`, `lean/GrownRuns.lean`). The same is proved for 19 more, two of them only for half of the even and odd lengths (`lean/GrownMore.lean`, `lean/GrownMoreRuns.lean`). Next: 3 strings that are not settled, and 21 gaps with short cycles. Then the number of touches is bounded, and the head cannot come to the left edge before the old row is erased.
+  That a gap turns into a stock is proved for five strings left of the gap (`lean/GapStock.lean`). Strings with k copies of a word are done for two gaps of the real run (`lean/GapCopies.lean`). One rule covers any string left of a gap (`lean/AnyGap.lean`), and with it all seven stocks seen in the real run (`lean/GapPlaces.lean`, `lean/Behind.lean`). The strings that occur are many, but the 38 right ends of new stocks seen so far all lead to one of two rounds (`lean/RightEnds.lean`). The second new stock and the 35 digits behind it keep everything away from the first one for more than 10^21 rounds (`lean/Shield.lean`). Whatever happens right of a stock, only ordinary packets get through it (`lean/Touch.lean`), so the first stock is safe for more than 5*10^20 touches of the second one. Some strings left of a gap would use their stock up fast (`lean/Steady.lean`); none was seen in 264 random rows. The machine's own strings are made of a few pieces, and all 1,016 short combinations lead to slow rounds (`lean/Pieces.lean`, 12 of them by Lean). In 97 % of the old row only four strings occur, for any number of digits (`lean/Pattern.lean`). The whole old row was followed gap by gap with shortened repeats, and no new stock is used up before its gap is full (`py/after/whole_row.cpp`; `lean/LastStocks.lean` for the stocks with other rounds). For 195 of 254 long strings this is proved for blocks of any length (`lean/LongString.lean`, `lean/LongStrings.lean`). At 38 gaps the first packet erases the run; for 34 of them Lean proves what this packet does (`lean/Erased.lean`, `lean/ErasedRuns.lean`). For 12 of them the packets after it are proved to turn the largest new digit into a new stock (`lean/Grown.lean`, `lean/GrownRuns.lean`). The other 22 strings are settled too (`lean/GrownMore.lean`, `lean/GrownTwice.lean`). In one case of one string the digit makes no stock and counts on. Next: 4 gaps with a string between two erased runs, and 21 gaps with short cycles. Then the number of touches is bounded, and the head cannot come to the left edge before the old row is erased.
 * The left end: which left ends halt, collapse or become regular (section "Left ends"). What a full collapse does is
   proved (section "What a collapse does"), also where a string K stops it. The way back over that
   string is proved for all lengths as long as the left part answers (section "The way back over the string"). The run on
@@ -1239,7 +1266,7 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/lean/check.sh
 holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/lean/check_long.sh   # no halt in 10^1436813 steps, and the whole chain of stocks, about 9 minutes
-holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/lean/check_more.sh   # the 19 more strings whose erased run becomes a stock, 8 minutes, up to 12 GB
+holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/lean/check_more.sh   # the other 22 strings with an erased run, 11 minutes, up to 12 GB
 python3 holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/py/after/after.py 453893 300   # the way back after the collapse, 80 seconds
 gcc -O2 -o rec holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/c/rec.c && ./rec 1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA--- 300000000 R 100000 | awk 'NR%3000==0'
 ```
