@@ -125,11 +125,4 @@ theorem rounds_sound : ∀ (r i : Nat) {W W' : Tape} {m : Nat}, Run (rounds i r)
     rw [show i + 1 + r = i + (r + 1) by omega] at s2
     exact ⟨n1 + n2, by omega, steps_seq trans s1 s2⟩
 
-/-- `r` rounds from a start form with the end `eT n t` of the tape as W. -/
-theorem far_soundD {e i r n t b : Nat} (hn : 1 ≤ n) (h : nestRun e (rounds i r) n t 0 = some b) :
-    ∃ m c, b ≤ m ∧ steps m (startD (2 * i + 8) (eT n t)) = some c := by
-  obtain ⟨W', m, h1, rfl⟩ := nestRun_sound _ _ _ _ _ _ hn h
-  obtain ⟨m', hm, h2⟩ := rounds_sound r i h1
-  exact ⟨m', _, by omega, h2⟩
-
 end H104920

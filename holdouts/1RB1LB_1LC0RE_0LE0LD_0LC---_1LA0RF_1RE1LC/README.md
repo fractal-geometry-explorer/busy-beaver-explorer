@@ -54,7 +54,7 @@ partner's folder, start state D). 21 of the 26 also occur in the partner's run. 
 around, in the mirrored table: `lean/Turns.lean` in the partner's folder, whose README has the list. So on that stretch
 this run is 15 sweep rules and 26 turns, none of which contains the halting transition.
 
-## No halt in 10^1020 steps, in Lean (28 December 2026)
+## No halt in 10^6189 steps, in Lean (28 December 2026)
 
 The run is the partner's table started in state D, read in a mirror. In that table the tape has a clear shape. From step
 233,971 on, the run comes back again and again to the form
@@ -66,21 +66,30 @@ and "Gate by gate"). **One round leads from k to k + 2**, for every even k from 
 (`round`). In a round W gets three visits, three markers and about 3k/2 more visits. In this run each round
 costs the first gate about one word: it has 1,941 words when it is born (k = 80).
 
-The partner's program (`nestRun`) works out all rounds in one pass over the tape. 1,942 rounds go through and take more
-than 10^1020 steps, so this machine does not halt before (`H149506.no_halt_far`, `native_decide` with compiled code, seconds).
-The proved bound was 10^44 before. A computed run stood at 10^1228 (the partner's README, "The frontier").
+**When the first gate is used up, the front takes the next gate in.** This happens after round 1,942 (k = 3,956). For
+a few turns the front is irregular. Then the form is back with k = 10,250: the front has grown by the 6,282 words of the next
+gate and 12 more. Behind it stands the gate after that, with about 23,500 words, and the same rounds go on. This stretch
+is not proved for every length. `Front.run` (`lean/FrontSim.lean`) runs it for the lengths of this run: the front is a list
+of cells, the part behind it is unknown, and every visit to it is written down. This takes 930 million steps of the program, 2
+minutes.
+
+**Result.** The partner's program (`nestRun`) works out all visits to the gates in one pass over the tape. 1,942
+rounds, the change, and 10,000 more rounds go through and take more than 10^6189 steps, so this machine does not halt before
+(`H149506.no_halt_far`, `native_decide` with compiled code, about 9 minutes). The proved bound was 10^44 before, and the
+longest computed run stood at 10^1228 (the partner's README, "The frontier").
 
 The Lean files are in the partner's folder, because they use its rules: `lean/FrontD.lean` (the front), `lean/RoundD.lean`
-(the round), `lean/NestFarD.lean` (the start and the result).
+(the round), `lean/FrontSim.lean` (the change of the front), `lean/FarD.lean` (all together), `lean/NestFarD.lean` (the start
+and the result).
 
 ```sh
 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/lean/check_far_d.sh
 python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/gatewise.py --check 60 D    # against nestsim.py: the same tapes
 ```
 
-**What comes next (computed, not proved).** After round 1,942 the first gate has 3 words, and in the next round the marker
-meets a gate of 2 words, which the program does not take. The simulator goes on: soon the first gate has 1 word, and
-then the front takes another form. A bound beyond this point needs the rules of that change.
+**What comes next.** The new first gate also loses about one word a round, so it lasts for about 23,000 rounds. After that
+the front should take in the next gate in the same way, and so on. For a proof for all time one has to know that every change
+of the front ends in the start form again, and that no marker meets a gate that is too short.
 
 ## Halting
 

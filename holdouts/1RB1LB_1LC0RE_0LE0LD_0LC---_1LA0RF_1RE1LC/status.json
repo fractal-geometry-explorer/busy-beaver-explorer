@@ -13,7 +13,7 @@
  "asof": "Status as of 28 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The left side is a list of segments x<sup>n</sup> (x = 1110) separated by <code>1 0 11 0</code> and <code>00</code> markers. Lean proves fifteen shift rules, whose copies make up 99.6% of the steps of the run, and that the table is that of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- in a mirror; the cascade is only observed.",
-  "<b>28 December 2026.</b> No halt in the first 10<sup>1020</sup> steps, proved in Lean with compiled evaluation. In the mirror the run repeats one round, proved for every length of its front, and a proved program works out 1,942 rounds at once."
+  "<b>28 December 2026.</b> No halt in the first 10<sup>6189</sup> steps, proved in Lean with compiled evaluation. In the mirror the run repeats one round, proved for every length of its front, and a proved program works out 11,942 rounds at once, with one change of the front in between."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -25,7 +25,7 @@
   "target": "unknown",
   "model": "Segments of 1110 with a walking 00 marker and a slow counter on the right; the cascade rule is not proved and the halting transition (D reading 1) is not located in it.",
   "proof": "No random model yet.",
-  "basis": "status claims 'The walking marker' (heuristic) and 'Does it halt from blank tape?'; no halt in 10^1020 steps",
+  "basis": "status claims 'The walking marker' (heuristic) and 'Does it halt from blank tape?'; no halt in 10^6189 steps",
   "confidence": "low"
  },
  "claims": [
@@ -43,9 +43,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>1020</sup> steps",
-   "text": "In the mirror (the partner's table from state D) the run is at <code>0<sup>&infin;</sup> (1110)<sup>k</sup> 1101 B&gt; 001110 W</code> with k = 72 after 233,971 steps. One round leads from k to k + 2, whatever the length and whatever gates stand in W. The partner's program works out 1,942 rounds in one pass over the tape; it is proved right by the kernel and evaluated by compiled code.",
-   "where": "<code>H149506.no_halt_far</code>, <code>lean/NestFarD.lean</code>, <code>lean/RoundD.lean</code>, <code>lean/FrontD.lean</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---, checked by its <code>lean/check_far_d.sh</code>"
+   "title": "No halt in the first 10<sup>6189</sup> steps",
+   "text": "In the mirror (the partner's table from state D) the run is at <code>0<sup>&infin;</sup> (1110)<sup>k</sup> 1101 B&gt; 001110 W</code> with k = 72 after 233,971 steps. One round leads from k to k + 2, whatever the length and whatever gates stand in W. After 1,942 rounds the first gate is used up and the front takes the next gate in; this stretch is run exactly, with the part behind the front unknown. 10,000 more rounds follow. The partner's program works out all of it in one pass over the tape; it is proved right by the kernel and evaluated by compiled code.",
+   "where": "<code>H149506.no_halt_far</code>, <code>lean/NestFarD.lean</code>, <code>lean/RoundD.lean</code>, <code>lean/FrontSim.lean</code>, <code>lean/FarD.lean</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---, checked by its <code>lean/check_far_d.sh</code>"
   },
   {
    "level": "native",
@@ -147,7 +147,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC/lean/check.sh",
-  "holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/lean/check_far_d.sh      # 10^1020 steps, seconds",
+  "holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/lean/check_far_d.sh      # 10^6189 steps, about 9 minutes",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC 1000000000"
  ],
  "explainer": {
@@ -155,8 +155,8 @@
   "facts": [
    {
     "level": "native",
-    "value": "10<sup>1020</sup> steps",
-    "text": "No halt, proved in Lean by a program that works out 1,942 rounds of the run at once."
+    "value": "10<sup>6189</sup> steps",
+    "text": "No halt, proved in Lean by a program that works out 11,942 rounds of the run at once."
    },
    {
     "level": "trusted",
@@ -261,7 +261,7 @@
    }
   ]
  },
- "summary": "Segments of the word 1110 with markers between them; a 00 marker walks through a segment, moving words from one side to the other, and restarts at the far left when done, while a counter right of the start gains a cell each time the run is 1.5 times older; macro rule not proved. No halt in 10^1020 steps (Lean, compiled evaluation): in the mirror the run repeats one round, proved for every length of its front.",
+ "summary": "Segments of the word 1110 with markers between them; a 00 marker walks through a segment, moving words from one side to the other, and restarts at the far left when done, while a counter right of the start gains a cell each time the run is 1.5 times older; macro rule not proved. No halt in 10^6189 steps (Lean, compiled evaluation): in the mirror the run repeats one round, proved for every length of its front.",
  "family": "segment cascade with a walking marker + counter (unresolved)",
  "decision": "open"
 }

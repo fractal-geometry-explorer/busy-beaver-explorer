@@ -89,7 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> The left side is a list of segments x<sup>n</sup> (x = 1110) separated by <code>1 0 11 0</code> and <code>00</code> markers. Lean proves fifteen shift rules, whose copies make up 99.6% of the steps of the run, and that the table is that of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- in a mirror; the cascade is only observed.</p>
-      <p><b>28 December 2026.</b> No halt in the first 10<sup>1020</sup> steps, proved in Lean with compiled evaluation. In the mirror the run repeats one round, proved for every length of its front, and a proved program works out 1,942 rounds at once.</p>
+      <p><b>28 December 2026.</b> No halt in the first 10<sup>6189</sup> steps, proved in Lean with compiled evaluation. In the mirror the run repeats one round, proved for every length of its front, and a proved program works out 11,942 rounds at once, with one change of the front in between.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -140,9 +140,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
       <div class="card">
-        <h3>No halt in the first 10<sup>1020</sup> steps</h3>
-        <p>In the mirror (the partner's table from state D) the run is at <code>0<sup>&infin;</sup> (1110)<sup>k</sup> 1101 B&gt; 001110 W</code> with k = 72 after 233,971 steps. One round leads from k to k + 2, whatever the length and whatever gates stand in W. The partner's program works out 1,942 rounds in one pass over the tape; it is proved right by the kernel and evaluated by compiled code.</p>
-        <p class="where"><code>H149506.no_halt_far</code>, <code>lean/NestFarD.lean</code>, <code>lean/RoundD.lean</code>, <code>lean/FrontD.lean</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---, checked by its <code>lean/check_far_d.sh</code></p>
+        <h3>No halt in the first 10<sup>6189</sup> steps</h3>
+        <p>In the mirror (the partner's table from state D) the run is at <code>0<sup>&infin;</sup> (1110)<sup>k</sup> 1101 B&gt; 001110 W</code> with k = 72 after 233,971 steps. One round leads from k to k + 2, whatever the length and whatever gates stand in W. After 1,942 rounds the first gate is used up and the front takes the next gate in; this stretch is run exactly, with the part behind the front unknown. 10,000 more rounds follow. The partner's program works out all of it in one pass over the tape; it is proved right by the kernel and evaluated by compiled code.</p>
+        <p class="where"><code>H149506.no_halt_far</code>, <code>lean/NestFarD.lean</code>, <code>lean/RoundD.lean</code>, <code>lean/FrontSim.lean</code>, <code>lean/FarD.lean</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---, checked by its <code>lean/check_far_d.sh</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
@@ -228,7 +228,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC/lean/check.sh
-holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/lean/check_far_d.sh      # 10^1020 steps, seconds
+holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/lean/check_far_d.sh      # 10^6189 steps, about 9 minutes
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC 1000000000</code></pre>
   </section>
   <footer>

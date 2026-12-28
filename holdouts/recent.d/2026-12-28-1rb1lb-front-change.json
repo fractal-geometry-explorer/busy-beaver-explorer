@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB1LB_1LC0RE: no halt in 10^6189 steps, proved in Lean",
+ "text": "The run of this machine repeats one round until the first block of its tape is used up. A new Lean program runs the change that follows exactly, with the rest of the tape as an unknown part: the front takes the next block in, and the same rounds go on. With 10,000 more rounds this gives no halt in the first 10^6189 steps. The machine stays open.",
+ "rests": "native",
+ "machines": [
+  "1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC"
+ ]
+}
