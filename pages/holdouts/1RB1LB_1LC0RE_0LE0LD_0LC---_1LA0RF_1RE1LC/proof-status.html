@@ -137,9 +137,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>round_odd</code>, <code>startOf_eq</code>, <code>lean/RoundD.lean</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---</p>
       </div>
       <div class="card">
-        <h3>A used-up gate between two long ones vanishes</h3>
-        <p>In the mirror, a gate of one word stands between two long gates, and the marker comes to the gate in front of it. If that gate asks for two words, the short gate vanishes: after 4 or 8 visits its two neighbours are one gate, with 2 to 4 words more than both together. This is proved for all lengths (at least 8 words in front, about 10 behind, no frontier waiting at any of the three), with all visits to the gates behind. No case halts. It says nothing about two short gates next to each other.</p>
-        <p class="where"><code>vanish_sound</code>, <code>lean/Vanish.lean</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---</p>
+        <h3>What happens when a gate is used up between two long ones</h3>
+        <p>In the mirror, a gate of one word stands between two long gates, and the marker comes to the gate in front of it. If that gate asks for two words, the short gate vanishes: after 4 or 8 visits its two neighbours are one gate, with 2 to 4 words more than both together. This is proved for all lengths (at least 8 words in front, about 10 behind, no frontier waiting at any of the three), with all visits to the gates behind. If the short gate has just as many words as it is asked for, one or two, it gives them off, stays without words, and gets new ones 3 or 6 visits later. No case halts. It says nothing about two short gates next to each other.</p>
+        <p class="where"><code>vanish_sound</code>, <code>lean/Vanish.lean</code>; <code>last_one</code>, <code>last_two</code>, <code>lean/UsedUp.lean</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---</p>
       </div>
       <div class="card">
         <h3>Shift rules</h3>
@@ -179,8 +179,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The first gates for 100 million rounds</h3>
-        <p>Followed alone, the first gates of the run go through three more changes of the front (to 173,406, then 10,442,768, then 29,742,022 words). In round 29,832,998 after the first change the second gate is used up and vanishes, and the rounds go on, to round 100,000,000. The rules are those proved in Lean, and in addition that they hold for a gate down to its last word, which is only tested (224 small cases, cell by cell). This holds as long as nothing behind the first gates halts the machine.</p>
-        <p class="where"><code>c/fronts.cpp</code>, <code>py/short_gate.py</code>, <code>py/check_fronts.py</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---</p>
+        <p>Followed alone, the first gates of the run go through three more changes of the front (to 173,406, then 10,442,768, then 29,742,022 words). In round 29,832,998 after the first change the second gate is used up and vanishes, and the rounds go on, to round 100,000,000. All rules used are proved in Lean; the program itself is not. This holds as long as nothing behind the first gates halts the machine.</p>
+        <p class="where"><code>c/fronts.cpp</code>, <code>py/check_fronts.py</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---</p>
       </div>
       <div class="card">
         <h3>The rules cover 99.64% of the run</h3>

@@ -168,9 +168,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>lean/Doubling.lean</code>, <code>py/doubling_check.py</code>; <code>decode/NOTES.md</code>, last section</p>
       </div>
       <div class="card">
-        <h3>A used-up gate between two long ones vanishes</h3>
-        <p>A gate of one word stands between two long gates, and the marker comes to the gate in front of it. If that gate asks for two words, the short gate vanishes: after 4 or 8 visits its two neighbours are one gate, with 2 to 4 words more than both together. This is proved for all lengths (at least 8 words in front, about 10 behind, no frontier waiting at any of the three), with all visits to the gates behind. No case halts. It says nothing about two short gates next to each other.</p>
-        <p class="where"><code>vanish_sound</code>, <code>lean/Vanish.lean</code></p>
+        <h3>What happens when a gate is used up between two long ones</h3>
+        <p>A gate of one word stands between two long gates, and the marker comes to the gate in front of it. If that gate asks for two words, the short gate vanishes: after 4 or 8 visits its two neighbours are one gate, with 2 to 4 words more than both together. This is proved for all lengths (at least 8 words in front, about 10 behind, no frontier waiting at any of the three), with all visits to the gates behind. If the short gate has just as many words as it is asked for, one or two, it gives them off, stays without words, and gets new ones 3 or 6 visits later. No case halts. It says nothing about two short gates next to each other.</p>
+        <p class="where"><code>vanish_sound</code>, <code>lean/Vanish.lean</code>; <code>last_one</code>, <code>last_two</code>, <code>lean/UsedUp.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

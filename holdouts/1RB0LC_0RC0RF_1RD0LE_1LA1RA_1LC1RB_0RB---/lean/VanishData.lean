@@ -91,8 +91,18 @@ def piece10 : Piece :=
   ⟨.visit, false, [([O,I,I,O,I,I,I,O,O,O,I], [1]), ([I,I,O,I], [1, 1])], [([O,I,O], [1]), ([I,I,O,I], [3, 1])], [.fetchL,
     .plain 77]⟩
 
+/-- `L (1011)^a+1100011101110111011010110` to `L (1011)^a+5 01010110` -/
+def piece11 : Piece :=
+  ⟨.visit, false, [([O,I,I,O,I,O,I,I,O,I,I,I,O,I,I,I,O,I,I,I,O,O,O,I], [1]), ([I,I,O,I], [1, 1])], [([O,I,I,O,I,O,I,O], [1]),
+    ([I,I,O,I], [5, 1])], [.fetchL, .plain 253]⟩
+
+/-- `L (1011)^a+110001110111011101110111011010110` to `L (1011)^a+5 1000111011010110` -/
+def piece12 : Piece :=
+  ⟨.visit, false, [([O,I,I,O,I,O,I,I,O,I,I,I,O,I,I,I,O,I,I,I,O,I,I,I,O,I,I,I,O,O,O,I], [1]), ([I,I,O,I], [1, 1])],
+    [([O,I,I,O,I,O,I,I,O,I,I,I,O,O,O,I], [1]), ([I,I,O,I], [5, 1])], [.fetchL, .plain 369]⟩
+
 def pieces : List Piece :=
-  [piece0, piece1, piece2, piece3, piece4, piece5, piece6, piece7, piece8, piece9, piece10]
+  [piece0, piece1, piece2, piece3, piece4, piece5, piece6, piece7, piece8, piece9, piece10, piece11, piece12]
 
 /-- `L (1011)^a+1100 (0111)^b+10110`, 2 words from the second run to the first -/
 def loop0 : Loop :=
@@ -194,6 +204,16 @@ def entry9 : Entry :=
     [1, 1]), ([I], [1])], .sweep 3, .fetchL, .plain 5, .fetchR, .plain 2, .packR 0 3 [([O,O,I,O], [2, 0, 1]),
     ([O,O,O,I,I,I,O,O,O], [1])], .sweep 0, .fetchR, .plain 6, .fetchL, .plain 15]⟩
 
+/-- `L 1 B> (0010)^a+1000111000010` to the first visit, with `L (1011)^a+101010110` -/
+def entry10 : Entry :=
+  ⟨.visit, [([O,O,I,O], [1, 1]), ([O,O,O,I,I,I,O,O,O,O,I,O], [1])], [([O,I,I,O,I,O,I,O], [1]), ([I,I,O,I], [1, 1])],
+    [.sweep 0, .fetchR, .plain 6, .fetchL, .plain 34]⟩
+
+/-- `L 1 B> (0010)^a+1000101000010` to the first visit, with `L (1011)^a+101011010` -/
+def entry11 : Entry :=
+  ⟨.visit, [([O,O,I,O], [1, 1]), ([O,O,O,I,O,I,O,O,O,O,I,O], [1])], [([O,I,O,I,I,O,I,O], [1]), ([I,I,O,I], [1, 1])],
+    [.sweep 0, .fetchR, .plain 6, .fetchL, .plain 42]⟩
+
 /-- from the last visit, with `L (1011)^a+1100011010110`, to `L C> 11 010 (0010)^a+2 00001010` -/
 def exit0 : Exit :=
   ⟨[([O,I,I,O,I,O,I,I,O,O,O,I], [1]), ([I,I,O,I], [1, 1])], [([O,I,O], [1]), ([O,O,I,O], [2, 1]), ([O,O,O,O,I,O,I,O], [1])],
@@ -224,6 +244,22 @@ def exit4 : Exit :=
 def exit5 : Exit :=
   ⟨[([O,I,O], [1]), ([I,I,O,I], [2, 1])], [([O,I,O], [1]), ([O,O,I,O], [1, 1]), ([O,I,O,I,O,I,O], [1])], [.fetchL, .plain 3,
     .fetchL, .plain 1, .packL 0 1 [([I,O,I,I], [1, 1]), ([I,O,I], [1])], .sweep 2, .fetchL, .plain 7]⟩
+
+/-- from the last visit, with `L (1011)^a+2 01010110`, to `L C> 11 010 (0010)^a+1010101001010` -/
+def exit6 : Exit :=
+  ⟨[([O,I,I,O,I,O,I,O], [1]), ([I,I,O,I], [2, 1])], [([O,I,O], [1]), ([O,O,I,O], [1, 1]), ([O,I,O,I,O,I,O,O,I,O,I,O], [1])],
+    [.fetchL, .plain 12, .fetchL, .plain 1, .packL 0 1 [([I,O,I,I], [1, 1]), ([I,O,I], [1])], .sweep 2, .fetchL, .plain 7]⟩
+
+/-- from the last visit, with `L (1011)^a+11000111011010110`, to `L C> 11 010 (0010)^a+2 010101000010` -/
+def exit7 : Exit :=
+  ⟨[([O,I,I,O,I,O,I,I,O,I,I,I,O,O,O,I], [1]), ([I,I,O,I], [1, 1])], [([O,I,O], [1]), ([O,O,I,O], [2, 1]),
+    ([O,I,O,I,O,I,O,O,O,O,I,O], [1])], [.fetchL, .plain 117, .packL 0 1 [([I,O,I,I], [1, 1]), ([I,O,I], [1])], .sweep 1,
+    .plain 4, .fetchL, .plain 7]⟩
+
+/-- from the last visit, with `L (1011)^a+2 01011010`, to `L C> 11 010 (0010)^a+1010100101010` -/
+def exit8 : Exit :=
+  ⟨[([O,I,O,I,I,O,I,O], [1]), ([I,I,O,I], [2, 1])], [([O,I,O], [1]), ([O,O,I,O], [1, 1]), ([O,I,O,I,O,O,I,O,I,O,I,O], [1])],
+    [.fetchL, .plain 12, .fetchL, .plain 1, .packL 0 1 [([I,O,I,I], [1, 1]), ([I,O,I], [1])], .sweep 2, .fetchL, .plain 7]⟩
 
 /-- `L 1 B> (0010)^a+2 00000010` to `L C> 11 010 (0010)^a+100110010`, without a visit to the rest -/
 def still0 : Exit :=
@@ -259,11 +295,33 @@ def still5 : Exit :=
     [.sweep 0, .fetchR, .plain 6, .fetchL, .plain 18, .packL 0 2 [([I,O,I,I], [1, 1]), ([I,O,I], [1])], .sweep 2, .fetchL,
     .plain 7]⟩
 
-def entries : List Entry := [entry0, entry1, entry2, entry3, entry4, entry5, entry6, entry7, entry8, entry9]
+/-- `L 1 B> (0010)^a+2 000111001010` to `L C> 11 010 (0010)^a+1010101000010`, without a visit to the rest -/
+def still6 : Exit :=
+  ⟨[([O,O,I,O], [2, 1]), ([O,O,O,I,I,I,O,O,I,O,I,O], [1])], [([O,I,O], [1]), ([O,O,I,O], [1, 1]), ([O,I,O,I,O,I,O,O,O,O,I,O],
+    [1])], [.sweep 0, .fetchR, .plain 6, .fetchL, .plain 38, .packL 0 2 [([I,O,I,I], [1, 1]), ([I,O,I], [1])], .sweep 2,
+    .fetchL, .plain 7]⟩
 
-def exits : List Exit := [exit0, exit1, exit2, exit3, exit4, exit5]
+/-- `L 1 B> (0010)^a+2 010101000010` to `L C> 11 010 (0010)^a+1000101000010`, without a visit to the rest -/
+def still7 : Exit :=
+  ⟨[([O,O,I,O], [2, 1]), ([O,I,O,I,O,I,O,O,O,O,I,O], [1])], [([O,I,O], [1]), ([O,O,I,O], [1, 1]), ([O,O,O,I,O,I,O,O,O,O,I,O],
+    [1])], [.sweep 0, .fetchR, .plain 1, .packL 0 2 [([O,I,I,I], [2, 1]), ([O,I], [1])], .sweep 3, .fetchL, .plain 2]⟩
 
-def stills : List Exit := [still0, still1, still2, still3, still4, still5]
+/-- `L 1 B> (0010)^a+2 010101001010` to `L C> 11 010 (0010)^a+1000101001010`, without a visit to the rest -/
+def still8 : Exit :=
+  ⟨[([O,O,I,O], [2, 1]), ([O,I,O,I,O,I,O,O,I,O,I,O], [1])], [([O,I,O], [1]), ([O,O,I,O], [1, 1]), ([O,O,O,I,O,I,O,O,I,O,I,O],
+    [1])], [.sweep 0, .fetchR, .plain 1, .packL 0 2 [([O,I,I,I], [2, 1]), ([O,I], [1])], .sweep 3, .fetchL, .plain 2]⟩
+
+/-- `L 1 B> (0010)^a+2 000101001010` to `L C> 11 010 (0010)^a+1010100010000`, without a visit to the rest -/
+def still9 : Exit :=
+  ⟨[([O,O,I,O], [2, 1]), ([O,O,O,I,O,I,O,O,I,O,I,O], [1])], [([O,I,O], [1]), ([O,O,I,O], [1, 1]), ([O,I,O,I,O,O,O,I,O,O,O,O],
+    [1])], [.sweep 0, .fetchR, .plain 6, .fetchL, .plain 50, .packL 0 2 [([I,O,I,I], [1, 1]), ([I,O,I], [1])], .sweep 2,
+    .fetchL, .plain 7]⟩
+
+def entries : List Entry := [entry0, entry1, entry2, entry3, entry4, entry5, entry6, entry7, entry8, entry9, entry10, entry11]
+
+def exits : List Exit := [exit0, exit1, exit2, exit3, exit4, exit5, exit6, exit7, exit8]
+
+def stills : List Exit := [still0, still1, still2, still3, still4, still5, still6, still7, still8, still9]
 
 def cross100 : Walk :=
   ⟨0, [[7, 4, 0]], [
@@ -393,8 +451,67 @@ def joinW1 : Walk :=
   .piece 10 [[7, 1, 2]] []], 5, [[8, 1, 2]],
     [(0, [1]), (1, [2, 0, 1])]⟩
 
+def down000 : Walk :=
+  ⟨0, [[6, 4, 0]], [
+  .piece 0 [[2, 4, 0]] [([O,I,I,I,O,I], [1])],
+  .loop 2 [4, 0, 0] [2, 0, 0] [0, 0, 0] [0, 1, 0] [],
+  .piece 11 [[4, 4, 0]] []], 6, [[7, 4, 0]],
+    [(0, [3, 1, 0])]⟩
+
+def down001 : Walk :=
+  ⟨1, [[4, 4, 0]], [
+  .loop 2 [2, 0, 0] [4, 0, 0] [0, 0, 0] [0, 1, 0] [],
+  .piece 12 [[2, 4, 0]] []], 7, [[6, 4, 0]],
+    [(0, [2, 1, 0])]⟩
+
+def down200 : Walk :=
+  ⟨0, [[8, 4, 0]], [
+  .piece 0 [[4, 4, 0]] [([O,I,I,I,O,I], [1])],
+  .loop 2 [4, 0, 0] [4, 0, 0] [0, 0, 0] [0, 1, 0] [],
+  .piece 12 [[4, 4, 0]] []], 7, [[8, 4, 0]],
+    [(0, [3, 1, 0])]⟩
+
+def down201 : Walk :=
+  ⟨1, [[6, 4, 0]], [
+  .loop 2 [2, 0, 0] [2, 0, 0] [0, 0, 0] [1, 1, 0] [],
+  .piece 11 [[6, 4, 0]] []], 6, [[9, 4, 0]],
+    [(0, [3, 1, 0])]⟩
+
+def down110 : Walk :=
+  ⟨2, [[6, 4, 0]], [
+  .loop 2 [1, 0, 0] [2, 0, 0] [0, 0, 0] [1, 1, 0] [],
+  .piece 11 [[5, 4, 0]] []], 6, [[8, 4, 0]],
+    [(0, [3, 1, 0])]⟩
+
+def down111 : Walk :=
+  ⟨3, [[4, 4, 0]], [
+  .loop 2 [3, 0, 0] [4, 0, 0] [0, 0, 0] [0, 1, 0] [],
+  .piece 12 [[3, 4, 0]] []], 7, [[7, 4, 0]],
+    [(0, [2, 1, 0])]⟩
+
+def down310 : Walk :=
+  ⟨2, [[8, 4, 0]], [
+  .loop 2 [1, 0, 0] [4, 0, 0] [0, 0, 0] [1, 1, 0] [],
+  .piece 12 [[5, 4, 0]] []], 7, [[9, 4, 0]],
+    [(0, [3, 1, 0])]⟩
+
+def down311 : Walk :=
+  ⟨3, [[6, 4, 0]], [
+  .loop 2 [3, 0, 0] [2, 0, 0] [0, 0, 0] [1, 1, 0] [],
+  .piece 11 [[7, 4, 0]] []], 6, [[10, 4, 0]],
+    [(0, [3, 1, 0])]⟩
+
+def hand0 : Walk :=
+  ⟨10, [[1, 1, 0]], [], 6, [[0, 1, 0]],
+    [(0, [1])]⟩
+
+def turn0 : Walk :=
+  ⟨11, [[1, 1, 0]], [], 8, [[0, 1, 0]],
+    [(0, [1])]⟩
+
 def walks : List Walk :=
   [cross100, cross101, cross300, cross301, cross010, cross011, cross210, cross211, empty5, wait1, joinA00, joinA01, joinA10,
-    joinA11, joinM0, joinM1, joinW0, joinW1]
+    joinA11, joinM0, joinM1, joinW0, joinW1, down000, down001, down200, down201, down110, down111, down310, down311, hand0,
+    turn0]
 
 end H104920.Vanish

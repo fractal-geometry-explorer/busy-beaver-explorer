@@ -5,7 +5,7 @@ usage: python3 short_gate.py          (12 s)
 
 A gate of n words with the flag f, a gate of 1 to 4 words, a gate of m words, then 80 words and a counter's tail.  The marker
 comes in, and 50 more visits follow, cell by cell, with no fitted rule.  After each visit the tape is compared with the rules
-for gates (`marker` and `visit_gate` below; lean/NestVisits.lean has them for gates that keep a word).  Prints how often they
+for gates (`marker` and `visit_gate` below; in Lean: lean/NestVisits.lean for gates that keep a word, lean/UsedUp.lean for the last words).  Prints how often they
 hold for all visits, and how often the short gate would have to give off a word that it does not have.
 """
 import collections

@@ -6,9 +6,8 @@
 // A visit carries things to the right only and comes back unless the machine halts.  So the first gates move the same
 // way whatever stands behind them, as long as the run goes on, and the program follows them alone: the operations that
 // leave the last one are dropped.  The rules are those of lean/NestRun.lean (gates), lean/RoundD.lean (rounds of an even
-// and of an odd front), lean/FrontChange.lean (changes of an even front) and lean/Vanish.lean (a gate vanishes).  The Lean
-// rule for a gate that gives off words asks for one word that stays; here a gate behind the first may give off all of them
-// (py/short_gate.py).  It stops when no rule fits.  py/check_fronts.py compares it with runs cell by cell.
+// and of an odd front), lean/FrontChange.lean (changes of an even front), lean/UsedUp.lean (a gate gives off its last words)
+// and lean/Vanish.lean (a gate vanishes).  It stops when no rule fits.  py/check_fronts.py compares it with runs cell by cell.
 //
 // Input: the front K, then words, flag and joint (0 nothing, 1 the marker, 2 to 4 the waiting phases) of each gate.
 // A change costs two gates, and so does a gate that vanishes.
@@ -26,7 +25,7 @@ struct Gate {
     int flag, joint;
     bool waiting = false;                         // is there a block that has not been worked off?
     Block block{};
-    Int inside = 0;                               // visits that still belong to the event by which it swallowed two gates
+    Int inside = 0;                               // visits that still belong to the event that changed the gates behind
 };
 
 std::vector<Gate> gates;     // reserved once, so a gate stays where it is when gates behind it go
@@ -123,12 +122,31 @@ void vanish(size_t i) {
     stop("a join", i);
 }
 
+// The marker comes to gate i, and the short gate behind it gives off its last word or its last two.  3 or 6 visits later the
+// marker has come to the short gate too (`last_one`, `last_two`).
+void last_words(size_t i) {
+    Gate &a = gates[i], &b = gates[i + 1];
+    if (a.n < 8) stop("a gate gives off its last word", i + 1);
+    int odd = (a.n + a.flag) % 2;
+    Int crossing = a.flag ? (a.n + 1) / 2 : a.n / 2 + 1;
+    int flag = b.flag ^ (crossing & 1) ^ odd;
+    give(i + 2, {0, 1, (b.flag ? crossing / 2 : (crossing + 1) / 2) + (odd || !flag), 0});
+    b.n = flag ? 2 : 1;
+    b.flag = !flag;
+    b.joint = flag ? 2 : 1;
+    a.n += 1 + odd;
+    a.flag = 1;
+    a.inside = odd ? 5 : 2;
+}
+
 void marker(size_t i) {
     Gate &g = gates[i];
     if (g.joint || g.inside) stop("a marker", i);
-    if ((g.n + g.flag) % 2 && i + 1 < gates.size() && gates[i + 1].n <= SHORT) {
+    if (i + 1 < gates.size() && gates[i + 1].n <= SHORT) {
         settle(i + 1);
-        if (gates[i + 1].n == 1 && !gates[i + 1].joint) return vanish(i);
+        Int words = gates[i + 1].n, asked = 1 + (g.n + g.flag) % 2;
+        if (!gates[i + 1].joint && words == asked) return last_words(i);
+        if (!gates[i + 1].joint && words < asked) return vanish(i);
     }
     give(i + 1, {0, 1, g.flag ? (g.n + 1) / 2 : g.n / 2 + 1, 0});
     if ((g.n + g.flag) % 2) { g.n += 2; g.flag = 0; g.joint = 2; }
@@ -137,7 +155,7 @@ void marker(size_t i) {
 
 void work(size_t i, Block b) {
     Gate &g = gates[i];
-    if (g.n < b.off + (i == 0)) stop("too few words to give off", i);
+    if (g.n < b.off + 1) stop("too few words to give off", i);
     g.n -= b.off;
     Int t = b.visits + b.more, inside = std::min(t, g.inside);
     g.inside -= inside;
