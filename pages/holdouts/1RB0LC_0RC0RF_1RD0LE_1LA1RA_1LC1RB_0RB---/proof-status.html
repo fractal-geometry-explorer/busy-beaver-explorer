@@ -167,6 +167,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>While no gate is short, the words, parity and visits of a gate at successive crossings by the marker follow from those of the gate in front by a recurrence of three lines. Proved for this recurrence, from any starting values: if a gate repeats with period P (its length up to a constant), the next one repeats with period 2P, or 3P when 3 does not divide P. So the j-th gate behind one with period 1 repeats with period 3&middot;2<sup>j</sup>. That the machine follows the recurrence is not derived from the tape in Lean; it is compared with the simulator's rules on 22 gates over 6,000 cycles, without a mismatch. The theorem does not say which gates shrink, so it does not decide the machine.</p>
         <p class="where"><code>lean/Doubling.lean</code>, <code>py/doubling_check.py</code>; <code>decode/NOTES.md</code>, last section</p>
       </div>
+      <div class="card">
+        <h3>A used-up gate between two long ones vanishes</h3>
+        <p>A gate of one word stands between two long gates, and the marker comes to the gate in front of it. If that gate asks for two words, the short gate vanishes: after 4 or 8 visits its two neighbours are one gate, with 2 to 4 words more than both together. This is proved for all lengths (at least 8 words in front, about 10 behind, no frontier waiting at any of the three), with all visits to the gates behind. No case halts. It says nothing about two short gates next to each other.</p>
+        <p class="where"><code>vanish_sound</code>, <code>lean/Vanish.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

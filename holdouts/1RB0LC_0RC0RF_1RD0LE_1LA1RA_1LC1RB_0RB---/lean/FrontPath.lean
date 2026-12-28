@@ -136,15 +136,15 @@ def Kind.groups : Kind → Groups → Groups
   | .word, gs => addTo 1 [1] gs
   | .mark, gs => (0, []) :: addTo 1 [] gs
 
-/-- Check a path from the left side `S`: where it ends, and the groups. -/
-def path (ps : List Piece) (ls : List Loop) : List Seg → SSide → Option (SSide × Groups)
+/-- Check a path from the left side `S`: where it ends, and the groups.  With `cl` there is blank tape left of `S`. -/
+def path (cl : Bool) (ps : List Piece) (ls : List Loop) : List Seg → SSide → Option (SSide × Groups)
   | [], S => some (S, [(0, [])])
   | .piece i Xs rest :: gs, S =>
     match ps[i]? with
     | none => none
     | some p =>
-      if (!p.e || rest.isEmpty) && same true 100000 [] S [] (put Xs p.src ++ rest) then
-        match path ps ls gs (put Xs p.dst ++ rest) with
+      if (!p.e || (cl && rest.isEmpty)) && same cl 100000 [] S [] (put Xs p.src ++ rest) then
+        match path cl ps ls gs (put Xs p.dst ++ rest) with
         | none => none
         | some (E, g) => some (E, p.kind.groups g)
       else none
@@ -152,8 +152,8 @@ def path (ps : List Piece) (ls : List Loop) : List Seg → SSide → Option (SSi
     match ls[i]? with
     | none => none
     | some l =>
-      if same true 100000 [] S [] (put [a, add b (smul l.q j), m] l.shape ++ rest) then
-        match path ps ls gs (put [add a (smul l.p j), b, m] l.shape ++ rest) with
+      if same cl 100000 [] S [] (put [a, add b (smul l.q j), m] l.shape ++ rest) then
+        match path cl ps ls gs (put [add a (smul l.p j), b, m] l.shape ++ rest) with
         | none => none
         | some (E, g) => some (E, addTo 0 j g)
       else none
@@ -197,9 +197,10 @@ theorem Lead.mark {f g h : Tape → Config} {x : List Nat} (h1 : Lead f g [.mark
       exact ⟨U, p₁, p₂, hm, block_split hr, by simp⟩
 
 theorem path_ok {ps : List Piece} {ls : List Loop} {sw : List (Sweep St)} (hs : ∀ s ∈ sw, s.ok trans = true)
-    (hp : ∀ p ∈ ps, p.ok sw = true) (hl : ∀ l ∈ ls, l.piece.ok sw = true) (x : List Nat) :
-    ∀ (gs : List Seg) {S E : SSide} {g : Groups}, path ps ls gs S = some (E, g) →
-      g ≠ [] ∧ Lead (sc (sden x blank S)) (sc (sden x blank E)) (groupOps x g)
+    (hp : ∀ p ∈ ps, p.ok sw = true) (hl : ∀ l ∈ ls, l.piece.ok sw = true) (x : List Nat)
+    {cl : Bool} {Z : Tape} (hZ : cl = true → Z = blank) :
+    ∀ (gs : List Seg) {S E : SSide} {g : Groups}, path cl ps ls gs S = some (E, g) →
+      g ≠ [] ∧ Lead (sc (sden x Z S)) (sc (sden x Z E)) (groupOps x g)
   | [], S, E, g, h => by
     cases h
     refine ⟨by simp, fun _ _ _ _ hr => ?_⟩
@@ -217,10 +218,13 @@ theorem path_ok {ps : List Piece} {ls : List Loop} {sw : List (Sweep St)} (hs : 
         · next E' g' hg =>
           cases h
           simp only [Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', List.isEmpty_iff] at hc
-          obtain ⟨hn, h2⟩ := path_ok hs hp hl x gs hg
-          have h1 := Piece.lead hs (hp p (List.mem_of_getElem? hi)) (Xs.map (ev x)) (Y := sden x blank rest)
-            (fun he => by rcases hc.1 with h | h <;> simp_all)
-          have e := same_ok x (Z := blank) (fun _ => rfl) _ _ _ _ _ hc.2
+          obtain ⟨hn, h2⟩ := path_ok hs hp hl x hZ gs hg
+          have h1 := Piece.lead hs (hp p (List.mem_of_getElem? hi)) (Xs.map (ev x)) (Y := sden x Z rest)
+            (fun he => by
+              rcases hc.1 with h | h
+              · rw [he] at h; cases h
+              · rw [h.2]; exact hZ h.1)
+          have e := same_ok x (Z := Z) hZ _ _ _ _ _ hc.2
           rw [app_nil, app_nil, sden_append, sden_put] at e
           rw [sden_append, sden_put] at h2
           rw [e]
@@ -240,9 +244,9 @@ theorem path_ok {ps : List Piece} {ls : List Loop} {sw : List (Sweep St)} (hs : 
         · cases h
         · next E' g' hg =>
           cases h
-          obtain ⟨hn, h2⟩ := path_ok hs hp hl x gs hg
-          have h1 := Loop.lead hs (hl l (List.mem_of_getElem? hi)) (ev x m) (ev x j) (ev x a) (ev x b) (sden x blank rest)
-          have e := same_ok x (Z := blank) (fun _ => rfl) _ _ _ _ _ hc
+          obtain ⟨hn, h2⟩ := path_ok hs hp hl x hZ gs hg
+          have h1 := Loop.lead hs (hl l (List.mem_of_getElem? hi)) (ev x m) (ev x j) (ev x a) (ev x b) (sden x Z rest)
+          have e := same_ok x (Z := Z) hZ _ _ _ _ _ hc
           rw [app_nil, app_nil, sden_append, sden_put] at e
           rw [sden_append, sden_put] at h2
           simp only [List.map_cons, List.map_nil, ev_add, ev_smul] at e h2

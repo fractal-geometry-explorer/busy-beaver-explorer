@@ -97,6 +97,8 @@ def counts(T):
 
 def compress(V):
     """[(tokens, "visit" | "mark" | the change of the counts in a loop, times)]"""
+    if not V:
+        return []
     S = [(tokens(left), kind) for left, kind in V]
 
     def delta(i):
@@ -114,12 +116,13 @@ def compress(V):
     return out
 
 
-def fit(r, e, f):
-    """The path of a case, counts as forms (n, c, d) for n + c (K // 8) + d (m // 2), and the form of K'."""
+def fit(example):
+    """The path of a case and the forms of some numbers, counts as forms (n, x, y) for n + x c + y d.  `example(c, d)` gives
+    the visits and the numbers."""
     P = []
     for c, d in ((BASE_C, BASE_D), (BASE_C + 1, BASE_D), (BASE_C, BASE_D + 1), (BASE_C + 2, BASE_D + 3)):
-        V, k = visits(8 * c + r, 2 * d + e, f)
-        P.append((compress(V), k))
+        V, numbers = example(c, d)
+        P.append((compress(V), numbers))
 
     def form(a, b, g, x):
         l = (a - (b - a) * BASE_C - (g - a) * BASE_D, b - a, g - a)
@@ -132,7 +135,7 @@ def fit(r, e, f):
         forms = iter([form(*x) for x in zip(*(counts(T) for T, _, _ in four))])
         path.append(([t if isinstance(t, str) else (t[0], next(forms)) for t in four[0][0]], four[0][1],
                      form(*(n for _, _, n in four))))
-    return path, form(*(k for _, k in P))
+    return path, [form(*x) for x in zip(*(numbers for _, numbers in P))]
 
 
 # ---- rules from one visit to the next --------------------------------------------------------------------------------
@@ -149,11 +152,11 @@ def flat(T):
 
 
 class Rules:
-    """The rules found so far: [(left side before, left side after, kind)].  The kind `word` is a visit for which the front
+    """The rules found so far, `start` being what stands left of the front: [(left side before, left side after, kind)].  The kind `word` is a visit for which the front
     takes in a second word of the part behind."""
 
-    def __init__(self):
-        self.tried, self.found = {}, []
+    def __init__(self, start="0^inf"):
+        self.start, self.tried, self.found = start, {}, []
 
     def get(self, a, b, kind):
         """A rule for the step from `a` to `b` that leaves as much as possible of their common part alone: its number, the
@@ -163,35 +166,42 @@ class Rules:
             n += 1
         for n in range(n, -1, -1):
             for how, off in itertools.product(("mark",) if kind == "mark" else ("visit", "word"), (1, 2, 3, 4, 5, 6, 8)):
-                got = self.attempt(a[n:], b[n:], how, "0^inf" if n == 0 else "L", off)
+                got = self.attempt(a[n:], b[n:], how, self.start if n == 0 else "L", off)
                 if got:
                     return got + (n,)
         raise ValueError((a, b, kind))
 
     def attempt(self, a, b, kind, start, off):
-        old = counts(a)
-        same = [next((i for i, x in enumerate(old) if x[1:] == l[1:]), None) for l in counts(b)]
-        if None in same:
+        got = as_rule(a, b, off)
+        if got is None:
             return None
-        least = [off + max([0] + [old[i][0] - l[0] for l, j in zip(counts(b), same) if j == i]) for i in range(len(old))]
-        new = [(i, least[i] + l[0] - old[i][0]) for l, i in zip(counts(b), same)]
-
-        def text(T, runs):
-            runs = iter(runs)
-            return " ".join([start] + [t if isinstance(t, str) else "({})^{}+{}".format(t[0], *next(runs)) for t in T])
-        before = text(a, zip("abcd", least))
-        after = text(b, [("abcd"[i], n) for i, n in new])
-        key = (before, after, kind)
+        before, after, args = got
+        key = (f"{start} {before}".rstrip(), f"{start} {after}".rstrip(), kind)
         if key not in self.tried:
             try:
-                prove(M, "rule", f"{before} {back(kind)}", f"{after} {STOP[kind]}", rotate=True, count_first=True, max_moves=1500)
+                prove(M, "rule", f"{key[0]} {back(kind)}", f"{key[1]} {STOP[kind]}", rotate=True, count_first=True, max_moves=1500)
                 self.tried[key] = len(self.found)
                 self.found.append(key)
             except (ProofError, ValueError):
                 self.tried[key] = None
-        if self.tried[key] is None:
-            return None
-        return self.tried[key], [(l[0] - o, l[1], l[2]) for l, o in zip(old, least)]
+        return None if self.tried[key] is None else (self.tried[key], args)
+
+
+def as_rule(a, b, off):
+    """The step from the tokens `a` to `b` with a letter for the count of each run of `a`, `off` or more of its words kept: both
+    as rule text, and the forms to put in for the letters."""
+    old = counts(a)
+    same = [next((i for i, x in enumerate(old) if x[1:] == l[1:]), None) for l in counts(b)]
+    if None in same:
+        return None
+    least = [off + max([0] + [old[i][0] - l[0] for l, j in zip(counts(b), same) if j == i]) for i in range(len(old))]
+    new = [(i, least[i] + l[0] - old[i][0]) for l, i in zip(counts(b), same)]
+
+    def text(T, runs):
+        runs = iter(runs)
+        return " ".join(t if isinstance(t, str) else "({})^{}+{}".format(t[0], *next(runs)) for t in T)
+    return (text(a, zip("abcd", least)), text(b, [("abcd"[i], n) for i, n in new]),
+            [(l[0] - o, l[1], l[2]) for l, o in zip(old, least)])
 
 
 def back(kind):
@@ -290,13 +300,15 @@ class Hints:
         near[:] = u
 
 
-def hints(sweeps, before, after, whole=False):
-    """The hints for the run from `before` to `after`.  With `whole` the cells right of the head stay runs at the start;
-    then also the left side at the start."""
+def hints(sweeps, before, after, whole=False, apart=0):
+    """The hints for the run from `before` to `after`.  With `whole` the cells right of the head stay runs at the start, the
+    last `apart` cells as a run of their own."""
     start, end, trace = Config.parse(before), Config.parse(after), []
     run(MACHINE, start.copy(), lambda c: c.state == end.state and not c.steps.is_zero() and same_config(c, end),
         max_moves=1500, trace=trace, rotate=True)
     r = side(start.right, False)
+    if apart:
+        r[-1:] = [(r[-1][0][:-apart], (1,)), (r[-1][0][-apart:], (1,))]
     h = Hints(sweeps, side(list(reversed(start.left)), True), [] if whole else list(r[0][0]), r if whole else [],
               "ABCDEF"[start.state], isinstance(start.left[0], Blank))
     for ev in trace:
@@ -308,26 +320,26 @@ def hints(sweeps, before, after, whole=False):
 
 
 # The loops, by the end of the left side: (its shape, the rule, words from the second run to the first each time, 1 for
-# each run that must have a word).
+# each run that must have a word, and the number of a run of constant length whose words are cells in the rule).
 LOOPS = [
-    (["1011", "1", "0", "0", "0111", "0", "1", "1", "0"], "(1011)^a+1 100 (0111)^b+1 0110", 2, (1, 1)),
-    (["0111", "0", "0", "0111", "0", "1", "1", "0"], "(0111)^a+1 00 (0111)^b+1 0110", 2, (1, 1)),
-    (["1110", "0", "0111", "0", "1", "1", "0"], "(1110)^a 0 (0111)^b+1 0110", 2, (0, 1)),
+    (["1011", "1", "0", "0", "0111", "0", "1", "1", "0"], "(1011)^a+1 100 (0111)^b+1 0110", 2, (1, 1), None),
+    (["0111", "0", "0", "0111", "0", "1", "1", "0"], "(0111)^a+1 00 (0111)^b+1 0110", 2, (1, 1), None),
+    (["1110", "0", "0111", "0", "1", "1", "0"], "(1110)^a 0 (0111)^b+1 0110", 2, (0, 1), None),
     (["1110", "0", "0111", "0", "1", "1", "0", "1011", "0", "1011", "0"],
-     "(1110)^a 0 (0111)^b+1 0110 1011 1011 0 (1011)^m+1 0", 8, (0, 1, 1)),
+     "(1110)^a 0 (0111)^b+1 0110 1011 1011 0 (1011)^m+1 0", 8, (0, 1, 1), 2),
     (["1110", "0", "0111", "0", "1", "1", "0", "1", "0", "1", "1", "0", "1011", "0"],
-     "(1110)^a 0 (0111)^b+1 011010110 (1011)^m+1 0", 8, (0, 1, 1)),
+     "(1110)^a 0 (0111)^b+1 011010110 (1011)^m+1 0", 8, (0, 1, 1), None),
 ]
 
 
-def loop_step(a, b):
+def loop_step(loops, a, b):
     """The loop from `a` to `b`: its number, the counts at the start and at the end, and what stands left of it."""
-    for i, (pattern, _, _, least) in enumerate(LOOPS):
+    for i, (pattern, _, _, least, fixed) in enumerate(loops):
         n = len(pattern)
         if list(shape(a))[-n:] == pattern:
             x, y = counts(a[-n:]), counts(b[-n:])
-            if i == 3:              # two words 1011 of constant number, cells in the rule
-                assert x.pop(2) == y.pop(2) == (2, 0, 0)
+            if fixed is not None:
+                assert x.pop(fixed) == y.pop(fixed) == (2, 0, 0)
             minus = [[(l[0] - k, l[1], l[2]) for l, k in zip(z, least)] for z in (x, y)]
             return i, minus[0], minus[1], a[:-n]
     raise ValueError(a)
@@ -376,28 +388,29 @@ local notation "I" => true
 """
 
 
-def main():
-    rules, paths, forms = Rules(), {}, []
-    for case in CASES:
-        path, k = fit(*case)
-        r, e, f = case
-        print(f"K % 8 = {r}, m % 2 = {e}, flag {f}: K' = K + m + {k[0] - r - e}, {len(path)} entries", file=sys.stderr)
-        paths[case] = steps = []
-        for (a, _, _), (b, kind, times) in zip(path, path[1:]):
-            if isinstance(kind, tuple):
-                i, x, y, rest = loop_step(a, b)
-                args = [x[0], y[1], x[2] if len(x) > 2 else (0, 0, 0), times]
-                steps.append((".loop", i, args, rest))
-            else:
-                i, args, n = rules.get(flat(a), flat(b), kind)
-                steps.append((".piece", i, args, flat(a)[:n]))
-            forms += args
-    # the smallest c and d for which no count is negative
-    _, c0, d0 = min((c + d, c, d) for c in range(9) for d in range(9) if all(l[0] + l[1] * c + l[2] * d >= 0 for l in forms))
+def steps_of(rules, loops, path):
+    """The parts of a path: [(kind, number of the piece or loop, forms, what stands left of it)]."""
+    steps = []
+    for (a, _, _), (b, kind, times) in zip(path, path[1:]):
+        if isinstance(kind, tuple):
+            i, x, y, rest = loop_step(loops, a, b)
+            steps.append((".loop", i, [x[0], y[1], x[2] if len(x) > 2 else (0, 0, 0), times], rest))
+        else:
+            i, args, n = rules.get(flat(a), flat(b), kind)
+            steps.append((".piece", i, args, flat(a)[:n]))
+    return steps
 
-    def shift(l):
-        return [l[0] + l[1] * c0 + l[2] * d0, l[1], l[2]]
 
+def base(forms):
+    """The smallest c and d for which no count is negative."""
+    return min((c + d, c, d) for c in range(9) for d in range(9) if all(l[0] + l[1] * c + l[2] * d >= 0 for l in forms))[1:]
+
+
+def shift(l, base):
+    return [l[0] + l[1] * base[0] + l[2] * base[1], l[1], l[2]]
+
+
+def segs_text(steps, base):
     def rest_side(T):
         out, cells = [], []
         for t in reversed(T):
@@ -407,22 +420,51 @@ def main():
             if cells:
                 out.append((tuple(cells), (1,)))
                 cells = []
-            out.append((tuple(int(x) for x in reversed(t[0])), shift(t[1])))
+            out.append((tuple(int(x) for x in reversed(t[0])), shift(t[1], base)))
         return out + ([(tuple(cells), (1,))] if cells else [])
+    return ",\n".join(
+        wrap(f"{kind} {i} " + (f"[{', '.join(str(shift(l, base)) for l in args)}]" if kind == ".piece" else
+                               " ".join(str(shift(l, base)) for l in args)) + f" {runs_text(rest_side(rest))}")
+        for kind, i, args, rest in steps)
 
-    sweeps, out = [], []
+
+def tables_text(rules, loops, sweeps):
+    """The pieces and the loops; the sweeps they use are added to `sweeps`."""
+    out = []
     for i, (a, b, kind) in enumerate(rules.found):
         ops = hints(sweeps, f"{a} {back(kind)}", f"{b} {STOP[kind]}")
         out.append(f"/-- `{show(a)}` to `{show(b)}` -/\ndef piece{i} : Piece :=\n" + wrap(
             f"⟨.{kind}, {'true' if a.startswith('0^inf') else 'false'}, {runs_text(left_side(a))}, {runs_text(left_side(b))}, {ops_text(ops)}⟩"))
     out.append("def pieces : List Piece :=\n" + wrap("[" + ", ".join(f"piece{i}" for i in range(len(rules.found))) + "]"))
-    for i, (_, text, n, _) in enumerate(LOOPS):
+    for i, (_, text, n, *_) in enumerate(loops):
         a = "L " + text.replace("^b+1", f"^b+{n + 1}")
         b = "L " + re.sub(r"\^a(\+1)?", lambda x: f"^a+{n + bool(x[1])}", text)
         ops = hints(sweeps, f"{a} {back('visit')}", f"{b} {STOP['visit']}")
         out.append(f"/-- `L {show(text)}`, {n} words from the second run to the first -/\ndef loop{i} : Loop :=\n"
                    + wrap(f"⟨{runs_text(left_side('L ' + text))}, {n}, {n}, {ops_text(ops)}⟩"))
-    out.append("def loops : List Loop := [" + ", ".join(f"loop{i}" for i in range(len(LOOPS))) + "]")
+    out.append("def loops : List Loop := [" + ", ".join(f"loop{i}" for i in range(len(loops))) + "]")
+    return out
+
+
+def sweeps_text(sweeps):
+    return "def sweeps : List (RT.Sweep St) := [\n" + ",\n".join(
+        f"  ⟨{'true' if right else 'false'}, .{q}, {word(w)}, {word(u)}, 1, {word(v)}, 1, {n}⟩" for right, q, w, u, v, n in sweeps) + "]"
+
+
+def main():
+    rules, paths = Rules(), {}
+    for case in CASES:
+        r, e, f = case
+
+        def example(c, d):
+            V, k = visits(8 * c + r, 2 * d + e, f)
+            return V, (k,)
+        path, (k,) = fit(example)
+        print(f"K % 8 = {r}, m % 2 = {e}, flag {f}: K' = K + m + {k[0] - r - e}, {len(path)} entries", file=sys.stderr)
+        paths[case] = steps_of(rules, LOOPS, path)
+    least = base([l for steps in paths.values() for _, _, args, _ in steps for l in args])
+    sweeps = []
+    out = tables_text(rules, LOOPS, sweeps)
     for f, a, b in ((0, 1, "(1110)^a+1 11010 1011 1011 0 (1011)^b+1 0"),
                     (1, 3, "(1110)^2 0 (0111)^a+1 0110 1011 1011 010 (1011)^b+1 0")):
         ops = hints(sweeps, f"0^inf (1110)^a+{a} 1101 B> 001110 0010 0 (0010)^b+1 0 {'1' if f else '0'} 0 1 0 0 0 R",
@@ -431,13 +473,8 @@ def main():
     ops = hints(sweeps, f"0^inf (1110)^a+1 001110110 {back('visit')}", "0^inf (1110)^a+2 110 1 B> 001110 00 R")
     out.append("def finishHints : List RT.Op := " + ops_text(ops))
     for (r, e, f), steps in paths.items():
-        out.append(f"def segs{r}{e}{f} : List Seg := [\n" + ",\n".join(
-            wrap(f"{kind} {i} " + (f"[{', '.join(str(shift(l)) for l in args)}]" if kind == ".piece" else
-                                   " ".join(str(shift(l)) for l in args)) + f" {runs_text(rest_side(rest))}")
-            for kind, i, args, rest in steps) + "]")
-    table = "def sweeps : List (RT.Sweep St) := [\n" + ",\n".join(
-        f"  ⟨{'true' if right else 'false'}, .{q}, {word(w)}, {word(u)}, 1, {word(v)}, 1, {n}⟩" for right, q, w, u, v, n in sweeps) + "]"
-    sys.stdout.write("\n\n".join([HEAD.rstrip("\n"), table] + out) + "\n\nend H104920\n")
+        out.append(f"def segs{r}{e}{f} : List Seg := [\n" + segs_text(steps, least) + "]")
+    sys.stdout.write("\n\n".join([HEAD.rstrip("\n"), sweeps_text(sweeps)] + out) + "\n\nend H104920\n")
 
 
 if __name__ == "__main__":

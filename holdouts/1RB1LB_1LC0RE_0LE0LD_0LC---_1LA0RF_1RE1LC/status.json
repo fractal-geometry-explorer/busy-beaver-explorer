@@ -85,6 +85,12 @@
   },
   {
    "level": "kernel",
+   "title": "A used-up gate between two long ones vanishes",
+   "text": "In the mirror, a gate of one word stands between two long gates, and the marker comes to the gate in front of it. If that gate asks for two words, the short gate vanishes: after 4 or 8 visits its two neighbours are one gate, with 2 to 4 words more than both together. This is proved for all lengths (at least 8 words in front, about 10 behind, no frontier waiting at any of the three), with all visits to the gates behind. No case halts. It says nothing about two short gates next to each other.",
+   "where": "<code>vanish_sound</code>, <code>lean/Vanish.lean</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---"
+  },
+  {
+   "level": "kernel",
    "title": "Shift rules",
    "text": "Fifteen rules over words of 1 to 4 cells, each for every n and every tape around; e.g. F turns (0111)<sup>n</sup> into (0010)<sup>n</sup> going right (12 steps a word), C turns (0010)<sup>n</sup> back into (1110)<sup>n</sup> going left. Three were added on 23 December 2026, among them the rightward sweep that is three quarters of the run: E, on a 1, goes right over (0111)<sup>n</sup> and leaves (0001)<sup>n</sup>.",
    "where": "<code>lean/Rules.lean</code> (from <code>py/rules.py</code>)"
@@ -97,9 +103,9 @@
   },
   {
    "level": "trusted",
-   "title": "The first gates for 29.8 million rounds",
-   "text": "Followed alone, by the rules proved in Lean, the first gates of the run go through three more changes of the front (to 173,406, then 10,442,768, then 29,742,022 words). In round 29,832,997 after the first change the second gate is used up while the first is still long. No proved rule covers that event. This holds as long as nothing behind the first gates halts the machine.",
-   "where": "<code>c/fronts.cpp</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---"
+   "title": "The first gates for 100 million rounds",
+   "text": "Followed alone, the first gates of the run go through three more changes of the front (to 173,406, then 10,442,768, then 29,742,022 words). In round 29,832,998 after the first change the second gate is used up and vanishes, and the rounds go on, to round 100,000,000. The rules are those proved in Lean, and in addition that they hold for a gate down to its last word, which is only tested (224 small cases, cell by cell). This holds as long as nothing behind the first gates halts the machine.",
+   "where": "<code>c/fronts.cpp</code>, <code>py/short_gate.py</code>, <code>py/check_fronts.py</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---"
   },
   {
    "level": "trusted",

@@ -340,7 +340,12 @@ partner (`H149506.no_halt_far`). See its README.
 
 **A front of odd length stays as it is** (`round_odd`, `lean/RoundD.lean`): one round leads from k words back to k words, for every odd k
 from 9 on and every W. The cycle of this machine is the case k = 189 (`startOf_eq`). `c/fronts.cpp` follows the first gates of the
-partner's run alone, for 29.8 million rounds.
+partner's run alone, for 100 million rounds.
+
+**A used-up gate between two long ones vanishes** (`vanish_sound`, `lean/Vanish.lean`, for all lengths): when the marker comes in and a gate of one
+word is asked for two, its two neighbours are one gate after 4 or 8 visits, and no case halts. `vanish` gives the length of the new gate and all
+visits to the gates behind. The data are from `py/vanish.py`; the partner's README has the details. This proves, for one marker and long
+neighbours, what the finite graph above shows by computation.
 
 ```sh
 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/lean/check_far_d.sh    # about 9 minutes

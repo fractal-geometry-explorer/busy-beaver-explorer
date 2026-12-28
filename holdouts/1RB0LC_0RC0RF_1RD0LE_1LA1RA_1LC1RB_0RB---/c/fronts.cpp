@@ -6,13 +6,15 @@
 // A visit carries things to the right only and comes back unless the machine halts.  So the first gates move the same
 // way whatever stands behind them, as long as the run goes on, and the program follows them alone: the operations that
 // leave the last one are dropped.  The rules are those of lean/NestRun.lean (gates), lean/RoundD.lean (rounds of an even
-// and of an odd front) and lean/FrontChange.lean (changes of an even front).  It stops when none of them fits.
+// and of an odd front), lean/FrontChange.lean (changes of an even front) and lean/Vanish.lean (a gate vanishes).  The Lean
+// rule for a gate that gives off words asks for one word that stays; here a gate behind the first may give off all of them
+// (py/short_gate.py).  It stops when no rule fits.  py/check_fronts.py compares it with runs cell by cell.
 //
 // Input: the front K, then words, flag and joint (0 nothing, 1 the marker, 2 to 4 the waiting phases) of each gate.
-// Every change costs two gates.
+// A change costs two gates, and so does a gate that vanishes.
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
-#include <deque>
 #include <vector>
 
 typedef long long Int;
@@ -24,10 +26,12 @@ struct Gate {
     int flag, joint;
     bool waiting = false;                         // is there a block that has not been worked off?
     Block block{};
+    Int inside = 0;                               // visits that still belong to the event by which it swallowed two gates
 };
 
-std::deque<Gate> gates;
+std::vector<Gate> gates;     // reserved once, so a gate stays where it is when gates behind it go
 Int rounds_done = 0;
+const Int SHORT = 64;                             // up to here a gate's blocks are not put off
 
 void show(const char *what, Int front) {
     printf("%-7s round %lld, front %lld:", what, rounds_done, front);
@@ -67,9 +71,65 @@ void give_marker(size_t i) {
     marker(i);
 }
 
+// `crossOf` and `joinOf` of lean/Vanish.lean, for the flags and the lengths mod 4 and mod 2.
+struct Cross { int r, flag, short_flag; Int visits; bool lent; };
+const Cross CROSSES[] = {{0,1,0,2,false}, {0,1,1,2,true}, {1,0,0,3,true}, {1,0,1,2,false},
+                         {2,1,0,3,true}, {2,1,1,2,false}, {3,0,0,3,false}, {3,0,1,3,true}};
+struct Join { int joint, flag, odd; Int words; bool waits; Block before, after; };      // visits less B's words / 2 - 4
+const Join JOINS[] = {
+    {0,0,0,2,true,{0,1,5,0},{0,1,1,0}}, {0,0,1,0,false,{0,0,5,0},{0,1,3,0}},
+    {0,1,0,1,true,{0,0,4,0},{0,1,2,0}}, {0,1,1,1,false,{0,1,5,0},{0,1,2,0}},
+    {1,1,0,1,false,{0,0,0,0},{0,1,3,0}}, {1,1,1,2,true,{0,0,0,0},{0,1,3,0}},
+    {2,0,0,2,true,{0,0,1,0},{0,1,1,0}}, {2,0,1,1,false,{0,0,1,0},{0,1,2,0}},
+};
+
+// The marker comes to gate i, and the gate of one word behind it would have to give off two.  It vanishes: after 4 or 8
+// visits gate i and gate i + 2 are one gate (`vanish_sound`).
+void vanish(size_t i) {
+    settle(i + 2);
+    if (i + 2 >= gates.size()) stop("the gate behind a vanishing one is not known", i + 1);
+    Gate &a = gates[i], &b = gates[i + 2];
+    if (a.n < 8 || b.n < 9 || b.joint || b.inside) stop("a vanishing gate", i + 1);
+    for (auto &c : CROSSES)
+        if (c.r == a.n % 4 && c.flag == a.flag && c.short_flag == gates[i + 1].flag) {
+            b.n--;
+            if (c.lent) {
+                work(i + 2, {a.n / 4 - 2 + c.visits, 0, 0, 0});
+                marker(i + 2);
+                b.n--;
+            } else work(i + 2, {a.n / 4 - 2 + c.visits + 1, 0, 0, 0});
+            a.n += c.lent ? 2 : 3;
+            a.inside = c.lent ? 3 : 7;
+            b.n++;
+            break;
+        }
+    for (auto &j : JOINS)
+        if (j.joint == b.joint && j.flag == b.flag && j.odd == b.n % 2) {
+            Int half = b.n / 2 - 4;
+            if (j.joint != 1) give(i + 3, {0, 1, 0, 0});
+            Block x = j.before, y = j.after;
+            if (!j.joint) x.more += half;
+            y.more += half;
+            give(i + 3, x);
+            give_marker(i + 3);
+            give(i + 3, y);
+            a.n += b.n - 1 + j.words;
+            a.flag = !j.waits;
+            a.joint = j.waits ? 2 : 1;
+            gates.erase(gates.begin() + i + 1, gates.begin() + i + 3);
+            printf("vanish  in round %lld: gates %zu to %zu are one gate of %lld words\n", rounds_done + 1, i + 1, i + 3, a.n);
+            return;
+        }
+    stop("a join", i);
+}
+
 void marker(size_t i) {
     Gate &g = gates[i];
-    if (g.joint || g.n < 1) stop("a marker", i);
+    if (g.joint || g.inside) stop("a marker", i);
+    if ((g.n + g.flag) % 2 && i + 1 < gates.size() && gates[i + 1].n <= SHORT) {
+        settle(i + 1);
+        if (gates[i + 1].n == 1 && !gates[i + 1].joint) return vanish(i);
+    }
     give(i + 1, {0, 1, g.flag ? (g.n + 1) / 2 : g.n / 2 + 1, 0});
     if ((g.n + g.flag) % 2) { g.n += 2; g.flag = 0; g.joint = 2; }
     else { g.n += 1; g.flag = 1; g.joint = 1; }
@@ -77,9 +137,11 @@ void marker(size_t i) {
 
 void work(size_t i, Block b) {
     Gate &g = gates[i];
-    if (g.n < b.off + 1) stop("too few words to give off", i);
+    if (g.n < b.off + (i == 0)) stop("too few words to give off", i);
     g.n -= b.off;
-    Int t = b.visits + b.more;
+    Int t = b.visits + b.more, inside = std::min(t, g.inside);
+    g.inside -= inside;
+    t -= inside;
     for (; t && g.joint; t--) {
         if (g.flag) g.flag = 0;
         else if (g.joint == 1) { give_marker(i + 1); g.joint = 0; g.flag = 1; }
@@ -140,6 +202,7 @@ int main(int argc, char **argv) {
     }
     Int last = atoll(argv[1]), K = atoll(argv[2]);
     for (int i = 3; i < argc; i += 3) gates.push_back({atoll(argv[i]), atoi(argv[i + 1]), atoi(argv[i + 2])});
+    gates.reserve(argc);
     show("start", K);
     while (rounds_done < last) {
         if (K % 2 == 0 && gates[0].n == 1) {

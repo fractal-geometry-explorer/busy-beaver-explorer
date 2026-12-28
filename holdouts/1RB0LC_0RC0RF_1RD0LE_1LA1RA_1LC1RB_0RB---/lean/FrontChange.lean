@@ -94,7 +94,7 @@ def cases : List Case := [
 
 def Case.ok (C : Case) : Bool :=
   let S := if C.f then put [[37 + C.r, 8], [9 + C.e, 0, 2]] start1.1 else put [[39 + C.r, 8], [9 + C.e, 0, 2]] start0.1
-  match path pieces loops C.segs S with
+  match path true pieces loops C.segs S with
   | some (E, g) => same true 100000 [] E [] (put [[C.r + C.e + 48 + C.s, 8, 2]] finishSide) && decide (addTo 1 [1] g = C.gs)
   | none => false
 
@@ -109,7 +109,7 @@ theorem Case.lead {C : Case} (h : C.ok = true) (c d : Nat) :
   split at h
   · next E g hp =>
     simp only [Bool.and_eq_true, decide_eq_true_eq] at h
-    obtain ⟨hn, h2⟩ := path_ok sweeps_ok pieces_ok loops_ok [c, d] segs hp
+    obtain ⟨hn, h2⟩ := path_ok sweeps_ok pieces_ok loops_ok [c, d] (fun _ => rfl) segs hp
     have e1 := same_ok [c, d] (Z := blank) (fun _ => rfl) _ _ _ _ _ h.1
     rw [app_nil, app_nil, sden_put] at e1
     have h3 := finish_lead (ev [c, d] [r + e + 48 + s, 8, 2])
