@@ -126,6 +126,12 @@
   },
   {
    "level": "trusted",
+   "title": "No closed set of tapes found for the driven side",
+   "text": "Every gap between two cells got a label from the head's crossings and the cells beyond it, with long repeats shortened. Every setting that finished meets a false path to a halt; the four largest ran out of room at 190 million facts. This says nothing about whether the machine halts. The search was made with the partner machine; the two halt together.",
+   "where": "<code>tools/signal/labels.cpp</code>"
+  },
+  {
+   "level": "trusted",
    "title": "No halt while the irregular side alone runs 10<sup>11</sup> steps",
    "text": "With the signal proved, the irregular side can be run alone. In 10<sup>11</sup> of its steps (run for 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE; the pair halts together) there is no halt. That is 72,214,711 crossings and about 3&middot;10<sup>15</sup> steps of the full run, estimated.",
    "where": "<code>tools/signal/half.cpp</code>"

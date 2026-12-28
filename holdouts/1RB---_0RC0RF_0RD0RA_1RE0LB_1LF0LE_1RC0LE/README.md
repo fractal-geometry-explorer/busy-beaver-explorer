@@ -131,6 +131,8 @@ tables, about three times for each doubling of the number of rounds.
 
 Tests with changed tapes, which speak against a late halt, are in the README of `1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE`.
 
+A search for a closed set of tapes for the driven side alone found none; see the README of `1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE`.
+
 ## Deciders tried (F11, 13 November 2026)
 
 None closes. Each reaches a halting configuration in its abstraction, which says nothing about halting.

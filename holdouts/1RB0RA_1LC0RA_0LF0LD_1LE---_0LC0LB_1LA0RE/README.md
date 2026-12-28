@@ -180,6 +180,19 @@ by 1s at random distances of 2 and 3 cells, with 0, 5 or 20 percent of distances
 So the tapes that the run makes are far from the ones that halt, which speaks for a rule that nobody has found yet.
 (`ALTER=500:60:0.05:2 ./cascade 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE L 24 1e6 2`.)
 
+**No closed set found with labelled gaps (28 December 2026).** By the proved signal the machine never halts if its left half, blank at the start and
+entered in D and B by turns, never halts. `tools/signal/labels.cpp` looked for a closed set of tapes of that half alone. Each gap between
+two cells gets a label, and two neighbouring cells only have to agree on the label of their common gap. Trusted computation, no proof:
+
+- labels that are a finite automaton on the list of crossings: with up to 3 labels for each direction of the last crossing none works (a complete search
+  with a SAT solver, script not kept);
+- labels that keep the last crossings with long repeats shortened (counts kept modulo 1, 2 or 3): each of the settings that finished meets a halt;
+- the same together with the cells beyond the gap, shortened in the same way: smaller settings meet a halt within 95 million facts. The four
+  largest had met none when they ran out of room at 190 million facts, and their lists were still growing.
+
+The halts are false paths: at the end the head meets `11` in phase C ("The sweep rules" below), which the run has never been seen to do. Finer labels
+only make the false paths longer (80 to 1,300 facts one after the other). So the labels miss how the two sides of a gap depend on each other far away.
+
 ## A simple class of tapes that never halted in tests (26 December 2026)
 
 Read the tape as the gaps between neighbouring 1s: 2 inside a block, 3 between two blocks. At many sweep starts of the real run every gap is 2 or 3
