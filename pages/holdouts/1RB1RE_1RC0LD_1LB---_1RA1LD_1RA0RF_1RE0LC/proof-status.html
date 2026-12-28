@@ -81,22 +81,22 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC</p>
     <h1>What is known about 1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC</h1>
     <p class="machine">1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC</p>
-    <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-    <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 27 December 2026.</p>
+    <p class="stand here"><b>Decided: it never halts</b><span>Proved in this repository, checked by Coq on busycoq's own definitions of a machine and of halting (there is no Lean proof of the whole run). The ledger below says what each part rests on.</span></p>
+    <p>This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. It never halts when started on a blank tape: after about ten million rounds its run repeats, with a period of almost fourteen million rounds. BGGBacioiuC found the repeat on 28 December 2026, and a Coq proof written here checks all of it. This page lists what has been established about the machine, sorted by what each result rests on.</p>
+    <p class="asof">Status as of 28 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Read two cells at a time (0 = 01, 1 = 11, a = 10, b = 00) the machine is, after its start-up, a rewriting system with twelve rules on bits: D walks left to the next 0 and sets it, E walks right raising every symbol (a &rarr; 0 &rarr; 1) until a 1 or a b sends it back. It halts exactly when E reads <code>b 0</code>. Every macro move and both sweeps through the block are Lean theorems.</p>
-      <p>An exact accelerated simulation (trusted) ran 3&middot;10<sup>7</sup> rounds, 8,388,105,420,665,431 steps, without a halt. Lean now proves (26 December, no hypothesis) that <b>the machine halts only if the block runs out</b>: from step 3,313 on a halt can come only after the end of some round at which the tape does not end in the block word <code>0011</code>. The head may walk back to the far left end as often as it likes, since it always comes back safely. In the run, now followed for 3&middot;10<sup>8</sup> rounds without a halt (trusted), the block grows by 0.29 words a round and was never more than 4 words below its best. That it never runs out is not proved, and it cannot be proved for every tape: there is a tape with the same left end and a block of 4 words from which the machine halts (Lean). Nor does it help that the machine writes the tape itself: started from a random tape it lost four words in a row after 2.6 million rounds, on tape it had written.</p>
+      <p><b>It never halts</b>, proved in Coq (theorem <code>nonhalt : ~ halts tm c0</code> on busycoq's definitions, no axioms, 19 minutes). The machine works at the end of an irregular word of bits, the region, in front of a block of words <code>0011</code>, and it could halt only if the block ran out. From about round 9,990,000 on, the end of the region comes back every 13,969,659 rounds, each time with 4,066,556 more block words. A period reads only a few hundred pairs deep, so it repeats for ever. The repeat was found by BGGBacioiuC (<a href="https://github.com/BGGBacioiuC/bb6-151599-returns">bb6-151599-returns</a>), with the induction in Lean and the long computations in C; the Coq proof is written separately and contains the computations.</p>
+      <p><b>Before that</b> the question had been reduced here to one condition, that the block never runs out (Lean, 26 December). There are tapes with the same left end from which the machine does halt, so the proof has to use the start from the blank tape, and it does: it follows the real run for ten million rounds.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
       <div class="card proof">
-        <h3>A segmented reduction in DeepMind's Lean, compiled here (halting stays open)</h3>
+        <h3>A segmented reduction in DeepMind's Lean, compiled here (does not decide halting)</h3>
         <p><a href="https://github.com/google-deepmind/cryptids/blob/ef6313d/BusyBeaver/BB6/Accelerations/SegmentedReduction/M_1RB1RE_1RC0LD_1LBHHH_1RA1LD_1RA0RF_1RE0LC.lean">M_1RB1RE_1RC0LD_1LBHHH_1RA1LD_1RA0RF_1RE0LC.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/73">google-deepmind/cryptids pull request 73</a> (Tom Zahavy, commit <code>ef6313d</code>, 5 December 2026; merged into their main branch on 6 December 2026, merge commit <code>40233ad</code>) proves <code>IsSegmentedCryptid target</code>: from blank tape the run enters a closed family of configurations in which each half of the tape is split into at most three regions of fixed kinds (a list of words, a unary counter, a short fixed word); at least one half follows a strict pattern, the other may hold an arbitrary binary word, and every configuration in the family reaches another one or halts. This turns the question into one about that system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 6 December 2026 at their commit <code>6718bbb</code>: the theorem <code>BusyBeaver.M_1RB1RE_1RC0LD_1LBHHH_1RA1LD_1RA0RF_1RE0LC.is_segmented_cryptid</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. The file merged into their main branch is identical to the one built here, and it builds again at their main commit <code>43a2f74</code> (Lean v4.35.0-rc4, 7 December 2026). </p>
       </div>
       <div class="card label">
@@ -116,6 +116,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     </div>
     <h3><span class="tag t-kernel">kernel</span> Proved in Lean, kernel-checked</h3>
     <div class="cards">
+      <div class="card">
+        <h3>The machine never halts (Coq, on busycoq's definitions)</h3>
+        <p><code>nonhalt : ~ halts tm c0</code>, with busycoq's <code>TM</code>, <code>halts</code> and <code>c0</code> and <code>tm</code> this machine's table. A function computes one round on the word of bits left of the head, proved right for any tape below the bits it reads and any number of extra block words. Run for 9,999,000 rounds from the blank tape, then for 13,969,659 rounds from the last 1,000 bits alone with an empty block, it ends in the same 1,000 bits. So the second run can be repeated for ever. <code>Print Assumptions</code>: closed under the global context. Coq 8.20.1, 19 minutes. The repeat was found by BGGBacioiuC.</p>
+        <p class="where"><code>nonhalt</code>, <code>coq/Repeat151599.v</code></p>
+      </div>
       <div class="card">
         <h3>The halting configurations</h3>
         <p>The machine stops exactly when it reads the symbol of a halting transition (C1); the generated statement covers every configuration.</p>
@@ -151,6 +156,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>There is a region of 187 pairs beginning with <code>111</code> such that the machine, started at the end of a round with that region and a block of 4 words, loses a word in each of 4 rounds and halts after 62,635 steps. So what is known of every round end (bits, <code>111</code> at the left) does not keep a short block from running out.</p>
         <p class="where"><code>fall_halts</code>, <code>good_fall</code>, <code>lean/FallTape.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The block never runs out</h3>
+        <p>This was the one condition left open until 28 December. It follows from the Coq theorem: a halt needs the block to run out, and after round 9,999,000 every period of 13,969,659 rounds adds 4,066,556 block words. No property of all tapes could have given it: no factor language of the region (n = 6 to 10) is closed under the round map, and falls of 4 and 5 words exist on other tapes.</p>
+        <p class="where"><code>coq/Repeat151599.v</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -167,6 +177,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
+      <div class="card">
+        <h3>The repeat, seen by a second program</h3>
+        <p>The round program of this folder, written earlier from other rules, gives the same period and gain: from round 10,001,000 to round 23,970,659 the block grows by 4,066,556 words, the last 12,285 pairs of the region agree, and the rounds between read at most 906 pairs into the old region.</p>
+        <p class="where"><code>region/cycle.c</code></p>
+      </div>
       <div class="card">
         <h3>The pair machine is the machine</h3>
         <p>Run from the end of each round to the next, the pair machine gives the same tape and the same number of steps as the plain machine (398 rounds, 3&middot;10<sup>6</sup> steps).</p>
@@ -231,19 +246,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
       <div class="card">
-        <h3>It very probably never halts</h3>
+        <h3>Why it looked as if it never halts (before the proof)</h3>
         <p>A halt needs E to read a 1 followed by 0 or b with a 0 behind it. With a 1 behind it this happened 3.2&middot;10<sup>9</sup> times in 3&middot;10<sup>7</sup> rounds, with a 0 behind it never after round 7; and E&gt; b was followed by 1, a or b 2&middot;10<sup>9</sup> times and by 0 never.</p>
         <p class="where"><code>c/psim.c</code>, README</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
-    <div class="cards">
-      <div class="card open">
-        <h3>The one condition left</h3>
-        <p>The block never runs out: every round end after step 3,313 has the word <code>0011</code> at its right end. In the real run k grows by 0.29 words a round, falls by at most one word per round, and never fell more than 4 below its best in 3&middot;10<sup>8</sup> rounds. Length is conserved (4k + |R| grows by exactly 2 pairs a round), so the condition says the region grows by less than 2 pairs a round in the long run. It is not a local or monotone fact (7 December, <code>region/global22.py</code>): no factor language of the region (n = 6 to 10) is closed under the round map, and no potential k + w&middot;c with w &le; 0 on n-gram counts (n &le; 8) is monotone even over 3,000 rounds. No bound on the fall is known that holds for every region, and a fall of 5 exists, and four losses in a row also happen on tape that the machine has written itself, so a proof would have to use the start from the blank tape, not a property of such tapes in general.</p>
-        <p class="where">README, Next steps</p>
-      </div>
-    </div>
+    <p class="empty">Nothing yet.</p>
   </section>
   <section aria-labelledby="h-check">
     <h2 id="h-check">Check it yourself</h2>
@@ -252,7 +261,9 @@ holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/lean/check.sh
 cd holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC &amp;&amp; python3 py/pairs.py check
 gcc -O2 -o /tmp/psim c/psim.c &amp;&amp; /tmp/psim 1000000     # 10^6 rounds, 10^13 steps
 python3 holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/region/falls.py check     # tapes on which the block falls 4 and 5 rounds in a row, 1 s
-cd holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/region &amp;&amp; python3 roundsafe.py 3 &amp;&amp; python3 roundsafe.py 6 - --k2 &amp;&amp; python3 blockloss.py     # the round lemma and k&#x27; &gt;= k-1, about 3 s</code></pre>
+cd holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/region &amp;&amp; python3 roundsafe.py 3 &amp;&amp; python3 roundsafe.py 6 - --k2 &amp;&amp; python3 blockloss.py     # the round lemma and k&#x27; &gt;= k-1, about 3 s
+gcc -O2 -o /tmp/cycle region/cycle.c &amp;&amp; /tmp/cycle /tmp/L1e3.txt 10000000 13969659     # the repeat, 90 s (README)
+sh holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/coq/build.sh /path/to/busycoq     # the Coq proof, 19 minutes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/status.json</code>; edit that file and rebuild rather than editing this page.</p>

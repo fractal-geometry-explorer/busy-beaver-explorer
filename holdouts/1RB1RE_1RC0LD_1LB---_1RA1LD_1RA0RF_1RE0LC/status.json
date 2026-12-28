@@ -8,27 +8,26 @@
  "home": "../index.html",
  "source": "holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. It never halts when started on a blank tape: after about ten million rounds its run repeats, with a period of almost fourteen million rounds. BGGBacioiuC found the repeat on 28 December 2026, and a Coq proof written here checks all of it. This page lists what has been established about the machine, sorted by what each result rests on."
  ],
- "asof": "Status as of 27 December 2026.",
+ "asof": "Status as of 28 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Read two cells at a time (0 = 01, 1 = 11, a = 10, b = 00) the machine is, after its start-up, a rewriting system with twelve rules on bits: D walks left to the next 0 and sets it, E walks right raising every symbol (a &rarr; 0 &rarr; 1) until a 1 or a b sends it back. It halts exactly when E reads <code>b 0</code>. Every macro move and both sweeps through the block are Lean theorems.",
-  "An exact accelerated simulation (trusted) ran 3&middot;10<sup>7</sup> rounds, 8,388,105,420,665,431 steps, without a halt. Lean now proves (26 December, no hypothesis) that <b>the machine halts only if the block runs out</b>: from step 3,313 on a halt can come only after the end of some round at which the tape does not end in the block word <code>0011</code>. The head may walk back to the far left end as often as it likes, since it always comes back safely. In the run, now followed for 3&middot;10<sup>8</sup> rounds without a halt (trusted), the block grows by 0.29 words a round and was never more than 4 words below its best. That it never runs out is not proved, and it cannot be proved for every tape: there is a tape with the same left end and a block of 4 words from which the machine halts (Lean). Nor does it help that the machine writes the tape itself: started from a random tape it lost four words in a row after 2.6 million rounds, on tape it had written."
+  "<b>It never halts</b>, proved in Coq (theorem <code>nonhalt : ~ halts tm c0</code> on busycoq's definitions, no axioms, 19 minutes). The machine works at the end of an irregular word of bits, the region, in front of a block of words <code>0011</code>, and it could halt only if the block ran out. From about round 9,990,000 on, the end of the region comes back every 13,969,659 rounds, each time with 4,066,556 more block words. A period reads only a few hundred pairs deep, so it repeats for ever. The repeat was found by BGGBacioiuC (<a href=\"https://github.com/BGGBacioiuC/bb6-151599-returns\">bb6-151599-returns</a>), with the induction in Lean and the long computations in C; the Coq proof is written separately and contains the computations.",
+  "<b>Before that</b> the question had been reduced here to one condition, that the block never runs out (Lean, 26 December). There are tapes with the same left end from which the machine does halt, so the proof has to use the start from the blank tape, and it does: it follows the real run for ten million rounds."
  ],
- "halting_odds": {
-  "asof": "27 December 2026",
-  "log10_p_ever": -2000000,
-  "p_ever": "below about 10^-2,000,000",
-  "p_hunt": "negligible",
-  "outlook": "negligible",
-  "route": "proof",
-  "target": "walk",
-  "model": "Lean: a halt needs the block to run out. The block is a walk with drift +0.29 words per round and steps of at most one word down, and stood at 8,734,830 words after 3*10^7 rounds. (Trips of the head to the left end, which gave the earlier 10^-72,000, are proved harmless.)",
-  "proof": "An upward-drifting counter must not return to 0, driven by the bits of the region. No bound on a single fall is known: a block of 4 words can be lost in 4 rounds (Lean), and four losses in a row occur, about once in 10^9 rounds, on tapes the machine has written itself.",
-  "basis": "Lean halts_block_empty; status claim 'The one condition left'; the block (about 8.7*10^6 words at 0.29 a round) falling to 0 is below 10^-2,000,000 even with the largest down-step chance the drift allows (the figure of the 8 December estimate)",
-  "confidence": "low"
- },
  "claims": [
+  {
+   "level": "kernel",
+   "title": "The machine never halts (Coq, on busycoq's definitions)",
+   "text": "<code>nonhalt : ~ halts tm c0</code>, with busycoq's <code>TM</code>, <code>halts</code> and <code>c0</code> and <code>tm</code> this machine's table. A function computes one round on the word of bits left of the head, proved right for any tape below the bits it reads and any number of extra block words. Run for 9,999,000 rounds from the blank tape, then for 13,969,659 rounds from the last 1,000 bits alone with an empty block, it ends in the same 1,000 bits. So the second run can be repeated for ever. <code>Print Assumptions</code>: closed under the global context. Coq 8.20.1, 19 minutes. The repeat was found by BGGBacioiuC.",
+   "where": "<code>nonhalt</code>, <code>coq/Repeat151599.v</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The repeat, seen by a second program",
+   "text": "The round program of this folder, written earlier from other rules, gives the same period and gain: from round 10,001,000 to round 23,970,659 the block grows by 4,066,556 words, the last 12,285 pairs of the region agree, and the rounds between read at most 906 pairs into the old region.",
+   "where": "<code>region/cycle.c</code>"
+  },
   {
    "level": "kernel",
    "title": "The halting configurations",
@@ -91,7 +90,7 @@
   },
   {
    "level": "heuristic",
-   "title": "It very probably never halts",
+   "title": "Why it looked as if it never halts (before the proof)",
    "text": "A halt needs E to read a 1 followed by 0 or b with a 0 behind it. With a 1 behind it this happened 3.2&middot;10<sup>9</sup> times in 3&middot;10<sup>7</sup> rounds, with a 0 behind it never after round 7; and E&gt; b was followed by 1, a or b 2&middot;10<sup>9</sup> times and by 0 never.",
    "where": "<code>c/psim.c</code>, README"
   },
@@ -162,10 +161,10 @@
    "where": "<code>region/batch.c</code>, <code>region/pert.py</code>, README"
   },
   {
-   "level": "open",
-   "title": "The one condition left",
-   "text": "The block never runs out: every round end after step 3,313 has the word <code>0011</code> at its right end. In the real run k grows by 0.29 words a round, falls by at most one word per round, and never fell more than 4 below its best in 3&middot;10<sup>8</sup> rounds. Length is conserved (4k + |R| grows by exactly 2 pairs a round), so the condition says the region grows by less than 2 pairs a round in the long run. It is not a local or monotone fact (7 December, <code>region/global22.py</code>): no factor language of the region (n = 6 to 10) is closed under the round map, and no potential k + w&middot;c with w &le; 0 on n-gram counts (n &le; 8) is monotone even over 3,000 rounds. No bound on the fall is known that holds for every region, and a fall of 5 exists, and four losses in a row also happen on tape that the machine has written itself, so a proof would have to use the start from the blank tape, not a property of such tapes in general.",
-   "where": "README, Next steps"
+   "level": "kernel",
+   "title": "The block never runs out",
+   "text": "This was the one condition left open until 28 December. It follows from the Coq theorem: a halt needs the block to run out, and after round 9,999,000 every period of 13,969,659 rounds adds 4,066,556 block words. No property of all tapes could have given it: no factor language of the region (n = 6 to 10) is closed under the round map, and falls of 4 and 5 words exist on other tapes.",
+   "where": "<code>coq/Repeat151599.v</code>"
   }
  ],
  "check": [
@@ -174,11 +173,23 @@
   "cd holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC && python3 py/pairs.py check",
   "gcc -O2 -o /tmp/psim c/psim.c && /tmp/psim 1000000     # 10^6 rounds, 10^13 steps",
   "python3 holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/region/falls.py check     # tapes on which the block falls 4 and 5 rounds in a row, 1 s",
-  "cd holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/region && python3 roundsafe.py 3 && python3 roundsafe.py 6 - --k2 && python3 blockloss.py     # the round lemma and k' >= k-1, about 3 s"
+  "cd holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/region && python3 roundsafe.py 3 && python3 roundsafe.py 6 - --k2 && python3 blockloss.py     # the round lemma and k' >= k-1, about 3 s",
+  "gcc -O2 -o /tmp/cycle region/cycle.c && /tmp/cycle /tmp/L1e3.txt 10000000 13969659     # the repeat, 90 s (README)",
+  "sh holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/coq/build.sh /path/to/busycoq     # the Coq proof, 19 minutes"
  ],
  "explainer": {
-  "lede": "Nobody knows, but probably not. Started on a blank tape, this Turing machine has been followed for 8.4&middot;10<sup>15</sup> steps (by an exact shortcut simulation) without stopping. Read two cells at a time it turns into a small rewriting game on bits, and the one position that would stop it has never come close to appearing.",
+  "lede": "It never halts. Read two cells at a time, this Turing machine is a small rewriting game on bits whose result looks random. But after about ten million rounds the game starts to repeat itself, with a period of 13,969,659 rounds, and each period moves it further away from the one position that would stop it.",
   "facts": [
+   {
+    "level": "kernel",
+    "value": "never halts",
+    "text": "Proved in Coq, with the long computations inside the proof."
+   },
+   {
+    "level": "kernel",
+    "value": "13,969,659 rounds",
+    "text": "The period with which the end of the tape comes back. Each period adds 4,066,556 words to the block."
+   },
    {
     "level": "trusted",
     "value": "6.42&middot;10<sup>10</sup> steps",
@@ -394,16 +405,27 @@
     ]
    },
    {
+    "id": "repeat",
+    "eyebrow": "Why it never halts",
+    "heading": "Noise with a very long period",
+    "html": [
+     "<p>Each round reads and rewrites only the last pairs of the region, while the region keeps growing. So again and again there comes a moment after which nothing below the last few hundred pairs is ever read again. From then on, these few pairs alone decide everything that follows. If the same pairs turn up at another such moment, the machine must do the same thing again.</p>",
+     "<p>That is what happens. About ten million rounds after the start, the end of the region returns to an earlier pattern, and it comes back every <b>13,969,659 rounds</b>. The machine could stop only if the block of words <code>0011</code> ran out, but every period adds <b>4,066,556</b> of them. So the block never runs out and the machine never stops.</p>",
+     "<p>The repeat was found by <a href=\"https://github.com/BGGBacioiuC/bb6-151599-returns\">BGGBacioiuC</a> on 28 December 2026. The Coq proof in this repository follows the run through the first ten million rounds and one whole period.</p>"
+    ]
+   },
+   {
     "id": "trust",
     "eyebrow": "What rests on what",
     "heading": "Proved, computed, guessed",
     "html": [
-     "<p><b>Proved in Lean</b> (kernel): every pair move, for every tape, the two sweeps through the block, that no round can halt before it ends while the block is not empty, that the machine therefore halts only if the block runs out, and that one specially built tape with a block of 4 words does halt. <b>Computed</b> (trusted programs, cross-checked): that the pair description agrees with the real machine round by round; the thirty million rounds without a halt; the statistics. <b>Guessed</b>: that it never halts.</p>"
+     "<p><b>Proved in Lean</b> (kernel): every pair move, for every tape, the two sweeps through the block, that no round can halt before it ends while the block is not empty, that the machine therefore halts only if the block runs out, and that one specially built tape with a block of 4 words does halt. <b>Computed</b> (trusted programs, cross-checked): that the pair description agrees with the real machine round by round; the thirty million rounds without a halt; the statistics. <b>Proved in Coq</b>: that it never halts, including the long computation.</p>"
     ]
    }
   ]
  },
- "summary": "Read two cells at a time, the machine is a 12-rule rewriting system on bits (D moves left looking for a 0, E moves right raising symbols) driven by a zig-zag over a block of words (both sweeps proved); it halts iff E reads the pair word b0; no halt in 3·10^7 rounds (8.4·10^15 steps), and the precursor of the halt never occurs in 3.2·10^9 opportunities. Lean proves that it halts only if the block at the right end runs out (26 December). That it never does is open. Accelerated run: no halt in 6.42e10 steps.",
+ "summary": "Never halts, proved in Coq (28 December): after about 10^7 rounds the end of the irregular region repeats every 13,969,659 rounds, with 4,066,556 more block words each time; the repeat was found by BGGBacioiuC. Read two cells at a time, the machine is a 12-rule rewriting system on bits driven by a zig-zag over a block of words, and it could halt only if the block ran out.",
  "family": "pair rewriting system (D/E/B on bits) behind a zig-zag block",
- "decision": "open"
+ "decision": "nonhalting",
+ "decision_level": "coq"
 }

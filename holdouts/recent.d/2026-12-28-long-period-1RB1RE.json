@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "nonhalting",
+ "title": "1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC never halts: a period of 13,969,659 rounds",
+ "text": "BGGBacioiuC found that the irregular part of this machine's tape repeats: from about round 9,990,000 on, its end comes back every 13,969,659 rounds, each time with 4,066,556 more words in the block that would have to run out for a halt. Our own round program finds the same period and gain, and a Coq proof on busycoq's definitions, with the long computations inside it, shows that the machine never halts (no axioms, 19 minutes).",
+ "rests": "coq",
+ "machines": [
+  "1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC"
+ ]
+}
