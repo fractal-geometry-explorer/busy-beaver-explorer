@@ -65,7 +65,7 @@ Each step of 2 in u costs a factor of about 5, so u >= 17 has a chance of about 
 This is an extrapolation from u <= 11 and may be off by a factor of 3 or so. The nested kind gave only u = 1 (1,996 times in
 19,209 samples). A random walk over levels (`levels chain`, 58,559 levels) meets a counter of the first kind in 7.2% of the levels.
 Together: about 2 * 10^-9 per level, each kind of level counted by itself. The expected halt is hundreds of millions of levels away, each a few times
-as long as the one before. The section on following the levels exactly does ten million of them.
+as long as the one before. The section on following the levels exactly does forty million of them.
 
 What this rests on: the digits of the counters are treated as random and independent. They are fixed by the run. No level type outside the
 table has been seen, but the table is a list of observations, not a theorem.
@@ -95,17 +95,17 @@ binary digits a level, counting S and the level it leads to as one, and 29% of t
 4 * 10^-8 after a counter of the first kind (the estimate above was 3 * 10^-8). That is 6 * 10^-9 per level, now counted
 as in this section.
 
-**The runs** (27 December 2026, 110 minutes each on 4 cores): no halt.
+**The runs** (27 to 29 December 2026, about a day each on 4 cores): no halt.
 
 | machine | first b, tail R | levels | counters | binary digits of b | steps, more than |
 |---|---|---:|---:|---:|---:|
-| `1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB` | 670 (step 4,433,865) | 10,241,611 | 2,919,400 | 24,470,208 | 10^14,700,000 |
-| `1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE` | 904 (step 8,052,191) | 10,941,086 | 3,117,977 | 26,138,176 | 10^15,700,000 |
-| `1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC` | 2361 (step 54,698,596) | 10,841,953 | 3,090,322 | 25,902,016 | 10^15,500,000 |
+| `1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB` | 670 (step 4,433,865) | 40,020,093 | 11,407,388 | 95,614,118 | 10^57,500,000 |
+| `1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE` | 904 (step 8,052,191) | 39,767,879 | 11,335,102 | 95,010,208 | 10^57,100,000 |
+| `1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC` | 2361 (step 54,698,596) | 40,043,760 | 11,414,034 | 95,665,826 | 10^57,500,000 |
 
-The number of steps is at least b^2, because each visit crosses the block. Together that is 32 million levels, with a chance of about 18 in 100 of
-meeting a halt. The time grows like the square of the number of levels: an even chance for one machine needs about 1.2 * 10^8 levels, some 100 times the digits read here.
-That is about 9 days on 4 cores. With all three machines it is about 4 * 10^7 levels each, a day apiece, so the hunt is within reach. A run can be stopped and
+The number of steps is at least b^2, because each visit crosses the block. Together that is 120 million levels, with a chance of about 50 in 100 of
+meeting a halt, so the model is neither supported nor contradicted. The time grows like the square of the number of levels: 40 million more levels for each machine
+would take about 3 days apiece, again with a chance of about 50 in 100 for the three together. A run can be stopped and
 continued: 100,000 levels in two parts end with the same b and the same tail as in one go.
 
 What this rests on: `hunt.cpp` is trusted, not proved. The rules for b mod 48 are learned from four values of b each. The number b is

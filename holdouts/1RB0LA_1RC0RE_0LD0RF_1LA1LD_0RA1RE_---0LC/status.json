@@ -18,7 +18,7 @@
   "asof": "27 December 2026",
   "log10_p_ever": 0,
   "p_ever": "about 1 if the digits of the counters behave like random digits (about 6*10^-9 per level, a level S and the next one counted together)",
-  "p_hunt": "about 0.06 per machine for the 10^7 levels run (110 minutes); about 0.5 for 1.2*10^8 levels, about 9 days on 4 cores",
+  "p_hunt": "about 0.2 for the 4*10^7 levels run (a day on 4 cores, no halt); about 0.2 more for the next 4*10^7 levels, which take about 3 days",
   "outlook": "probably-halts-reachable",
   "route": "hunt",
   "target": "coin",
@@ -180,8 +180,8 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 10<sup>15,500,000</sup> steps",
-   "text": "An exact program follows the levels with the block length b as a whole number of any size; at a counter level it reads the binary digits of b once. It did 10,841,953 levels (3,090,322 counters) without a halt, and b then has 25,902,016 binary digits. Its levels agree with plain simulation from random starts, and it notices a level that is known to halt.",
+   "title": "No halt in the first 10<sup>57,500,000</sup> steps",
+   "text": "An exact program follows the levels with the block length b as a whole number of any size; at a counter level it reads the binary digits of b once. It did 40,043,760 levels (11,414,034 counters) without a halt, and b then has 95,665,826 binary digits. Its levels agree with plain simulation from random starts, and it notices a level that is known to halt.",
    "where": "<code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/c/hunt.cpp</code>, <code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/LEVELS.md</code>"
   },
   {
@@ -344,7 +344,7 @@
    }
   ]
  },
- "summary": "Bouncer in epochs A> (01111)^n S. For seven of eight tails the next epoch is known for every n (28 classes mod 4, n' = 8n + c or 9n/2 + c, none halts; symbolic run, not Lean). The tail S1 starts an epoch with a binary counter of about log n digits whose outcome depends on the digits: open. Accelerated run: no halt in 5.52e10 steps. A rare outcome of the counter levels leads to a halt (about 2e-9 per level with random digits), so it probably halts, and a halt is within reach of a long hunt. The levels can now be followed exactly: none of the first 10.8 million halts.",
+ "summary": "Bouncer in epochs A> (01111)^n S. For seven of eight tails the next epoch is known for every n (28 classes mod 4, n' = 8n + c or 9n/2 + c, none halts; symbolic run, not Lean). The tail S1 starts an epoch with a binary counter of about log n digits whose outcome depends on the digits: open. Accelerated run: no halt in 5.52e10 steps. A rare outcome of the counter levels leads to a halt (about 2e-9 per level with random digits), so it probably halts, and a halt is within reach of a long hunt. The levels can now be followed exactly: none of the first 40.0 million halts.",
  "family": "epochs with a reservoir; seven tails settled by classes mod 4, the eighth (S1) runs a binary counter",
  "decision": "open"
 }

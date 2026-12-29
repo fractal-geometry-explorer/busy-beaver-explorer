@@ -2,7 +2,7 @@
  "generated": false,
  "group": "G09",
  "family": "level machine with a binary counter (nested drain/copy)",
- "summary": "Works in levels: a block (10111)^b is moved word by word to the left end, drained, and recycled as the next block, 2 to 6.6 times as long. For the four short tails the level map is exact (b' = (9b+c)/2 with the next tail chosen by b mod 4; proved visit by visit in Lean, composed symbolically for all b). Other levels count in binary between the blocks, and the next level then depends on the digits. No growth cycle; no halt in 5.6e15 steps (12 levels); open. A rare outcome of the counter levels leads to a halt (about 2e-9 per level with random digits), so it probably halts, and a halt is within reach of a long hunt. The levels can now be followed exactly: none of the first 10.2 million halts.",
+ "summary": "Works in levels: a block (10111)^b is moved word by word to the left end, drained, and recycled as the next block, 2 to 6.6 times as long. For the four short tails the level map is exact (b' = (9b+c)/2 with the next tail chosen by b mod 4; proved visit by visit in Lean, composed symbolically for all b). Other levels count in binary between the blocks, and the next level then depends on the digits. No growth cycle; no halt in 5.6e15 steps (12 levels); open. A rare outcome of the counter levels leads to a halt (about 2e-9 per level with random digits), so it probably halts, and a halt is within reach of a long hunt. The levels can now be followed exactly: none of the first 40.0 million halts.",
  "decision": "open",
  "title": "What is known about 1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB",
  "description": "Proof status of the six-state BB(6) holdout 1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB.",
@@ -21,7 +21,7 @@
   "asof": "27 December 2026",
   "log10_p_ever": 0,
   "p_ever": "about 1 if the digits of the counters behave like random digits (about 6*10^-9 per level, a level S and the next one counted together)",
-  "p_hunt": "about 0.06 per machine for the 10^7 levels run (110 minutes); about 0.5 for 1.2*10^8 levels, about 9 days on 4 cores",
+  "p_hunt": "about 0.2 for the 4*10^7 levels run (a day on 4 cores, no halt); about 0.2 more for the next 4*10^7 levels, which take about 3 days",
   "outlook": "probably-halts-reachable",
   "route": "hunt",
   "target": "coin",
@@ -183,8 +183,8 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 10<sup>14,700,000</sup> steps",
-   "text": "An exact program follows the levels with the block length b as a whole number of any size; at a counter level it reads the binary digits of b once. It did 10,241,611 levels (2,919,400 counters) without a halt, and b then has 24,470,208 binary digits. Its levels agree with plain simulation from random starts, and it notices a level that is known to halt.",
+   "title": "No halt in the first 10<sup>57,500,000</sup> steps",
+   "text": "An exact program follows the levels with the block length b as a whole number of any size; at a counter level it reads the binary digits of b once. It did 40,020,093 levels (11,407,388 counters) without a halt, and b then has 95,614,118 binary digits. Its levels agree with plain simulation from random starts, and it notices a level that is known to halt.",
    "where": "<code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/c/hunt.cpp</code>, <code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/LEVELS.md</code>"
   },
   {

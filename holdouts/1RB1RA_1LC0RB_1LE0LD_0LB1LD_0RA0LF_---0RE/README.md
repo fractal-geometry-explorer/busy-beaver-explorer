@@ -187,12 +187,12 @@ The counter levels are decoded, for this machine and the two others with its tab
 outcome, the tail `1001111011110 (111100)^17 1111000111`, leads to a halt (Lean, `native_decide`), and a 38-digit counter that
 produces it is known. With random digits the chance is about 2·10^-9 per level, so the machine probably halts; this is a model, not a proof. Details and program: [`LEVELS.md`](../1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/LEVELS.md).
 
-## 10.9 million levels, no halt (27 December 2026)
+## 39.7 million levels, no halt (29 December 2026)
 
 The levels can be followed without running them, with b as an exact number: a counter level needs one read through the binary
-digits of b. [`hunt.cpp`](../1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/c/hunt.cpp) did 10,941,086 levels from blank tape in 110 minutes, 3,117,977 of them counters. At the end b has 26,138,176 binary
-digits, so there is no halt in the first 10^15,700,000 steps (trusted code, not Lean). The chance of a halt was about 6·10^-9 per level, some
-6 in 100 for the whole run. Method, tests and limits: [`LEVELS.md`](../1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/LEVELS.md).
+digits of b. [`hunt.cpp`](../1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/c/hunt.cpp) did 39,767,879 levels from blank tape in about a day, 11,335,102 of them counters. At the end b has 95,010,208 binary
+digits, so there is no halt in the first 10^57,100,000 steps (trusted code, not Lean). The chance of a halt was about 6·10^-9 per level, some
+20 in 100 for the whole run. Method, tests and limits: [`LEVELS.md`](../1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/LEVELS.md).
 
 ## No halt in 10^1000 steps, in Lean (28 December 2026)
 

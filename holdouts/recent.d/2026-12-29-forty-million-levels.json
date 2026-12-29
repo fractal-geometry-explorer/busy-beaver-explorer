@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-29",
+ "prs": [],
+ "kind": "structure",
+ "title": "Forty million levels each, and no halt",
+ "text": "The halt hunt for the three machines with one shared table went on for a day: 120 million levels in all, more than 10^57,100,000 steps for each machine. With random digits there was about an even chance of a halt. None came, so all three stay open.",
+ "rests": "an exact program compared with plain simulation, not Lean; the chance is a model",
+ "machines": [
+  "1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB",
+  "1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE",
+  "1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC"
+ ]
+}
