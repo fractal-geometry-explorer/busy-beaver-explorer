@@ -1,16 +1,16 @@
 {
  "_source": "holdouts/progress.py: written from every status.json, external.json and triage.json; do not edit.",
- "asof": "28 December 2026",
+ "asof": "29 December 2026",
  "counts": {
   "total": 608,
   "list": 465,
-  "decided": 167,
-  "undecided": 441,
-  "undecided_on_list": 432,
+  "decided": 169,
+  "undecided": 439,
+  "undecided_on_list": 430,
   "decided_here": 34,
-  "decided_outside": 133,
+  "decided_outside": 135,
   "halts": 57,
-  "nonhalting": 110
+  "nonhalting": 112
  },
  "groups": {
   "here": "This repository",
@@ -3614,21 +3614,66 @@
    }
   },
   {
+   "m": "1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD",
+   "v": "nonhalting",
+   "st": "outside",
+   "p": "1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD/proof-status.html",
+   "date": "2026-12-28",
+   "who": "BGGBacioiuC",
+   "group": "busycoq",
+   "src": "busycoq PR 167",
+   "also": [],
+   "here_date": "",
+   "tech": "N",
+   "basis": "default",
+   "up": {
+    "merged": "2026-12-28",
+    "pr": 167,
+    "off_list": false
+   }
+  },
+  {
+   "m": "1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB",
+   "v": "nonhalting",
+   "st": "outside",
+   "p": "1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB/proof-status.html",
+   "date": "2026-12-28",
+   "who": "BGGBacioiuC",
+   "group": "busycoq",
+   "src": "busycoq PR 167",
+   "also": [],
+   "here_date": "",
+   "tech": "N",
+   "basis": "default",
+   "up": {
+    "merged": "2026-12-28",
+    "pr": 167,
+    "off_list": false
+   }
+  },
+  {
    "m": "1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC",
    "v": "nonhalting",
    "st": "here",
    "p": "1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/proof-status.html",
    "date": "2026-12-28",
-   "who": "This repository",
-   "group": "here",
-   "src": "Lean here",
-   "also": [],
+   "who": "BGGBacioiuC",
+   "group": "busycoq",
+   "src": "busycoq PR 166",
+   "also": [
+    [
+     "2026-12-28",
+     "This repository",
+     "here",
+     "Lean here"
+    ]
+   ],
    "here_date": "2026-12-28",
    "tech": "N",
    "basis": "default",
    "up": {
-    "merged": "",
-    "pr": null,
+    "merged": "2026-12-28",
+    "pr": 166,
     "off_list": false
    }
   }

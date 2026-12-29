@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-29",
+ "prs": [
+  166,
+  167
+ ],
+ "kind": "nonhalting",
+ "title": "1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD and 1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB never halt: BGGBacioiuC's Coq proof, compiled here",
+ "text": "BGGBacioiuC proved both machines (busycoq pull request 167, merged on 28 December). They are mirror images of each other with different start states. For about 5.6 billion visits the tape looks irregular; then its end repeats every 50 visits while the run of ones keeps growing, so neither machine can halt. We compiled the submitted files with Coq 8.20.1; the maintainer's shorter version was read, not compiled. The same author's pull request 166, for 1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC, which was already decided here, is merged too.",
+ "rests": "coq",
+ "machines": [
+  "1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD",
+  "1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB",
+  "1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC"
+ ]
+}

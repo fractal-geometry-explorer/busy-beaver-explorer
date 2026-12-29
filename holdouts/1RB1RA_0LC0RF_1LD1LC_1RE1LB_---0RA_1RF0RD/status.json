@@ -8,25 +8,13 @@
  "home": "../index.html",
  "source": "holdouts/1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape. Its tape is an irregular word followed by a run of ones that counts the head's visits to the right end; it can only halt if the word eats the whole run."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. A Coq proof by BGGBacioiuC, merged into busycoq on 28 December 2026 and compiled here, shows that it never halts. Its tape is an irregular word followed by a run of ones that counts the head's visits to the far end; it could only halt if the word ate the whole run."
  ],
- "asof": "Status as of 27 December 2026.",
+ "asof": "Status as of 29 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves that a halt needs E at the right edge, and that each trip over the run of ones adds one to it; only A crosses the run to the right, so a halt needs the word W on its left to eat the whole run. In 2·10<sup>10</sup> steps the run has grown to 137,905 cells while W eats about one cell per fifteen visits; W's own dynamics are not decoded."
+  "<b>Decided by an outside Rocq proof: it never halts.</b> BGGBacioiuC proved it in <a href=\"https://github.com/ccz181078/busycoq/pull/167\">busycoq pull request 167</a>, together with <a href=\"../1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB/proof-status.html\">1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB</a>, the mirror image started in another state. We compiled the submitted files with Coq 8.20.1 (<code>M81504.nonhalt : ~ halts tm c0</code>; only the axioms of Coq's primitive integers and arrays). The maintainer merged them (346305e) and shortened the proof (b303e45); the shorter version was read here, not compiled. The tape is an irregular word next to a run of 1s, and a halt needs the word to eat the whole run. From about visit 5,590,047,537 on, the end of the word next to the run repeats every 50 visits, and each time the run is 25 cells longer. One such round reads only 122 cells of the word, so it repeats for ever. The way there from the blank tape is checked by computation inside Coq.",
+  "<b>Before the outside proof: what this repository found.</b> Lean proves that a halt needs E at the right edge, and that each trip over the run of ones adds one to it; only A crosses the run to the right, so a halt needs the word W on its left to eat the whole run. In 2·10<sup>10</sup> steps the run has grown to 137,905 cells while W eats about one cell per fifteen visits; W's own dynamics were not decoded here."
  ],
- "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": -14000000,
-  "p_ever": "about 10^-14,000,000",
-  "p_hunt": "negligible",
-  "outlook": "negligible",
-  "route": "proof",
-  "target": "walk",
-  "model": "Halts iff the chaotic word W eats the whole run of 1s in one excursion (Lean); the run gains about 0.96 cells a visit and the cells eaten per visit have a geometric tail (about a factor 10 per 2 cells), so visit v halts with chance about 10^(-v/2).",
-  "proof": "An upward-drifting counter must return to 0 (Antihydra-type); a proof needs the parity sequence of a 3/2 map, which no known method controls.",
-  "basis": "status claim 'It almost certainly never halts', evaluated at 3*10^7 visits (run about 2.9*10^7 cells); the mirror sibling 1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB, which stays in step, was followed to 3*10^9 visits, which would give about 10^-1,400,000,000",
-  "confidence": "medium"
- },
  "claims": [
   {
    "level": "kernel",
@@ -132,9 +120,9 @@
   },
   {
    "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known: it halts iff W ever eats the whole run, and W's dynamics (a sequence of local rewrites at the foot of the run) are not yet decoded.",
-   "where": "README, next steps"
+   "title": "A proof of our own",
+   "text": "The outside proof settles the machine. Our simulations stopped at 3&middot;10<sup>9</sup> visits, before the repeat starts at about 5.59&middot;10<sup>9</sup>, so we saw only the irregular part.",
+   "where": ""
   },
   {
    "level": "trusted",
@@ -151,7 +139,7 @@
   "gcc -O2 -o wallstat holdouts/1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD/c/wallstat.c && ./wallstat 1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD 20000000000"
  ],
  "explainer": {
-  "lede": "Nobody knows whether it halts. Its tape is an irregular word followed by a long run of ones, and each visit of the right end adds one to the run. A halt needs the word to eat the whole run first; so far the run is winning, 137,905 cells after 2·10<sup>10</sup> steps.",
+  "lede": "It never halts: a Coq proof by BGGBacioiuC, compiled here, shows it. The tape is an irregular word next to a long run of ones, and each visit of the far end adds one to the run. A halt needs the word to eat the whole run. After about 5.6 billion visits the end of the word starts to repeat every 50 visits, and the run wins for ever.",
   "facts": [
    {
     "level": "native",
@@ -214,7 +202,7 @@
     "eyebrow": "Where it could stop",
     "heading": "Only past the end of the run",
     "html": [
-     "<p>Lean proves (from a closed tape language with windows of 3 cells) that the machine halts exactly when state E reaches the blank region at the right. The only state that walks right over ones without changing them is A, and A arriving at the top just adds a 1. So E can get there only after W has eaten the whole run. Whether W's appetite ever catches up with a run that grows by one each visit is the open question; on the evidence it does not.</p>"
+     "<p>Lean proves (from a closed tape language with windows of 3 cells) that the machine halts exactly when state E reaches the blank region at the right. The only state that walks right over ones without changing them is A, and A arriving at the top just adds a 1. So E can get there only after W has eaten the whole run. W's appetite never catches up with the run: the outside proof shows it.</p>"
     ]
    },
    {
@@ -223,7 +211,7 @@
     "heading": "The run is only a number",
     "html": [
      "<p>The irregular word W cannot tell how long the run of 1s is: the head either climbs the whole run (and adds a 1 at the top) or nibbles at its foot. So the machine is really W's own little world plus one number, the length of the run: plus one for every climb, minus one for every cell W eats. It stops only if that number runs out, which would need W to eat the whole run between two climbs.</p>",
-     "<p>A simulator that keeps the run as a number followed the machine for thirty million climbs (8.6&middot;10<sup>14</sup> steps). The run grew by 0.96 cells per climb. W ate nothing in two visits out of three, and never more than 14 cells at once; larger bites get rarer very fast (roughly ten times rarer for every two more cells). To stop now, W would have to eat almost 29 million cells in one go. That is why nobody expects a halt, although nobody can prove it: W's behaviour looks random.</p>",
+     "<p>A simulator that keeps the run as a number followed the machine for thirty million climbs (8.6&middot;10<sup>14</sup> steps). The run grew by 0.96 cells per climb. W ate nothing in two visits out of three, and never more than 14 cells at once; larger bites get rarer very fast (roughly ten times rarer for every two more cells). To stop now, W would have to eat almost 29 million cells in one go. W looks random for the first 5.59 billion visits; then its end repeats every 50 visits, which is how the outside proof works.</p>",
      "<p>This machine has a twin, 1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB: the same machine seen in a mirror and started in another state. Its word W is the same at every visit and its run is exactly one cell shorter.</p>"
     ]
    },
@@ -250,7 +238,8 @@
   ],
   "title": "It can only halt at one edge"
  },
- "family": "unary visit counter fed to an irregular word",
- "decision": "open",
- "summary": "The tape is an irregular word W and a run of 1s that counts the visits (Lean); it halts iff W eats the whole run between two visits (Lean: halt only at the right edge). Exact simulation with the run as a number: no halt in 3·10^7 visits (8.6·10^14 steps), the run gains 0.96 a visit, W eats at most 14 cells in a visit with a geometric tail. Mirror-image sibling of 1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB. Accelerated run: no halt in 6.20e13 steps."
+ "family": "unary visit counter fed to an irregular word (never halts, proved outside)",
+ "decision": "nonhalting",
+ "summary": "The tape is an irregular word W and a run of 1s that counts the visits (Lean); it halts iff W eats the whole run between two visits (Lean: halt only at the right edge). Exact simulation with the run as a number: no halt in 3·10^7 visits (8.6·10^14 steps), the run gains 0.96 a visit, W eats at most 14 cells in a visit with a geometric tail. Mirror-image sibling of 1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB. Accelerated run: no halt in 6.20e13 steps. Decided outside: BGGBacioiuC's Coq proof (busycoq pull request 167, merged 28 December 2026) shows that it never halts (compiled here).",
+ "decision_level": "outside"
 }
