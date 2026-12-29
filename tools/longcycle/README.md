@@ -31,8 +31,13 @@ cell, so the wait grows exponentially with the depth that is still to be read. F
 bits a cell: about 10^14 visits or more. For the next three in the list the same estimate gives 10^30 or more; for
 1RB1LA_1RC1RD_... it was not made.
 
-The estimate is rough and too high: for the solved machine it gives 3*10^8 to 2*10^10 rounds, 20 to 1,000 times the truth.
-Even so only the W machines are anywhere near reach. `wfast.cpp` follows W with the run of ones taken as endless (same
-W as plain simulation at visit 3,000,000) and found no repeat in 6.8*10^8 visits, 25 minutes; the longest agreement with a
-saved W was between 64 and 127 cells where several hundred are needed. A cycle of 10^12 visits would also be 10^5 times
-too long for the Coq proof used for the solved machine.
+**This estimate was wrong for the W machines** (added 29 December 2026). BGGBacioiuC's bb-return-decider
+(https://github.com/BGGBacioiuC/bb-return-decider, `examples/returns/231.loop` and `254.loop`) reports a return for both
+at event 6,124,339,200, only 108 events (50 visits) long, needing 124 cells of W. The estimate treats W as random; a short
+period of low information can appear far earlier. Checked here with a separate step simulator: from the published
+frame, every tested run of ones (5 to 59, 100, 257 and 500) returns to the same frame 25 cells on with 25 more ones,
+reading no cell of W beyond those 124. That the blank tape reaches the frame was not checked here.
+
+So the figures above are no reason to skip a longer run on the other machines. For the solved machine the estimate was
+20 to 1,000 times too high as well. `wfast.cpp` follows W with the run of ones taken as endless (same W as plain
+simulation at visit 3,000,000); it found no repeat in 6.8*10^8 visits, 25 minutes, and was stopped too early.
