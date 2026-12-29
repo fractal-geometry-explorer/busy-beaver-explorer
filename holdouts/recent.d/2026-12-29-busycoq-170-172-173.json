@@ -1,0 +1,18 @@
+{
+ "date": "2026-12-29",
+ "prs": [
+  170,
+  172,
+  173
+ ],
+ "kind": "proof",
+ "title": "Four decided machines get second proofs in Coq, by Alex Gu",
+ "text": "Alex Gu's busycoq pull requests 170, 172 and 173 (all open) prove in Coq what was already proved here in Lean: 1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA and 1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD never halt, and 1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD--- and 1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA--- halt. All of them compile here with Coq 8.20.1. Pull request 170 uses no axioms; the other two rest only on Coq's machine integers, where our own Lean proofs also trust Lean's compiler.",
+ "rests": "coq",
+ "machines": [
+  "1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA",
+  "1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD",
+  "1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---",
+  "1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---"
+ ]
+}

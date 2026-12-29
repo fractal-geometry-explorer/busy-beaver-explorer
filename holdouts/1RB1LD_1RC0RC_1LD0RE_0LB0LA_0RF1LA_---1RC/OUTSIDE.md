@@ -2,6 +2,10 @@
 
 Collected by `tools/outside/folders.py` on 25 December 2026. These are other people's results, quoted; they are checked here only where the text says so. Our own results are in `README.md` and `status.json`.
 
+## Decisions and proofs
+
+- **Outside proof:** nonhalting, by BGGBacioiuC (Rocq): https://github.com/BGGBacioiuC/bb6-106785, busycoq pull request 169 (open on 29 December 2026). Compiled here; see `README.md`.
+
 ## DeepMind (google-deepmind/cryptids, Lean 4, Apache 2.0)
 
 - [M_1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_HHH1RC.lean](https://github.com/google-deepmind/cryptids/blob/b4d84c3/BusyBeaver/BB6/Accelerations/StackReduction/M_1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_HHH1RC.lean) (main at `b4d84c3`): reduction to a pair of stacks of numbers.

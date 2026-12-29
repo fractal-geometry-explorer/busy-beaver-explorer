@@ -81,21 +81,26 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC</p>
     <h1>What is known about 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC</h1>
     <p class="machine">1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC</p>
-    <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-    <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 27 December 2026.</p>
+    <p class="stand merged"><b>Decided by an outside Rocq proof: it never halts</b><span>A Rocq proof in busycoq pull request 169 (open, not yet reviewed by the maintainer) was compiled here, on busycoq's own definitions, with no axioms beyond the standard ones for Coq's machine integers (PrimInt63). It is their proof, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
+    <p>This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. A Coq proof by BGGBacioiuC, published on 28 December 2026 and compiled here, shows that it never halts. This page lists what has been established, sorted by what each result rests on.</p>
+    <p class="asof">Status as of 29 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and a halt is very unlikely.</b> Both trips of the head are decoded: the trip right crosses the stream by 17 rules and the trip back crosses the whole tape by 5 more, all proved in Lean, and the trip back turns where the tape stops fitting its words. The stream brings every trip right into step, so the head reaches the right end, the only place where it can halt, the same way every time. A halt needs the small out-of-step stretch after the turn to eat through the whole stream, more than 18,000 cells, while it has never gained more than 109 cells on the right end in the trips since step 10<sup>8</sup>.</p>
+      <p><b>Decided by an outside Rocq proof: it never halts.</b> BGGBacioiuC proved it (<a href="https://github.com/BGGBacioiuC/bb6-106785">bb6-106785</a>, 28 December 2026; the same files are in <a href="https://github.com/ccz181078/busycoq/pull/169">busycoq pull request 169</a>, which is still open as of 29 December 2026: not merged and not reviewed by the maintainer). We compiled all of it with Coq 8.20.1 (<code>M106785.nonhalt : ~ halts tm c0</code>; only the axioms of Coq's primitive integers and arrays), read the main files and found no gap. The head makes trips to the right through a stream of words, and it crosses every stream of this kind in the same way. After trip 43,056,149, the 288 cells left of the starting point of a trip come back at trip 650,123,410, and nothing further left is read in between. So this stretch of 607,067,261 trips repeats for ever. Coq checks it in 27 links.</p>
+      <p><b>Before the outside proof: what this repository found.</b> Both trips of the head are decoded: the trip right crosses the stream by 17 rules and the trip back crosses the whole tape by 5 more, all proved in Lean, and the trip back turns where the tape stops fitting its words. The stream brings every trip right into step, so the head reaches the right end, the only place where it can halt, the same way every time. A halt needs the small out-of-step stretch after the turn to eat through the whole stream, more than 18,000 cells, while it has never gained more than 109 cells on the right end in the trips since step 10<sup>8</sup>.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
       <div class="card proof">
-        <h3>A stack reduction in DeepMind's Lean, compiled here (halting stays open)</h3>
+        <h3>An outside Rocq proof, compiled here: it never halts</h3>
+        <p><a href="https://github.com/ccz181078/busycoq/pull/169">busycoq pull request 169</a> (BGGBacioiuC, 2026-12-28) contains a Rocq proof that this machine never halts (<code>verify/BB6Stream.v</code>). The pull request is open: not merged and not reviewed by the maintainer. We compiled the file on busycoq's BB6 branch (commit <code>88c1f48</code>) with Coq 8.20.1 on 29 December 2026, in about 3 core-hours: the theorem <code>M106785.nonhalt : ~ halts tm c0</code> is stated on busycoq's own definitions of a machine and of halting, it rests only on the PrimInt63 / PArray axioms of Coq&#x27;s primitive integers and arrays, and the file's transition table is this machine. Built from the author&#x27;s repository bb6-106785 (commit 17d9516), whose 28 proof files are identical to those of the pull request. Coq&#x27;s native compiler was used; coqchk was not run. It is their proof, not one written in this repository. The verdict on this page rests on this proof.</p>
+      </div>
+      <div class="card proof">
+        <h3>A stack reduction in DeepMind's Lean, compiled here (does not decide halting)</h3>
         <p><a href="https://github.com/google-deepmind/cryptids/blob/477ddee/BusyBeaver/BB6/Accelerations/StackReduction/M_1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_HHH1RC.lean">M_1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_HHH1RC.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/57">google-deepmind/cryptids pull request 57</a> (Tom Zahavy, 2 December 2026; merged into their main branch on 4 December 2026, merge commit <code>6956fc5</code>) proves <code>HasStackReduction target</code>: from blank tape the run enters a family of configurations described by stacks of digit tuples, with bounded-prefix views at both ends, that is closed under the machine's steps up to halting. This turns the question into one about a stack system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 3 December 2026 at the head of the stacked pull requests 55 to 58 (commit <code>84769e6</code>): the theorem <code>BusyBeaver.M_1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_HHH1RC.has_stack_reduction</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. The file merged into their main branch is identical to the one built here.</p>
       </div>
       <div class="card label">
@@ -247,8 +252,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
-        <h3>Does it halt from blank tape?</h3>
-        <p>Not known. Both trips are decoded and the stream protects the right end, the only place where the machine can halt; a halt needs the window to eat the whole stream, which it falls further behind. <b>Next step (26 December 2026).</b> A closed set with exits: anything on the left, a stretch read by the 22 trip rules, then the fixed right end. The rules are proved; what is missing is a regular description of the stretch's left end, where the window works.</p>
+        <h3>A proof of our own</h3>
+        <p>The outside proof settles the machine. We had decoded both trips and the stream, but did not look for a return of the left side alone.</p>
       </div>
     </div>
   </section>

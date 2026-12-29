@@ -1,5 +1,8 @@
 # 1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a Coq proof. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 151599. One of the six-state holdouts (group G07). It never halts (28 December 2026, Coq).
 Family: **two-symbol-pair rewriting system (three states D, E, B on bits) driven by a zig-zag over a block**.
 Decision: **never halts** (Coq, `coq/Repeat151599.v`, no axioms; the repeat was found by BGGBacioiuC).

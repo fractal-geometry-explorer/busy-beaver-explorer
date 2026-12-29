@@ -274,7 +274,8 @@ def deepmind_entry(M, e, decision):
                             f"<code>{'IsNotHalt' if k == 'nonhalting' else 'IsHalt'} target</code> from the blank tape, it rests "
                             f"only on the axioms {', '.join(c['axioms'])}, and its transition table was checked against this "
                             "machine. It is stated on DeepMind's definitions, not this repository's. " + main_text(e) +
-                            ("The verdict on this page rests on this proof." if decision == k else same.strip())}
+                            ("The verdict on this page rests on this proof." if decision == k and not e.get("second") else
+                             "It agrees with the verdict on this page, which rests on another proof." if decision == k else same.strip())}
         return {"kind": "report", "title": f"Reported: proved in DeepMind's Lean that it {CLAIM[k]}",
                 "text": f"{link} proves that this machine {CLAIM[k]}{note}{port}. It was not compiled here, so the "
                         f"ledger below, which holds only what this repository checked, still lists halting as open.{same}"}

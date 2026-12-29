@@ -1,6 +1,9 @@
 # 1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB
 
-bbchallenge id 92364. One of the six-state holdouts whose halting from blank tape is open (group G07). Family: **unary visit counter fed to an irregular word** (mirror-image sibling of [`1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD`](../1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD/README.md)). Decision: **open**.
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
+bbchallenge id 92364. A six-state holdout of group G07. Family: **unary visit counter fed to an irregular word** (mirror-image sibling of [`1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD`](../1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD/README.md)). Decision: **never halts** (outside proof).
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -10,6 +13,20 @@ bbchallenge id 92364. One of the six-state holdouts whose halting from blank tap
 | D | 1LE | 1LD |
 | E | 0RA | 0LF |
 | F | 1LF | 0LB |
+
+## Decided outside: it never halts (28 December 2026)
+
+BGGBacioiuC proved in Coq that this machine and `1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD` never halt: [busycoq pull request 167](https://github.com/ccz181078/busycoq/pull/167),
+also at [bb6-81504-92364](https://github.com/BGGBacioiuC/bb6-81504-92364).
+
+- **How it goes.** The tape is an irregular word next to a run of 1s, and a halt needs the word to eat the whole run. From about visit 5,590,047,537 on, the end of the word next to the run repeats every 50 visits, and each time the run is 25 cells longer. One such round reads only 122 cells of the word, so it repeats for ever. The way there from the blank tape is checked by computation inside Coq.
+- **Checked here.** The submitted files (commit `033e5ee` of that repository; the 37 files of the pull request are identical) compile with Coq 8.20.1 and its
+  native compiler on busycoq `d531904`, in about 88 CPU minutes. Axioms: only Coq's primitive integers and arrays. A separate program here reaches the
+  same 50-visit repeat from the blank tape.
+- **Not checked.** The maintainer merged the pull request (`346305e`) and shortened it (`b303e45`); that version was read, not compiled. `coqchk` was run only on the
+  file with the 50-visit return.
+
+The rest of this file is this repository's own work, written while the question was open. Our longest runs stopped at 3·10^9 visits, before the repeat starts.
 
 ## What it does
 
@@ -39,7 +56,7 @@ The block of 1s: N = 4,748 at step 2.6·10^7, 14,358 at 2.2·10^8, 28,334 at 8.7
 
 ## Status
 
-Open.
+Never halts (outside proof, first section). Our own part:
 
 * **Kernel**: the halting configurations and 10^4 steps (`lean/Blank.lean`; 10^7 by `native_decide`), the two
   crossings of the block of 1s for every length (`lean/Shifts.lean`).
@@ -56,7 +73,7 @@ Open.
 * **Trusted**: no halt in 3,000,000,000 visits = 8,645,095,534,069,998,883 steps (run 2,881,805,589, W 118,194,755 cells) (`c/wstats.c` 3000000000 100000000, about two hours: the same exact run with W in a ring
   buffer; agrees with `c/runsim.c` on every line it prints).
 * **Heuristic**: it never halts.
-* **Open**: W's dynamics, and so whether W ever eats the whole run.
+* **Not proved by us**: that W never eats the run. The outside proof shows it.
 
 ## Next steps
 

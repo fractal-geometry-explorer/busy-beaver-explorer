@@ -1,6 +1,6 @@
 # Families of the undecided holdouts (9 December 2026)
 
-Of the 608 holdouts, **441** are undecided here: open, cryptid, or covered only by an outside proof that has not been compiled here (0 machines). The first version of this ranking (21 November 2026) had 520; the 79 decided since are listed [at the end](#decided-since-21-november-2026). This note regroups the undecided machines into families where one proof technique could settle several at once, and ranks the families. The machine-readable version is [`families.json`](families.json), written with this note by [`regroup.py`](regroup.py); the [holdout map](../pages/holdouts/index.html) can filter by family.
+Of the 608 holdouts, **437** are undecided here: open, cryptid, or covered only by an outside proof that has not been compiled here (0 machines). The first version of this ranking (21 November 2026) had 520; the 83 decided since are listed [at the end](#decided-since-21-november-2026). This note regroups the undecided machines into families where one proof technique could settle several at once, and ranks the families. The machine-readable version is [`families.json`](families.json), written with this note by [`regroup.py`](regroup.py); the [holdout map](../pages/holdouts/index.html) can filter by family.
 
 Each family now also shows three things read from today's files:
 
@@ -39,14 +39,14 @@ Each family now also shows three things read from today's files:
 | - | **[F03](#f03-binary-counters-with-markers-epochs-and-resets-rest-8-machines)** Binary counters with markers, epochs and resets (rest) | 8 | proof 7 · decode 1 | lemma 2 · pair 2 · orbit 1 · nearly 2 | 1 on 1 | no shared technique found | |
 | - | **[F06](#f06-other-block-list-countdown-counters-skelet-1-like-rest-17-machines)** Other block-list countdown counters (Skelet 1-like) (rest) | 17 | model 3 · proof 11 · decode 3 | orbit 4 | 1 on 1 | no shared technique found | |
 | - | **[F07](#f07-chaotic-bells-over-block-lists-rest-22-machines)** Chaotic bells over block lists (rest) | 22 | hunt 2 · proof 12 · decode 8 | orbit 2 · nearly 2 | 1 on 1 | no shared technique found | |
-| - | **[F08](#f08-counter-beside-a-chaotic-edge-or-wall-rest-26-machines)** Counter beside a chaotic edge or wall (rest) | 26 | hunt 1 · neither 4 · model 3 · proof 15 · decode 2 | lemma 5 · orbit 2 · nearly 2 | 3 on 6 | no shared technique found | |
+| - | **[F08](#f08-counter-beside-a-chaotic-edge-or-wall-rest-22-machines)** Counter beside a chaotic edge or wall (rest) | 22 | hunt 1 · neither 4 · model 3 · proof 12 · decode 1 | lemma 5 · orbit 2 · nearly 2 | 3 on 6 | no shared technique found | |
 | - | **[F09](#f09-bouncers-over-lists-of-counters-rest-10-machines)** Bouncers over lists of counters (rest) | 10 | neither 1 · model 1 · proof 2 · decode 6 | lemma 1 · nearly 1 | none | no shared technique found | |
 | - | **[F10](#f10-block-splitting-mess-machines-rest-38-machines)** Block-splitting 'mess' machines (rest) | 38 | hunt 1 · neither 7 · model 2 · proof 23 · decode 3 | orbit 23 | 5 on 11 | no shared technique found | |
 | - | **[F11](#f11-defect-gases-particle-seas-and-cellular-automaton-zones-rest-34-machines)** Defect gases, particle seas and cellular-automaton zones (rest) | 34 | neither 6 · model 4 · proof 11 · decode 13 | lemma 8 · orbit 4 · nearly 1 | 1 on 1 | no shared technique found | |
 
 R00, the outside proofs awaiting compilation, is empty: Compiled on 21 and 22 November 2026 (`tools/coq/busycoq/prs-43-68`): every machine proof in PRs 43 to 68 compiles, including PR 60's 836 native_compute jobs, and all 34 machines moved to decided.
 
-In all: routes hunt 16 · neither 50 · model 36 · proof 281 · decode 54 · none 4; on the board 237 (lemma 44 · pair 22 · orbit 159 · nearly 12); 76 machines have a thread.
+In all: routes hunt 16 · neither 50 · model 36 · proof 278 · decode 53 · none 4; on the board 237 (lemma 44 · pair 22 · orbit 159 · nearly 12); 76 machines have a thread.
 
 ## Recommended next attacks
 
@@ -56,7 +56,7 @@ Read from the columns above (9 December 2026); these point at gaps, they are not
 - **Cheap machines with no thread:** 59 machines are on the `lemma` or `pair` tier of the board or on route `verify` or `hunt` and have no thread (F01 9, F03 4, F07 2, F09 1, F10 1, F11 8, R01 20, R05 3, R12 4, R15 7); they are listed in the next section.
 - **Halt hunts:** 16 machines are on route `verify` or `hunt`; 5 of them have a thread.
 - **Structural lemmas:** 44 machines are on the `lemma` tier; 18 of them have a thread.
-- **Decode first:** 54 machines have no random model yet (route `decode`), 8 of them with a thread; the residual F families hold most of them.
+- **Decode first:** 53 machines have no random model yet (route `decode`), 8 of them with a thread; the residual F families hold most of them.
 
 ## Cheap machines with no thread
 
@@ -723,9 +723,9 @@ No technique shared by several of these is in sight; they are listed so that eve
 | [`1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB`](1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB/README.md) | open | Monotone list | T89 (2) | F07 | decode | - |  |
 | [`1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB`](1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/README.md) | open | Chaotic Bell Class 3 | - | F07 | proof | - |  |
 
-### F08 Counter beside a chaotic edge or wall (rest) (26 machines)
+### F08 Counter beside a chaotic edge or wall (rest) (22 machines)
 
-**Now (9 December 2026).** Routes: hunt 1 · neither 4 · model 3 · proof 15 · decode 2. Board: lemma 5 · orbit 2 · nearly 2. Threads: Decode the defect-gas bouncers; Hunt the six-cell counter's S events; Write the irregular tokens' life-cycle table.
+**Now (9 December 2026).** Routes: hunt 1 · neither 4 · model 3 · proof 12 · decode 1. Board: lemma 5 · orbit 2 · nearly 2. Threads: Decode the defect-gas bouncers; Hunt the six-cell counter's S events; Write the irregular tokens' life-cycle table.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
@@ -744,17 +744,13 @@ No technique shared by several of these is in sight; they are listed so that eve
 | [`1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB`](1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/README.md) | open | Structural counter + chaotic edge | T102 (2) | F08 | decode | lemma | thread: Decode the defect-gas bouncers |
 | [`1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF`](1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/README.md) | open | Bouncer + Chaotic Edge | T106 (2) | F08 | proof | - |  |
 | [`1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF`](1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF/README.md) | open | Bouncer + Chaotic Edge | T106 (2) | F08 | model | - |  |
-| [`1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD`](1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD/README.md) | open | Bouncer + Chaotic Edge | T126 (2) | F08 | proof | - |  |
-| [`1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB`](1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB/README.md) | open | Bouncer + Chaotic Edge | T126 (2) | F08 | proof | - |  |
 | [`1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA`](1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/README.md) | open | Translated Counter | - | F08 | proof | nearly |  |
 | [`1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA`](1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/README.md) | open | Translated Counter | - | F08 | proof | nearly |  |
-| [`1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE`](1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE/README.md) | open | Bouncer + Chaotic Edge | - | F08 | decode | - |  |
 | [`1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA`](1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/README.md) | open | Sync bouncer counter | - | F08 | model | - |  |
 | [`1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA`](1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/README.md) | open | Structural counter + chaotic edge | - | F08 | neither | - |  |
 | [`1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC`](1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC/README.md) | open | Structural counter + chaotic edge | - | F08 | proof | - |  |
 | [`1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC`](1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC/README.md) | open | Shift-overflow bouncer counter | - | F08 | model | - |  |
 | [`1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA`](1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA/README.md) | open | Shift-overflow bouncer counter | - | F08 | neither | - |  |
-| [`1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC`](1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/README.md) | open | Bouncer + Chaotic Edge | - | F08 | proof | - |  |
 
 ### F09 Bouncers over lists of counters (rest) (10 machines)
 
@@ -895,12 +891,16 @@ Machines undecided in the 21 November 2026 ranking that are decided now, by the 
 | [`1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA`](1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA/README.md) | F08 | decided by a compiled outside proof |
 | [`1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---`](1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---/README.md) | F08 | decided by a compiled outside proof |
 | [`1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA`](1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA/README.md) | F08 | decided by a compiled outside proof |
+| [`1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE`](1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE/README.md) | F08 | decided by a compiled outside proof |
 | [`1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_---0RC`](1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_---0RC/README.md) | F08 | decided by a compiled outside proof |
 | [`1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---`](1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---/README.md) | F08 | decided by a compiled outside proof |
 | [`1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---`](1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---/README.md) | F08 | decided by a trusted computation |
 | [`1RB0RC_1LC0RB_1LD0LD_1RA1LE_---0LF_1LB1LF`](1RB0RC_1LC0RB_1LD0LD_1RA1LE_---0LF_1LB1LF/README.md) | F08 | decided by a compiled outside proof |
 | [`1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---`](1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---/README.md) | F08 | decided by a trusted computation |
 | [`1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_---0LB`](1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_---0LB/README.md) | F08 | decided by a compiled outside proof |
+| [`1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC`](1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/README.md) | F08 | decided by a compiled outside proof |
+| [`1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD`](1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD/README.md) | F08 | decided by a compiled outside proof |
+| [`1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB`](1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB/README.md) | F08 | decided by a compiled outside proof |
 | [`1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC`](1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC/README.md) | F08 | decided by a compiled outside proof |
 | [`1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC`](1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC/README.md) | F09 | decided by a compiled outside proof |
 | [`1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RC---`](1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RC---/README.md) | F09 | decided by a compiled outside proof |

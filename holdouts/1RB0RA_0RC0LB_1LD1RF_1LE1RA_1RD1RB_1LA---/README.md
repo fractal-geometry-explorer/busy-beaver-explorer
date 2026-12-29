@@ -11,6 +11,10 @@ bbchallenge id 97509. One of the six-state holdouts of bbchallenge, settled here
 | E | 1RD | 1RB |
 | F | 1LA | --- |
 
+**A second proof, in Coq, by someone else (28 December 2026).** [busycoq pull request 173](https://github.com/ccz181078/busycoq/pull/173), by Alex Gu, open, proves that this machine halts, starting from the word-run rules in
+google-deepmind/cryptids. `verify/WordRunW46.v` (commit `273c920`) compiles here with Coq 8.20.1 in under 2 minutes, and its table is ours. It rests only on Coq's machine integers, so it does not
+need the trust in Lean's compiler that our own Lean proof does. `coqchk` was stopped after 200 seconds without a verdict. This repository's own Coq proof is busycoq pull request 171 (open).
+
 ## What it does
 
 Read in words `a = 11010`, `b = 10000`, `c = 10`, the tape at the start of every round is a short gadget at the

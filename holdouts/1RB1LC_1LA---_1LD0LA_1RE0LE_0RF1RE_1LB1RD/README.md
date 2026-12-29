@@ -33,6 +33,11 @@ holds an automaton of 156,979 states that passes; it accepts the word of the run
 This machine is the table of `1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA` started in state F, in a mirror. One automaton settles both
 machines. How it was found is in that folder's README.
 
+**A second proof, checked by the kernel alone (28 December 2026).** [cryptids pull request 124](https://github.com/google-deepmind/cryptids/pull/124), by Alex Gu, open, proves in Lean that this machine and its twin never halt,
+also with a closed set of words, but with two automata of 10,254 and 20,176 states and `decide +kernel` in place of `native_decide`. At commit `4684fec7` it builds here with
+Lean 4.35.0-rc4 in 3 minutes: axioms `propext`, `Classical.choice`, `Quot.sound`; `leanchecker` accepts the two machine files and the shared ones; both tables are ours. The same author's
+Coq version, [busycoq pull request 170](https://github.com/ccz181078/busycoq/pull/170) (open), also compiles here (29 December, Coq 8.20.1, under 2 minutes, no axioms, `coqchk` accepts it).
+
 ## What it does
 
 The left end of the tape stays put; the action is at the right end. A **phase** starts when the head, in state E,

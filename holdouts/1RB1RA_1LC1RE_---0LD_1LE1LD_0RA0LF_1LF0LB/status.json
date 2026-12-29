@@ -1,9 +1,9 @@
 {
  "generated": false,
  "group": "G07",
- "family": "unary visit counter fed to an irregular word",
- "summary": "Mirror image of 1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD started in another state (tables: exact). It halts iff the chaotic word W eats the whole run of 1s (Lean); no halt in 3&middot;10<sup>9</sup> visits (8.6&middot;10<sup>18</sup> steps), W eats at most 18 cells in a visit. Accelerated run: no halt in 5.15e13 steps.",
- "decision": "open",
+ "family": "unary visit counter fed to an irregular word (never halts, proved outside)",
+ "summary": "Mirror image of 1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD started in another state (tables: exact). It halts iff the chaotic word W eats the whole run of 1s (Lean); no halt in 3&middot;10<sup>9</sup> visits (8.6&middot;10<sup>18</sup> steps), W eats at most 18 cells in a visit. Accelerated run: no halt in 5.15e13 steps. Decided outside: BGGBacioiuC's Coq proof (busycoq pull request 167, merged 28 December 2026) shows that it never halts (compiled here).",
+ "decision": "nonhalting",
  "title": "What is known about 1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB",
  "description": "Proof status of the six-state BB(6) holdout 1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB.",
  "machine": "1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB",
@@ -11,26 +11,14 @@
  "home": "../index.html",
  "source": "holdouts/1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. A Coq proof by BGGBacioiuC, merged into busycoq on 28 December 2026 and compiled here, shows that it never halts. Its tape is an irregular word followed by a run of ones that counts the head's visits to the far end; it could only halt if the word ate the whole run."
  ],
- "asof": "Status as of 27 December 2026.",
+ "asof": "Status as of 29 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> This machine is the mirror image of 1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD with its states renamed, started in another state (an exact comparison of the two tables). The two runs stay in step: the same irregular word W next to a run of 1s that counts the visits, this machine's run one cell shorter.",
-  "It halts only if W eats the whole run between two visits (a Lean theorem). An exact simulation that keeps the run as a number followed it for 3&middot;10<sup>9</sup> visits (8.6&middot;10<sup>18</sup> steps): the run gains 0.96 cells a visit and W never eats more than 18 cells at once. W behaves like a small chaotic engine with exponential tails, so a halt is extremely unlikely, but there is no proof."
+  "<b>Decided by an outside Rocq proof: it never halts.</b> BGGBacioiuC proved it in <a href=\"https://github.com/ccz181078/busycoq/pull/167\">busycoq pull request 167</a>, together with <a href=\"../1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD/proof-status.html\">1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD</a>, the mirror image started in another state. We compiled the submitted files with Coq 8.20.1 (<code>M92364.nonhalt : ~ halts tm c0</code>; only the axioms of Coq's primitive integers and arrays). The maintainer merged them (346305e) and shortened the proof (b303e45); the shorter version was read here, not compiled. The tape is an irregular word next to a run of 1s, and a halt needs the word to eat the whole run. From about visit 5,590,047,537 on, the end of the word next to the run repeats every 50 visits, and each time the run is 25 cells longer. One such round reads only 122 cells of the word, so it repeats for ever. The way there from the blank tape is checked by computation inside Coq.",
+  "<b>Before the outside proof: what this repository found.</b> This machine is the mirror image of 1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD with its states renamed, started in another state (an exact comparison of the two tables). The two runs stay in step: the same irregular word W next to a run of 1s that counts the visits, this machine's run one cell shorter.",
+  "It halts only if W eats the whole run between two visits (a Lean theorem). An exact simulation that keeps the run as a number followed it for 3&middot;10<sup>9</sup> visits (8.6&middot;10<sup>18</sup> steps): the run gains 0.96 cells a visit and W never eats more than 18 cells at once. W behaves like a small chaotic engine with exponential tails, so a halt looked extremely unlikely, but we had no proof."
  ],
- "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": -1400000000,
-  "p_ever": "about 10^-1,400,000,000",
-  "p_hunt": "negligible",
-  "outlook": "negligible",
-  "route": "proof",
-  "target": "walk",
-  "model": "Halts iff the chaotic word W eats the whole run of 1s in one excursion (Lean); the run gains 0.96 cells a visit and the cells eaten per excursion have an exponential tail (record 18), so visit v halts with chance about 10^(-v/2).",
-  "proof": "An upward-drifting counter must return to 0 (Antihydra-type); a proof needs the parity sequence of a 3/2 map, which no known method controls.",
-  "basis": "status claim 'It almost certainly never halts', evaluated at 3*10^9 visits (run of 2,881,805,589 cells, so about 10^(-1.44*10^9)); mirror of 1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD",
-  "confidence": "medium"
- },
  "claims": [
   {
    "level": "kernel",
@@ -130,9 +118,9 @@
   },
   {
    "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known. W behaves as a chaotic engine (positive entropy, no period); a proof needs a bound on what one excursion can eat that holds for every W the machine can make.",
-   "where": "README"
+   "title": "A proof of our own",
+   "text": "The outside proof settles the machine. Our simulations stopped at 3&middot;10<sup>9</sup> visits, before the repeat starts at about 5.59&middot;10<sup>9</sup>, so we saw only the irregular part.",
+   "where": ""
   },
   {
    "level": "trusted",
@@ -149,7 +137,7 @@
   "gcc -O2 -o /tmp/runsim c/runsim.c && /tmp/runsim 1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB D A 1000000 1"
  ],
  "explainer": {
-  "lede": "Nobody knows, but almost certainly not. This machine is the mirror image of another holdout, started in a different state. Next to a long run of 1s that counts its visits sits a small chaotic engine; the machine halts only if the engine eats the whole run in one go. An exact shortcut simulation followed it for 8.6&middot;10<sup>18</sup> steps without a halt.",
+  "lede": "It never halts: a Coq proof by BGGBacioiuC, compiled here, shows it. The tape is an irregular word next to a long run of ones, and each visit of the far end adds one to the run. A halt needs the word to eat the whole run. After about 5.6 billion visits the end of the word starts to repeat every 50 visits, and the run wins for ever.",
   "facts": [
    {
     "level": "native",
@@ -198,7 +186,7 @@
     "html": [
      "<p>Take this machine's table, swap <em>left</em> and <em>right</em> everywhere, and rename the states (A,B,C,D,E,F become C,D,E,A,B,F). You get exactly the table of another holdout, 1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD. So the two are the same machine seen in a mirror, only started in different states.</p>",
      "<p>Both keep a long run of 1s (a counter of the visits to the end of the tape) next to a small, messy word W where all the work happens. W cannot tell how long the run is: the head either crosses the whole run and adds a 1, or nibbles at its near end. Because of that the two machines stay in step: at every visit their words W are the same cell for cell, and this machine's run is exactly one cell shorter than its twin's.</p>",
-     "<p>The machine stops only if W eats the whole run between two visits. In thirty million visits W never ate more than 14 cells at once, while the run grew to 28.8 million cells. Larger bites get rarer very fast, so a halt is not expected; but W looks random, and nobody can prove it.</p>"
+     "<p>The machine stops only if W eats the whole run between two visits. In thirty million visits W never ate more than 14 cells at once, while the run grew to 28.8 million cells. Larger bites get rarer very fast. W looks random for the first 5.59 billion visits; then its end repeats every 50 visits, which is how the outside proof works.</p>"
     ]
    },
    {
@@ -230,7 +218,7 @@
     "eyebrow": "Second look",
     "heading": "The region works like the low end of a counter",
     "html": [
-     "<div class=\"col\"><p>Compare the region at one visit of the left end with the region at the next, starting from its far (right) end. Most of it is unchanged: only a stretch next to the big block of 1s is rewritten, like the low digits of a counter, where the lowest digits change every time and the higher ones only when a carry reaches them. In the first 3&middot;10<sup>8</sup> steps (17,520 visits) the rewritten stretch is longer than 20 cells about half the time, longer than 80 cells one time in seven, longer than 320 cells one time in 250.</p><p>The short rewrites come from a small repertoire, for example <code>0101010100</code> &rarr; <code>010101011</code> (the block gains two cells; 3,337 times) and <code>01001110100</code> &rarr; <code>010011011101</code> (the block unchanged; 1,378 times). The long ones are different: they replace long stretches with new contents that never recur, so this is not a counter with fixed digits, and its rule is not known yet.</p></div>"
+     "<div class=\"col\"><p>Compare the region at one visit of the left end with the region at the next, starting from its far (right) end. Most of it is unchanged: only a stretch next to the big block of 1s is rewritten, like the low digits of a counter, where the lowest digits change every time and the higher ones only when a carry reaches them. In the first 3&middot;10<sup>8</sup> steps (17,520 visits) the rewritten stretch is longer than 20 cells about half the time, longer than 80 cells one time in seven, longer than 320 cells one time in 250.</p><p>The short rewrites come from a small repertoire, for example <code>0101010100</code> &rarr; <code>010101011</code> (the block gains two cells; 3,337 times) and <code>01001110100</code> &rarr; <code>010011011101</code> (the block unchanged; 1,378 times). The long ones are different: they replace long stretches with new contents that never recur, so this is not a counter with fixed digits, and we did not find its rule.</p></div>"
     ]
    },
    {
@@ -266,5 +254,6 @@
     ]
    }
   ]
- }
+ },
+ "decision_level": "outside"
 }

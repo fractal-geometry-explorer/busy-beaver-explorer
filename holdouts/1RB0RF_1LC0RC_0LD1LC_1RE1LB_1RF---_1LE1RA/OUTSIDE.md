@@ -2,6 +2,11 @@
 
 Collected by `tools/outside/folders.py` on 25 December 2026. These are other people's results, quoted; they are checked here only where the text says so. Our own results are in `README.md` and `status.json`.
 
+## Decisions and proofs
+
+- **Outside proof:** nonhalting, by Alex Gu (Coq): https://github.com/ccz181078/busycoq/pull/170 (open). Compiled here on 29 December 2026. The machine was already decided here; see `README.md`.
+- **Outside proof:** nonhalting, by Alex Gu (Lean): https://github.com/google-deepmind/cryptids/pull/124 (open). Compiled here on 29 December 2026. Our own proof is from 25 December; see `README.md`.
+
 ## DeepMind (google-deepmind/cryptids, Lean 4, Apache 2.0)
 
 - [M_1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RFHHH_1LE1RA.lean](https://github.com/google-deepmind/cryptids/blob/b4d84c3/BusyBeaver/BB6/Accelerations/StackReduction/M_1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RFHHH_1LE1RA.lean) (main at `b4d84c3`): reduction to a pair of stacks of numbers.

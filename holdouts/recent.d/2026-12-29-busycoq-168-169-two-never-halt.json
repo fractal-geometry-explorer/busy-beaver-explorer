@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-29",
+ "prs": [
+  168,
+  169
+ ],
+ "kind": "nonhalting",
+ "title": "1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE and 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC never halt: two outside Coq proofs, compiled here",
+ "text": "SerbianKnifeFight proved 1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE (busycoq pull request 168, merged on 28 December): after about four million laps the zone at the right end repeats every 3,263,202 laps. BGGBacioiuC proved 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC (busycoq pull request 169, still open): the 288 cells left of the head's starting point come back after 607,067,261 trips. We compiled both proofs with Coq 8.20.1.",
+ "rests": "coq",
+ "machines": [
+  "1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE",
+  "1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC"
+ ]
+}

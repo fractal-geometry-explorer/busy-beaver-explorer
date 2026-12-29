@@ -103,10 +103,10 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | a proof is the only route | [`1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA`](1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/README.md) | about 10^-657,000 | negligible | power | medium |
 | a proof is the only route | [`1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC`](1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/README.md) | 0: never halts, proved in Coq here (28 December 2026) | decided | n/a | high |
 | a proof is the only route | [`1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB`](1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/README.md) | about 10^-8,000,000 | negligible | exact | medium |
-| a proof is the only route | [`1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD`](1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD/README.md) | about 10^-14,000,000 | negligible | walk | medium |
+| a proof is the only route | [`1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD`](1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD/README.md) | 0: never halts, by BGGBacioiuC's Coq proof, compiled here (29 December 2026) | decided | n/a | high |
 | a proof is the only route | [`1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---`](1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---/README.md) | about 10^-110,000,000 | negligible | power | medium |
 | a proof is the only route | [`1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---`](1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---/README.md) | about 10^-110,000,000 | negligible | power | medium |
-| a proof is the only route | [`1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB`](1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB/README.md) | about 10^-1,400,000,000 | negligible | walk | medium |
+| a proof is the only route | [`1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB`](1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB/README.md) | 0: never halts, by BGGBacioiuC's Coq proof, compiled here (29 December 2026) | decided | n/a | high |
 | a proof is the only route | [`1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD`](1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/README.md) | about 10^-(7.7*10^9) | negligible | power | medium |
 | a proof is the only route | [`1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---`](1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---/README.md) | unknown; locally blocked: a junk event after a digit is missed by one visit, never met | not estimated: the dangerous window is approached (count 8 against 4 to 7) but not met in 20,000,000 rounds | blocked | low |
 | a proof is the only route | [`1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---`](1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---/README.md) | unknown; locally blocked: a junk event after a digit is missed by one visit, never met | not estimated: the dangerous window is approached (count 8 against 4 to 7) but not met in 20,000,000 rounds | blocked | low |
@@ -286,7 +286,7 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | decode first | [`1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB`](1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB`](1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB/README.md) | no model yet | unknown | unknown | medium |
 | a proof is the only route | [`1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF`](1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF/README.md) | about 10^-27,000 | negligible | walk | medium |
-| decode first | [`1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE`](1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE/README.md) | no model yet | unknown | unknown | medium |
+| decode first | [`1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE`](1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE/README.md) | 0: never halts, by SerbianKnifeFight's Coq proof, compiled here (29 December 2026) | decided | n/a | high |
 | decode first | [`1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---`](1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD`](1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/README.md) | no model yet | negligible: the next forecast collapse is near 10^560 steps | unknown | low |
 | decode first | [`1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC`](1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC/README.md) | no model yet | unknown | unknown | medium |
@@ -375,7 +375,7 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | decode first | [`1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---`](1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/README.md) | no model yet | unknown | unknown | medium |
 | decode first | [`1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`](1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---`](1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---/README.md) | no model yet | unknown | unknown | low |
-| a proof is the only route | [`1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC`](1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/README.md) | about 10^-490 (random-walk estimate) | negligible | receding | medium |
+| a proof is the only route | [`1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC`](1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/README.md) | 0: never halts, by BGGBacioiuC's Coq proof, compiled here (29 December 2026) | decided | n/a | high |
 | decode first | [`1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---`](1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/README.md) | 1: halts after about 4.8*10^20 steps, proved in Lean here (28 December 2026) | decided | n/a | high |
 | decode first | [`1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD`](1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/README.md) | no model yet | unknown | unknown | medium |
 | decode first | [`1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA`](1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA/README.md) | no model yet | unknown | unknown | low |

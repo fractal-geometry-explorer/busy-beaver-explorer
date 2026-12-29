@@ -1,6 +1,9 @@
 # 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC
 
-bbchallenge id 106785, group G06, family F08 (a counter beside a chaotic edge). One of the six-state holdouts whose halting from blank tape is open.
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
+bbchallenge id 106785, group G06, family F08 (a counter beside a chaotic edge). A former six-state holdout.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -10,6 +13,19 @@ bbchallenge id 106785, group G06, family F08 (a counter beside a chaotic edge). 
 | D | 0LB | 0LA |
 | E | 0RF | 1LA |
 | F | --- | 1RC |
+
+## Decided outside: it never halts (28 December 2026)
+
+BGGBacioiuC proved in Coq that this machine never halts: [bb6-106785](https://github.com/BGGBacioiuC/bb6-106785), also [busycoq pull request 169](https://github.com/ccz181078/busycoq/pull/169).
+The pull request is still open on 29 December 2026: not merged and not reviewed by the maintainer.
+
+- **How it goes.** The head makes trips to the right through a stream of words, and it crosses every stream of this kind in the same way. After trip 43,056,149, the 288 cells left of the starting point of a trip come back at trip 650,123,410, and nothing further left is read in between. So this stretch of 607,067,261 trips repeats for ever. Coq checks it in 27 links.
+- **Checked here.** Commit `17d9516` compiles with Coq 8.20.1 and its native compiler on busycoq `88c1f48`. Axioms: only Coq's primitive integers and arrays. The main files were
+  read and no gap was found. The 28 files of the pull request are identical to the ones built. An own simulation from blank tape reaches the first checkpoint, and the author's C++ replay
+  gives all 27 links.
+- **Not checked.** `coqchk` was not run, and the long links have no independent implementation.
+
+The rest of this file is this repository's own work, written while the question was open.
 
 ## What it does
 
@@ -204,7 +220,7 @@ holdouts do not apply directly.
 
 ## Status
 
-**Open.** No halt in 2·10^10 steps (`c/activezone.c`, direct simulation). The machine halts only when a rightward run meets two 0s
+Never halts (outside proof, first section). Our own part: no halt in 2·10^10 steps (`c/activezone.c`, direct simulation). The machine halts only when a rightward run meets two 0s
 (`E> 0 0`), and only on new cells at the right end. The stream is decoded (above): its rules are proved, and it brings every trip
 to the right end in the same way. Everything rests on the active window, whose rules are unknown.
 

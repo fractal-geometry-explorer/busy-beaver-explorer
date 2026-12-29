@@ -1,16 +1,16 @@
 {
  "_source": "holdouts/progress.py: written from every status.json, external.json and triage.json; do not edit.",
- "asof": "28 December 2026",
+ "asof": "29 December 2026",
  "counts": {
   "total": 608,
   "list": 465,
-  "decided": 167,
-  "undecided": 441,
-  "undecided_on_list": 432,
+  "decided": 171,
+  "undecided": 437,
+  "undecided_on_list": 428,
   "decided_here": 34,
-  "decided_outside": 133,
+  "decided_outside": 137,
   "halts": 57,
-  "nonhalting": 110
+  "nonhalting": 114
  },
  "groups": {
   "here": "This repository",
@@ -3209,7 +3209,14 @@
    "who": "This repository",
    "group": "here",
    "src": "Lean here",
-   "also": [],
+   "also": [
+    [
+     "2026-12-28",
+     "Alex Gu",
+     "busycoq",
+     "busycoq PR 173"
+    ]
+   ],
    "here_date": "2026-12-25",
    "tech": "H",
    "basis": "default",
@@ -3228,7 +3235,20 @@
    "who": "This repository",
    "group": "here",
    "src": "Lean here",
-   "also": [],
+   "also": [
+    [
+     "2026-12-28",
+     "Alex Gu",
+     "busycoq",
+     "busycoq PR 170"
+    ],
+    [
+     "2026-12-28",
+     "Alex Gu",
+     "deepmind",
+     "DeepMind cryptids PR 124"
+    ]
+   ],
    "here_date": "2026-12-25",
    "tech": "N",
    "basis": "default",
@@ -3266,7 +3286,20 @@
    "who": "This repository",
    "group": "here",
    "src": "Lean here",
-   "also": [],
+   "also": [
+    [
+     "2026-12-28",
+     "Alex Gu",
+     "busycoq",
+     "busycoq PR 170"
+    ],
+    [
+     "2026-12-28",
+     "Alex Gu",
+     "deepmind",
+     "DeepMind cryptids PR 124"
+    ]
+   ],
    "here_date": "2026-12-25",
    "tech": "N",
    "basis": "default",
@@ -3304,7 +3337,14 @@
    "who": "This repository",
    "group": "here",
    "src": "Lean here",
-   "also": [],
+   "also": [
+    [
+     "2026-12-28",
+     "Alex Gu",
+     "busycoq",
+     "busycoq PR 172"
+    ]
+   ],
    "here_date": "2026-12-25",
    "tech": "H",
    "basis": "default",
@@ -3481,6 +3521,25 @@
    }
   },
   {
+   "m": "1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE",
+   "v": "nonhalting",
+   "st": "outside",
+   "p": "1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE/proof-status.html",
+   "date": "2026-12-28",
+   "who": "SerbianKnifeFight",
+   "group": "busycoq",
+   "src": "busycoq PR 168",
+   "also": [],
+   "here_date": "",
+   "tech": "NA",
+   "basis": "keywords",
+   "up": {
+    "merged": "2026-12-28",
+    "pr": 168,
+    "off_list": false
+   }
+  },
+  {
    "m": "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---",
    "v": "nonhalting",
    "st": "outside",
@@ -3595,6 +3654,25 @@
    }
   },
   {
+   "m": "1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC",
+   "v": "nonhalting",
+   "st": "outside",
+   "p": "1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/proof-status.html",
+   "date": "2026-12-28",
+   "who": "BGGBacioiuC",
+   "group": "busycoq",
+   "src": "busycoq PR 169",
+   "also": [],
+   "here_date": "",
+   "tech": "N",
+   "basis": "default",
+   "up": {
+    "merged": "",
+    "pr": null,
+    "off_list": false
+   }
+  },
+  {
    "m": "1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---",
    "v": "halts",
    "st": "here",
@@ -3614,21 +3692,66 @@
    }
   },
   {
+   "m": "1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD",
+   "v": "nonhalting",
+   "st": "outside",
+   "p": "1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD/proof-status.html",
+   "date": "2026-12-28",
+   "who": "BGGBacioiuC",
+   "group": "busycoq",
+   "src": "busycoq PR 167",
+   "also": [],
+   "here_date": "",
+   "tech": "N",
+   "basis": "default",
+   "up": {
+    "merged": "2026-12-28",
+    "pr": 167,
+    "off_list": false
+   }
+  },
+  {
+   "m": "1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB",
+   "v": "nonhalting",
+   "st": "outside",
+   "p": "1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB/proof-status.html",
+   "date": "2026-12-28",
+   "who": "BGGBacioiuC",
+   "group": "busycoq",
+   "src": "busycoq PR 167",
+   "also": [],
+   "here_date": "",
+   "tech": "N",
+   "basis": "default",
+   "up": {
+    "merged": "2026-12-28",
+    "pr": 167,
+    "off_list": false
+   }
+  },
+  {
    "m": "1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC",
    "v": "nonhalting",
    "st": "here",
    "p": "1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/proof-status.html",
    "date": "2026-12-28",
-   "who": "This repository",
-   "group": "here",
-   "src": "Lean here",
-   "also": [],
+   "who": "BGGBacioiuC",
+   "group": "busycoq",
+   "src": "busycoq PR 166",
+   "also": [
+    [
+     "2026-12-28",
+     "This repository",
+     "here",
+     "Lean here"
+    ]
+   ],
    "here_date": "2026-12-28",
    "tech": "N",
    "basis": "default",
    "up": {
-    "merged": "",
-    "pr": null,
+    "merged": "2026-12-28",
+    "pr": 166,
     "off_list": false
    }
   }
