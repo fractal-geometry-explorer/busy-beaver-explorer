@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-29",
+ "prs": [
+  169
+ ],
+ "kind": "structure",
+ "title": "The official list is down to 448 holdouts, and Rocq proves that they suffice",
+ "text": "busycoq's maintainer now publishes the BB(6) holdout list as a Rocq file: 448 machines, down from 465. Rocq proves that deciding them, together with every way to fill their undefined transitions, decides all six-state, two-symbol machines. The 17 machines that left were all already decided on this site, with the same verdicts. One machine changed its name: 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA--- is now listed as 1RB---_1RC---_1RD1LC_1LE1RF_1LC0LE_1RA0RD, which halts exactly when it does.",
+ "rests": "the list and the statement were read here; the reduction was checked in Rocq by busycoq's maintainer, not rerun here; the proof for the renamed machine was compiled here",
+ "machines": [
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---"
+ ]
+}

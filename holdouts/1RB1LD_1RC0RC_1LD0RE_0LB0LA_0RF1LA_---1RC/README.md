@@ -16,7 +16,7 @@ bbchallenge id 106785, group G06, family F08 (a counter beside a chaotic edge). 
 
 ## Decided outside: it never halts (28 December 2026)
 
-BGGBacioiuC proved in Coq that this machine never halts: [bb6-106785](https://github.com/BGGBacioiuC/bb6-106785), also [busycoq pull request 169](https://github.com/ccz181078/busycoq/pull/169).
+BGGBacioiuC proved in Coq that this machine never halts: [bb6-106785](https://github.com/BGGBacioiuC/bb6-106785), also [busycoq pull request 169](https://github.com/ccz181078/busycoq/pull/169), merged into the BB6 branch on 29 December 2026.
 The pull request is still open on 29 December 2026: not merged and not reviewed by the maintainer.
 
 - **How it goes.** The head makes trips to the right through a stream of words, and it crosses every stream of this kind in the same way. After trip 43,056,149, the 288 cells left of the starting point of a trip come back at trip 650,123,410, and nothing further left is read in between. So this stretch of 607,067,261 trips repeats for ever. Coq checks it in 27 links.

@@ -9,11 +9,19 @@ Today <!-- n:decided -->171<!-- /n --> of the <!-- n:total -->608<!-- /n --> are
 [`progress.py`](progress.py), which also writes [`progress.json`](progress.json): for every decided machine, the first proof (date and author), whether it was accepted upstream, and its technique, shown on the
 [progress page](../pages/holdouts/progress.html). Run `python3 holdouts/progress.py` after changing a decision; `--check` (in the tests) fails when a count is stale.
 
-bbchallenge's list has since shrunk to 465 machines (`BB6_holdouts_465.txt`, received 26 December 2026), a strict subset
-of the 515 of 30 November (`BB6_holdouts_515.txt`) and of the 608. The 143 machines dropped keep their folders;
-`external.json` marks 93 of them with `off_515` and the 50 dropped since with `off_465` (the verdict upstream and where it
-was proved: 134 in busycoq's BB6 branch, nine dropped as duplicates of an equivalent machine that is still listed), and
-`pending_pr` marks the machines still on it that open busycoq pull requests solve.
+bbchallenge's list has since shrunk to 448 machines (`BB6_holdouts_448.txt`, received 29 December 2026), after 515
+(30 November, `BB6_holdouts_515.txt`) and 465 (26 December, `BB6_holdouts_465.txt`). Its source is now
+[`verify/BB6Holdouts.v`](https://github.com/ccz181078/busycoq/blob/BB6/verify/BB6Holdouts.v) on busycoq's BB6 branch, which
+the maintainer updates as results are merged. Rocq proves there that deciding every machine in the 448 listed subtrees
+decides every six-state, two-symbol machine. A subtree is the listed machine and every machine obtained by filling some of its
+`---` entries. We read the list and the theorem's statement; we did not rerun the reduction (about 330 CPU hours upstream).
+
+The 160 machines dropped keep their folders; `external.json` marks 93 of them with `off_515`, 50 with `off_465` and the 17
+dropped since with `off_448` (the verdict upstream and where it was proved: 151 in busycoq's BB6 branch, nine dropped as
+duplicates of an equivalent machine that is still listed), and `pending_pr` marks the machines still on it that open busycoq
+pull requests solve. `listed_as` marks the one machine that the list writes with another table:
+`1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---` is there as `1RB---_1RC---_1RD1LC_1LE1RF_1LC0LE_1RA0RD`, which has two undefined
+transitions. `upstream_list.py` reads the current list under the names used here; when a new list arrives, change it there.
 
 ## What every folder starts with
 

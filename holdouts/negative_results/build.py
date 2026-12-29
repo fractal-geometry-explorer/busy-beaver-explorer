@@ -16,7 +16,7 @@ Outcome classes
   depth      simulation or acceleration only: no halt up to the stated number of steps (no proof attempted)
   candidate  a screen flagged the machine as worth a closer look (not a proof)
 A technique with no entry for a machine was not run on it."""
-import csv, glob, json, os, re
+import csv, glob, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOLD = os.path.dirname(HERE)
@@ -49,7 +49,8 @@ def lg(x):
 
 
 def machines():
-    ms = [l.split()[-1] for l in open(os.path.join(HOLD, "..", "holdouts", "BB6_holdouts_465.txt")) if l.strip()]
+    sys.path.insert(0, HOLD)
+    import upstream_list
     p608 = "/mnt/project-files/BB6_holdouts_608.txt"
     src = os.path.join(HERE, "BB6_holdouts_608.txt")
     if os.path.exists(p608):
@@ -61,7 +62,7 @@ def machines():
         d = json.load(open(p))
         m = d.get("machine") or os.path.basename(os.path.dirname(p))
         status[m] = d.get("decision") or "open"
-    on_list = set(ms)
+    on_list = upstream_list.ours()
     return {m: {"status": status.get(m, "open"), "on_list": m in on_list} for m in ms608}
 
 

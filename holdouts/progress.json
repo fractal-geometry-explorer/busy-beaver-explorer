@@ -3,7 +3,7 @@
  "asof": "29 December 2026",
  "counts": {
   "total": 608,
-  "list": 465,
+  "list": 448,
   "decided": 171,
   "undecided": 437,
   "undecided_on_list": 428,
@@ -3159,7 +3159,7 @@
    "up": {
     "merged": "",
     "pr": null,
-    "off_list": false
+    "off_list": true
    }
   },
   {
@@ -3197,7 +3197,7 @@
    "up": {
     "merged": "2026-12-28",
     "pr": 164,
-    "off_list": false
+    "off_list": true
    }
   },
   {
@@ -3274,7 +3274,7 @@
    "up": {
     "merged": "2026-12-28",
     "pr": 165,
-    "off_list": false
+    "off_list": true
    }
   },
   {
@@ -3434,7 +3434,7 @@
    "up": {
     "merged": "2026-12-28",
     "pr": 161,
-    "off_list": false
+    "off_list": true
    }
   },
   {
@@ -3460,7 +3460,7 @@
    "up": {
     "merged": "2026-12-28",
     "pr": 161,
-    "off_list": false
+    "off_list": true
    }
   },
   {
@@ -3498,7 +3498,7 @@
    "up": {
     "merged": "2026-12-28",
     "pr": null,
-    "off_list": false
+    "off_list": true
    }
   },
   {
@@ -3517,7 +3517,7 @@
    "up": {
     "merged": "2026-12-28",
     "pr": null,
-    "off_list": false
+    "off_list": true
    }
   },
   {
@@ -3536,7 +3536,7 @@
    "up": {
     "merged": "2026-12-28",
     "pr": 168,
-    "off_list": false
+    "off_list": true
    }
   },
   {
@@ -3555,7 +3555,7 @@
    "up": {
     "merged": "2026-12-28",
     "pr": null,
-    "off_list": false
+    "off_list": true
    }
   },
   {
@@ -3593,7 +3593,7 @@
    "up": {
     "merged": "2026-12-28",
     "pr": null,
-    "off_list": false
+    "off_list": true
    }
   },
   {
@@ -3612,7 +3612,7 @@
    "up": {
     "merged": "2026-12-28",
     "pr": null,
-    "off_list": false
+    "off_list": true
    }
   },
   {
@@ -3631,7 +3631,7 @@
    "up": {
     "merged": "2026-12-28",
     "pr": null,
-    "off_list": false
+    "off_list": true
    }
   },
   {
@@ -3650,7 +3650,7 @@
    "up": {
     "merged": "2026-12-28",
     "pr": null,
-    "off_list": false
+    "off_list": true
    }
   },
   {
@@ -3667,9 +3667,9 @@
    "tech": "N",
    "basis": "default",
    "up": {
-    "merged": "",
-    "pr": null,
-    "off_list": false
+    "merged": "2026-12-29",
+    "pr": 169,
+    "off_list": true
    }
   },
   {
@@ -3707,7 +3707,7 @@
    "up": {
     "merged": "2026-12-28",
     "pr": 167,
-    "off_list": false
+    "off_list": true
    }
   },
   {
@@ -3726,7 +3726,7 @@
    "up": {
     "merged": "2026-12-28",
     "pr": 167,
-    "off_list": false
+    "off_list": true
    }
   },
   {
@@ -3752,7 +3752,7 @@
    "up": {
     "merged": "2026-12-28",
     "pr": 166,
-    "off_list": false
+    "off_list": true
    }
   }
  ]

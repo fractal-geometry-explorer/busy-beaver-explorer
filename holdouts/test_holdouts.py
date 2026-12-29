@@ -13,6 +13,7 @@ sys.path.insert(0, HERE)
 
 import build_pages  # noqa: E402
 import gen  # noqa: E402
+import upstream_list  # noqa: E402
 from bbtools.machine import Machine  # noqa: E402
 
 
@@ -20,9 +21,9 @@ class TestHoldouts(unittest.TestCase):
     def test_list_complete(self):
         rows = gen.load_triage()
         self.assertEqual(len(rows), 608)
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "BB6_holdouts_465.txt")) as f:
-            new = f.read().split()
-        self.assertEqual(len(new), 465)
+        new = upstream_list.ours()
+        self.assertEqual(len(new), 448)
+        self.assertEqual(len(upstream_list.names()), 448)
         self.assertTrue(set(new) <= {r["machine"] for r in rows})
         off = {m for m, v in build_pages.external()["machines"].items() if build_pages.off_list(v)}
         self.assertEqual(off, {r["machine"] for r in rows} - set(new))
