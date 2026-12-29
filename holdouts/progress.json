@@ -3209,7 +3209,14 @@
    "who": "This repository",
    "group": "here",
    "src": "Lean here",
-   "also": [],
+   "also": [
+    [
+     "2026-12-28",
+     "Alex Gu",
+     "busycoq",
+     "busycoq PR 173"
+    ]
+   ],
    "here_date": "2026-12-25",
    "tech": "H",
    "basis": "default",
@@ -3229,6 +3236,12 @@
    "group": "here",
    "src": "Lean here",
    "also": [
+    [
+     "2026-12-28",
+     "Alex Gu",
+     "busycoq",
+     "busycoq PR 170"
+    ],
     [
      "2026-12-28",
      "Alex Gu",
@@ -3277,6 +3290,12 @@
     [
      "2026-12-28",
      "Alex Gu",
+     "busycoq",
+     "busycoq PR 170"
+    ],
+    [
+     "2026-12-28",
+     "Alex Gu",
      "deepmind",
      "DeepMind cryptids PR 124"
     ]
@@ -3318,7 +3337,14 @@
    "who": "This repository",
    "group": "here",
    "src": "Lean here",
-   "also": [],
+   "also": [
+    [
+     "2026-12-28",
+     "Alex Gu",
+     "busycoq",
+     "busycoq PR 172"
+    ]
+   ],
    "here_date": "2026-12-25",
    "tech": "H",
    "basis": "default",

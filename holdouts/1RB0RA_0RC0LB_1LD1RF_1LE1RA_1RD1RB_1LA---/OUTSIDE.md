@@ -2,6 +2,10 @@
 
 Collected by `tools/outside/folders.py` on 25 December 2026. These are other people's results, quoted; they are checked here only where the text says so. Our own results are in `README.md` and `status.json`.
 
+## Decisions and proofs
+
+- **Outside proof:** halts, by Alex Gu (Coq): https://github.com/ccz181078/busycoq/pull/173 (open). Compiled here on 29 December 2026. The machine was already decided here; see `README.md`.
+
 ## DeepMind (google-deepmind/cryptids, Lean 4, Apache 2.0)
 
 - [M_1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LAHHH.lean](https://github.com/google-deepmind/cryptids/blob/b4d84c3/BusyBeaver/BB6/Accelerations/WordRunReduction/M_1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LAHHH.lean) (main at `b4d84c3`): reduction to runs of repeated words.

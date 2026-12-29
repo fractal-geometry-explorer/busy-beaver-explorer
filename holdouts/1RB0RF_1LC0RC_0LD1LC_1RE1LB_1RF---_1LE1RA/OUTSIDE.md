@@ -4,6 +4,7 @@ Collected by `tools/outside/folders.py` on 25 December 2026. These are other peo
 
 ## Decisions and proofs
 
+- **Outside proof:** nonhalting, by Alex Gu (Coq): https://github.com/ccz181078/busycoq/pull/170 (open). Compiled here on 29 December 2026. The machine was already decided here; see `README.md`.
 - **Outside proof:** nonhalting, by Alex Gu (Lean): https://github.com/google-deepmind/cryptids/pull/124 (open). Compiled here on 29 December 2026. Our own proof is from 25 December; see `README.md`.
 
 ## DeepMind (google-deepmind/cryptids, Lean 4, Apache 2.0)

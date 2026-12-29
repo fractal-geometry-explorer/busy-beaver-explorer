@@ -36,7 +36,7 @@ machines. How it was found is in that folder's README.
 **A second proof, checked by the kernel alone (28 December 2026).** [cryptids pull request 124](https://github.com/google-deepmind/cryptids/pull/124), by Alex Gu, open, proves in Lean that this machine and its twin never halt,
 also with a closed set of words, but with two automata of 10,254 and 20,176 states and `decide +kernel` in place of `native_decide`. At commit `4684fec7` it builds here with
 Lean 4.35.0-rc4 in 3 minutes: axioms `propext`, `Classical.choice`, `Quot.sound`; `leanchecker` accepts the two machine files and the shared ones; both tables are ours. The same author's
-Coq version is busycoq pull request 170 (open, not compiled here).
+Coq version, [busycoq pull request 170](https://github.com/ccz181078/busycoq/pull/170) (open), also compiles here (29 December, Coq 8.20.1, under 2 minutes, no axioms, `coqchk` accepts it).
 
 ## What it does
 
