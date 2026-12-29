@@ -83,19 +83,23 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB</p>
     <p class="stand here"><b>Decided: it halts</b><span>Proved in this repository, checked by Lean. The ledger below says what each part rests on.</span></p>
     <p>This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 25 December 2026 it was settled here: it halts when started on a blank tape. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 28 December 2026.</p>
+    <p class="asof">Status as of 29 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>It halts</b> (Lean theorem, 25 December 2026: kernel-checked lemmas plus one long calculation and three bit identities evaluated by compiled Lean code). The left half of the tape is a block of ones that only grows, so the right half receives the same kind of visit again and again. Each pair of cells there turns the visits it receives into the visits it passes on by a running parity, which is linear arithmetic modulo 2. So the visits received 80 million levels deep can be computed in seconds, and there the machine reads the fatal 1.</p>
-      <p>The halt is also proved in Coq, on busycoq's definitions (25 December 2026; <a href="https://github.com/ccz181078/busycoq/pull/165">busycoq pull request 165</a>, opened 28 December, not merged). Coq's kernel does the calculation itself, so no compiler is trusted; the proof assumes Coq's built-in 63-bit integers and functional extensionality. By an equivalence already in busycoq, <code>1RB1RD_0LC---_1LD1LC_1RE0RE_0RF0LA_1RA0RE</code> halts too.</p>
+      <p>The halt is also proved in Coq, on busycoq's definitions (25 December 2026; <a href="https://github.com/ccz181078/busycoq/pull/165">busycoq pull request 165</a>, merged 28 December). Coq's kernel does the calculation itself, so no compiler is trusted; the proof assumes Coq's built-in 63-bit integers and functional extensionality. By an equivalence already in busycoq, <code>1RB1RD_0LC---_1LD1LC_1RE0RE_0RF0LA_1RA0RE</code> halts too.</p>
       <p>The halting step is number 29,551,751,003,255,464, about 2.96&middot;10<sup>16</sup> (exact count by a program, not part of the Lean proof). The head reads the fatal 1 more than 111 million cells to the right of the start.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
+      <div class="card report">
+        <h3>Merged upstream: it halts</h3>
+        <p>The Coq proof from this repository was submitted as <a href="https://github.com/ccz181078/busycoq/pull/165">busycoq pull request 165</a>. busycoq's maintainer merged it into the BB6 branch on 2026-12-28 (commit <code>3743768</code>), and the merged file is the one compiled here, less one space at the end of a line. </p>
+      </div>
       <div class="card proof">
         <h3>A segmented reduction in DeepMind's Lean, compiled here (does not decide halting)</h3>
         <p><a href="https://github.com/google-deepmind/cryptids/blob/6718bbb/BusyBeaver/BB6/Accelerations/SegmentedReduction/M_1RB0RF_1RC1RE_0LDHHH_1LE1LD_1RF0RF_0RA0LB.lean">M_1RB0RF_1RC1RE_0LDHHH_1LE1LD_1RF0RF_0RA0LB.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/74">google-deepmind/cryptids pull request 74</a> (Tom Zahavy, commit <code>6718bbb</code>, 5 December 2026; merged into their main branch on 7 December 2026, merge commit <code>52369ac</code>) proves <code>IsSegmentedCryptid target</code>: from blank tape the run enters a closed family of configurations in which each half of the tape is split into at most three regions of fixed kinds (a list of words, a unary counter, a short fixed word); at least one half follows a strict pattern, the other may hold an arbitrary binary word, and every configuration in the family reaches another one or halts. This turns the question into one about that system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 6 December 2026 at their commit <code>6718bbb</code>: the theorem <code>BusyBeaver.M_1RB0RF_1RC1RE_0LDHHH_1LE1LD_1RF0RF_0RA0LB.is_segmented_cryptid</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. The file merged into their main branch is identical to the one built here, and it builds again at their main commit <code>43a2f74</code> (Lean v4.35.0-rc4, 7 December 2026). </p>
@@ -125,8 +129,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-kernel">kernel</span> Proved in Lean, kernel-checked</h3>
     <div class="cards">
       <div class="card">
-        <h3>The machine halts: a second proof, in Coq (busycoq pull request 165, not merged)</h3>
-        <p><code>halt : halts tm c0</code> on the definitions of busycoq's BB6 branch, in one file of 860 lines with no certificate data. The same linear arithmetic as the Lean proof, with two differences: there is no table of the 713 short words, whose visits are run directly, and up to 63 letters at a time are followed in one machine word. That is doubled 20 times, up to 2<sup>26</sup> letters. The run is evaluated inside Coq's kernel by <code>vm_compute</code>: about 4 minutes with Coq 8.20.1. Nothing is admitted, but <code>Print Assumptions halt</code> lists Coq's primitive 63-bit integers with their specifications, and functional extensionality. The halting step is not counted there.</p>
+        <h3>The machine halts: a second proof, in Coq (busycoq pull request 165, merged)</h3>
+        <p><code>halt : halts tm c0</code> on the definitions of busycoq's BB6 branch, in one file of 860 lines with no certificate data. The same linear arithmetic as the Lean proof, with two differences: there is no table of the 713 short words, whose visits are run directly, and up to 63 letters at a time are followed in one machine word. That is doubled 20 times, up to 2<sup>26</sup> letters. The run is evaluated inside Coq's kernel by <code>vm_compute</code>: about 4 minutes with Coq 8.20.1. Nothing is admitted, but <code>Print Assumptions halt</code> lists Coq's primitive 63-bit integers with their specifications, and functional extensionality. The halting step is not counted there. The merged file was compiled again on the BB6 branch at <code>88c1f48</code> on 29 December 2026, with the same assumptions.</p>
         <p class="where"><code>verify/M_1RB0RF_1RC1RE_0LDHHH_1LE1LD_1RF0RF_0RA0LB.v</code>, <a href="https://github.com/ccz181078/busycoq/pull/165">busycoq pull request 165</a></p>
       </div>
       <div class="card">

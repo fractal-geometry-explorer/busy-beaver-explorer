@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "halts",
+ "title": "Two of our halting proofs are merged into busycoq",
+ "text": "busycoq's maintainer merged pull requests <a href=\"https://github.com/ccz181078/busycoq/pull/164\">164</a> and <a href=\"https://github.com/ccz181078/busycoq/pull/165\">165</a> into the BB6 branch on 28 December 2026: the Coq proofs that 1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB--- and 1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB halt. busycoq's own reduction of BB(6) to a list of open machines now uses both.",
+ "rests": "Coq 8.20.1; the first with no axioms, the second with Coq's 63-bit integers and functional extensionality",
+ "machines": [
+  "1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---",
+  "1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB"
+ ]
+}
