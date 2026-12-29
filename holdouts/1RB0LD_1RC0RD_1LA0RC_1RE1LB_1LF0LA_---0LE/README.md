@@ -1,6 +1,9 @@
 # 1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE
 
-bbchallenge id 64598, a six-state holdout of group G05 (growth class sqrt/fixed: the left side grows). **Open.**
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
+bbchallenge id 64598, a six-state holdout of group G05 (growth class sqrt/fixed: the left side grows). **Never halts** (outside proof).
 Each lap copies the tape 5 cells further left; all change happens in an irregular zone of about 900 cells at the
 right end, where the lap turns.
 
@@ -13,9 +16,21 @@ right end, where the lap turns.
 | E | 1LF | 0LA |
 | F | --- | 0LE |
 
+## Decided outside: it never halts (28 December 2026)
+
+SerbianKnifeFight proved in Coq that this machine never halts: [busycoq pull request 168](https://github.com/ccz181078/busycoq/pull/168), merged into the BB6 branch (`976a349`).
+The maintainer then replaced it by a shorter proof of the same cycle, `verify/Bouncer64598.v` (`1e7c63b`).
+
+- **How it goes.** Each lap copies the tape five cells further left, unchanged, and all change happens in a small zone at the right end. From about lap 4,014,000 on, the zone comes back to the same picture every 3,263,202 laps, whatever stands far to its left and right. So the run repeats for ever. Coq checks the start and one whole period by computation.
+- **Checked here.** With Coq 8.20.1 on busycoq `88c1f48` both versions compile and use no axioms: the submitted `ShiftLoop.v` and `ShiftLoop_64598.v` (629 s) and the merged
+  `Bouncer64598.v` (1,448 s). The transition table in each is this machine's.
+- **Not checked.** `coqchk` was not run, and the proofs were not read line by line.
+
+The rest of this file is this repository's own work, written while the question was open.
+
 ## Status
 
-**Open.** Lean, kernel (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10,000 steps; in
+Never halts (outside proof, section above). Our own part: Lean, kernel (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10,000 steps; in
 10,000,000 by `native_decide`. Lean, kernel, for every length and every surrounding tape:
 - `lean/Passes.lean`: the shift rules `sweep_right` and `sweep_left_A`;
 - `lean/RightPass.lean`: the right sweep as a 4-state transducer on tokens (`rule_sound`, ten crossings), and
@@ -142,7 +157,7 @@ question.
 
 So the machine survives because the left sweep arrives at the left end in the same one of its three phases every lap.
 The left sweep counts blocks `1^(2k) 0` mod 3 (`lean/LeftPass.lean`) and the body it crosses is the same every lap,
-so this is a mod-3 invariant of what the zone at the right end hands over each lap. Proving it is the open step: a
+so this is a mod-3 invariant of what the zone at the right end hands over each lap. Proving it was our open step: a
 conserved residue of the zone's token word under one lap, or the body copy (point 3 above) together with the phase
 in which the left sweep leaves the zone. (`py/left_end.py` writes the Lean file; the arrival count is from a direct
 C simulation.)

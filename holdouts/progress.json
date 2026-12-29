@@ -4,13 +4,13 @@
  "counts": {
   "total": 608,
   "list": 465,
-  "decided": 169,
-  "undecided": 439,
-  "undecided_on_list": 430,
+  "decided": 171,
+  "undecided": 437,
+  "undecided_on_list": 428,
   "decided_here": 34,
-  "decided_outside": 135,
+  "decided_outside": 137,
   "halts": 57,
-  "nonhalting": 112
+  "nonhalting": 114
  },
  "groups": {
   "here": "This repository",
@@ -3481,6 +3481,25 @@
    }
   },
   {
+   "m": "1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE",
+   "v": "nonhalting",
+   "st": "outside",
+   "p": "1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE/proof-status.html",
+   "date": "2026-12-28",
+   "who": "SerbianKnifeFight",
+   "group": "busycoq",
+   "src": "busycoq PR 168",
+   "also": [],
+   "here_date": "",
+   "tech": "NA",
+   "basis": "keywords",
+   "up": {
+    "merged": "2026-12-28",
+    "pr": 168,
+    "off_list": false
+   }
+  },
+  {
    "m": "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---",
    "v": "nonhalting",
    "st": "outside",
@@ -3590,6 +3609,25 @@
    "basis": "keywords",
    "up": {
     "merged": "2026-12-28",
+    "pr": null,
+    "off_list": false
+   }
+  },
+  {
+   "m": "1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC",
+   "v": "nonhalting",
+   "st": "outside",
+   "p": "1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/proof-status.html",
+   "date": "2026-12-28",
+   "who": "BGGBacioiuC",
+   "group": "busycoq",
+   "src": "busycoq PR 169",
+   "also": [],
+   "here_date": "",
+   "tech": "N",
+   "basis": "default",
+   "up": {
+    "merged": "",
     "pr": null,
     "off_list": false
    }

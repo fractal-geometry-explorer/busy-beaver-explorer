@@ -2,6 +2,10 @@
 
 Collected by `tools/outside/folders.py` on 25 December 2026. These are other people's results, quoted; they are checked here only where the text says so. Our own results are in `README.md` and `status.json`.
 
+## Decisions and proofs
+
+- **Decided in busycoq** (Rocq, by SerbianKnifeFight, pull request 168, merged into its BB6 branch): nonhalting. File: `verify/Bouncer64598.v`. Compiled here; see `README.md`.
+
 ## DeepMind (google-deepmind/cryptids, Lean 4, Apache 2.0)
 
 - [M_1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_HHH0LE.lean](https://github.com/google-deepmind/cryptids/blob/b4d84c3/BusyBeaver/BB6/Accelerations/SegmentedReduction/M_1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_HHH0LE.lean) (main at `b4d84c3`): reduction to a list of tape segments.

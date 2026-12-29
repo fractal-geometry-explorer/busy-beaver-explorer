@@ -8,25 +8,13 @@
  "home": "../index.html",
  "source": "holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. A Coq proof by BGGBacioiuC, published on 28 December 2026 and compiled here, shows that it never halts. This page lists what has been established, sorted by what each result rests on."
  ],
- "asof": "Status as of 27 December 2026.",
+ "asof": "Status as of 29 December 2026.",
  "verdict": [
-  "<b>The question is open, and a halt is very unlikely.</b> Both trips of the head are decoded: the trip right crosses the stream by 17 rules and the trip back crosses the whole tape by 5 more, all proved in Lean, and the trip back turns where the tape stops fitting its words. The stream brings every trip right into step, so the head reaches the right end, the only place where it can halt, the same way every time. A halt needs the small out-of-step stretch after the turn to eat through the whole stream, more than 18,000 cells, while it has never gained more than 109 cells on the right end in the trips since step 10<sup>8</sup>."
+  "<b>Decided by an outside Rocq proof: it never halts.</b> BGGBacioiuC proved it (<a href=\"https://github.com/BGGBacioiuC/bb6-106785\">bb6-106785</a>, 28 December 2026; the same files are in <a href=\"https://github.com/ccz181078/busycoq/pull/169\">busycoq pull request 169</a>, which is still open as of 29 December 2026: not merged and not reviewed by the maintainer). We compiled all of it with Coq 8.20.1 (<code>M106785.nonhalt : ~ halts tm c0</code>; only the axioms of Coq's primitive integers and arrays), read the main files and found no gap. The head makes trips to the right through a stream of words, and it crosses every stream of this kind in the same way. After trip 43,056,149, the 288 cells left of the starting point of a trip come back at trip 650,123,410, and nothing further left is read in between. So this stretch of 607,067,261 trips repeats for ever. Coq checks it in 27 links.",
+  "<b>Before the outside proof: what this repository found.</b> Both trips of the head are decoded: the trip right crosses the stream by 17 rules and the trip back crosses the whole tape by 5 more, all proved in Lean, and the trip back turns where the tape stops fitting its words. The stream brings every trip right into step, so the head reaches the right end, the only place where it can halt, the same way every time. A halt needs the small out-of-step stretch after the turn to eat through the whole stream, more than 18,000 cells, while it has never gained more than 109 cells on the right end in the trips since step 10<sup>8</sup>."
  ],
- "halting_odds": {
-  "asof": "27 December 2026",
-  "log10_p_ever": -490,
-  "p_ever": "about 10^-490 (random-walk estimate)",
-  "p_hunt": "negligible",
-  "outlook": "negligible",
-  "route": "proof",
-  "target": "receding",
-  "model": "The window, measured from the right end, is a walk with drift -1.19 cells per trip and standard deviation 6.2; a halt needs it to gain the whole stream, more than 18,000 cells at 3·10^9 steps and growing with the tape.",
-  "proof": "The 22 trip rules are proved. A closed set that describes the stream only by short words fails: lean/EatenStream.lean halts from a tape whose 241 stream cells look like the real ones in every 24 neighbours. A proof needs a quantity that grows with the stream.",
-  "basis": "c/activezone.c, every trip to 3·10^9 steps (25,994 trips): smallest stream right of the window 18,152 cells after 10^9 steps, largest gain of the window on the right end since 10^8 steps 109 cells. The number is exp(-2·1.19·18152/6.2²), not a bound.",
-  "confidence": "medium"
- },
  "claims": [
   {
    "level": "kernel",
@@ -174,8 +162,8 @@
   },
   {
    "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known. Both trips are decoded and the stream protects the right end, the only place where the machine can halt; a halt needs the window to eat the whole stream, which it falls further behind. <b>Next step (26 December 2026).</b> A closed set with exits: anything on the left, a stretch read by the 22 trip rules, then the fixed right end. The rules are proved; what is missing is a regular description of the stretch's left end, where the window works.",
+   "title": "A proof of our own",
+   "text": "The outside proof settles the machine. We had decoded both trips and the stream, but did not look for a return of the left side alone.",
    "where": ""
   }
  ],
@@ -189,7 +177,7 @@
   "gcc -O2 -o end_dump holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/c/end_dump.c && ./end_dump 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 1e9 | python3 holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/py/stream_back.py && ./end_dump 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 1e9 | python3 holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/py/stream_lock.py"
  ],
  "explainer": {
-  "lede": "Nobody knows. This machine only ever rewrites a few dozen cells at a time, at one wandering spot; left of it the tape lies untouched, right of it everything slides two cells per round trip. This page runs it in your browser. The stream that it carries away is now decoded, and it brings the head to the right end the same way every time. Since 26 December the trip back is decoded too, and the window is a short out-of-step stretch that keeps falling behind.",
+  "lede": "It never halts: a Coq proof by BGGBacioiuC, compiled here, shows it. This machine only ever rewrites a few dozen cells at a time, at one wandering spot; left of it the tape lies untouched, right of it everything slides two cells per round trip. This page runs it in your browser. The stream that it carries away is now decoded, and it brings the head to the right end the same way every time. Since 26 December the trip back is decoded too, and the window is a short out-of-step stretch that keeps falling behind.",
   "facts": [
    {
     "level": "kernel",
@@ -269,7 +257,7 @@
     "html": [
      "<p>Right of the small window the tape is a <b>stream</b>, carried two cells further on each trip. As a trip right finds it, the stream is a word of runs of one to four 1s, each followed by a single 0, and never two 0s together. At the 0 in front of each run the head is in one of seven phases. The phase decides which runs may come next and what the trip writes, so a run of 2 or 3 is always followed by a single 1. Lean proves all 17 rules.</p>",
      "<p>The stream does more than carry: it pulls every trip into step. In tests the machine was started at a random cell of the stream in a random state. Each time it halted within 2 cells, turned back within 26, or reached the right end exactly as the real trip does. The right end is the only place where the machine can halt. In 3&middot;10<sup>9</sup> steps the head arrived there 51,382 times, always in the same way.</p>",
-     "<p>So a halt needs the stream itself to change, by a trip that turns back inside it. What the window writes into the stream is the open part.</p>"
+     "<p>So a halt needs the stream itself to change, by a trip that turns back inside it. The outside proof shows that this never happens.</p>"
     ]
    },
    {
@@ -297,10 +285,11 @@
    },
    {
     "id": "open",
-    "eyebrow": "Where it gets hard",
-    "heading": "What would decide it",
+    "eyebrow": "The proof",
+    "heading": "Why it never halts",
     "html": [
-     "<p><b>Next step (26 December 2026).</b> Both trips are decoded. What is missing is a closed set with exits: anything on the left, a stretch read by the 22 rules, then the fixed right end. The rules are proved; the stretch's left end, where the window works, still has to be written as a regular set.</p>"
+     "<p>BGGBacioiuC proved it (<a href=\"https://github.com/BGGBacioiuC/bb6-106785\">bb6-106785</a>, 28 December 2026; the same files are in <a href=\"https://github.com/ccz181078/busycoq/pull/169\">busycoq pull request 169</a>, which is still open as of 29 December 2026: not merged and not reviewed by the maintainer). We compiled all of it with Coq 8.20.1 (<code>M106785.nonhalt : ~ halts tm c0</code>; only the axioms of Coq's primitive integers and arrays), read the main files and found no gap.</p>",
+     "<p>The head makes trips to the right through a stream of words, and it crosses every stream of this kind in the same way. After trip 43,056,149, the 288 cells left of the starting point of a trip come back at trip 650,123,410, and nothing further left is read in between. So this stretch of 607,067,261 trips repeats for ever. Coq checks it in 27 links.</p>"
     ]
    },
    {
@@ -316,7 +305,8 @@
    }
   ]
  },
- "summary": "Both trips are decoded (22 word rules proved in Lean). The stream protects the right end, the only place where the machine can halt; a halt needs the short out-of-step window to eat through the whole stream, which recedes as the tape grows.",
- "family": "small active window between an untouched archive and a rigidly translated stream (F08)",
- "decision": "open"
+ "summary": "Both trips are decoded (22 word rules proved in Lean). The stream protects the right end, the only place where the machine can halt; a halt needs the short out-of-step window to eat through the whole stream, which recedes as the tape grows. Decided outside: BGGBacioiuC's Coq proof (busycoq pull request 169, still open; compiled here on 29 December 2026) shows that it never halts.",
+ "family": "small active window between an untouched archive and a rigidly translated stream (F08) (never halts, proved outside)",
+ "decision": "nonhalting",
+ "decision_level": "outside"
 }

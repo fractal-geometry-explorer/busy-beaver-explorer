@@ -511,6 +511,16 @@
    "title": "BB6: prove nonhalting of 81504 and 92364 by a shared 50-visit return",
    "author": "BGGBacioiuC",
    "date": "2026-12-28"
+  },
+  "168": {
+   "title": "BB6: prove nonhalting for 64598 with a decider for shifted far sides",
+   "author": "SerbianKnifeFight",
+   "date": "2026-12-28"
+  },
+  "169": {
+   "title": "Prove BB(6) nonhalting for 106785 by a 288-cell stream return",
+   "author": "BGGBacioiuC",
+   "date": "2026-12-28"
   }
  },
  "machines": {
@@ -7324,7 +7334,45 @@
      "date": "6 December 2026",
      "identical": true
     }
-   }
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "976a349",
+    "head": "88c1f48",
+    "date": "2026-12-28",
+    "claim": "nonhalting",
+    "pr": 168,
+    "files": [
+     "verify/Bouncer64598.v"
+    ],
+    "revised": true,
+    "native": true,
+    "note": "The maintainer merged pull request 168 (SerbianKnifeFight) and replaced it by a shorter proof of the same cycle (1e7c63b).",
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "88c1f48",
+     "date": "2026-12-29",
+     "seconds": 1448,
+     "theorem": "Bouncer64598.M64598.nonhalt : ~ halts tm c0",
+     "axioms": [],
+     "coqchk_note": "coqchk not run"
+    }
+   },
+   "prs": [
+    {
+     "n": 168,
+     "claim": "nonhalting",
+     "file": "verify/ShiftLoop_64598.v",
+     "compiled": {
+      "coq": "8.20.1",
+      "base": "88c1f48",
+      "date": "29 December 2026",
+      "seconds": 629,
+      "theorem": "M64598.nonhalt : ~ halts tm c0",
+      "axioms": []
+     }
+    }
+   ]
   },
   "1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---": {
    "tracker": {
@@ -18987,7 +19035,25 @@
      "date": "4 December 2026",
      "identical": true
     }
-   }
+   },
+   "prs": [
+    {
+     "n": 169,
+     "claim": "nonhalting",
+     "file": "verify/BB6Stream.v",
+     "compiled": {
+      "coq": "8.20.1",
+      "base": "88c1f48",
+      "date": "29 December 2026",
+      "core_hours": 3,
+      "theorem": "M106785.nonhalt : ~ halts tm c0",
+      "axioms": [
+       "the PrimInt63 / PArray axioms of Coq's primitive integers and arrays"
+      ],
+      "note": "Built from the author's repository bb6-106785 (commit 17d9516), whose 28 proof files are identical to those of the pull request. Coq's native compiler was used; coqchk was not run."
+     }
+    }
+   ]
   },
   "1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB": {
    "tracker": {
