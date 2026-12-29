@@ -15817,6 +15817,35 @@
      "date": "3 December 2026",
      "identical": true
     }
+   },
+   "deepmind": {
+    "kind": "nonhalting",
+    "path": "NonHalt/M_1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RFHHH_1LE1RA.lean",
+    "here": "none",
+    "pr": 124,
+    "commit": "4684fec",
+    "date": "28 December 2026",
+    "author": "Alex Gu",
+    "second": true,
+    "note": "a proof by Alex Gu (pull request opened by FireflySentinel) with two automata of 10,254 and 20,176 states and no <code>native_decide</code>; the same pull request proves the machine's twin",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "4684fec",
+     "module": "BusyBeaver.BB6.NonHalt.M_1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RFHHH_1LE1RA",
+     "theorem": "BusyBeaver.M_1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RFHHH_1LE1RA.is_not_halt",
+     "theorems": [
+      "is_not_halt"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 50,
+     "date": "2026-12-29",
+     "table_checked": true,
+     "leanchecker": true
+    }
    }
   },
   "1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB": {
@@ -17625,6 +17654,35 @@
      "merge": "0190be4",
      "date": "3 December 2026",
      "identical": true
+    }
+   },
+   "deepmind": {
+    "kind": "nonhalting",
+    "path": "NonHalt/M_1RB1LC_1LAHHH_1LD0LA_1RE0LE_0RF1RE_1LB1RD.lean",
+    "here": "none",
+    "pr": 124,
+    "commit": "4684fec",
+    "date": "28 December 2026",
+    "author": "Alex Gu",
+    "second": true,
+    "note": "a proof by Alex Gu (pull request opened by FireflySentinel) with two automata of 10,254 and 20,176 states and no <code>native_decide</code>; the same pull request proves the machine's twin",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "4684fec",
+     "module": "BusyBeaver.BB6.NonHalt.M_1RB1LC_1LAHHH_1LD0LA_1RE0LE_0RF1RE_1LB1RD",
+     "theorem": "BusyBeaver.M_1RB1LC_1LAHHH_1LD0LA_1RE0LE_0RF1RE_1LB1RD.is_not_halt",
+     "theorems": [
+      "is_not_halt"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 49,
+     "date": "2026-12-29",
+     "table_checked": true,
+     "leanchecker": true
     }
    }
   },

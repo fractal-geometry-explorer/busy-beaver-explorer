@@ -3228,7 +3228,14 @@
    "who": "This repository",
    "group": "here",
    "src": "Lean here",
-   "also": [],
+   "also": [
+    [
+     "2026-12-28",
+     "Alex Gu",
+     "deepmind",
+     "DeepMind cryptids PR 124"
+    ]
+   ],
    "here_date": "2026-12-25",
    "tech": "N",
    "basis": "default",
@@ -3266,7 +3273,14 @@
    "who": "This repository",
    "group": "here",
    "src": "Lean here",
-   "also": [],
+   "also": [
+    [
+     "2026-12-28",
+     "Alex Gu",
+     "deepmind",
+     "DeepMind cryptids PR 124"
+    ]
+   ],
    "here_date": "2026-12-25",
    "tech": "N",
    "basis": "default",

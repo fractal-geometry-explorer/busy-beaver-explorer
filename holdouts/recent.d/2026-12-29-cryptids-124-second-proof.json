@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-29",
+ "prs": [],
+ "kind": "nonhalting",
+ "title": "A second Lean proof that 1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA and 1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD never halt, checked by the kernel alone",
+ "text": "Alex Gu's cryptids pull request 124 (open) proves both machines in Lean without native_decide, with automata of 10,254 and 20,176 states. Our own proof of 25 December uses one automaton of 156,979 states and native_decide. The new one builds here in 3 minutes with the standard axioms only.",
+ "rests": "outside Lean proof, compiled here (standard axioms)",
+ "machines": [
+  "1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA",
+  "1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD"
+ ]
+}
