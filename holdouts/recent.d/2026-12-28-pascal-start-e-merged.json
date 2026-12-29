@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-28",
+ "prs": [],
+ "kind": "proof",
+ "title": "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF: the Coq proof of the halt is merged into busycoq",
+ "text": "busycoq pull request 162 was merged into the BB6 branch on 28 December. The maintainer then replaced the proof with a shorter one, verify/Fast162.v: 860 lines instead of 2,582 and about 14 minutes instead of two hours. It follows the machine directly and hands queued sweeps down blocks of power-of-two size, 32 at a time. It was compiled here with Coq 8.20.1 on 29 December in 14 minutes 12 seconds, and Print Assumptions lists only the Uint63 primitives and their specifications.",
+ "rests": "Coq kernel, Coq's native compiler (one evaluation) and the axioms of its primitive 63-bit integers",
+ "machines": [
+  "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF"
+ ]
+}

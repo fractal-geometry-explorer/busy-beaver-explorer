@@ -190,7 +190,7 @@ files, whose sha256 sums are in the logs.
 ## The halt in Coq (24 December 2026)
 
 A second proof, `halt : halts tm c0` on busycoq's definitions: `verify/Halt_1RB0LE_1RC1RB.v`, 2,582 lines, submitted as
-[busycoq pull request 162](https://github.com/ccz181078/busycoq/pull/162) (not merged as of 28 December; the file compiled here is
+[busycoq pull request 162](https://github.com/ccz181078/busycoq/pull/162) (merged into BB6 on 28 December; the file described here is
 the one at commit `9811956`). It uses the same reduction to the list program, proved again in Coq, but evaluates it differently:
 
 - **No data files.** The far part of the zone is two rows of 32-letter `Uint63` words. `2^t` sweeps are one running XOR with delay
@@ -200,6 +200,12 @@ the one at commit `9811956`). It uses the same reduction to the list program, pr
   (Coq 8.20.1, BB6 at `2e09779`). Stored states, as in the Lean proof, do not work there: Coq's native compiler cannot digest them.
 - **What it rests on.** Coq's kernel and native compiler, and the axioms of the primitive `Uint63` integers (`Print Assumptions halt`
   lists nothing else). The step count is not part of the proof.
+
+**What busycoq keeps.** After the merge the maintainer replaced the file with
+[`verify/Fast162.v`](https://github.com/ccz181078/busycoq/blob/88c1f482/verify/Fast162.v) (860 lines, about 14 minutes by its commit
+message). It follows the machine's own transitions near the head instead of the list program; the zone is cut into blocks of
+power-of-two size, and queued sweeps are passed down the blocks 32 at a time. It also ends in one `native_cast_no_check` and proves no
+step count. It was compiled here with Coq 8.20.1 on 29 December in 14 minutes 12 seconds, and Print Assumptions lists only the Uint63 primitives and their specifications.
 
 ## Pascal's triangle (21 November 2026)
 
