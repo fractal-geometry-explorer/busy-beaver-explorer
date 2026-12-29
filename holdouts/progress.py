@@ -18,7 +18,7 @@ fails when any marker in the repository disagrees, so a pull request that decide
 
 **The progress page.** For every decided machine, progress.json records the first proof we know of (its date, who
 wrote it, and whether that was this repository, a busycoq contributor, DeepMind's cryptids or someone else), whether
-the decision was accepted upstream (merged into busycoq's BB6 branch, or dropped from bbchallenge's 465 list), and
+the decision was accepted upstream (merged into busycoq's BB6 branch, or dropped from bbchallenge's 448 list), and
 the proof technique. Outside proofs carry their own dates in external.json. A proof written here is dated by the first
 commit that set its status.json "decision" (git log); those dates are kept in progress.json so the Pages workflow,
 which has no history, can build the page.
@@ -40,6 +40,7 @@ REPO = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
 import build_pages as bp  # noqa: E402
+import upstream_list  # noqa: E402
 
 OUT = os.path.join(HERE, "progress.json")
 PAGE = os.path.join(REPO, "pages", "holdouts", "progress.html")
@@ -122,7 +123,7 @@ def undecided(row):
 
 
 def counts(rows):
-    on_list = set(open(os.path.join(HERE, "BB6_holdouts_465.txt")).read().split())
+    on_list = upstream_list.ours()
     und = [r for r in rows if undecided(r)]
     dec = [r for r in rows if not undecided(r)]
     return {
@@ -492,7 +493,7 @@ for (const [k, v] of Object.entries(D.groups)) fg.append(el("option", {value: k}
 for (const k of [...new Set(ds.map(d => d.tech))].sort()) ft.append(el("option", {value: k}, D.techniques[k]));
 const BASIS = {survey: "from the technique survey's table", "busycoq equivalence": "a merged busycoq equivalence", keywords: "classified from keywords in the PR title or summary", default: "generic class: not classified"};
 let sortk = "date", sortd = 1;
-function upText(d) { const u = d.up; if (u.merged) return "merged " + u.merged + (u.pr ? " (PR " + u.pr + ")" : "") + (u.off_list ? "; off the 465 list" : ""); return u.off_list ? "off the 465 list" : "not merged"; }
+function upText(d) { const u = d.up; if (u.merged) return "merged " + u.merged + (u.pr ? " (PR " + u.pr + ")" : "") + (u.off_list ? "; off the 448 list" : ""); return u.off_list ? "off the 448 list" : "not merged"; }
 function render() {
   const g = fg.value, t = ft.value, v = document.getElementById("fv").value, u = document.getElementById("fu").value, q = document.getElementById("fq").value.trim();
   const rows = ds.filter(d => (!g || d.group === g) && (!t || d.tech === t) && (!v || d.v === v) && (!u || (u === "y") === !!d.up.merged) && (!q || d.m.includes(q)));

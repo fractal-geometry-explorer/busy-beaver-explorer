@@ -13,6 +13,13 @@ Nobody knows whether this six-state, two-symbol Turing machine halts when starte
 
 **Verdict.** **The question is open.** Lean now proves the counter itself: read the tape as two binary numbers, E in the odd blocks left of the head and N in the gaps right of it, and every countdown of E, for every size of E and N, runs as the counter says (`run3`, `run5`). Lean also proves that the blank-tape run enters this counter after 256 steps and runs its first countdown. The pass rules (including the halting one) are proved too. What happens between countdowns is proved too, as a map on numbers, for all rounds the run is known to use (`lean/RoundMap.lean`). When E runs out the tape is reorganised; the reorganisation leaves *defects* on the right (gaps of an irregular size, blocks of two 1s), and the machine halts only if such defects meet in one particular way. No invariant excluding this is known. The round-2 accelerated simulation reaches 7.28·10^4298 steps with no halt and never more than one defect at a time. Coq now reduces the machine to the round map F of busycoq pull request 40 and proves that a halt needs an *unmarked* round (X odd, every 1 bit of X at an even position). Whether F ever reaches one is open: no invariant keeps the marker. F was iterated 10^9 rounds (exact integers, X up to 8.56 billion bits) with no halt and never fewer than 8 marker bits; from round 100 on the marker count is at least 0.294 times the round number. Each round behaves as a queue: it reads p = 2k+1 bits at the bottom of X and sets a new top bit 7k+4 above the old one, so k odd leaves a marker at the top.
 
+**On the official list.** bbchallenge's list of 29 December 2026 writes this machine as
+`1RB---_1RC---_1RD1LC_1LE1RF_1LC0LE_1RA0RD`. busycoq proves that the two halt or run forever together
+(`TM93.eqv` and `TM94.eqv` in `verify/Eqv_WordPairs.v`; compiled here with Coq 8.20.1, no axioms). Checked again by running both for 3,000,000 steps: they pass through the
+same 525,044 tapes in the same order. The listed machine has two undefined transitions, A1 and B1; the halting rule of the
+shared model ends at B1 (run for four sizes). If it never halts, every way to fill them is settled too. If it halts, the machines with B1
+filled in still have to be decided.
+
 ## What it does
 
 One of four holdouts (1a `..._1RB0RF_0RB---`, 1b `..._1RB0RF_1RC---`, 1c `..._1RF0LE_1RA---`, 1d `..._1RF1RC_1RA---`)

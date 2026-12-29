@@ -2091,6 +2091,11 @@
      "verify/M_1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RBHHH.v"
     ],
     "native": false
+   },
+   "off_448": {
+    "claim": "halts",
+    "basis": "busycoq pull request 164, merged into the BB6 branch",
+    "pr": 164
    }
   },
   "1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---": {
@@ -2508,6 +2513,10 @@
      ],
      "coqchk_note": "coqchk not run"
     }
+   },
+   "off_448": {
+    "claim": "nonhalting",
+    "basis": "proved by busycoq's maintainer on the BB6 branch (verify/FIBv8Next.v, commit 9400a31)"
    }
   },
   "1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD": {
@@ -5704,7 +5713,12 @@
      "claim": "nonhalting",
      "file": "verify/BlockWords.v"
     }
-   ]
+   ],
+   "off_448": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 161, merged into the BB6 branch",
+    "pr": 161
+   }
   },
   "1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---": {
    "tracker": {
@@ -5867,6 +5881,10 @@
      ],
      "coqchk_note": "coqchk not run"
     }
+   },
+   "off_448": {
+    "claim": "nonhalting",
+    "basis": "proved by busycoq's maintainer on the BB6 branch (verify/BB164.v, commit befa55e)"
    }
   },
   "1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA0RF_0LD---": {
@@ -7387,7 +7405,12 @@
       "axioms": []
      }
     }
-   ]
+   ],
+   "off_448": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 168, merged into the BB6 branch",
+    "pr": 168
+   }
   },
   "1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---": {
    "tracker": {
@@ -9279,6 +9302,11 @@
      "date": "3 December 2026",
      "identical": true
     }
+   },
+   "off_448": {
+    "claim": "halts",
+    "basis": "busycoq pull request 162, merged into the BB6 branch",
+    "pr": 162
    }
   },
   "1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD": {
@@ -9823,6 +9851,10 @@
      ],
      "coqchk_note": "coqchk not run"
     }
+   },
+   "off_448": {
+    "claim": "nonhalting",
+    "basis": "proved by busycoq's maintainer on the BB6 branch (verify/FIBv8.v, commit 9400a31)"
    }
   },
   "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA": {
@@ -11491,6 +11523,10 @@
      "axioms": [],
      "coqchk_note": "coqchk not run"
     }
+   },
+   "off_448": {
+    "claim": "nonhalting",
+    "basis": "proved by busycoq's maintainer on the BB6 branch (verify/SOC5255Group.v, commit 4414527)"
    }
   },
   "1RB0RA_1RC0RD_1RD0LC_1LE1RA_---1LF_1RB0LC": {
@@ -11963,6 +11999,10 @@
      "axioms": [],
      "coqchk_note": "coqchk not run"
     }
+   },
+   "off_448": {
+    "claim": "nonhalting",
+    "basis": "proved by busycoq's maintainer on the BB6 branch (verify/SOC5255Group.v, commit 4414527)"
    }
   },
   "1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE": {
@@ -15197,6 +15237,10 @@
      "axioms": [],
      "coqchk_note": "coqchk not run"
     }
+   },
+   "off_448": {
+    "claim": "nonhalting",
+    "basis": "proved by busycoq's maintainer on the BB6 branch (verify/SOC5255Group.v, commit 4414527)"
    }
   },
   "1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---": {
@@ -16018,7 +16062,12 @@
      "claim": "nonhalting",
      "file": "verify/BlockWords.v"
     }
-   ]
+   ],
+   "off_448": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 161, merged into the BB6 branch",
+    "pr": 161
+   }
   },
   "1RB0RF_1LC1RA_0RD0LC_1LB1RE_---0RA_1RC1RA": {
    "prs": [
@@ -16433,6 +16482,10 @@
      "axioms": [],
      "coqchk_note": "coqchk not run"
     }
+   },
+   "off_448": {
+    "claim": "nonhalting",
+    "basis": "proved by busycoq's maintainer on the BB6 branch (verify/SOC5255Group.v, commit 4414527)"
    }
   },
   "1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---": {
@@ -16557,6 +16610,11 @@
     ],
     "native": false,
     "same": "the one compiled here, less one space at the end of a line"
+   },
+   "off_448": {
+    "claim": "halts",
+    "basis": "busycoq pull request 165, merged into the BB6 branch",
+    "pr": 165
    }
   },
   "1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB": {
@@ -17059,6 +17117,21 @@
        "Quot.sound"
       ]
      }
+    }
+   },
+   "listed_as": {
+    "name": "1RB---_1RC---_1RD1LC_1LE1RF_1LC0LE_1RA0RD",
+    "files": [
+     "verify/Eqv_WordPairs.v"
+    ],
+    "theorem": "TM93.eqv and TM94.eqv",
+    "since": "33eb6d9",
+    "compiled": {
+     "coq": "8.20.1",
+     "head": "7cd61ed",
+     "date": "29 December 2026",
+     "seconds": 272,
+     "axioms": []
     }
    }
   },
@@ -19181,7 +19254,27 @@
       "note": "Built from the author's repository bb6-106785 (commit 17d9516), whose 28 proof files are identical to those of the pull request. Coq's native compiler was used; coqchk was not run."
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "fee5670",
+    "head": "ecd5240",
+    "date": "2026-12-29",
+    "claim": "nonhalting",
+    "pr": 169,
+    "files": [
+     "verify/BB6Stream.v",
+     "verify/BB6StreamEngine.v"
+    ],
+    "revised": true,
+    "native": true,
+    "note": "The maintainer merged pull request 169 (BGGBacioiuC) and shortened it in d2c0969: seven trace files instead of 26."
+   },
+   "off_448": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 169, merged into the BB6 branch",
+    "pr": 169
+   }
   },
   "1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB": {
    "tracker": {
@@ -21136,7 +21229,12 @@
       "note": "Coq's native compiler was used, and coqchk was run only on the file with the 50-visit return."
      }
     }
-   ]
+   ],
+   "off_448": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 167, merged into the BB6 branch",
+    "pr": 167
+   }
   },
   "1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA": {
    "tracker": {
@@ -21866,7 +21964,12 @@
       "note": "Coq's native compiler was used, and coqchk was run only on the file with the 50-visit return."
      }
     }
-   ]
+   ],
+   "off_448": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 167, merged into the BB6 branch",
+    "pr": 167
+   }
   },
   "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC": {
    "tracker": {
@@ -24379,7 +24482,12 @@
      "claim": "nonhalting",
      "file": "verify/SuffixReturn.v"
     }
-   ]
+   ],
+   "off_448": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 166, merged into the BB6 branch",
+    "pr": 166
+   }
   },
   "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF": {
    "tracker": {
@@ -25992,5 +26100,15 @@
   "received": "26 December 2026",
   "bb6_head": "28c2687",
   "note": "bbchallenge's list of BB(6) holdouts after the busycoq pull requests accepted up to #160, 465 machines, a strict subset of the 515. 'off_465' on a machine: on the 515 list but not on the 465 one, same fields as 'off_515'. Of the 50, 42 have a proof in busycoq's BB6 branch and 8 are duplicates: BB6 proves each halts exactly when a machine still on the list does. The two marks never stand on one machine."
+ },
+ "upstream_list_448": {
+  "file": "holdouts/BB6_holdouts_448.txt",
+  "count": 448,
+  "previous": 465,
+  "removed": 17,
+  "received": "29 December 2026",
+  "bb6_head": "ecd5240",
+  "source": "verify/BB6Holdouts.v",
+  "note": "The list busycoq's maintainer now keeps in the BB6 branch (verify/BB6Holdouts.v). Rocq reduces BB(6) to it: deciding every machine in the 448 listed subtrees decides every six-state, two-symbol machine; a subtree is the listed machine and every machine obtained by filling some of its undefined transitions. 'off_448' on a machine: on the 465 list but not on this one, same fields as 'off_465'; all 17 have a proof on the BB6 branch. One more machine changed its name: 'listed_as' gives the name on the list and the theorems that connect the two."
  }
 }

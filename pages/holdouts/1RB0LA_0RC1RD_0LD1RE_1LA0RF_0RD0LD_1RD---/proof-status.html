@@ -97,6 +97,10 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
+      <div class="card report">
+        <h3>Resolved upstream: it never halts</h3>
+        <p>bbchallenge's newer list of 448 BB(6) holdouts (received 29 December 2026) no longer includes this machine: proved by busycoq&#x27;s maintainer on the BB6 branch (verify/FIBv8Next.v, commit 9400a31). That agrees with the verdict on this page.</p>
+      </div>
       <div class="card proof">
         <h3>Proved upstream in busycoq, compiled here: it never halts</h3>
         <p>busycoq's maintainer proved in Rocq that this machine never halts, in <code>verify/FIBv8Next.v</code> on the BB6 branch (<a href="https://github.com/ccz181078/busycoq/commit/9400a31">commit <code>9400a31</code></a>, 2026-12-28). We compiled it at that commit with Coq 8.20.1 on 2026-12-28: the theorem <code>FIBv8Next.TM32.nonhalt : ~ halts tm c0</code> is stated on busycoq's own definitions, and it rests only on PrimInt63/Uint63 (machine integers). Added by busycoq&#x27;s maintainer in commit 9400a31 (&quot;Prove nonhalting of fractal bouncers 27 and 32&quot;). The proof turns the run into rows of numbers and bounds each row by inequalities; the certificates for these inequalities are computed and checked inside Coq. It builds on the proof of 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---, the same table started in another state, from the same commit. Coq's native compiler was off here, so its <code>native_cast_no_check</code> step was evaluated by the kernel's bytecode machine.</p>
