@@ -2044,6 +2044,18 @@
       ]
      }
     }
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "3eb5fa5",
+    "head": "88c1f48",
+    "date": "2026-12-28",
+    "claim": "halts",
+    "pr": 164,
+    "files": [
+     "verify/M_1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RBHHH.v"
+    ],
+    "native": false
    }
   },
   "1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---": {
@@ -16393,6 +16405,19 @@
       ]
      }
     }
+   },
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "3743768",
+    "head": "88c1f48",
+    "date": "2026-12-28",
+    "claim": "halts",
+    "pr": 165,
+    "files": [
+     "verify/M_1RB0RF_1RC1RE_0LDHHH_1LE1LD_1RF0RF_0RA0LB.v"
+    ],
+    "native": false,
+    "same": "the one compiled here, less one space at the end of a line"
    }
   },
   "1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB": {

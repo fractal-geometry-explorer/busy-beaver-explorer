@@ -3195,8 +3195,8 @@
    "tech": "H",
    "basis": "default",
    "up": {
-    "merged": "",
-    "pr": null,
+    "merged": "2026-12-28",
+    "pr": 164,
     "off_list": false
    }
   },
@@ -3252,8 +3252,8 @@
    "tech": "H",
    "basis": "default",
    "up": {
-    "merged": "",
-    "pr": null,
+    "merged": "2026-12-28",
+    "pr": 165,
     "off_list": false
    }
   },

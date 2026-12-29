@@ -83,18 +83,22 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---</p>
     <p class="stand here"><b>Decided: it halts</b><span>Proved in this repository, checked by Lean. The ledger below says what each part rests on.</span></p>
     <p>This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 25 December 2026 it was settled here: it halts when started on a blank tape. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 28 December 2026.</p>
+    <p class="asof">Status as of 29 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>It halts</b> (Lean theorem, 25 December 2026: kernel-checked lemmas plus 114 statements evaluated by compiled Lean code). The halting step is number 47,162,564,222,853,064,997, about 4.72&middot;10<sup>19</sup> (exact count by a program, not part of the Lean proof). The head reads the fatal 1 more than 5.36 billion cells to the left of the start. The reason such a long run can be followed: whenever the head enters a cell from the right, it comes back to the right in a state fixed in advance. So the cells form a one-way line of small devices, each turning the word of head visits it receives into the word it passes on, and long stretches of blank tape can be treated as single devices.</p>
-      <p>The halt is also proved in Coq, on busycoq's definitions and with no axioms (25 December 2026; <a href="https://github.com/ccz181078/busycoq/pull/164">busycoq pull request 164</a>, opened 28 December, not merged). That proof is checked by Coq's kernel, so it does not trust a compiler, and it follows the run in a different way: the words are kept as runs, and whole stretches of cells are jumped over.</p>
+      <p>The halt is also proved in Coq, on busycoq's definitions and with no axioms (25 December 2026; <a href="https://github.com/ccz181078/busycoq/pull/164">busycoq pull request 164</a>, merged 28 December). That proof is checked by Coq's kernel, so it does not trust a compiler, and it follows the run in a different way: the words are kept as runs, and whole stretches of cells are jumped over.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
+      <div class="card report">
+        <h3>Merged upstream: it halts</h3>
+        <p>The Coq proof from this repository was submitted as <a href="https://github.com/ccz181078/busycoq/pull/164">busycoq pull request 164</a>. busycoq's maintainer merged it into the BB6 branch on 2026-12-28 (commit <code>3eb5fa5</code>), and the merged file is identical to the one compiled here. </p>
+      </div>
       <div class="card proof">
         <h3>A segmented reduction in DeepMind's Lean, compiled here (does not decide halting)</h3>
         <p><a href="https://github.com/google-deepmind/cryptids/blob/122c1fc/BusyBeaver/BB6/Accelerations/SegmentedReduction/M_1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RBHHH.lean">M_1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RBHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/71">google-deepmind/cryptids pull request 71</a> (Tom Zahavy, commit <code>122c1fc</code>, 5 December 2026; merged into their main branch on 6 December 2026, merge commit <code>62b0bcc</code>) proves <code>IsSegmentedCryptid target</code>: from blank tape the run enters a closed family of configurations in which each half of the tape is split into at most three regions of fixed kinds (a list of words, a unary counter, a short fixed word); at least one half follows a strict pattern, the other may hold an arbitrary binary word, and every configuration in the family reaches another one or halts. This turns the question into one about that system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 6 December 2026 at their commit <code>6718bbb</code>: the theorem <code>BusyBeaver.M_1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RBHHH.is_segmented_cryptid</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. The file merged into their main branch is identical to the one built here, and it builds again at their main commit <code>43a2f74</code> (Lean v4.35.0-rc4, 7 December 2026). </p>
@@ -117,8 +121,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-kernel">kernel</span> Proved in Lean, kernel-checked</h3>
     <div class="cards">
       <div class="card">
-        <h3>The machine halts: a second proof, in Coq (busycoq pull request 164, not merged)</h3>
-        <p><code>halt : halts tm0 c0</code> on the definitions of busycoq's BB6 branch; <code>Print Assumptions halt</code> reports no axioms. One file of 474 lines, no certificate data. The machine is mirrored, so that the long side of the tape is on the right. The start sends a word of 2156 visits, and Coq passes it through the cells as runs of <code>DD</code> and of rotations of <code>CACE</code>, a few hundred items at a time. When the shape of the word recurs, its run lengths have changed linearly, and one symbolic pass over the period, checked for every number of repeats, allows a jump. 133 such jumps, with single cells in between, carry the word across 6,429,619,609 blank cells, and at the next cell the machine halts. The run is evaluated inside Coq's kernel by <code>vm_compute</code>: about 3 minutes with Coq 8.20.1. The halting step is not counted there.</p>
+        <h3>The machine halts: a second proof, in Coq (busycoq pull request 164, merged)</h3>
+        <p><code>halt : halts tm0 c0</code> on the definitions of busycoq's BB6 branch; <code>Print Assumptions halt</code> reports no axioms. One file of 474 lines, no certificate data. The machine is mirrored, so that the long side of the tape is on the right. The start sends a word of 2156 visits, and Coq passes it through the cells as runs of <code>DD</code> and of rotations of <code>CACE</code>, a few hundred items at a time. When the shape of the word recurs, its run lengths have changed linearly, and one symbolic pass over the period, checked for every number of repeats, allows a jump. 133 such jumps, with single cells in between, carry the word across 6,429,619,609 blank cells, and at the next cell the machine halts. The run is evaluated inside Coq's kernel by <code>vm_compute</code>: about 3 minutes with Coq 8.20.1. The halting step is not counted there. The merged file was compiled again on the BB6 branch at <code>88c1f48</code> on 29 December 2026, with the same result.</p>
         <p class="where"><code>verify/M_1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RBHHH.v</code>, <a href="https://github.com/ccz181078/busycoq/pull/164">busycoq pull request 164</a></p>
       </div>
       <div class="card">

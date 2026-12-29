@@ -384,7 +384,7 @@ def merged_text(g):
     """How a merged pull request reached busycoq's BB6 branch, for the "elsewhere" box."""
     t = f"busycoq's maintainer merged it into the BB6 branch on {g['date']} "
     if not g.get("revised"):
-        return t + f"(commit <code>{g['commit']}</code>), and the merged file is identical to the one compiled here. "
+        return t + f"(commit <code>{g['commit']}</code>), and the merged file is {g.get('same', 'identical to the one compiled here')}. "
     t += f"(merge commit <code>{g['commit']}</code>)"
     files = ", ".join(f"<code>{html.escape(f)}</code>" for f in g.get("files", []))
     return (t + " after rewriting the proof; it now lives in " + files + " on the BB6 branch (head "

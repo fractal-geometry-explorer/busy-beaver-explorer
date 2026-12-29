@@ -64,7 +64,7 @@ word is `DD111D1` (cells `0 0 11 11 11 0 11`) and the next token is `a`: A reads
 calculation is sound, and `lean/Halts.lean` runs it on 2^27 letters: `halts : HaltsFromBlank`. The run uses `native_decide` and three
 bit identities use `bv_decide`, so the theorem rests on Lean's compiler as well as on its kernel.
 
-**The proof in Coq** (busycoq pull request 165, https://github.com/ccz181078/busycoq/pull/165, opened 28 December 2026, not merged):
+**The proof in Coq** (busycoq pull request 165, https://github.com/ccz181078/busycoq/pull/165, merged 28 December 2026 as `3743768`):
 `verify/M_1RB0RF_1RC1RE_0LDHHH_1LE1LD_1RF0RF_0RA0LB.v`, 860 lines, `halt : halts tm c0`. The same algebra, on 2^26 letters, without the table
 of short words, evaluated by Coq's kernel (`vm_compute`, about 4 minutes in Coq 8.20.1). It assumes the primitive 63-bit integers and functional
 extensionality. `TM42.eqv` in busycoq's `Eqv_Misc.v` then gives the halt of `1RB1RD_0LC---_1LD1LC_1RE0RE_0RF0LA_1RA0RE`.
@@ -97,7 +97,7 @@ A Coq proof without axioms: replace functional extensionality by letter-by-lette
 
 ## Status
 
-Halts: `halts`, `lean/Halts.lean`; also `halt` in busycoq pull request 165 (Coq, not merged). Earlier bounds: Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10,000 steps by
+Halts: `halts`, `lean/Halts.lean`; also `halt` in busycoq pull request 165 (Coq, merged). Earlier bounds: Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10,000 steps by
 the kernel, in 10,000,000 by `native_decide`; `lean/Rules.lean`: the sweep rules, kernel only. C (`tools/c/triage.c`): no halt in 1,000,000,000 steps.
 
 ## First look

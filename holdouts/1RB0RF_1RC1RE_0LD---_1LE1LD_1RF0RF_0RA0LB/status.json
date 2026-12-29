@@ -10,10 +10,10 @@
  "intro": [
   "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 25 December 2026 it was settled here: it halts when started on a blank tape. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 28 December 2026.",
+ "asof": "Status as of 29 December 2026.",
  "verdict": [
   "<b>It halts</b> (Lean theorem, 25 December 2026: kernel-checked lemmas plus one long calculation and three bit identities evaluated by compiled Lean code). The left half of the tape is a block of ones that only grows, so the right half receives the same kind of visit again and again. Each pair of cells there turns the visits it receives into the visits it passes on by a running parity, which is linear arithmetic modulo 2. So the visits received 80 million levels deep can be computed in seconds, and there the machine reads the fatal 1.",
-  "The halt is also proved in Coq, on busycoq's definitions (25 December 2026; <a href=\"https://github.com/ccz181078/busycoq/pull/165\">busycoq pull request 165</a>, opened 28 December, not merged). Coq's kernel does the calculation itself, so no compiler is trusted; the proof assumes Coq's built-in 63-bit integers and functional extensionality. By an equivalence already in busycoq, <code>1RB1RD_0LC---_1LD1LC_1RE0RE_0RF0LA_1RA0RE</code> halts too.",
+  "The halt is also proved in Coq, on busycoq's definitions (25 December 2026; <a href=\"https://github.com/ccz181078/busycoq/pull/165\">busycoq pull request 165</a>, merged 28 December). Coq's kernel does the calculation itself, so no compiler is trusted; the proof assumes Coq's built-in 63-bit integers and functional extensionality. By an equivalence already in busycoq, <code>1RB1RD_0LC---_1LD1LC_1RE0RE_0RF0LA_1RA0RE</code> halts too.",
   "The halting step is number 29,551,751,003,255,464, about 2.96&middot;10<sup>16</sup> (exact count by a program, not part of the Lean proof). The head reads the fatal 1 more than 111 million cells to the right of the start."
  ],
  "claims": [
@@ -25,8 +25,8 @@
   },
   {
    "level": "kernel",
-   "title": "The machine halts: a second proof, in Coq (busycoq pull request 165, not merged)",
-   "text": "<code>halt : halts tm c0</code> on the definitions of busycoq's BB6 branch, in one file of 860 lines with no certificate data. The same linear arithmetic as the Lean proof, with two differences: there is no table of the 713 short words, whose visits are run directly, and up to 63 letters at a time are followed in one machine word. That is doubled 20 times, up to 2<sup>26</sup> letters. The run is evaluated inside Coq's kernel by <code>vm_compute</code>: about 4 minutes with Coq 8.20.1. Nothing is admitted, but <code>Print Assumptions halt</code> lists Coq's primitive 63-bit integers with their specifications, and functional extensionality. The halting step is not counted there.",
+   "title": "The machine halts: a second proof, in Coq (busycoq pull request 165, merged)",
+   "text": "<code>halt : halts tm c0</code> on the definitions of busycoq's BB6 branch, in one file of 860 lines with no certificate data. The same linear arithmetic as the Lean proof, with two differences: there is no table of the 713 short words, whose visits are run directly, and up to 63 letters at a time are followed in one machine word. That is doubled 20 times, up to 2<sup>26</sup> letters. The run is evaluated inside Coq's kernel by <code>vm_compute</code>: about 4 minutes with Coq 8.20.1. Nothing is admitted, but <code>Print Assumptions halt</code> lists Coq's primitive 63-bit integers with their specifications, and functional extensionality. The halting step is not counted there. The merged file was compiled again on the BB6 branch at <code>88c1f48</code> on 29 December 2026, with the same assumptions.",
    "where": "<code>verify/M_1RB0RF_1RC1RE_0LDHHH_1LE1LD_1RF0RF_0RA0LB.v</code>, <a href=\"https://github.com/ccz181078/busycoq/pull/165\">busycoq pull request 165</a>"
   },
   {
@@ -238,7 +238,7 @@
     "heading": "The same halt, checked in Coq",
     "html": [
      "<p>The Lean proof trusts Lean's compiler for its long calculation. A second proof, in Coq, lets the proof checker's kernel do the calculation itself, in about 4 minutes.</p><p>The method is the same linear arithmetic. The word V that arrives at some depth and an older word W are tied by one equation, x<sup>d</sup> (1+x)<sup>m</sup> V = W + C, where C is a known polynomial. The proof goes down in small stretches: up to 63 letters, one machine word, are followed cell by cell. Then two stretches are joined into one of twice the length by multiplying, and that is repeated 20 times.</p><p>The few cells next to the blank tape are simply run each time, so the file needs no table of the 713 short words that occur there.</p>",
-     "<p>The file is <a href=\"https://github.com/ccz181078/busycoq/pull/165\">busycoq pull request 165</a>, opened on 28 December 2026 and not merged yet. Two things are assumed: Coq's built-in 63-bit integers, and that two infinite words with the same letters are equal (functional extensionality). busycoq already had a proof that <code>1RB1RD_0LC---_1LD1LC_1RE0RE_0RF0LA_1RA0RE</code> halts exactly when this machine does, so that one halts as well.</p>"
+     "<p>The file is <a href=\"https://github.com/ccz181078/busycoq/pull/165\">busycoq pull request 165</a>, merged into busycoq's BB6 branch on 28 December 2026 (commit <code>3743768</code>). Two things are assumed: Coq's built-in 63-bit integers, and that two infinite words with the same letters are equal (functional extensionality). busycoq already had a proof that <code>1RB1RD_0LC---_1LD1LC_1RE0RE_0RF0LA_1RA0RE</code> halts exactly when this machine does, so that one halts as well.</p>"
     ]
    },
    {
@@ -279,7 +279,7 @@
    }
   ]
  },
- "summary": "The left half of the tape is a block of ones that only grows; on the right each pair of cells passes on a running parity of the head's visits, so the run is linear arithmetic modulo 2 and can be followed 80 million levels deep. There it halts: proved on 25 Dec 2026 in Lean (kernel-checked lemmas, one long evaluation by compiled Lean code) and in Coq (evaluated by its kernel; busycoq pull request 165, not merged). The halting step is 29,551,751,003,255,464.",
+ "summary": "The left half of the tape is a block of ones that only grows; on the right each pair of cells passes on a running parity of the head's visits, so the run is linear arithmetic modulo 2 and can be followed 80 million levels deep. There it halts: proved on 25 Dec 2026 in Lean (kernel-checked lemmas, one long evaluation by compiled Lean code) and in Coq (evaluated by its kernel; busycoq pull request 165, merged). The halting step is 29,551,751,003,255,464.",
  "family": "Unary counter beside a linear (parity) right side",
  "decision": "halts",
  "sections": [
