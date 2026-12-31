@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-31",
+ "prs": [],
+ "kind": "structure",
+ "title": "Base-3 counter family: lists that start large do not halt in tests, but no finite set of fronts closes",
+ "text": "Three open machines share one table, and their rounds can be read as a list of counts. In 222,303 random lists whose counts are all at least 5 and that only just keep the known ties, no halt was found. The real runs start with fewer than 100 different patterns of small counts. A proof from finitely many such patterns and the ties alone looks out of reach: for huge counts the ties allow runs of equal counts of any length. All three stay open.",
+ "rests": "computer tests in C++ and Python, not a proof",
+ "machines": [
+  "1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---",
+  "1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---",
+  "1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB"
+ ]
+}

@@ -795,6 +795,45 @@ why (1 D)(2 D)(4 R)(4 F) never stands right behind a small front, not only a lon
 g++ -O2 -fopenmp -o ties holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/ties.cpp && ./ties large 3000000 1000 && ./ties small 0 12 5 2 && ./ties small 3 14 6 1 && ./ties windows 60 4 8 8 1 && ./ties windows 60 5 8 8 3
 ```
 
+## Lists that start large, and why a finite set of fronts is not enough (31 December 2026)
+
+This continues the tenth pass: lists of blocks (h,E), with the tie h' >= w h - t behind each block. All of it is testing, nothing here is
+proved, and the three machines stay open. The *front* of a list is everything up to its last count below K.
+
+**Lists whose counts are all at least 5 were never seen to halt.** [`c/liststarts.cpp`](c/liststarts.cpp) `start` makes lists that only just keep the ties,
+with every count at least M, and follows them for 80 steps (120 for M = 1,000):
+
+| M | blocks | lists | halts |
+|---|---|---|---|
+| 5 | up to 14 | 86,691 | 0 |
+| 20 | up to 14 | 54,062 | 0 |
+| 100 | up to 14 | 56,367 | 0 |
+| 1,000 | up to 27 | 25,183 | 0 |
+
+So the halting lists of the tenth pass need a small count from the beginning. A proof could start from this set, but it has to follow the lists while their front counts run down.
+
+**The three real runs show few fronts.** With K = 5, the first 5.4 to 5.9 million steps of the list show 97, 88 and 85 different fronts (`fronts`; starts D, A, B). The last new one
+appears in the first four fifths of the run, and no front has more than 3 blocks.
+
+**The ties alone do not keep the front short.** When all counts are huge, only their sizes matter: a count that passes k digits is divided by 3^k. [`py/limitlists.py`](py/limitlists.py) follows this limit with every remainder
+allowed.
+
+- No halt is possible right behind a huge count, at any of the 228 states of up to 14 cells (`halts 14`).
+- If T is the last count, in front of it there can be a run of counts of size T/3, and one step can make that run one block longer: 500 blocks after 500 steps, with no end (`runs 15`). So nothing in the sizes and ties
+  bounds the number of blocks of one size. In the real runs the base-3 digits of the counts keep such runs short.
+
+**No single constant ties a count to all later ones.** Between blocks two or more apart, `pairs` looks for the least c with h_j >= W (h_i - c) - t, W the product of the weights in between. The neighbour ties settle at once at the
+values of the tenth pass. The largest c, for R before R, is 9 for lists of up to 7 blocks, 46 for 22 and 62 for 42 (still rising there): each R in a row may lose 3, so a long run may fall from a large count to a small one.
+
+*What this rules out.* A closed set made only of finitely many fronts and the neighbour ties, or of one constant for all distances, looks out of reach, because runs of any length have to be allowed.
+A proof needs either a rule for falling runs of any length, or the digits of the counts.
+
+```sh
+g++ -O2 -fopenmp -o liststarts holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/liststarts.cpp
+./liststarts start 5 12 80 25 1; ./liststarts start 1000 25 120 25 2; ./liststarts fronts 1 5 25; ./liststarts pairs 20 25 1     # 25 seconds each
+python3 holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/limitlists.py halts 14     # then: runs 15
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html`](../../pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html)

@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its tape is a long alternating stretch <code>(10)^n</code> holding a single marker 0, followed by a short, changing tail at the right end that behaves like a counter in base 3. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 27 December 2026.",
+ "asof": "Status as of 31 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves no halt in the first 10<sup>9</sup> steps by the kernel alone and in the first 10<sup>21</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 2 cells) finds no halt in the first 10<sup>15</sup> steps."
  ],
@@ -225,6 +225,12 @@
    "title": "Ties between neighbouring counts",
    "text": "In the streams of counts, a count h behind R is followed by at least h &minus; 3, behind D by at least 3h &minus; 3 and behind F by at least 3h + 1, apart from the first pair and from counts below 8. For counts of 1,000 and more these ties carried over in 3 million random lists. With small counts they can fail to protect: 2 of 255,879 short lists that keep the ties halt. Allowing only patterns of small counts seen before still let one halting list through, and an exhaustive check did not close. Not a proof.",
    "where": "<code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/ties.cpp</code> (<code>large</code>, <code>small</code>, <code>windows</code>); README, &ldquo;Ties between neighbouring counts&rdquo;"
+  },
+  {
+   "level": "heuristic",
+   "title": "Lists that start large",
+   "text": "Of 222,303 random lists that only just keep the ties and have every count at least 5, none halts within 80 steps. The three real runs show fewer than 100 different fronts of counts below 5. But when all counts are huge the ties allow runs of equal counts of any length, so a proof cannot rest on finitely many fronts and the ties alone.",
+   "where": "<code>c/liststarts.cpp</code>, <code>py/limitlists.py</code>"
   },
   {
    "level": "trusted",
