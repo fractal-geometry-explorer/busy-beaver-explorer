@@ -493,12 +493,30 @@ the counts, or a property of the real words that keeps such streams and such row
 **Later tapes.** The same search from V8 (30 runs; two runs of 15 minutes, 883,012 sequences of 12 or 16 strings) brings the
 damage from 16 to 6 runs from the right end, from V10 (53 runs; 173,551 sequences of 20) to 46 after 20 rebuilds.
 No halt was found from either, also not in 1.5 million further strings tried at the end of the best sequences from V8 (closest: 5 runs).
-Whether every later tape can be led to a halt is open.
+(Answered for V4 to V19 on 31 December: all can be led to a halt, see "Three short strings lead later tapes to a halt".)
 
 **Why the machine still looks safe.** In the real old part after epoch 38 the share of places a dangerous stream passes
 after more than n runs falls by a factor of about 0.79 per run (0.35 at n = 10, 0.0029 at n = 30). The old part at
 epoch 52 has about 2.5 million runs. If the real words go on behaving like this, a crossing in one rebuild has a chance of the order
 of 10^-262,000. This is an estimate, not a proof.
+
+## Three short strings lead later tapes to a halt (31 December 2026)
+
+`py/lead.py` (commands `tapes`, `random`, `length`). Exact computation with the epoch map, not a kernel proof.
+
+**The recipe.** Give the counter the string 1 at every rebuild. The old word drains at the right end and only runs of 5
+are left before the last run 6. Then give 11 once, then 1 again until the string 1110110101 gives a halt. It leaves
+`1 1 5 11 5 5 .. 5`, whose stream DFDB(D) crosses the row of 5s, and what the 11 left has by then reached the end as `3 3 5 6`.
+
+**Where it works.** From each of the machine's own V4 to V19 (7 to 629 runs; from V19 after 512 + 1 + 1,020 rebuilds), and also V2 and V3.
+The last tapes from V2, V3 and V4 halt in a plain simulation (`c/plain.cpp`) after 1,719, 388,939 and 24,860,597 steps. Of 150 random words
+139 halt this way, 10 halt earlier, and in one the mark was lost. So waiting for a later tape does not help: a proof that allows every string at every
+rebuild fails from each of these tapes, whatever the length of the old part. The machine itself has other strings.
+
+**What this does not cover.** The strings of the recipe are far shorter than the real ones. With strings of exactly the length the
+count asks for, random choices from V3 to V6 gave no halt (about 200,000 last strings), though from V3 and V4 the damage came within one run of the end.
+That is weak evidence, since the choices were random patterns. Fills such as 101 or 1011 of the true length still leave rows of more than 100 runs of 5,
+so the length alone may not protect either.
 
 ## The round rule is a theorem, and no halt in 10^144000 steps (27 December 2026)
 
@@ -658,6 +676,7 @@ change of W is known only by simulation, which costs as many steps as the overfl
 | `py/crossing.py` | how far dangerous streams get: on the real words (`real`), sent by an attacker (`attack`), made by counter strings (`strings`) |
 | `py/shield.py` | counter strings that lead from V6 to a halt (`v6`), an endless family of halting tapes (`family`), the search (`search`) |
 | `c/plain.cpp` | plain simulation from a tape `0 V` |
+| `py/lead.py` | three short counter strings that lead V2 to V19 to a halt (`tapes`, `random`), and the search with strings of the true length (`length`) |
 | `py/new_cut.py` | the cut `0 V` of an epoch, checked against plain simulation |
 | `c/epoch.cpp` | the epoch map in C++ with GMP, resumable (the calculator behind the longest run) |
 | `py/overflows.py` | the overflow events as (z, W), the changes of W between them, the re-runs with other z |
@@ -694,6 +713,7 @@ python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/crossing.py string
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/crossing.py attack
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/shield.py family
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/shield.py v6
+python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/lead.py tapes 2 14
 g++ -O2 -o epoch holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/c/epoch.cpp -lgmp && mkdir -p ck && ./epoch 42 ck
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/rebuild.py randleft 100 10
 ```

@@ -11,7 +11,7 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "Its run is a counter of the Fibonacci kind on the left, whose overflows come at times growing by the golden ratio, and a word of binary digits on the right that the counter's carries rewrite; at rare restructures the word is rebuilt longer. Lean proves that a halt can only happen at the right edge."
  ],
- "asof": "Status as of 27 December 2026.",
+ "asof": "Status as of 31 December 2026.",
  "verdict": [
   "<b>The question is open, and a halt is now out of reach of any direct run.</b> The visits to the right end, the only places where it could halt, are decided for the next 9,172 by the word already on the tape, and none of them halts (not a proof: it rests on a model of the right end checked against the deep run). Lean proves that runs of 5 count in binary and that a word of fives of any length under the top passes its two visits without a halt (kernel), the rule that takes the machine from one rebuild to the next, for every tape it applies to, and with it no halt in the first 10<sup>144000</sup> steps (43 rebuilds, <code>native_decide</code>), and that a halt can only happen at the right edge (kernel); the C simulator finds no halt in the first 10<sup>11</sup> steps, an exact accelerated simulator none in 1.63&middot;10<sup>4920</sup>, and an exact epoch-by-epoch calculator none in 52 rebuild epochs (19 past 3.6&middot;10<sup>4095</sup>).",
   "<b>What it does.</b> At each overflow of its counter the tape is <code>C&gt;0 (1 0)^z W</code>; z grows by one per overflow and the step counts grow by a factor tending to the golden ratio. Eleven times in 10<sup>11</sup> steps the word W is rebuilt (a restructure), the last at step 75,515,153,373.",
@@ -244,13 +244,13 @@
   {
    "level": "trusted",
    "title": "One dangerous pattern can cross a clean part of any length",
-   "text": "For every k the tapes with runs 1 1 5 11, k runs of 5, then 7 6 (or 3 3 5 6) halt: a run of 5 passes the pattern DFDB(D) on unchanged. Exact computation, plain simulation for k up to 9. And from the machine's own sixth tape eight chosen counter strings lead to such a tape, which halts after 50,912,981,177 steps of plain simulation. The machine had other strings there. So no proof can allow every counter string from there, and the length of the clean part is no argument.",
-   "where": "<code>py/shield.py</code>, <code>c/plain.cpp</code>"
+   "text": "For every k the tapes with runs 1 1 5 11, k runs of 5, then 7 6 (or 3 3 5 6) halt: a run of 5 passes the pattern DFDB(D) on unchanged. Exact computation, plain simulation for k up to 9. And from the machine's own sixth tape eight chosen counter strings lead to such a tape, which halts after 50,912,981,177 steps of plain simulation. The machine had other strings there. Three short strings (1 again and again, 11 once, 1110110101 last) do the same from every tape from the second to the nineteenth. So no proof can allow every counter string from any of these, and the length of the clean part is no argument.",
+   "where": "<code>py/shield.py</code>, <code>py/lead.py</code>, <code>c/plain.cpp</code>"
   },
   {
    "level": "open",
    "title": "The restructures, and the question itself",
-   "text": "Not known, and enough (with the closed set for the clean part) for a proof that it never halts: that the bad arrival patterns new material can send out never cross the clean part of the word. It cannot hold for every counter string: from the fourth and from the sixth tape some strings lead to a halt. So a proof has to use the strings the counter really has. None of this beyond runs of 5 is in Lean.",
+   "text": "Not known, and enough (with the closed set for the clean part) for a proof that it never halts: that the bad arrival patterns new material can send out never cross the clean part of the word. It cannot hold for every counter string: from each of the tapes 2 to 19 some strings lead to a halt. So a proof has to use the strings the counter really has. None of this beyond runs of 5 is in Lean.",
    "where": ""
   }
  ],

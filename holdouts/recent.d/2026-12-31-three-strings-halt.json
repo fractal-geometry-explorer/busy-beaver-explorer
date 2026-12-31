@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-31",
+ "prs": [],
+ "kind": "structure",
+ "title": "Three short counter strings lead 18 tapes of a holdout to a halt",
+ "text": "This machine looks as if it never halts, and one hope was a proof that works whatever its left counter holds, at least from some later tape on. That fails from every one of its tapes 2 to 19: writing 1 again and again, 11 once and 1110110101 at the end leads each of them to a halt. The machine itself has other, much longer strings there, so it stays open.",
+ "rests": "exact computation in Python; the three smallest halting tapes also run by plain simulation",
+ "machines": [
+  "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC"
+ ]
+}
