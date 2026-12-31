@@ -21,6 +21,8 @@
      - the longest run of rounds with k even, the widest bottom rewrite, the smallest marker/round.
 
    usage: fq L X ROUNDS [EVERY] [CHECK]
+     RUNS=n in the environment: print every run of at least n rounds with k even, whether all of it after the first 20 rounds has
+       k = 0, and whether m = div2 X was -7 modulo 2^32 during the run (py/evenruns.py says why)
      EVERY: progress line on stderr every EVERY rounds (0: none)
      CHECK=1: print "t L X mod (2^61-1)" every round, for comparison with py/F25.py
      CHECK=2: print "L t ones low64" every round (low64: the 64 lowest bits of X), for
@@ -90,7 +92,11 @@ static long v2from(long start, long *pos){ /* zeros from start to next set bit; 
 static const u64 MP=(1ULL<<61)-1;
 static u64 xmod(void){ unsigned __int128 r=0; for(long i=hi-1;i>=lo;i--){ r=(r*2+qget(i))%MP; } return (u64)r; }
 
+static long rh[40]; static long rlong=0, rseven=0;
+static void endrun(long len, long t, int seven, int zeros, long RUNS){ int j=0; while((2L<<j)<=len) j++; if(len) rh[j]++;
+  if(RUNS && len>=RUNS){ rlong++; rseven+=seven; printf("even run of %ld rounds, ending at round %ld%s%s\n",len,t-1,zeros?", k = 0 from its 21st round to the last but one":"",seven?", through -7":""); } }
 int main(int argc,char**argv){
+  long RUNS = getenv("RUNS")?atol(getenv("RUNS")):0; int seven=0, zeros=1; long lastk=0;
   long L=atol(argv[1]); unsigned long long X0=strtoull(argv[2],0,10); long N=atol(argv[3]);
   long EVERY = argc>4?atol(argv[4]):100000; int CHECK = argc>5?atoi(argv[5]):0;
   QW=1<<16; Q=calloc(QW,8); lo=64; hi=lo; cnt[0]=cnt[1]=0; ones=0;
@@ -145,7 +151,8 @@ int main(int argc,char**argv){
         if(t>=10){ if(lastext>maxext) maxext=lastext; front = front-pr>lastext? front-pr : lastext; if(front>maxfront) maxfront=front; }
         { long nt=hi-1-lo, sec=qprev(hi-2)-lo; long k=(pr-1)/2;
           if(pr%2!=1 || nt!=T || sec!=oldtop-pr || T-sec!=7*k+4 || Lnew-L!=5*k+3 || nt!=Lnew){ lawfail++; if(lawfail<20) fprintf(stderr,"law fails t=%ld p=%ld T=%ld sec=%ld oldtop=%ld L=%ld L'=%ld\n",t,pr,T,sec,oldtop,L,Lnew);} 
-          else { lawok++; if(k<64) khist[k]++; else khist[63]++; if(k&1){ oddpush++; evrun=0; } else { evrun++; if(evrun>maxevrun){maxevrun=evrun; maxevrun_t=t;} } if(pr>maxp) maxp=pr; } }
+          else { lawok++; if(k<64) khist[k]++; else khist[63]++; if(k&1){ endrun(evrun,t,seven,zeros,RUNS); oddpush++; evrun=0; seven=0; zeros=1; lastk=0; }
+            else { evrun++; if(lastk && evrun>21) zeros=0; lastk=k; if(!seven && hi-lo>40){ int z=1; for(int b=1;b<=32&&z;b++) if(qget(lo+b)!=(int)((0xFFFFFFF9u>>(b-1))&1)) z=0; seven=z; } if(evrun>maxevrun){maxevrun=evrun; maxevrun_t=t;} } if(pr>maxp) maxp=pr; } }
         break; }
       bn_shl(&W,1); bn_sub_pow2(&W,0); bn_shl(&W,5*aa+4); bn_add_pow2(&W,0); E=E+5*aa+5; L1=L1+5*aa+5;
       long np2; long i2=v2from(pp+1,&np2);
@@ -160,6 +167,8 @@ int main(int argc,char**argv){
   printf("done %ld rounds L=%ld ones=%ld minmark=%ld@%ld odd=%ld even=%ld\n",N,L,ones,minmark,minmark_t,nodd,neven);
   printf("queue law (X odd, final even gap): holds %ld rounds, fails %ld; p=2k+1 max %ld; pushes with odd gap (k odd) %ld\n",lawok,lawfail,maxp,oddpush);
   printf("longest run of consecutive even pushes (k even): %ld rounds, ending at round %ld\n",maxevrun,maxevrun_t);
+  printf("runs of k even, by length 2^j to 2^(j+1)-1:"); for(int j=0;j<40;j++) if(rh[j]) printf(" %ld:%ld",1L<<j,rh[j]); printf("\n");
+  if(RUNS) printf("runs of at least %ld: %ld, through -7: %ld\n",RUNS,rlong,rseven);
   printf("smallest marker/round ratio from round 100: %.6f at round %ld\n",minratio,minratio_t);
   printf("bottom rewrite (from round 10): widest %ld bits; rewritten zone never deeper than %ld bits\n",maxext,maxfront);
   printf("k distribution:"); for(int k=0;k<64;k++) if(khist[k]) printf(" %d:%ld",k,khist[k]); printf("\n");

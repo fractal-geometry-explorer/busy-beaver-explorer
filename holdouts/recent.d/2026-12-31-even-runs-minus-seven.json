@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-31",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two counter machines: long quiet runs all come from the number -7, and the odds of a halt are corrected",
+ "text": "These two machines halt only after a very long run of even rounds. Such runs turn out not to be chance events: in the first 200 million rounds of each machine, all 281 runs of 50 or more rounds pass through a state whose low part is the number -7, which a round leaves unchanged. Their lengths fall off slowly, so the odds of a halt are roughly 10^-12 or less, not the 10^-110,000,000 given here before. Both machines stay open.",
+ "rests": "exact computation in C and Python; the odds are an extrapolation",
+ "machines": [
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---",
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---"
+ ]
+}

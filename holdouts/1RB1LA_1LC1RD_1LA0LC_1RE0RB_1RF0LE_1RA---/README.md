@@ -93,7 +93,7 @@ During a countdown there are no defects at all, so a halt can only come inside a
 
 **Heuristic:**
 
-- **Why an unmarked round looks out of reach.** By the queue law, the unread part of X at round t is a row of 1 bits pushed in earlier rounds, each 7k+4 above the one before. An unmarked round needs every such gap to be even, that is, k even in every round whose push is still unread: a run of about 0.6·t consecutive rounds with k even, together with an unmarked rewritten zone at the bottom. In 10^9 rounds the longest run of consecutive rounds with k even was 378 rounds. A proof would need to show that the bottom, which reads the pushes and decides the next k, can never produce such a run.
+- **What an unmarked round needs.** By the queue law, the unread part of X at round t is a row of 1 bits pushed in earlier rounds, each 7k+4 above the one before. An unmarked round needs every such gap to be even, that is, k even in every round whose push is still unread: about 0.6·t rounds in a row. Long runs with k even do occur, and they are not chance events: see the next section. The proof-status page earlier treated the rounds as independent and gave odds of about 10^-110,000,000; the lengths of the runs fall off much more slowly than that, and the odds of a halt after round 10^9 are roughly 10^-12 or less.
 
 - **Growth shape: exp/fixed.** Left of the start, the visited part of the tape stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half). Right of the start it grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a *counter* or of a Collatz-like map whose values are written on the tape (fitted exponent 0.047). (`tools/py/bbtools/triage.py`)
 - **The phase transition.** When E reaches 0 the floor block `1^(2s)` under it is popped into the top block, the next pass pushes s single 1s, and a new countdown starts with E = 2^s − 1 (s one bits; floor `1^2`) in the other mode (3 and 5 alternate); N stays on the right, but the cut leaves a gap of irregular size in front of it. Irregular gaps then act in a cascade of short sub-phases: a gap one too long (for 1a/1b; the analogous residue mod 5 for 1c/1d) collapses into a block `1^2`, a gap one too short followed by a single 1 is cut down and passes its defect on to the next gap; sometimes the whole of N is pulled to the left and N restarts at 0. The floor grows by 2 whenever E passes a power of two, so it is about twice the bit length of the largest E so far. Seen at every transition of the runs above; not proved, and no closed formula for the new (E, N) as a function of the old one is known. (`holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---/py/jump2.py` (log of the tapes at each counter start))
@@ -101,6 +101,46 @@ During a countdown there are no defects at all, so a halt can only come inside a
 **Open:**
 
 - **Does it halt from blank tape?.** Not known. Coq reduces the question to the round map F: the machine halts exactly when F returns None, and that needs a round with X odd and div2 X unmarked (all 1 bits of X at even positions). Each round rewrites the low bits of X and sets one new top bit, so the marker is not obviously preserved; no invariant proving that it survives every round is known. In 10^9 rounds it never came close (at least 8 marker bits, and more than 36 million from round 10^8 on).
+
+## Long even runs come from one number (31 December 2026)
+
+Computed, apart from the two short arguments marked as such. The machine and its sibling `1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---` stay open.
+
+**The round on the low end.** Write X = 2m + 1. A round drops the low bits of m, subtracts a number V made from them, and puts one new 1 far above; call the first two steps G. [`py/evenruns.py`](py/evenruns.py) `rounds` compares G with
+F on the first 3,000 rounds of both orbits. When V is larger than what is left below a long gap of 0s, the subtraction borrows from the 1 at the far end of the gap. The gap becomes a row of 1s, so the
+next rounds see a negative integer, for as long as the row lasts.
+
+**G on the negative integers.** `cycles 100000 5000`: every start from -1 to -100,000 ends in one of six cycles.
+
+| cycle of | rounds | starts | k odd somewhere |
+|---|---|---|---|
+| -144 | 34 | 79,386 | yes |
+| -260 | 2 | 16,513 | yes |
+| -82 | 10 | 2,009 | yes |
+| -270 | 41 | 1,370 | yes |
+| -12 | 15 | 721 | yes |
+| -7 | 1 | 1 | no, k = 0 |
+
+- *-7 stays where it is* (argument). m = -7 is odd, so i = 0: it drops one bit, leaving -4, and subtracts V = 3. So k = 0 and m = -7 again. A row of n 1s above gives about n rounds with k = 0.
+- *No other negative integer goes to -7* (argument). The rest before the subtraction would be V - 7. It is negative, so V < 7, and V is 3 or at least 227. V = 3 means i = 0 and rest -4, which is m = -7 itself. So the
+  low part has to become -7 in the very round that borrows. (`before 1000000` finds none either.)
+
+**All long even runs go through -7.** `RUNS=40 ./fq 8 145 200000000 0` and `./fq 1 3 200000000 0` list the runs of rounds with k even, and test whether m was -7 modulo 2^32 on the way:
+
+| length of run, at least | 40 | 80 | 160 | 320 | 640 |
+|---|---|---|---|---|---|
+| runs through -7, both orbits, 4·10^8 rounds | 1,021 | 60 | 9 | 2 | 1 |
+
+The longest are 280 rounds here and 805 for the sibling (378 and 805 in the first 10^9 rounds). The longest run that does not go through -7 has 49 rounds. Doubling the length divides the number by about 2 to 7: a power law with exponent about 2 to 3 from few data, not an exponential.
+
+**What it means for the halt.** A halt at round t needs a run of about 0.6 t. With such a power law the sum over all t > 10^9 is about 10^-12 for exponent 2, less for 3. That is an extrapolation, but it replaces
+the 10^-110,000,000 given here before, which took the rounds as independent. The mechanism feeds itself: a run of k = 0 is later read in one round as a long row of even gaps, which gives a large k and a new long gap of 0s.
+A proof has to exclude that this chain ever produces a run as long as 0.6 t. A bound on even runs that does not grow with t looks unlikely to be true.
+
+```sh
+gcc -O2 -o fq holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---/c/fq.c && RUNS=40 ./fq 8 145 200000000 0     # under a minute; the sibling: 1 3
+python3 holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---/py/evenruns.py rounds     # then: cycles 100000 5000, before 1000000
+```
 
 ## Reproduce
 

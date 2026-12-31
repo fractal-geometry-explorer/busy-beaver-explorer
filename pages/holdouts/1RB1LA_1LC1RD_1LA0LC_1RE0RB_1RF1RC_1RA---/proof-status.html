@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. It belongs to a family of four holdouts that share their first four states, and works as two binary counters, one counting down in the blocks left of the head and one counting up in the gaps right of it. This page lists what is established, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 27 December 2026.</p>
+    <p class="asof">Status as of 31 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -226,9 +226,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---/py/jump2.py</code> (log of the tapes at each counter start)</p>
       </div>
       <div class="card">
-        <h3>Why an unmarked round looks out of reach</h3>
-        <p>By the queue law, the unread part of X at round t is a row of 1 bits pushed in earlier rounds, each 7k+4 above the one before. An unmarked round needs every such gap to be even, that is, k even in every round whose push is still unread: a run of about 0.6&middot;t consecutive rounds with k even, together with an unmarked rewritten zone at the bottom. In 10<sup>9</sup> rounds the longest run of consecutive rounds with k even was 805 rounds. A proof would need to show that the bottom, which reads the pushes and decides the next k, can never produce such a run.</p>
-        <p class="where"><code>holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---/c/fq.c</code></p>
+        <h3>What an unmarked round needs</h3>
+        <p>An unmarked round needs k even in every round whose push is still unread, about 0.6 t rounds in a row. Long runs of even k are not chance events: every run of 50 or more rounds in the first 2&middot;10<sup>8</sup> rounds of both orbits (281 runs, the longest 280 and 805) passes through a state whose low part is the number -7, where every round has k = 0 and changes nothing. Such runs are as long as the gap of 0s that made them, so their lengths fall off like a power, not exponentially: 60, 9, 2 and 1 runs of at least 80, 160, 320 and 640 rounds in 4&middot;10<sup>8</sup>. Extended from there, a halt after round 10<sup>9</sup> has odds of roughly 10<sup>-12</sup> or less, not the 10<sup>-110,000,000</sup> given here before.</p>
+        <p class="where"><code>holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---/py/evenruns.py</code>, <code>c/fq.c</code> there with <code>RUNS=40</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

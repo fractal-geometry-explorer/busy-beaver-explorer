@@ -10,22 +10,22 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. It belongs to a family of four holdouts that share their first four states, and works as two binary counters, one counting down in the blocks left of the head and one counting up in the gaps right of it. This page lists what is established, sorted by what each result rests on."
  ],
- "asof": "Status as of 27 December 2026.",
+ "asof": "Status as of 31 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean now proves the counter itself: read the tape as two binary numbers, E in the odd blocks left of the head and N in the gaps right of it, and every countdown of E, for every size of E and N, runs as the counter says (<code>run3</code>, <code>run5</code>). Lean also proves that the blank-tape run enters this counter after 256 steps and runs its first countdown. The pass rules (including the halting one) are proved too.",
   "Coq now reduces the machine to the round map F of busycoq pull request 40 and proves that a halt needs an <em>unmarked</em> round (X odd, every 1 bit of X at an even position). Whether F ever reaches one is open: no invariant keeps the marker. F was iterated 10<sup>9</sup> rounds (exact integers, X up to 8.56 billion bits) with no halt and never fewer than 8 marker bits; from round 100 on the marker count is at least 0.294 times the round number. Each round behaves as a queue: it reads p = 2k+1 bits at the bottom of X and sets a new top bit 7k+4 above the old one, so k odd leaves a marker at the top."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": -110000000,
-  "p_ever": "about 10^-110,000,000",
+  "asof": "31 December 2026",
+  "log10_p_ever": -12,
+  "p_ever": "roughly 10^-12 or less (extrapolated)",
   "p_hunt": "negligible",
   "outlook": "negligible",
   "route": "proof",
   "target": "power",
-  "model": "A halt needs an unmarked round of the round map F (every 1 bit of X at an even position, a base-4 digit condition). By the queue law the unread part of X holds about 0.6t pushed top bits, each a marker when k is odd (35.4% of rounds), so an unmarked round at round t needs about 0.6t consecutive rounds with k even: about 0.646^(0.6t).",
+  "model": "A halt needs an unmarked round of the round map F (every 1 bit of X at an even position). By the queue law that takes about 0.6t consecutive rounds with k even at round t. Long even runs come from the fixed point -7 of the low part and fall off like a power of their length (exponent about 2 to 3 in 4x10^8 rounds), so the sum over t > 10^9 is about 10^-12 for exponent 2 and smaller for a larger one. The earlier figure 10^-110,000,000 treated the rounds as independent, which they are not.",
   "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
-  "basis": "Status claims 'The queue law', 'Why an unmarked round looks out of reach' and 'The marker survives 10^9 rounds' (at least 36,312,853 marker bits in rounds 10^8 to 10^9). My calculation at t = 10^9: 0.6*10^9*log10(0.646) = about -1.1*10^8; later rounds contribute less. Same Coq reduction (busycoq PR 40) for both family-1 machines 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA--- and 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---.",
+  "basis": "Status claims 'The queue law', 'What an unmarked round needs' and 'The marker survives 10^9 rounds' (at least 36,312,853 marker bits in rounds 10^8 to 10^9). My calculation at t = 10^9: 0.6*10^9*log10(0.646) = about -1.1*10^8; later rounds contribute less. Same Coq reduction (busycoq PR 40) for both family-1 machines 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA--- and 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---.",
   "confidence": "medium"
  },
  "claims": [
@@ -145,9 +145,9 @@
   },
   {
    "level": "heuristic",
-   "title": "Why an unmarked round looks out of reach",
-   "text": "By the queue law, the unread part of X at round t is a row of 1 bits pushed in earlier rounds, each 7k+4 above the one before. An unmarked round needs every such gap to be even, that is, k even in every round whose push is still unread: a run of about 0.6&middot;t consecutive rounds with k even, together with an unmarked rewritten zone at the bottom. In 10<sup>9</sup> rounds the longest run of consecutive rounds with k even was 378 rounds. A proof would need to show that the bottom, which reads the pushes and decides the next k, can never produce such a run.",
-   "where": "<code>holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---/c/fq.c</code>"
+   "title": "What an unmarked round needs",
+   "text": "An unmarked round needs k even in every round whose push is still unread, about 0.6 t rounds in a row. Long runs of even k are not chance events: every run of 50 or more rounds in the first 2&middot;10<sup>8</sup> rounds of both orbits (281 runs, the longest 280 and 805) passes through a state whose low part is the number -7, where every round has k = 0 and changes nothing. Such runs are as long as the gap of 0s that made them, so their lengths fall off like a power, not exponentially: 60, 9, 2 and 1 runs of at least 80, 160, 320 and 640 rounds in 4&middot;10<sup>8</sup>. Extended from there, a halt after round 10<sup>9</sup> has odds of roughly 10<sup>-12</sup> or less, not the 10<sup>-110,000,000</sup> given here before.",
+   "where": "<code>holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---/py/evenruns.py</code>, <code>c/fq.c</code> there with <code>RUNS=40</code>"
   },
   {
    "level": "trusted",
